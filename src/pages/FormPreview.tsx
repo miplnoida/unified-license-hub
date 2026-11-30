@@ -3,6 +3,7 @@ import { useFormVersion, useVersionSections } from '@/hooks/useFormTemplates';
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Eye } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function FormPreview() {
   const { versionId } = useParams<{ versionId: string }>();
@@ -42,9 +43,9 @@ export default function FormPreview() {
         <FormRenderer
           formName="Preview"
           sections={sections}
-          onSaveDraft={() => {}}
-          onSubmit={() => {}}
-          readOnly
+          previewMode
+          onSaveDraft={() => toast.info('Preview only — nothing was saved.')}
+          onSubmit={() => toast.success('Preview checks passed — nothing was submitted.')}
         />
       ) : (
         <p className="text-center text-muted-foreground py-12">No fields in this version.</p>

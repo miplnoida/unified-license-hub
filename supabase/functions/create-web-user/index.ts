@@ -306,8 +306,10 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Fire template-driven notifications for entity user creation. Best-effort.
-      try {
+      // Fire template-driven notifications for entity user creation only.
+      // Internal employees are not entity users and must not receive the
+      // licensee "Portal access granted" notice. Best-effort.
+      if (user_type === "primary" || user_type === "secondary") try {
         const event_key =
           user_type === "secondary" ? "entity.secondary_user_created" : "entity.primary_user_created";
         await supabaseAdmin.functions.invoke("dispatch-notification-event", {

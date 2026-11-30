@@ -99,6 +99,8 @@ interface Props {
    * the applicant lands directly on the section they chose to correct.
    */
   focusSectionId?: string | null;
+  /** Preview mode: fields are interactive and validated, but file uploads are never sent. */
+  previewMode?: boolean;
 }
 
 
@@ -239,7 +241,7 @@ function RowsGrid({ rows, renderField }: { rows: FormRow[]; renderField: (field:
 }
 
 export function FormRenderer({
-  formName, sections: rawSections, initialData, onSaveDraft, onSubmit, onChange, saving, readOnly, applicationId, stepStorageKey, showFullTabTitles,
+  formName, sections: rawSections, initialData, onSaveDraft, onSubmit, onChange, saving, readOnly, applicationId, previewMode, stepStorageKey, showFullTabTitles,
   hideActions, formId, formVersionId, submissionId, entityType, entityId, portalArea, originalData, focusSectionId,
 }: Props) {
   const { user } = useAuth();
@@ -695,6 +697,13 @@ export function FormRenderer({
   };
 
   const handleFileUpload = async (field: FormField, file: File) => {
+    if (previewMode) {
+      const previewError = validateFileAgainstField(field, file);
+      if (previewError) { toast.error(previewError); return; }
+      updateField(field.fieldName, { name: file.name, url: '', type: file.type, size: file.size, filePath: '' });
+      toast.info('Preview only — the file was checked but not uploaded.');
+      return;
+    }
     if (!user) { toast.error('You must be logged in to upload files'); return; }
     const validationError = validateFileAgainstField(field, file);
     if (validationError) { toast.error(validationError); return; }
