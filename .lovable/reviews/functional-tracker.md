@@ -127,3 +127,16 @@ Browser, Super Admin, no regulated entity; complainant email is a registered QA 
 - Not run this turn: retests 4–10 and batches A–D.
 
 Cumulative: 10/123 features; 27/369 passed, 2 failed, 0 blocked, 340 remaining; 2/26 journeys.
+
+## E3 — D3-F1 fixed: manual "Run detection" uses the canonical scorer (2026-11-30 ~12:15 UTC)
+- Change: `detect_complaint_duplicates` now calls `generate_complaint_duplicate_candidates` (the on-create scorer) for each complaint in its window. Same permission check and result shape. Pair creation is skipped when any pair for the two complaints exists, so decisions are never touched. Exact SQL `sql-e3-d3f1-detect.sql`, rollback `sql-e3-d3f1-detect.rollback.sql` (verbatim previous definition). Migration `e3_d3f1_detect_canonical`.
+- Window held only the 3 QA complaints, so no business complaint was scored.
+- Browser, Super Admin: Exact email OFF → Run detection → "0 new pair(s)". PASS (disabled rule contributes nothing).
+- Exact email ON → Run detection → "2 new pair(s)" (off-3 with on-1 and on-2, score 76 = 40 + 20×0.78 + 20×1.0, the same formula and weights as the automatic on-1/on-2 score of 78). PASS (manual = automatic).
+- Run again → "0 new pair(s)". PASS (no duplicate pairs). Linked pair on-1/on-2 still linked; all 29 earlier pairs unchanged (total 32 = 29 + 3 QA). PASS.
+- Rules restored and confirmed: same_issue off, all others on, as before. External emails sent in the last hour: 0. PASS.
+- Unauthorized: signed out → 401 permission denied. PASS. QA Analyst and QA Approver CAN run it: the existing rule allows anyone with complaint `view` (`has_complaint_perm` maps view_all → view). This was preserved as required. **Finding D3-F2 (needs a decision):** should running detection need triage/edit rather than view?
+- **Finding D3-F3 (needs a decision):** the weight sliders on Detection Rules save but do not change the score. Real weights live in `complaint_duplicate_scoring_config` (email 40, institution 20, subject 20, description 20, min 50), which has no editing screen. The "weight change changes score" test could not be passed without a semantic change, so it is not run.
+- Retest 4 (application correction): **BLOCKED.** No QA applicant exists (the registry holds 4 QA staff + 1 deleted agent identity). Self-registration needs an emailed OTP: a QA (.invalid) address cannot receive it, and a real address would send a real email. Unblocking needs an approved way to create a QA applicant without sending email.
+
+Cumulative: 10/123 features; 33/369 passed, 1 failed (D3-F1 now passes), 1 blocked, 334 remaining; 2/26 journeys.

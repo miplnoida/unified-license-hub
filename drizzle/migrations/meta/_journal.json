@@ -148,6 +148,13 @@
       "when": 1796039296299,
       "tag": "0020_e3_n2_qa_origin",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796040862590,
+      "tag": "0021_e3_d3f1_detect_canonical",
+      "breakpoints": true
     }
   ]
 }
