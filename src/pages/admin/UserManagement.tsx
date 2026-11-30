@@ -213,8 +213,12 @@ export default function UserManagement() {
       });
       if (!res.isConfirmed) return;
     }
-    const { error } = await supabase.from('profiles').update({ status: next }).eq('id', u.id);
-    if (error) { toast.error(error.message); return; }
+    // Status and sign-in block change together server-side: a profile-only
+    // update left deactivated employees able to sign in.
+    const { data: res, error } = await supabase.functions.invoke('toggle-user-status', {
+      body: { user_id: u.id, status: next },
+    });
+    if (error || !res?.success) { toast.error(res?.error || error?.message || 'Failed to update status'); return; }
     setUsers(prev => prev.map(x => x.id === u.id ? { ...x, status: next } : x));
     toast.success(`User ${next === 'active' ? 'activated' : 'deactivated'}`);
   };

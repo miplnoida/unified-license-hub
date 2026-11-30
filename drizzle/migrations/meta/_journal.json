@@ -113,6 +113,27 @@
       "when": 1796031512384,
       "tag": "0015_b2_fix_correspondence_feed_and_entity360_timeline",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796034098527,
+      "tag": "0016_e2_approved_g01_g08_g12_public_register",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796034214590,
+      "tag": "0017_e2_d1_fee_rule_consumption",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796034274214,
+      "tag": "0018_e2_d3_duplicate_rules_gate_scoring",
+      "breakpoints": true
     }
   ]
 }

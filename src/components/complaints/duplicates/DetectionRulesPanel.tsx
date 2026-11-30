@@ -7,6 +7,9 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+
+// Rules whose on/off switch changes the duplicate score (generate_complaint_duplicate_candidates).
+const SCORED_RULE_CODES = new Set(['exact_email', 'same_institution_product', 'keyword_overlap']);
 import { toast } from 'sonner';
 
 interface Rule {
@@ -72,6 +75,9 @@ export function DetectionRulesPanel() {
                 <div className="flex items-center gap-2">
                   <p className="font-medium text-sm">{rule.name}</p>
                   <Badge variant="outline" className={`capitalize ${categoryTone[rule.category] ?? ''}`}>{rule.category}</Badge>
+                  {!SCORED_RULE_CODES.has(rule.code) && (
+                    <Badge variant="secondary" title="This rule is not used in the duplicate score yet">Not scored</Badge>
+                  )}
                 </div>
                 <p className="text-xs text-muted-foreground">{rule.description}</p>
               </div>

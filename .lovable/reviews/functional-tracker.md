@@ -11,7 +11,7 @@ Evidence levels: **E2E** = real browser write journey · **UI** = browser read-o
 | 02 Fees | F08 config | E2E pass | Calc rule without expression | Fixed | SRC | — | — |
 | 03 Registration & Entity 360 | F03-01..06 | UI pass (22 sections) | Regulatory history 400 | — | — | Backend | B |
 | 03 Person 360 | F03-04 | UI pass | Raw error code | Fixed | ISO | — | — |
-| 03 Public register | F07 | UI | False "no matches" | Fixed | UI pass | Signed-out search not permitted | D (held) |
+| 03 Public register | F07 | UI | False "no matches" | Fixed | UI pass | Signed-out search works (E2) | PASS |
 | 04 Applications | F04-01..07 | UI pass (11 tabs) | Communications tab 400 | — | — | Backend | B |
 | 05 Fit & Proper | F05-01..06 | UI pass (hub + 14 pages) | — | — | — | Write tests | — |
 | 06 Licensing lifecycle | F06 | UI: register, statuses, next actions | — | — | — | Write tests | — |
@@ -44,3 +44,15 @@ Approvals A–D: `consolidated-approval-request.md`.
 | E QA identities | Created through the UI | qa-e1-analyst (Licensing Analyst), qa-e1-officer (Licensing Officer), qa-e1-supervisor (Executive Supervisor), qa-e1-approver (Approver/Decision-Maker), all @yopmail.com; forced password change verified for analyst and supervisor. |
 | Role access (all 4 QA roles) | PASS (route-level) | All 4 denied /admin/users and /admin/regulators. /workflows open only to the officer (has workflow view). Returns queue open only to the approver. Correspondence denied to all 4. Dashboard, applications, licences and complaints open to all. /admin/fee-management is not a real route (page never renders), so no result. |
 | QA-B1 Regulator | Reactivated for QA testing | It now appears in the header regulator list; retire it again after testing. |
+
+## Batch E2 — 2026-12-01 (released G01, G08/G09/G10, G12, public register, D1, D3)
+| Item | Change | Verification | Result |
+|---|---|---|---|
+| G01 | Applicants can save while status is `returned_for_correction` (approved SQL; rollback `sql-e2-g01-*.rollback.sql`) | Live definition diffed against approved text before apply | Applied; browser journey pending (needs a returned application owned by a test applicant) |
+| G08/G09/G10 | Write grants on returns tables + appeal-event insert; RLS unchanged | Browser: Manage Validations → add rule saved (POST 201), persists after reload, deleted | PASS (G08); G09/G10 journeys pending |
+| G12 | Read grants on appointments/ownership/parties; RLS unchanged | Not yet exercised in browser | Applied; check pending |
+| 03 Public register | anon EXECUTE on `public_entity_register_search` (fields gated by publication policy) | Browser signed-out at /registry/entities: search call 200 | PASS — F07 hold cleared |
+| D1 | Active discount/exemption rules apply to new configured-fee assessments (priority order; % then fixed; floor 0; exemption stops); calculation rules not applied; no new columns; existing assessments never recalculated | Rolled-back DB test: 1000 → 850 (10% + 50), exemption → 0, floor → 0; conditions eq/gte verified | PASS (logic); only existing rule is inactive so no live charge changes |
+| D3 | Disabled duplicate rules drop mapped score parts (email, institution, keyword); unmapped rules shown "Not scored" | Applied; all three mapped rules currently enabled, so output unchanged | Applied; browser check pending |
+
+Still held: D2, SEC-01 A/B/C, AML-CLOSE-08/09. Maker-checker journeys still need two separately-roled QA users (QA Approver has legacy admin).

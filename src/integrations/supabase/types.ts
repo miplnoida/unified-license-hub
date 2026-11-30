@@ -64060,6 +64060,10 @@ export type Database = {
         Args: { _application_id: string }
         Returns: string
       }
+      fee_line_apply_rules: {
+        Args: { _data: Json; _line: Json }
+        Returns: Json
+      }
       fee_payment_reverse: {
         Args: { _payment_id: string; _reason: string }
         Returns: Json
@@ -64079,6 +64083,10 @@ export type Database = {
       fee_refund_request: {
         Args: { _amount: number; _payment_id: string; _reason: string }
         Returns: Json
+      }
+      fee_rule_condition_met: {
+        Args: { _cond: Json; _data: Json }
+        Returns: boolean
       }
       fee_totals_by_currency: {
         Args: { _regulator_id?: string }

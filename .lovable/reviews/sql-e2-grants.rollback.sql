@@ -1,0 +1,10 @@
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.return_validation_rules FROM authenticated;
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.return_due_dates        FROM authenticated;
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.return_form_data        FROM authenticated;
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.return_comments         FROM authenticated;
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.return_requests         FROM authenticated;
+REVOKE INSERT              ON TABLE public.license_appeal_events      FROM authenticated;
+REVOKE SELECT ON TABLE public.entity_appointments FROM authenticated;
+REVOKE SELECT ON TABLE public.ownership_interests FROM authenticated;
+REVOKE SELECT ON TABLE public.parties FROM authenticated;
+REVOKE EXECUTE ON FUNCTION public.public_entity_register_search(jsonb) FROM anon;
