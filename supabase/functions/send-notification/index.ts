@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { isQaEmail } from "../_shared/qa-suppression.ts";
+import { isQaEmail, isQaOriginated } from "../_shared/qa-suppression.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logIntegration } from "../_shared/integration-log.ts";
 import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
@@ -56,7 +56,14 @@ serve(async (req) => {
 
     // ─── Direct email send path (used by dispatch-notification-event and admin Retry) ───
     if (body?.type === "email" && body?.to && body?.subject) {
-      if (isQaEmail(body.to)) {
+      // E3-N5: retries re-enter here with only the dispatch log id, so QA origin
+      // is re-checked from the stored log row (never from the caller's body).
+      let qaFromLog = false;
+      if (body.dispatch_log_id) {
+        const { data: lr } = await supabase.from("notification_dispatch_log").select("entity_type, entity_id, payload").eq("id", body.dispatch_log_id).maybeSingle();
+        if (lr) qaFromLog = await isQaOriginated(supabase, lr.entity_type, lr.entity_id, lr.payload).catch(() => true);
+      }
+      if (qaFromLog || isQaEmail(body.to)) {
         if (body.dispatch_log_id) await supabase.from("notification_dispatch_log").update({ status: "skipped", error: "qa_suppressed" }).eq("id", body.dispatch_log_id);
         return new Response(JSON.stringify({ success: false, skipped: "qa_suppressed" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }

@@ -1,0 +1,11 @@
+-- PROPOSED, NOT APPLIED (needs owner approval). DEF-E3-07.
+-- application_draft_save refuses applicant edits while status = 'resubmission_requested',
+-- the status written by request_resubmission_for_application. Its allow-list has
+-- 'resubmission_required' instead. Proposed change: add 'resubmission_requested'
+-- to the editable list only; everything else in the function stays verbatim.
+--   IF COALESCE(v_app.status, 'draft') NOT IN (
+--     'draft', 'in_progress', 'returned', 'returned_for_correction', 'info_requested', 'query_raised',
+--     'resubmission_required', 'resubmission_requested', 'pending_payment'
+--   ) ...
+-- Rollback: re-create the function from the current definition
+-- (sql-e2-g01-application_draft_save.rollback.sql lineage; capture pg_get_functiondef before applying).

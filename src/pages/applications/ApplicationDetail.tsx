@@ -668,8 +668,11 @@ export default function ApplicationDetail() {
   };
 
   // Admin/Regulator requests resubmission (without workflow)
-  const handleAdminRequestResubmission = async () => {
-    if (!app || !user || !actionComment.trim()) {
+  const handleAdminRequestResubmission = async (commentOverride?: string) => {
+    // The decision dialog passes its rationale directly: state set just before
+    // this call is not yet visible in this closure.
+    const comment = (commentOverride ?? actionComment).trim();
+    if (!app || !user || !comment) {
       toast.error('Please provide remarks explaining what needs to be revised');
       return;
     }
@@ -680,7 +683,7 @@ export default function ApplicationDetail() {
     // direct status writes.
     const { data: rpcData, error: rpcErr } = await supabase.rpc(
       'request_resubmission_for_application' as any,
-      { _application_id: app.id, _comments: actionComment },
+      { _application_id: app.id, _comments: comment },
     );
     if (rpcErr || (rpcData as any)?.error) {
       toast.error((rpcData as any)?.error || rpcErr?.message || 'Failed to request resubmission');
@@ -1487,7 +1490,7 @@ export default function ApplicationDetail() {
                                 await handleStageTransition('rejected', 'rejected', rationale);
                               } else if (outcome === 'return' || outcome === 'info_request') {
                                 setActionComment(rationale);
-                                await handleAdminRequestResubmission();
+                                await handleAdminRequestResubmission(rationale);
                               } else {
                                 await applicationRecordAction({
                                   applicationId: app.id,
