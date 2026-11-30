@@ -19,7 +19,13 @@ export default function DuplicateDetectionHub() {
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc('duplicate_hub_stats');
       if (error) throw error;
-      return (data ?? {}) as { pending: number; linkedMerged: number; activeRules: number };
+      // Server returns snake_case keys (duplicate_hub_stats); map them for display.
+      const d = (data ?? {}) as { pending?: number; linked?: number; merged?: number; active_rules?: number; total_rules?: number };
+      return {
+        pending: Number(d.pending ?? 0),
+        linkedMerged: Number(d.linked ?? 0) + Number(d.merged ?? 0),
+        activeRules: Number(d.active_rules ?? 0),
+      };
     },
     staleTime: 30_000,
   });

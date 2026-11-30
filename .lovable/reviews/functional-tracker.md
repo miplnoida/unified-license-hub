@@ -56,3 +56,17 @@ Approvals A–D: `consolidated-approval-request.md`.
 | D3 | Disabled duplicate rules drop mapped score parts (email, institution, keyword); unmapped rules shown "Not scored" | Applied; all three mapped rules currently enabled, so output unchanged | Applied; browser check pending |
 
 Still held: D2, SEC-01 A/B/C, AML-CLOSE-08/09. Maker-checker journeys still need two separately-roled QA users (QA Approver has legacy admin).
+
+## Batch E3 — 2026-11-30 (functional verification, in progress)
+| Item | Evidence (browser unless stated) | Result |
+|---|---|---|
+| QA Approver legacy admin | Read-only check: `user_roles` has no row for qa-e1-approver; only sec role Approver/Decision-Maker | Already removed — PASS |
+| QA sessions | All 4 qa-e1 accounts banned (inactive) since E1 | Revoked; must be reactivated via UI before maker-checker runs |
+| Public register search (signed out) | `/registry/entities` → RPC 200, 25 rows; fields only legal/trading name, sector, status, licences, slug, policy — no confidential fields | PASS |
+| Public register detail (signed out) | Clicking a listed entity shows "not published"; `public_entity_register_detail` lacks anon EXECUTE | **FAIL — DB grant needed (approval)** |
+| G12 Approved Persons register | Super admin: Generate → 50 rows (45 approved / 5 pending) | PASS (authorised); denial check pending QA user |
+| G12 Ownership/UBO register | Super admin: Generate → 11 rows; 2 rows with blank owned-entity name | PASS with defect (name lookup) — open |
+| D3 duplicate hub | Defect: stat cards showed 0 active rules / 0 linked (key mismatch). Fixed in DuplicateDetectionHub; retest shows 7 active rules, "Not scored" label on unmapped rule | Fixed + retested PASS (UI); on/off toggle journey pending |
+
+Cumulative (E2E browser only): features 6/123 pass · test cases 12 pass / 2 fail / 0 blocked / 355 remaining of 369 · journeys 1/26 (E1 workflow). External emails this batch: 0.
+Open blockers: public detail anon grant (approval), QA identities inactive (needed for G01, maker-checker, denial tests, D1 persisted assessment).
