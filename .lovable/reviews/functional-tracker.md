@@ -147,3 +147,12 @@ Cumulative: 10/123 features; 33/369 passed, 1 failed (D3-F1 now passes), 1 block
 - **Retest 4 BLOCKED (configuration, not a defect):** the only isolated QA category (QA-B1 Category Edited) shows "No published forms found for this category", so Proceed to Forms stays disabled. Using a business sector would put a QA application into real officers' queues, so it was not done. Next step: publish a QA form for QA-B1 through Form Builder (Batch A journey), then continue the application → return for correction → save → resubmit.
 
 Cumulative: 10/123 features; 36/369 passed, 1 failed, 1 blocked, 331 remaining; 2/26 journeys.
+
+## E3 — 2026-11-30 (form setup, Retest 4, workbook)
+- DEF-E3-01 fixed: Form Builder now loads an existing form in its own regulator's taxonomy (was blank). Retested: QA-B1 Form opens.
+- QA taxonomy: QA-B1 Sub-Sector and Category activated via Master Configuration (QA-only records); persisted after reload.
+- QA-B1 Form assigned to the QA category, saved and published (QA-only form); applicant wizard shows "1 mandatory form(s)".
+- Retest 4 BLOCKED — DEF-E3-03: `create_application_draft` refuses with REGISTRATION_HANDOFF_REQUIRED; a handoff needs self-registration with an emailed OTP a QA address cannot receive. Proposed fix needs approval (QA-only OTP capture, no email). Retests 5–7 (licensee-side) depend on the same blocker.
+- DEF-E3-04: regulator switcher component is not rendered anywhere; staff cannot change the active regulator in the UI.
+- Workbook `OLRAS_Master_Certification-E3.xlsx` (Files): 19 PASS, 2 Blocked, 24 Deferred/frozen (AML), 324 Not tested; 10 defects; 9 evidence rows. Dashboard evidence-backed passes stay 0 until an independent reviewer signs each pass (workbook rule).
+- Totals: 369 cases — 19 PASS (+ earlier non-workbook checks), 2 Blocked, 24 frozen, 324 not tested; journeys 0/26 fully passed (J15 partial, J04 blocked). External emails sent: 0. No app publishing.

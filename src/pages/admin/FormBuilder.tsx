@@ -171,9 +171,12 @@ export default function FormBuilder() {
     isFetching: conditionsFetching,
   } = useFieldConditions(activeVersion?.id || null);
 
-  const { data: dbSectors = [] } = useSectors(activeRegulatorId);
-  const { data: dbSubSectors = [] } = useSubSectors(activeRegulatorId);
-  const { data: dbCategories = [] } = useCategories(activeRegulatorId);
+  // An existing form is edited within its own regulator's taxonomy; the header's
+  // active regulator is only a default for new forms.
+  const taxonomyRegulatorId = (editId && (existingTemplate as any)?.regulator_id) || activeRegulatorId;
+  const { data: dbSectors = [] } = useSectors(taxonomyRegulatorId);
+  const { data: dbSubSectors = [] } = useSubSectors(taxonomyRegulatorId);
+  const { data: dbCategories = [] } = useCategories(taxonomyRegulatorId);
   const { data: dbServices = [] } = useServices();
 
   const activeSectors = dbSectors.filter(s => s.status === 'active');
@@ -469,7 +472,7 @@ export default function FormBuilder() {
           // Editing always reverts the template to draft. Status changes
           // (publish/archive) are performed exclusively from the form list.
           status: 'draft',
-          regulator_id: activeRegulatorId || existingTemplate?.regulator_id || null,
+          regulator_id: taxonomyRegulatorId || existingTemplate?.regulator_id || null,
           is_reusable: true,
           created_by: existingTemplate?.created_by || null,
           tab_name: tabName.trim() || null,
@@ -495,7 +498,7 @@ export default function FormBuilder() {
         status: 'draft',
         version: intVersion,
         parent_form_id: null,
-        regulator_id: activeRegulatorId || existingTemplate?.regulator_id || null,
+        regulator_id: taxonomyRegulatorId || existingTemplate?.regulator_id || null,
         rows: JSON.parse(JSON.stringify(sections)),
       } as any);
 
