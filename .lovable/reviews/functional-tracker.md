@@ -102,3 +102,15 @@ Cumulative: 8/123 features; 19/369 passed, 1 failed, 1 blocked, 348 remaining; 1
 - Not run: retests 4–10 and batches A–D (most need QA applicant/licensee activity that can fire notifications to real recipients until E3-N2 is deployed).
 
 Cumulative: 9/123 features; 22/369 passed, 1 failed, 0 blocked, 346 remaining; 1/26 journeys.
+
+## E3-N2 fix applied and verified (2026-11-30 11:49 UTC)
+- Applied: migration `e3_n2_qa_origin` (exact SQL and rollback in `sql-e3-n2-qa-origin.sql` / `.rollback.sql`). Deployed only `dispatch-notification-event` (reads the stored `qa_origin` by `_queue_id`, then checks the registry).
+- Registry backfilled: 5 current QA identities + deleted temporary user 979f8281.
+- Trigger checks (rolled back): deleted temporary user → QA; business user → not QA; caller-supplied `qa_origin=true` on insert → stored false; update to true → kept false; QA target in payload → QA; QA regulator → QA. PASS.
+- Unauthorized: QA Analyst read/insert on the registry → 403; direct queue insert → RLS refused; queue update → 0 rows. PASS.
+- Live role grant and removal on the QA Approver: 2 queue rows flagged QA; after the worker ran, every email row was `skipped` and every in-app row `delivered`; 0 external emails. PASS.
+- Not yet exercised live: QA user creation/deletion through the UI, QA complaint and QA application dispatch (stamp logic covered by the trigger), and a real business notification dispatch (would email real people; covered only by the trigger check).
+- Legacy roles: 38 RLS policies and 11 database functions reference `analyst`/`licensing_officer`, so the Analyst and Officer keep their legacy roles (required).
+- Functional retests 3 (score effect) to 10 and batches A–D: not run this round.
+
+Cumulative: 9/123 features; 22/369 passed, 1 failed, 0 blocked, 346 remaining; 1/26 journeys.

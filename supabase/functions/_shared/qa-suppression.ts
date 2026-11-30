@@ -22,11 +22,20 @@ function collectIds(v: unknown, out: Set<string>, depth = 0) {
 
 /** True when the event references a QA user, the QA regulator, or a record owned by either. */
 export async function isQaOriginated(admin: any, entityType: string | null | undefined, entityId: string | null | undefined, payload: unknown): Promise<boolean> {
+  // E3-N2: durable marker stamped server-side on the queue row at creation.
+  // Read from the database (never trusted from the payload) so a deleted profile cannot hide QA origin.
+  const queueId = (payload as any)?._queue_id;
+  if (typeof queueId === "string") {
+    const { data: q } = await admin.from("notification_event_queue").select("qa_origin").eq("id", queueId).maybeSingle();
+    if (q?.qa_origin === true) return true;
+  }
   const ids = new Set<string>();
   collectIds(entityId, ids); collectIds(payload, ids);
   if (!ids.size) return false;
   const list = [...ids].slice(0, 50);
   if (list.some((id) => QA_REGULATOR_IDS.has(id))) return true;
+  const { data: reg } = await admin.from("qa_identity_registry").select("user_id").in("user_id", list).limit(1);
+  if ((reg || []).length) return true;
   const { data: profs } = await admin.from("profiles").select("email").in("id", list);
   if ((profs || []).some((p: any) => isQaEmail(p.email))) return true;
   const { data: apps } = await admin.from("applications").select("applicant_id, regulator_id").in("id", list);

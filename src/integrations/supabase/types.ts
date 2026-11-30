@@ -30352,6 +30352,7 @@ export type Database = {
           last_error: string | null
           next_attempt_at: string
           payload: Json
+          qa_origin: boolean
           reminder_window: string | null
           status: string
           updated_at: string
@@ -30371,6 +30372,7 @@ export type Database = {
           last_error?: string | null
           next_attempt_at?: string
           payload?: Json
+          qa_origin?: boolean
           reminder_window?: string | null
           status?: string
           updated_at?: string
@@ -30390,6 +30392,7 @@ export type Database = {
           last_error?: string | null
           next_attempt_at?: string
           payload?: Json
+          qa_origin?: boolean
           reminder_window?: string | null
           status?: string
           updated_at?: string
@@ -35173,6 +35176,27 @@ export type Database = {
           ip_hash?: string | null
           kind?: string
           phone_hash?: string | null
+        }
+        Relationships: []
+      }
+      qa_identity_registry: {
+        Row: {
+          matched_email: string
+          recorded_at: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          matched_email: string
+          recorded_at?: string
+          source?: string
+          user_id: string
+        }
+        Update: {
+          matched_email?: string
+          recorded_at?: string
+          source?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -59589,6 +59613,7 @@ export type Database = {
           last_error: string | null
           next_attempt_at: string
           payload: Json
+          qa_origin: boolean
           reminder_window: string | null
           status: string
           updated_at: string
@@ -67851,6 +67876,7 @@ export type Database = {
         }
       }
       purge_expired_audit_exports: { Args: never; Returns: number }
+      qa_identity_email_match: { Args: { _e: string }; Returns: boolean }
       rbac_delete_role: { Args: { _role_id: string }; Returns: Json }
       rbac_reclassify_roles: { Args: never; Returns: Json }
       rbac_save_role: { Args: { _payload: Json }; Returns: Json }

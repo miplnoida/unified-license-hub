@@ -1,6 +1,8 @@
+DROP TRIGGER IF EXISTS trg_notification_queue_qa_origin ON public.notification_event_queue;
+DROP FUNCTION IF EXISTS public.trg_notification_queue_qa_origin();
+ALTER TABLE public.notification_event_queue DROP COLUMN IF EXISTS qa_origin;
 DROP TRIGGER IF EXISTS trg_profiles_qa_identity_register ON public.profiles;
 DROP FUNCTION IF EXISTS public.trg_qa_identity_register();
 DROP FUNCTION IF EXISTS public.qa_identity_email_match(text);
--- restore previous notification_enqueue_event definition (captured at apply time)
 DROP TABLE IF EXISTS public.qa_identity_registry;
--- edge: git restore qa-suppression.ts and redeploy dispatch-notification-event, send-notification
+-- Edge: git restore supabase/functions/_shared/qa-suppression.ts supabase/functions/dispatch-notification-event/index.ts; redeploy dispatch-notification-event.
