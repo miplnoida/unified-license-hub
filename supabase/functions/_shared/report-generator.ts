@@ -535,6 +535,8 @@ async function loadSourceFilterMeta(client: any, source: string): Promise<Filter
 const NAME_LOOKUPS: Array<{ col: string; out: string; table: string; label: string }> = [
   { col: 'entity_id', out: 'entity_name', table: 'licensees', label: 'name' },
   { col: 'owned_entity_id', out: 'owned_entity_name', table: 'licensees', label: 'name' },
+  // Holding companies / non-licensed corporates are owned parties (E3 fix).
+  { col: 'owned_party_id', out: 'owned_entity_name', table: 'parties', label: 'display_name' },
   { col: 'person_party_id', out: 'person_name', table: 'parties', label: 'display_name' },
   { col: 'owner_party_id', out: 'owner_name', table: 'parties', label: 'display_name' },
   { col: 'role_type_id', out: 'role_name', table: 'role_types', label: 'label' },

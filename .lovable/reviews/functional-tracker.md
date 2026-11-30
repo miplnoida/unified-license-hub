@@ -94,3 +94,11 @@ Open blockers: QA identities inactive (needed for G01, maker-checker, denial tes
 3–10: not executed this round.
 
 Cumulative: 8/123 features; 19/369 passed, 1 failed, 1 blocked, 348 remaining; 1/26 journeys.
+
+## E3 — Ownership/UBO fix + retest 3 (2026-11-30 ~11:40 UTC)
+- Ownership/UBO register (approved backend fix): the report now names party-owned holding companies through `parties` (caller-scoped). All 11 rows have names; rows 0004/0005 show "Nexus Caribbean Holdings Ltd"; the other 9 are unchanged. Access unchanged: Super Admin 11, QA Analyst 403, scoped staff 0, signed out 401. PASS. Rollback: `rollback-e3-ownership-names.md`.
+- Duplicate rules (browser, Super Admin): "Exact phone match" switched off → saved → off after reload, then switched on → saved → on after reload. Original state restored. The scoring function reads `enabled`. PASS (2 cases). The score effect on real candidates was not exercised: it needs QA complaints, and creating them could fire notifications (blocked by E3-N2).
+- E3-N2 fix prepared, NOT applied: `sql-e3-n2-qa-origin.sql` / `.rollback.sql` (durable QA identity registry + qa_origin stamp). Awaiting approval.
+- Not run: retests 4–10 and batches A–D (most need QA applicant/licensee activity that can fire notifications to real recipients until E3-N2 is deployed).
+
+Cumulative: 9/123 features; 22/369 passed, 1 failed, 0 blocked, 346 remaining; 1/26 journeys.
