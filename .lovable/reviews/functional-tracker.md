@@ -76,3 +76,21 @@ Open blockers: QA identities inactive (needed for G01, maker-checker, denial tes
 - Passwords rotated server-side; toggle-user-status now never emails a temporary password to QA identities. Old sessions invalid after ban + password change. force_password_change=true.
 - Reactivated; all 4 sign in. QA Approver: no legacy role. Analyst/Officer/Supervisor: one legacy role + one SEC role each. Non-skipped email dispatches in window: 0.
 - Pending retests 1–10 and batches A–D: not yet executed in this round. Counts unchanged: 7/123 features, 15/369 passed, 1 failed, 353 remaining, 1/26 journeys.
+
+## E3 — retained QA function changes, verification (2026-11-30 11:3x UTC)
+- replace_qa_email: QA Analyst → 403; QA Approver (after role fix) → 403; Super Admin on a business user → 400; Super Admin with non-QA target address → 400. PASS.
+- Password-reset QA skip: matches only 5 QA/agent-test profiles; 0 "Password Reset" notifications; responses carry no password. PASS. Rollback: `rollback-e3-qa-functions.md`.
+- **SEC-E3-01 (open finding, not fixed):** toggle-user-status emails the temporary password in plain text to non-QA users.
+- **INCIDENT E3-N2:** 3 real emails (user.role_changed) went to 3 real administrators at 10:28 UTC about the deleted temporary test user 979f8281. QA suppression could not match because the user's profile no longer exists. Payloads were not inspected in mailboxes.
+
+## QA role minimisation
+- Approver: profiles.role `admin` → `supervisor` (this legacy label passed the admin check in manage-web-user). No user_roles row.
+- Supervisor: legacy user_roles `analyst` removed; profiles.role → `supervisor`. Its SEC role `executive_supervisor` still grants supervisory_spine.create/edit/submit, application_management.approve and report_management.create. Those are global role definitions and were left unchanged; it must not act as maker in maker-checker tests.
+- Analyst (`analyst`) and Officer (`licensing_officer`) keep their legacy role, which matches their SEC role and is read by has_role RLS paths.
+
+## Retest results
+1. Ownership/UBO blank names: cause found. Rows 5c1f0004/5c1f0005 are owned by a party (owned_party_id) with no owned_entity_id, and `_shared/report-generator.ts` enriches the owned name only from licensees. This is a relationship display issue, not missing data. The fix belongs in the backend generator, so it is BLOCKED pending approval.
+2. Report access (read-only preview): Super Admin 11 / 50 rows; QA Analyst 403 on both; Officer/Supervisor/Approver 0 rows (QA regulator scope); signed-out 401. PASS (4 cases).
+3–10: not executed this round.
+
+Cumulative: 8/123 features; 19/369 passed, 1 failed, 1 blocked, 348 remaining; 1/26 journeys.
