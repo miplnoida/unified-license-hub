@@ -181,3 +181,11 @@ Cumulative: 10/123 features; 36/369 passed, 1 failed, 1 blocked, 331 remaining; 
 - INCIDENT RISK E3-N5 (contained, no email sent): payment.received created 4 staff email rows that failed on a missing `receipt_number` placeholder before the QA check, scheduled to retry in 15 min. send-notification now re-checks QA origin from the stored log row on every direct/retry send, and the QA check resolves payments to their application (`_shared/qa-suppression.ts`); both functions redeployed 14:06 UTC, before the retry time.
 - Emails since 13:50 UTC: 0 sent. Suppressed: application.submitted.applicant, application.resubmitted.applicant (qa_suppressed). payment.received ×4 failed (placeholder), retry now QA-blocked.
 - Template defect DEF-E3-08: payment.received email needs `receipt_number`, which the simulated payment leaves empty.
+
+### E3 application journey — correction fix (2026-11-30 14:24–14:27 UTC)
+- Applied migration `e3_g01b_resubmission_editable` (owner approved): `application_draft_save` allow-list gains `resubmission_requested`; nothing else changed. SQL `sql-e3-g01b-resubmission-editable.sql`, rollback (verbatim prior definition) `sql-e3-g01b-resubmission-editable.rollback.sql`. DEF-E3-07 fixed.
+- PASS (browser, QA applicant): Submitted Forms → field corrected → Save Draft → "Form saved"; value persisted after reload.
+- PASS (DB read-only): Resubmit Application → status `submitted`, updated 14:25:40 UTC. Minor: the page did not show "Submitted" without reload (not yet confirmed as defect).
+- Resubmission email notices: reviewer row suppressed (no recipient); no email row to anyone.
+- **INCIDENT E3-N6:** at 14:15 UTC the system-health alert `system_health.smtp_failure_threshold` sent 3 emails to real staff (super_admin@, system_administrator@, rohit@mishainfotech.com), triggered by the 8 failed QA payment emails (receipt_number placeholder). QA origin is not carried into system-health alerts. Testing stopped. Not fixed.
+- Approval not run: no approval workflow on the QA category (still blocked) and testing stopped on E3-N6.

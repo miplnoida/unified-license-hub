@@ -162,6 +162,13 @@
       "when": 1796043145456,
       "tag": "0022_e3_qa_otp_capture",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796048687570,
+      "tag": "0023_e3_g01b_resubmission_editable",
+      "breakpoints": true
     }
   ]
 }
