@@ -33,3 +33,14 @@ Sweep 27 Nov: 132 remaining-module pages opened signed in, 0 page crashes. 8 wri
 
 **Not certified.** Write journeys outside Batch 1, workflow creation, ordinary-role access and the held security packages remain open.
 Approvals A–D: `consolidated-approval-request.md`.
+
+## Batch E1 — 2026-11-30 (approved fixes A, B, C, D4, E)
+| Item | Result | Evidence |
+|---|---|---|
+| A workflow create | **PASS (browser, persisted)** | QA super admin created `QA-E1 Workflow` (0ef0556b-e69c-48ce-be0b-cdd3a1247a5d) under QA-B1 Regulator; 1 step stored with JSON actions; added the Approve step action through Edit Steps; both still there after reload. Publish not run (notifications, see N2). |
+| B volatility | Applied; **1 of 3 PASS** | `fp_regulator_positions` 200. `correspondence_thread_feed` → missing column, `entity360_timeline` → blocked DELETE (B2, approval needed). |
+| C employee notice | **PASS** for the portal notice | No `entity.*_user_created` events for 4 QA employees. **Defect N1:** a separate `user.role_changed` event emailed 3 real Super Admins (12 emails). |
+| D4 form preview | **PASS (unit)** | `/preview/:versionId` now validates required/conditional fields; uploads are checked but not sent; test `formPreviewValidation.test.tsx`. Not browser-checked. |
+| E QA identities | Created through the UI | qa-e1-analyst (Licensing Analyst), qa-e1-officer (Licensing Officer), qa-e1-supervisor (Executive Supervisor), qa-e1-approver (Approver/Decision-Maker), all @yopmail.com; forced password change verified for analyst and supervisor. |
+| Role access (analyst, supervisor) | PASS (route-level) | Denied: /workflows, /admin/users, /admin/regulators, returns queue, correspondence. Open: dashboard, applications, licences, complaints, fee management (check: analyst has no fee permission). |
+| QA-B1 Regulator | Reactivated for QA testing | It now appears in the header regulator list; retire it again after testing. |
