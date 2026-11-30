@@ -140,3 +140,10 @@ Cumulative: 10/123 features; 27/369 passed, 2 failed, 0 blocked, 340 remaining; 
 - Retest 4 (application correction): **BLOCKED.** No QA applicant exists (the registry holds 4 QA staff + 1 deleted agent identity). Self-registration needs an emailed OTP: a QA (.invalid) address cannot receive it, and a real address would send a real email. Unblocking needs an approved way to create a QA applicant without sending email.
 
 Cumulative: 10/123 features; 33/369 passed, 1 failed (D3-F1 now passes), 1 blocked, 334 remaining; 2/26 journeys.
+
+## E3 — QA applicant created; Retest 4 started (2026-11-30 ~12:25 UTC)
+- QA applicant `qa-e3-applicant@qa.olras.invalid` (3222e52d) created through the admin `create-web-user` path with the system Applicant role and no email. It was auto-registered in `qa_identity_registry`, 2FA off, forced password change on. Emails sent: 0. PASS.
+- Browser: applicant signed in → forced password change → dashboard. PASS (2 cases). New Application wizard step 1 loads; QA-B1 sector → sub-sector → category cascade works. PASS.
+- **Retest 4 BLOCKED (configuration, not a defect):** the only isolated QA category (QA-B1 Category Edited) shows "No published forms found for this category", so Proceed to Forms stays disabled. Using a business sector would put a QA application into real officers' queues, so it was not done. Next step: publish a QA form for QA-B1 through Form Builder (Batch A journey), then continue the application → return for correction → save → resubmit.
+
+Cumulative: 10/123 features; 36/369 passed, 1 failed, 1 blocked, 331 remaining; 2/26 journeys.
