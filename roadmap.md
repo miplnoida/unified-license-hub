@@ -145,3 +145,7 @@
 - [ ] Public register anon EXECUTE — permission change, held
 - [x] 27 Nov: remaining-module read-only sweep (132 pages) + detail tabs; tracker .lovable/reviews/functional-tracker.md
 - [ ] 30 Nov / 1 Dec: QA write journeys per module, final regression, readiness status — needs a session started by the user
+
+## Emergency certification (deadline 1 Dec 2026 16:00 IST)
+- [x] Phase 0 baseline + consolidated approval request (`.lovable/reviews/certification-phase0-baseline.md`)
+- [ ] Awaiting approval: A, B, C, D1, D2, D3, D4, E (all holds and AML freeze unchanged)
