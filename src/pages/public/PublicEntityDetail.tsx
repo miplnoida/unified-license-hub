@@ -62,7 +62,6 @@ export default function PublicEntityDetail() {
                         {l.valid_until ? ` · until ${formatDateTime(l.valid_until)}` : ''}
                         {l.is_primary ? ' · primary' : ''}
                       </p>
-                      {l.conditions && <p className="mt-1 text-xs">Conditions: {l.conditions}</p>}
                     </div>
                   ))}
                 </div>

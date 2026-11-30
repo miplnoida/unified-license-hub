@@ -534,7 +534,7 @@ export function usePublicEntityDetail(slug?: string) {
       found: boolean; publication_policy_label?: string;
       former_names: Array<{ name: string; recorded_at: string }>;
       enforcement: Array<{ enforcement_type: string; status: string; date_opened: string | null }>;
-    }>('public_entity_register_detail', { _slug: slug }),
+    }>('public_entity_register_detail_public', { _slug: slug }),
   });
 }
 

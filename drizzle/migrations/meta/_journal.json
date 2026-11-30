@@ -134,6 +134,13 @@
       "when": 1796034274214,
       "tag": "0018_e2_d3_duplicate_rules_gate_scoring",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796036526964,
+      "tag": "0019_e3_public_register_detail_public",
+      "breakpoints": true
     }
   ]
 }

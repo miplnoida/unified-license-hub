@@ -67812,6 +67812,10 @@ export type Database = {
         Returns: Json
       }
       public_entity_register_detail: { Args: { _slug: string }; Returns: Json }
+      public_entity_register_detail_public: {
+        Args: { _slug: string }
+        Returns: Json
+      }
       public_entity_register_search: {
         Args: { _criteria?: Json }
         Returns: Json
