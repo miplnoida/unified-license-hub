@@ -114,3 +114,16 @@ Cumulative: 9/123 features; 22/369 passed, 1 failed, 0 blocked, 346 remaining; 1
 - Functional retests 3 (score effect) to 10 and batches A–D: not run this round.
 
 Cumulative: 9/123 features; 22/369 passed, 1 failed, 0 blocked, 346 remaining; 1/26 journeys.
+
+## E3 — Retest 3 + Journey 2: complaint intake → duplicate scoring → review (2026-11-30 ~12:10 UTC)
+Browser, Super Admin, no regulated entity; complainant email is a registered QA address. 3 new QA complaints only ("QA-E3 duplicate scoring check on-1/on-2/off-3").
+- Exact email ON: on-1 + on-2 → pair score 78 (email exact, subject 0.89, description 1.0), recommendation link. PASS.
+- Exact email OFF (UI switch, saved, reloaded): off-3 with the same email → no pair. PASS (rule switch changes the score). Switch restored ON via UI and confirmed after reload.
+- Review: pair listed "pending", then Link → "linked" after reload. PASS.
+- Notifications: 8 queue events, all qa_origin=true; 31 email dispatches all skipped, 0 sent; in-app delivered. PASS.
+- Fixed: Dismiss/Link/Merge were icon-only buttons with no name; they now have accessible names (frontend only). PASS.
+- **D3-F1 (FAIL, needs backend approval):** the "Run detection" button calls `detect_complaint_duplicates`, which uses fixed weights (email 40, complainant 30, institution 15, product 10, type 5) and ignores the rule switches and weights. Only the automatic on-create scoring honours them. Not changed.
+- Journey 2 (complaint intake → automatic duplicate scoring → officer review/link): COMPLETE.
+- Not run this turn: retests 4–10 and batches A–D.
+
+Cumulative: 10/123 features; 27/369 passed, 2 failed, 0 blocked, 340 remaining; 2/26 journeys.

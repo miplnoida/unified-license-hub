@@ -91,13 +91,13 @@ export function SuspectedDuplicatesTable() {
                     </Button>
                     {p.status === 'pending' && (
                       <>
-                        <Button size="sm" variant="ghost" disabled={decide.isPending} onClick={() => decide.mutate({ id: p.id, action: 'dismissed' })}>
+                        <Button size="sm" variant="ghost" disabled={decide.isPending} aria-label="Dismiss pair" title="Dismiss" onClick={() => decide.mutate({ id: p.id, action: 'dismissed' })}>
                           <XCircle className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" variant="outline" disabled={decide.isPending} onClick={() => decide.mutate({ id: p.id, action: 'linked' })}>
+                        <Button size="sm" variant="outline" disabled={decide.isPending} aria-label="Link pair" title="Link" onClick={() => decide.mutate({ id: p.id, action: 'linked' })}>
                           <Link2 className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: p.id, action: 'merged' })}>
+                        <Button size="sm" disabled={decide.isPending} aria-label="Merge pair" title="Merge" onClick={() => decide.mutate({ id: p.id, action: 'merged' })}>
                           <GitMerge className="h-4 w-4" />
                         </Button>
                       </>
