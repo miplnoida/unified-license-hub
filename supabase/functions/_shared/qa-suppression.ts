@@ -1,0 +1,41 @@
+// QA notification safety (approved N1a, E2). Temporary for the certification window.
+// External email is withheld when an event originates from QA activity: it
+// references a QA identity or the QA regulator, even if the recipient is real.
+// In-app notices still flow. Real business events are never affected.
+// Rollback: remove the import/calls in dispatch-notification-event and send-notification.
+
+export const QA_REGULATOR_IDS = new Set(["7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece"]);
+const QA_EMAIL_PATTERNS = [/^qa-e\d+[-a-z0-9]*@/i, /^agent-test\+[a-z0-9]+@example\.com$/i, /@qa\.olras\.invalid$/i];
+
+export function isQaEmail(email: unknown): boolean {
+  return typeof email === "string" && QA_EMAIL_PATTERNS.some((r) => r.test(email.trim()));
+}
+
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+
+function collectIds(v: unknown, out: Set<string>, depth = 0) {
+  if (depth > 4 || v == null) return;
+  if (typeof v === "string") { for (const m of v.match(UUID) || []) out.add(m.toLowerCase()); return; }
+  if (Array.isArray(v)) { v.forEach((x) => collectIds(x, out, depth + 1)); return; }
+  if (typeof v === "object") Object.values(v as Record<string, unknown>).forEach((x) => collectIds(x, out, depth + 1));
+}
+
+/** True when the event references a QA user, the QA regulator, or a record owned by either. */
+export async function isQaOriginated(admin: any, entityType: string | null | undefined, entityId: string | null | undefined, payload: unknown): Promise<boolean> {
+  const ids = new Set<string>();
+  collectIds(entityId, ids); collectIds(payload, ids);
+  if (!ids.size) return false;
+  const list = [...ids].slice(0, 50);
+  if (list.some((id) => QA_REGULATOR_IDS.has(id))) return true;
+  const { data: profs } = await admin.from("profiles").select("email").in("id", list);
+  if ((profs || []).some((p: any) => isQaEmail(p.email))) return true;
+  const { data: apps } = await admin.from("applications").select("applicant_id, regulator_id").in("id", list);
+  for (const a of apps || []) {
+    if (a.regulator_id && QA_REGULATOR_IDS.has(String(a.regulator_id))) return true;
+    if (a.applicant_id) {
+      const { data: p } = await admin.from("profiles").select("email").eq("id", a.applicant_id).maybeSingle();
+      if (isQaEmail(p?.email)) return true;
+    }
+  }
+  return false;
+}

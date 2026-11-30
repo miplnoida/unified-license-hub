@@ -19,6 +19,7 @@
 // - Never throws to caller; always returns 200 with a JSON summary.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isQaOriginated } from "../_shared/qa-suppression.ts";
 import { renderBrandedEmail, stripUnresolvedTemplateTokens } from "../_shared/email-layout.ts";
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 import { buildReturnNotificationPayload } from "../_shared/return-notification-payload.ts";
@@ -1364,6 +1365,7 @@ Deno.serve(async (req) => {
 
 
 
+      const qaOrigin = await isQaOriginated(admin, entity_type, entity_id, payload).catch(() => true);
       for (const userId of recipients) {
         const isDirectEmail = userId.startsWith("email:");
         const pref = isDirectEmail ? null : await effectivePreference(admin, userId, dispatchCfg.eventKey);
@@ -1523,6 +1525,14 @@ Deno.serve(async (req) => {
             }
             summary.sent++;
           } else if (channel === "email") {
+            if (qaOrigin) {
+              summary.skipped++;
+              await admin
+                .from("notification_dispatch_log")
+                .update({ status: "skipped", error: "qa_suppressed", error_details: { reason: "qa_origin_email_suppressed" }, last_attempt_at: new Date().toISOString() })
+                .eq("id", logId);
+              continue;
+            }
             const email = isDirectEmail
               ? userId.slice("email:".length)
               : await resolveRecipientEmail(admin, userId);

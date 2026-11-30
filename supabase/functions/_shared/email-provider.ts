@@ -1,3 +1,4 @@
+import { isQaEmail } from "./qa-suppression.ts";
 /**
  * Canonical outbound email provider router.
  *
@@ -287,6 +288,10 @@ export async function sendEmailWithFallback(
     hardFailure: hard, emailDeliveryFailed: true, attempts,
   });
 
+  if (isQaEmail(input.to)) {
+    attempts.push({ provider: "resend", ok: false, skippedReason: "qa_suppressed" } as ProviderAttempt);
+    return fail("qa_suppressed", true);
+  }
   if (!isValidRecipient(input.to)) {
     attempts.push({ provider: "resend", ok: false, skippedReason: "invalid_recipient" });
     return fail("invalid_recipient", true);

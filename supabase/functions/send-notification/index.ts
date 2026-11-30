@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isQaEmail } from "../_shared/qa-suppression.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logIntegration } from "../_shared/integration-log.ts";
 import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
@@ -55,6 +56,10 @@ serve(async (req) => {
 
     // ─── Direct email send path (used by dispatch-notification-event and admin Retry) ───
     if (body?.type === "email" && body?.to && body?.subject) {
+      if (isQaEmail(body.to)) {
+        if (body.dispatch_log_id) await supabase.from("notification_dispatch_log").update({ status: "skipped", error: "qa_suppressed" }).eq("id", body.dispatch_log_id);
+        return new Response(JSON.stringify({ success: false, skipped: "qa_suppressed" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       const emailConfig: EmailDeliveryConfig = await loadEmailDeliveryConfig(supabase);
       const logId: string | undefined = body.dispatch_log_id;
       const sendStarted = Date.now();
@@ -272,6 +277,10 @@ serve(async (req) => {
               .from("notifications")
               .update({ delivery_status: "failed"} as any)
               .eq("id", notif.id);
+            continue;
+          }
+          if (isQaEmail(profile.email)) {
+            await supabase.from("notifications").update({ delivery_status: "skipped" } as any).eq("id", notif.id);
             continue;
           }
           const queueSendStarted = Date.now();
