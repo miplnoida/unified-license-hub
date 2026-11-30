@@ -45,6 +45,9 @@ export async function isQaOriginated(admin: any, entityType: string | null | und
   if ((profs || []).some((p: any) => isQaEmail(p.email))) return true;
   const { data: pre } = await admin.from("pre_license_users").select("email").in("id", list);
   if ((pre || []).some((u: any) => isQaEmail(u.email))) return true;
+  // E3-N3b: registration workflow events carry only the registration id.
+  const { data: regs } = await admin.from("registrations").select("email").in("id", list);
+  if ((regs || []).some((r: any) => isQaEmail(r.email))) return true;
   const { data: apps } = await admin.from("applications").select("applicant_id, regulator_id").in("id", list);
   for (const a of apps || []) {
     if (a.regulator_id && QA_REGULATOR_IDS.has(String(a.regulator_id))) return true;
