@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { isQaEmail } from "../_shared/qa-suppression.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -74,6 +75,21 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ success: true }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // QA-only identity replacement: both old and new address must be QA patterns.
+    if (action === "replace_qa_email") {
+      const newEmail = String(updates?.email || "").trim().toLowerCase();
+      const { data: prof } = await supabaseAdmin.from("profiles").select("email").eq("id", user_id).single();
+      if (!isQaEmail(prof?.email) || !isQaEmail(newEmail) || !newEmail.endsWith("@qa.olras.invalid")) {
+        return new Response(JSON.stringify({ error: "Only QA identities can be moved to @qa.olras.invalid" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const { error: aErr } = await supabaseAdmin.auth.admin.updateUserById(user_id, { email: newEmail, email_confirm: true });
+      if (aErr) return new Response(JSON.stringify({ error: aErr.message }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      await supabaseAdmin.from("profiles").update({ email: newEmail, updated_at: new Date().toISOString() }).eq("id", user_id);
+      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     if (action === "delete") {

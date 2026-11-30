@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { isQaEmail } from "../_shared/qa-suppression.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -67,6 +68,12 @@ Deno.serve(async (req) => {
         .single();
 
       // Try to send notification email via send-notification function
+      // QA identities: never send the temporary password by email (E3 QA safety).
+      if (profile?.email && isQaEmail(profile.email)) {
+        return new Response(JSON.stringify({ success: true, message: "Password reset. QA identity: no email sent." }), {
+          status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       if (profile?.email) {
         try {
           // Insert a notification record

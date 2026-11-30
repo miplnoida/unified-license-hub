@@ -70,3 +70,9 @@ Still held: D2, SEC-01 A/B/C, AML-CLOSE-08/09. Maker-checker journeys still need
 
 Cumulative (E2E browser only): features 7/123 pass · test cases 15 pass / 1 fail / 0 blocked / 353 remaining of 369 · journeys 1/26 (E1 workflow). External emails this batch: 0.
 Open blockers: QA identities inactive (needed for G01, maker-checker, denial tests, D1 persisted assessment).
+
+## E3 — QA account reactivation (2026-11-30)
+- 4 QA staff moved from public yopmail addresses to controlled `@qa.olras.invalid` identities (QA-only `replace_qa_email` action in manage-web-user; refuses non-QA accounts).
+- Passwords rotated server-side; toggle-user-status now never emails a temporary password to QA identities. Old sessions invalid after ban + password change. force_password_change=true.
+- Reactivated; all 4 sign in. QA Approver: no legacy role. Analyst/Officer/Supervisor: one legacy role + one SEC role each. Non-skipped email dispatches in window: 0.
+- Pending retests 1–10 and batches A–D: not yet executed in this round. Counts unchanged: 7/123 features, 15/369 passed, 1 failed, 353 remaining, 1/26 journeys.
