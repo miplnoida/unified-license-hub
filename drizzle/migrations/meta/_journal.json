@@ -155,6 +155,13 @@
       "when": 1796040862590,
       "tag": "0021_e3_d3f1_detect_canonical",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796043145456,
+      "tag": "0022_e3_qa_otp_capture",
+      "breakpoints": true
     }
   ]
 }

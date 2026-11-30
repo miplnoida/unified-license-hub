@@ -35200,6 +35200,54 @@ export type Database = {
         }
         Relationships: []
       }
+      qa_otp_capture_settings: {
+        Row: {
+          enabled: boolean
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      qa_registration_otp_capture: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string
+          id: string
+          purpose: string
+          read_at: string | null
+          user_email: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          purpose: string
+          read_at?: string | null
+          user_email: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          purpose?: string
+          read_at?: string | null
+          user_email?: string
+        }
+        Relationships: []
+      }
       rbac_module_scopes: {
         Row: {
           created_at: string
@@ -67877,6 +67925,13 @@ export type Database = {
       }
       purge_expired_audit_exports: { Args: never; Returns: number }
       qa_identity_email_match: { Args: { _e: string }; Returns: boolean }
+      qa_registration_otp_read: {
+        Args: { _email: string }
+        Returns: {
+          code: string
+          expires_at: string
+        }[]
+      }
       rbac_delete_role: { Args: { _role_id: string }; Returns: Json }
       rbac_reclassify_roles: { Args: never; Returns: Json }
       rbac_save_role: { Args: { _payload: Json }; Returns: Json }

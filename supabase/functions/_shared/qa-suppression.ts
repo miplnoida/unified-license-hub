@@ -29,6 +29,11 @@ export async function isQaOriginated(admin: any, entityType: string | null | und
     const { data: q } = await admin.from("notification_event_queue").select("qa_origin").eq("id", queueId).maybeSingle();
     if (q?.qa_origin === true) return true;
   }
+  // Events about a QA registrant carry its @qa address but no profile id yet
+  // (e.g. registration.new_submission), so a QA address in the payload also
+  // withholds external email. Suppression only ever withholds; it never sends.
+  const p = (payload || {}) as Record<string, unknown>;
+  if ([p.email, p.applicant_email, p.recipient_email, p.user_email].some(isQaEmail)) return true;
   const ids = new Set<string>();
   collectIds(entityId, ids); collectIds(payload, ids);
   if (!ids.size) return false;
@@ -38,6 +43,8 @@ export async function isQaOriginated(admin: any, entityType: string | null | und
   if ((reg || []).length) return true;
   const { data: profs } = await admin.from("profiles").select("email").in("id", list);
   if ((profs || []).some((p: any) => isQaEmail(p.email))) return true;
+  const { data: pre } = await admin.from("pre_license_users").select("email").in("id", list);
+  if ((pre || []).some((u: any) => isQaEmail(u.email))) return true;
   const { data: apps } = await admin.from("applications").select("applicant_id, regulator_id").in("id", list);
   for (const a of apps || []) {
     if (a.regulator_id && QA_REGULATOR_IDS.has(String(a.regulator_id))) return true;

@@ -94,6 +94,24 @@ Deno.serve(async (req) => {
     let providerError: string | null = null;
     const providerStatus: number | null = null;
 
+    // QA-only: @qa.olras.invalid addresses cannot receive mail. While the
+    // capture switch is on, the code goes to a service-role-only mailbox that
+    // only a super admin can read (qa_registration_otp_read). Expiry,
+    // single-use verification and rate limiting above are unchanged.
+    const isQaAddress = /^[^@\s]+@qa\.olras\.invalid$/i.test(email.trim());
+    if (isQaAddress && channel === "email") {
+      const { data: cfg } = await supabaseAdmin.from("qa_otp_capture_settings").select("enabled").eq("id", true).maybeSingle();
+      if (!cfg?.enabled) {
+        return new Response(JSON.stringify({ error: "Verification email could not be sent. Please contact support or try again later." }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const { error: capErr } = await supabaseAdmin.from("qa_registration_otp_capture").insert({ user_email: email.trim(), purpose, code: otp, expires_at: expiresAt });
+      if (capErr) {
+        console.error("QA OTP capture failed");
+        return new Response(JSON.stringify({ error: "Failed to generate OTP" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ success: true, message: "Verification code sent" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     if (channel === "email") {
       try {
         const purposeLabels: Record<string, string> = {
