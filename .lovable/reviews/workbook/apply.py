@@ -1,4 +1,4 @@
-"""Applies recorded results to the master certification workbook. Never downgrades or overwrites a PASS; keeps sheets, IDs and formulas."""
+"""Applies recorded results to the master certification workbook. Never downgrades a PASS except through an explicit, recorded 'corrections' entry; keeps sheets, IDs and formulas."""
 import json, glob, openpyxl, collections, sys
 P='/mnt/documents/OLRAS_Master_Certification-E3.xlsx'
 wb=openpyxl.load_workbook(P)
@@ -19,6 +19,8 @@ for f in sorted(glob.glob('.lovable/reviews/workbook/batch-*.json')):
         if not r: print('UNKNOWN TEST',tid); continue
         if r[7].value=='PASS' and st!='PASS': continue
         r[7].value=st; r[8].value=actual; r[9].value=evid; r[10].value='Agent (E3)'; r[12].value=gap or None; r[13].value=b['date']
+    for tid,(st,actual,evid,gap) in b.get('corrections',{}).items():
+        r=rows[tid]; r[7].value=st; r[8].value=actual; r[9].value=evid; r[10].value='Agent (E3)'; r[12].value=gap or None; r[13].value=b['date']
     for jid,(st,actual,evid,gap) in b.get('journeys',{}).items():
         r=jrows[jid]; r[6].value=st; r[7].value=actual; r[8].value=evid; r[9].value='Agent (E3)'; r[11].value=gap or None
     for d in b.get('defects',[]):

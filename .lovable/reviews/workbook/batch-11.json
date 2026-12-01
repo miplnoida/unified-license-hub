@@ -1,0 +1,291 @@
+{
+ "date": "2026-12-01",
+ "tests": {
+  "T07-03-A": [
+   "Blocked",
+   "'Create Primary User' on the institution's Web Users tab, used by the QA licensing officer, was refused (403 Forbidden, message 'Edge Function returned a non-2xx status code'); 'Assign' lists no eligible user. No QA account holds the user-creation permission and none was granted. No portal user exists; nothing was created.",
+   "EV-E3-26",
+   "DEF-E3-80, DEF-E3-51"
+  ],
+  "T07-07-B": [
+   "Partial",
+   "Pre-licence account opening the returns service is shown 'Available to licensed institutions' and cannot file. Cross-entity boundary for portal users not exercised (no portal user).",
+   "EV-E3-26",
+   "DEF-E3-80"
+  ],
+  "T08-01-A": [
+   "Partial",
+   "The new-application fee (EC$ 10.00, Application Fee) assessed on 30 Nov is shown to the applicant with its breakdown. Renewal and variation fees, currency rules and schedule version not verified.",
+   "EV-E3-27",
+   ""
+  ],
+  "T08-02-A": [
+   "Partial",
+   "Applicant sees the completed simulated payment (TXN-1796047347-3DD82F) with fee breakdown; invoice INV-2026-000027 downloads as a PDF carrying receipt RCT-2026-000120, amount, method and reference. No separate receipt download is offered; staff payment verification not exercised because QA staff see no payments (DEF-E3-82). No new payment made this round.",
+   "EV-E3-27",
+   "DEF-E3-82"
+  ],
+  "T08-02-B": [
+   "Partial",
+   "Payment records: signed-out caller refused (401); analyst, officer and approver read 0 rows; applicant reads only their own. Read checks only; no change attempted.",
+   "EV-E3-27",
+   ""
+  ],
+  "T09-03-A": [
+   "Blocked",
+   "No return can be filed: the QA institution has no portal user (DEF-E3-80) and no return rules.",
+   "EV-E3-26",
+   "DEF-E3-80, DEF-E3-51"
+  ],
+  "T12-01-A": [
+   "Blocked",
+   "'Generate Initial Supervisory Profile' on the institution's Supervisory Plan tab is refused (403 legacy_path_retired) with no message shown; the governed plan-creation operation has no screen for a prudential plan. No plan created.",
+   "EV-E3-28",
+   "DEF-E3-81"
+  ],
+  "T12-01-B": [
+   "Partial",
+   "Plan records: signed-out caller refused (401); applicant reads 0. Staff read all 29 plans including other institutions' (DEF-E3-83, scope to confirm). Read checks only.",
+   "EV-E3-28",
+   "DEF-E3-83"
+  ],
+  "T16-01-C": [
+   "Partial",
+   "Capture COR-2026-000018 persists as inbound. A reply draft was saved, persisted after reload and audited as staff / external outbound. Sending not exercised (DEF-E3-84); delivery panel wording DEF-E3-46b.",
+   "EV-E3-28",
+   "DEF-E3-46b, DEF-E3-84"
+  ],
+  "T13-04-A": [
+   "PASS",
+   "Workpaper WP-001 recorded and independently reviewed; finding raised from it; DRAFT report prepared, reviewed, approved by a different person and issued to the entity. No final report record was produced (see T13-06, DEF-E3-62).",
+   "EV-E3-18",
+   ""
+  ]
+ },
+ "corrections": {
+  "T13-06-A": [
+   "Partial",
+   "Examination reached Closed, but it passed the final-report stage with only the draft report on record and with a hidden draft finding still open (DEF-E3-60, DEF-E3-62). Corrected from PASS on reconciliation.",
+   "EV-E3-18",
+   "DEF-E3-60, DEF-E3-62"
+  ]
+ },
+ "journeys": {
+  "J07": [
+   "Blocked",
+   "Portal user cannot be provisioned by the QA team through the supported screen (DEF-E3-80); pre-licence boundary notice confirmed.",
+   "EV-E3-26",
+   "DEF-E3-80, DEF-E3-51"
+  ],
+  "J08": [
+   "Partial",
+   "Existing simulated payment, fee breakdown and invoice verified for the applicant. Discounts, exemptions, reconciliation, refunds and staff verification not exercised (no fee or finance role in the QA team).",
+   "EV-E3-27",
+   "DEF-E3-82"
+  ],
+  "J09": [
+   "Blocked",
+   "No portal user and no return rules for the QA institution.",
+   "EV-E3-26",
+   "DEF-E3-80"
+  ],
+  "J12": [
+   "Blocked",
+   "No working screen creates a prudential supervisory plan (DEF-E3-81).",
+   "EV-E3-28",
+   "DEF-E3-81"
+  ],
+  "J16": [
+   "Partial",
+   "Capture, routing, classification and a reply draft with audit completed. Sending, templates, delivery and SLA escalation not exercised.",
+   "EV-E3-28",
+   "DEF-E3-84"
+  ]
+ },
+ "defects": [
+  [
+   "DEF-E3-75",
+   "E3-N8 / T16-06",
+   "16",
+   "High",
+   "SOURCE-CONFIRMED. The notification QA-origin trigger sets qa_origin=false on any unexpected exception and when origin cannot be determined. Source: trg_notification_queue_qa_origin (migration 0032, lines 28-31). Fix: store unknown as unclassified, hold unclassified email in the dispatcher, alert on trigger failure. Depends on dispatcher change.",
+   "Unknown origin is held, never treated as genuine",
+   "Unknown origin is released as genuine activity",
+   "Open",
+   "Dev",
+   "",
+   "",
+   null
+  ],
+  [
+   "DEF-E3-76",
+   "T13-01",
+   "13",
+   "High",
+   "SOURCE-CONFIRMED + PARTLY RUNTIME. examination_create takes institution, regulator, initial stage and lead examiner from the request; only the general manage-examination permission and engagement type are checked (migration 0030/0031). Runtime: the QA officer, assigned only to the QA institution, reads 30 examinations of other institutions (cumulative role scope to confirm). Out-of-scope creation not attempted: success would create a record on a real institution. Fix: require regulatory scope for the institution, derive regulator, force stage planned, check lead examiner authority.",
+   "Institution scope, lead examiner eligibility and initial stage enforced server-side",
+   "No such checks in the function; out-of-scope examinations readable",
+   "Open",
+   "Dev",
+   "",
+   "EV-E3-28",
+   null
+  ],
+  [
+   "DEF-E3-77",
+   "T06-04 / T06-05",
+   "06",
+   "High",
+   "SOURCE-CONFIRMED + RUNTIME (root cause of DEF-E3-31). Variation and appeal visibility accept the older staff-role test (is_internal_staff_user) without the licence-view permission; scope and external exclusion apply. Source: migration 0030 lines 136-140, 161-165, 184-188. Fix: require license_management.view on both branches after the owner confirms which older roles keep access.",
+   "Licence-view permission required",
+   "Older staff role alone is enough",
+   "Open",
+   "Dev",
+   "",
+   "",
+   null
+  ],
+  [
+   "DEF-E3-78",
+   "T18-05",
+   "18",
+   "High",
+   "SOURCE-CONFIRMED; RUNTIME NOT VERIFIED (scheduler not run by instruction). run-scheduled-reports reads due schedules and executes them with the service-role client, attributing the result to the creator without re-checking the creator's permission or scope. Source: supabase/functions/run-scheduled-reports/index.ts lines 36-82. Fix: run through the caller-scoped generator as the owner; skip and log if the owner is inactive or no longer permitted.",
+   "Scheduled run limited to the owner's current permission and scope",
+   "Full-access run",
+   "Open",
+   "Dev",
+   "",
+   "",
+   null
+  ],
+  [
+   "DEF-E3-79",
+   "T16-01",
+   "16",
+   "Medium",
+   "REQUIRES RUNTIME VERIFICATION. create_correspondence_thread gained an 18th argument (A5). Verified: one app caller (src/hooks/useCorrespondence.ts line 382) sends the flag only for staff capture; grants re-issued; a reply draft is audited as staff / external outbound. Not verified: an outgoing message sent end to end, the 11-argument version, capture-on-behalf audit wording.",
+   "Existing callers, grants, outgoing mail and audit unaffected",
+   "Partly verified",
+   "Open",
+   "QA",
+   "",
+   "EV-E3-28",
+   null
+  ],
+  [
+   "DEF-E3-80",
+   "T07-03",
+   "07",
+   "High",
+   "'Create Primary User' is offered to a licensing officer but the server requires user_management.create (403); the screen shows a raw technical message. No QA account holds that permission, so the supported provisioning process could not be completed by the test team. Source: src/components/entity-detail/WebUsersTab.tsx, supabase/functions/create-web-user/index.ts line 17. Fix: hide the button without the permission and show a plain refusal; for testing, an authorised administrator provisions the QA Primary User through this screen. Licence issuance not to be redesigned without a confirmed requirement.",
+   "Button shown only to permitted users; clear refusal",
+   "Button shown; raw error",
+   "Open",
+   "Dev / Owner",
+   "",
+   "EV-E3-26",
+   null
+  ],
+  [
+   "DEF-E3-81",
+   "T12-01",
+   "12",
+   "High",
+   "'Generate Initial Supervisory Profile' calls bootstrap_supervisory_profile, which is retired (403 legacy_path_retired), and shows no message. The governed supervisory_plan_create (src/lib/prudentialGovernedOps.ts line 194) has no caller on any prudential screen. Source: src/components/entity-detail/SupervisoryPlanTab.tsx line 87. Fix: wire the tab to the governed create operation and surface refusals.",
+   "A prudential plan can be created from a supported screen",
+   "No working creation path",
+   "Open",
+   "Dev",
+   "",
+   "EV-E3-28",
+   null
+  ],
+  [
+   "DEF-E3-82",
+   "T08-02",
+   "08",
+   "Medium",
+   "Payments & Receipts shows 0 payments to the licensing officer, approver and analyst although the QA application's payment exists (policy to confirm: which staff role verifies payments).",
+   "Authorised staff can see and verify the payment",
+   "No staff test role sees it",
+   "Open",
+   "Owner",
+   "",
+   "EV-E3-27",
+   null
+  ],
+  [
+   "DEF-E3-83",
+   "T12-01",
+   "12",
+   "Medium",
+   "Supervisory plans list returns all 29 plans, including other institutions' and the frozen AML test drafts, to officer, approver and analyst (scope to confirm).",
+   "Plans limited to the user's regulatory scope",
+   "All plans listed",
+   "Open",
+   "Dev",
+   "",
+   "EV-E3-28",
+   null
+  ],
+  [
+   "DEF-E3-84",
+   "T16-04",
+   "16",
+   "Medium",
+   "SOURCE-CONFIRMED. send-correspondence has no test-origin hold, unlike send-notification, so sending a reply was not exercised. Source: supabase/functions/send-correspondence/index.ts. Fix: apply the shared QA suppression check before dispatch.",
+   "Test-origin correspondence is held",
+   "No hold in the function",
+   "Open",
+   "Dev",
+   "",
+   "",
+   null
+  ]
+ ],
+ "evidence": [
+  [
+   "EV-E3-26",
+   "T07-03, T07-07, T09-03, J07, J09",
+   "preview, browser",
+   "working tree",
+   "none",
+   "QA Officer; QA pre-licence registrant",
+   "2026-12-01",
+   "tracker 09:30 UTC",
+   "create-web-user 403; no profile for qa-e3-pu1; /entity/returns notice",
+   "blocked as recorded",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-27",
+   "T08-01, T08-02, J08",
+   "preview, browser + read-only calls",
+   "working tree",
+   "none",
+   "QA registrant; officer, approver, analyst; signed out",
+   "2026-12-01",
+   "tracker 09:27 UTC",
+   "payment TXN-1796047347-3DD82F; invoice INV-2026-000027 / RCT-2026-000120; staff 0 rows; signed-out 401",
+   "partial as recorded",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-28",
+   "T12-01, T16-01, T13-01, J12, J16",
+   "preview, browser + read-only calls",
+   "working tree",
+   "none",
+   "QA Officer, Approver, Analyst",
+   "2026-12-01",
+   "tracker 09:31-09:34 UTC",
+   "bootstrap_supervisory_profile 403; draft message d3dfe5d1 on COR-2026-000018; officer reads 30 other-institution examinations",
+   "blocked / partial as recorded",
+   "Agent (E3)",
+   null
+  ]
+ ]
+}
