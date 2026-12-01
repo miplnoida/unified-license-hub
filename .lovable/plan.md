@@ -18,3 +18,15 @@ Approving this starts the handover immediately. It contains documentation and an
 - E3 final handover (new)
 - Defect register (consolidated by root cause)
 - Readiness report and workbook (only corrected if a mismatch is found)
+
+## Additional requirements (owner, 3:19 PM IST)
+
+- Regression record: exact repository commit, tests executed, passed, failed, skipped and excluded; historical failures separated from new ones. The run is stopped safely if it threatens the deadline, and incomplete checks are named.
+- Email incidents: every incident from E1 through E3-N8, with QA-originated emails separated from legitimate business notices.
+- Unapproved changes: every one across the whole execution, including backend deployments, notification safeguards, temporary roles and supervisory assignments.
+- Backlog split into: confirmed implementation defects; security and authorisation defects; missing business configuration; external integration dependencies; untested functionality; business-owner decisions.
+- Workbook keeps all original sheets, formulas, feature IDs, test IDs and journey IDs.
+- No passwords, codes, tokens or other credentials in any document.
+- Notification safeguards stay active; no rollback, record deletion or account deactivation is executed.
+- Final deliverables are provided as downloadable files.
+- Verdict: NO-GO for production and certification.
