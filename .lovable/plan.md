@@ -1,71 +1,71 @@
-# Final functional completion — 1 December 2026 (deadline 4:00 PM IST, report by 3:45 PM)
+# Final functional completion — 1 December 2026
 
-This is the approval sheet for the two backend changes you asked me to submit, plus the fixed run order. Approving it starts execution at once; nothing below needs another round.
+Deadline 4:00 PM IST; workbook and readiness report by 3:45 PM IST. Expected test-originated external emails: zero.
 
-## Checked this morning (read-only)
+Your second file approves the work. This sheet only records the exact changes with your conditions folded in; approving it switches me to building and execution starts with step 1. There is no further planning round.
 
-- **Second email incident, not previously reported (E3-N6b):** the same "email delivery failures" warning went out again at 15:01 UTC on 30 Nov to super_admin@, system_administrator@ and rohit@mishainfotech.com. Cause is the same 4 failed test payment emails. Total for E3-N6: 6 emails. No failed emails exist in the last 60 minutes, so it is not repeating now.
-- The 11 "prudential breach" emails at 00:01 UTC today are the routine daily business alert (11 per day since at least 26 Nov), not caused by testing.
-- **Missing receipt number (DEF-E3-08) cause confirmed:** the payment notice reads the receipt number from the payment row, which is empty. The receipt (RCT-2026-000120) is issued separately a moment after the payment completes, so the notice never has it. This affects every payment, not only test ones.
-- APP-2026-002020 is Submitted (resubmitted 14:25 UTC), with no workflow attached. No approval workflow of the "Pre Application" kind exists for the test regulator; the only test workflow is the registration one.
+## Confirmed this morning (read-only)
 
-## Changes for approval
+- **E3-N6b:** the "email delivery failures" warning repeated at 15:01 UTC on 30 Nov to the same 3 real addresses (6 emails in total for E3-N6). No failed emails in the last 60 minutes, so it is not repeating now.
+- The 11 "prudential breach" emails at 00:01 UTC today are the routine daily business alert (11 a day since at least 26 Nov). They are reported separately and left alone.
+- **Receipt number cause:** the payment notice wording already copes with a missing receipt number (that sentence is simply left out). It fails only because the receipt number is also listed as mandatory, and the receipt is issued a moment after the payment completes. This affects real payments too.
+- **New risk found:** when a notice fails 5 retries, a "repeated failure" warning is raised that names only the notice, not the test record behind it. It would reach real administrators. Closed in change 1.
+- APP-2026-002020 is Submitted with no workflow attached; no "Pre Application" workflow exists for the test regulator.
 
-### 1. E3-N6 — test failures must not raise system-health emails
-- The health monitor will leave out failed notices that come from test activity before it counts email and text-message failures. It uses the same test-origin check already used for all other notices.
-- Genuine failures are counted exactly as now, with the same threshold (3 in 60 minutes) and the same recipients.
-- If the test-origin check itself cannot run for a row, that row is left out and logged. This is temporary for the certification window.
-- Undo: redeploy the monitor from the current saved version.
+## Approved changes, with your conditions
 
-### 2. DEF-E3-08 — receipt number in payment notices
-- The payment notice will take the receipt number from the payment row, then from the issued receipt, then fall back to the transaction reference (the same fallback the payment screens already use).
-- No payment, invoice or receipt record is changed. Only notices created after the change are affected.
-- Effect to be aware of: real payment-received emails that currently fail for this reason will start being delivered to real payers and staff, which is the intended behaviour.
-- Undo: restore the current rule, saved word for word before applying.
+### 1. Test failures must not raise system-health emails (E3-N6, E3-N6b)
+- The health monitor leaves confirmed test-origin failures out of the email and text-message failure counts.
+- Genuine failures keep the same threshold (3 in 60 minutes), recipients, wording and timing.
+- Rows whose origin cannot be established are not sent outside, and are not dropped: each run reports separate counts for genuine, test and unclassified failures in the monitor's own log.
+- The test-origin check also follows a failed notice back to the record it was about, so "repeated failure" warnings from test notices stay inside.
+- Checks: the existing failed test rows raise nothing (no email); an isolated test proves 3 genuine failures still raise the alert and that test rows never count.
+- Undo: redeploy the three functions from saved version 171673e30.
 
-## Run order after approval
+### 2. Receipt number in payment notices (DEF-E3-08)
+- The notice uses the real receipt number when one exists, from the payment or the issued receipt.
+- When none is issued yet, the receipt sentence is left out as the wording already intends, and the transaction reference is carried separately as the payment reference. It is never labelled a receipt number.
+- A detail is treated as mandatory only when the wording uses it outside its own "only if present" section.
+- No payment, invoice, receipt or stored notice wording is changed. Old failed notices are not retried by hand, and test ones stay blocked on automatic retry.
+- Effect on real users: genuine payment-received emails that fail today will start being delivered.
+- Undo: restore the current payment rule, saved word for word, and redeploy the notice dispatcher from 171673e30.
 
-1. Save both changes and their undo files, apply them, then confirm with the existing failed test rows that the monitor raises nothing.
-2. Create a test-only approval workflow (Pre Application kind, test regulator, test category) in the Workflow screens: maker step for the test officer, checker step for the test approver. Publish only this test workflow.
-3. Continue APP-2026-002020: route it, maker action, checker approval, with refusals checked for self-approval, the test analyst and a signed-out caller.
-4. Issue the licence; check Entity 360, the public register, licensee sign-in, then one renewal and one variation with the fee actually assessed and stored.
-5. Remaining modules in this order, one real write journey each where test records allow it: Returns, Complaints to Investigations to Enforcement to Appeals, Examinations to Findings to Remediation, Prudential, Risk, Planning, Correspondence, Documents, Reports.
-6. Frontend defects fixed as found: DEF-E3-04 (regulator switcher), DEF-E3-05b (currency label), E3-REG-01 (step name placeholder) if it is a screen-side cause.
-7. Backend defects prepared with exact change and undo, not applied without your approval: DEF-E3-05, D3-F2, D3-F3, SEC-E3-01, scheduled-report owner scope, draft-save regulator and licence-type check, manual duplicate detection regulator scope.
-8. From 3:00 PM IST: reconcile the tracker with the workbook, fill in Test, Feature and Journey IDs, results, defects and evidence, and write the module-wise readiness report. Both delivered by 3:45 PM.
+## Run order
 
-## Rules that stay in force
+1. Save both changes and undo files, apply, run the checks above.
+2. Before each journey: confirm its notices are recognised as test-origin. After each: record events raised, emails suppressed, in-app delivered, emails sent, failed or pending.
+3. Create and publish the test-only Pre Application workflow (test regulator and category; test officer as maker, test approver as checker).
+4. APP-2026-002020: routing, maker action, checker approval, remarks, history; refusals for self-approval, test analyst, signed-out caller and editing while submitted.
+5. Licence issue, Entity 360, public register, licensee sign-in; then renewal and variation with the fee assessed, stored and paid by simulated payment; D1 checked on a real stored test assessment.
+6. Remaining modules in your order A to J, at least one real write journey each, more as time allows; pending Retests 4–10, Batches A–D and B2 retests.
+7. Screen-side defects fixed and retested as found: DEF-E3-04, DEF-E3-05b, E3-REG-01 if screen-side, status refresh after resubmission.
+8. Backend defects written up with exact change, impact and undo, not applied: DEF-E3-05, D3-F2, D3-F3, SEC-E3-01, scheduled-report owner scope, draft-save authorisation, duplicate-detection regulator scope, and anything new.
+9. From 3:00 PM IST: reconcile tracker and workbook, then the ten deliverables you listed.
 
-- Any email to a real address stops testing immediately.
-- Read-only checks are never counted as write journeys; one passed feature never passes a module; anything not run stays "Not tested".
-- With about five and a half hours left, all 369 cases will not be run. The report will show true counts, and frozen AML items stay frozen.
-- D2, SEC-01 A/B/C and AML-CLOSE-08 untouched. No app publishing. No changes to existing business records.
-- Left in place until you say otherwise: test fee, test sector on public registration, test sign-up code mailbox.
+## Standing rules
+
+- A test email to a real address stops that path at once; unrelated safe testing continues.
+- Super-admin success is not evidence for ordinary roles. Read-only checks and screen loads are not write passes. Untested stays "Not tested".
+- All 369 cases will not fit in the time left; counts will be the true ones.
+- D2, SEC-01 A/B/C and AML-CLOSE-08 untouched. No app publishing, no scheduler changes, no shared role changes, no changes to existing business records, no real payments.
+- Test accounts, form, fee, workflows, taxonomy and sign-up code mailbox stay in place; cleanup goes in the final checklist.
 
 ## Technical details
 
-**Change 1** — `supabase/functions/notification-system-health-monitor/index.ts`, delivery-failure block:
-```ts
-import { isQaOriginated } from "../_shared/qa-suppression.ts";
-// select adds: entity_type, entity_id, payload
-const genuine: any[] = [];
-for (const r of fails || []) {
-  const qa = await isQaOriginated(admin, r.entity_type, r.entity_id, r.payload)
-    .catch((e) => { console.error("qa origin check", e?.message || e); return true; });
-  if (!qa) genuine.push(r);
-}
-const email = genuine.filter((r) => r.channel === "email");
-const sms = genuine.filter((r) => r.channel === "sms");
-```
-Thresholds, event keys, payloads and idempotency suffixes unchanged. Files: `.lovable/reviews/rollback-e3-n6-health-monitor.md`.
+**Change 1**
+- `notification-system-health-monitor/index.ts`: select adds `entity_type, entity_id, payload`; each failed row classified with `isQaOriginated` (error → `unclassified`); only `genuine` rows feed the SMTP/SMS thresholds; response and log add `{ genuine, qa_excluded, unclassified }`. Classification split into a pure helper with a Deno test.
+- `_shared/qa-suppression.ts`: ids matching `notification_dispatch_log.id` are expanded to that row's `entity_id` and payload ids before the existing checks. Redeploy `dispatch-notification-event`, `send-notification`, monitor.
+- Files: `.lovable/reviews/rollback-e3-n6-health-monitor.md`.
 
-**Change 2** — migration `e3_def08_payment_receipt_number`, `public.trg_notify_payment()` only; trigger, events and all other payload keys unchanged:
+**Change 2**
+- Migration `e3_def08_payment_receipt_number`, `public.trg_notify_payment()` only:
 ```sql
--- added declaration: v_rcpt text;
+-- v_rcpt text;
 SELECT receipt_number INTO v_rcpt FROM public.payment_receipts
  WHERE payment_id = NEW.id AND voided_at IS NULL ORDER BY created_at LIMIT 1;
-v_rcpt := coalesce(NULLIF(NEW.receipt_number,''), v_rcpt, NULLIF(NEW.transaction_ref,''), '');
--- notif_enqueue reference argument: coalesce(NULLIF(v_rcpt,''), v_ref)
--- payload: 'receipt_number', v_rcpt
+v_rcpt := coalesce(NULLIF(NEW.receipt_number,''), v_rcpt, '');
+-- reference arg: coalesce(NULLIF(v_rcpt,''), NEW.transaction_ref, v_ref)
+-- payload: 'receipt_number', v_rcpt, 'payment_reference', coalesce(NEW.transaction_ref,'')
 ```
-Files: `.lovable/reviews/sql-e3-def08-receipt-number.sql` and `.rollback.sql` (current definition verbatim).
+- `dispatch-notification-event/index.ts`, `missingTokensFor`: a declared token is not "missing" when every use of it in subject and body sits inside its own `{{#token}}…{{/token}}` section.
+- Files: `.lovable/reviews/sql-e3-def08-receipt-number.sql`, `.rollback.sql` (current definition verbatim), `rollback-e3-def08-dispatcher.md`.
