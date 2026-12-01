@@ -1,4 +1,4 @@
--- DEF-E3-12 PROPOSED, NOT APPLIED (needs owner approval).
+-- DEF-E3-12 APPROVED by owner 2026-12-01 05:37 UTC; applied as written.
 -- QA-only declaration: fit & proper is not a licensing prerequisite for the QA-B1 Regulator (7ddec9a7…).
 -- Mirrors the single existing baseline row (regulator 8dd8ac87…). No other regulator is affected.
 INSERT INTO public.licensing_gate_configs (gate_key, applicability, regulator_id, notes, is_active, created_by)
