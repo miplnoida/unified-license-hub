@@ -1,17 +1,26 @@
 # Roadmap
 
 ## E4 Batch 1 — Safe testing environment (approved 2026-12-01)
-- [ ] A1 Destructive reset switched off; record counts unchanged.
-- [ ] B1 Three notification origin states (genuine / qa / unknown) stamped server-side.
-- [ ] B2-B4 Origin gate inside the shared email sender; all callers and test-send functions pass origin; offline mocked-provider tests.
-- [ ] C Read-only classification of 800 processing / 72 failed email rows.
+- [x] A1 Destructive reset switched off; record counts unchanged.
+- [x] B1 Three notification origin states (genuine / qa / unknown) stamped server-side.
+- [x] B2-B4 Origin gate inside the shared email sender; all callers and test-send functions pass origin; offline mocked-provider tests.
+- [x] C Read-only classification of 800 processing / 72 failed email rows (superseded by the full classification below).
 - [ ] D Read-only trace of all correspondence sending paths; gate on send-correspondence.
 - [ ] E QA accounts and explicitly listed one-time role grants.
 - [ ] F Synthetic institution B (QA-B1) and regulator QA-B2 with institution C; cross-scope negative tests.
 - [ ] G Document scanning — blocked: owner must supply scanning service address and key (Route 1).
 - [ ] H Simulated payment isolation confirmed before any payment journey.
-- [ ] I Verification scripts classified; offline regression compared with the four known failures.
-- [ ] Evidence report and GO/NO-GO for Batch 2.
+- [x] I Verification scripts classified; offline regression compared with the four known failures.
+- [ ] Completion approval (2026-12-01): sign-in + effective permissions for five QA employees — QA administrator verified; other four blocked: no credentials held, waits on owner decision (replacement accounts or owner reset).
+- [x] Classify all 800 processing / 205 failed / 617 skipped email rows and every retry path BEFORE any notification-generating journey.
+- [x] QA-B2 instruction sheet for the owner (`e4-b1/owner-actions-qa-b2.md`).
+- [ ] QA-B2 isolation check — waits on the owner's configuration; fit-and-proper gate row for QA-B2 needs a new approval.
+- [ ] Registration code capture on for QA addresses only, off again right after B and C registrations.
+- [ ] Institutions B and C via supported journeys; Applicant, Primary, Secondary users; Primary provisioning verified, not assumed.
+- [ ] Verify regulator/institution assignments, then cross-scope tests in both directions.
+- [ ] Notification verification per activity, simulated only (queue, delivery log, in-app, mocked provider); simulated vs actual delivery recorded separately; no real email.
+- [x] DEF-E4-01 in defect register; source + live definitions reviewed; DEF-E4-02…05 added. Refusal test from a non-admin QA account still pending (needs sign-in).
+- [ ] Evidence report and GO/NO-GO for Batch 2 (GO = security remediation first).
 
 ## Rodney Bay demo (Sessions 2–3)
 

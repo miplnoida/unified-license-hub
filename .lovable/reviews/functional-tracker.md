@@ -461,3 +461,25 @@ Baseline unchanged: E3 results stand (75 PASS / 26 Partial / 8 Blocked / 0 FAIL 
 **Not done yet**
 - No live end-to-end run of a QA action through the deployed functions (needs a QA sign-in). QA accounts, grants, institutions B/C and cross-scope negative tests not started.
 - QA administrator: owner creates one temporary account (Security Administrator, `@qa.olras.invalid`) in Employee Management as the existing Super Administrator; the agent does not use the owner's sign-in. To be blocked, sessions and roles revoked after functional certification.
+
+
+## E4 Batch 1 completion — 2026-12-01 13:31–13:50 UTC (interim; Batch 1 NOT complete)
+Owner Completion Approval (10 corrections) and email-testing instruction recorded in the approved plan and project memory. Baseline unchanged; no functional case re-scored.
+
+**Done**
+- Step 6 email rows (read-only): 800 processing, 205 failed, 617 skipped classified; all retry paths traced; **no uncontrolled automated retry path**; nothing changed (`e4-b1/email-row-classification.md`). New defect DEF-E4-04.
+- Step 8 DEF-E4-01: confirmed at backend level by source review and live definitions; nothing written, no Super Administrator grant attempted (`e4-b1/def-e4-01-review.md`). Related DEF-E4-02 (password reset / status change has no target restriction) and DEF-E4-03 (Security Administrator lists only its own row).
+- QA administrator: session valid; effective permissions read from the server = 17 (user_management create/edit/view, role_management x9, audit view/export, security view, settings view, ai view) — matches the Security Administrator role.
+- Password reset for QA accounts: source confirms no email for QA identities (`toggle-user-status`). Forgot-password uses the sign-in service's own mailer outside the origin check — not run (DEF-E4-05).
+- Scanner: still blocked; 79 files pending, 11 clean, 7 legacy unverified. Nothing bypassed.
+- Defect register: DEF-E4-01…05 added to the workbook (New Defects), `OLRAS_E3_Defect_Register.md`, evidence EV-E4-01…04. Workbook backup taken before the edit.
+- Owner instruction sheet for QA-B2: `e4-b1/owner-actions-qa-b2.md`.
+
+**Not done / blocked**
+- Step 1 sign-in for officer, supervisor, analyst, approver: **NOT verified**. Their temporary passwords were not retained at creation, the agent cannot open a session for a named account, and the QA administrator cannot see them to reset (DEF-E4-03). Owner decision requested.
+- Steps 2–4 (institutions B and C, Applicant / Primary / Secondary users, access tests in both directions): not started — depend on employee sign-in; C also on the owner's QA-B2 configuration and one new approval (fit-and-proper gate row for QA-B2; no screen, DEF-E3-12).
+- Step 5 payment: isolation review from E4-B1 stands (database-only, gateway inactive); the live EC$10 confirmation has not been run.
+- Step 7 per-activity notification verification: not started (depends on the journeys). Simulated vs actual delivery columns will be kept separate; actual delivery = not performed.
+- Registration code capture: still OFF (not switched on, because no registration could be completed in this session).
+
+**Interim assessment: NO-GO for Batch 2 at this point** — Batch 1 exit criteria not met (sign-in, institutions, access tests, payment confirmation, notification verification outstanding). Safety items (reset guard, origin check, retry paths) are in place.
