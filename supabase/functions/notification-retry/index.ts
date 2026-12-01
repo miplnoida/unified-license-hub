@@ -10,6 +10,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { renderBrandedEmail, stripUnresolvedTemplateTokens } from "../_shared/email-layout.ts";
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { retryMustBeWithheld } from "../_shared/qa-suppression.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,6 +62,17 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (error || !row) {
       return new Response(JSON.stringify({ ok: false, error: "log entry not found" }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // E3-N7: a QA-originated email row is never resent externally; refuse before
+    // anything is rendered, audited as a resend, or marked processing.
+    if (await retryMustBeWithheld(admin, row)) {
+      await admin.from("notification_dispatch_log").update({
+        status: "skipped", error: "qa_suppressed", next_attempt_at: null, last_attempt_at: new Date().toISOString(),
+      }).eq("id", log_id);
+      return new Response(JSON.stringify({ ok: false, error: "qa_suppressed" }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

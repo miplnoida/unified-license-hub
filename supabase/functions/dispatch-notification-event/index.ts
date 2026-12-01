@@ -19,7 +19,7 @@
 // - Never throws to caller; always returns 200 with a JSON summary.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { isQaOriginated } from "../_shared/qa-suppression.ts";
+import { emailGateDecision, isQaOriginated } from "../_shared/qa-suppression.ts";
 import { renderBrandedEmail, stripUnresolvedTemplateTokens } from "../_shared/email-layout.ts";
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 import { buildReturnNotificationPayload } from "../_shared/return-notification-payload.ts";
@@ -1420,7 +1420,19 @@ Deno.serve(async (req) => {
 
         // Placeholder integrity gate: fail safe and retryable, naming the tokens.
         const missingTokens = missingTokensFor(channel);
-        if (missingTokens.length > 0) {
+        // E3-N7: trusted QA origin is decided BEFORE template validation for
+        // external email, so a template defect can never leave a QA email row
+        // "failed / retrying". In-app handling is unchanged.
+        const gate = emailGateDecision(channel, qaOrigin, missingTokens);
+        if (gate === "qa_suppressed") {
+          summary.skipped++;
+          await admin
+            .from("notification_dispatch_log")
+            .update({ status: "skipped", error: "qa_suppressed", error_details: { reason: "qa_origin_email_suppressed" }, last_attempt_at: new Date().toISOString() })
+            .eq("id", logId);
+          continue;
+        }
+        if (gate === "template_failure") {
           summary.skipped++;
           console.error("unresolved_required_placeholder", dispatchCfg.eventKey, channel, missingTokens);
           await admin

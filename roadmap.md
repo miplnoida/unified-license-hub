@@ -149,3 +149,11 @@
 ## Emergency certification (deadline 1 Dec 2026 16:00 IST)
 - [x] Phase 0 baseline + consolidated approval request (`.lovable/reviews/certification-phase0-baseline.md`)
 - [ ] Awaiting approval: A, B, C, D1, D2, D3, D4, E (all holds and AML freeze unchanged)
+
+## E3 continuation (approved 2026-12-01 11:28 IST)
+- [ ] E3-N7: withhold 9 renewal emails, QA check before template check, retry refusal, tests
+- [ ] DEF-E3-16: variation source kind + browser retest
+- [ ] Lifecycle on LIC-2026-000168: Primary User, services, portal, renewal decision, variation, returns (needs Super Admin session)
+- [ ] Independent module journeys (complaints … platform configuration)
+- [ ] Tracker + workbook after each group; reconciliation from 3:00 PM IST; report by 3:45 PM IST
+- [ ] DEF-E3-16b: variation stage value (approved 11:39 IST) + retest

@@ -14,6 +14,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 import { enqueueNotificationEvent } from "../_shared/notification-dispatch.ts";
 import { isHardFailure, redact } from "../_shared/notification-redact.ts";
+import { retryMustBeWithheld } from "../_shared/qa-suppression.ts";
 import { renderBrandedEmail } from "../_shared/email-layout.ts";
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 
@@ -58,6 +59,14 @@ Deno.serve(async (req) => {
   let poisoned = 0;
 
   for (const row of (batch as any[]) || []) {
+    // E3-N7: never retry external email for a QA-originated row; release the claim as withheld.
+    if (await retryMustBeWithheld(admin, row)) {
+      await admin.from("notification_dispatch_log").update({
+        status: "skipped", error: "qa_suppressed", next_attempt_at: null, claimed_at: null, claimed_by: null,
+        last_attempt_at: new Date().toISOString(),
+      }).eq("id", row.id);
+      continue;
+    }
     const attempts = (row.attempts ?? 0) + 1;
     const vars = (row.payload?.vars as Record<string, any>) || {};
     const subject = row.subject || row.event_key;

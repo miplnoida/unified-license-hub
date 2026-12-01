@@ -1,0 +1,561 @@
+{
+ "date": "2026-12-01",
+ "tests": {
+  "T02-01-A": [
+   "PASS",
+   "Signed-out registration (7 steps) with email code verified for a QA identity; REG-2026-000206 submitted.",
+   "EV-E3-04",
+   ""
+  ],
+  "T02-01-B": [
+   "PASS",
+   "Code retrieval refused for anon, QA Analyst, real and look-alike addresses and direct table access; response carries no code.",
+   "EV-E3-04",
+   ""
+  ],
+  "T03-01-A": [
+   "PASS",
+   "REG-2026-000206 submitted, approved by Super Admin in browser; institution provisioned at licence approval (entity c25f633d).",
+   "EV-E3-04",
+   "INC-E3-N3, INC-E3-N4"
+  ],
+  "T04-01-A": [
+   "PASS",
+   "Applicant created draft for QA-B1 category; correct published QA form (v2) and configured fee loaded.",
+   "EV-E3-05",
+   "DEF-E3-20"
+  ],
+  "T04-02-A": [
+   "PASS",
+   "APP-2026-002020 submitted after simulated payment; reference issued; QA workflow attached on resubmission; applicant acknowledgement notice generated (email withheld as QA).",
+   "EV-E3-05",
+   ""
+  ],
+  "T04-02-C": [
+   "PASS",
+   "Application, payment, workflow instance and audit persisted and visible to officer and approver.",
+   "EV-E3-05",
+   ""
+  ],
+  "T04-03-A": [
+   "PASS",
+   "Officer returned application with rationale; applicant corrected a field, saved, resubmitted (after fixes DEF-E3-22/23).",
+   "EV-E3-05",
+   ""
+  ],
+  "T04-03-C": [
+   "PASS",
+   "Corrected value persisted after reload; status returned to Submitted; workflow restarted at step 1.",
+   "EV-E3-05",
+   ""
+  ],
+  "T04-04-A": [
+   "PASS",
+   "Approver could not act before officer step; final approval blocked until the Fit & Proper gate was configured.",
+   "EV-E3-06",
+   "DEF-E3-12, DEF-E3-13"
+  ],
+  "T04-04-B": [
+   "PASS",
+   "Officer refused on approver step; Analyst and Applicant approval attempts refused; Approver refused on out-of-scope workflow.",
+   "EV-E3-06",
+   ""
+  ],
+  "T04-05-A": [
+   "Partial",
+   "Licence LIC-2026-000168 issued on final approval; visible on licence page, Entity 360 and applicant dashboard with certificate. Licensee portal not verified (no Primary User); no conditions attached.",
+   "EV-E3-06",
+   "DEF-E3-26"
+  ],
+  "T04-05-B": [
+   "PASS",
+   "Approval by maker (officer), analyst and out-of-scope approver refused server-side.",
+   "EV-E3-06",
+   ""
+  ],
+  "T04-05-C": [
+   "PASS",
+   "Application approved, licence active, entity provisioned; audit: application_final_approved, workflow.step_completed, entity_provisioned, application.approved.",
+   "EV-E3-06",
+   ""
+  ],
+  "T06-01-A": [
+   "Partial",
+   "Renewal opened by Officer and approved by Approver; expiry moved to 2028-11-30; term #2 in term history. Fee and verification steps not exercised (none configured); licensee-initiated renewal not possible (no Primary User / service).",
+   "EV-E3-07",
+   "DEF-E3-17, DEF-E3-27"
+  ],
+  "T06-01-C": [
+   "PASS",
+   "Renewal, matter closure, term history and audit (license.lifecycle.approve_renewal) persisted after reload; 0 external emails.",
+   "EV-E3-07",
+   "INC-E3-N7"
+  ],
+  "T06-02-A": [
+   "Blocked",
+   "Variation VAR-2026-00001 opened by Officer after fixes DEF-E3-16/16b; decision blocked: Approver cannot see variations (DEF-E3-19).",
+   "EV-E3-08",
+   "DEF-E3-19"
+  ],
+  "T06-02-B": [
+   "PASS",
+   "Opening officer's decision refused (MAKER_CHECKER, 403); Analyst cannot open the licence page.",
+   "EV-E3-08",
+   "DEF-E3-28"
+  ],
+  "T06-02-C": [
+   "Partial",
+   "Variation and item persisted after reload; no notices or emails. Decision effects not verified.",
+   "EV-E3-08",
+   "DEF-E3-19"
+  ],
+  "T19-02-A": [
+   "PASS",
+   "Two-step maker-checker approval: Officer review then Approver decision by different users on APP-2026-002020.",
+   "EV-E3-06",
+   "DEF-E3-10"
+  ],
+  "T19-02-B": [
+   "PASS",
+   "Maker, Analyst, Applicant, out-of-scope and unassigned actions refused; approver cannot act before step 1.",
+   "EV-E3-06",
+   ""
+  ],
+  "T19-02-C": [
+   "PASS",
+   "Workflow steps, actors, remarks and permission change recorded in audit history.",
+   "EV-E3-06",
+   "DEF-E3-11"
+  ]
+ },
+ "journeys": {
+  "J04": [
+   "Partial",
+   "Registration \u2192 application \u2192 payment (simulated) \u2192 correction \u2192 resubmission \u2192 two-step approval \u2192 licence issued, all in browser. Portal hand-over to a Primary User not completed.",
+   "EV-E3-05, EV-E3-06",
+   "DEF-E3-26"
+  ],
+  "J06": [
+   "Partial",
+   "Renewal opened and approved; variation opened, decision blocked. Other lifecycle services not run.",
+   "EV-E3-07, EV-E3-08",
+   "DEF-E3-19"
+  ],
+  "X05": [
+   "Blocked",
+   "Licence issued but no Primary User / licensee portal transition available.",
+   "EV-E3-06",
+   "DEF-E3-26"
+  ]
+ },
+ "defects": [
+  [
+   "DEF-E3-10",
+   "T19-02 / J04",
+   "19",
+   "High",
+   "Approver/Decision-Maker role lacked 'act on workflow steps'; final approval 403.",
+   "Approver can decide assigned step",
+   "Forbidden",
+   "Fixed & retested (direct grant, owner approved)",
+   "Config",
+   "sql-e3-def10",
+   "Final approval of APP-2026-002020",
+   null
+  ],
+  [
+   "DEF-E3-11",
+   "T02-05",
+   "02",
+   "High",
+   "Roles & Permissions screen drops canonical-only permissions on save and shows the direct grant unticked; a later save can remove it.",
+   "Save keeps all permissions",
+   "Silent loss",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-12",
+   "T04-04",
+   "04",
+   "Medium",
+   "QA regulator had no Fit & Proper gate setting; approval blocked.",
+   "Setting present",
+   "Missing",
+   "Workaround applied (QA-only row, owner approved) \u2013 remove after certification",
+   "Config",
+   "sql-e3-def12",
+   null,
+   null
+  ],
+  [
+   "DEF-E3-13",
+   "T05 / T01",
+   "05",
+   "Medium",
+   "No screen configures the licensing gate (Fit & Proper applicability).",
+   "Configurable in UI",
+   "Not configurable",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-15",
+   "T04-05",
+   "04",
+   "Low",
+   "Approver's view shows 'Step 1 \u00b7 Approved by Unknown user'.",
+   "Officer name",
+   "Unknown user",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-16",
+   "T06-02",
+   "06",
+   "High",
+   "Open variation failed: source kind 'regulator_initiated' not allowed.",
+   "Variation opens",
+   "Constraint error",
+   "Fixed & retested (owner approved)",
+   "Dev",
+   "e3_def16_variation_source_kind",
+   "VAR-2026-00001 opened",
+   null
+  ],
+  [
+   "DEF-E3-16b",
+   "T06-02",
+   "06",
+   "High",
+   "Open variation failed second: stage 'ASSESSMENT' not allowed.",
+   "Variation opens",
+   "Constraint error",
+   "Fixed & retested (owner approved)",
+   "Dev",
+   "e3_def16b_variation_stage",
+   "VAR-2026-00001 opened",
+   null
+  ],
+  [
+   "DEF-E3-17",
+   "T06-01 / T16-03",
+   "16",
+   "Medium",
+   "license.renewal_requested templates require fields the event does not supply (license_type, initiated_by_name, new_valid_until, notes).",
+   "Notice renders",
+   "Fails on placeholders",
+   "Open (held by instruction)",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-19",
+   "T06-02",
+   "06",
+   "Medium",
+   "Variations are shown only to legacy staff roles; canonical Approver/Decision-Maker cannot see or decide them.",
+   "Approver can decide",
+   "'No variation has been requested'",
+   "Open \u2013 owner decision pending",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-20",
+   "T04-01 / T08-01",
+   "08",
+   "Medium",
+   "Zero-fee category: payment step says proceed without payment but server refuses submission. Fee shown as $ though XCD.",
+   "Consistent rule and currency",
+   "Mismatch",
+   "Open \u2013 decision",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-21",
+   "T03-01",
+   "03",
+   "Low",
+   "Registration approval Preview & Send shows unresolved {{step_name}}.",
+   "Resolved text",
+   "Raw placeholder",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-22",
+   "T04-03",
+   "04",
+   "Medium",
+   "Request Resubmission dialog lost its rationale.",
+   "Rationale sent",
+   "'Please provide remarks'",
+   "Fixed & retested",
+   "Dev",
+   "ApplicationDetail.tsx",
+   "Resubmission requested",
+   null
+  ],
+  [
+   "DEF-E3-23",
+   "T04-03",
+   "04",
+   "High",
+   "Applicant could not edit a returned application (status name mismatch).",
+   "Editable",
+   "APPLICATION_NOT_EDITABLE",
+   "Fixed & retested (owner approved)",
+   "Dev",
+   "e3_g01b_resubmission_editable",
+   "Saved and persisted",
+   null
+  ],
+  [
+   "DEF-E3-24",
+   "T08-02 / T16-03",
+   "08",
+   "Low",
+   "payment.received notice needed a receipt number the simulated payment lacks.",
+   "Notice renders",
+   "Placeholder failure",
+   "Fixed \u2013 not re-exercised with a new payment",
+   "Dev",
+   "e3_def08_payment_receipt_number",
+   null,
+   null
+  ],
+  [
+   "DEF-E3-25",
+   "T19",
+   "19",
+   "Low",
+   "Three AI-governance activity views return 403 to Super Admin; /admin/integration-logs shows 'undefined'.",
+   "Loads",
+   "403 / undefined",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-26",
+   "T07-03 / X05",
+   "07",
+   "High",
+   "Licence approval creates no Primary User/membership; the access-request route needs an existing member, so the first Primary User can only come from a self-service membership request. No post-licence service configured for the QA scope.",
+   "Licensee can use portal after approval",
+   "No portal access",
+   "Open \u2013 being exercised",
+   "Config/Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-27",
+   "T06-01",
+   "06",
+   "Low",
+   "Renewal: no confirmation toast; policy says verification required but approval was offered with no verification case; no decision record row for a renewal (to confirm intended).",
+   "Clear feedback / gate",
+   "None",
+   "Open \u2013 to confirm",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-28",
+   "T06-02",
+   "06",
+   "Low",
+   "Maker-checker refusal shows raw code 'MAKER_CHECKER'.",
+   "Plain message",
+   "Raw code",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "INC-E3-N1",
+   "T16-06",
+   "16",
+   "High",
+   "12 role-change emails reached 3 real Super Admins while creating QA staff.",
+   "0 external",
+   "12 sent",
+   "Contained \u2013 QA suppression added",
+   "Dev",
+   null,
+   "EV-E3-02",
+   null
+  ],
+  [
+   "INC-E3-N3",
+   "T16-06",
+   "16",
+   "High",
+   "9 registration/role emails reached real staff (QA registrant not recognised).",
+   "0 external",
+   "9 sent",
+   "Contained \u2013 suppression extended",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "INC-E3-N4",
+   "T16-06",
+   "16",
+   "High",
+   "3 'registration moved to next step' emails reached real staff.",
+   "0 external",
+   "3 sent",
+   "Contained \u2013 suppression extended",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "INC-E3-N6",
+   "T16-06",
+   "16",
+   "High",
+   "System-health email-failure alert (3 emails) reached real admins, triggered by failed QA payment notices.",
+   "0 external",
+   "3 sent",
+   "Fixed \u2013 QA failures excluded from threshold (unit tested)",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "INC-E3-N7",
+   "T16-06",
+   "16",
+   "Medium",
+   "Near miss: 9 renewal emails for real supervisors written 'failed / retrying' (template check ran before QA check). None sent.",
+   "Skipped as QA",
+   "Failed/retrying",
+   "Fixed & verified \u2013 rows withheld, order corrected, retries refuse QA email (9 tests)",
+   "Dev",
+   "qa-suppression.ts",
+   "EV-E3-09",
+   null
+  ]
+ ],
+ "evidence": [
+  [
+   "EV-E3-04",
+   "T02-01, T03-01",
+   "localhost preview / shared Cloud",
+   "working tree",
+   "e3_qa_otp_capture",
+   "Signed out / QA registrant / Super Admin",
+   "2026-11-30",
+   "tracker 13:00\u201313:45 UTC",
+   "REG-2026-000206; 401/403 on refused reads",
+   "pass; incidents N3, N4 recorded",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-05",
+   "T04-01..03, J04",
+   "preview",
+   "working tree",
+   "e3_g01b_resubmission_editable",
+   "QA applicant, QA Officer",
+   "2026-11-30 / 12-01",
+   "tracker 13:55\u201314:27, 05:11\u201305:22 UTC",
+   "APP-2026-002020 (f964efe5)",
+   "pass",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-06",
+   "T04-04/05, T19-02, J04",
+   "preview",
+   "working tree",
+   "sql-e3-def10, sql-e3-def12",
+   "QA Officer, QA Approver, QA Analyst",
+   "2026-12-01",
+   "tracker 05:11\u201305:40 UTC",
+   "LIC-2026-000168 (b69c4767); 403 on refused actions",
+   "pass",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-07",
+   "T06-01, J06",
+   "preview",
+   "working tree",
+   "\u2014",
+   "QA Officer (opened), QA Approver (decided)",
+   "2026-12-01",
+   "tracker 05:43, 06:08 UTC; screenshots ren4",
+   "renewal 4d35d96e approved; valid until 2028-11-30",
+   "partial",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-08",
+   "T06-02",
+   "preview",
+   "working tree",
+   "e3_def16_variation_source_kind, e3_def16b_variation_stage",
+   "QA Officer, QA Approver, QA Analyst",
+   "2026-12-01",
+   "tracker 06:10\u201306:20 UTC",
+   "VAR-2026-00001 (d6a1dd81); 403 MAKER_CHECKER",
+   "opened pass; decision blocked",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-09",
+   "INC-E3-N7, T16-06",
+   "preview + unit tests",
+   "working tree",
+   "sql-e3-n7-renewal-notices; functions redeployed 06:0x UTC",
+   "service checks (read-only)",
+   "2026-12-01",
+   "tracker 06:00\u201306:20 UTC",
+   "9 rows SUPPRESSED; 0 sent; 0 health events; 9/9 tests",
+   "pass",
+   "Agent (E3)",
+   null
+  ]
+ ]
+}

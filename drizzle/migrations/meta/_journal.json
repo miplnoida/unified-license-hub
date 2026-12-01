@@ -176,6 +176,20 @@
       "when": 1796100269399,
       "tag": "0024_e3_def08_payment_receipt_number",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796105152631,
+      "tag": "0025_e3_def16_variation_source_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796105385326,
+      "tag": "0026_e3_def16b_variation_stage",
+      "breakpoints": true
     }
   ]
 }

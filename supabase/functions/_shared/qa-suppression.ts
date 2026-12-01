@@ -124,3 +124,21 @@ function wrapStrict(builder: any): any {
     },
   });
 }
+
+/**
+ * E3-N7: order of the gates applied to one notice row before delivery.
+ * QA origin wins over template validation for external email only; every other
+ * case keeps the previous behaviour (template failure, else proceed).
+ */
+export function emailGateDecision(channel: string, qaOrigin: boolean, missingTokens: string[]): "qa_suppressed" | "template_failure" | "proceed" {
+  if (channel === "email" && qaOrigin) return "qa_suppressed";
+  if (missingTokens.length > 0) return "template_failure";
+  return "proceed";
+}
+
+/** E3-N7: retries (manual or automatic) never send external email for a QA-originated stored row. Lookup errors withhold. */
+export async function retryMustBeWithheld(admin: any, row: { channel?: string | null; entity_type?: string | null; entity_id?: string | null; payload?: unknown; recipient_email?: string | null }): Promise<boolean> {
+  if (row.channel !== "email") return false;
+  if (isQaEmail(row.recipient_email)) return true;
+  return await isQaOriginatedStrict(admin, row.entity_type, row.entity_id, row.payload).catch(() => true);
+}
