@@ -145,6 +145,15 @@ export async function resolveSourceRoute(
 }
 
 /** Tokens present in the wording but absent from the render payload. */
+/** True when every `{{token}}` use sits inside a `{{#token}}…{{/token}}` section. */
+export function tokenOnlyInOwnSection(text: string, token: string): boolean {
+  const esc = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const section = new RegExp(`\\{\\{#\\s*${esc}\\s*\\}\\}[\\s\\S]*?\\{\\{/\\s*${esc}\\s*\\}\\}`, "g");
+  if (!section.test(text)) return false;
+  const outside = text.replace(section, "");
+  return !new RegExp(`\\{\\{\\s*${esc}\\s*\\}\\}`).test(outside);
+}
+
 export function unresolvedTokens(tpl: string | null | undefined, vars: Record<string, any>): string[] {
   if (!tpl) return [];
   const found = new Set<string>();
@@ -1360,7 +1369,10 @@ Deno.serve(async (req) => {
         ]);
         // Only tokens the template declares are treated as required; system tokens
         // (cta_url, support_email, …) stay optional and are stripped as before.
-        return [...missing].filter((t) => tpl.variables.includes(t));
+        // DEF-E3-08: a token the template uses only inside its own
+        // {{#token}}…{{/token}} section is optional by the template's design.
+        const text = `${tpl.subject || ""}\n${tpl.body || ""}`;
+        return [...missing].filter((t) => tpl.variables.includes(t) && !tokenOnlyInOwnSection(text, t));
       };
 
 

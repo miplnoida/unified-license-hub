@@ -169,6 +169,13 @@
       "when": 1796048687570,
       "tag": "0023_e3_g01b_resubmission_editable",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796100269399,
+      "tag": "0024_e3_def08_payment_receipt_number",
+      "breakpoints": true
     }
   ]
 }

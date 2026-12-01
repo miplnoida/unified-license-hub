@@ -37,7 +37,15 @@ export async function isQaOriginated(admin: any, entityType: string | null | und
   const ids = new Set<string>();
   collectIds(entityId, ids); collectIds(payload, ids);
   if (!ids.size) return false;
-  const list = [...ids].slice(0, 50);
+  // E3-N6: derived alerts (e.g. system_health.dispatch_failure_repeated) name only
+  // the failed notice; follow it back to the record the notice was about.
+  const { data: logs } = await admin.from("notification_dispatch_log").select("entity_id, payload").in("id", [...ids].slice(0, 50));
+  for (const l of logs || []) {
+    const lp = (l.payload || {}) as Record<string, unknown>;
+    if ([lp.email, lp.applicant_email, lp.recipient_email, lp.user_email].some(isQaEmail)) return true;
+    collectIds(l.entity_id, ids); collectIds(l.payload, ids);
+  }
+  const list = [...ids].slice(0, 80);
   if (list.some((id) => QA_REGULATOR_IDS.has(id))) return true;
   const { data: reg } = await admin.from("qa_identity_registry").select("user_id").in("user_id", list).limit(1);
   if ((reg || []).length) return true;
@@ -51,7 +59,33 @@ export async function isQaOriginated(admin: any, entityType: string | null | und
   // E3-N5: payment events name only the payment; resolve its application.
   const { data: pays } = await admin.from("payments").select("application_id").in("id", list);
   for (const py of pays || []) if (py.application_id) list.push(String(py.application_id));
-  const { data: apps } = await admin.from("applications").select("applicant_id, regulator_id").in("id", list);
+  // E3-N7: derived records (workflow tasks, licences, receipts, assessments…) name
+  // only themselves; follow them to the application / licence / workflow they belong to.
+  const HOPS: Array<[string, string[]]> = [
+    ["approval_workflow_versions", ["workflow_id"]],
+    ["workflow_instances", ["entity_id", "workflow_id"]],
+    ["approval_actions", ["application_id", "entity_id"]],
+    ["fee_assessments", ["application_id", "license_id"]],
+    ["payment_receipts", ["application_id"]],
+    ["license_renewals", ["license_id"]],
+    ["compliance_returns", ["license_id"]],
+    ["licensees", ["license_id", "applicant_id"]],
+    ["licenses", ["application_id"]],
+  ];
+  for (const [table, cols] of HOPS) {
+    const { data: rows } = await admin.from(table).select(cols.join(", ")).in("id", list.slice(0, 80));
+    for (const r of rows || []) for (const c of cols) if (r[c] && !list.includes(String(r[c]))) list.push(String(r[c]));
+  }
+  // Configuration and case records owned by the QA regulator.
+  const REGULATOR_OWNED = ["approval_workflows", "licenses", "complaints", "examinations", "return_filings", "license_appeals", "form_templates", "fee_configurations", "services"];
+  for (const table of REGULATOR_OWNED) {
+    const { data: rows } = await admin.from(table).select("regulator_id").in("id", list.slice(0, 80));
+    if ((rows || []).some((r: any) => r.regulator_id && QA_REGULATOR_IDS.has(String(r.regulator_id)))) return true;
+  }
+  // Re-check people reached through the hops (e.g. licensee → applicant).
+  const { data: pre2 } = await admin.from("pre_license_users").select("email").in("id", list.slice(0, 80));
+  if ((pre2 || []).some((u: any) => isQaEmail(u.email))) return true;
+  const { data: apps } = await admin.from("applications").select("applicant_id, regulator_id").in("id", list.slice(0, 80));
   for (const a of apps || []) {
     if (a.regulator_id && QA_REGULATOR_IDS.has(String(a.regulator_id))) return true;
     if (a.applicant_id) {
@@ -60,4 +94,33 @@ export async function isQaOriginated(admin: any, entityType: string | null | und
     }
   }
   return false;
+}
+
+/**
+ * Same decision as isQaOriginated, but a lookup error is thrown instead of being
+ * read as "not QA". Used where an uncertain origin must be reported separately
+ * (system-health monitor) rather than silently treated as genuine.
+ */
+export async function isQaOriginatedStrict(admin: any, entityType: string | null | undefined, entityId: string | null | undefined, payload: unknown): Promise<boolean> {
+  const strict = {
+    from: (table: string) => wrapStrict(admin.from(table)),
+  };
+  return await isQaOriginated(strict, entityType, entityId, payload);
+}
+
+function wrapStrict(builder: any): any {
+  return new Proxy(builder, {
+    get(target, prop) {
+      if (prop === "then") {
+        return (resolve: any, reject: any) =>
+          target.then((res: any) => (res?.error ? reject(new Error(String(res.error.message || res.error))) : resolve(res)), reject);
+      }
+      const v = target[prop];
+      if (typeof v !== "function") return v;
+      return (...args: any[]) => {
+        const next = v.apply(target, args);
+        return next && typeof next.then === "function" ? wrapStrict(next) : next;
+      };
+    },
+  });
 }

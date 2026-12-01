@@ -15,6 +15,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 import { enqueueNotificationEvent } from "../_shared/notification-dispatch.ts";
+import { isQaOriginatedStrict } from "../_shared/qa-suppression.ts";
+import { partitionFailures } from "./classify.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -45,18 +47,29 @@ Deno.serve(async (req) => {
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE, { auth: { persistSession: false } });
   const since = new Date(Date.now() - WINDOW_MINUTES * 60_000).toISOString();
   const raised: string[] = [];
+  let deliveryClassification = { genuine: 0, qa_excluded: 0, unclassified: 0 };
 
   // --- Email / SMS delivery failures -------------------------------------
   try {
     const { data: fails } = await admin
       .from("notification_dispatch_log")
-      .select("channel, error, created_at")
+      .select("id, channel, error, created_at, entity_type, entity_id, payload")
       .eq("status", "failed")
       .gte("created_at", since)
       .limit(500);
 
-    const email = (fails || []).filter((r: any) => r.channel === "email");
-    const sms = (fails || []).filter((r: any) => r.channel === "sms");
+    // E3-N6: only genuine failures feed the external alert thresholds.
+    const parts = await partitionFailures((fails || []) as any[], (r: any) =>
+      isQaOriginatedStrict(admin, r.entity_type, r.entity_id, r.payload));
+    deliveryClassification = { genuine: parts.genuine.length, qa_excluded: parts.qa.length, unclassified: parts.unclassified.length };
+    if (parts.qa.length || parts.unclassified.length) {
+      console.warn("[health-monitor] delivery failures classified", JSON.stringify({
+        ...deliveryClassification,
+        unclassified_log_ids: parts.unclassified.map((r: any) => r.id).slice(0, 50),
+      }));
+    }
+    const email = parts.genuine.filter((r: any) => r.channel === "email");
+    const sms = parts.genuine.filter((r: any) => r.channel === "sms");
 
     if (email.length >= SMTP_THRESHOLD) {
       await enqueueNotificationEvent(admin, {
@@ -217,7 +230,7 @@ Deno.serve(async (req) => {
     console.error("backlog check", e?.message || e);
   }
 
-  return new Response(JSON.stringify({ ok: true, raised }), {
+  return new Response(JSON.stringify({ ok: true, raised, delivery_failures: deliveryClassification }), {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 });
