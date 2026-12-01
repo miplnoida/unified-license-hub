@@ -326,3 +326,8 @@ Owner approval: conditional, 11:52 IST.
 
 ### Rollback checklist (additions)
 10. QA records added: appeal LAP-2026-00001 (under review), prudential assessment f2714249… (reviewed, awaiting approval), action PA-2026-000044 (completed).
+
+### 06:55 UTC — access coverage of the QA identities (browser, read-only)
+- Route gates PASS (negative): QA Officer, Approver and Analyst each get "Access Denied" on Document Registry, Correspondence, Enforcement, Fit & Proper initiation and Conduct findings; Officer also on Returns obligations/queue. No data shown.
+- Approver: `/returns/obligations` and `/returns/queue` rendered no content within the wait (NOT VERIFIED); `/appeals` shows the "My Appeals" (own appeals) view, not a staff register.
+- **BLOCKER — test identity coverage:** no QA identity holds permissions for Modules 07 (Fit & Proper), 09 (returns review), 13 (examinations create — also DEF-E3-30), 14/15 enforcement and conduct, 16 correspondence, 17 documents, 18 report generation. The Super Admin browser session is not available to the agent. These modules cannot be functionally exercised without either a Super Admin session or owner-approved QA role assignments. No role was changed.
