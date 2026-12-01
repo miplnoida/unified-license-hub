@@ -1,0 +1,12 @@
+{"date":"2026-12-01","tests":{
+ "T13-01-B":["PASS","Creating an examination refused for the applicant and the analyst (403, missing examination permission) and for a signed-out caller (401).","EV-E3-25",""],
+ "T14-02-B":["PASS","Changing a finding's status refused for the applicant (403, no permission), the analyst (403, outside supervisory scope) and a signed-out caller (401); finding unchanged.","EV-E3-25",""],
+ "T15-06-B":["PASS","Enforcement case action refused for the applicant and the analyst (403) and a signed-out caller (401); case unchanged.","EV-E3-25",""],
+ "T06-06-B":["Partial","Signed-out caller refused (401). Applicant and analyst are refused, but with a state error raised before the authority check, so the authority check itself is not demonstrated (DEF-E3-74). Licence unchanged.","EV-E3-25","DEF-E3-74"]
+},"journeys":{},
+"defects":[
+ ["DEF-E3-74","T06-06","06","Medium","Licence lifecycle step validates the action/state before checking the caller's authority (same pattern on corrective-action transition).","Authority checked first","State error returned to an unauthorised caller","Open","Dev","","",null]
+],
+"evidence":[
+ ["EV-E3-25","T13-01, T14-02, T15-06, T06-06","direct negative calls only (no record can change)","working tree","none","applicant, QA Analyst, signed out","2026-12-01","tracker 09:02 UTC","7 actions x 3 callers; all refused; examination, finding, case and licence states re-read unchanged","pass / partial as recorded","Agent (E3)",null]
+]}
