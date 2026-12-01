@@ -14,7 +14,7 @@
 - [ ] Completion approval (2026-12-01): sign-in + effective permissions for five QA employees — QA administrator verified; other four blocked: no credentials held, waits on owner decision (replacement accounts or owner reset).
 - [x] Classify all 800 processing / 205 failed / 617 skipped email rows and every retry path BEFORE any notification-generating journey.
 - [x] QA-B2 instruction sheet for the owner (`e4-b1/owner-actions-qa-b2.md`).
-- [ ] QA-B2 isolation check — waits on the owner's configuration; fit-and-proper gate row for QA-B2 needs a new approval.
+- [ ] QA-B2 isolation check — waits on the owner's configuration. Fit-and-proper gate row approved 2026-12-01 14:06 UTC (QA-B2 only); statement and undo in `e4-b1/qa-b2-fp-gate.sql` / `.rollback.sql`; apply only after QA-B2 exists and is verified synthetic-only, then verify no other regulator or genuine application is matched. Cleanup: remove this row.
 - [ ] Registration code capture on for QA addresses only, off again right after B and C registrations.
 - [ ] Institutions B and C via supported journeys; Applicant, Primary, Secondary users; Primary provisioning verified, not assumed.
 - [ ] Verify regulator/institution assignments, then cross-scope tests in both directions.

@@ -483,3 +483,9 @@ Owner Completion Approval (10 corrections) and email-testing instruction recorde
 - Registration code capture: still OFF (not switched on, because no registration could be completed in this session).
 
 **Interim assessment: NO-GO for Batch 2 at this point** — Batch 1 exit criteria not met (sign-in, institutions, access tests, payment confirmation, notification verification outstanding). Safety items (reset guard, origin check, retry paths) are in place.
+
+## E4 B1 — QA-B2 fit-and-proper gate row (approved, not yet applied) — 1 Dec 2026 14:06 UTC
+- Owner approved one `licensing_gate_configs` row (`fit_and_proper` = `NOT_APPLICABLE`) for QA-B2 Regulator only, same approach as DEF-E3-12 for QA-B1. Statement `e4-b1/qa-b2-fp-gate.sql`, undo `e4-b1/qa-b2-fp-gate.rollback.sql`, both shared with the owner before execution.
+- **Not applied:** read-only check at 14:0x UTC shows no regulator with code QAB2 and no QA-B2 sector. Table currently holds 2 rows (FSRA baseline 89610d36…, QA-B1 feb6dc6b…), both unchanged.
+- Conditions before applying: QA-B2 regulator exists; only QA-B2-named sector/form/fee/workflow under it; 0 applications under it from non-QA accounts. After applying: 3 rows total, the two existing rows byte-identical, 0 applications of other regulators matched.
+- **E4 cleanup checklist addition:** delete the QA-B2 gate row (`qa-b2-fp-gate.rollback.sql`). Fit & Proper is not functionally verified by this row.
