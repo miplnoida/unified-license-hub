@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-01",
+ "tests": {
+  "T06-08-A": ["Partial", "Appeal LAP-2026-00001 lodged against variation decision and acknowledged (under review). Determination blocked: Approver cannot see the appeal (legacy role check).", "EV-E3-12", "DEF-E3-32, DEF-E3-33, DEF-E3-37"],
+  "T06-08-B": ["PASS", "Lodging officer's determination refused server-side (MAKER_CHECKER); status unchanged after reload.", "EV-E3-12", ""],
+  "T06-08-C": ["Partial", "Lodge and acknowledge persisted with audit; no determination, so decision link/outcome not verified. 0 QA emails.", "EV-E3-12", "DEF-E3-33"],
+  "T10-02-A": ["Partial", "Assessment created, rated, saved, submitted and reviewed for QA institution. Approval not tested (no second prudential QA identity); no component ratings configured; risk of record not updated.", "EV-E3-13", "DEF-E3-42, DEF-E3-43"],
+  "T10-02-B": ["PASS", "Author's approval refused (403); submitted assessment not editable; submit blocked until rationale recorded.", "EV-E3-13", ""],
+  "T10-07-A": ["Partial", "Supervisory action PA-2026-000044 issued and completed with mandatory reason. Entity response/review leg not tested.", "EV-E3-13", "DEF-E3-44"]
+ },
+ "journeys": {},
+ "defects": [
+  ["DEF-E3-39", "T18-02", "18", "Medium", "Generate offered to an officer without report-create permission; refusal not shown to the user.", "Button hidden or clear refusal message", "Server refuses (RLS); no message seen; history empty", "Open", "Dev", "", "", null],
+  ["DEF-E3-40", "T15-02", "15", "High", "Auto-triage always fails: routine writes triage source 'manual_retry', not in the allowed list.", "Triage re-run and recorded", "400 complaints_triage_source_check; raw error shown", "Open - fix proposed, awaiting approval", "Dev", "def-e3-40-triage-source-approval.md", "", null],
+  ["DEF-E3-41", "T15-01", "15", "Medium", "Internal complaint can be saved with no institution/regulator; scoped staff then cannot classify it.", "Complaint always carries a regulator scope", "403 outside regulatory scope", "Open", "Dev", "", "", null],
+  ["DEF-E3-42", "T10-02", "10", "Low", "Assessment author can record the supervisory review of their own assessment (independence enforced only at approval). Confirm intent.", "Independent review", "Author's review accepted", "Open - to confirm", "Owner", "", "", null],
+  ["DEF-E3-43", "T10-02", "10", "Low", "Review screen triggers a background draft save that fails (500 not editable).", "No save attempted on read-only stage", "500 in background", "Open", "Dev", "", "", null],
+  ["DEF-E3-44", "T10-07", "10", "Low", "Completed supervisory action has closed date but empty completed date.", "Completed date recorded", "completed_at null", "Open", "Dev", "", "", null]
+ ],
+ "evidence": [
+  ["EV-E3-12", "T06-08", "preview browser", "working tree", "none", "QA Officer, QA Approver", "2026-12-01", "tracker 06:30-06:50 UTC", "LAP-2026-00001; 403 MAKER_CHECKER", "partial; determination blocked", "Agent (E3)", null],
+  ["EV-E3-13", "T10-02, T10-07", "preview browser + read-only query", "working tree", "none", "QA Officer, QA Approver", "2026-12-01", "tracker 06:30-06:50 UTC", "assessment f2714249; PA-2026-000044; 403 self-approval", "partial", "Agent (E3)", null]
+ ]
+}
