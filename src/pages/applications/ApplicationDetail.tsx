@@ -645,11 +645,17 @@ export default function ApplicationDetail() {
         return;
       }
 
-      await applicationRecordAction({
-        applicationId: app.id,
-        action: 'resubmitted',
-        comments: actionComment || 'Application resubmitted after revision',
-      });
+      // The resubmission itself already succeeded on the server. A refusal to
+      // write the extra activity note must not be shown as a failed resubmission.
+      try {
+        await applicationRecordAction({
+          applicationId: app.id,
+          action: 'resubmitted',
+          comments: actionComment || 'Application resubmitted after revision',
+        });
+      } catch (recordErr) {
+        console.warn('Resubmission activity note was not recorded:', recordErr);
+      }
 
       // `application.resubmitted` is written canonically by the status-change
       // trigger on public.applications and the approval_actions trigger.
