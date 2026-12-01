@@ -1,4 +1,4 @@
-import { isQaEmail } from "./qa-suppression.ts";
+import { isQaEmail, originHoldCode, type OriginDecision } from "./qa-suppression.ts";
 /**
  * Canonical outbound email provider router.
  *
@@ -169,6 +169,20 @@ export interface SendEmailInput {
   text?: string;
   html?: string;
   replyTo?: string;
+  /** E4-B1: required to send. Only a confirmed `genuine` origin reaches a provider. */
+  origin?: OriginDecision;
+}
+
+/**
+ * E4-B1: the single origin gate at the provider boundary. Returns null when the
+ * email may be sent, otherwise the reason it is withheld. A caller that supplies
+ * no origin is treated as unknown and held.
+ */
+export function originBlock(input: Pick<SendEmailInput, "to" | "origin">): string | null {
+  if (isQaEmail(input.to)) return "qa_suppressed";
+  const code = originHoldCode(input.origin);
+  if (!code) return null;
+  return code === "qa_suppressed" ? code : `origin_unknown_held: ${input.origin?.reason || "origin_not_supplied"}`;
 }
 
 async function sendViaResend(
@@ -232,6 +246,8 @@ export async function sendViaSmtp(
   input: SendEmailInput,
   general?: EmailGeneralConfig,
 ): Promise<{ messageId: string | null }> {
+  const blocked = originBlock(input);
+  if (blocked) throw new Error(blocked);
   const nodemailer = (await import("npm:nodemailer@6.9.16")).default;
   const secure = smtp.encryption === "ssl";
   const requireTLS = smtp.encryption === "tls";
@@ -288,9 +304,10 @@ export async function sendEmailWithFallback(
     hardFailure: hard, emailDeliveryFailed: true, attempts,
   });
 
-  if (isQaEmail(input.to)) {
-    attempts.push({ provider: "resend", ok: false, skippedReason: "qa_suppressed" } as ProviderAttempt);
-    return fail("qa_suppressed", true);
+  const blocked = originBlock(input);
+  if (blocked) {
+    attempts.push({ provider: "resend", ok: false, skippedReason: blocked.split(":")[0] } as ProviderAttempt);
+    return fail(blocked, true);
   }
   if (!isValidRecipient(input.to)) {
     attempts.push({ provider: "resend", ok: false, skippedReason: "invalid_recipient" });

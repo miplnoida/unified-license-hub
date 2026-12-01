@@ -2,7 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 import { requireUserPermission } from "../_shared/authz.ts";
-import { readProviderSecret } from "../_shared/email-provider.ts";
+import { originBlock, readProviderSecret } from "../_shared/email-provider.ts";
+import { resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -82,6 +83,11 @@ serve(async (req) => {
     if (!smtp.fromEmail) missing.push("fromEmail");
     if (!to) to = callerEmail;
     if (!to) return json({ success: false, error: "No recipient available" });
+
+    // E4-B1: test sends pass the same origin gate as every other email.
+    const origin = await resolveEmailOrigin(admin, { to, actorUserId: userData.user.id });
+    const blocked = originBlock({ to, origin });
+    if (blocked) return json({ success: false, error: `Test email withheld (${blocked}).` });
 
     const { data: secretMeta } = await admin.from("email_provider_secrets")
       .select("updated_at").eq("key", "smtp_password").maybeSingle();

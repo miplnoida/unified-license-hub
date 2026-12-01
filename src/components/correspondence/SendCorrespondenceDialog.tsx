@@ -105,8 +105,9 @@ export function SendCorrespondenceDialog({
       if (data?.ok === false) throw new Error(data.error || 'send failed');
       return data;
     },
-    onSuccess: () => {
-      toast.success('Correspondence sent');
+    onSuccess: (data: any) => {
+      if (data?.held) toast.info('Recorded and held: this correspondence was not sent.');
+      else toast.success('Correspondence sent');
       setOpen(false);
       setTemplateId('__none__');
       setSubject('');

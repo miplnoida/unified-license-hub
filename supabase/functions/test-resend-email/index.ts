@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 import {
   DEFAULT_FROM_EMAIL,
   DEFAULT_FROM_NAME,
@@ -43,6 +44,11 @@ serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const to: string = body?.to || userData.user.email || "";
     if (!isValidRecipient(to)) return json({ success: false, error: "Invalid recipient address" });
+
+    // E4-B1: test sends pass the same origin gate as every other email.
+    const origin = await resolveEmailOrigin(admin, { to, actorUserId: userData.user.id });
+    const blocked = originBlock({ to, origin });
+    if (blocked) return json({ success: false, status: "withheld", error: `Test email withheld (${blocked}).` });
 
     const { data: row } = await admin
       .from("site_settings")

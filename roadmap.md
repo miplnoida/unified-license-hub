@@ -1,4 +1,19 @@
-# Roadmap — Rodney Bay demo (Sessions 2–3)
+# Roadmap
+
+## E4 Batch 1 — Safe testing environment (approved 2026-12-01)
+- [ ] A1 Destructive reset switched off; record counts unchanged.
+- [ ] B1 Three notification origin states (genuine / qa / unknown) stamped server-side.
+- [ ] B2-B4 Origin gate inside the shared email sender; all callers and test-send functions pass origin; offline mocked-provider tests.
+- [ ] C Read-only classification of 800 processing / 72 failed email rows.
+- [ ] D Read-only trace of all correspondence sending paths; gate on send-correspondence.
+- [ ] E QA accounts and explicitly listed one-time role grants.
+- [ ] F Synthetic institution B (QA-B1) and regulator QA-B2 with institution C; cross-scope negative tests.
+- [ ] G Document scanning — blocked: owner must supply scanning service address and key (Route 1).
+- [ ] H Simulated payment isolation confirmed before any payment journey.
+- [ ] I Verification scripts classified; offline regression compared with the four known failures.
+- [ ] Evidence report and GO/NO-GO for Batch 2.
+
+## Rodney Bay demo (Sessions 2–3)
 
 ## Approved gap-closure programme — 2026-11-25
 - [x] Inspect current route guards, package mappings, live authorization functions, private access-letter storage, report enrichment and current monitoring inventory; retain existing holds.
@@ -166,3 +181,10 @@
 - [ ] Waiting on owner: authorised administrator to create the QA Primary User (DEF-E3-80); decisions on DEF-E3-75, 76, 77, 78, 81, 84 fixes; cleanup of temporary QA roles and sign-up code mechanism after certification
 - [x] Final handover (owner approved 09:49 UTC): offline regression, reconciliation, root-cause defect consolidation, backlog, cleanup checklist (not executed), incident and change record; verdict NO-GO
 - [ ] Waiting on owner approval: execute cleanup checklist, deactivate QA accounts/roles/assignments and sign-up code capture, resolve pending QA notices (safeguards stay on until then)
+
+### E4 Batch 1 — owner answer 2026-12-01 13:07 UTC (QA accounts)
+- [x] Finish notification safety and prove QA account creation cannot send external email (incl. test registrants: b2 origin stamp) — stamp probes + mocked provider tests; live end-to-end run still pending the QA sign-in.
+- [x] Give the owner the exact steps to create ONE temporary QA administrator in User Management (`@qa.olras.invalid`, minimum permissions); owner signs in as the existing Super Administrator. The agent does not use the owner's sign-in.
+- [ ] Create the remaining QA users from that account through supported screens; privileged grants needing Super Administrator are done by the owner.
+- [ ] After functional certification: block the temporary QA administrator, revoke its sessions and permissions.
+- Do not modify existing administrator accounts, standard role definitions or authentication mechanisms.

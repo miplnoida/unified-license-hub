@@ -19,7 +19,7 @@
 // - Never throws to caller; always returns 200 with a JSON summary.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { emailGateDecision, isQaOriginated } from "../_shared/qa-suppression.ts";
+import { emailGateDecision, originHoldCode, resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 import { renderBrandedEmail, stripUnresolvedTemplateTokens } from "../_shared/email-layout.ts";
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 import { buildReturnNotificationPayload } from "../_shared/return-notification-payload.ts";
@@ -1377,7 +1377,11 @@ Deno.serve(async (req) => {
 
 
 
-      const qaOrigin = await isQaOriginated(admin, entity_type, entity_id, payload).catch(() => true);
+      // E4-B1: three-state origin (genuine / qa / unknown). Anything but genuine holds external email.
+      const originDecision = await resolveEmailOrigin(admin, { entityType: entity_type, entityId: entity_id, payload });
+      const qaOrigin = originDecision.origin !== "genuine";
+      const originCode = originHoldCode(originDecision) || "qa_suppressed";
+      const originDetails = { reason: originDecision.origin === "qa" ? "qa_origin_email_suppressed" : originDecision.reason, origin: originDecision.origin };
       for (const userId of recipients) {
         const isDirectEmail = userId.startsWith("email:");
         const pref = isDirectEmail ? null : await effectivePreference(admin, userId, dispatchCfg.eventKey);
@@ -1428,7 +1432,7 @@ Deno.serve(async (req) => {
           summary.skipped++;
           await admin
             .from("notification_dispatch_log")
-            .update({ status: "skipped", error: "qa_suppressed", error_details: { reason: "qa_origin_email_suppressed" }, last_attempt_at: new Date().toISOString() })
+            .update({ status: "skipped", error: originCode, error_details: originDetails, last_attempt_at: new Date().toISOString() })
             .eq("id", logId);
           continue;
         }
@@ -1553,7 +1557,7 @@ Deno.serve(async (req) => {
               summary.skipped++;
               await admin
                 .from("notification_dispatch_log")
-                .update({ status: "skipped", error: "qa_suppressed", error_details: { reason: "qa_origin_email_suppressed" }, last_attempt_at: new Date().toISOString() })
+                .update({ status: "skipped", error: originCode, error_details: originDetails, last_attempt_at: new Date().toISOString() })
                 .eq("id", logId);
               continue;
             }

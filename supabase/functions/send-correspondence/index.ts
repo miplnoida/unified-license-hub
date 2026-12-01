@@ -22,6 +22,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { originHoldCode, resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 
 function render(tpl: string | null | undefined, vars: Record<string, any>): string {
   if (!tpl) return "";
@@ -131,6 +132,17 @@ Deno.serve(async (req) => {
       }
     }
 
+    // E4-B1 (DEF-E3-84): the same origin decision as every other sender. A dispatch
+    // that is not of confirmed genuine origin is recorded as held, never as sent.
+    const origin = await resolveEmailOrigin(admin, {
+      to: resolvedEmail,
+      actorUserId: userId,
+      entityType: source_type,
+      entityId: source_id,
+      payload: { recipient_user_id: recipient_user_id || null },
+    });
+    const holdCode = originHoldCode(origin);
+
     const { data: dispatch, error: insErr } = await admin
       .from("correspondence_dispatches")
       .insert({
@@ -144,9 +156,10 @@ Deno.serve(async (req) => {
         channel,
         subject: renderedSubject,
         body: renderedBody,
-        status: "sent",
+        status: holdCode ? "held" : "sent",
+        error_message: holdCode ? `${holdCode}: ${origin.reason}` : null,
         sent_by: userId,
-        sent_at: new Date().toISOString(),
+        sent_at: holdCode ? null : new Date().toISOString(),
       })
       .select("id")
       .single();
@@ -168,7 +181,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ ok: true, dispatch_id: dispatch.id }), {
+    return new Response(JSON.stringify({ ok: true, dispatch_id: dispatch.id, held: !!holdCode, hold_reason: holdCode }), {
       status: 200,
       headers: { ...cors, "Content-Type": "application/json" },
     });

@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { isQaEmail, isQaOriginated } from "../_shared/qa-suppression.ts";
+import { isQaEmail, originHoldCode, resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logIntegration } from "../_shared/integration-log.ts";
 import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
@@ -24,6 +24,7 @@ serve(async (req) => {
   // Accept either a worker/cron invocation (service key or worker token) OR a
   // signed-in user session — client screens (FPA declarations/invitations,
   // settings tests) invoke this function with their user JWT.
+  let callerUserId: string | null = null;
   const __workerGate = requireWorkerInvocation(req);
   if (!__workerGate.ok) {
     const authHeader = req.headers.get("Authorization") || "";
@@ -38,6 +39,7 @@ serve(async (req) => {
         const token = authHeader.replace(/^Bearer\s+/i, "").trim();
         const { data, error } = await userClient.auth.getClaims(token);
         authorizedUser = !error && !!data?.claims?.sub;
+        if (authorizedUser) callerUserId = String(data!.claims!.sub);
       } catch {
         authorizedUser = false;
       }
@@ -56,16 +58,26 @@ serve(async (req) => {
 
     // ─── Direct email send path (used by dispatch-notification-event and admin Retry) ───
     if (body?.type === "email" && body?.to && body?.subject) {
-      // E3-N5: retries re-enter here with only the dispatch log id, so QA origin
-      // is re-checked from the stored log row (never from the caller's body).
-      let qaFromLog = false;
-      if (body.dispatch_log_id) {
-        const { data: lr } = await supabase.from("notification_dispatch_log").select("entity_type, entity_id, payload").eq("id", body.dispatch_log_id).maybeSingle();
-        if (lr) qaFromLog = await isQaOriginated(supabase, lr.entity_type, lr.entity_id, lr.payload).catch(() => true);
-      }
-      if (qaFromLog || isQaEmail(body.to)) {
-        if (body.dispatch_log_id) await supabase.from("notification_dispatch_log").update({ status: "skipped", error: "qa_suppressed" }).eq("id", body.dispatch_log_id);
-        return new Response(JSON.stringify({ success: false, skipped: "qa_suppressed" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      // E4-B1: one origin decision for every direct send. The stored notice row,
+      // the signed-in sender, the recipient and the source record are all checked;
+      // a trusted server caller may name the acting user. Anything other than a
+      // confirmed genuine origin is not sent, and the reason is recorded.
+      const originDecision = await resolveEmailOrigin(supabase, {
+        to: body.to,
+        actorUserId: callerUserId ?? (__workerGate.ok && typeof body.actor_user_id === "string" ? body.actor_user_id : null),
+        entityType: body.entity_type ?? null,
+        entityId: body.entity_id ?? null,
+        payload: body.payload ?? null,
+        dispatchLogId: body.dispatch_log_id ?? null,
+      });
+      const holdCode = originHoldCode(originDecision);
+      if (holdCode) {
+        if (body.dispatch_log_id) {
+          await supabase.from("notification_dispatch_log")
+            .update({ status: "skipped", error: holdCode, error_details: { reason: originDecision.reason, origin: originDecision.origin }, last_attempt_at: new Date().toISOString(), next_attempt_at: null, claimed_at: null, claimed_by: null })
+            .eq("id", body.dispatch_log_id);
+        }
+        return new Response(JSON.stringify({ success: false, skipped: holdCode, reason: originDecision.reason }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       const emailConfig: EmailDeliveryConfig = await loadEmailDeliveryConfig(supabase);
       const logId: string | undefined = body.dispatch_log_id;
@@ -77,6 +89,7 @@ serve(async (req) => {
         subject: body.subject,
         text: body.body || "",
         html: body.html,
+        origin: originDecision,
       });
 
       if (result.success) {
@@ -290,11 +303,23 @@ serve(async (req) => {
             await supabase.from("notifications").update({ delivery_status: "skipped" } as any).eq("id", notif.id);
             continue;
           }
+          const queueOrigin = await resolveEmailOrigin(supabase, {
+            to: profile.email,
+            actorUserId: callerUserId,
+            entityType: notif.entity_type ?? null,
+            entityId: notif.entity_id ?? null,
+            payload: { recipient_user_id: notif.user_id },
+          });
+          if (originHoldCode(queueOrigin)) {
+            await supabase.from("notifications").update({ delivery_status: "skipped" } as any).eq("id", notif.id);
+            continue;
+          }
           const queueSendStarted = Date.now();
           const queueResult = await sendEmailWithFallback(emailConfig, {
             to: profile.email,
             subject: notif.title,
             text: notif.message,
+            origin: queueOrigin,
           });
           if (queueResult.success) {
             await supabase

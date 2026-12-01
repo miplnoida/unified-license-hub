@@ -297,6 +297,7 @@ Deno.serve(async (req) => {
             body: {
               type: "email",
               to: email,
+              actor_user_id: (__authzGate as any).userId ?? null,
               subject: "Your Account Credentials",
               body: `Dear ${full_name},\n\nYour account has been created for ${entity_name || 'the platform'}.\n\nUsername: ${username || email}\nEmail: ${email}\nTemporary Password: ${password}\n\nPlease log in and change your password immediately after first login.\n\nRegards,\nAdministration Team`,
             },

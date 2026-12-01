@@ -1,0 +1,4 @@
+-- Undo E4-B1 B1 (needs separate owner approval). Step 1: run b1-origin-state.before.sql to restore the previous function.
+-- Step 2 (optional; the fields may stay unused): the two additive fields can be left in place.
+-- ALTER TABLE public.notification_event_queue DROP CONSTRAINT notification_event_queue_qa_origin_state_chk;
+-- ALTER TABLE public.notification_event_queue DROP COLUMN qa_origin_state, DROP COLUMN qa_origin_reason;

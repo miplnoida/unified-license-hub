@@ -142,3 +142,64 @@ export async function retryMustBeWithheld(admin: any, row: { channel?: string | 
   if (isQaEmail(row.recipient_email)) return true;
   return await isQaOriginatedStrict(admin, row.entity_type, row.entity_id, row.payload).catch(() => true);
 }
+
+/**
+ * E4-B1: origin of one outgoing email, decided in one place for every sender.
+ *   genuine  classification completed and found no test marker   -> may send
+ *   qa       sender, recipient or source record is a test one    -> withheld
+ *   unknown  classification failed or could not be completed      -> held, reason recorded
+ * A lookup error is never read as "genuine".
+ */
+export type EmailOrigin = "genuine" | "qa" | "unknown";
+export interface OriginDecision { origin: EmailOrigin; reason: string }
+export interface OriginContext {
+  to?: unknown;
+  actorUserId?: string | null;
+  entityType?: string | null;
+  entityId?: string | null;
+  payload?: unknown;
+  dispatchLogId?: string | null;
+  queueId?: string | null;
+}
+
+export async function resolveEmailOrigin(admin: any, ctx: OriginContext): Promise<OriginDecision> {
+  const recipients = (Array.isArray(ctx.to) ? ctx.to : [ctx.to]).filter((x) => typeof x === "string") as string[];
+  if (recipients.some(isQaEmail)) return { origin: "qa", reason: "qa_recipient_address" };
+  try {
+    const strict = { from: (table: string) => wrapStrict(admin.from(table)) };
+    let entityType = ctx.entityType ?? null;
+    let entityId = ctx.entityId ?? null;
+    let payload: unknown = ctx.payload ?? null;
+    // Stored notice row wins over anything the caller sent.
+    if (ctx.dispatchLogId) {
+      const { data: lr } = await strict.from("notification_dispatch_log").select("entity_type, entity_id, payload").eq("id", ctx.dispatchLogId).maybeSingle();
+      if (lr) { entityType = lr.entity_type ?? entityType; entityId = lr.entity_id ?? entityId; payload = lr.payload ?? payload; }
+    }
+    const queueId = ctx.queueId ?? (payload as any)?._queue_id;
+    if (typeof queueId === "string") {
+      const { data: q } = await strict.from("notification_event_queue").select("qa_origin, qa_origin_state, qa_origin_reason").eq("id", queueId).maybeSingle();
+      if (q?.qa_origin_state === "unknown") return { origin: "unknown", reason: String(q.qa_origin_reason || "queue_origin_unknown") };
+      if (q?.qa_origin_state === "qa" || q?.qa_origin === true) return { origin: "qa", reason: "qa_queue_origin" };
+    }
+    if (ctx.actorUserId) {
+      const { data: reg } = await strict.from("qa_identity_registry").select("user_id").in("user_id", [ctx.actorUserId]).limit(1);
+      if ((reg || []).length) return { origin: "qa", reason: "qa_sender_identity" };
+      const { data: prof } = await strict.from("profiles").select("email").in("id", [ctx.actorUserId]);
+      if ((prof || []).some((p: any) => isQaEmail(p.email))) return { origin: "qa", reason: "qa_sender_identity" };
+    }
+    if (recipients.length) {
+      const { data: regTo } = await strict.from("qa_identity_registry").select("user_id").in("matched_email", recipients.map((r) => r.trim().toLowerCase())).limit(1);
+      if ((regTo || []).length) return { origin: "qa", reason: "qa_recipient_identity" };
+    }
+    if (await isQaOriginated(strict, entityType, entityId, payload)) return { origin: "qa", reason: "qa_source_record" };
+    return { origin: "genuine", reason: "classified_no_test_marker" };
+  } catch (e: any) {
+    return { origin: "unknown", reason: `origin_lookup_failed: ${String(e?.message || e).slice(0, 120)}` };
+  }
+}
+
+/** Error text stored on a notice row when its email is not sent because of origin. */
+export function originHoldCode(d: OriginDecision | null | undefined): "qa_suppressed" | "origin_unknown_held" | null {
+  if (d?.origin === "genuine") return null;
+  return d?.origin === "qa" ? "qa_suppressed" : "origin_unknown_held";
+}

@@ -3,6 +3,7 @@ import { markPublicFunction } from "../_shared/publicFunction.ts";
 import { renderBrandedEmail } from "../_shared/email-layout.ts";
 import { loadEmailBranding } from "../_shared/email-branding.ts";
 import { loadEmailDeliveryConfig, sendEmailWithFallback } from "../_shared/email-provider.ts";
+import { resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 
 markPublicFunction('Public OTP dispatch for registration flow');
 
@@ -146,11 +147,14 @@ Deno.serve(async (req) => {
 
         // Canonical provider routing: Resend primary, existing SMTP fallback.
         const emailConfig = await loadEmailDeliveryConfig(supabaseAdmin);
+        // E4-B1: sign-in codes carry an origin like every other email.
+        const otpOrigin = await resolveEmailOrigin(supabaseAdmin, { to: email, payload: { email } });
         const sendResult = await sendEmailWithFallback(emailConfig, {
           to: email,
           subject,
           text,
           html,
+          origin: otpOrigin,
         });
         if (sendResult.success) {
           emailDelivered = true;

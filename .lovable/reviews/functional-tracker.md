@@ -433,3 +433,31 @@ Owner approval: conditional, 11:52 IST.
 - Kept: 5 legacy role rows, 2 QA document role definitions (15 permission entries), QA Fit & Proper gate row, QA configuration and all QA business records; safeguards and registry active.
 - DEF-E3-85 recorded in the pending development backlog (handover section 7, item 10a). Open.
 - Verdict unchanged: NO-GO. All holds unchanged.
+
+## E4 Batch 1 — 2026-12-01 12:40–13:15 UTC (safe testing environment; in progress)
+Baseline unchanged: E3 results stand (75 PASS / 26 Partial / 8 Blocked / 0 FAIL / 24 frozen / 236 Not tested). No functional case re-scored in this entry.
+
+**Applied**
+- A1 reset guard: `cert_nonproduction_guard.reset_enabled=false` (`e4-b1/a1-reset-guard.sql` / `.rollback.sql`). Counts after: applications 58, licences 121, complaints 26, examinations 31 (unchanged).
+- B1 origin state: `notification_event_queue.qa_origin_state` (`genuine`/`qa`/`unknown`) + `qa_origin_reason`; classification failure is held as `unknown` (migration 0033; `e4-b1/b1-origin-state.*`). Closes the database half of DEF-E3-75.
+- B2 origin stamp also recognises test registrants (`pre_license_users`) and their registrations (migration 0034; `e4-b1/b2-origin-registrant.sql` / `.rollback.sql`). Database half of incidents E3-N3 / E3-N4.
+- Provider-boundary gate: `_shared/email-provider.ts` sends only when the resolved origin is `genuine`; deployed `send-notification`, `dispatch-notification-event`, `send-registration-otp`, `create-web-user`, `send-correspondence`, `test-resend-email`, `test-smtp-email` (`e4-b1/deployment-scope.md`).
+
+**Evidence**
+- Offline mocked-provider tests: 11/11 pass (`_shared/qa-suppression_test.ts`): genuine sends; qa and unknown produce 0 provider calls; lookup failure → unknown.
+- Live stamp probes, all rolled back in the same statement (0 rows left, 0 notices): genuine → genuine; QA address → qa; caller-forged "genuine" on QA regulator → qa; forced classification error → unknown; role change on a registered QA account under a Super Admin actor → qa; role change for a test registrant → qa; registration step for a QA registration → qa; invite for a new `@qa.olras.invalid` account → qa; genuine registration control → genuine.
+- Signed-out / public-key-only calls to the five sender functions: all HTTP 401.
+- Since deployment (12:58 UTC): 0 queue events, 0 dispatch rows, 0 emails sent.
+- Offline regression (vitest, 13:03 UTC): 2,021 tests, 2,017 pass, 4 fail — the same four `src/test/rbac/actionCoverage.test.ts` failures as the E3 handover run (16 unguarded action sites incl. DEF-E3-85). No new failure.
+- Verification scripts classified: `e4-b1/verification-script-classification.md` (369 scripts; only offline and non-AML read-only classes may run).
+
+**Findings (read-only)**
+- Payments: the application payment step is database-only (`create_or_get_application_payment` / `complete_or_get_application_payment`, method `online`); no payment function makes an outbound call; the `payment_gateway` connection is sandbox, inactive, never successful. The 24 `simulated` rows (29 Aug–10 Sep) have no current writer. Not yet exercised in E4.
+- Scanner: endpoint not configured; 25 scan jobs / 79 files pending. Route 1 (real scanning service) still needs an owner-supplied service — OPEN.
+- 800 `processing` / 72 `failed` email rows reviewed read-only, untouched.
+- **DEF-E4-01 (new, source-confirmed, OPEN, High):** `create-web-user` requires only `user_management.create` and applies whatever role ids the caller sends; it has no check that the caller may grant those roles (incl. Super Admin). `trg_sec_user_roles_no_self_grant` only stops self-grants. Not exercised at runtime. Not fixed (later batch).
+- DEF-E3-84 remainder: `send-correspondence` still loads the source with service-role and accepts any recipient without scope/recipient authorization — OPEN.
+
+**Not done yet**
+- No live end-to-end run of a QA action through the deployed functions (needs a QA sign-in). QA accounts, grants, institutions B/C and cross-scope negative tests not started.
+- QA administrator: owner creates one temporary account (Security Administrator, `@qa.olras.invalid`) in Employee Management as the existing Super Administrator; the agent does not use the owner's sign-in. To be blocked, sessions and roles revoked after functional certification.
