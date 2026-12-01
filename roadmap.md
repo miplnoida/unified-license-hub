@@ -161,3 +161,4 @@
 - [ ] DEF-E3-19 (conditionally approved 11:52 IST): confirm/ include canonical licence scope check, save SQL + rollback, apply, retest (Approver view + decide, maker refused, analyst/applicant/signed-out refused, out-of-scope direct call refused, persistence, audit, 0 emails)
 - [ ] Record the seven other licence-page panels with legacy-role checks as separate RBAC defects (no blanket change)
 - [x] DEF-E3-39: apply 'own reports only' read rule on saved reports and retest (owner approved 07:09 UTC)
+- [x] DEF-E3-54 examination team seeded at creation — applied; examination taken to closure (tracker 08:30 UTC)

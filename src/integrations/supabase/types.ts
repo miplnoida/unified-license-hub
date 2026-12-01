@@ -62386,6 +62386,7 @@ export type Database = {
         | {
             Args: {
               _body?: string
+              _captured_inbound?: boolean
               _category?: string
               _channel?: string
               _is_entity_facing?: boolean

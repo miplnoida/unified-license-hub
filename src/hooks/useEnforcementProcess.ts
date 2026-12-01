@@ -259,6 +259,20 @@ export function useEnforcementCaseAction(caseId?: string) {
   });
 }
 
+/** Records that a compliance obligation has been met (the server authorises and audits it). */
+export function useEnforcementObligationStatus(caseId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ obligationId, status }: { obligationId: string; status: 'complied' | 'waived' }) =>
+      rpc<unknown>('enforcement_obligation_set_status', { _obligation_id: obligationId, _status: status }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['enforcement_case_view', caseId] });
+      qc.invalidateQueries({ queryKey: ['enforcement_work_queue'] });
+      qc.invalidateQueries({ queryKey: ['enforcement_work_queue_counts'] });
+    },
+  });
+}
+
 export function useEnforcementReferral() {
   const qc = useQueryClient();
   return useMutation({

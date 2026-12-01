@@ -112,6 +112,7 @@ export function IntakeForm({
         source_id: caseContext?.sourceId ?? null,
         source_reference: sourceReference.trim() || null,
         is_entity_facing: threadType !== 'internal_discussion',
+        captured_inbound: threadType !== 'internal_discussion',
       });
 
       for (const f of files) {

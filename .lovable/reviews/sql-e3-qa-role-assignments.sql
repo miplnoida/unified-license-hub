@@ -17,3 +17,11 @@ FROM (VALUES
 JOIN auth.users u ON u.email = v.email
 JOIN public.sec_roles r ON r.key = v.role_key AND r.status = 'active'
 WHERE NOT EXISTS (SELECT 1 FROM public.sec_user_roles x WHERE x.user_id = u.id AND x.role_id = r.id);
+
+-- 1 Dec 2026 08:05 UTC: + qa-e1-officer = inspector (existing standard role; lead examiner must hold inspection edit to manage the examination team).
+INSERT INTO public.sec_user_roles (user_id, role_id, status, effective_from)
+SELECT 'c4164d3b-2cd0-4d46-9a72-489d3cb879f6', r.id, 'active', now() FROM public.sec_roles r WHERE r.key='inspector' AND r.status='active';
+
+-- 1 Dec 2026 08:20 UTC: + qa-e1-approver = enforcement_supervisor (existing standard role; independent enforcement decision).
+INSERT INTO public.sec_user_roles (user_id, role_id, status, effective_from)
+SELECT '6350bd7b-1948-4b04-b116-6bf7848eb9e3', r.id, 'active', now() FROM public.sec_roles r WHERE r.key='enforcement_supervisor' AND r.status='active';

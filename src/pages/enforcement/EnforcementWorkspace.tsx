@@ -46,6 +46,7 @@ import { ENFORCEMENT_SOURCE_LABEL, type EnforcementSourceKind } from '@/lib/enfo
 import {
   useEnforcementCase,
   useEnforcementCaseAction,
+  useEnforcementObligationStatus,
   type EnforcementAvailableAction,
 } from '@/hooks/useEnforcementProcess';
 import {
@@ -158,6 +159,15 @@ export default function EnforcementWorkspace() {
 
   const caseQuery = useEnforcementCase(id);
   const act = useEnforcementCaseAction(id);
+  const obligationStatus = useEnforcementObligationStatus(id);
+  const setObligation = async (obligationId: string, status: 'complied' | 'waived') => {
+    try {
+      await obligationStatus.mutateAsync({ obligationId, status });
+      toast.success(status === 'complied' ? 'Obligation recorded as complied' : 'Obligation waived');
+    } catch (e: any) {
+      toast.error(e?.message || 'The obligation could not be updated');
+    }
+  };
 
   const [pending, setPending] = useState<EnforcementAvailableAction | null>(null);
   const [rationale, setRationale] = useState('');
@@ -485,18 +495,30 @@ export default function EnforcementWorkspace() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Obligation</TableHead><TableHead>Deadline</TableHead>
-                      <TableHead>Status</TableHead><TableHead>Detail</TableHead>
+                      <TableHead>Status</TableHead><TableHead>Detail</TableHead><TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {(view?.obligations ?? []).length === 0 ? (
-                      <TableRow><TableCell colSpan={4} className="text-sm text-muted-foreground">No obligations recorded.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={5} className="text-sm text-muted-foreground">No obligations recorded.</TableCell></TableRow>
                     ) : view!.obligations.map((o) => (
                       <TableRow key={o.id}>
                         <TableCell className="text-sm font-medium">{o.obligation}</TableCell>
                         <TableCell className="text-sm">{o.deadline ? formatDateOnly(o.deadline) : '—'}</TableCell>
                         <TableCell><Badge variant="outline" className="capitalize">{String(o.status).replace(/_/g, ' ')}</Badge></TableCell>
                         <TableCell className="text-sm text-muted-foreground">{o.detail ?? o.breach_note ?? '—'}</TableCell>
+                        <TableCell className="text-right whitespace-nowrap">
+                          {['complied', 'waived'].includes(String(o.status)) || ['CLOSED', 'WITHDRAWN'].includes(String(kase?.stage)) ? (
+                            <span className="text-sm text-muted-foreground">—</span>
+                          ) : (
+                            <div className="flex justify-end gap-2">
+                              <Button size="sm" variant="outline" disabled={obligationStatus.isPending}
+                                onClick={() => setObligation(o.id, 'complied')}>Mark complied</Button>
+                              <Button size="sm" variant="ghost" disabled={obligationStatus.isPending}
+                                onClick={() => setObligation(o.id, 'waived')}>Waive</Button>
+                            </div>
+                          )}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

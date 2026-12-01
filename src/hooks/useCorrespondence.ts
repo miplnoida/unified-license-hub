@@ -370,6 +370,8 @@ export interface CreateThreadInput {
   source_id?: string | null;
   source_reference?: string | null;
   is_entity_facing?: boolean;
+  /** Staff are recording correspondence received from an external sender. */
+  captured_inbound?: boolean;
   participants?: Array<{ user_id?: string | null; party_type?: string; display_name: string; party_role?: string }>;
 }
 
@@ -395,6 +397,7 @@ export function useCreateCorrespondenceThread() {
         _source_reference: input.source_reference ?? null,
         _is_entity_facing: input.is_entity_facing ?? true,
         _participants: input.participants ?? [],
+        ...(input.captured_inbound ? { _captured_inbound: true } : {}),
       });
       if (error) throw error;
       return data as string;

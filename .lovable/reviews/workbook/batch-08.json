@@ -1,0 +1,14 @@
+{"date":"2026-12-01","tests":{
+ "T03-06-A":["PASS","Institution overview for the QA institution shows its licence, the examination, the enforcement case and a supervisory timeline (examination 13, remediation 8, finding 5, enforcement 4 events), all under the same institution.","EV-E3-23",""],
+ "T03-06-C":["PASS","Records created today in examination, findings and enforcement appear in the overview sections and timeline without any manual step.","EV-E3-23",""],
+ "T19-01-A":["Partial","Officer's My Work lists the open information request as one item with its institution. Counts shown for other scopes (278 all work, 52 awaiting my approval) look wider than the officer's remit (DEF-E3-68, to confirm). The item remains after its examination closed (DEF-E3-69).","EV-E3-23","DEF-E3-68, DEF-E3-69"],
+ "T15-04-A":["Blocked","Analyst (Conduct Analyst) cannot raise a conduct signal: the form has no institution or regulator field and the server refuses an unscoped signal (DEF-E3-67).","EV-E3-23","DEF-E3-67"]
+},"journeys":{},
+"defects":[
+ ["DEF-E3-67","T15-04","15","High","'Raise signal' has no institution or regulator field; the server refuses the signal as out of regulatory scope, so a scoped analyst can never raise one.","Signal raised within scope","Always refused","Open","Dev","","",null],
+ ["DEF-E3-68","T19-01","19","Medium","My Work scope counts for a QA-scoped officer show 278 items and 52 awaiting approval (to confirm against role scope).","Counts limited to the user's remit","Wide counts","Open - to confirm","Dev","","",null],
+ ["DEF-E3-69","T13-06","13","Medium","Closing an examination leaves its unsent information request as open work.","Closure blocked or request closed","Left open","Open","Dev","","",null]
+],
+"evidence":[
+ ["EV-E3-23","T03-06, T19-01, T15-04","preview browser","working tree","none","QA Approver, Officer, Analyst","2026-12-01","tracker 08:50 UTC","Entity overview c25f633d; My Work 1 item; conduct_signal_create 403","pass / partial / blocked as recorded","Agent (E3)",null]
+]}

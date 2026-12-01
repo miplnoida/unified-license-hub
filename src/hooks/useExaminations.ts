@@ -695,7 +695,7 @@ export function useRaiseExaminationFinding(examinationId?: string) {
           ...v,
           source_kind: 'EXAMINATION',
           examination_id: examinationId,
-          confidentiality: 'RESTRICTED',
+          // confidentiality left to the server default (STANDARD); 'RESTRICTED' is not an allowed value (DEF-E3-61)
         },
       });
       if (error) throw error;
