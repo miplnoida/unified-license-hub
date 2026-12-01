@@ -331,3 +331,8 @@ Owner approval: conditional, 11:52 IST.
 - Route gates PASS (negative): QA Officer, Approver and Analyst each get "Access Denied" on Document Registry, Correspondence, Enforcement, Fit & Proper initiation and Conduct findings; Officer also on Returns obligations/queue. No data shown.
 - Approver: `/returns/obligations` and `/returns/queue` rendered no content within the wait (NOT VERIFIED); `/appeals` shows the "My Appeals" (own appeals) view, not a staff register.
 - **BLOCKER — test identity coverage:** no QA identity holds permissions for Modules 07 (Fit & Proper), 09 (returns review), 13 (examinations create — also DEF-E3-30), 14/15 enforcement and conduct, 16 correspondence, 17 documents, 18 report generation. The Super Admin browser session is not available to the agent. These modules cannot be functionally exercised without either a Super Admin session or owner-approved QA role assignments. No role was changed.
+
+### 06:50 UTC — DEF-E3-40 fixed and retested (owner approved)
+- Migration `e3_def40_triage_source` adds `manual_retry` to the allowed triage sources (SQL/undo: `sql-e3-def40-triage-source.sql` / `.rollback.sql`). Existing values before: 21 unset, 5 `manual` — none affected.
+- Retest (browser, QA Analyst, CMP-2026-000134): Auto-triage → toast "Triage requested", no error; after reload severity "medium — Configured default, no triage rule matched" (no rule matches the QA complaint, so a rule-driven severity change is NOT demonstrated). Negative: applicant gets Access Denied on the complaint page.
+- Rollback checklist 11: `complaints_triage_source_check` (undo valid only while no complaint carries `manual_retry`).
