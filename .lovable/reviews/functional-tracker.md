@@ -291,3 +291,24 @@ Owner approvals: plan 11:28 IST (changes A, B, C); DEF-E3-16b 11:39 IST.
 5. Notice functions (3) — redeploy prior versions.
 6. `license_lifecycle_matters` source-kind and stage lists — `sql-e3-def16-…rollback.sql`, `sql-e3-def16b-…rollback.sql` (only while no row uses the new values; QA variation matter 78ee1427… currently does).
 7. QA records added: renewal term #2 on LIC-2026-000168, VAR-2026-00001.
+
+## E3 — 2026-12-01 06:20–06:35 UTC (DEF-E3-19 applied with scope check; variation decided; complaint and examination starts)
+Owner approval: conditional, 11:52 IST.
+- **Scope analysis before applying:** the canonical licence scope rule is `can_read_license` (the rule on the licences table: scoped "view licences" permission by holder/sector, plus holder-side paths). Because `can_read_license` also admits the applicant/holder and `license_management.view` is also held by external roles (Licensee Primary/Secondary User, Entity Primary Point of Contact), the new branch requires ALL of: canonical internal audience (`sec_is_internal_user`), no external role (`has_external_role`), `license_management.view`, and `can_read_license` for that licence. Legacy branch kept verbatim.
+- **Applied:** migration `e3_def19_variation_visibility` — `sql-e3-def19-variation-visibility.sql`, rollback (verbatim prior definition) `.rollback.sql`. No role, permission, RLS policy, grant or record changed.
+- **Retest (browser + read-only direct calls):**
+  - PASS — QA Approver sees VAR-2026-00001 and recorded the decision ("Variation decision recorded."); after reload: approved, decided 06:25, effective 01 Dec 2026, approved value shown. Decision record: maker = officer, checker = approver, appeal deadline 31 Dec 2026; matter CLOSED; audit `license_variation_open` (officer) and `license_variation_decide` (approver). Licence unchanged otherwise (active, valid until 2028-11-30, one licence for the holder — no duplicate).
+  - PASS — opening officer refused again (403 MAKER_CHECKER).
+  - PASS — applicant: 0 rows (function and table) although the applicant can read their own licence row; signed-out: 401.
+  - PASS — legacy access preserved: officer still sees the variation.
+  - **FAIL (pre-existing, not introduced) — DEF-E3-31 (High, RBAC):** QA Analyst (legacy role `analyst`, no licence view permission, cannot read the licence row) retrieves the variation by direct call (function: 1 row; `license_variations` table: 1 row). Cause: the legacy `is_internal_staff_user` rule in the function and in the two table policies has no licence scope. Not changed (RLS/legacy access out of approval).
+  - **NOT DEMONSTRATED — out-of-scope direct call:** officer and approver can both read another regulator's licence row (their licence view scope is "all") and only one variation exists, so no live out-of-scope case exists; the scope check is structural only.
+  - Emails: 0 QA-originated. 7 `prudential.remediation_due` emails at 06:25 UTC are the daily scheduled job (`25 6 * * *`, 7 per day for the last 10 days) on existing institutions' actions — genuine, unaffected.
+- **RBAC defects recorded separately (same legacy-role check, no change made):** DEF-E3-32 `license_appealable_decisions`, DEF-E3-33 `license_decision_appeal_view`, DEF-E3-34 `license_fee_configuration_overview`, DEF-E3-35 `license_fee_ledger`, DEF-E3-36 `license_fee_simulate`, DEF-E3-37 `license_related_cases` (Approver sees "Related regulatory records could not be loaded"), DEF-E3-38 `license_verification_case_view`.
+- **Complaints (browser, QA Officer): PASS — internal complaint recorded.** CMP-2026-000134 via New internal complaint (type, category, product, channel); toast "Complaint recorded"; detail page opens; audit `complaint.created`, `complaint.workflow.instance_opened`. Notices `conduct_complaint_created` and `complaint.acknowledged` stamped QA; 9 email rows all skipped `qa_suppressed`; 8 in-app delivered. Entity picker did not offer a selectable option within the wait (not linked; to recheck).
+- **DEF-E3-29 (High): complaint "Current step" cannot load** — "We couldn't load the current phase" for Analyst and Super Admin. `complaint_workflow_state` fails: `column "responded_at" does not exist` (it reads `complaint_jurisdiction_info_requests.responded_at`; no complaint table has that column). No actions are offered on the jurisdiction step, so the complaint cannot be moved forward from this tab. Backend fix needed — not applied.
+- **DEF-E3-30 (High): "New examination" cannot create an examination** — 403 `provenance_required: LEGACY_UNKNOWN is reserved for historical examinations; new examinations must record GOVERNED provenance`. The dialog sends no provenance. Raw message shown in the toast. Not changed.
+
+### Rollback checklist (additions)
+8. `license_variation_case` — `sql-e3-def19-variation-visibility.rollback.sql`.
+9. QA records added: VAR-2026-00001 decision (67d8dfea…), complaint CMP-2026-000134.

@@ -157,3 +157,6 @@
 - [ ] Independent module journeys (complaints … platform configuration)
 - [ ] Tracker + workbook after each group; reconciliation from 3:00 PM IST; report by 3:45 PM IST
 - [ ] DEF-E3-16b: variation stage value (approved 11:39 IST) + retest
+- [ ] DEF-E3-19: propose exact fix + undo so the Approver can see variations (owner asked 11:46 IST); retest after approval
+- [ ] DEF-E3-19 (conditionally approved 11:52 IST): confirm/ include canonical licence scope check, save SQL + rollback, apply, retest (Approver view + decide, maker refused, analyst/applicant/signed-out refused, out-of-scope direct call refused, persistence, audit, 0 emails)
+- [ ] Record the seven other licence-page panels with legacy-role checks as separate RBAC defects (no blanket change)

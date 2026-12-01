@@ -1,0 +1,249 @@
+{
+ "date": "2026-12-01",
+ "tests": {
+  "T06-02-A": [
+   "PASS",
+   "VAR-2026-00001 opened by Officer, approved by Approver; licence record unchanged apart from the decision; one licence for the holder (no duplicate).",
+   "EV-E3-08, EV-E3-10",
+   ""
+  ],
+  "T06-02-B": [
+   "PASS",
+   "Opener refused (MAKER_CHECKER); applicant 0 rows; signed-out 401. Analyst can read the variation by direct call (pre-existing legacy rule) \u2014 see DEF-E3-31.",
+   "EV-E3-10",
+   "DEF-E3-31, DEF-E3-28"
+  ],
+  "T06-02-C": [
+   "PASS",
+   "Decision persisted after reload; decision record with maker/checker and appeal deadline; audit open + decide; 0 QA emails.",
+   "EV-E3-10",
+   ""
+  ],
+  "T15-01-A": [
+   "Partial",
+   "Staff-recorded (internal) complaint CMP-2026-000134 created and acknowledged; public intake not re-run today (earlier QA intakes CMP-2026-000131..133).",
+   "EV-E3-11",
+   ""
+  ],
+  "T15-02-A": [
+   "Blocked",
+   "Jurisdiction/triage step cannot be opened: Current step fails to load.",
+   "EV-E3-11",
+   "DEF-E3-29"
+  ],
+  "T13-01-A": [
+   "FAIL",
+   "New examination dialog refused: provenance_required.",
+   "EV-E3-12",
+   "DEF-E3-30"
+  ]
+ },
+ "journeys": {
+  "J06": [
+   "Partial",
+   "Renewal opened and approved; variation opened and approved with maker-checker. Surrender, suspension, expiry, appeals and licensee-initiated services not run.",
+   "EV-E3-07, EV-E3-08, EV-E3-10",
+   ""
+  ]
+ },
+ "defects": [
+  [
+   "DEF-E3-19",
+   "T06-02",
+   "06",
+   "Medium",
+   "Variations shown only to legacy staff roles; canonical Approver could not see or decide them.",
+   "Approver can decide",
+   "Empty list",
+   "Fixed & retested (owner approved, scoped)",
+   "Dev",
+   "e3_def19_variation_visibility",
+   "Approver decided VAR-2026-00001",
+   null
+  ],
+  [
+   "DEF-E3-29",
+   "T15-02",
+   "15",
+   "High",
+   "Complaint 'Current step' fails: complaint_workflow_state reads a column that does not exist (responded_at).",
+   "Phase and actions load",
+   "'We couldn't load the current phase'",
+   "Open \u2013 backend",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-30",
+   "T13-01",
+   "13",
+   "High",
+   "'New examination' cannot create: provenance_required; dialog sends no provenance; raw message shown.",
+   "Examination created",
+   "403",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-31",
+   "T06-02 / T02-05",
+   "02",
+   "High",
+   "Legacy analyst role reads licence variations (function and tables) without licence scope or licence view permission.",
+   "Refused",
+   "1 row returned",
+   "Open \u2013 needs approval (access rules)",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-32",
+   "T02-05",
+   "02",
+   "Medium",
+   "license_appealable_decisions uses legacy-role check only.",
+   "Canonical permission + scope",
+   "Legacy roles only",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-33",
+   "T02-05",
+   "02",
+   "Medium",
+   "license_decision_appeal_view uses legacy-role check only.",
+   "Canonical permission + scope",
+   "Legacy roles only",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-34",
+   "T02-05",
+   "02",
+   "Medium",
+   "license_fee_configuration_overview uses legacy-role check only.",
+   "Canonical permission + scope",
+   "Legacy roles only",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-35",
+   "T02-05",
+   "02",
+   "Medium",
+   "license_fee_ledger uses legacy-role check only.",
+   "Canonical permission + scope",
+   "Legacy roles only",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-36",
+   "T02-05",
+   "02",
+   "Medium",
+   "license_fee_simulate uses legacy-role check only.",
+   "Canonical permission + scope",
+   "Legacy roles only",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-37",
+   "T02-05",
+   "02",
+   "Medium",
+   "license_related_cases uses legacy-role check only; Approver sees 'Related regulatory records could not be loaded'.",
+   "Canonical permission + scope",
+   "Legacy roles only",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ],
+  [
+   "DEF-E3-38",
+   "T02-05",
+   "02",
+   "Medium",
+   "license_verification_case_view uses legacy-role check only.",
+   "Canonical permission + scope",
+   "Legacy roles only",
+   "Open",
+   "Dev",
+   null,
+   null,
+   null
+  ]
+ ],
+ "evidence": [
+  [
+   "EV-E3-10",
+   "T06-02",
+   "preview + read-only direct calls",
+   "working tree",
+   "e3_def19_variation_visibility",
+   "QA Approver, Officer, Analyst, applicant, signed out",
+   "2026-12-01",
+   "tracker 06:20\u201306:35 UTC",
+   "decision 67d8dfea; 401/403/0-row results",
+   "pass; DEF-E3-31 recorded",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-11",
+   "T15-01, T15-02",
+   "preview",
+   "working tree",
+   "\u2014",
+   "QA Officer, QA Analyst, Super Admin",
+   "2026-12-01",
+   "tracker 06:20\u201306:35 UTC",
+   "CMP-2026-000134 (f03b7c08); complaint_workflow_state 400",
+   "partial; DEF-E3-29",
+   "Agent (E3)",
+   null
+  ],
+  [
+   "EV-E3-12",
+   "T13-01",
+   "preview",
+   "working tree",
+   "\u2014",
+   "QA Officer",
+   "2026-12-01",
+   "tracker 06:20\u201306:35 UTC",
+   "examination_create 403",
+   "fail; DEF-E3-30",
+   "Agent (E3)",
+   null
+  ]
+ ]
+}
