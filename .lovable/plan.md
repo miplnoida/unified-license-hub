@@ -2,6 +2,23 @@
 
 Verdict stays NO-GO. Nothing has been changed yet. All figures below were read from the live database at 10:04–10:06 UTC, 1 Dec 2026.
 
+## 0. Your approval of 10:09 UTC — safeguards folded in
+
+Your written approval is recorded. Execution starts as soon as this plan is approved on the card below (I cannot change data while in planning mode).
+
+1. Full ids: every id shown shortened here is already read in full from the live records and will be written in full in the change script; ownership and test origin are re-read immediately before execution.
+2. Change script, before-snapshot and undo script are saved first. They contain no password values, session or renewal tokens, sign-up codes or credentials.
+3. Worker safety: the targeted rows are locked for the length of the change, and each update only applies if the row is still in the state confirmed here; a row a worker has taken makes the count check fail and cancels everything. No scheduler setting is changed.
+4. One all-or-nothing change with exact counts: 4, 13, 4, 18, 2, 6 accounts, 289 sessions (the session count is re-read first; a different number is reported, not forced).
+5. Kept: 5 older-style role rows, 2 QA document role definitions, 15 permission entries, all QA business records.
+6. Outbox row 39d9be4a is not touched.
+7. After the change: test-account sign-in must be refused, session renewal must be refused, and a protected read with any still-valid test token is checked where one exists; any remaining window is reported with its expiry time.
+8. The undo script never restores cancelled notices, passwords, account access or code capture; it only re-creates the removed role and supervisory assignment rows, and only if separately approved.
+9. Notification safeguards and the test-identity registry are unchanged.
+10. Existing users, role assignments, supervisory assignments and notifications are compared before and after.
+
+SEC-E3-01 and all other holds unchanged.
+
 ## 1. Scope check against the cleanup checklist
 
 | Item | Approved | Found | Match |
@@ -89,4 +106,5 @@ No blanket rollback scripts, no deletion of business records or evidence, no cha
 - `qa_otp_capture_settings.enabled=false`; `otp_verifications` for `%@qa.olras.invalid` with `verified_at IS NULL` get `expires_at=now()`. Function `send-registration-otp` is not redeployed.
 - `sec_user_roles`: delete by the 18 ids; `entity_supervision_assignments`: delete by the 2 ids. `sec_roles` / `sec_role_permissions` untouched.
 - Accounts: `profiles.status='inactive'`; `auth.users.banned_until` far future and `encrypted_password` set to a bcrypt of a random value; `DELETE FROM auth.sessions WHERE user_id IN (6)` (refresh tokens cascade). This mirrors `toggle-user-status` (profile inactive + ban). `pre_license_users` row for qa-e3-reg1 is left as evidence.
-- Undo script restores role and assignment rows from the snapshot, lifts the block and re-enables capture; passwords are not restorable by design.
+- Undo script only re-inserts the 18 role rows and 2 assignment rows from the snapshot; it does not lift the block, restore passwords, re-enable capture or reopen notices.
+- Concurrency: `SELECT … FOR UPDATE NOWAIT` on the 21 notification rows, then updates guarded by `status='failed'` / `status='pending'` and `claimed_at IS NULL`.
