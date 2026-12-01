@@ -425,3 +425,11 @@ Owner approval: conditional, 11:52 IST.
 - Workbook defect statuses corrected: DEF-E3-03, 33, 39 resolved; DEF-E3-26 cross-referenced. Register now 93 entries. Test counts unchanged: 75 PASS · 26 Partial · 8 Blocked · 0 FAIL · 24 frozen · 236 Not tested.
 - Pending test notices (held): 4 payment email rows + 4 in-app (30 Nov 14:03), 9 renewal in-app rows (1 Dec 05:44), 4 in-app outbox rows. Safeguards stay active.
 - Handover: `/mnt/documents/OLRAS_E3_Final_Handover.md`.
+
+## Controlled QA cleanup — 1 Dec 2026 10:13 UTC (owner approved 10:09 UTC)
+- One transactional change with exact count checks (`.lovable/reviews/qa-cleanup/change.sql`; snapshot `before-*.jsonl`, counts `before-counts.txt` / `after-counts.txt`; controlled undo `undo.sql` restores only the 18 role rows and 2 supervisory assignments).
+- Done: 6 QA accounts blocked (5 profiles inactive; qa-e3-reg1 has no profile row), 289 sessions removed, passwords replaced with unknown values; 18 role assignments and 2 supervisory assignments removed; sign-up code capture off; 4 payment emails + 13 in-app rows set skipped/SUPPRESSED `qa_cleanup_cancelled`; 4 outbox rows set dead. Outbox row 39d9be4a untouched.
+- Verified: old sign-in details refused `user_banned` for officer, approver, analyst, reg1; non-QA role rows 58, other supervisory assignments 126, accounts 70, legacy role rows 71, role definitions 67, permission entries 1519, registry 7 — all unchanged; no notification row created after 10:10 UTC. Private credential file and local declaration-link file deleted from the sandbox.
+- Kept: 5 legacy role rows, 2 QA document role definitions (15 permission entries), QA Fit & Proper gate row, QA configuration and all QA business records; safeguards and registry active.
+- DEF-E3-85 recorded in the pending development backlog (handover section 7, item 10a). Open.
+- Verdict unchanged: NO-GO. All holds unchanged.
