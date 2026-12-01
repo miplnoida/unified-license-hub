@@ -1,0 +1,23 @@
+{"date":"2026-12-01","tests":{
+ "T16-01-A":["PASS","Inbound correspondence captured for QA institution (COR-2026-000017), auto-routed to Registry by rule, SLA set, classification changed and internal note added; all persisted after reload.","EV-E3-15","DEF-E3-46"],
+ "T16-01-B":["PASS","Officer, Approver and (before role) Analyst refused the correspondence queue (Access Denied); no data shown.","EV-E3-15",""],
+ "T16-01-C":["Partial","Thread, routing, classification and note in audit trail; but the captured incoming message is stored as an outbound staff message with false 'sent' evidence.","EV-E3-15","DEF-E3-46"],
+ "T05-01-A":["Partial","Individual registered (duplicate check ran) and triggered assessment initiated by Fit & Proper Officer; draft persisted. Not linked to an application/entity; later stages not run.","EV-E3-16","DEF-E3-49"],
+ "T05-01-B":["PASS","Before the role was assigned, Officer, Approver and Analyst were refused the initiation screen; initiate button disabled until individual chosen.","EV-E3-16",""],
+ "T09-02-A":["Blocked","Re-derive obligations for QA institution created 0 (no return rules for the QA sector); no portal user to file.","EV-E3-16","DEF-E3-48"],
+ "T17-03-B":["PASS","Document Register refused for Officer, Approver and Analyst (Access Denied).","EV-E3-16","DEF-E3-45"],
+ "T17-03-A":["Blocked","No standard staff role holds any document permission; register reachable only by admins.","EV-E3-16","DEF-E3-45"],
+ "T18-02-B":["PASS","Officer and Analyst generation refused server-side; history empty (root cause DEF-E3-39).","EV-E3-16","DEF-E3-39"]
+},"journeys":{},
+"defects":[
+ ["DEF-E3-39","T18-02","18","High","Only Super Admin can generate or see reports: read rule on saved reports checks a non-existent permission key; no message shown.","Staff with report view/create can generate and see history","Insert refused; history empty","Open - fix proposed, awaiting approval","Dev","def-e3-39-report-read-policy-approval.md","",null],
+ ["DEF-E3-45","T17-03","17","High","No standard staff role holds any document-management permission; Document Register unusable except by admins.","At least records/officer roles can use the register","Access Denied for all standard roles","Open","Owner/Dev","","",null],
+ ["DEF-E3-46","T16-01","16","High","Captured incoming correspondence is stored and shown as an outbound staff message with 'Sent to provider' delivery evidence.","Inbound message, no delivery evidence","direction outbound; false delivery evidence (no email actually sent)","Open","Dev","","",null],
+ ["DEF-E3-47","T18-01","18","Medium","Reports Overview licence count read fails (500) for a non-admin analyst.","Count or clear 'not available'","500 report_view_licenses","Open","Dev","","",null],
+ ["DEF-E3-48","T09-02","09","Low","Re-derive obligations shows no confirmation or 'nothing to derive' message.","Result message","Silent","Open","Dev","","",null],
+ ["DEF-E3-49","T05-01","05","Low","Declaration request dialog reports national ID missing although one was entered at registration.","Entered ID recognised","Reported missing","Open - to confirm","Dev","","",null]
+],
+"evidence":[
+ ["EV-E3-15","T16-01","preview browser + read-only query","working tree","none","QA Analyst, Officer, Approver","2026-12-01","tracker 06:52-07:10 UTC","COR-2026-000017; thread a738b846","pass with DEF-E3-46","Agent (E3)",null],
+ ["EV-E3-16","T05-01, T09-02, T17-03, T18-02","preview browser + read-only query","working tree","sql-e3-qa-role-assignments.sql","QA Officer, Approver, Analyst","2026-12-01","tracker 06:52-07:15 UTC","individual 286c8866; assessment 365d5d9d; Access Denied results","partial / blocked","Agent (E3)",null]
+]}

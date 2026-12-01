@@ -355,3 +355,5 @@ Owner approval: conditional, 11:52 IST.
 ### Rollback checklist (additions)
 12. Nine temporary QA role assignments — `sql-e3-qa-role-assignments.rollback.sql`.
 13. QA records added: correspondence COR-2026-000017 (+1 internal note).
+- **Fit & Proper (F05-01), 07:05 UTC: PARTIAL.** Officer registered individual "Marlon Etienne" (QA address; duplicate check ran, none) and initiated a triggered assessment (365d5d9d…, Draft; visible after fresh sign-in). The next step is "Request Declaration", which emails the individual and needs the individual's portal declaration — skipped, so declarations, due diligence, committee/decision are NOT TESTED. DEF-E3-49 (Low): the declaration dialog says national ID is missing although one was entered.
+- Rollback checklist 14: QA records — F&P individual 286c8866…, assessment 365d5d9d… (draft).
