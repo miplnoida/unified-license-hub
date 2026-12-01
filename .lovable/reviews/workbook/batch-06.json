@@ -1,0 +1,11 @@
+{"date":"2026-12-01","tests":{
+ "T18-02-A":["PASS","After fix: Analyst generated Complaint Volume Report (26 rows), CSV export matches 26 rows, run listed in History.","EV-E3-17",""],
+ "T09-02-B":["PASS","Applicant (403) and signed-out (401) refused on obligation derivation; nothing created.","EV-E3-17",""],
+ "T15-02-B":["PASS","Applicant (403) and signed-out (401) refused on complaint classification and triage; nothing changed.","EV-E3-17",""],
+ "T19-03-B":["PASS","Applicant (403) and signed-out (401) refused on changing the subscription package.","EV-E3-17",""]
+},"journeys":{},
+"defects":[
+ ["DEF-E3-39b","T18-02","18","Medium","Generate is offered to users without report-create permission and the refusal shows no message.","Hidden button or clear message","Silent refusal","Open","Dev","","",null],
+ ["DEF-E3-50","T15-05","15","Medium","Enforcement referral function validates input before refusing an unauthorised caller (applicant got a 400 validation message, nothing created).","403 before validation","400 validation text","Open - to confirm","Dev","","",null]
+],
+"evidence":[["EV-E3-17","T18-02, T09-02, T15-02, T19-03","preview browser + direct negative calls","working tree","e3_def39_report_read_own","QA Analyst, Officer, applicant, signed out","2026-12-01","tracker 07:10 UTC","report run 051f519e; CSV 26 rows; 401/403 results","pass","Agent (E3)",null]]}
