@@ -164,3 +164,5 @@
 - [x] DEF-E3-54 examination team seeded at creation — applied; examination taken to closure (tracker 08:30 UTC)
 - [x] Close-out (owner approved 09:22 UTC): register source-review findings as DEF-E3-75–79, priority tests (portal, fees, planning, correspondence), reconcile workbook, readiness report and defect register
 - [ ] Waiting on owner: authorised administrator to create the QA Primary User (DEF-E3-80); decisions on DEF-E3-75, 76, 77, 78, 81, 84 fixes; cleanup of temporary QA roles and sign-up code mechanism after certification
+- [x] Final handover (owner approved 09:49 UTC): offline regression, reconciliation, root-cause defect consolidation, backlog, cleanup checklist (not executed), incident and change record; verdict NO-GO
+- [ ] Waiting on owner approval: execute cleanup checklist, deactivate QA accounts/roles/assignments and sign-up code capture, resolve pending QA notices (safeguards stay on until then)

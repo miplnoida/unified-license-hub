@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-01",
+ "tests": {},
+ "journeys": {},
+ "defects": [],
+ "evidence": [],
+ "defect_status": {
+  "DEF-E3-03": "Resolved for QA (QA-only sign-up code capture; mechanism to be disabled)",
+  "DEF-E3-39": "Fixed & retested (owner chose own-reports rule)",
+  "DEF-E3-33": "Resolved by approved fix A3",
+  "DEF-E3-26": "Open (same root cause as DEF-E3-51 / 80)"
+ }
+}

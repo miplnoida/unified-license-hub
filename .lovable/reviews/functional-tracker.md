@@ -418,3 +418,10 @@ Owner approval: conditional, 11:52 IST.
 - **Email check:** 0 notification events queued between 09:15 and 09:37 UTC.
 - Rollback checklist 25: QA record — draft message d3dfe5d1 on COR-2026-000018. No roles, permissions, settings or backend objects changed this round.
 - **Final counts:** tests 75 PASS · 26 Partial · 8 Blocked · 0 FAIL · 24 frozen · 236 Not tested (369). Features: 8 fully passed, 47 in progress, 8 frozen, 60 untouched (123). Journeys: 8 Partial, 5 Blocked, 1 frozen, 12 Not tested (26); none fully passed.
+
+### 09:50–10:00 UTC — final handover (documents and offline regression only)
+- Baseline accepted by owner; verdict NO-GO for production and certification. QA execution stopped. No cleanup, rollback, deactivation, database or backend change executed.
+- Offline regression on `57c90859a`: 2,021 tests, 2,017 passed, 4 failed (all in `src/test/rbac/actionCoverage.test.ts`), 0 skipped. Count matches the historical four; today's enforcement obligation buttons are newly listed in that check (DEF-E3-85, open).
+- Workbook defect statuses corrected: DEF-E3-03, 33, 39 resolved; DEF-E3-26 cross-referenced. Register now 93 entries. Test counts unchanged: 75 PASS · 26 Partial · 8 Blocked · 0 FAIL · 24 frozen · 236 Not tested.
+- Pending test notices (held): 4 payment email rows + 4 in-app (30 Nov 14:03), 9 renewal in-app rows (1 Dec 05:44), 4 in-app outbox rows. Safeguards stay active.
+- Handover: `/mnt/documents/OLRAS_E3_Final_Handover.md`.

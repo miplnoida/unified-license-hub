@@ -28,6 +28,8 @@ for f in sorted(glob.glob('.lovable/reviews/workbook/batch-*.json')):
         if not r:
             n=first_empty(df); r=df[n]; drows[d[0]]=r
         for i,v in enumerate(d): r[i].value=v
+    for did,st in b.get('defect_status',{}).items():
+        drows[did][7].value=st
     for e in b.get('evidence',[]):
         r=erows.get(e[0])
         if not r:

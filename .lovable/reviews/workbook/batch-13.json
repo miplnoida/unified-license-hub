@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-01",
+ "tests": {},
+ "journeys": {},
+ "evidence": [],
+ "defects": [
+  [
+   "DEF-E3-85",
+   "T15-06 / regression",
+   "15",
+   "Medium",
+   "The 'Mark complied' and 'Waive' buttons added today in src/pages/enforcement/EnforcementWorkspace.tsx have no screen-level permission wrapper and are listed by the action-coverage regression check (already failing historically). Server authorisation is in place. Fix: wrap both in the standard permission gate.",
+   "Every action button is permission-gated on screen",
+   "Two new ungated buttons",
+   "Open",
+   "Dev",
+   "",
+   "offline regression 57c90859a",
+   null
+  ]
+ ]
+}
