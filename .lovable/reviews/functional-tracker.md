@@ -489,3 +489,33 @@ Owner Completion Approval (10 corrections) and email-testing instruction recorde
 - **Not applied:** read-only check at 14:0x UTC shows no regulator with code QAB2 and no QA-B2 sector. Table currently holds 2 rows (FSRA baseline 89610d36…, QA-B1 feb6dc6b…), both unchanged.
 - Conditions before applying: QA-B2 regulator exists; only QA-B2-named sector/form/fee/workflow under it; 0 applications under it from non-QA accounts. After applying: 3 rows total, the two existing rows byte-identical, 0 applications of other regulators matched.
 - **E4 cleanup checklist addition:** delete the QA-B2 gate row (`qa-b2-fp-gate.rollback.sql`). Fit & Proper is not functionally verified by this row.
+
+
+## 369-case programme - 2 Dec 2026 04:45-05:20 UTC (plan approved with 12 owner corrections; group 0: reconciliation, CI, RBAC, security package)
+**Baseline reconciled against the workbook, unchanged:** 75 PASS / 26 Partial / 8 Blocked / 0 FAIL / 24 Frozen / 236 Not tested = 369 unique IDs (the sheet's 370th row is its header; no case added). Features: 8 with 3/3 PASS (F05-02, F06-02, F07-01, F13-04, F15-02, F15-05, F18-02, F19-02), 47 in progress, 8 frozen, 60 untouched = 123; the Features sheet now shows this instead of "Unverified" for all. Journeys: 0/26 fully passed (8 Partial, 5 Blocked, 1 Frozen, 12 Not tested). No test case was re-scored in this entry.
+
+**Open-case inventory (270):** `e4-b2/open-case-inventory.md` and workbook sheet "Open Case Inventory" (ID, module, capability, scenario, roles, status, execution group, entry dependency, gap). Open per module: 01:14, 02:13, 03:15, 04:12, 05:13, 06:17, 07:18, 08:15, 09:20, 10:20, 12:15, 13:11, 14:12, 15:14, 16:14, 17:13, 18:14, 19:20. Module 11: 24 Frozen, reported separately.
+
+**CI correction:** `@typescript/native-preview` pinned at 7.0.0-dev.20260707.2 (exact) in devDependencies, `bun.lock` updated; no CI step changed. Local run of the CI steps: `bunx tsgo --noEmit` exit 0; `tsgo -b --noEmit` exit 0; RBAC parity and no-alias scripts exit 0; **vitest 2,021 / 2,021 pass (was 2,017 / 2,021)**; build exit 0; **lint exit 1** on existing code (6,645 `no-explicit-any`, 130 `exhaustive-deps`, 2 others) - pre-existing, previously hidden behind the typecheck failure, not weakened (DEF-E4-10, owner decision). GitHub's own run cannot be read from here.
+
+**16 unguarded action sites - guarded; assertions in `actionCoverage.test.ts` not edited.**
+| Site | Guard | Backend rule read today | Match |
+|---|---|---|---|
+| EnforcementWorkspace: Mark complied | PermissionGate `enforcement_management.workflow_action` | `enforcement_obligation_set_status` requires it + case read access | yes |
+| EnforcementWorkspace: Waive | PermissionGate `enforcement_management.decide` (inside the above) | same routine requires `decide` for a waiver; 2 roles hold it | yes |
+| SupervisoryPlanRecord: back link | marker `prudential_supervision.view` moved onto the button | route requires the module | yes |
+| MyInstitution: Appoint / Report resignation (2) | marker `application_management.create` | navigation only; target route requires portal `can_submit` | yes |
+| AccessRequestsPanel: Request user change, Change Primary User, Withdraw, Submit request (4) | marker `licensee_management.edit` (portal convention) | `entity_access_request_submit` requires approved membership (Primary for secondary-user changes); withdraw only own unreviewed request | enforced by membership, not by a staff permission |
+| UserAccessRequests: letter, document (2) | marker `license_management.view` | route requires licensing module | yes |
+| UserAccessRequests: Recommend approve / reject (2) | marker `license_management.workflow_action` | `entity_access_request_review`: staff status only | **no - DEF-E4-06** |
+| UserAccessRequests: Approve / Reject (2) | marker `license_management.approve` | `entity_access_request_decide`: staff status only (maker/checker enforced) | **no - DEF-E4-06** |
+| PaymentDetail: Issue receipt | marker `fee_management.edit` (same as the finance actions on that page) | `payment_receipt_issue`: view access only | **no - DEF-E4-07** |
+Markers label the intended permission and do not change who sees the button; the two enforcement buttons are now really hidden without the permission. Not yet checked in the browser (needs a QA sign-in).
+
+**New defects (source / live definitions, none exercised):** DEF-E4-06 High (portal access request review/decision: no permission, no scope); DEF-E4-07 Medium (receipt issue needs only view access); **DEF-E4-08 Critical (any signed-in user can change role / account type / institution / regulator / status on their own profile by a direct write; those fields are trusted by `is_internal_staff` and others)**; DEF-E4-09 Medium (portal-defaults routine runnable by any signed-in user); DEF-E4-10 Medium (CI lint). Workbook New Defects and `OLRAS_E3_Defect_Register.md` updated; evidence EV-E4-05, EV-E4-06.
+
+**Consolidated security approval package (not applied):** `e4-b2/security-approval-package.md`, statements and undo in `e4-b2/sql/`, proposed function changes and diffs in `e4-b2/proposed/`. Items S1-S11, independently approvable. S1 (DEF-E4-08) is requested first under correction 7.
+
+**Not done / waiting:** QA sign-ins (owner reset of the four existing accounts; no replacement accounts); QA-B2 (owner); all functional groups 1-7 - 0 of 270 cases executed in this entry. Emails actually delivered: 0. Simulated notification checks: none new.
+
+**Assessment: NO-GO for functional groups that involve QA portal or applicant accounts until S1 is decided**; signed-in staff testing can start as soon as the four accounts are reset.

@@ -120,9 +120,9 @@ function DecisionDialog({ req, entityName, userId, onClose, onDone }: {
           {req.review_notes && row(`Review (${req.review_recommendation})`, req.review_notes)}
           {req.decision_notes && row('Decision', req.decision_notes)}
           <div className="flex flex-wrap gap-2 pt-1">
-            <Button size="sm" variant="outline" onClick={() => openAccessFile(req.letter_path).catch((e) => toast.error(e.message))}><FileText className="mr-1 h-4 w-4" />Authorisation letter</Button>
+            <Button data-rbac="license_management.view" size="sm" variant="outline" onClick={() => openAccessFile(req.letter_path).catch((e) => toast.error(e.message))}><FileText className="mr-1 h-4 w-4" />Authorisation letter</Button>
             {req.supporting_paths.map((p, i) => (
-              <Button key={p} size="sm" variant="ghost" onClick={() => openAccessFile(p).catch((e) => toast.error(e.message))}>Document {i + 1}</Button>
+              <Button data-rbac="license_management.view" key={p} size="sm" variant="ghost" onClick={() => openAccessFile(p).catch((e) => toast.error(e.message))}>Document {i + 1}</Button>
             ))}
           </div>
           {req.status === 'UNDER_REVIEW' && req.reviewed_by === userId && (
@@ -135,12 +135,12 @@ function DecisionDialog({ req, entityName, userId, onClose, onDone }: {
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose} disabled={busy}>Close</Button>
           {canReview && <>
-            <Button variant="outline" disabled={busy} onClick={() => run(() => reviewAccessRequest(req.id, 'REJECT', notes), 'Recommended rejection')}>Recommend reject</Button>
-            <Button disabled={busy} onClick={() => run(() => reviewAccessRequest(req.id, 'APPROVE', notes), 'Recommended approval')}>Recommend approve</Button>
+            <Button data-rbac="license_management.workflow_action" variant="outline" disabled={busy} onClick={() => run(() => reviewAccessRequest(req.id, 'REJECT', notes), 'Recommended rejection')}>Recommend reject</Button>
+            <Button data-rbac="license_management.workflow_action" disabled={busy} onClick={() => run(() => reviewAccessRequest(req.id, 'APPROVE', notes), 'Recommended approval')}>Recommend approve</Button>
           </>}
           {canDecide && <>
-            <Button variant="destructive" disabled={busy} onClick={() => run(() => decideAccessRequest(req.id, false, notes), 'Decision recorded')}>Reject</Button>
-            <Button disabled={busy} onClick={() => run(() => decideAccessRequest(req.id, true, notes), 'Decision recorded')}>Approve</Button>
+            <Button data-rbac="license_management.approve" variant="destructive" disabled={busy} onClick={() => run(() => decideAccessRequest(req.id, false, notes), 'Decision recorded')}>Reject</Button>
+            <Button data-rbac="license_management.approve" disabled={busy} onClick={() => run(() => decideAccessRequest(req.id, true, notes), 'Decision recorded')}>Approve</Button>
           </>}
         </DialogFooter>
       </DialogContent>

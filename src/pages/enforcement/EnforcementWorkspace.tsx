@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { HistoryButton } from '@/components/audit/HistoryButton';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { CaseHeader } from '@/components/cases/CaseHeader';
 import { CommunicationTimeline } from '@/components/notifications/CommunicationTimeline';
 import { SupervisoryAiPanel } from '@/components/ai/SupervisoryAiPanel';
@@ -512,10 +513,15 @@ export default function EnforcementWorkspace() {
                             <span className="text-sm text-muted-foreground">—</span>
                           ) : (
                             <div className="flex justify-end gap-2">
-                              <Button size="sm" variant="outline" disabled={obligationStatus.isPending}
-                                onClick={() => setObligation(o.id, 'complied')}>Mark complied</Button>
-                              <Button size="sm" variant="ghost" disabled={obligationStatus.isPending}
-                                onClick={() => setObligation(o.id, 'waived')}>Waive</Button>
+                              {/* Mirrors enforcement_obligation_set_status: any change needs workflow_action, a waiver also needs decide. */}
+                              <PermissionGate module="enforcement_management" action="workflow_action">
+                                <Button size="sm" variant="outline" disabled={obligationStatus.isPending}
+                                  onClick={() => setObligation(o.id, 'complied')}>Mark complied</Button>
+                                <PermissionGate module="enforcement_management" action="decide">
+                                  <Button size="sm" variant="ghost" disabled={obligationStatus.isPending}
+                                    onClick={() => setObligation(o.id, 'waived')}>Waive</Button>
+                                </PermissionGate>
+                              </PermissionGate>
                             </div>
                           )}
                         </TableCell>

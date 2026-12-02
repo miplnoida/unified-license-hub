@@ -150,8 +150,8 @@ export default function MyInstitution() {
                             Director and key person changes need regulator approval and are filed as post-licence requests.
                           </p>
                           <div className="flex gap-2">
-                            <Button asChild size="sm"><Link to={`/post-license/new?${q}service=appoint`}><UserPlus className="mr-1 h-4 w-4" />Appoint / change key person</Link></Button>
-                            <Button asChild size="sm" variant="outline"><Link to={`/post-license/new?${q}service=resign`}><UserMinus className="mr-1 h-4 w-4" />Report resignation</Link></Button>
+                            <Button data-rbac="application_management.create" asChild size="sm"><Link to={`/post-license/new?${q}service=appoint`}><UserPlus className="mr-1 h-4 w-4" />Appoint / change key person</Link></Button>
+                            <Button data-rbac="application_management.create" asChild size="sm" variant="outline"><Link to={`/post-license/new?${q}service=resign`}><UserMinus className="mr-1 h-4 w-4" />Report resignation</Link></Button>
                           </div>
                         </div>
                       );

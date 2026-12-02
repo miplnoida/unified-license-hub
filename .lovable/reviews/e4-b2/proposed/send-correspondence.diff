@@ -1,0 +1,30 @@
+--- current/send-correspondence/index.ts
++++ proposed/send-correspondence/index.ts
+@@ -93,6 +93,27 @@
+       return new Response(JSON.stringify({ ok: false, error: "source_type and source_id are required" }), { status: 200, headers: { ...cors, "Content-Type": "application/json" } });
+     }
+ 
++    // S9a (DEF-E3-84): the sender must be able to read the source record under
++    // their own access rules. The service-role read below is kept only for
++    // template values, after this check has passed.
++    {
++      const srcTable =
++        source_type === "application" ? "applications"
++        : source_type === "enforcement" ? "enforcement_actions"
++        : source_type === "complaint" ? "complaints"
++        : source_type === "fp_assessment" ? "fp_assessments"
++        : source_type === "return" ? "returns_filed"
++        : source_type === "licensee" ? "licensees"
++        : null;
++      if (!srcTable) {
++        return new Response(JSON.stringify({ ok: false, error: "Unsupported source type" }), { status: 200, headers: { ...cors, "Content-Type": "application/json" } });
++      }
++      const { data: visible, error: visErr } = await __authzGate.authClient.from(srcTable).select("id").eq("id", source_id).maybeSingle();
++      if (visErr || !visible) {
++        return new Response(JSON.stringify({ ok: false, error: "You do not have access to this record", code: "SOURCE_FORBIDDEN" }), { status: 403, headers: { ...cors, "Content-Type": "application/json" } });
++      }
++    }
++
+     let template: any = null;
+     if (template_id) {
+       const { data } = await admin.from("correspondence_templates").select("*").eq("id", template_id).maybeSingle();

@@ -22,6 +22,18 @@
 - [x] DEF-E4-01 in defect register; source + live definitions reviewed; DEF-E4-02…05 added. Refusal test from a non-admin QA account still pending (needs sign-in).
 - [ ] Evidence report and GO/NO-GO for Batch 2 (GO = security remediation first).
 
+## 369-case certification programme (approved 2026-12-02, 12 owner corrections)
+- [x] Reconcile baseline; case-by-case inventory of the 270 open cases in the existing tracker and workbook; align Features sheet (feature passes only when all 3 cases pass with evidence).
+- [x] CI: pin the typecheck tool, update lockfile, run typecheck + build + full regression; no CI check weakened.
+- [x] 16 unguarded action sites: correct existing permissions, backend authorization verified per site; assertions not edited; mismatches logged as defects.
+- [x] One consolidated security approval package (DEF-E4-01/02 hierarchy, regulator scope, target restrictions, protected admin roles, all role-assignment paths; DEF-E4-03/04/05; DEF-E3-84 remainder), independently approvable, not applied.
+- [ ] Owner decisions on package items S1-S11 (S1 critical first); CI lint decision (DEF-E4-10).
+- [ ] QA sign-in for the four existing QA accounts — waits on owner reset (no replacement accounts).
+- [ ] QA-B2 + Institution C — waits on owner creating QA-B2; then approved fit-and-proper row with before/after checks.
+- [ ] Institution B, Applicant/Primary/Secondary users, isolation tests, simulated payment, per-activity notification checks (simulated only).
+- [ ] Execute the 270 open cases in dependency order (groups 1-7); blocked cases recorded with ID, dependency, defect; target 345/369 PASS; 24 AML/CFT stay Frozen.
+- [ ] After each group: tracker + workbook updated with case IDs, defects, features, journeys, regression, emails delivered (actual vs simulated), GO/NO-GO.
+
 ## Rodney Bay demo (Sessions 2–3)
 
 ## Approved gap-closure programme — 2026-11-25

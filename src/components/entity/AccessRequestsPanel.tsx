@@ -37,8 +37,8 @@ export function AccessRequestsPanel({ entityId, members, currentUserEmail }: { e
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
         <CardTitle className="text-base">User access requests</CardTitle>
         <div className="flex gap-2">
-          {isPrimary && <Button size="sm" onClick={() => setOpen('secondary')}><UserPlus className="mr-1 h-4 w-4" />Request user change</Button>}
-          <Button size="sm" variant="outline" onClick={() => setOpen('primary')}><UserCog className="mr-1 h-4 w-4" />Change Primary User</Button>
+          {isPrimary && <Button data-rbac="licensee_management.edit" size="sm" onClick={() => setOpen('secondary')}><UserPlus className="mr-1 h-4 w-4" />Request user change</Button>}
+          <Button data-rbac="licensee_management.edit" size="sm" variant="outline" onClick={() => setOpen('primary')}><UserCog className="mr-1 h-4 w-4" />Change Primary User</Button>
         </div>
       </CardHeader>
       <CardContent className="overflow-x-auto p-0">
@@ -68,7 +68,7 @@ export function AccessRequestsPanel({ entityId, members, currentUserEmail }: { e
                   <TableCell className="space-x-1 whitespace-nowrap text-right">
                     <Button size="sm" variant="ghost" onClick={() => openAccessFile(r.letter_path).catch((e) => toast.error(e.message))}><FileText className="h-4 w-4" /></Button>
                     {r.status === 'SUBMITTED' && (
-                      <Button size="sm" variant="ghost" onClick={async () => {
+                      <Button data-rbac="licensee_management.edit" size="sm" variant="ghost" onClick={async () => {
                         try { await withdrawAccessRequest(r.id); toast.success('Request withdrawn'); refresh(); } catch (e: any) { toast.error(e.message); }
                       }}>Withdraw</Button>
                     )}
@@ -204,7 +204,7 @@ function RequestDialog({ mode, entityId, members, onClose, onDone }: {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button onClick={submit} disabled={busy}>{busy && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Submit request</Button>
+          <Button data-rbac="licensee_management.edit" onClick={submit} disabled={busy}>{busy && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Submit request</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

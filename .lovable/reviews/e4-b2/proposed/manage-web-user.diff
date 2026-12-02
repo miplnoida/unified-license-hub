@@ -1,0 +1,39 @@
+--- current/manage-web-user/index.ts
++++ proposed/manage-web-user/index.ts
+@@ -37,14 +37,9 @@
+         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+       });
+     }
+-    const { data: callerProfile } = await supabaseAdmin
+-      .from("profiles").select("role").eq("id", caller.id).single();
+-    const isAdmin = callerProfile?.role === "admin" || callerProfile?.role === "super_admin";
+-    if (!isAdmin) {
+-      return new Response(JSON.stringify({ error: "Forbidden" }), {
+-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+-      });
+-    }
++    // S4 (DEF-E4-02): authority no longer comes from the profile's role field
++    // (which the account holder can edit); it comes from the permission gate
++    // above plus the target check below.
+ 
+     const { action, user_id, updates } = await req.json();
+     if (!user_id || !action) {
+@@ -53,6 +48,18 @@
+       });
+     }
+ 
++    // S4 (DEF-E4-02): the target account must be one the caller may manage
++    // (not a protected administrator, not above the caller, inside regulator scope).
++    {
++      const { data: manageable, error: manageErr } = await supabaseAdmin.rpc("sec_can_manage_user", { _actor: (__authzGate as any).userId, _target: user_id });
++      if (manageErr || manageable !== true) {
++        return new Response(JSON.stringify({ error: "You are not allowed to manage this account", code: "TARGET_NOT_MANAGEABLE" }), {
++          status: 403,
++          headers: { ...corsHeaders, "Content-Type": "application/json" },
++        });
++      }
++    }
++
+     if (action === "update") {
+       const allowed: Record<string, any> = {};
+       const fields = ["full_name", "username", "position", "gender", "user_type", "status"];

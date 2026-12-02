@@ -119,7 +119,7 @@ export default function PaymentDetail() {
                 <div>
                   <InfoRow icon={<FileText className="h-3.5 w-3.5" />} label="Receipt #" value={receiptNo || '—'} mono />
                   {canIssueReceipt({ isStaff: !!isAdmin, status: payment.status, existingReceipt: receiptNo }) && (
-                    <Button size="sm" variant="outline" className="mt-2" disabled={issuing} onClick={issueReceipt}>
+                    <Button data-rbac="fee_management.edit" size="sm" variant="outline" className="mt-2" disabled={issuing} onClick={issueReceipt}>
                       {issuing && <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />}Issue receipt
                     </Button>
                   )}

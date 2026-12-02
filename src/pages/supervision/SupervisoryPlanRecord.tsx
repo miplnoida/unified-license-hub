@@ -45,8 +45,8 @@ export default function SupervisoryPlanRecord() {
 
   return (
     <DashboardLayout>
-      <Button asChild variant="ghost" size="sm" className="mb-2">
-        <Link data-rbac="prudential_supervision.view" to="/supervision/plans"><ArrowLeft className="mr-1 h-4 w-4" />Supervisory plans</Link>
+      <Button data-rbac="prudential_supervision.view" asChild variant="ghost" size="sm" className="mb-2">
+        <Link to="/supervision/plans"><ArrowLeft className="mr-1 h-4 w-4" />Supervisory plans</Link>
       </Button>
       {isLoading ? (
         <Skeleton className="h-64 w-full" />

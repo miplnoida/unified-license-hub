@@ -1,0 +1,53 @@
+--- current/create-web-user/index.ts
++++ proposed/create-web-user/index.ts
+@@ -46,6 +46,33 @@
+       });
+     }
+ 
++    // S3 (DEF-E4-01): the caller must be allowed to grant every requested role.
++    // Decided by the same database rule as the Edit roles command, before any
++    // account is created.
++    const callerId = (__authzGate as any).userId as string;
++    const { data: callerIsSuper } = await supabaseAdmin.rpc("is_super_admin", { _user_id: callerId });
++    for (const rid of dynamicRoleIds) {
++      const { data: grantable, error: grantErr } = await supabaseAdmin.rpc("sec_can_grant_role", { _actor: callerId, _role_id: rid });
++      if (grantErr || grantable !== true) {
++        return new Response(JSON.stringify({ error: "You are not allowed to assign one of the selected roles", code: "ROLE_NOT_GRANTABLE" }), {
++        status: 403,
++        headers: { ...corsHeaders, "Content-Type": "application/json" },
++      });
++      }
++    }
++    // An institution account may be created only for an institution inside the caller's regulator scope.
++    if (licensee_id && callerIsSuper !== true) {
++      const { data: lic } = await supabaseAdmin.from("licensees").select("lead_regulator_id").eq("id", licensee_id).maybeSingle();
++      const regs = (lic as any)?.lead_regulator_id ? [(lic as any).lead_regulator_id] : [];
++      const { data: covered, error: covErr } = await supabaseAdmin.rpc("sec_actor_covers_regulators", { _actor: callerId, _regulators: regs });
++      if (!lic || covErr || covered !== true) {
++        return new Response(JSON.stringify({ error: "This institution is outside your regulator scope", code: "ENTITY_OUT_OF_SCOPE" }), {
++        status: 403,
++        headers: { ...corsHeaders, "Content-Type": "application/json" },
++      });
++      }
++    }
++
+     // Determine the auth role (app_role enum) for the new user.
+     // SAFETY: When a dynamic role_id is provided, do NOT inherit elevated
+     // privileges from the role's system_role mapping. Module-level access
+@@ -107,6 +134,16 @@
+       }
+     }
+ 
++    // S3 (DEF-E4-01): the built-in sign-in level can never exceed what the caller may grant.
++    // Covers a caller-supplied `role` and the older role list's mapping
++    // (System Administrator -> super_admin).
++    if (callerIsSuper !== true && ["admin", "super_admin", "developer"].includes(String(effectiveRole))) {
++      return new Response(JSON.stringify({ error: "Only a Super Administrator can create an account at this level", code: "LEVEL_NOT_GRANTABLE" }), {
++        status: 403,
++        headers: { ...corsHeaders, "Content-Type": "application/json" },
++      });
++    }
++
+     // Create the auth user with metadata
+     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
+       email,
