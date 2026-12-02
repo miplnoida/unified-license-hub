@@ -18,36 +18,36 @@ DROP FUNCTION IF EXISTS public.sec_role_edit_guard();
 DROP FUNCTION IF EXISTS public.sec_staff_portfolio_guard();
 DROP FUNCTION IF EXISTS public.sec_operational_super_admins(uuid);
 
--- S1 trigger routine restored (text of migration 0035_s1_profiles_protect_privileged_columns).
+-- Profile protection restored exactly as live on 2026-12-02 09:03 UTC (checked before S2 execution;
+-- the earlier text in this file was the superseded first S1 version).
 CREATE OR REPLACE FUNCTION public.trg_profiles_protect_privileged_columns()
-RETURNS trigger LANGUAGE plpgsql SET search_path TO 'public' AS $fn$
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
 DECLARE uid uuid := auth.uid();
 BEGIN
-  IF current_user NOT IN ('authenticated', 'anon') OR uid IS NULL THEN RETURN NEW; END IF;
-  IF NEW.role IS NOT DISTINCT FROM OLD.role
-     AND NEW.user_type IS NOT DISTINCT FROM OLD.user_type
-     AND NEW.licensee_id IS NOT DISTINCT FROM OLD.licensee_id
-     AND NEW.role_id IS NOT DISTINCT FROM OLD.role_id
-     AND NEW.status IS NOT DISTINCT FROM OLD.status
-     AND NEW.email IS NOT DISTINCT FROM OLD.email
-     AND NEW.regulator_id IS NOT DISTINCT FROM OLD.regulator_id THEN
-    RETURN NEW;
-  END IF;
-  IF public.is_super_admin(uid) THEN RETURN NEW; END IF;
-  -- Existing Employee Management edit: an account administrator may set another account's regulator only.
-  IF uid <> OLD.id
-     AND public.has_permission(uid, 'user_management', 'edit')
+  -- Server commands and backend functions run as their owner / service role and are not narrowed here.
+  IF current_user NOT IN ('authenticated', 'anon') THEN RETURN NEW; END IF;
+
+  IF TG_OP = 'UPDATE'
+     AND NEW.id IS NOT DISTINCT FROM OLD.id
      AND NEW.role IS NOT DISTINCT FROM OLD.role
      AND NEW.user_type IS NOT DISTINCT FROM OLD.user_type
      AND NEW.licensee_id IS NOT DISTINCT FROM OLD.licensee_id
      AND NEW.role_id IS NOT DISTINCT FROM OLD.role_id
      AND NEW.status IS NOT DISTINCT FROM OLD.status
-     AND NEW.email IS NOT DISTINCT FROM OLD.email THEN
+     AND NEW.email IS NOT DISTINCT FROM OLD.email
+     AND NEW.regulator_id IS NOT DISTINCT FROM OLD.regulator_id
+     AND NEW.force_password_change IS NOT DISTINCT FROM OLD.force_password_change THEN
     RETURN NEW;
   END IF;
+
+  IF uid IS NOT NULL AND public.is_super_admin(uid) THEN RETURN NEW; END IF;
+
   RAISE EXCEPTION 'profile_privileged_field_protected' USING ERRCODE = '42501',
-    DETAIL = 'Role, account type, institution, regulator, status and email are changed only through the account administration functions.';
-END $fn$;
+    DETAIL = 'Role, account type, institution, regulator, status, email and the password-change requirement are changed only through the account administration functions.';
+END $function$;
 
 -- Undo S2: restore sec_assign_user_roles exactly as it was live on 2026-12-02 05:05 UTC, then drop the helpers.
 CREATE OR REPLACE FUNCTION public.sec_assign_user_roles(p_user_id uuid, p_role_ids uuid[])

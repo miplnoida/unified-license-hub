@@ -37,20 +37,26 @@ Deno.serve(async (req) => {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const { data: callerProfile } = await supabaseAdmin
-      .from("profiles").select("role").eq("id", caller.id).single();
-    const isAdmin = callerProfile?.role === "admin" || callerProfile?.role === "super_admin";
-    if (!isAdmin) {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    // S4 (DEF-E4-02): authority no longer comes from the profile's role label; it comes from
+    // the permission gate above plus the target check below.
 
     const { action, user_id, updates } = await req.json();
     if (!user_id || !action) {
       return new Response(JSON.stringify({ error: "user_id and action are required" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // S4 (DEF-E4-02): the target account must be one the caller may manage
+    // (not a privileged account, not the caller, inside the caller's regulator scope).
+    {
+      const { data: manageable, error: manageErr } = await supabaseAdmin.rpc("sec_can_manage_user", { _actor: caller.id, _target: user_id, _operation: action === "delete" ? "delete" : "edit" });
+      if (manageErr || manageable !== true) {
+        return new Response(JSON.stringify({ error: "You are not allowed to manage this account", code: "TARGET_NOT_MANAGEABLE" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     if (action === "update") {

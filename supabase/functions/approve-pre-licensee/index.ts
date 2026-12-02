@@ -200,6 +200,9 @@ export async function handler(req: Request): Promise<Response> {
           email: applicantEmail,
           password: tempPassword,
           email_confirm: true,
+          // S12 (DEF-E4-11): server-only marker; the sign-up routine honours role and account
+          // type only for accounts carrying it. A public sign-up cannot set this field.
+          app_metadata: { olras_provisioned: true },
           user_metadata: {
             full_name: applicantName,
             user_type: "primary",
@@ -235,10 +238,18 @@ export async function handler(req: Request): Promise<Response> {
             console.error("Web user creation error:", createErr);
           }
         } else if (newUser?.user) {
+          // DEF-E4-20 (S12 follow-up): the sign-up routine gives every new account the safe
+          // public default; the Primary User label and role are stamped here with service rights.
           await admin.from("profiles").update({
             licensee_id: licensee.id,
             force_password_change: true,
+            role: "licensee_primary",
+            user_type: "primary",
           }).eq("id", newUser.user.id);
+          await admin.from("user_roles").delete().eq("user_id", newUser.user.id).eq("role", "applicant");
+          await admin.from("user_roles").upsert({
+            user_id: newUser.user.id, role: "licensee_primary",
+          }, { onConflict: "user_id,role" });
 
           try {
             await admin.rpc("seed_external_portal_defaults", {

@@ -1020,12 +1020,6 @@
       "rationale": "Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today."
     },
     {
-      "module": "role_management",
-      "action": "assign_role",
-      "disposition": "reserved-granular",
-      "rationale": "Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today."
-    },
-    {
       "module": "rule_engine",
       "action": "manage_alerts",
       "disposition": "reserved-granular",

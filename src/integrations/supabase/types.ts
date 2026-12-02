@@ -64175,6 +64175,10 @@ export type Database = {
         Args: { _entity: string; _primary_only?: boolean; _uid: string }
         Returns: boolean
       }
+      entity_access_request_authority: {
+        Args: { _actor: string; _id: string; _stage: string }
+        Returns: undefined
+      }
       entity_access_request_decide: {
         Args: { _approve: boolean; _id: string; _notes: string }
         Returns: string
@@ -70581,6 +70585,14 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      sec_actor_covers_entity: {
+        Args: { _actor: string; _entity_id: string }
+        Returns: boolean
+      }
+      sec_actor_covers_regulators: {
+        Args: { _actor: string; _regulators: string[] }
+        Returns: boolean
+      }
       sec_assign_user_roles: {
         Args: { p_role_ids: string[]; p_user_id: string }
         Returns: Json
@@ -70589,7 +70601,16 @@ export type Database = {
         Args: { p_path: string; p_user_id: string }
         Returns: boolean
       }
+      sec_can_grant_role: {
+        Args: { _actor: string; _role_id: string }
+        Returns: boolean
+      }
+      sec_can_manage_user: {
+        Args: { _actor: string; _operation?: string; _target: string }
+        Returns: boolean
+      }
       sec_delete_role: { Args: { _role_id: string }; Returns: Json }
+      sec_entity_regulators: { Args: { _entity_id: string }; Returns: string[] }
       sec_external_return_config_visible: {
         Args: { _config_id: string }
         Returns: boolean
@@ -70604,11 +70625,24 @@ export type Database = {
         Returns: boolean
       }
       sec_is_internal_user: { Args: { _user_id: string }; Returns: boolean }
+      sec_operational_super_admins: {
+        Args: { _excluding: string }
+        Returns: number
+      }
       sec_own_role_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      sec_privilege_lock: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      sec_profile_regulator_edit_allowed: {
+        Args: { _actor: string; _new_regulator: string; _target: string }
+        Returns: boolean
+      }
       sec_registration_file_owned: {
         Args: { _object_path: string }
         Returns: boolean
       }
+      sec_role_is_protected: { Args: { _role_id: string }; Returns: boolean }
       sec_route_for_path: {
         Args: { p_path: string }
         Returns: {
@@ -70624,6 +70658,7 @@ export type Database = {
         Args: { _name: string }
         Returns: boolean
       }
+      sec_user_is_privileged: { Args: { _user_id: string }; Returns: boolean }
       sec_user_memberships: { Args: { _user_id: string }; Returns: Json }
       sec_user_permissions: {
         Args: { p_user_id: string }
@@ -70632,6 +70667,7 @@ export type Database = {
           module_key: string
         }[]
       }
+      sec_user_regulators: { Args: { _user_id: string }; Returns: string[] }
       sector_effective_id: { Args: { _sector_id: string }; Returns: string }
       seed_external_portal_defaults: {
         Args: {
@@ -70726,6 +70762,10 @@ export type Database = {
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      signup_resolve_account: {
+        Args: { _app_meta: Json; _user_meta: Json }
+        Returns: Json
+      }
       simulate_escalation_rule: {
         Args: { _criterion: string; _thresholds: Json }
         Returns: Json

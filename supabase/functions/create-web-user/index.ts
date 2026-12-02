@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { email, password, full_name, user_type, entity_name, role, licensee_id, role_id, role_ids, gender, send_email, position, username } = await req.json();
+    const { email, password, full_name, user_type, entity_name, role, licensee_id, role_id, role_ids, gender, send_email, position, username, regulator_id } = await req.json();
 
     // Normalize role_ids: accept array (preferred) or single role_id (back-compat)
     const dynamicRoleIds: string[] = Array.isArray(role_ids) && role_ids.length > 0
@@ -44,6 +44,42 @@ Deno.serve(async (req) => {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // S3 (DEF-E4-01): the caller must be allowed to grant every requested role, decided by the
+    // same database rule as the Edit roles command, before any account is created.
+    const callerId = (__authzGate as any).userId as string;
+    const { data: callerIsSuper } = await supabaseAdmin.rpc("is_super_admin", { _user_id: callerId });
+    for (const rid of dynamicRoleIds) {
+      const { data: grantable, error: grantErr } = await supabaseAdmin.rpc("sec_can_grant_role", { _actor: callerId, _role_id: rid });
+      if (grantErr || grantable !== true) {
+        return new Response(JSON.stringify({ error: "You are not allowed to assign one of the selected roles", code: "ROLE_NOT_GRANTABLE" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+    // S3: staff accounts. Under strict scope a non-Super-Administrator must place the new
+    // employee in one of their own regulators; the value is stamped on the profile below.
+    if (user_type === 'employee' && callerIsSuper !== true) {
+      const { data: covered, error: covErr } = await supabaseAdmin.rpc("sec_actor_covers_regulators", { _actor: callerId, _regulators: regulator_id ? [regulator_id] : [] });
+      if (covErr || covered !== true) {
+        return new Response(JSON.stringify({ error: "Choose a regulator inside your own scope for this employee", code: "REGULATOR_OUT_OF_SCOPE" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+    // An institution account may be created only for an institution whose regulators the caller
+    // covers in full (all-regulators rule); otherwise Super Administrator only.
+    if (licensee_id && callerIsSuper !== true) {
+      const { data: covered, error: covErr } = await supabaseAdmin.rpc("sec_actor_covers_entity", { _actor: callerId, _entity_id: licensee_id });
+      if (covErr || covered !== true) {
+        return new Response(JSON.stringify({ error: "This institution is outside your regulator scope", code: "ENTITY_OUT_OF_SCOPE" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // Determine the auth role (app_role enum) for the new user.
@@ -107,11 +143,22 @@ Deno.serve(async (req) => {
       }
     }
 
+    // S3 (DEF-E4-01): the built-in sign-in level can never exceed what the caller may grant.
+    if (callerIsSuper !== true && ["admin", "super_admin", "developer"].includes(String(effectiveRole))) {
+      return new Response(JSON.stringify({ error: "Only a Super Administrator can create an account at this level", code: "LEVEL_NOT_GRANTABLE" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Create the auth user with metadata
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
+      // S12 (DEF-E4-11): server-only marker; the sign-up routine honours role and account
+      // type only for accounts carrying it. A public sign-up cannot set this field.
+      app_metadata: { olras_provisioned: true },
       user_metadata: {
         full_name,
         user_type: user_type || "primary",
@@ -135,6 +182,19 @@ Deno.serve(async (req) => {
       if (primaryRoleId) updates.role_id = primaryRoleId;
       if (gender) updates.gender = gender;
       if (licensee_id) updates.licensee_id = licensee_id;
+      if (user_type === 'employee' && regulator_id) updates.regulator_id = regulator_id;
+      // DEF-E4-20 (S12 follow-up): the sign-up routine gives every new account the safe
+      // public default, because the server-only marker is written after the account row
+      // exists. The trusted account type and role label are therefore stamped here, with
+      // service rights, after the caller has passed the authorization gate above.
+      const APP_ROLES = ['super_admin', 'admin', 'supervisor', 'licensing_officer', 'analyst', 'applicant',
+        'developer', 'pre_licensee', 'licensee_primary', 'licensee_secondary', 'legal_compliance'];
+      const EXTERNAL_ROLES = ['applicant', 'pre_licensee', 'licensee_primary', 'licensee_secondary'];
+      const requestedLabel = String(effectiveRole);
+      updates.user_type = ['primary', 'secondary', 'employee'].includes(String(user_type)) ? user_type : 'primary';
+      updates.role = APP_ROLES.includes(requestedLabel) && !EXTERNAL_ROLES.includes(requestedLabel)
+        ? requestedLabel
+        : (requestedLabel === 'pre_licensee' ? 'pre_licensee' : 'applicant');
       // Entity web users must carry their portal role on the profile row; the
       // signup trigger's safe default would otherwise label them "applicant".
       if (isEntityWebUser) {

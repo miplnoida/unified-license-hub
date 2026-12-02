@@ -25,6 +25,8 @@ import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { useRoles, DynamicRole } from '@/hooks/useRoles';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useQueryClient } from '@tanstack/react-query';
+import { PermissionGate } from '@/components/auth/PermissionGate';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 
 interface UserRecord {
   id: string;
@@ -78,6 +80,7 @@ const emptyForm = {
   role_ids: [] as string[],
   gender: '',
   avatar_url: '' as string,
+  regulator_id: '',
 };
 
 async function uploadAvatarFile(file: File, userId: string): Promise<string | null> {
@@ -113,6 +116,9 @@ export default function UserManagement() {
   const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  // Role assignment is authorised only by role_management.assign_role (same key the server enforces).
+  const { hasPermission } = useUserDynamicPermissions();
+  const canAssignRoles = hasPermission('role_management', 'assign_role');
   const [generatedPassword, setGeneratedPassword] = useState('');
   const [credentialsDialog, setCredentialsDialog] = useState(false);
   const [createdEmail, setCreatedEmail] = useState('');
@@ -273,7 +279,15 @@ export default function UserManagement() {
           ? 'The last break-glass Super Administrator cannot lose that role.'
           : error.message?.includes('break_glass_role_protected')
             ? 'Only a Super Administrator can grant or revoke the break-glass role.'
-            : error.message || 'Failed to assign roles',
+            : error.message?.includes('role_not_grantable')
+              ? 'Only a Super Administrator can grant or remove one of the selected roles.'
+              : error.message?.includes('target_not_manageable')
+                ? 'This account is outside your scope, or is a protected account.'
+                : error.message?.includes('not_authorized')
+                  ? 'You do not have permission to assign roles.'
+                  : error.message?.includes('last_super_admin_protected')
+                    ? 'The last Super Administrator cannot lose that level.'
+                    : error.message || 'Failed to assign roles',
       );
       setSaving(false);
       return;
@@ -372,6 +386,7 @@ export default function UserManagement() {
           role_id: primary.id,
           role_ids: form.role_ids,
           gender: form.gender || null,
+          regulator_id: form.regulator_id || null,
         },
         headers: { Authorization: `Bearer ${session?.access_token || ''}` },
       });
@@ -514,7 +529,7 @@ export default function UserManagement() {
       key: 'actions' as any, label: '', render: (r) => (
         <RowActionsMenu actions={[
           { label: 'Edit profile', icon: Edit, onClick: () => openProfileEdit(r) },
-          { label: 'Edit roles', icon: ShieldCheck, onClick: () => openRoleEdit(r) },
+          ...(canAssignRoles ? [{ label: 'Edit roles', icon: ShieldCheck, onClick: () => openRoleEdit(r) }] : []),
           { label: 'Reset password', icon: KeyRound, onClick: () => openResetPassword(r) },
           { label: r.status === 'active' ? 'Deactivate' : 'Activate', icon: r.status === 'active' ? Lock : Unlock, onClick: () => toggleStatus(r), separator: true },
         ]} />
@@ -592,6 +607,25 @@ export default function UserManagement() {
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+
+              <div className="mt-4 space-y-2">
+                <Label>Regulator</Label>
+                <Select
+                  value={form.regulator_id || '__none__'}
+                  onValueChange={(v) => setForm(p => ({ ...p, regulator_id: v === '__none__' ? '' : v }))}
+                >
+                  <SelectTrigger aria-label="Regulator for the new employee"><SelectValue placeholder="Not assigned to a regulator" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">Not assigned</SelectItem>
+                    {regulators.map(r => (
+                      <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Required unless you are a Super Administrator: the new employee must be placed in a regulator you are assigned to.
+                </p>
               </div>
 
               <div className="mt-4 space-y-2">
@@ -760,7 +794,9 @@ export default function UserManagement() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditDialog(false)}>Cancel</Button>
-            <Button onClick={handleRoleSave} disabled={saving}>{saving ? 'Saving...' : 'Save Roles'}</Button>
+            <PermissionGate module="role_management" action="assign_role">
+              <Button data-rbac="role_management.assign_role" onClick={handleRoleSave} disabled={saving}>{saving ? 'Saving...' : 'Save Roles'}</Button>
+            </PermissionGate>
           </DialogFooter>
         </DialogContent>
       </Dialog>

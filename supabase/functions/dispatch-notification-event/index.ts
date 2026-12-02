@@ -1382,7 +1382,26 @@ Deno.serve(async (req) => {
       const qaOrigin = originDecision.origin !== "genuine";
       const originCode = originHoldCode(originDecision) || "qa_suppressed";
       const originDetails = { reason: originDecision.origin === "qa" ? "qa_origin_email_suppressed" : originDecision.reason, origin: originDecision.origin };
+      // S14 (DEF-E4-13): an event of QA origin is shown in-app only to QA identities, so
+      // certification activity never appears in a genuine administrator's notices.
+      // Genuine events are untouched; this only ever withholds.
+      let qaRecipientIds: Set<string> | null = null;
+      if (originDecision.origin === "qa") {
+        const ids = recipients.filter((r) => !r.startsWith("email:"));
+        const { data: reg } = ids.length ? await admin.from("qa_identity_registry").select("user_id").in("user_id", ids) : { data: [] as any[] };
+        qaRecipientIds = new Set((reg || []).map((r: any) => String(r.user_id)));
+      }
       for (const userId of recipients) {
+        if (qaRecipientIds && !userId.startsWith("email:") && !qaRecipientIds.has(userId)) {
+          summary.skipped++;
+          await admin.from("notification_dispatch_log").insert({
+            event_key: dispatchCfg.eventKey, entity_type: entity_type || null, entity_id: entity_id || null,
+            recipient_user_id: userId, channel: "in_app", status: "skipped",
+            dedupe_key: [event_key, entity_type || "-", entity_id || "-", userId, "qa_hold", dedupeBucket].join("|"),
+            error: "qa_origin_recipient_withheld", error_details: { reason: "qa_origin_non_qa_recipient" },
+          });
+          continue;
+        }
         const isDirectEmail = userId.startsWith("email:");
         const pref = isDirectEmail ? null : await effectivePreference(admin, userId, dispatchCfg.eventKey);
         for (const channel of channels) {

@@ -260,6 +260,69 @@
       "when": 1796195318199,
       "tag": "0036_s5_seed_portal_defaults_revoke",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796201601272,
+      "tag": "0037_s12_signup_protection",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796202291138,
+      "tag": "0038_s2_role_authority_part1_helpers",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796202350320,
+      "tag": "0039_s2_role_authority_part2_assignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796202410486,
+      "tag": "0040_s2_role_authority_part3_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796202750691,
+      "tag": "0041_s13_assign_primary_user_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796202757690,
+      "tag": "0042_s15_security_events_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796202820886,
+      "tag": "0043_def_e4_15_profile_change_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796202934228,
+      "tag": "0044_s6_entity_access_request_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796202991933,
+      "tag": "0045_s11_receipt_issue_authority",
+      "breakpoints": true
     }
   ]
 }
