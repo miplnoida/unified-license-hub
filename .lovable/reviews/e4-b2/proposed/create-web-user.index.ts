@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { email, password, full_name, user_type, entity_name, role, licensee_id, role_id, role_ids, gender, send_email, position, username } = await req.json();
+    const { email, password, full_name, user_type, entity_name, role, licensee_id, role_id, role_ids, gender, send_email, position, username, regulator_id } = await req.json();
 
     // Normalize role_ids: accept array (preferred) or single role_id (back-compat)
     const dynamicRoleIds: string[] = Array.isArray(role_ids) && role_ids.length > 0
@@ -58,6 +58,17 @@ Deno.serve(async (req) => {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+      }
+    }
+    // S3: staff accounts. Under strict scope a non-Super-Administrator must place the new
+    // employee in one of their own regulators; the value is stamped on the profile below.
+    if (user_type === 'employee' && callerIsSuper !== true) {
+      const { data: covered, error: covErr } = await supabaseAdmin.rpc("sec_actor_covers_regulators", { _actor: callerId, _regulators: regulator_id ? [regulator_id] : [] });
+      if (covErr || covered !== true) {
+        return new Response(JSON.stringify({ error: "Choose a regulator inside your own scope for this employee", code: "REGULATOR_OUT_OF_SCOPE" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
     }
     // An institution account may be created only for an institution inside the caller's regulator scope.
@@ -149,6 +160,9 @@ Deno.serve(async (req) => {
       email,
       password,
       email_confirm: true,
+      // S12 (DEF-E4-11): server-only marker; the sign-up routine honours role and account
+      // type only for accounts carrying it. A public sign-up cannot set this field.
+      app_metadata: { olras_provisioned: true },
       user_metadata: {
         full_name,
         user_type: user_type || "primary",
@@ -172,6 +186,7 @@ Deno.serve(async (req) => {
       if (primaryRoleId) updates.role_id = primaryRoleId;
       if (gender) updates.gender = gender;
       if (licensee_id) updates.licensee_id = licensee_id;
+      if (user_type === 'employee' && regulator_id) updates.regulator_id = regulator_id;
       // Entity web users must carry their portal role on the profile row; the
       // signup trigger's safe default would otherwise label them "applicant".
       if (isEntityWebUser) {

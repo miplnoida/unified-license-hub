@@ -40,7 +40,7 @@ Entry dependency: QA staff sign-in (owner reset of the four existing QA accounts
 | T02-04-B | Secondary users | Negative / exception | Applicant; primary user; security administrator; reviewer | Not tested |  |
 | T02-04-C | Secondary users | Integration / persistence | Applicant; primary user; security administrator; reviewer | Not tested |  |
 | T02-05-C | Staff roles and scope | Integration / persistence | Applicant; primary user; security administrator; reviewer | Not tested |  |
-| T02-06-B | Session and recovery | Negative / exception | Applicant; primary user; security administrator; reviewer | Not tested |  |
+| T02-06-B | Session and recovery | Negative / exception | Applicant; primary user; security administrator; reviewer | PASS (EV-E4-09) |  |
 | T02-06-C | Session and recovery | Integration / persistence | Applicant; primary user; security administrator; reviewer | Not tested |  |
 
 ## 03 Registration & Entity 360 - group 2 - 15 open (Not tested 15)
@@ -134,9 +134,9 @@ Entry dependency: Licensee portal Primary User (DEF-E3-80/51); public cases need
 
 | Test ID | Capability | Scenario | Roles | Status | Gap |
 |---|---|---|---|---|---|
-| T07-02-A | Service catalogue | Positive | Public visitor; pre-licensee; primary/secondary user | Not tested |  |
-| T07-02-B | Service catalogue | Negative / exception | Public visitor; pre-licensee; primary/secondary user | Not tested |  |
-| T07-02-C | Service catalogue | Integration / persistence | Public visitor; pre-licensee; primary/secondary user | Not tested |  |
+| T07-02-A | Service catalogue | Positive | Public visitor; pre-licensee; primary/secondary user | Partial (EV-E4-09) |  |
+| T07-02-B | Service catalogue | Negative / exception | Public visitor; pre-licensee; primary/secondary user | PASS (EV-E4-09) |  |
+| T07-02-C | Service catalogue | Integration / persistence | Public visitor; pre-licensee; primary/secondary user | Partial (EV-E4-09) |  |
 | T07-03-A | Membership and access letter | Positive | Public visitor; pre-licensee; primary/secondary user | Blocked | DEF-E3-80, DEF-E3-51 |
 | T07-03-B | Membership and access letter | Negative / exception | Public visitor; pre-licensee; primary/secondary user | Not tested |  |
 | T07-03-C | Membership and access letter | Integration / persistence | Public visitor; pre-licensee; primary/secondary user | Not tested |  |
@@ -382,7 +382,7 @@ Entry dependency: QA staff sign-in (owner reset of the four existing QA accounts
 | T19-01-C | My Work and assignment | Integration / persistence | Officer; supervisor; administrator; auditor | Not tested |  |
 | T19-03-A | Package entitlement | Positive | Officer; supervisor; administrator; auditor | Not tested |  |
 | T19-03-C | Package entitlement | Integration / persistence | Officer; supervisor; administrator; auditor | Not tested |  |
-| T19-04-A | Audit and monitoring | Positive | Officer; supervisor; administrator; auditor | Not tested |  |
+| T19-04-A | Audit and monitoring | Positive | Officer; supervisor; administrator; auditor | Partial (EV-E4-10) |  |
 | T19-04-B | Audit and monitoring | Negative / exception | Officer; supervisor; administrator; auditor | Not tested |  |
 | T19-04-C | Audit and monitoring | Integration / persistence | Officer; supervisor; administrator; auditor | Not tested |  |
 | T19-05-A | Integration and retry | Positive | Officer; supervisor; administrator; auditor | Not tested |  |

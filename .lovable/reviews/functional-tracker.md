@@ -558,3 +558,40 @@ Markers label the intended permission and do not change who sees the button; the
 **Cleanup additions:** disposable test user `agent-test+6e6bbd86@example.com` (removed by the platform at turn end; its in-app notices to administrators remain). S1 trigger and function are permanent controls.
 
 **Regression after the S1 batch (2 Dec 06:04 UTC):** vitest 2,021 / 2,021 pass (223 files); typecheck exit 0; build OK; lint still fails on historical explicit-any only.
+
+## 369-case programme - 2 Dec 2026 06:20-06:45 UTC (work order approved 06:19; security packages, first execution group with the QA administrator and signed-out pages)
+**Authority:** owner approval 06:19 UTC. No database change, no backend deployment, no email, no payment, no publishing in this entry. AML/CFT untouched; 24 cases stay Frozen.
+
+**Security packages prepared (none applied):** review documents `e4-b2/review/S2|S5|S6|S7-review.md` (complete statement, undo, dependencies, impact, tests; S2 carries the read-only impact assessment and transition proposal). New exact statements with undo in `e4-b2/sql/v2/`: S10 (overdue notices in-app only), S11 (receipt issue), S12 (sign-up), S13 (`assign_primary_user` scope), S15 (security events read). Function changes in `e4-b2/proposed/`: S3 `create-web-user`, S4 `toggle-user-status` + `manage-web-user` (operation-specific), S9 `send-correspondence` (source access + recipient binding), S12 marker in `create-web-user` + `approve-pre-licensee`, S14 `dispatch-notification-event` (DEF-E4-13). Proposed files are not compiled or deployed. Index: `e4-b2/consolidated-execution-request.md` (v3).
+
+**Read-only findings (live, nothing changed):**
+- DEF-E4-11: public sign-up is enabled and accounts are confirmed automatically, so the sign-up path is reachable. Not exercised. All seven account-creating paths read (table in the consolidated request); `approve-pre-licensee`, `bootstrap-break-glass-admin`, `cert-v2-user-fixtures` write the profile themselves with service rights behind their own gates.
+- Live `manage-web-user` decides "is admin" from the profile role field (now protected by S1, but still fed by sign-up until S12).
+- S2 impact: 64 profiles, 1 with a regulator, 3 staff with a regulator portfolio (none an account administrator), 6 holders of create/edit accounts of whom 3 are Super Administrators; holders of assign roles: 3, all Super Administrators.
+- Observation for the owner: `agent-test+ffde361b@example.com` holds Super Administrator authority.
+- DEF-E4-13 cause: approved E2 rule withholds email only; in-app notices go to all resolved recipients.
+- DEF-E4-04: 782 of the 800 undelivered rows are `prudential_action_overdue` (5 Nov - 1 Dec).
+- Scheduled overdue and remediation notices were created in-app at 06:25 and 06:30 UTC by the existing schedule (not by testing).
+
+**S1 remaining verification:** blocked-account refusal is present in the function code but still NOT exercised (a blocked account cannot obtain a session, and no account may be blocked for a test). Backend bypass: not closed until S12, S2-S4 and S13 are applied.
+
+**Functional execution (browser unless stated). Sign-in used: QA administrator `qa-e4-admin@qa.olras.invalid` via the owner's preview session; signed-out pages; refusal requests only.**
+| Case | Result | What was done |
+|---|---|---|
+| T02-06-B Session and recovery, negative | **PASS** (EV-E4-09) | Signed-out protected pages -> sign-in with destination kept; empty and wrong credentials refused, no session; reset page without link refused; empty forgot-password sends nothing; no-session / forged-session / signed-out role command -> 401. Not covered: expired code, lockout; no reset email requested. |
+| T07-02-B Service catalogue, negative | **PASS** (EV-E4-09) | Unknown service address -> catalogue; all 11 destinations opened signed out -> sign-in. DEF-E4-14 found, fixed, retested. |
+| T07-02-A Service catalogue, positive | Partial (EV-E4-09) | 13 services, process pages, 3 public links, 13 sign-in links verified; redirect after sign-in verified with the QA administrator. Not verified as an institution user (DEF-E3-80/51). |
+| T07-02-C Service catalogue, persistence | Partial (EV-E4-09) | Same catalogue after reload and across sessions; institution user not verified. |
+| T19-04-A Audit and monitoring, positive | Partial (EV-E4-10) | Own profile edit saved; activity log readable (36,592); entries cannot be changed or removed (403). Profile change not logged (DEF-E4-15); Security Events empty for the Security Administrator role (DEF-E4-16). |
+
+Also confirmed in the browser: Employee Management shows 0 accounts to the QA administrator (DEF-E4-03); staff opening the institution returns page are sent to the regulator queue and refused there (expected for this role).
+
+**Defects:** DEF-E4-14 Medium **fixed and retested** (signed-out visitor on a package-gated page now goes to sign-in; `AppShell.tsx`, `lib/auth/loginRedirect.ts`, test `loginRedirect.test.ts`). New open: DEF-E4-15 Medium (profile edits not in the activity log; needs a database change), DEF-E4-16 Medium (Security Events not visible to Security Administrator; S15 prepared).
+
+**Not executed and why:** every case needing the four QA staff accounts (still "must change password"), QA-B2 / Institution C, an applicant or portal account (held while DEF-E4-11 is open), scanning service, or AML/CFT. T02-05-C not run: it needs a role change, which is not permitted on QA accounts. Seven label-only buttons and the hook-dependency warnings: not started.
+
+**Totals:** 78 PASS / 29 Partial / 8 Blocked / 0 FAIL / 24 Frozen / 230 Not tested = 369. Features 8/123 (F02-06 2/3, F07-02 1/3 + 2 Partial, F19-04 1 Partial). Journeys 0/26.
+
+**Checks:** build OK (06:28 UTC); 24 focused tests pass (route guards, package gate, redirect). Full regression and typecheck: see the next line of this entry.
+
+**Emails actually delivered: 0. Simulated: 0.** Data created: QA administrator's own phone and department (synthetic account). Cleanup addition: none required beyond the existing list.

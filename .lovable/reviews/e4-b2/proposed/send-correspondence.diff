@@ -1,6 +1,6 @@
 --- current/send-correspondence/index.ts
 +++ proposed/send-correspondence/index.ts
-@@ -93,6 +93,27 @@
+@@ -93,6 +93,61 @@
        return new Response(JSON.stringify({ ok: false, error: "source_type and source_id are required" }), { status: 200, headers: { ...cors, "Content-Type": "application/json" } });
      }
  
@@ -22,6 +22,40 @@
 +      const { data: visible, error: visErr } = await __authzGate.authClient.from(srcTable).select("id").eq("id", source_id).maybeSingle();
 +      if (visErr || !visible) {
 +        return new Response(JSON.stringify({ ok: false, error: "You do not have access to this record", code: "SOURCE_FORBIDDEN" }), { status: 403, headers: { ...cors, "Content-Type": "application/json" } });
++      }
++    }
++
++    // S9b (DEF-E3-84): recipient binding. The recipient must belong to the source record:
++    // its applicant / owner, a current member of its institution, or a participant of one of
++    // its correspondence threads. A free-typed address must equal the address of such a person.
++    // Exception: a Super Administrator may send to another address with a written reason; it is audited.
++    {
++      const rec: any = await loadSource(admin, source_type, source_id);
++      const userIds = new Set<string>();
++      for (const k of ["user_id", "applicant_id", "complainant_user_id", "submitted_by", "created_by"]) if (rec?.[k]) userIds.add(String(rec[k]));
++      const entityId = source_type === "licensee" ? source_id : (rec?.licensee_id || rec?.entity_id || null);
++      if (entityId) {
++        const { data: members } = await admin.from("entity_user_access").select("user_id").eq("entity_id", entityId).eq("is_active", true);
++        for (const m of members || []) userIds.add(String((m as any).user_id));
++      }
++      const { data: threads } = await admin.from("correspondence_threads").select("id").eq("source_type", source_type).eq("source_id", source_id);
++      if ((threads || []).length) {
++        const { data: parts } = await admin.from("correspondence_thread_participants").select("user_id").in("thread_id", (threads || []).map((t: any) => t.id));
++        for (const p of parts || []) if ((p as any).user_id) userIds.add(String((p as any).user_id));
++      }
++      const { data: profs } = userIds.size ? await admin.from("profiles").select("id, email").in("id", [...userIds]) : { data: [] as any[] };
++      const allowedEmails = new Set((profs || []).map((p: any) => String(p.email || "").trim().toLowerCase()).filter(Boolean));
++      for (const k of ["email", "contact_email", "complainant_email"]) if (rec?.[k]) allowedEmails.add(String(rec[k]).trim().toLowerCase());
++      const bound = (!recipient_user_id || userIds.has(String(recipient_user_id)))
++        && (!recipient_email || allowedEmails.has(String(recipient_email).trim().toLowerCase()))
++        && !!(recipient_user_id || recipient_email);
++      if (!bound) {
++        const reason = typeof context?.recipient_exception_reason === "string" ? context.recipient_exception_reason.trim() : "";
++        const { data: isSuper } = await admin.rpc("is_super_admin", { _user_id: userId });
++        if (isSuper !== true || reason.length < 10) {
++          return new Response(JSON.stringify({ ok: false, error: "The recipient is not connected to this record", code: "RECIPIENT_NOT_BOUND" }), { status: 403, headers: { ...cors, "Content-Type": "application/json" } });
++        }
++        await admin.from("audit_logs").insert({ user_id: userId, action: "correspondence.recipient_exception", entity_type: source_type, entity_id: String(source_id), new_value: { recipient_user_id: recipient_user_id || null, recipient_email: recipient_email || null, reason } });
 +      }
 +    }
 +

@@ -25,7 +25,7 @@
 +    // S4 (DEF-E4-02): the target account must be one the caller may manage
 +    // (not a protected administrator, not above the caller, inside regulator scope).
 +    {
-+      const { data: manageable, error: manageErr } = await supabaseAdmin.rpc("sec_can_manage_user", { _actor: (__authzGate as any).userId, _target: user_id });
++      const { data: manageable, error: manageErr } = await supabaseAdmin.rpc("sec_can_manage_user", { _actor: (__authzGate as any).userId, _target: user_id, _operation: action === "delete" ? "delete" : "edit" });
 +      if (manageErr || manageable !== true) {
 +        return new Response(JSON.stringify({ error: "You are not allowed to manage this account", code: "TARGET_NOT_MANAGEABLE" }), {
 +          status: 403,

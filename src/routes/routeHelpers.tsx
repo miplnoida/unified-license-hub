@@ -10,6 +10,7 @@ import { useEffectivePortalContext } from '@/hooks/useEffectivePortalContext';
 import { useRegistrationApprovalStatus } from '@/hooks/useRegistrationApprovalStatus';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { getModuleForPath } from '@/lib/permissionModules';
+import { loginRedirectPath } from '@/lib/auth/loginRedirect';
 
 
 
@@ -60,10 +61,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   // params like ?registration=&submission=) so resubmission email links survive
   // a logout/login roundtrip.
   if (!session) {
-    const intended = `${location.pathname}${location.search}${location.hash}`;
-    const isSafe = intended.startsWith('/') && !intended.startsWith('//');
-    const redirect = isSafe && intended !== '/' ? `?redirect=${encodeURIComponent(intended)}` : '';
-    return <Navigate to={`/login${redirect}`} replace state={{ from: location }} />;
+    return <Navigate to={loginRedirectPath(location.pathname, location.search, location.hash)} replace state={{ from: location }} />;
   }
 
   // Session exists but user profile not yet hydrated — keep showing skeleton

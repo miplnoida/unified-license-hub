@@ -13,6 +13,8 @@ import { AppShellContext } from './AppShellContext';
 import { ApplicationBreadcrumbs } from './ApplicationBreadcrumbs';
 import { BreadcrumbLabelProvider } from './BreadcrumbLabelContext';
 import { markRouteMounted, markNavigationStart } from '@/lib/navPerf';
+import { useAuth } from '@/contexts/AuthContext';
+import { loginRedirectPath } from '@/lib/auth/loginRedirect';
 
 
 const COLLAPSED_KEY = 'sidebar-collapsed';
@@ -56,6 +58,11 @@ export function AppShell() {
 
   const sidebarWidth = isMobile ? '0px' : collapsed ? '4rem' : '16rem';
   const { isModuleEnabled, status: packageStatus, retry: retryPackage } = useSubscriptionPackage();
+  // A signed-out visitor is sent to sign-in before any package check: the package
+  // setting cannot be read without a session, and showing "availability could not be
+  // confirmed" inside the application frame is misleading.
+  const { session, loading: authLoading } = useAuth();
+  const signedOut = !authLoading && !session;
   const packageBlocked = !isModuleEnabled(getModuleForPath(location.pathname));
   // While the package setting is not confirmed, a gated page is held (not redirected).
   const packagePending = packageBlocked && packageStatus === 'loading';
@@ -76,7 +83,9 @@ export function AppShell() {
                 <ErrorBoundary context="RouteContent">
                   <Suspense fallback={<RouteContentSkeleton />}>
                     {/* keyed by path: restarts only the CONTENT transition */}
-                    {packagePending ? (
+                    {signedOut && packageBlocked ? (
+                      <Navigate to={loginRedirectPath(location.pathname, location.search, location.hash)} replace />
+                    ) : packagePending ? (
                       <RouteContentSkeleton />
                     ) : packageUnavailable ? (
                       <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm space-y-2">

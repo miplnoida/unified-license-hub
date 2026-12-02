@@ -32,6 +32,16 @@
 - [x] Lint: hook-order and unnecessary-escape errors fixed; explicit-any recorded as debt; CI unchanged.
 - [x] First independent case: T15-01-B PASS (76/369).
 - [ ] Consolidated execution request v2: S2, S5, S6, S7 exact; still to write exact text for S12 (sign-up, DEF-E4-11 Critical), S9 recipient binding, S10, S11, and update S3/S4 function diffs - then owner approval.
+- [x] (06:19 UTC approval) Review documents for S2, S5, S6, S7: full statement, undo, dependencies, operational impact, test cases; not executed.
+- [x] S2 read-only impact assessment (1 of 65 accounts has a regulator) + safe transition proposal; no account modified.
+- [x] S3 + S4 function changes aligned to S2 (prepared, not compiled or deployed).
+- [x] S12 / DEF-E4-11 critical: every account-creating path read; public sign-up confirmed open; exact correction prepared (awaits approval).
+- [x] `assign_primary_user` scope correction prepared (S13).
+- [ ] Remaining S1 verification: blocked account still not exercisable; bypass paths close only when S12, S2-S4, S13 are applied.
+- [x] DEF-E4-13: cause found, correction prepared (S14).
+- [x] S9, S10, S11 exact text prepared; S15 added (DEF-E4-16).
+- [ ] Execute independent cases: done so far T02-06-B PASS, T07-02-B PASS, T07-02-A/C Partial, T19-04-A Partial; DEF-E4-14 fixed. Continue with QA-administrator cases (audit export, role catalogue, T19-04-B/C) next.
+- [ ] DEF-E4-15 (profile edits not logged): design a database change for approval.
 - [ ] Real hiding for the seven label-only buttons together with S6/S11; three-way verification.
 - [ ] Review the 130 hook-dependency warnings for real functional defects.
 - [ ] Re-read approve-pre-licensee, bootstrap-break-glass-admin, cert-v2-user-fixtures caller checks (profile-writing paths still unverified).

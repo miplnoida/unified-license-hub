@@ -1,0 +1,11 @@
+--- current/approve-pre-licensee/index.ts
++++ proposed/approve-pre-licensee/index.ts
+@@ -200,6 +200,8 @@
+           email: applicantEmail,
+           password: tempPassword,
+           email_confirm: true,
++          // S12 (DEF-E4-11): server-only marker honoured by the sign-up routine.
++          app_metadata: { olras_provisioned: true },
+           user_metadata: {
+             full_name: applicantName,
+             user_type: "primary",
