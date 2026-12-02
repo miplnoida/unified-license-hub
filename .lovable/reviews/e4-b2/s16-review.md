@@ -97,3 +97,10 @@ Routines exercised: `entity_external_read_access`, `compliance_return_can_file` 
 - Third cancelled run: application_draft_save, new-application institution choice and pae_read expression behave as intended after S16.
 - finalize_complaint_with_attachments cannot be measured until DEF-E4-24 is fixed.
 - Remaining before applying: 17 routines, 7 read rules at row level, storage rule, officer/Super Administrator branches, apply-then-rollback hash check.
+
+## Update 2 Dec 12:00 UTC - behaviour testing complete (still NOT APPLIED)
+- All 26 routines, 8 read rules and the certificate file rule measured; officer and Super Administrator branches unchanged before/after. Detail and tables: `results/execution-2026-12-02-round2.md` section 2. Statements: `tests/s16-matrix-run.sql`, `tests/s16-run4-and-def-e4-24.sql`.
+- Test identities are synthetic only; the genuine Super Administrator id was removed from the harness.
+- DEF-E4-24 correction prepared in two variants (`sql/v7/def-e4-24-*`), null-safe, tested.
+- Primary User containment prepared and tested (`sql/v7/s16-containment-*`), not applied.
+- Remaining: owner approval to apply; the rollback file itself has not been executed (its text equals live by fingerprint).

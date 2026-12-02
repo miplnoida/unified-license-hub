@@ -722,3 +722,20 @@ Containment in place: 0 roles hold the permission; shared routine not callable b
 - `execution-queue.md` (also in Files): 268 cases in execution order - A 33, B 30, B/C 11, C 74, D 64, E 11, F 37, G 8.
 
 No functional case executed. Totals unchanged: 77 PASS / 33 Partial / 8 Blocked / 227 Not tested / 24 Frozen.
+
+## 2 Dec 2026 11:29-12:00 UTC - containment, S16 test completion, DEF-E4-24, DEF-E3-46b (no database change applied)
+
+Record: `e4-b2/results/execution-2026-12-02-round2.md`. Approval request: `e4-b2/consolidated-approval-v5.md`.
+- Primary User rollback NOT executed; migration 0046 unchanged; pending request untouched; permission granted to nobody.
+- Primary User containment prepared and tested in a cancelled statement (14 checks, Super Administrator included, no side effects, rollback verified). NOT applied - awaiting approval.
+- S16: all 26 routines, 8 read rules and the certificate file rule measured; officer / Super Administrator branches unchanged. NOT applied.
+- DEF-E4-24: measured that the routine fails for every signed-in caller including the complainant; correction prepared (two variants), null-safe after a hole found in the first draft; authorization tests recorded. NOT applied.
+- DEF-E4-26 (new, observation, owner decision): creating a "primary" portal account for an institution that already has a Primary User adds a second one; not covered by the containment; not tested.
+- DEF-E3-46b: screen corrected (received messages no longer shown as sent / unconfirmed; 4 rule tests); routine change prepared, NOT applied; browser retest queued.
+- DEF-E3-49, DEF-E3-67: kept as built; browser retests queued (DEF-E3-67 needs the Conduct Analyst).
+- DEF-E3-48 reviewed: the screen already shows "Obligations derived: n created, n closed"; needs re-observation in the browser, no change made. DEF-E3-14 needs browser observation; no change made.
+- Navigation-icon CI failure: cause is one seeded menu row; one-row fix prepared, NOT applied; check unchanged.
+- Conduct Analyst candidate: `qa-e4-analyst@qa.olras.invalid` - details in the record, nothing assigned.
+- QA sign-in: named-account sign-in refused again at 11:49 UTC (workspace admin/owner required). Functional cases executed: 0.
+- S7: NOT completed - final statements, screen changes, authorization tests and rollback remain to be written.
+- Totals unchanged: 77 PASS / 33 Partial / 8 Blocked / 227 Not tested / 24 Frozen.

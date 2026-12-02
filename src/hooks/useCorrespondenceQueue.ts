@@ -132,6 +132,26 @@ export const DELIVERY_EVIDENCE_LABELS: Record<DeliveryEvidenceState, string> = {
 export const DELIVERY_CONFIRMED_STATES: DeliveryEvidenceState[] = ['delivered', 'opened'];
 export const DELIVERY_FAILED_STATES: DeliveryEvidenceState[] = ['failed', 'bounced', 'not_delivered'];
 
+/**
+ * How one delivery-evidence item is described. A received (inbound) message is
+ * never described with outbound delivery wording: it was not sent by the
+ * regulator, so "sent" and "delivery unconfirmed" do not apply to it.
+ */
+export function deliveryEvidenceView(d: {
+  evidence_state?: DeliveryEvidenceState | null; delivery_confirmed?: boolean | null; direction?: string | null;
+}) {
+  const inbound = d.direction === 'inbound';
+  const state = (d.evidence_state ?? 'unknown') as DeliveryEvidenceState;
+  const failed = !inbound && DELIVERY_FAILED_STATES.includes(state);
+  const confirmed = !inbound && d.delivery_confirmed === true;
+  return {
+    inbound, state, failed, confirmed,
+    label: inbound ? 'Received' : (DELIVERY_EVIDENCE_LABELS[state] ?? state),
+    timeLabel: inbound ? 'Received' : 'Sent',
+    showUnconfirmedNotice: !inbound && !confirmed && !failed,
+  };
+}
+
 export interface CorrespondenceThreadCase {
   id: string;
   reference: string;
@@ -164,6 +184,7 @@ export interface CorrespondenceThreadCase {
     delivered_at: string | null; opened_at: string | null; bounce_reason: string | null; recipient: string | null;
     dispatch_status?: string | null; error_message?: string | null; provider_message_id?: string | null;
     evidence_state?: DeliveryEvidenceState; delivery_confirmed?: boolean;
+    direction?: 'inbound' | 'outbound' | null; received_at?: string | null;
   }>;
   reopened_count: number;
   can_act: boolean;

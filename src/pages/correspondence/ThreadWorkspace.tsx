@@ -17,7 +17,7 @@ import { ThreadDetail } from '@/components/correspondence/ThreadDetail';
 import { formatDateTime } from '@/lib/datetime';
 import {
   caseHeaderSlaState, useCorrespondenceThreadCase,
-  DELIVERY_EVIDENCE_LABELS, DELIVERY_FAILED_STATES, type DeliveryEvidenceState,
+  deliveryEvidenceView,
 } from '@/hooks/useCorrespondenceQueue';
 import { CORRESPONDENCE_MODULE_LABELS } from '@/hooks/useCorrespondence';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
@@ -130,27 +130,26 @@ export default function ThreadWorkspace() {
                 {(model.delivery_evidence ?? []).length === 0 ? (
                   <p className="text-muted-foreground">No dispatched messages yet.</p>
                 ) : model.delivery_evidence.map((d) => {
-                  const state = (d.evidence_state ?? 'unknown') as DeliveryEvidenceState;
-                  const failed = DELIVERY_FAILED_STATES.includes(state);
-                  const confirmed = d.delivery_confirmed === true;
+                  const view = deliveryEvidenceView(d);
+                  const { failed, confirmed, inbound } = view;
                   return (
                     <div key={d.message_id} className="rounded-md border p-2 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <span className="capitalize">{d.channel}</span>
                         <Badge
-                          variant={failed ? 'destructive' : confirmed ? 'default' : 'outline'}
+                          variant={failed ? 'destructive' : inbound ? 'secondary' : confirmed ? 'default' : 'outline'}
                           className="text-[10px]"
                         >
-                          {DELIVERY_EVIDENCE_LABELS[state] ?? state}
+                          {view.label}
                         </Badge>
                       </div>
                       {d.recipient && <div className="text-muted-foreground">{d.recipient}</div>}
                       <div className="text-muted-foreground">
-                        Sent {d.sent_at ? formatDateTime(d.sent_at) : '—'}
-                        {d.delivered_at ? ` · delivered ${formatDateTime(d.delivered_at)}` : ''}
-                        {d.opened_at ? ` · opened ${formatDateTime(d.opened_at)}` : ''}
+                        {view.timeLabel} {d.sent_at ? formatDateTime(d.sent_at) : '—'}
+                        {!inbound && d.delivered_at ? ` · delivered ${formatDateTime(d.delivered_at)}` : ''}
+                        {!inbound && d.opened_at ? ` · opened ${formatDateTime(d.opened_at)}` : ''}
                       </div>
-                      {!confirmed && !failed && (
+                      {view.showUnconfirmedNotice && (
                         <div className="text-muted-foreground">Delivery not confirmed by the provider.</div>
                       )}
                       {failed && (

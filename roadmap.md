@@ -283,7 +283,7 @@
 - [ ] Conduct Analyst: no current QA account holds the role (QA-E1 Analyst inactive since cleanup); DEF-E3-67 retest and T15-04-A wait on the owner assigning it to an existing QA account.
 
 ## Offline pass while QA sign-in is restored (approved 2026-12-02 10:41 UTC)
-- [ ] S16 behaviour tests: remaining 20 routines, 8 read rules, licence-certificate storage rule (cancelled transactions only).
+- [x] S16 behaviour tests: 26 routines, 8 read rules, licence-certificate rule, officer/Super Administrator branches (cancelled statements, 2 Dec).
 - [ ] DEF-E4-21: dedicated "assign Primary User" permission + replacement rewrite, tested; S6 amendment aligned.
 - [ ] One coordinated change set with undo; apply only if safety conditions pass, else one consolidated request.
 - [ ] S7 final package (not applied).
@@ -297,8 +297,16 @@
 - [x] Frontend gate + permission catalogue entry; no role granted.
 - [x] Two-session replacement test; eight-routine line review; 268-case execution queue; DEF-E3-49 message.
 - [ ] No Primary User replacement and no decision on the waiting "Primary User change" request until S16 is applied (owner instruction, not a technical block).
-- [ ] S16: 17 routines, 7 read rules (row level), storage rule, officer/Super Administrator branches, apply-then-rollback hash check - then apply.
+- [ ] S16: tests complete; waits on owner approval to apply (consolidated-approval-v5, item 2).
 - [ ] Consolidated approval to prepare: DEF-E4-24 (complaint attachment routine uses a non-existent "staff" role), DEF-E3-46b (delivery evidence lists inbound messages), certification-runner execute right on the shared routine, three date-blind onboarding displays.
 - [ ] S7 final package (SQL, screens, tests, rollback) - not applied.
-- [ ] Pre-existing CI failure: navigation icon `ChartNetwork` on `nav_sup_portfolio_intelligence` not in the approved catalogue (since Sept).
+- [ ] Navigation icon `ChartNetwork`: one-row fix prepared (consolidated-approval-v5, item 6); waits on owner approval.
 - [ ] Functional execution: waits for a working QA sign-in; start with the 33 Partial cases (`e4-b2/execution-queue.md`).
+
+## 2 Dec 2026 round 2 (containment and continuation)
+- [x] Primary User containment prepared and tested, not applied - waits on owner approval (item 1).
+- [x] DEF-E4-24 correction prepared and tested (two variants) - waits on owner approval (item 4).
+- [x] DEF-E3-46b screen fix + rule tests; routine change prepared - waits on owner approval (item 5); browser retest queued.
+- [ ] S7 final package: statements, screen changes, authorization tests, rollback still to write.
+- [ ] Owner decisions: DEF-E4-26 (second Primary via account creation), legacy admin acceptance in complaint attachments, Conduct Analyst assignment, QA sign-in.
+- [ ] Functional queue (268 cases): waits on a usable QA session.

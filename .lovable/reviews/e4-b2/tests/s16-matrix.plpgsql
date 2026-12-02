@@ -4,6 +4,7 @@
  s uuid := '63f05552-b081-41a8-bac5-0dc3666e4fc9';   -- qa-s12-probe-1 (applicant, no institution)
  e uuid := 'c25f633d-2b01-4e80-9b7d-0aa5a48c6402';   -- QA-E3 Registration Applicant Ltd
 --BODY
+  CREATE TEMP TABLE s16_errs (i int, m text);
   CREATE FUNCTION pg_temp.s16w(v text, specs text[]) RETURNS text LANGUAGE plpgsql AS $w$
   DECLARE sp text; k text; a text; c text; pat text; nw text;
   BEGIN
@@ -55,6 +56,7 @@
       EXCEPTION WHEN OTHERS THEN
         o := o || CASE WHEN SQLERRM = 'R:true' THEN '1' WHEN SQLERRM = 'R:false' THEN '0' WHEN SQLERRM = 'R:null' THEN 'n'
                        WHEN SQLSTATE = '42501' THEN 'x' ELSE 'e' END;
+        IF SQLERRM NOT LIKE 'R:%' AND SQLSTATE <> '42501' THEN INSERT INTO pg_temp.s16_errs VALUES (array_position(qs, q), left(SQLERRM, 45)); END IF;
       END;
     END LOOP;
     o := o || ' rules ';
@@ -85,7 +87,16 @@
       o := o || ' / ' || lab[i] || '=' || pg_temp.s16_eval(s, e);
     END LOOP;
     DELETE FROM public.entity_user_access WHERE user_id = s; DELETE FROM public.entity_user_memberships WHERE user_id = s;
-    o := o || ' / officer=' || pg_temp.s16_eval('2a300cbb-81a2-4d18-8409-6840dc462876', e) || ' / superadmin=' || pg_temp.s16_eval('f26c4940-d64a-4734-bc79-04cc37567b2d', e);
+    -- Officer and Super Administrator branches use existing synthetic QA staff only (no genuine account):
+    -- officer without a regulator, the same officer scoped to the institution's regulator, and the QA
+    -- approver made Super Administrator for the length of this cancelled statement.
+    o := o || ' / officer-unscoped=' || pg_temp.s16_eval('2a300cbb-81a2-4d18-8409-6840dc462876', e);
+    UPDATE public.profiles SET regulator_id = (public.sec_entity_regulators(e))[1] WHERE id = '2a300cbb-81a2-4d18-8409-6840dc462876';
+    o := o || ' / officer-scoped=' || pg_temp.s16_eval('2a300cbb-81a2-4d18-8409-6840dc462876', e);
+    UPDATE public.profiles SET regulator_id = NULL WHERE id = '2a300cbb-81a2-4d18-8409-6840dc462876';
+    INSERT INTO public.user_roles (user_id, role) VALUES ('117aeb12-1313-46e1-a809-6e6e89c8f165', 'super_admin');
+    o := o || ' / superadmin=' || pg_temp.s16_eval('117aeb12-1313-46e1-a809-6e6e89c8f165', e);
+    DELETE FROM public.user_roles WHERE user_id = '117aeb12-1313-46e1-a809-6e6e89c8f165' AND role = 'super_admin';
     RETURN o;
   END $mx$;
   DECLARE fx uuid[] := ARRAY[gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid()]; n int;
@@ -107,3 +118,4 @@
   BEGIN EXECUTE $st$ALTER POLICY "license_certificates holder read" ON storage.objects USING (((bucket_id = 'license-certificates'::text) AND (EXISTS ( SELECT 1 FROM ((licenses l JOIN licensees lic ON ((lic.license_id = l.id))) JOIN entity_user_access eua ON ((eua.entity_id = lic.id))) WHERE (((l.id)::text = split_part(objects.name, '/'::text, 1)) AND (eua.user_id = auth.uid()) AND public.entity_link_current(eua.is_active, eua.start_date, eua.end_date))))))$st$; res := res || ' storage-rule=compiled';
   EXCEPTION WHEN OTHERS THEN res := res || ' storage-rule ERR ' || left(SQLERRM, 80); END;
   res := res || ' || APPLIED mismatch=[' || bad || '] || AFTER' || pg_temp.s16_matrix(s, e);
+  res := res || ' || ERRORS ' || COALESCE((SELECT string_agg(DISTINCT i || ':' || m, '; ') FROM pg_temp.s16_errs), 'none');

@@ -19,10 +19,7 @@ import { MessageThreadPanel } from '@/components/correspondence/MessageThreadPan
 import { AttachmentsPanel } from '@/components/correspondence/AttachmentsPanel';
 import { AuditTrailPanel } from '@/components/correspondence/AuditTrailPanel';
 import { useCorrespondenceThread } from '@/hooks/useCorrespondence';
-import {
-  useCorrespondenceThreadCase, DELIVERY_EVIDENCE_LABELS, DELIVERY_FAILED_STATES,
-  type DeliveryEvidenceState,
-} from '@/hooks/useCorrespondenceQueue';
+import { useCorrespondenceThreadCase, deliveryEvidenceView } from '@/hooks/useCorrespondenceQueue';
 import type { CorrespondenceStatus } from '@/pages/correspondence/types';
 import { ArrowLeft } from 'lucide-react';
 import { formatDateTime } from '@/lib/datetime';
@@ -118,19 +115,19 @@ export default function MyCorrespondenceDetail() {
                 {(model.delivery_evidence ?? []).length === 0 ? (
                   <p className="text-muted-foreground">No dispatched messages yet.</p>
                 ) : model.delivery_evidence.map((d) => {
-                  const state = (d.evidence_state ?? 'unknown') as DeliveryEvidenceState;
-                  const failed = DELIVERY_FAILED_STATES.includes(state);
+                  const view = deliveryEvidenceView(d);
+                  const { failed, inbound } = view;
                   return (
                     <div key={d.message_id} className="rounded-md border p-2 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <span className="capitalize">{d.channel}</span>
-                        <Badge variant={failed ? 'destructive' : d.delivery_confirmed ? 'default' : 'outline'} className="text-[10px]">
-                          {DELIVERY_EVIDENCE_LABELS[state] ?? state}
+                        <Badge variant={failed ? 'destructive' : inbound ? 'secondary' : view.confirmed ? 'default' : 'outline'} className="text-[10px]">
+                          {view.label}
                         </Badge>
                       </div>
                       <div className="text-muted-foreground">
-                        Sent {d.sent_at ? formatDateTime(d.sent_at) : '—'}
-                        {d.delivered_at ? ` · delivered ${formatDateTime(d.delivered_at)}` : ''}
+                        {view.timeLabel} {d.sent_at ? formatDateTime(d.sent_at) : '—'}
+                        {!inbound && d.delivered_at ? ` · delivered ${formatDateTime(d.delivered_at)}` : ''}
                       </div>
                     </div>
                   );
