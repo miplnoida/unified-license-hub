@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Crown, Loader2, RefreshCw, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 
 interface Props {
   entityId: string;
@@ -131,9 +132,11 @@ export default function PrimaryUserCard({ entityId, entityName, refreshKey }: Pr
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-2 text-lg">
           <span className="flex items-center gap-2"><Crown className="h-5 w-5 text-primary" />Active Primary User</span>
-          <Button size="sm" variant="outline" onClick={openDialog}>
-            <RefreshCw className="h-4 w-4 mr-1" />{current ? 'Change' : 'Assign'}
-          </Button>
+          <PermissionGate module="license_management" action="assign_primary_user">
+            <Button data-rbac="license_management.assign_primary_user" size="sm" variant="outline" onClick={openDialog}>
+              <RefreshCw className="h-4 w-4 mr-1" />{current ? 'Change' : 'Assign'}
+            </Button>
+          </PermissionGate>
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -194,7 +197,7 @@ export default function PrimaryUserCard({ entityId, entityName, refreshKey }: Pr
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Cancel</Button>
-            <Button data-rbac="licensee_management.edit" onClick={handleAssign} disabled={submitting || !selectedUserId}>
+            <Button data-rbac="license_management.assign_primary_user" onClick={handleAssign} disabled={submitting || !selectedUserId}>
               {submitting && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
               Assign as Primary User
             </Button>

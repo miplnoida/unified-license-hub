@@ -291,3 +291,14 @@
 - [ ] Execution queue for the 268 open cases (markdown + workbook sheet).
 - [ ] Full regression + build.
 - [x] Conduct Analyst candidate identified: QA-E4 Analyst (not assigned).
+
+## Stabilization after migration 0046 (2 Dec 11:30 UTC)
+- [x] DEF-E4-21 + "Assign Primary User" permission + S6 amendment applied (0046); deviation DEF-E4-25 recorded; live text verified; rollback written and checked in a cancelled transaction (not executed).
+- [x] Frontend gate + permission catalogue entry; no role granted.
+- [x] Two-session replacement test; eight-routine line review; 268-case execution queue; DEF-E3-49 message.
+- [ ] No Primary User replacement and no decision on the waiting "Primary User change" request until S16 is applied (owner instruction, not a technical block).
+- [ ] S16: 17 routines, 7 read rules (row level), storage rule, officer/Super Administrator branches, apply-then-rollback hash check - then apply.
+- [ ] Consolidated approval to prepare: DEF-E4-24 (complaint attachment routine uses a non-existent "staff" role), DEF-E3-46b (delivery evidence lists inbound messages), certification-runner execute right on the shared routine, three date-blind onboarding displays.
+- [ ] S7 final package (SQL, screens, tests, rollback) - not applied.
+- [ ] Pre-existing CI failure: navigation icon `ChartNetwork` on `nav_sup_portfolio_intelligence` not in the approved catalogue (since Sept).
+- [ ] Functional execution: waits for a working QA sign-in; start with the 33 Partial cases (`e4-b2/execution-queue.md`).

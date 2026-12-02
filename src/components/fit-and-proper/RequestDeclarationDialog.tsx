@@ -278,7 +278,9 @@ export function RequestDeclarationDialog({
                 <div className="flex items-start gap-2 text-xs text-amber-800">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                   <span>
-                    This individual is missing a date of birth, national ID, and passport number on their profile.
+                    {!individualData?.date_of_birth
+                      ? 'This individual has no date of birth on their profile, so the identity check cannot be set automatically.'
+                      : 'This individual has no national ID or passport number of at least 4 characters on their profile, so the identity check cannot be set automatically.'}{' '}
                     Enter the values below to set the identity gate the portal will verify against.
                   </span>
                 </div>

@@ -1221,6 +1221,11 @@
   },
   {
     "module": "license_management",
+    "name": "assign_primary_user",
+    "enforced": true
+  },
+  {
+    "module": "license_management",
     "name": "approve",
     "enforced": true
   },

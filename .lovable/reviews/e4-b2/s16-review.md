@@ -90,3 +90,10 @@ Routines exercised: `entity_external_read_access`, `compliance_return_can_file` 
 - Decision on the file-storage rule.
 - Apply-then-rollback check with hashes.
 - Applied only together with DEF-E4-21.
+
+## Update 2 Dec 11:30 UTC
+- DEF-E4-21 was applied separately (migration 0046, deviation DEF-E4-25). S16 is now the open half; no Primary User replacement until it is applied.
+- Eight-routine line review complete (no change needed; three display/readiness residuals).
+- Third cancelled run: application_draft_save, new-application institution choice and pae_read expression behave as intended after S16.
+- finalize_complaint_with_attachments cannot be measured until DEF-E4-24 is fixed.
+- Remaining before applying: 17 routines, 7 read rules at row level, storage rule, officer/Super Administrator branches, apply-then-rollback hash check.

@@ -11,11 +11,11 @@ is granted to any role, role template or user, so none of them widens access.
 | Disposition | Count | Meaning |
 | --- | --- | --- |
 | legacy-alias | 0 | Kept so historic database access rules resolve. |
-| reserved-granular | 151 | Live module, finer-grained action reserved for later split-out. |
+| reserved-granular | 147 | Live module, finer-grained action reserved for later split-out. |
 | future-module | 42 | Module catalogued ahead of its surface being built. |
 | manual | 0 | Reviewed case-by-case (see rationale). |
 
-Total orphans: **193**
+Total orphans: **189**
 
 | Permission | Disposition | Rationale |
 | --- | --- | --- |
@@ -188,7 +188,6 @@ Total orphans: **193**
 | `returns_management.respond_rfi` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `returns_management.upload_documents` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `returns_management.view_status` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `role_management.assign_role` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `rule_engine.manage_alerts` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `rule_engine.manage_tasks` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `rule_engine.restore_versions` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
@@ -197,13 +196,10 @@ Total orphans: **193**
 | `rule_engine.view_executions` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `rule_engine.view_tasks` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `rule_engine.view_versions` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `supervisory_spine.approve` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `supervisory_spine.assign` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `supervisory_spine.cancel` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `supervisory_spine.close` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `supervisory_spine.create` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `supervisory_spine.edit` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `supervisory_spine.review` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `supervisory_spine.submit` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `supervisory_spine.view` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `supervisory_spine.workflow_action` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
