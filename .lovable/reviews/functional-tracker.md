@@ -630,3 +630,26 @@ Role editor tick-box (DEF-E4-18, fixed, retested, 9 browser checks): module tick
 **Totals:** 77 PASS / 33 Partial / 8 Blocked / 0 FAIL / 24 Frozen / 227 Not tested = 369. Features 8/123. Journeys 0/26. No new PASS.
 
 **Data created:** one unassigned QA role `QA-E4 Application Review Clerk` (id a47f31ca, 7 permissions, 0 holders) - added to the cleanup list. **Emails actually delivered: 0. Simulated: 0.** Notification rows created: 0.
+
+
+## 2 Dec 2026 08:50-09:45 UTC - controlled security remediation and follow-up (approved work orders)
+
+**Applied and evidenced** (`e4-b2/results/execution-2026-12-02.md`): S12, S2, S3/S4, S13, S6, S10, S11, S15, S9, S14, DEF-E4-15, flagged-account authority removal. DEF-E4-20 found and fixed.
+
+**09:20-09:45 UTC (this entry):**
+- DEF-E4-21: cause identified (role name written into account type). Corrected command drafted, not applied.
+- Stop condition met for DEF-E4-21: DEF-E4-22 - seven access routines and two read rules ignore whether an institution link has ended, so the outgoing Primary User would keep access. Proposal S16 prepared, not applied. Owner decision needed.
+- Open design point for DEF-E4-21: giving the incoming Primary User the portal role passes through the role-assignment guard, which tests the acting officer's own "assign role" permission.
+- Account type "primary" on an ordinary applicant: no database rule grants institution authority from it alone once the institution association is cleared (licence recipient lookup needs the association; portal role label excludes applicants). Two display/eligibility observations recorded (DEF-E4-23, OBS-E4-24).
+- S7: first-pass classification of 58 profile reads in 49 screens/hooks, 11 views, 21 backend functions written to `e4-b2/s7-final.md`. Final SQL, tests and rollback not written. Not applied.
+- Scope-transition checklist written: `e4-b2/scope-transition-checklist.md`.
+
+**Cases:** none executed in this window. No status changed.
+
+**Totals:** 77 PASS / 33 Partial / 8 Blocked / 0 FAIL / 24 Frozen / 227 Not tested = 369. Features 8/123. Journeys 0/26.
+
+**Cleanup inventory additions (synthetic, @qa.olras.invalid):** qa-s12-employee (Nadia Fernandez; mislabelled applicant / primary - DEF-E4-20 evidence; holds older "analyst" role row and QA clerk role: to be removed at cleanup, not before), qa-s12-employee-2 (Renee Baptiste; employee, analyst, QA clerk role), qa-s12-prelicence (pre-licence applicant), qa-s12-probe-1..4 (applicants; no staff or institution authority - verified by read 09:29 UTC). QA role "QA-E4 Application Review Clerk" now has 2 holders. Registration code capture: off.
+
+**Emails actually delivered: 0. Simulated: 0.**
+
+**Full regression 09:30-09:35 UTC (after all changes above):** 229 files / 2,049 tests passed, 0 failed (was 2,045 / 227 before the two new test files). No assertion or check changed.

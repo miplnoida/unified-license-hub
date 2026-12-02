@@ -58,9 +58,11 @@
 - [ ] S7: review every profile reader, write revised policy + impact, show owner; not applied.
 - [ ] Full regression, typecheck, build after all changes.
 - [ ] Browser checks: Save Roles holder / non-holder, DEF-E4-18 unauthorised user, DEF-E4-15 entry, S9/S11/S6/S13 success paths.
-- [ ] Administrator scope-transition checklist (no automatic regulator assignment).
 - [ ] Update tracker, workbook, defect register (DEF-E4-20, DEF-E4-21); add 7 qa-s12 accounts to cleanup list.
-- [ ] DEF-E4-21: invalid account type in assign_primary_user - needs owner decision.
+- [ ] DEF-E4-21: draft in `e4-b2/sql/v4`; STOPPED - needs owner decision on S16 (DEF-E4-22, ended links still grant access) and on the role-assignment guard for the incoming Primary User; then cancelled synthetic tests, apply.
+- [x] Scope-transition checklist written (`e4-b2/scope-transition-checklist.md`).
+- [ ] S7 final package: classification first pass done (`e4-b2/s7-final.md`); SQL, screen changes, tests, rollback outstanding; apply only after owner's final yes.
+- [ ] DEF-E4-23 own-profile "Primary user" label.
 
 ## Rodney Bay demo (Sessions 2–3)
 
