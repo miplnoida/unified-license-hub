@@ -1,0 +1,19 @@
+A0 catalogue lists 13 services signed out
+A1 sign-in from service page: /entity/returns -> heading 'Returns' refusal_text=0
+A2 new-licence: /applications -> heading 'My Applications' refusal_text=0
+A2 licence-renewal: /post-license/new -> heading 'New Post-License Application' refusal_text=0
+A2 licence-variation: /post-license/new -> heading 'New Post-License Application' refusal_text=0
+A2 licence-surrender: /post-license/new -> heading 'New Post-License Application' refusal_text=0
+A2 regulatory-returns: /entity/returns -> heading 'Returns' refusal_text=0
+A2 regulatory-deadlines: /entity/returns/dashboard -> heading 'Returns Dashboard' refusal_text=0
+A2 fit-and-proper: /entity/correspondence -> heading 'My Correspondence' refusal_text=0
+A2 regulatory-requests: /entity/supervisory-actions -> heading 'Supervisory Actions' refusal_text=0
+A2 correspondence: /entity/correspondence -> heading 'My Correspondence' refusal_text=0
+A2 conduct-response: /entity/complaint-rfis -> heading 'Information Requests' refusal_text=0
+A2 examinations: /entity/correspondence -> heading 'My Correspondence' refusal_text=0
+A2 enforcement-notices: /entity/supervisory-actions -> heading 'Supervisory Actions' refusal_text=0
+A2 portal-access: /profile -> heading 'Profile' refusal_text=0
+C1 after reload: /profile -> heading 'Profile' refusal_text=0
+C2 catalogue signed in lists 13 services; same as signed out: True
+C3 second session sign-in: /entity/returns/dashboard -> heading 'Returns Dashboard' refusal_text=0
+C4 second session catalogue same: True

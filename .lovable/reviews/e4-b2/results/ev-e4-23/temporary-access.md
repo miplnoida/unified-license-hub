@@ -45,3 +45,17 @@ WHERE id = '5f810338-8f97-4a04-9b8e-784e4ae867af' AND regulator_id = '7ddec9a7-2
   only emailed, and QA addresses are withheld. Creation likewise generates the first password in the browser
   without showing it. A QA portal account therefore has no visible first password on either screen.
 - Institution page with the Web Users tab: `/admin/licensees/c25f633d-2b01-4e80-9b7d-0aa5a48c6402`.
+
+## Second attempt, same day (owner signed the preview in as qa-e4-admin)
+
+- Grant re-applied 14:20 UTC, removed 14:22 UTC; verified: Security Administrator only, no regulator.
+- Primary User created through the Web Users screen: Ms. Marcia Joseph, qa-e3-primary@qa.olras.invalid
+  (`b8f800c9-1c86-4801-a080-47f200a8aaed`), APPROVED membership, primary_user access, licensee_primary role.
+- No credentials email queued; only three QA-origin role-change notices.
+- First sign-in through the login page with the password generated in the test browser (never displayed or
+  stored in the project), forced password change completed, portal dashboard opened.
+- Observation (candidate DEF-E4-30, Medium, not fixed): after creation the creator's Web Users tab still showed
+  "No web users linked to this entity" and "Create Primary User", because the list reads profiles directly and
+  the creator could not read the new profile. The single-Primary rule would refuse a second attempt server-side.
+- Observation: `/post-license/new` shows "No post-licence services are configured for this licence scope yet"
+  next to a "Loading..." placeholder; QA-B1 has no post-licence service configured.

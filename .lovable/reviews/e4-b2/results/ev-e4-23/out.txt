@@ -1,0 +1,283 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Sandbox sign-in: restored the session from `lovable auth-session` (the app user signed in to the preview with this message) for qa-e4-admin@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-03 14:19:48 UTC).
+1 institution page open
+2 no web users; Create Primary User offered
+create request seen: user_type=primary licensee_id=c25f633d-2b01-4e80-9b7d-0aa5a48c6402 send_email=True
+create response status: 200
+FAILED at http://localhost:8080/admin/licensees/c25f633d-2b01-4e80-9b7d-0aa5a48c6402
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - button "Entities & Registry":
+      - img
+      - text: Entities & Registry
+      - img
+    - link "Regulated Entities":
+      - /url: /entities
+      - img
+      - text: Regulated Entities
+    - link "Entity Web Users":
+      - /url: /admin/web-users
+      - img
+      - text: Entity Web Users
+    - button "Licensing & Authorisation" [expanded]:
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Licence Requests Queue":
+      - /url: /applications/queue
+      - img
+      - text: Licence Requests Queue
+    - button "Licences" [expanded]:
+      - img
+      - text: Licences
+      - img
+    - link "Licence Holders":
+      - /url: /admin/licensees
+      - img
+      - text: Licence Holders
+    - link "Entity User Access Requests":
+      - /url: /admin/user-access-requests
+      - img
+      - text: Entity User Access Requests
+    - link "Licence Lifecycle":
+      - /url: /licenses/lifecycle
+      - img
+      - text: Licence Lifecycle
+    - link "Approved Licensees":
+      - /url: /admin/approved-licensees
+      - img
+      - text: Approved Licensees
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Filing Queue":
+      - /url: /returns/queue
+      - img
+      - text: Filing Queue
+    - link "Reporting Obligations":
+      - /url: /returns/obligations
+      - img
+      - text: Reporting Obligations
+    - link "Reporting Calendar":
+      - /url: /returns/calendar
+      - img
+      - text: Reporting Calendar
+    - button "Insights & Reporting":
+      - img
+      - text: Insights & Reporting
+      - img
+    - link "AI Insights Hub":
+      - /url: /analytics/ai-insights
+      - img
+      - text: AI Insights Hub
+    - link "Analytics":
+      - /url: /analytics
+      - img
+      - text: Analytics
+    - link "AI Reports":
+      - /url: /analytics/ai-reports
+      - img
+      - text: AI Reports
+    - link "Reports":
+      - /url: /reports
+      - img
+      - text: Reports
+    - button "Administration" [expanded]:
+      - img
+      - text: Administration
+      - img
+    - button "People & Access":
+      - img
+      - text: People & Access
+      - img
+    - link "Employees":
+      - /url: /admin/users
+      - img
+      - text: Employees
+    - link "Roles":
+      - /url: /admin/roles
+      - img
+      - text: Roles
+    - link "Permission Coverage":
+      - /url: /admin/permission-coverage
+      - img
+      - text: Permission Coverage
+    - link "Operating Structure":
+      - /url: /admin/operating-structure
+      - img
+      - text: Operating Structure
+    - button "Configuration":
+      - img
+      - text: Configuration
+      - img
+    - link "Licensing & Registration":
+      - /url: /admin/config/licensing
+      - img
+      - text: Licensing & Registration
+    - link "Returns & Prudential":
+      - /url: /admin/config/returns-prudential
+      - img
+      - text: Returns & Prudential
+    - link "Forms & Master Data":
+      - /url: /admin/config/forms-master-data
+      - img
+      - text: Forms & Master Data
+    - button "AI Governance":
+      - img
+      - text: AI Governance
+      - img
+    - link "Overview":
+      - /url: /governance/ai
+      - img
+      - text: Overview
+    - link "AI Use Cases":
+      - /url: /governance/ai/use-cases
+      - img
+      - text: AI Use Cases
+    - link "AI Models":
+      - /url: /governance/ai/models
+      - img
+      - text: AI Models
+    - link "AI Instructions":
+      - /url: /governance/ai/instructions
+      - img
+      - text: AI Instructions
+    - link "AI Surfaces":
+      - /url: /governance/ai/surfaces
+      - img
+      - text: AI Surfaces
+    - link "AI Assurance":
+      - /url: /governance/ai/assurance
+      - img
+      - text: AI Assurance
+    - link "AI Exceptions":
+      - /url: /governance/ai/exceptions
+      - img
+      - text: AI Exceptions
+    - link "AI Activity Register":
+      - /url: /governance/ai/activity
+      - img
+      - text: AI Activity Register
+    - button "Security & Audit":
+      - img
+      - text: Security & Audit
+      - img
+    - link "Audit Trail":
+      - /url: /admin/audit-logs
+      - img
+      - text: Audit Trail
+    - link "Security":
+      - /url: /admin/security-events
+      - img
+      - text: Security
+    - link "System Events":
+      - /url: /admin/security-audit
+      - img
+      - text: System Events
+    - button "System & Integrations":
+      - img
+      - text: System & Integrations
+      - img
+    - link "Settings":
+      - /url: /settings
+      - img
+      - text: Settings
+    - link "Master Data":
+      - /url: /admin/master-data
+      - img
+      - text: Master Data
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Notifications":
+    - img
+  - button "Q QA-E4 Administrator Analyst":
+    - text: Q
+    - paragraph: QA-E4 Administrator
+    - paragraph: Analyst
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Licensing & Authorisation" [disabled]
+      - listitem:
+        - link "Licences" [disabled]
+      - listitem:
+        - link "Licence Holders":
+          - /url: /admin/licensees
+      - listitem:
+        - link "QA-E3 Registration Applicant Ltd" [disabled]
+  - button:
+    - img
+  - img
+Traceback (most recent call last):
+  File "/tmp/browser/qa-primary-create/create.py", line 62, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/qa-primary-create/create.py", line 51, in main
+    await expect(page.get_by_role("cell", name="qa-e3-primary@qa.olras.invalid")).to_be_visible()
+  File "/nix/store/b6cyw45pn2bdhac74vfl0z20s30df90d-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 21010, in to_be_visible
+    await self._impl_obj.to_be_visible(visible=visible, timeout=timeout)
+  File "/nix/store/b6cyw45pn2bdhac74vfl0z20s30df90d-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 765, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/nix/store/b6cyw45pn2bdhac74vfl0z20s30df90d-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 85, in _expect_impl
+    raise AssertionError(
+        f"{out_message}\nActual value: {actual}{error_message} {format_call_log(result.get('log'))}"
+    )
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" with timeout 40000ms
+  - waiting for get_by_role("cell", name="qa-e3-primary@qa.olras.invalid")
+

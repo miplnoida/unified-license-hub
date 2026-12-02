@@ -816,3 +816,16 @@ Owner approved one new QA portal account via the normal Web Users screen. Browse
 - Creation not carried out: no QA administrator session is available (preview signed in as the owner's own account; named-account sign-in refused). No account created.
 - Finding: neither "Create Primary User" nor "Reset Password" shows the temporary password; QA mail is withheld, so a new QA portal account cannot be signed into without a visible password.
 - Cases executed 0, passed 0. Totals unchanged: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
+
+## Round 9 (2 Dec 2026): QA Primary User created; portal cases started
+
+- QA Primary User qa-e3-primary@qa.olras.invalid created through the normal Web Users screen as qa-e4-admin (temporary view-only role and QA-B1 placement applied 14:20, removed 14:22, verified). EV-E4-23.
+- Signed in as the Primary User through the login page; forced password change completed.
+
+| Case | Result | What was done |
+|---|---|---|
+| T07-02-A Service catalogue, positive | **PASS** (EV-E4-24; was Partial) | As the institution Primary User: sign-in from a service page lands on its destination; all 13 service sign-in actions open their portal page (Applications, post-licence request with licence LIC-2026-000168 recognised, Returns, Returns Dashboard, Correspondence, Supervisory Actions, Information Requests, Profile) with no refusal. |
+| T07-02-C Service catalogue, persistence | **PASS** (EV-E4-24; was Partial) | Destination kept after reload; catalogue identical signed out, signed in and in a second independent session. |
+
+- New observations: candidate DEF-E4-30 (creator's Web Users list does not show the user just created); QA-B1 has no post-licence service configured, so post-licence journeys wait on configuration.
+- Totals: 80 PASS / 31 Partial / 8 Blocked / 226 Not tested / 24 Frozen. Workbook update due with the next batch.

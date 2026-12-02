@@ -1,0 +1,21 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+menu: Home -> /dashboard
+menu: Help & User Manual -> /help/user-manual
+menu: Notifications -> /notifications
+menu: My Institution -> /entity/profile
+menu: My Licences -> /licenses
+menu: My Returns -> /entity/returns
+menu: My Appeals -> /appeals
+menu: My Correspondence -> /entity/correspondence
+menu: Information Requests -> /entity/complaint-rfis
+menu: Supervisory Actions -> /entity/supervisory-actions
+menu: My Payments -> /payments
+menu: Help & Support -> /support
+menu: Pre-Licensing -> /applications?type=pre
+menu: Post-Licensing -> /applications?type=post
+menu: Reporting Dashboard -> /entity/returns/dashboard
+menu: Documents -> /documents
+headings: Licensee Dashboard | My applications
+0 | My returns
+0 | My payments
+0 | Upcoming returns | Expiring licences | Pending payments
