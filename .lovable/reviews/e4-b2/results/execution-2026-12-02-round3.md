@@ -103,4 +103,7 @@ Conduct Analyst (nothing assigned):
 
 ## Regression
 
-@@REGRESSION@@
+- Full regression 12:28-12:33 UTC: 2,100 of 2,100 tests in 235 files passed.
+- Build check after the last source change: OK (typecheck included in the platform build entry, 12:31 UTC).
+- CI checks run here: RBAC parity, no alias namespaces, centralized authorization, atomic authorization, navigation icons (now passing), runtime ownership, traceability - all exit 0.
+- Not run here: lint (historical debt, unchanged), the database-backed pgTAP checks, and the RBAC disposition/catalogue steps that were not re-run this round.
