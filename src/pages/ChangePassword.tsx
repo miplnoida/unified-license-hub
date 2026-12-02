@@ -33,19 +33,23 @@ export default function ChangePassword() {
     }
 
     setSaving(true);
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    // The password is changed and the "change required" flag cleared by one
+    // backend step; the flag is not writable from the browser.
+    const { data, error } = await supabase.functions.invoke('complete-password-change', {
+      body: { new_password: newPassword },
+    });
+    let result: any = data;
     if (error) {
-      toast.error(error.message);
+      try { result = await (error as any).context?.json?.(); } catch { result = null; }
+    }
+    if (!result?.ok) {
+      if (result?.code === 'requirement_not_cleared') {
+        toast.error('Your password was changed, but the step could not be completed. Please sign in with the new password and try again.');
+      } else {
+        toast.error(result?.message || 'The password could not be changed. Please try again.');
+      }
       setSaving(false);
       return;
-    }
-
-    // Clear force_password_change flag
-    if (user) {
-      await supabase
-        .from('profiles')
-        .update({ force_password_change: false } as any)
-        .eq('id', user.id);
     }
 
     toast.success('Password updated successfully');

@@ -1,0 +1,365 @@
+[map[d:SELECT | {authenticated} | using=(has_role(auth.uid(), 'super_admin'::app_role) OR has_role(auth.uid(), 'admin'::app_role)) | check= k:policy n:Admins can read all profiles] map[d:UPDATE | {authenticated} | using=(has_role(auth.uid(), 'super_admin'::app_role) OR has_role(auth.uid(), 'admin'::app_role)) | check=(has_role(auth.uid(), 'super_admin'::app_role) OR has_role(auth.uid(), 'admin'::app_role)) k:policy n:Admins can update any profile] map[d:SELECT | {authenticated} | using=(has_role(auth.uid(), 'super_admin'::app_role) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'supervisor'::app_role) OR has_role(auth.uid(), 'licensing_officer'::app_role) OR has_role(auth.uid(), 'analyst'::app_role) OR has_role(auth.uid(), 'legal_compliance'::app_role)) | check= k:policy n:Internal staff can read profiles for triage] map[d:ALL | {service_role} | using=true | check=true k:policy n:Service role can manage all profiles] map[d:SELECT | {authenticated} | using=(auth.uid() = id) | check= k:policy n:Users can read own profile] map[d:UPDATE | {authenticated} | using=(auth.uid() = id) | check=(auth.uid() = id) k:policy n:Users can update own profile] map[d:CREATE TRIGGER notify_user_invited AFTER INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION trg_notify_user_invited() k:trigger n:notify_user_invited] map[d:CREATE TRIGGER trg_profiles_qa_identity_register AFTER INSERT OR UPDATE OF email ON public.profiles FOR EACH ROW EXECUTE FUNCTION trg_qa_identity_register() k:trigger n:trg_profiles_qa_identity_register] map[d:false k:table_priv n:anon:INSERT] map[d:false k:table_priv n:anon:UPDATE] map[d:false k:table_priv n:anon:DELETE] map[d:false k:table_priv n:anon:SELECT] map[d:false k:table_priv n:authenticated:INSERT] map[d:true k:table_priv n:authenticated:UPDATE] map[d:false k:table_priv n:authenticated:DELETE] map[d:true k:table_priv n:authenticated:SELECT] map[d:true k:table_priv n:service_role:INSERT] map[d:true k:table_priv n:service_role:UPDATE] map[d:true k:table_priv n:service_role:DELETE] map[d:true k:table_priv n:service_role:SELECT] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:assign_primary_user(_entity_id uuid, _user_id uuid)] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:cert_v2_repair_web_user_links()] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:handle_new_user()] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:has_permission(_user_id uuid, _module text, _action text)] map[d:authenticated=[REDACTED] anon=true definer=false k:fn_exec n:has_role(name)] map[d:authenticated=[REDACTED] anon=true definer=false k:fn_exec n:has_role(name, text)] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:has_role(_user_id uuid, _role app_role)] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:is_super_admin(_user_id uuid)] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:sec_assign_user_roles(p_user_id uuid, p_role_ids uuid[])] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:trg_notify_user_invited()] map[d:authenticated=[REDACTED] anon=false definer=true k:fn_exec n:trg_qa_identity_register()] map[d:CREATE OR REPLACE FUNCTION public.assign_primary_user(_entity_id uuid, _user_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_now timestamptz := now();
+  v_existing record;
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN jsonb_build_object('error','Not authenticated','code','UNAUTHORIZED','http',401);
+  END IF;
+  IF NOT (public.has_role(v_uid,'super_admin'::app_role) OR public.has_role(v_uid,'admin'::app_role)) THEN
+    RETURN jsonb_build_object('error','Admin only','code','FORBIDDEN','http',403);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.licensees WHERE id = _entity_id) THEN
+    RETURN jsonb_build_object('error','Entity not found','code','ENTITY_NOT_FOUND','http',404);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = _user_id) THEN
+    RETURN jsonb_build_object('error','User not found','code','USER_NOT_FOUND','http',404);
+  END IF;
+
+  SELECT * INTO v_existing FROM public.entity_user_access
+   WHERE entity_id = _entity_id AND access_type='primary_user' AND is_active=true
+   FOR UPDATE;
+
+  IF FOUND AND v_existing.user_id = _user_id THEN
+    RETURN jsonb_build_object('error','This user is already the active Primary User for this entity.',
+      'code','ALREADY_PRIMARY','http',409);
+  END IF;
+
+  IF FOUND THEN
+    UPDATE public.entity_user_access
+       SET is_active = false, end_date = v_now
+     WHERE id = v_existing.id;
+
+    UPDATE public.profiles
+       SET role = 'applicant',
+           user_type = 'applicant',
+           updated_at = v_now
+     WHERE id = v_existing.user_id
+       AND licensee_id = _entity_id
+       AND role = 'licensee_primary';
+  END IF;
+
+  INSERT INTO public.entity_user_access (user_id, entity_id, access_type, is_active, start_date, created_by)
+  VALUES (_user_id, _entity_id, 'primary_user', true, v_now, v_uid);
+
+  UPDATE public.profiles
+     SET role = 'licensee_primary',
+         user_type = 'primary',
+         licensee_id = _entity_id,
+         updated_at = v_now
+   WHERE id = _user_id;
+
+  PERFORM public.create_audit_log(
+    v_uid, 'entity_primary_user_assigned', 'licensee', _entity_id::text, NULL,
+    jsonb_build_object('new_primary_user_id', _user_id,
+                       'previous_primary_user_id', v_existing.user_id),
+    NULL
+  );
+
+  RETURN jsonb_build_object('success', true, 'http', 200,
+    'entity_id', _entity_id, 'user_id', _user_id,
+    'previous_user_id', v_existing.user_id);
+END;
+$function$
+ k:fn_def n:assign_primary_user(_entity_id uuid, _user_id uuid)] map[d:CREATE OR REPLACE FUNCTION public.cert_v2_repair_web_user_links()
+ RETURNS TABLE(repair text, rows_affected integer)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE v_n integer;
+BEGIN
+  PERFORM public.cert_v2_assert_allowed();
+
+  UPDATE public.profiles p SET licensee_id = NULL, updated_at = now()
+   WHERE p.licensee_id IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.licensees l WHERE l.id = p.licensee_id);
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN QUERY SELECT 'profiles.licensee_id cleared (entity missing)', v_n;
+
+  UPDATE public.profiles p SET entity_name = '', updated_at = now()
+   WHERE p.user_type IN ('primary','secondary')
+     AND coalesce(btrim(p.entity_name),'') <> ''
+     AND NOT EXISTS (SELECT 1 FROM public.licensees l
+                      WHERE lower(btrim(l.name)) = lower(btrim(p.entity_name)));
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN QUERY SELECT 'profiles.entity_name cleared (unresolvable entity label)', v_n;
+
+  UPDATE public.entity_user_access a SET is_active = false, updated_at = now()
+   WHERE a.is_active
+     AND NOT EXISTS (SELECT 1 FROM public.licensees l WHERE l.id = a.entity_id);
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN QUERY SELECT 'entity_user_access deactivated (entity missing)', v_n;
+
+  UPDATE public.entity_user_memberships m SET status = 'revoked', updated_at = now()
+   WHERE m.status = 'active'
+     AND (m.revoked_at IS NOT NULL
+          OR NOT EXISTS (SELECT 1 FROM public.licensees l WHERE l.id = m.entity_id));
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN QUERY SELECT 'entity_user_memberships revoked (revoked or entity missing)', v_n;
+
+  UPDATE public.ppoc_entity_mappings pm SET is_active = false, updated_at = now()
+   WHERE pm.is_active
+     AND (NOT EXISTS (SELECT 1 FROM public.licensees l WHERE l.id = pm.licensee_id)
+          OR NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = pm.ppoc_user_id));
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN QUERY SELECT 'ppoc_entity_mappings deactivated (invalid entity or user)', v_n;
+END;
+$function$
+ k:fn_def n:cert_v2_repair_web_user_links()] map[d:CREATE OR REPLACE FUNCTION public.handle_new_user()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  requested_role text;
+  requested_user_type text;
+  bootstrap_email text;
+  resolved_role app_role;
+  is_internal_role boolean := false;
+  is_internal_admin_created boolean := false;
+  is_entity_web_user boolean := false;
+  profile_role app_role;
+BEGIN
+  requested_role := COALESCE(NEW.raw_user_meta_data->>'role', 'applicant');
+  requested_user_type := NEW.raw_user_meta_data->>'user_type';
+
+  BEGIN
+    is_internal_role := (requested_role::app_role) NOT IN (
+      'applicant'::app_role,
+      'pre_licensee'::app_role,
+      'licensee_primary'::app_role,
+      'licensee_secondary'::app_role
+    );
+  EXCEPTION WHEN OTHERS THEN
+    is_internal_role := false;
+  END;
+
+  is_internal_admin_created :=
+    requested_user_type = 'employee'
+    OR is_internal_role;
+
+  -- Entity web user provisioned by an administrator for a regulated entity:
+  -- keep the licensee_primary / licensee_secondary external role instead of
+  -- collapsing it to 'applicant' (which mislabelled the account and broke
+  -- portal role-default capabilities).
+  is_entity_web_user :=
+    requested_role IN ('licensee_primary', 'licensee_secondary')
+    AND COALESCE(requested_user_type, '') IN ('primary', 'secondary');
+
+  IF requested_role = 'pre_licensee' THEN
+    INSERT INTO public.pre_license_users (id, full_name, email, entity_name)
+    VALUES (NEW.id,
+            COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.email),
+            COALESCE(NEW.email, ''),
+            COALESCE(NEW.raw_user_meta_data->>'entity_name', ''));
+  ELSE
+    profile_role := CASE
+      WHEN is_internal_admin_created AND is_internal_role
+        THEN requested_role::app_role
+      WHEN is_entity_web_user
+        THEN requested_role::app_role
+      WHEN requested_role IN ('applicant','pre_licensee')
+        THEN requested_role::app_role
+      ELSE 'applicant'::app_role
+    END;
+
+    INSERT INTO public.profiles (id, full_name, email, user_type, entity_name, role)
+    VALUES (NEW.id,
+            COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.email),
+            COALESCE(NEW.email, ''),
+            COALESCE((NEW.raw_user_meta_data->>'user_type')::public.user_type, 'primary'),
+            COALESCE(NEW.raw_user_meta_data->>'entity_name', ''),
+            profile_role);
+  END IF;
+
+  SELECT trim(both '"' from value::text)
+    INTO bootstrap_email
+    FROM public.site_settings
+   WHERE key = 'super_admin_bootstrap_email'
+   LIMIT 1;
+
+  IF bootstrap_email IS NOT NULL
+     AND length(bootstrap_email) > 0
+     AND lower(bootstrap_email) = lower(COALESCE(NEW.email, '')) THEN
+    INSERT INTO public.user_roles (user_id, role) VALUES (NEW.id, 'super_admin'::app_role);
+    INSERT INTO public.audit_logs (user_id, action, entity_type, entity_id, new_value)
+    VALUES (NEW.id, 'bootstrap_super_admin_assigned', 'user', NEW.id::text,
+            jsonb_build_object('email', NEW.email));
+  ELSIF is_internal_admin_created THEN
+    NULL;
+  ELSE
+    IF is_entity_web_user THEN
+      resolved_role := requested_role::app_role;
+    ELSIF requested_role IN ('applicant', 'pre_licensee') THEN
+      BEGIN
+        resolved_role := requested_role::app_role;
+      EXCEPTION WHEN OTHERS THEN
+        resolved_role := 'applicant'::app_role;
+      END;
+    ELSE
+      resolved_role := 'applicant'::app_role;
+    END IF;
+    INSERT INTO public.user_roles (user_id, role) VALUES (NEW.id, resolved_role);
+  END IF;
+
+  RETURN NEW;
+END;
+$function$
+ k:fn_def n:handle_new_user()] map[d:CREATE OR REPLACE FUNCTION public.is_super_admin(_user_id uuid)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  RETURN _user_id IS NOT NULL AND public.has_role(_user_id, 'super_admin'::app_role);
+END;
+$function$
+ k:fn_def n:is_super_admin(_user_id uuid)] map[d:CREATE OR REPLACE FUNCTION public.sec_assign_user_roles(p_user_id uuid, p_role_ids uuid[])
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  uid uuid := auth.uid();
+  v_ids uuid[] := COALESCE(p_role_ids, '{}'::uuid[]);
+  v_before jsonb;
+  v_after jsonb;
+  v_primary uuid;
+  v_system_roles text[];
+  v_bad uuid;
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF;
+  IF NOT (public.is_super_admin(uid)
+          OR public.has_permission(uid, 'user_management', 'edit')
+          OR public.has_permission(uid, 'role_management', 'assign')) THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  IF p_user_id IS NULL THEN RAISE EXCEPTION 'user_id_required' USING ERRCODE = '22023'; END IF;
+
+  SELECT x INTO v_bad FROM unnest(v_ids) AS t(x)
+  WHERE NOT EXISTS (SELECT 1 FROM public.sec_roles r WHERE r.id = t.x AND r.status = 'active')
+  LIMIT 1;
+  IF v_bad IS NOT NULL THEN
+    RAISE EXCEPTION 'unknown_or_inactive_role: %', v_bad USING ERRCODE = '22023';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.sec_roles r
+    WHERE r.is_break_glass
+      AND ((r.id = ANY(v_ids)) <> EXISTS (
+            SELECT 1 FROM public.sec_user_roles ur
+            WHERE ur.user_id = p_user_id AND ur.role_id = r.id AND ur.status = 'active'))
+  ) AND NOT public.is_super_admin(uid) THEN
+    RAISE EXCEPTION 'break_glass_role_protected' USING ERRCODE = '42501';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.sec_user_roles ur
+    JOIN public.sec_roles r ON r.id = ur.role_id
+    WHERE ur.user_id = p_user_id AND ur.status = 'active' AND r.is_break_glass
+      AND NOT (r.id = ANY(v_ids))
+      AND (SELECT count(*) FROM public.sec_user_roles u2
+           JOIN public.sec_roles r2 ON r2.id = u2.role_id
+           WHERE r2.is_break_glass AND u2.status = 'active') <= 1
+  ) THEN
+    RAISE EXCEPTION 'last_break_glass_admin_protected' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT COALESCE(jsonb_agg(role_id), '[]'::jsonb) INTO v_before
+  FROM public.sec_user_roles WHERE user_id = p_user_id AND status = 'active';
+
+  DELETE FROM public.sec_user_roles
+  WHERE user_id = p_user_id AND NOT (role_id = ANY(v_ids));
+
+  INSERT INTO public.sec_user_roles (user_id, role_id, status, assigned_by)
+  SELECT p_user_id, x, 'active', uid FROM unnest(v_ids) AS t(x)
+  ON CONFLICT (user_id, role_id)
+  DO UPDATE SET status = 'active', assigned_by = uid, updated_at = now();
+
+  DELETE FROM public.user_dynamic_roles
+  WHERE user_id = p_user_id AND NOT (role_id = ANY(v_ids));
+  INSERT INTO public.user_dynamic_roles (user_id, role_id)
+  SELECT p_user_id, x FROM unnest(v_ids) AS t(x)
+  WHERE EXISTS (SELECT 1 FROM public.roles r WHERE r.id = t.x)
+  ON CONFLICT (user_id, role_id) DO NOTHING;
+
+  -- Only mirror the primary role onto the legacy profile when a legacy
+  -- counterpart exists; canonical-only roles must not break assignment.
+  SELECT x INTO v_primary FROM unnest(v_ids) AS t(x)
+  WHERE EXISTS (SELECT 1 FROM public.roles r WHERE r.id = t.x)
+  LIMIT 1;
+  IF v_primary IS NOT NULL THEN
+    UPDATE public.profiles SET role_id = v_primary, updated_at = now() WHERE id = p_user_id;
+  END IF;
+
+  SELECT ARRAY(
+    SELECT DISTINCT r.system_role FROM public.sec_roles r
+    WHERE r.id = ANY(v_ids) AND COALESCE(r.system_role, '') <> ''
+      AND r.system_role <> 'custom'
+  ) INTO v_system_roles;
+
+  IF array_length(v_system_roles, 1) > 0 THEN
+    DELETE FROM public.user_roles
+    WHERE user_id = p_user_id AND NOT (role::text = ANY(v_system_roles));
+    INSERT INTO public.user_roles (user_id, role)
+    SELECT p_user_id, x::app_role FROM unnest(v_system_roles) AS t(x)
+    ON CONFLICT DO NOTHING;
+  ELSE
+    DELETE FROM public.user_roles WHERE user_id = p_user_id;
+  END IF;
+
+  SELECT COALESCE(jsonb_agg(role_id), '[]'::jsonb) INTO v_after
+  FROM public.sec_user_roles WHERE user_id = p_user_id AND status = 'active';
+
+  INSERT INTO public.audit_logs (user_id, action, entity_type, entity_id, old_value, new_value)
+  VALUES (uid, 'security.assign_user_roles', 'user', p_user_id::text,
+          jsonb_build_object('role_ids', v_before), jsonb_build_object('role_ids', v_after));
+
+  RETURN jsonb_build_object('user_id', p_user_id, 'role_ids', v_after);
+END;
+$function$
+ k:fn_def n:sec_assign_user_roles(p_user_id uuid, p_role_ids uuid[])] map[d:CREATE OR REPLACE FUNCTION public.trg_notify_user_invited()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NOT coalesce(NEW.force_password_change, false) THEN RETURN NEW; END IF;
+  PERFORM public.notif_enqueue(
+    'user.invited', 'profile', NEW.id, coalesce(NEW.email, NEW.full_name), '/profile',
+    jsonb_build_object(
+      'user_id', NEW.id, 'full_name', coalesce(NEW.full_name, ''),
+      'email', coalesce(NEW.email, ''), 'user_type', coalesce(NEW.user_type::text, ''),
+      'entity_name', coalesce(NEW.entity_name, '')
+    ),
+    'invited'
+  );
+  RETURN NEW;
+END;
+$function$
+ k:fn_def n:trg_notify_user_invited()] map[d:CREATE OR REPLACE FUNCTION public.trg_qa_identity_register()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF public.qa_identity_email_match(NEW.email) THEN
+    INSERT INTO public.qa_identity_registry(user_id, matched_email) VALUES (NEW.id, NEW.email)
+    ON CONFLICT (user_id) DO NOTHING;
+  END IF;
+  RETURN NEW;
+END $function$
+ k:fn_def n:trg_qa_identity_register()] map[d:true force=false k:rls n:profiles]]
