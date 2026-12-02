@@ -51,6 +51,17 @@
 - [ ] Execute the 270 open cases in dependency order (groups 1-7); blocked cases recorded with ID, dependency, defect; target 345/369 PASS; 24 AML/CFT stay Frozen.
 - [ ] After each group: tracker + workbook updated with case IDs, defects, features, journeys, regression, emails delivered (actual vs simulated), GO/NO-GO.
 
+## Controlled security remediation (approved 2026-12-02, stopped early at owner's request)
+- [x] S12, S2, S3/S4, S13, S6, S10, S11, S15, S9, S14, DEF-E4-15, flagged account: applied; evidence in `.lovable/reviews/e4-b2/results/execution-2026-12-02.md`.
+- [x] DEF-E4-20 found and fixed (trusted account labels stamped by backend functions).
+- [x] DEF-E4-19 automated test; Save Roles hidden by permission.
+- [ ] S7: review every profile reader, write revised policy + impact, show owner; not applied.
+- [ ] Full regression, typecheck, build after all changes.
+- [ ] Browser checks: Save Roles holder / non-holder, DEF-E4-18 unauthorised user, DEF-E4-15 entry, S9/S11/S6/S13 success paths.
+- [ ] Administrator scope-transition checklist (no automatic regulator assignment).
+- [ ] Update tracker, workbook, defect register (DEF-E4-20, DEF-E4-21); add 7 qa-s12 accounts to cleanup list.
+- [ ] DEF-E4-21: invalid account type in assign_primary_user - needs owner decision.
+
 ## Rodney Bay demo (Sessions 2–3)
 
 ## Approved gap-closure programme — 2026-11-25
