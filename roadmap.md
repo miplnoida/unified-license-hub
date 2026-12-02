@@ -267,3 +267,15 @@
 - [ ] DEF-E4-21: new dedicated "assign Primary User" permission (owner choice 15:21 IST; no role holds it until the owner grants it) in catalogue + database; command requires it plus strict scope; predefined portal role resolved internally; both membership stores reconciled; two-session test; apply together with S16.
 - [ ] DEF-E4-23 own-profile label from an active Primary User link; tests.
 - [ ] Regression tests DEF-E4-20/21/22/23; full suite; S7 final package; independent functional cases.
+
+## Functional completion, batches A-G (approved 2026-12-02 10:17 UTC; 80% functional / 20% security)
+- [x] Reconcile workbook, tracker and open-case inventory to 77 / 33 / 8 / 227 / 24 (IDs and criteria untouched).
+- [x] Verify which sessions actually work: none available to the agent (named sign-in refused; automatic sign-in is a genuine institution account, not used). Waits on owner: sign in to the preview as a QA account, or send the request from a workspace admin/owner account.
+- [x] Signed-out / public cases: all already PASS; the rest need a staff or applicant read-back.
+- [ ] DEF-E3-67 fix made (Raise signal form); browser retest with a Conduct Analyst session, then T15-04-A.
+- [ ] Batch A: 33 Partial cases -> PASS where prerequisites exist.
+- [ ] Batch B (01, 02 staff, 19), C (02 portal, 03-08), D (09, 10, 12-14), E (15), F (16-18), G (Blocked, retests, 26 journeys).
+- [ ] Held criteria only: T02-03-A/B/C (DEF-E4-21), Primary-change variant of T02-02-*, ended-access refusals (S16); S7 visibility cases never PASS while behaviour breaks criteria.
+- [ ] Security 20%: S16 tests (26 routines, 8 rules, certificate storage), dedicated Primary User permission + replacement, S6 amendment, S7 preparation; one consolidated approval request.
+- [ ] After each batch: workbook, tracker, defect register, evidence updated; report with IDs, new passes, defects fixed/retested, journeys, totals.
+- [ ] Owner actions (single checklist in the approved plan): reset 4 QA accounts, QA-B2, regulator assignments, grant new permission.

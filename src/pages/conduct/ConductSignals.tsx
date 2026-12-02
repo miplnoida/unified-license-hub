@@ -8,6 +8,9 @@
  * server read model — the browser never queries or writes the signal tables.
  */
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { buildSignalScopePayload, hasSignalScope } from '@/lib/conductSignalScope';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -257,16 +260,35 @@ function RaiseSignalDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   const [sourceType, setSourceType] = useState('supervisory_observation');
   const [severity, setSeverity] = useState('medium');
   const [rationale, setRationale] = useState('');
+  const [sectorId, setSectorId] = useState('none');
+  const [institutionSearch, setInstitutionSearch] = useState('');
+  const [institution, setInstitution] = useState<{ id: string; name: string } | null>(null);
+  const { data: sectors = [] } = useSectors();
 
-  const valid = title.trim().length >= 5 && rationale.trim().length >= 10;
+  const term = institutionSearch.trim();
+  const { data: matches = [], isFetching: searching, isError: searchFailed } = useQuery({
+    queryKey: ['signal-institution-search', term],
+    enabled: open && !institution && term.length >= 2,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('licensees').select('id, name')
+        .ilike('name', `%${term}%`).order('name').limit(8);
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string }[];
+    },
+  });
+
+  const scoped = hasSignalScope({ institutionId: institution?.id, sectorId });
+  const valid = title.trim().length >= 5 && rationale.trim().length >= 10 && scoped;
 
   const submit = async () => {
     const res = await create.mutateAsync({
       title: title.trim(), summary: summary.trim() || null,
       source_type: sourceType, severity, rationale: rationale.trim(),
+      ...buildSignalScopePayload({ institutionId: institution?.id, sectorId, sectors }),
     }) as { id?: string };
     onOpenChange(false);
     setTitle(''); setSummary(''); setRationale('');
+    setSectorId('none'); setInstitution(null); setInstitutionSearch('');
     if (res?.id) navigate(`/conduct/signals/${res.id}`);
   };
 
@@ -288,6 +310,49 @@ function RaiseSignalDialog({ open, onOpenChange }: { open: boolean; onOpenChange
           <div>
             <Label>Summary (optional)</Label>
             <Textarea rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="signal-institution">Institution</Label>
+            {institution ? (
+              <div className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+                <span>{institution.name}</span>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setInstitution(null)}>Change</Button>
+              </div>
+            ) : (
+              <>
+                <Input id="signal-institution" value={institutionSearch}
+                  onChange={(e) => setInstitutionSearch(e.target.value)}
+                  placeholder="Type at least 2 letters of the institution name" />
+                {searching && <p className="mt-1 text-xs text-muted-foreground">Searching…</p>}
+                {searchFailed && <p className="mt-1 text-xs text-destructive">Institutions could not be loaded. Choose a sector instead or try again.</p>}
+                {!searching && !searchFailed && term.length >= 2 && matches.length === 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">No institution you can access matches that name.</p>
+                )}
+                {matches.length > 0 && (
+                  <ul className="mt-1 max-h-40 overflow-auto rounded-md border text-sm">
+                    {matches.map((m) => (
+                      <li key={m.id}>
+                        <button type="button" className="w-full px-3 py-1.5 text-left hover:bg-muted"
+                          onClick={() => { setInstitution(m); setInstitutionSearch(''); }}>{m.name}</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </div>
+          <div>
+            <Label>Sector</Label>
+            <Select value={sectorId} onValueChange={setSectorId}>
+              <SelectTrigger aria-label="Sector"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{institution ? "Use the institution's sector" : 'Not selected'}</SelectItem>
+                {sectors.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            {!scoped && (
+              <p className="mt-1 text-xs text-muted-foreground">Choose an institution or a sector — a signal must fall within your supervisory remit.</p>
+            )}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>

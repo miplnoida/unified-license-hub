@@ -667,3 +667,21 @@ Role editor tick-box (DEF-E4-18, fixed, retested, 9 browser checks): module tick
 **Emails actually delivered: 0.** Synthetic test accounts created and kept: 0.
 
 **Full regression 09:54-09:58 UTC:** 232 files / 2,085 tests passed, 0 failed. Build clean (09:54:47). No assertion or check weakened.
+
+## Functional-first execution, entry 1 — 2 Dec 2026 10:17–10:35 UTC (owner priority change approved)
+
+**Reconciliation:** workbook `Test Cases`, this tracker and the open-case inventory now agree: 77 PASS / 33 Partial / 8 Blocked / 227 Not tested / 24 Frozen = 369; 268 open. The inventory (markdown and workbook sheet) is regenerated from the workbook by `e4-b2/tools/build_inventory.py`, with a batch (A–G) and the single held acceptance criterion per case. No Test ID, step or expected result changed.
+
+**Session availability (verified, not assumed):**
+- QA Administrator `qa-e4-admin`: NOT available to the agent. A direct test sign-in for a named account was refused ("only workspace admins and owners"); the automatic sign-in resolves to the requester's own genuine institution account, which was not used and its session file was deleted.
+- Synthetic applicants (`qa-s12-probe-1..4`): same refusal; not available.
+- Four QA staff accounts: still awaiting password reset (never signed in).
+- Consequence: no signed-in case could be executed in this entry. Signed-out public cases are already PASS (T07-01-A/B/C, T07-02-B, T15-01-A/B); the remaining signed-out candidates (T15-01-C, T02-06-B/C, T02-01-C) each need a staff or applicant read-back to meet their criteria, or would trigger the sign-in service's own mailer (DEF-E4-05).
+
+**Cases executed:** none. **Newly passed:** none. **Journeys completed:** 0/26. **Totals unchanged.**
+
+**Defect work:** DEF-E3-67 (T15-04-A Blocked) — cause confirmed in the live command `conduct_signal_create`: it refuses a signal with no institution/sector for everyone but a Super Administrator, and the form sent neither. Fix: institution search and sector choice added to "Raise a supervisory signal"; the button stays disabled until one is chosen; the regulator is taken from the chosen sector. Rule tests `src/test/conductSignalScope.test.ts` (6) pass; build OK. Browser retest and persisted read-back pending a Conduct Analyst sign-in — status stays Blocked until then.
+
+**Held criteria recorded in the inventory:** T02-03-A/B/C (DEF-E4-21 + new permission); Primary-User-change variant of T02-02-A/B/C (S6 amendment); ended/expired/future access refusals in T02-04-B and the institution-user negatives of modules 07 and 09 (S16). S7: no case held; visibility cases are not PASS while behaviour breaks their criteria.
+
+**Security (20%):** no change in this entry; S16, DEF-E4-21, S6 amendment, S7 not applied. Emails sent: 0. Database changes: 0.
