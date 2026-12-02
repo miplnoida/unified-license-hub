@@ -279,3 +279,5 @@
 - [ ] Security 20%: S16 tests (26 routines, 8 rules, certificate storage), dedicated Primary User permission + replacement, S6 amendment, S7 preparation; one consolidated approval request.
 - [ ] After each batch: workbook, tracker, defect register, evidence updated; report with IDs, new passes, defects fixed/retested, journeys, totals.
 - [ ] Owner actions (single checklist in the approved plan): reset 4 QA accounts, QA-B2, regulator assignments, grant new permission.
+- [ ] QA sign-in route chosen by owner (2 Dec 10:34 UTC): a workspace admin/owner sends the next message; then sign in as each existing QA account in turn (never the genuine account, no new accounts). Re-checked after the answer: named sign-in still refused for the current requester.
+- [ ] Conduct Analyst: no current QA account holds the role (QA-E1 Analyst inactive since cleanup); DEF-E3-67 retest and T15-04-A wait on the owner assigning it to an existing QA account.

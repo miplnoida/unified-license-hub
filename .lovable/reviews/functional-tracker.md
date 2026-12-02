@@ -685,3 +685,7 @@ Role editor tick-box (DEF-E4-18, fixed, retested, 9 browser checks): module tick
 **Held criteria recorded in the inventory:** T02-03-A/B/C (DEF-E4-21 + new permission); Primary-User-change variant of T02-02-A/B/C (S6 amendment); ended/expired/future access refusals in T02-04-B and the institution-user negatives of modules 07 and 09 (S16). S7: no case held; visibility cases are not PASS while behaviour breaks their criteria.
 
 **Security (20%):** no change in this entry; S16, DEF-E4-21, S6 amendment, S7 not applied. Emails sent: 0. Database changes: 0.
+
+## Functional-first execution, entry 2 — 2 Dec 2026 10:32–10:40 UTC
+
+Owner authorized sign-in as the existing QA accounts. Named sign-in retried twice (10:32 and 10:34 UTC): refused both times — the workspace allows it only for requests from a workspace admin or owner. Automatic sign-in still resolves to the requester's genuine institution account; not used, session file deleted. Owner chose: a workspace admin/owner sends the next request. Dependencies still open: reset of the four QA staff accounts; QA-B2; regulator assignments; a Conduct Analyst role on an existing QA account (none holds it). Cases executed: none. Totals unchanged: 77 / 33 / 8 / 227 / 24. Emails 0, database changes 0.
