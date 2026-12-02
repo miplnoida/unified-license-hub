@@ -11,7 +11,7 @@ import { fetchPlatformUser } from '@/lib/authHelpers';
  */
 export function safeAuthErrorMessage(message: string | undefined, status?: number): string {
   const m = (message ?? '').trim();
-  const meaningless = !m || /^[{}\[\]\s]*$/.test(m) || m === 'null' || m === 'undefined';
+  const meaningless = !m || /^[{}[\]\s]*$/.test(m) || m === 'null' || m === 'undefined';
   if (meaningless || (status !== undefined && status >= 500)) {
     return 'Sign-in could not be completed. Please try again.';
   }

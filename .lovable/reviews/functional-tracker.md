@@ -519,3 +519,40 @@ Markers label the intended permission and do not change who sees the button; the
 **Not done / waiting:** QA sign-ins (owner reset of the four existing accounts; no replacement accounts); QA-B2 (owner); all functional groups 1-7 - 0 of 270 cases executed in this entry. Emails actually delivered: 0. Simulated notification checks: none new.
 
 **Assessment: NO-GO for functional groups that involve QA portal or applicant accounts until S1 is decided**; signed-in staff testing can start as soon as the four accounts are reset.
+
+## 369-case programme - 2 Dec 2026 05:45-06:20 UTC (S1 applied and verified; first independent case; consolidated request v2)
+**Authority:** owner approval of 2 Dec (revised security remediation plan): S1a + S1b only; S2-S11 prepared, not applied.
+
+**S1 (DEF-E4-08) - applied and verified. Evidence EV-E4-07, `e4-b2/s1/s1-results.md`.**
+- Before-snapshot of profile rules, triggers, function definitions and grants: `e4-b2/s1/before-snapshot-profiles.txt`.
+- S1a: backend function `complete-password-change` deployed; Change Password screen now calls it. Target = validated caller only; password changed through the standard account route with the caller's session; inactive/blocked refused; flag cleared only after success; audit row without password content.
+- S1b: trigger `trg_profiles_protect_privileged_columns` (migration 0035), exact approved text.
+- Database tests, one rolled-back transaction, synthetic QA rows: 9 protected changes on own row each REFUSED (role, account type, institution, regulator, status, email, role link, password-change requirement, profile ID); insert REFUSED; own name/phone/photo/department/bio ALLOWED; other account not reachable by a non-admin; built-in admin (not Super Admin) changing another account's role / regulator / requirement REFUSED, name ALLOWED; Super Administrator regulator change ALLOWED; signed-out REFUSED; `sec_assign_user_roles` and `assign_primary_user` still update the profile. Post-check: QA rows unchanged.
+- Function tests: invalid session 401; no session 401; inactive disposable user 403; short/missing password 400; extra target id 400; browser forced change end to end on the disposable user: 200, flag cleared, dashboard opens, no direct profile write.
+- Not exercised: blocked (banned) account path.
+- Notifications: the password change queued nothing. Creating the disposable test user queued one `user.role_changed` event (QA origin): emails SUPPRESSED, in-app notices delivered to administrators (DEF-E4-13). Actual emails: 0.
+- Effect to know: in Employee Management a non-Super-Admin can no longer change an account's regulator until S2 v2 is applied.
+
+**Routines that write profiles outside the trigger (not all verified - privilege-escalation paths are NOT declared closed):**
+| Path | Caller check | State |
+|---|---|---|
+| `assign_primary_user` | built-in admin / super admin only; no regulator or institution scope | open - scope under S2-S4 |
+| `sec_assign_user_roles` | user_management.edit or role_management.assign; no hierarchy | open - S2 v2 |
+| `cert_v2_repair_web_user_links` | certification guard (off) | closed while guard is off |
+| `handle_new_user` (sign-up trigger) | none; trusts sign-up details for role and account type | **open - DEF-E4-11 Critical, S12** |
+| `create-web-user`, `manage-web-user`, `toggle-user-status` | permission gate only, no target/hierarchy | open - S3, S4 |
+| `approve-pre-licensee`, `bootstrap-break-glass-admin`, `cert-v2-user-fixtures` | not re-read in this entry | unverified |
+| direct write to `user_dynamic_roles` by built-in admin | policy allows | **open - DEF-E4-12, S2 v2** |
+
+**Read-only profile/role consistency (65 profiles, nothing changed):** profile role not among the account's built-in levels 28; no built-in level at all 18; staff role or employee type on profile without a staff built-in level 18; primary/secondary type without institution link 6; no active canonical role 11; password-change requirement set 5; institution link to a missing institution 0; profile email differing from sign-in email 0. Listed for owner decision; no record corrected.
+
+**Functional case executed:** T15-01-B (public complaint intake, negative) - **PASS**, EV-E4-08. Client blocks an empty step with a clear message and sends nothing; the intake service refuses empty, non-JSON, blank and oversized payloads (400, per-field messages) and wrong method (405); complaints 26 before and after. Not covered: captcha path, rate limiting.
+**Not executed:** all other open cases. Staff cases need the four QA accounts reset (still showing "must change password", i.e. not yet signed in); T15-01-C and T07-02 need records or signed-in roles; applicant/portal and security-sensitive staff cases wait for S2-S7 and S12.
+
+**Totals:** 76 PASS / 26 Partial / 8 Blocked / 0 FAIL / 24 Frozen / 235 Not tested = 369. Features 8/123 (F15-01 now 2 of 3). Journeys 0/26.
+
+**Code:** hook-order error fixed in ApplicationReviewBuilder (one loader per form, keyed), unnecessary escape fixed in AuthContext; no new `any`. Remaining lint failure: historical `no-explicit-any` only (technical debt, CI unchanged).
+
+**Consolidated execution request v2 (not applied):** `e4-b2/consolidated-execution-request.md`, statements in `e4-b2/sql/v2/`.
+
+**Cleanup additions:** disposable test user `agent-test+6e6bbd86@example.com` (removed by the platform at turn end; its in-app notices to administrators remain). S1 trigger and function are permanent controls.

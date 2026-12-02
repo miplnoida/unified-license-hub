@@ -37,3 +37,4 @@
 - Enforcement obligations change status only through `enforcement_obligation_set_status` (screen buttons call it; waiver needs decide authority) — so closure gating and audit stay server-side.
 - CI typecheck resolves `tsgo` from the exact-pinned `@typescript/native-preview` devDependency, never from the registry — so `bunx tsgo` cannot fetch an unrelated package.
 - A `data-rbac` marker only labels an action for the coverage scan; real hiding needs `PermissionGate`, and the permission used must be the one the server command enforces (mismatches are logged as defects, not papered over).
+- Privileged profile fields are never browser-writable (`trg_profiles_protect_privileged_columns`, super admin excepted); forced password change completes only via `complete-password-change` — so no user can self-elevate.

@@ -38,9 +38,11 @@ export default function ChangePassword() {
     const { data, error } = await supabase.functions.invoke('complete-password-change', {
       body: { new_password: newPassword },
     });
-    let result: any = data;
+    type ChangeResult = { ok?: boolean; code?: string; message?: string } | null;
+    let result: ChangeResult = data as ChangeResult;
     if (error) {
-      try { result = await (error as any).context?.json?.(); } catch { result = null; }
+      const ctx = (error as { context?: { json?: () => Promise<unknown> } }).context;
+      try { result = ((await ctx?.json?.()) as ChangeResult) ?? null; } catch { result = null; }
     }
     if (!result?.ok) {
       if (result?.code === 'requirement_not_cleared') {

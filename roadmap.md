@@ -27,7 +27,14 @@
 - [x] CI: pin the typecheck tool, update lockfile, run typecheck + build + full regression; no CI check weakened.
 - [x] 16 unguarded action sites: correct existing permissions, backend authorization verified per site; assertions not edited; mismatches logged as defects.
 - [x] One consolidated security approval package (DEF-E4-01/02 hierarchy, regulator scope, target restrictions, protected admin roles, all role-assignment paths; DEF-E4-03/04/05; DEF-E3-84 remainder), independently approvable, not applied.
-- [ ] Owner decisions on package items S1-S11 (S1 critical first); CI lint decision (DEF-E4-10).
+- [x] Owner decisions on S1-S11 and CI lint received (2026-12-02).
+- [x] S1a + S1b applied and verified (EV-E4-07); blocked-account path not exercised.
+- [x] Lint: hook-order and unnecessary-escape errors fixed; explicit-any recorded as debt; CI unchanged.
+- [x] First independent case: T15-01-B PASS (76/369).
+- [ ] Consolidated execution request v2: S2, S5, S6, S7 exact; still to write exact text for S12 (sign-up, DEF-E4-11 Critical), S9 recipient binding, S10, S11, and update S3/S4 function diffs - then owner approval.
+- [ ] Real hiding for the seven label-only buttons together with S6/S11; three-way verification.
+- [ ] Review the 130 hook-dependency warnings for real functional defects.
+- [ ] Re-read approve-pre-licensee, bootstrap-break-glass-admin, cert-v2-user-fixtures caller checks (profile-writing paths still unverified).
 - [ ] QA sign-in for the four existing QA accounts — waits on owner reset (no replacement accounts).
 - [ ] QA-B2 + Institution C — waits on owner creating QA-B2; then approved fit-and-proper row with before/after checks.
 - [ ] Institution B, Applicant/Primary/Secondary users, isolation tests, simulated payment, per-activity notification checks (simulated only).

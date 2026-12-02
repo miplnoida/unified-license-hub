@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLatestPublishedVersion, useVersionSections, useFormVersion } from '@/hooks/useFormTemplates';
 import { ReviewAcknowledgement } from './ReviewAcknowledgement';
 import { Badge } from '@/components/ui/badge';
@@ -59,8 +59,15 @@ function ReviewBuilderInner({
 }: Props) {
   // Review must use the pinned form version (versionIdByTemplate) used to fill the application
   // to avoid mismatched dynamic field keys. Latest is only a fallback for legacy/no-pinned cases.
-  const templateSections = templates.map(t =>
-    useTemplateSections(t.id, versionIdByTemplate?.[t.id])
+  // One loader per template (keyed by template id) so the number of forms can change
+  // between renders without breaking hook order.
+  const [sectionsByTemplate, setSectionsByTemplate] = useState<Record<string, FormSection[]>>({});
+  const handleSectionsLoaded = useCallback((templateId: string, loaded: FormSection[]) => {
+    setSectionsByTemplate(prev => (prev[templateId] === loaded ? prev : { ...prev, [templateId]: loaded }));
+  }, []);
+  const templateSections = useMemo(
+    () => templates.map(t => ({ sections: sectionsByTemplate[t.id] ?? EMPTY_SECTIONS })),
+    [templates, sectionsByTemplate],
   );
 
   const sections = useMemo(() => {
@@ -184,6 +191,15 @@ function ReviewBuilderInner({
 
 
   return (
+    <>
+      {templates.map(t => (
+        <TemplateSectionsLoader
+          key={t.id}
+          templateId={t.id}
+          pinnedVersionId={versionIdByTemplate?.[t.id]}
+          onLoaded={handleSectionsLoaded}
+        />
+      ))}
     <ReviewAcknowledgement
       mode={mode}
       loading={loading}
@@ -200,13 +216,26 @@ function ReviewBuilderInner({
       description={description}
       sections={sections}
     />
+    </>
   );
+}
+
+const EMPTY_SECTIONS: FormSection[] = [];
+
+function TemplateSectionsLoader({ templateId, pinnedVersionId, onLoaded }: {
+  templateId: string;
+  pinnedVersionId?: string;
+  onLoaded: (templateId: string, sections: FormSection[]) => void;
+}) {
+  const { sections } = useTemplateSections(templateId, pinnedVersionId);
+  useEffect(() => { onLoaded(templateId, sections); }, [templateId, sections, onLoaded]);
+  return null;
 }
 
 function useTemplateSections(templateId: string, pinnedVersionId?: string) {
   const { data: latest } = useLatestPublishedVersion(templateId);
   const resolvedVersionId = pinnedVersionId || latest?.id || null;
-  const { data: sections = [] } = useVersionSections(resolvedVersionId);
+  const { data: sections = EMPTY_SECTIONS } = useVersionSections(resolvedVersionId);
   const { data: versionInfo } = useFormVersion(resolvedVersionId);
   const versionLabel = versionInfo?.semantic_version || (versionInfo?.version ? String(versionInfo.version) : null);
   return { sections, versionLabel };
