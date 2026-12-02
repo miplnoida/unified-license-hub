@@ -64411,6 +64411,15 @@ export type Database = {
         }
         Returns: Json
       }
+      entity_primary_user_replace_internal: {
+        Args: {
+          _actor: string
+          _entity_id: string
+          _new_user: string
+          _source: string
+        }
+        Returns: Json
+      }
       entity_registry_entity_dto: {
         Args: { _entity_id: string }
         Returns: Json

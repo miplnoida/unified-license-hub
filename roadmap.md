@@ -281,3 +281,13 @@
 - [ ] Owner actions (single checklist in the approved plan): reset 4 QA accounts, QA-B2, regulator assignments, grant new permission.
 - [ ] QA sign-in route chosen by owner (2 Dec 10:34 UTC): a workspace admin/owner sends the next message; then sign in as each existing QA account in turn (never the genuine account, no new accounts). Re-checked after the answer: named sign-in still refused for the current requester.
 - [ ] Conduct Analyst: no current QA account holds the role (QA-E1 Analyst inactive since cleanup); DEF-E3-67 retest and T15-04-A wait on the owner assigning it to an existing QA account.
+
+## Offline pass while QA sign-in is restored (approved 2026-12-02 10:41 UTC)
+- [ ] S16 behaviour tests: remaining 20 routines, 8 read rules, licence-certificate storage rule (cancelled transactions only).
+- [ ] DEF-E4-21: dedicated "assign Primary User" permission + replacement rewrite, tested; S6 amendment aligned.
+- [ ] One coordinated change set with undo; apply only if safety conditions pass, else one consolidated request.
+- [ ] S7 final package (not applied).
+- [ ] Screen-side defect fixes with tests: DEF-E3-81, DEF-E3-46b, DEF-E3-49, same-group display defects.
+- [ ] Execution queue for the 268 open cases (markdown + workbook sheet).
+- [ ] Full regression + build.
+- [x] Conduct Analyst candidate identified: QA-E4 Analyst (not assigned).

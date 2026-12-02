@@ -316,7 +316,7 @@ function RaiseSignalDialog({ open, onOpenChange }: { open: boolean; onOpenChange
             {institution ? (
               <div className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
                 <span>{institution.name}</span>
-                <Button type="button" variant="ghost" size="sm" onClick={() => setInstitution(null)}>Change</Button>
+                <Button data-rbac="market_conduct.manage_complaints" type="button" variant="ghost" size="sm" onClick={() => setInstitution(null)}>Change</Button>
               </div>
             ) : (
               <>
