@@ -1,0 +1,107 @@
+{
+ "date": "2026-12-02",
+ "note": "E4 execution list (later): role editor, activity log, multi-regulator packages",
+ "tests": {
+  "T02-05-C": [
+   "Partial",
+   "QA administrator created role 'QA-E4 Application Review Clerk' in the role editor, reopened it and saved one change; reopened again: grants exactly as saved; canonical record and legacy mirror both hold 7 permissions; two activity-log entries (8 then 7 permissions). Not done: sign-in as the next role and scope enforcement for a user holding the role (no role change allowed on QA accounts).",
+   "EV-E4-12",
+   "DEF-E4-18 (fixed)"
+  ],
+  "T19-04-B": [
+   "Partial",
+   "Activity log: signed-out read/insert/change/delete refused (401); signed-in staff insert/change/delete refused (403), no probe row written; reversed date range now returns an empty list (DEF-E4-19 fixed, retested). Not done: read refusal for an institution/applicant account; Security Events still empty for the Security Administrator (DEF-E4-16).",
+   "EV-E4-13",
+   "DEF-E4-16, DEF-E4-19 (fixed)"
+  ],
+  "T19-04-C": [
+   "Partial",
+   "Role-save entries listed with actor and record, identical after reload, reconcile with the role record (permission counts 8 then 7); log is append-only. Not done: sign-in as the next role; health/monitoring view; profile changes still not logged (DEF-E4-15).",
+   "EV-E4-13",
+   "DEF-E4-15"
+  ]
+ },
+ "journeys": {},
+ "defects": [
+  [
+   "DEF-E4-18",
+   "T02-05 / role editor",
+   "02",
+   "Medium",
+   "Role editor: for a module that has sensitive privileges the module tick-box never showed ticked and could not be used to clear the module (it counted sensitive privileges it never selects); partial state was not shown.",
+   "Module tick-box selects the ordinary actions, shows ticked/partial correctly, and clears only that module",
+   "Fixed: selection rules in src/lib/rbac/moduleSelection.ts; partial mark on tick-boxes",
+   "Fixed - retested",
+   "Dev",
+   "this commit",
+   "EV-E4-12; moduleSelection.test.ts (7)",
+   null
+  ],
+  [
+   "DEF-E4-19",
+   "T19-04-B / activity log",
+   "19",
+   "Medium",
+   "Activity Logs: changing filters quickly could leave the result of an earlier, slower request on screen (reversed date range showed 224 entries instead of none).",
+   "Only the newest filter request updates the list",
+   "Fixed: newest-request guard in src/pages/admin/AuditLogs.tsx",
+   "Fixed - retested",
+   "Dev",
+   "this commit",
+   "EV-E4-13",
+   null
+  ]
+ ],
+ "evidence": [
+  [
+   "EV-E4-11",
+   "S2/S6/S7/S13/S11/S15/S10/DEF-E4-15 packages; multi-regulator scope",
+   "shared Cloud, cancelled test (nothing kept)",
+   "working tree",
+   "none applied",
+   "synthetic QA accounts, QA-E3 Registration Applicant Ltd + synthetic second regulator",
+   "2026-12-02",
+   ".lovable/reviews/e4-b2/results/multi-regulator-and-compile-v3.md",
+   "23 statements compiled; M1-M7, K1-K6, A1",
+   "as expected; post-check: no routine, record or setting kept",
+   "Agent",
+   null
+  ],
+  [
+   "EV-E4-12",
+   "T02-05-C, DEF-E4-18",
+   "localhost preview + shared Cloud",
+   "working tree",
+   "none",
+   "QA administrator",
+   "2026-12-02",
+   "/tmp/browser/role-editor (9 checks); tracker 2 Dec 08:20 UTC",
+   "role a47f31ca; 7 permissions in both lists; signed-out save/assign 401",
+   "as expected",
+   "Agent",
+   null
+  ],
+  [
+   "EV-E4-13",
+   "T19-04-B, T19-04-C, DEF-E4-19",
+   "localhost preview + shared Cloud",
+   "working tree",
+   "none",
+   "QA administrator; signed-out",
+   "2026-12-02",
+   "/tmp/browser/audit (5 checks); tracker 2 Dec 08:20 UTC",
+   "401 x4 signed-out; 403 x3 signed-in; 0 probe rows",
+   "as expected after fix",
+   "Agent",
+   null
+  ]
+ ],
+ "corrections": {
+  "T02-06-B": [
+   "Partial",
+   "Restated 2 Dec against the original criteria: signed-out protected pages, wrong/empty credentials, reset page without link, no-session/forged-session refusals verified; wrong-state/expired code, lockout, audit of refusals and other roles not covered.",
+   "EV-E4-09",
+   null
+  ]
+ }
+}

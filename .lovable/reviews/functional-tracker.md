@@ -606,3 +606,27 @@ Also confirmed in the browser: Employee Management shows 0 accounts to the QA ad
 - Not done: S7 rewrite (finding: every internal staff level can read all profiles through the "triage" rule, so an added rule cannot restrict), S13 correction, compile of S7/S10/S11/S13/S15 statements, DEF-E4-15 fix, consolidated approval document, workbook update, two-session concurrency test, full regression, further functional cases.
 - Open permission question for S2: role assignment is checked against `role_management.assign`; the Security Administrator and QA administrator hold `assign_role` instead.
 - Emails actually delivered: 0. Simulated: 0.
+
+## 2 Dec 2026 08:20 UTC - execution list continued
+**Decision recorded:** role assignment and removal use `role_management.assign_role`. `assign` is a retired alias held by no role; `assign_permissions` covers role contents only. S2 v3 changed; test `roleAssignmentPermissionKey.test.ts` pins it. No permission granted to any account.
+
+**Security packages (none applied):** consolidated approval `e4-b2/consolidated-approval-v4.md` (14 independently approvable items, S12 first). S13 corrected (institution regulators, all-regulators rule), S7 rewritten to the same policy, DEF-E4-15 profile-change log written. Compiled in a cancelled test (EV-E4-11): the 9 changed/needed S2 statements, the S6 authority rule, S7, S13, S11, S15, S10, DEF-E4-15 = 23 statements. Not re-run: 59 unchanged S2 and 12 unchanged S6 statements, S12 (unchanged since its compile). Post-check: nothing kept.
+
+**Multi-regulator scenarios: EXECUTED in the cancelled test, not through the browser** (`e4-b2/results/multi-regulator-and-compile-v3.md`): only A refused; only B refused; both allowed; A + expired B refused; A + future B refused; both + expired third allowed; no permission refused; Super Administrator allowed; assign-role holder: ordinary role yes, protected role / own account / Super Administrator account refused.
+
+**S7 finding:** the existing rule "Internal staff can read profiles for triage" lets every built-in staff level read every profile; S7 adds scoped visibility but cannot narrow that. Separate owner decision.
+
+**Functional (browser, QA administrator):**
+| Case | Result | What was done |
+|---|---|---|
+| T02-05-C Staff roles and scope, persistence | Not tested -> Partial (EV-E4-12) | Role created in the editor, reopened, one change saved, reopened: grants exactly as saved; 7 permissions in canonical and legacy lists; 2 activity-log entries. Next-role sign-in and enforcement for a holder not done. |
+| T19-04-B Audit and monitoring, negative | Not tested -> Partial (EV-E4-13) | Signed-out read/insert/change/delete 401; signed-in staff insert/change/delete 403, no probe row; reversed date range empty. Institution-account refusal not exercised; DEF-E4-16 open. |
+| T19-04-C Audit and monitoring, persistence | Not tested -> Partial (EV-E4-13) | Entries with actor and record persist after reload and reconcile with the role record. Next role, health view not done; DEF-E4-15 open. |
+
+Role editor tick-box (DEF-E4-18, fixed, retested, 9 browser checks): module tick selects all ordinary actions and no sensitive privilege; partial shown; click on partial completes; sensitive ticked individually; clearing removes only that module; save and reopen preserve grants; a later edit keeps every other grant. Protected-permission refusal for an unauthorised user: signed-out save and role assignment refused (401); a signed-in user without the permission could not be exercised (no second usable account); covered for S2 by the cancelled-test checks G1-G3.
+
+**Defects:** DEF-E4-18 Medium fixed + retested. DEF-E4-19 Medium (activity log could show an earlier filter's result) found, fixed + retested. Open unchanged: DEF-E4-15 (package ready), DEF-E4-16 (S15 ready), DEF-E4-17.
+
+**Totals:** 77 PASS / 33 Partial / 8 Blocked / 0 FAIL / 24 Frozen / 227 Not tested = 369. Features 8/123. Journeys 0/26. No new PASS.
+
+**Data created:** one unassigned QA role `QA-E4 Application Review Clerk` (id a47f31ca, 7 permissions, 0 holders) - added to the cleanup list. **Emails actually delivered: 0. Simulated: 0.** Notification rows created: 0.

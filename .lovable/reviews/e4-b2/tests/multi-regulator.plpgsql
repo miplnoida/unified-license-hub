@@ -1,0 +1,122 @@
+-- Multi-regulator authorisation scenarios (owner list of 2 Dec 2026). Synthetic QA records only;
+-- everything is created inside one statement that is cancelled at the end.
+--DECLARE
+ b boolean; b2 boolean; b3 boolean; b4 boolean; j jsonb; x text; n int; n2 int; sc int;
+ admin uuid := '5f810338-8f97-4a04-9b8e-784e4ae867af';     -- QA administrator: edit accounts + assign role
+ officer uuid := '2a300cbb-81a2-4d18-8409-6840dc462876';   -- QA officer: licence workflow action
+ analyst uuid := '8adaeb3d-6efe-4efb-a716-482fb46ecdb7';   -- QA analyst: no operation permission
+ approver uuid := '117aeb12-1313-46e1-a809-6e6e89c8f165';  -- QA approver: built-in administrator level
+ super1 uuid := 'f26c4940-d64a-4734-bc79-04cc37567b2d';    -- Super Administrator
+ target uuid := '3222e52d-572e-4570-ac6c-547a5e4f9655';    -- blocked QA applicant, used as institution user
+ ent uuid := 'c25f633d-2b01-4e80-9b7d-0aa5a48c6402';       -- QA-E3 Registration Applicant Ltd
+ regA uuid := '7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece';      -- QA-B1 Regulator (via sector)
+ regB uuid := gen_random_uuid();                            -- synthetic second regulator
+ regC uuid := '00c4544b-1f9b-4495-b752-5d516623457f';      -- unrelated regulator
+ req uuid; ord_role uuid; sa_role uuid := '670c341e-a6fe-44f0-831e-f464238473a4';
+ actors uuid[]; label text;
+--BODY
+  actors := ARRAY[admin, officer, analyst, approver];
+  PERFORM set_config('request.jwt.claims', '', true);
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  BEGIN
+  INSERT INTO public.regulators (id, name, code, status, settings) VALUES (regB, 'QA-MR-B Regulator', 'QAMRB', 'active', '{}');
+  INSERT INTO public.entity_supervision_assignments (entity_id, regulator_id, status, is_primary) VALUES (ent, regB, 'active', false);
+  UPDATE public.profiles SET licensee_id = ent WHERE id = target;
+  res := res || ' | SETUP institution regulators=' || cardinality(public.sec_entity_regulators(ent))
+             || ' target privileged=' || public.sec_user_is_privileged(target);
+  EXCEPTION WHEN OTHERS THEN res := res || ' | SETUP ERROR: ' || left(SQLERRM, 160); END;
+  BEGIN
+    INSERT INTO public.entity_user_access_requests (entity_id, request_type, reason, letter_path, submitted_by, requested_role_id, subject_email)
+    VALUES (ent, 'ADD_USER', 'QA multi-regulator scope check', 'qa/multi-regulator/letter.pdf', target,
+            (SELECT mr.id FROM public.entity_membership_roles mr WHERE mr.is_active AND NOT mr.is_primary_representative ORDER BY mr.key LIMIT 1),
+            'qa-mr-subject@qa.olras.invalid') RETURNING id INTO req;
+  EXCEPTION WHEN OTHERS THEN res := res || ' (S6 request not created: ' || left(SQLERRM, 80) || ')'; END;
+
+  FOR sc IN 1..6 LOOP
+   BEGIN
+    DELETE FROM public.staff_portfolios WHERE user_id = ANY(actors);
+    label := CASE sc WHEN 1 THEN 'M1 only A' WHEN 2 THEN 'M2 only B' WHEN 3 THEN 'M3 A and B'
+                     WHEN 4 THEN 'M4a A + expired B' WHEN 5 THEN 'M4b A + future B' ELSE 'M4c A and B + expired C' END;
+    IF sc IN (1, 3, 4, 5, 6) THEN
+      INSERT INTO public.staff_portfolios (user_id, regulator_id, status, effective_from)
+      SELECT u, regA, 'active', now() - interval '1 day' FROM unnest(actors) u;
+    END IF;
+    IF sc IN (2, 3, 6) THEN
+      INSERT INTO public.staff_portfolios (user_id, regulator_id, status, effective_from)
+      SELECT u, regB, 'active', now() - interval '1 day' FROM unnest(actors) u;
+    END IF;
+    IF sc = 4 THEN
+      INSERT INTO public.staff_portfolios (user_id, regulator_id, status, effective_from, effective_to)
+      SELECT u, regB, 'active', now() - interval '10 day', now() - interval '1 day' FROM unnest(actors) u;
+    END IF;
+    IF sc = 5 THEN
+      INSERT INTO public.staff_portfolios (user_id, regulator_id, status, effective_from)
+      SELECT u, regB, 'active', now() + interval '5 day' FROM unnest(actors) u;
+    END IF;
+    IF sc = 6 THEN
+      INSERT INTO public.staff_portfolios (user_id, regulator_id, status, effective_from, effective_to)
+      SELECT u, regC, 'active', now() - interval '10 day', now() - interval '1 day' FROM unnest(actors) u;
+    END IF;
+    b := public.sec_actor_covers_entity(admin, ent);
+    b2 := public.sec_can_manage_user(admin, target, 'edit');
+    b3 := public.sec_can_manage_user(admin, target, 'assign_roles');
+    b4 := public.sec_can_manage_user(analyst, target, 'edit');
+    res := res || ' | ' || label || ': cover=' || b || ' edit=' || b2 || ' role-assign: ' || CASE WHEN b3 THEN 'YES' ELSE 'NO' END || ' no-permission actor=' || b4;
+    IF req IS NOT NULL THEN
+      BEGIN PERFORM public.entity_access_request_authority(officer, req, 'review'); res := res || ' S6review=allowed';
+      EXCEPTION WHEN OTHERS THEN res := res || ' S6review=REFUSED ' || left(SQLERRM, 40); END;
+      BEGIN PERFORM public.entity_access_request_authority(analyst, req, 'review'); res := res || ' S6noperm=allowed';
+      EXCEPTION WHEN OTHERS THEN res := res || ' S6noperm=REFUSED ' || left(SQLERRM, 30); END;
+    END IF;
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', approver, 'role', 'authenticated')::text, true);
+    PERFORM set_config('request.jwt.claim.sub', approver::text, true);
+    BEGIN
+      j := public.assign_primary_user(ent, target);
+      RAISE EXCEPTION 'S13UNDO';
+    EXCEPTION WHEN OTHERS THEN IF SQLERRM <> 'S13UNDO' THEN j := to_jsonb(left(SQLERRM, 60)); END IF; END;
+    res := res || ' S13=' || COALESCE(j->>'code', CASE WHEN (j->>'success') = 'true' THEN 'allowed' ELSE j::text END);
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', admin, 'role', 'authenticated')::text, true);
+    PERFORM set_config('request.jwt.claim.sub', admin::text, true);
+    res := res || ' S7view=' || public.sec_can_view_user(admin, target);
+    PERFORM set_config('request.jwt.claims', '', true);
+    PERFORM set_config('request.jwt.claim.sub', '', true);
+   EXCEPTION WHEN OTHERS THEN res := res || ' | SCENARIO ' || sc || ' ERROR: ' || left(SQLERRM, 160);
+     PERFORM set_config('request.jwt.claims', '', true); PERFORM set_config('request.jwt.claim.sub', '', true); END;
+  END LOOP;
+
+  BEGIN
+  DELETE FROM public.staff_portfolios WHERE user_id = ANY(actors);
+  res := res || ' | M6 Super Administrator (no portfolio): cover=' || public.sec_actor_covers_entity(super1, ent)
+             || ' edit=' || public.sec_can_manage_user(super1, target, 'edit')
+             || ' role-assign: ' || CASE WHEN public.sec_can_manage_user(super1, target, 'assign_roles') THEN 'YES' ELSE 'NO' END;
+  IF req IS NOT NULL THEN
+    BEGIN PERFORM public.entity_access_request_authority(super1, req, 'review'); res := res || ' S6review=allowed';
+    EXCEPTION WHEN OTHERS THEN res := res || ' S6review=REFUSED ' || left(SQLERRM, 40); END;
+  END IF;
+  res := res || ' | M7 no portfolio at all: cover=' || public.sec_actor_covers_entity(admin, ent) || ' edit=' || public.sec_can_manage_user(admin, target, 'edit');
+
+  EXCEPTION WHEN OTHERS THEN res := res || ' | M6/M7 ERROR: ' || left(SQLERRM, 160); END;
+  BEGIN
+  SELECT r.id INTO ord_role FROM public.sec_roles r WHERE r.status = 'active' AND NOT public.sec_role_is_protected(r.id) ORDER BY r.key LIMIT 1;
+  res := res || ' | K1 assign_role holder grants ordinary role=' || public.sec_can_grant_role(admin, ord_role)
+             || ' K2 grants protected role=' || public.sec_can_grant_role(admin, sa_role)
+             || ' K3 non-holder grants ordinary role=' || public.sec_can_grant_role(analyst, ord_role)
+             || ' K4 own account: ' || CASE WHEN public.sec_can_manage_user(admin, admin, 'assign_roles') THEN 'YES' ELSE 'NO' END
+             || ' K5 Super Administrator grants protected role=' || public.sec_can_grant_role(super1, sa_role)
+             || ' K6 acts on Super Administrator account=' || public.sec_can_manage_user(admin, super1, 'assign_roles');
+
+  EXCEPTION WHEN OTHERS THEN res := res || ' | K ERROR: ' || left(SQLERRM, 160); END;
+  BEGIN
+  SELECT count(*) INTO n FROM public.audit_logs WHERE action = 'profile_updated' AND entity_id = admin::text;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', admin, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', admin::text, true);
+  UPDATE public.profiles SET phone = '+1 758 555 0177' WHERE id = admin;
+  UPDATE public.profiles SET phone = '+1 758 555 0177' WHERE id = admin;
+  SELECT count(*) INTO n2 FROM public.audit_logs WHERE action = 'profile_updated' AND entity_id = admin::text;
+  SELECT (metadata->'changed_fields')::text || ' self=' || (metadata->>'self_service') || ' actor=' || COALESCE(user_id::text, 'none') INTO x
+    FROM public.audit_logs WHERE action = 'profile_updated' AND entity_id = admin::text ORDER BY created_at DESC LIMIT 1;
+  res := res || ' | A1 profile change entries added=' || (n2 - n) || ' (one real change + one no-change) detail=' || COALESCE(x, 'none');
+  PERFORM set_config('request.jwt.claims', '', true);
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  EXCEPTION WHEN OTHERS THEN res := res || ' | A1 ERROR: ' || left(SQLERRM, 160);
+    PERFORM set_config('request.jwt.claims', '', true); PERFORM set_config('request.jwt.claim.sub', '', true); END;

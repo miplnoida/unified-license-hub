@@ -94,7 +94,7 @@ REVOKE ALL ON FUNCTION public.sec_user_is_privileged(uuid) FROM PUBLIC, anon, au
 GRANT EXECUTE ON FUNCTION public.sec_user_is_privileged(uuid) TO service_role;
 
 -- Who may act on an account. Each operation needs its own permission (owner decision):
---   assign_roles -> role_management.assign      create -> user_management.create
+--   assign_roles -> role_management.assign_role      create -> user_management.create
 --   delete       -> user_management.delete      edit / reset_password / status -> user_management.edit
 -- Institution scope: an institution account is in scope when the actor covers its institution (sec_actor_covers_entity).
 CREATE OR REPLACE FUNCTION public.sec_can_manage_user(_actor uuid, _target uuid, _operation text DEFAULT 'edit')
@@ -104,7 +104,7 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
     OR (
       _actor <> _target
       AND CASE _operation
-            WHEN 'assign_roles'   THEN public.has_permission(_actor, 'role_management', 'assign')
+            WHEN 'assign_roles'   THEN public.has_permission(_actor, 'role_management', 'assign_role')
             WHEN 'create'         THEN public.has_permission(_actor, 'user_management', 'create')
             WHEN 'delete'         THEN public.has_permission(_actor, 'user_management', 'delete')
             WHEN 'edit'           THEN public.has_permission(_actor, 'user_management', 'edit')
@@ -120,14 +120,14 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
 $fn$;
 
 -- Which roles an actor may give or take away: Super Administrator, or a non-protected role
--- for a holder of role_management.assign. user_management.edit no longer substitutes for it.
+-- for a holder of role_management.assign_role. user_management.edit no longer substitutes for it.
 CREATE OR REPLACE FUNCTION public.sec_can_grant_role(_actor uuid, _role_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $fn$
   SELECT _actor IS NOT NULL AND EXISTS (SELECT 1 FROM public.sec_roles r WHERE r.id = _role_id AND r.status = 'active')
      AND (
        public.is_super_admin(_actor)
        OR (NOT public.sec_role_is_protected(_role_id)
-           AND public.has_permission(_actor, 'role_management', 'assign'))
+           AND public.has_permission(_actor, 'role_management', 'assign_role'))
      );
 $fn$;
 
@@ -163,9 +163,9 @@ DECLARE
   v_bad uuid;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF;
-  -- S2: role assignment needs role_management.assign; user_management.edit is not a substitute.
+  -- S2: role assignment needs role_management.assign_role; user_management.edit is not a substitute.
   IF NOT (public.is_super_admin(uid)
-          OR public.has_permission(uid, 'role_management', 'assign')) THEN
+          OR public.has_permission(uid, 'role_management', 'assign_role')) THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
   IF p_user_id IS NULL THEN RAISE EXCEPTION 'user_id_required' USING ERRCODE = '22023'; END IF;

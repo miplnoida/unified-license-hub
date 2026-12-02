@@ -50,6 +50,9 @@ import {
   type AccessLevel,
 } from '@/lib/rbac/accessLevels';
 import { classifyRole, ROLE_CATEGORY_LABELS } from '@/lib/rbac/roleClassification';
+import {
+  clearModuleIds, moduleTickAction, moduleTickDisabled, moduleTickState, selectModuleIds,
+} from '@/lib/rbac/moduleSelection';
 import { buildRoleSummary } from '@/lib/rbac/roleSummary';
 import { RecordScopePanel } from '@/components/rbac/RecordScopePanel';
 import { RoleMigrationRunnerDialog } from '@/components/rbac/RoleMigrationRunnerDialog';
@@ -1046,8 +1049,14 @@ export default function RoleManagement() {
                       // access-level preset — admins must tick them deliberately.
                       const regularActions = filtered.filter(a => !SENSITIVE_ACTION_NAMES.has(a.permission.name.toLowerCase()));
                       const sensitiveActions = filtered.filter(a => SENSITIVE_ACTION_NAMES.has(a.permission.name.toLowerCase()));
-                      const allChecked = filtered.every(a => formPerms.includes(a.permission.id));
-                      const someChecked = filtered.some(a => formPerms.includes(a.permission.id)) && !allChecked;
+                      // The module tick-box governs ordinary actions only; sensitive
+                      // privileges are ticked one by one (see moduleSelection.ts).
+                      const tickInput = {
+                        regularIds: regularActions.map(a => a.permission.id),
+                        sensitiveIds: sensitiveActions.map(a => a.permission.id),
+                        selectedIds: formPerms,
+                      };
+                      const tickState = moduleTickState(tickInput);
                       const selectedCount = filtered.filter(a => formPerms.includes(a.permission.id)).length;
 
                       // Classify the CURRENT selection for this module into a
@@ -1087,13 +1096,12 @@ export default function RoleManagement() {
                       };
 
                       const selectAll = () => {
-                        const ids = regularActions.map(a => a.permission.id);
-                        setFormPerms(prev => [...new Set([...prev, ...ids])]);
+                        setFormPerms(prev => selectModuleIds(prev, tickInput.regularIds));
                       };
                       const clearAll = () => {
-                        const ids = new Set(filtered.map(a => a.permission.id));
+                        const ids = filtered.map(a => a.permission.id);
                         setFormPerms(prev => {
-                          const next = prev.filter(id => !ids.has(id));
+                          const next = clearModuleIds(prev, ids);
                           const cascaded = cascadeRemoveDependents(next, permissions);
                           if (cascaded.removedIds.length > 0) {
                             toast.info(`Also removed dependent action${cascaded.removedIds.length > 1 ? 's' : ''} that require View.`);
@@ -1111,10 +1119,10 @@ export default function RoleManagement() {
                           <div className="flex items-start gap-3 px-4 py-2.5 bg-muted/40 border-b">
                             <Checkbox
                               className="mt-1"
-                              checked={allChecked}
-                              disabled={!canAssign}
-                              ref={el => { if (el) (el as any).indeterminate = someChecked; }}
-                              onCheckedChange={() => (allChecked ? clearAll() : selectAll())}
+                              checked={tickState}
+                              disabled={!canAssign || moduleTickDisabled(tickInput)}
+                              aria-label={`Select all ordinary actions for ${g.moduleLabel}`}
+                              onCheckedChange={() => (moduleTickAction(tickState) === 'clear' ? clearAll() : selectAll())}
                             />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -1233,6 +1241,7 @@ export default function RoleManagement() {
                             <Checkbox
                               id={`legacy-${p.id}`}
                               checked={formPerms.includes(p.id)}
+                              disabled={!canAssign}
                               onCheckedChange={() => togglePerm(p.id)}
                             />
                             <label htmlFor={`legacy-${p.id}`} className="text-xs cursor-pointer text-muted-foreground">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { supabase } from '@/integrations/supabase/client';
@@ -46,7 +46,12 @@ export default function AuditLogs() {
   const [selected, setSelected] = useState<AuditLog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Each filter change starts a new request; only the newest one may update
+  // the screen, so a slow earlier answer can never replace a later filter's result.
+  const requestSeq = useRef(0);
+
   async function fetchPage(offset: number, replace: boolean) {
+    const seq = replace ? ++requestSeq.current : requestSeq.current;
     if (replace) setLoading(true); else setLoadingMore(true);
     let q = supabase
       .from('audit_logs')
@@ -60,6 +65,7 @@ export default function AuditLogs() {
     if (user !== 'all') q = q.eq('user_id', user);
 
     const { data, count, error } = await q;
+    if (seq !== requestSeq.current) { if (!replace) setLoadingMore(false); return; }
     if (error) {
       // A failed read is not an empty audit history.
       setLoadError(error.message);
@@ -80,6 +86,7 @@ export default function AuditLogs() {
       });
     }
     next = next.map((d) => ({ ...d, user_email: d.user_id ? (emailMap[d.user_id] || d.user_id) : 'System' }));
+    if (seq !== requestSeq.current) { if (!replace) setLoadingMore(false); return; }
 
     setTotal(count || 0);
     setLogs((prev) => (replace ? next : [...prev, ...next]));
