@@ -1,0 +1,13 @@
+B1 empty step 1 blocked; messages: ['Category is required', 'Sector is required', 'Sub-sector is required']
+B2 still on step 1 after invalid email + partial input
+B3 cannot jump to Review & Submit
+B4 registration writes sent by the page: []
+B5 /registration/portal -> http://localhost:8080/login?redirect=%2Fregistration%2Fportal
+B5 /admin/registration-review -> http://localhost:8080/login?redirect=%2Fadmin%2Fregistration-review
+B5 /admin/registration-review/00000000-0000-4000-8000-000000000001 -> http://localhost:8080/login?redirect=%2Fadmin%2Fregistration-review%2F00000000-0000-4000-8000-000000000001
+B5 /registration-status -> http://localhost:8080/login?redirect=%2Fregistration-status
+B5 /update-registration-form -> http://localhost:8080/login?redirect=%2Fupdate-registration-form
+sector options: ['Credit Unions', 'Domestic Insurance & Pension', 'Internation Services', 'International Banks', 'International Insurance', 'International Mutual Funds', 'Money Services Business', 'QA-B1 Sector', 'Registered Agents & Trustees', 'Saint Lucia Development Bank', 'Virtual Asset Business']
+B6 messages: ['Category is required', 'Complete the registration form below. All fields marked with * are required.', 'Sub-sector is required']
+B6 toasts: ['Please select sector, sub-sector and category to continue.']
+B7 registration writes sent by the page: []

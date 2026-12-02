@@ -323,3 +323,13 @@
 - [ ] S7 final package: statements, 58 screen readers, authorization tests, rollback - still to write; not applied.
 - [ ] Functional queue (268 cases, 33 Partial first): waits on a workspace admin/owner session or QA password resets.
 - [ ] Owner: Conduct Analyst / Conduct Supervisor assignments and regulators for QA staff; decide the two Primary memberships at Apex Commercial Bank.
+
+## 2 Dec 2026 round 4 (functional priority reset: 90% functional)
+- [x] Signed-out pass: T03-01-B executed (Partial); module 07 signed-out criteria already covered earlier.
+- [x] DEF-E3-81 and DEF-E3-80 fixed on screen with rule tests; browser retest waits on a QA session.
+- [ ] QA session: owner signs in to the preview as qa-e4-admin@qa.olras.invalid and sends the next message, or a workspace admin/owner sends it. Then run Batch A (33 Partial) and onward, three cases per feature, workbook update every 10-15 cases.
+- [ ] Owner: reset the four QA staff passwords; QA-B1 responsibilities (checklist section C); Conduct Analyst / Conduct Supervisor on QA-B1 only - no access to genuine FSRA records.
+- [x] Plan record: submit / approve / return / start / complete / cancel and history (RC-09 remainder); browser retest waits on QA prudential sessions (two people).
+- [ ] Next screen fixes while waiting: DEF-E3-69, DEF-E3-27 confirmation message.
+- [ ] Next consolidated request (backend): DEF-E4-27, DEF-E3-84, DEF-E3-17; membership one-Primary rule (v6 item A) still waiting. S7 and DEF-E4-26 get no further effort unless they block a case.
+- [ ] Daily management report; targets 130 / 190 / 245 / 300 / 345 reported against actual results.

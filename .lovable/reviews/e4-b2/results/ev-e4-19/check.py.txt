@@ -1,0 +1,99 @@
+import asyncio, json, urllib.request, urllib.error
+from pathlib import Path
+from playwright.async_api import async_playwright, expect
+S = Path(__file__).parent / "screenshots"; S.mkdir(exist_ok=True)
+expect.set_options(timeout=20_000)
+BASE="https://sndfttzqmbkmkcnrvpfn.supabase.co"
+ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNuZGZ0dHpxbWJrbWtjbnJ2cGZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA0NDI5MjUsImV4cCI6MjA4NjAxODkyNX0.i8z3U8j6NO19dBmXTiHykQuqF0GSeEa4Ge7bgvDvJNI"
+def call(path, body=None, method="POST", extra=None):
+    h={"apikey":ANON,"Authorization":"Bearer "+ANON,"Content-Type":"application/json"}
+    if extra: h.update(extra)
+    data=None if body is None else (body if isinstance(body,bytes) else json.dumps(body).encode())
+    req=urllib.request.Request(BASE+path,data=data,method=method,headers=h)
+    try:
+        with urllib.request.urlopen(req,timeout=40) as r: return r.status, r.read().decode()[:300]
+    except urllib.error.HTTPError as e: return e.code, e.read().decode()[:300]
+U="00000000-0000-4000-8000-000000000001"
+full=dict(email="t03-01-b-unverified@qa.olras.invalid",password="Xq7!registry-Check-2026",first_name="Marlon",last_name="Joseph",applicant_name="Castries Harbour Credit Cooperative",sector_id=U,sub_sector_id=U,category_id=U,terms_accepted=True)
+def direct():
+    R="/functions/v1/register-pre-licensee"
+    tests=[
+     ("D1 empty body",R,{}, "POST"),
+     ("D2 non-JSON body",R,b"not json","POST"),
+     ("D3 missing password and names",R,{k:v for k,v in full.items() if k not in("password","first_name","last_name")},"POST"),
+     ("D4 terms not accepted",R,{**full,"terms_accepted":False},"POST"),
+     ("D5 email never verified",R,full,"POST"),
+     ("D6 email already registered",R,{**full,"email":"qa-e4-admin@qa.olras.invalid"},"POST"),
+     ("D7 wrong method",R,None,"GET"),
+     ("D8 verify code, none issued","/functions/v1/verify-registration-otp",{"email":full["email"],"code":"000000"},"POST"),
+     ("D9 verify code, no email","/functions/v1/verify-registration-otp",{"code":"000000"},"POST"),
+     ("D10 request code, no email","/functions/v1/send-registration-otp",{},"POST"),
+     ("D11 signed-out approve","/functions/v1/perform-registration-workflow-action",{"registration_id":U,"action_type":"approve"},"POST"),
+     ("D12 signed-out read registrations","/rest/v1/registrations?select=id&limit=5",None,"GET"),
+     ("D13 signed-out insert registration","/rest/v1/registrations",{"applicant_name":"Castries Harbour Credit Cooperative","email":full["email"]},"POST"),
+     ("D14 signed-out change registrations","/rest/v1/registrations?id=neq."+U,{"status":"approved"},"PATCH"),
+    ]
+    for name,path,body,m in tests:
+        extra={"Prefer":"return=representation"} if m in("PATCH",) or "insert" in name else None
+        print(name,"->",*call(path,body,m,extra))
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(headless=True)
+        c = await b.new_context(viewport={"width":1280,"height":1800})
+        page = await c.new_page()
+        writes=[]
+        page.on("request", lambda r: r.method in("POST","PATCH","PUT","DELETE") and ("register-pre-licensee" in r.url or "/rest/v1/registrations" in r.url) and writes.append(r.url))
+        page.on("pageerror", lambda e: print("PAGEERROR:", e))
+        try:
+            await page.goto("http://localhost:8080/register/applicant", wait_until="domcontentloaded")
+            nxt=page.get_by_role("button", name="Next")
+            await expect(nxt).to_be_visible()
+            await nxt.click()
+            await expect(page.get_by_text("Step 1 of 7").filter(visible=True).first).to_be_visible()
+            await expect(page.get_by_text("is required").first).to_be_visible()
+            msgs=await page.get_by_text("is required").all_inner_texts()
+            print("B1 empty step 1 blocked; messages:", sorted(set(msgs)))
+            await page.screenshot(path=str(S/"1_empty_step1.png"))
+            await page.get_by_placeholder("applicant@example.com").fill("not-an-email")
+            await page.get_by_placeholder("Enter applicant / entity name").fill("Castries Harbour Credit Cooperative")
+            await nxt.click()
+            await expect(page.get_by_text("Step 1 of 7").filter(visible=True).first).to_be_visible()
+            print("B2 still on step 1 after invalid email + partial input")
+            await page.screenshot(path=str(S/"2_invalid_email.png"))
+            await expect(page.get_by_text("Please select sector, sub-sector and category to continue.").first).to_be_visible()
+            # step buttons cannot be used to skip ahead
+            await expect(page.get_by_role("button", name="Go to step 7: Review & Submit")).to_be_disabled()
+            print("B3 cannot jump to Review & Submit")
+            print("B4 registration writes sent by the page:", writes)
+            # signed-out visitor opening the registration portal / staff queue
+            import re
+            for path in ["/registration/portal","/admin/registration-review","/admin/registration-review/00000000-0000-4000-8000-000000000001","/registration-status","/update-registration-form"]:
+                await page.goto("http://localhost:8080"+path, wait_until="domcontentloaded")
+                await expect(page).not_to_have_url(re.compile(re.escape(path)+"$"))
+                await expect(page.get_by_role("button").first).to_be_visible()
+                print("B5", path, "->", page.url)
+            await page.screenshot(path=str(S/"3_signed_out_redirect.png"))
+            # B6: with a sector chosen, the remaining required fields are named
+            await page.goto("http://localhost:8080/register/applicant", wait_until="domcontentloaded")
+            combo=page.get_by_role("combobox").filter(has_text="Select sector...")
+            await expect(combo).to_be_visible()
+            await combo.click()
+            opts=page.get_by_role("option")
+            await expect(opts.first).to_be_visible()
+            names=await opts.all_inner_texts()
+            print("sector options:", names)
+            await opts.first.click()
+            await page.get_by_placeholder("applicant@example.com").fill("not-an-email")
+            await page.get_by_role("button", name="Next").click()
+            await expect(page.get_by_text("Step 1 of 7").filter(visible=True).first).to_be_visible()
+            await expect(page.get_by_text("is required").first).to_be_visible()
+            print("B6 messages:", sorted(set(await page.locator("p").filter(has_text=re.compile("required|valid|invalid", re.I)).all_inner_texts())))
+            print("B6 toasts:", await page.get_by_role("region", name="Notifications alt+T").all_inner_texts())
+            await page.screenshot(path=str(S/"4_required_fields.png"))
+            print("B7 registration writes sent by the page:", writes)
+        except Exception:
+            print("URL", page.url); print(await page.locator("body").aria_snapshot()); await page.screenshot(path=str(S/"failure.png")); raise
+        finally:
+            await b.close()
+pass
+asyncio.run(main())

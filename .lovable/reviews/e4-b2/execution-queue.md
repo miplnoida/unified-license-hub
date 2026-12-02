@@ -109,7 +109,7 @@ Session needed: taken from the workbook "Roles" column. A case is runnable only 
 
 | # | Test ID | Module | Capability | Scenario | Session needed (roles) | Status | Entry dependency | Held criterion |
 |---|---|---|---|---|---|---|---|---|
-| 75 | T03-01-B | 03 Registration & Entity 360 | New institution registration | Negative / exception | Applicant; registration officer; registry reviewer | Not tested | QA staff sign-in (owner reset of the four existing QA accounts); Institution B (QA-B1) and C (QA-B2, owner creates QA-B2) |  |
+| 75 | T03-01-B | 03 Registration & Entity 360 | New institution registration | Negative / exception | Applicant; registration officer; registry reviewer | Partial | QA staff sign-in (owner reset of the four existing QA accounts); Institution B (QA-B1) and C (QA-B2, owner creates QA-B2) |  |
 | 76 | T03-01-C | 03 Registration & Entity 360 | New institution registration | Integration / persistence | Applicant; registration officer; registry reviewer | Not tested | QA staff sign-in (owner reset of the four existing QA accounts); Institution B (QA-B1) and C (QA-B2, owner creates QA-B2) |  |
 | 77 | T03-02-A | 03 Registration & Entity 360 | Existing entity matching | Positive | Applicant; registration officer; registry reviewer | Not tested | QA staff sign-in (owner reset of the four existing QA accounts); Institution B (QA-B1) and C (QA-B2, owner creates QA-B2) |  |
 | 78 | T03-02-B | 03 Registration & Entity 360 | Existing entity matching | Negative / exception | Applicant; registration officer; registry reviewer | Not tested | QA staff sign-in (owner reset of the four existing QA accounts); Institution B (QA-B1) and C (QA-B2, owner creates QA-B2) |  |

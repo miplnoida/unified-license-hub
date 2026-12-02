@@ -51,7 +51,7 @@ Entry dependency: QA staff sign-in (owner reset of the four existing QA accounts
 
 | Test ID | Capability | Scenario | Status | Batch | Held criterion | Gap |
 |---|---|---|---|---|---|---|
-| T03-01-B | New institution registration | Negative / exception | Not tested | C |  |  |
+| T03-01-B | New institution registration | Negative / exception | Partial | C |  |  |
 | T03-01-C | New institution registration | Integration / persistence | Not tested | C |  |  |
 | T03-02-A | Existing entity matching | Positive | Not tested | C |  |  |
 | T03-02-B | Existing entity matching | Negative / exception | Not tested | C |  |  |

@@ -15,6 +15,8 @@ import Swal from 'sweetalert2';
 import RowActionsMenu, { type RowAction } from '@/components/common/RowActionsMenu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { authorizedAction } from '@/lib/rbac/authorizedAction';
+import { PermissionGate } from '@/components/auth/PermissionGate';
+import { describeCreateWebUserFailure } from '@/lib/webUserCreateFailure';
 
 interface WebUsersTabProps {
   entityId: string;
@@ -150,7 +152,7 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
       });
 
       if (error || data?.error) {
-        toast.error(data?.error || error?.message || 'Failed to create user');
+        toast.error(await describeCreateWebUserFailure(data, error));
       } else {
         // Entity membership + access rows are provisioned server-side by the
         // create-web-user function (client inserts were blocked by RLS and
@@ -285,9 +287,12 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-lg"><Users2 className="h-5 w-5 text-primary" />Web Portal Users</CardTitle>
-          <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus className="h-4 w-4 mr-1" />{buttonLabel}
-          </Button>
+          {/* The server requires user_management.create (create-web-user); offer the action only to holders. */}
+          <PermissionGate module="user_management" action="create">
+            <Button size="sm" data-rbac="user_management.create" onClick={() => setOpen(true)}>
+              <Plus className="h-4 w-4 mr-1" />{buttonLabel}
+            </Button>
+          </PermissionGate>
         </div>
       </CardHeader>
       <CardContent>

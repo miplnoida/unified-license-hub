@@ -10,7 +10,9 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CheckCircle2, Clock, Loader2, Plus, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
-import { supervisoryPlanActionCreate, supervisoryPlanActionTransition } from '@/lib/prudentialGovernedOps';
+import { Link, useNavigate } from 'react-router-dom';
+import { supervisoryPlanActionCreate, supervisoryPlanActionTransition, supervisoryPlanCreate } from '@/lib/prudentialGovernedOps';
+import { describeSupervisoryPlanRefusal } from '@/lib/supervisoryPlanRefusal';
 
 interface Plan {
   id: string;
@@ -33,6 +35,14 @@ interface Action {
   source: string;
 }
 
+interface RegisterPlan {
+  id: string;
+  reference: string;
+  title: string;
+  status: string;
+  created_at: string;
+}
+
 interface RiskRating {
   id: string;
   overall_rating: string;
@@ -51,6 +61,9 @@ export default function SupervisoryPlanTab({ entityId }: { entityId: string }) {
   const [newDue, setNewDue] = useState('');
   const [newOwner, setNewOwner] = useState('supervisor');
   const [submitting, setSubmitting] = useState(false);
+  const [registerPlans, setRegisterPlans] = useState<RegisterPlan[]>([]);
+  const [creating, setCreating] = useState(false);
+  const navigate = useNavigate();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -62,6 +75,15 @@ export default function SupervisoryPlanTab({ entityId }: { entityId: string }) {
       .limit(1)
       .maybeSingle();
     setPlan((p as any) || null);
+    // Plans raised through the governed operation live in the supervisory plan
+    // register; access rules decide which of them the caller may see.
+    const { data: reg } = await supabase
+      .from('supervisory_plan' as any)
+      .select('id, reference, title, status, created_at')
+      .contains('entity_ids', [entityId])
+      .order('created_at', { ascending: false })
+      .limit(20);
+    setRegisterPlans(((reg as any) || []) as RegisterPlan[]);
     if (p) {
       const [actsRes, ratingRes] = await Promise.all([
         supabase.from('supervisory_plan_actions' as any).select('*').eq('plan_id', (p as any).id).order('due_date'),
@@ -80,14 +102,19 @@ export default function SupervisoryPlanTab({ entityId }: { entityId: string }) {
 
   useEffect(() => { load(); }, [load]);
 
-  const bootstrap = async () => {
-    // Look up license id for this entity
-    const { data: lic } = await supabase.from('licensees').select('license_id').eq('id', entityId).maybeSingle();
-    if (!lic?.license_id) { toast.error('Licensee has no associated license'); return; }
-    const { error } = await supabase.rpc('bootstrap_supervisory_profile' as any, { _license_id: lic.license_id });
-    if (error) { toast.error(error.message); return; }
-    toast.success('Supervisory profile generated');
-    load();
+  const createPlan = async () => {
+    // Governed operation: authority, institution scope and audit are enforced server-side.
+    setCreating(true);
+    try {
+      const created = await supervisoryPlanCreate({ entityId, createdFrom: 'entity workspace' });
+      toast.success(`Supervisory plan ${created?.reference ?? ''} created`.replace('  ', ' '));
+      if (created?.id) navigate(`/supervision/plans/${created.id}`);
+      else load();
+    } catch (e: any) {
+      toast.error(describeSupervisoryPlanRefusal(e?.message));
+    } finally {
+      setCreating(false);
+    }
   };
 
   const markComplete = async (a: Action) => {
@@ -133,13 +160,48 @@ export default function SupervisoryPlanTab({ entityId }: { entityId: string }) {
 
   if (!plan) {
     return (
-      <Card>
-        <CardContent className="py-12 text-center space-y-4">
-          <ShieldIcon />
-          <p className="text-muted-foreground">No supervisory plan exists yet for this licensee.</p>
-          <Button data-rbac="prudential_supervision.edit" onClick={bootstrap}><Plus className="h-4 w-4 mr-1" />Generate Initial Supervisory Profile</Button>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        {registerPlans.length > 0 && (
+          <Card>
+            <CardHeader><CardTitle className="text-base">Supervisory plans for this institution</CardTitle></CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Reference</TableHead><TableHead>Title</TableHead><TableHead>Status</TableHead><TableHead>Created</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {registerPlans.map(rp => (
+                    <TableRow key={rp.id}>
+                      <TableCell className="font-mono text-xs">
+                        <Link className="text-primary hover:underline" to={`/supervision/plans/${rp.id}`}>{rp.reference}</Link>
+                      </TableCell>
+                      <TableCell>{rp.title}</TableCell>
+                      <TableCell><Badge variant="outline" className="capitalize">{rp.status.replace(/_/g, ' ').toLowerCase()}</Badge></TableCell>
+                      <TableCell>{new Date(rp.created_at).toLocaleDateString()}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        )}
+        <Card>
+          <CardContent className="py-12 text-center space-y-4">
+            <ShieldIcon />
+            <p className="text-muted-foreground">
+              {registerPlans.length > 0
+                ? 'Raise a further supervisory plan for this institution.'
+                : 'No supervisory plan exists yet for this institution.'}
+            </p>
+            <Button data-rbac="prudential_supervision.record_camels_assessment" onClick={createPlan} disabled={creating}>
+              {creating ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Plus className="h-4 w-4 mr-1" />}
+              Create Supervisory Plan
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 

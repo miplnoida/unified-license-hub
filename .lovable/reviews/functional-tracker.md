@@ -753,3 +753,15 @@ Record: `e4-b2/results/execution-2026-12-02-round3.md`. Open requests: `e4-b2/co
 - Conduct Analyst steps and a separate approval identity (`qa-e4-supervisor`) recorded; nothing assigned.
 - S7: NOT completed.
 - Totals unchanged: 77 PASS / 33 Partial / 8 Blocked / 227 Not tested / 24 Frozen.
+
+
+## 2 Dec 2026 round 4 (functional priority reset)
+
+Record: `e4-b2/results/execution-2026-12-02-round4.md`. Evidence EV-E4-19.
+- QA session: the preview is signed in as a genuine account (not used, session discarded); named QA sign-in tried once at 12:56 UTC for a different requester: refused (workspace admin or owner only). Not retried.
+- Executed: T03-01-B (registration, negative) signed out, browser + refusal requests. Not tested -> Partial. Staff-side refusals (non-officer, wrong regulator, wrong state, audit) need QA staff sessions.
+- Signed-out criteria of the 17 open module 07 cases were already exercised (EV-E4-09, EV-E3-01); what remains in each needs an institution or staff session. No other open case has a criterion a signed-out visitor can complete.
+- DEF-E3-81 fixed on screen: the institution's Supervisory Plan tab creates the plan through the governed operation, opens it, lists the institution's plans and explains refusals. Browser retest pending.
+- DEF-E3-80 fixed on screen: "Create Primary/Secondary User" shown only with the user-creation permission; refusal in plain words. Browser retest pending.
+- DEF-E4-27 (low, backend) recorded.
+- Totals: 77 PASS / 34 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
