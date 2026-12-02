@@ -338,3 +338,10 @@
 - [x] T19-04-A PASS; DEF-E4-15/16 closed by browser retest; access sweep recorded (EV-E4-20).
 - [ ] DEF-E4-28 (/applications, /payments open without permission) and DEF-E4-29 (change buttons for view-only settings access): screen fixes.
 - [ ] Waits on other QA sessions: Supervisory Plan retest (two prudential users), DEF-E3-80 retest, T19-04-B/C, T02-05-C, Batches B-G. Owner: password resets, QA-B1 responsibilities, sign in to the preview as each account.
+
+## Round 6 — QA permission matrix (2 Dec 2026 13:40 UTC)
+- [x] QA role and permission assignment matrix saved (`.lovable/reviews/e4-b2/qa-assignment-matrix.md`); nothing assigned.
+- [x] DEF-E4-28 and DEF-E4-29 fixed, tested and retested in the browser as qa-e4-admin (EV-E4-21).
+- [ ] Owner: apply the matrix checklist (QA-B1 regulator on officer/analyst/supervisor/approver, added roles on all five, password resets), then sign in to the preview as each account in turn.
+- [ ] Owner decision: fee setup (module 08) has no narrow existing role; name the "QA-B2" record or confirm QA-B1 only; name an existing institution-side QA identity for module 07 and applicant/Primary User steps.
+- [ ] Functional execution with each account as it becomes available: Partial cases first, then defect retests (DEF-E3-81, DEF-E3-80, DEF-E3-49, DEF-E3-46b, DEF-E3-67, DEF-E4-24, certificate download).

@@ -1,4 +1,5 @@
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,7 +21,7 @@ export default function SecuritySettings() {
           actions={
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => navigate('/settings')}><ArrowLeft className="h-4 w-4 mr-2" />Back</Button>
-              <Button data-rbac="settings.edit"><Save className="h-4 w-4 mr-2" />Save Changes</Button>
+              <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit"><Save className="h-4 w-4 mr-2" />Save Changes</Button></PermissionGate>
             </div>
           }
         />

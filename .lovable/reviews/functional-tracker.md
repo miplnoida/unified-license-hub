@@ -778,3 +778,15 @@ Session: qa-e4-admin@qa.olras.invalid via the preview (works from 13:12 UTC). Ro
 - DEF-E3-80 retest not possible: /admin/licensees refused; "Add Web User" lists no institution for an account without a regulator.
 - Role needed per remaining group: licensing officer + approver (Batch C), prudential analyst + supervisor (E), conduct analyst + supervisor on QA-B1 (F), institution Primary/Secondary user (D, module 07), configuration administrator (Batch B T01), Super Administrator (T19-03 package).
 - Totals: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
+
+
+## 2 Dec 2026 round 6 (QA permission matrix; DEF-E4-28/29)
+
+Session: qa-e4-admin@qa.olras.invalid via the preview. Evidence EV-E4-21 (`e4-b2/results/ev-e4-21/`).
+- QA role and permission assignment matrix saved: `e4-b2/qa-assignment-matrix.md` (five existing QA accounts, existing roles only, exact permissions, QA-B1 responsibility, maker-checker pairs, 267 open case IDs by module, owner checklist, removals after certification). Nothing assigned.
+- Read today: officer, analyst, supervisor and approver still carry a temporary password with a forced change and no regulator; no "QA-B2" regulator exists.
+- DEF-E4-28 fixed and retested in the browser: /applications and /payments now show the access notice to a staff role without the applications, licensing or fees modules. Closed.
+- DEF-E4-29 fixed and retested in the browser: Branding, Security Settings and Master Data show no change controls to a view-only role (settings.edit required). Closed. No backend or configuration change.
+- No functional case executed: every remaining open case needs a regulator-scoped, institution-side or second staff session (see matrix). No case status changed.
+- Regression 2,124/2,124; build clean.
+- Totals: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -117,10 +118,10 @@ export default function BrandingSettingsPage() {
           actions={
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => navigate('/settings')}><ArrowLeft className="h-4 w-4 mr-2" />Back</Button>
-              <Button data-rbac="settings.edit" onClick={handleSave} disabled={saving}>
+              <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" onClick={handleSave} disabled={saving}>
                 {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
                 Save Changes
-              </Button>
+              </Button></PermissionGate>
             </div>
           }
         />
@@ -150,10 +151,10 @@ export default function BrandingSettingsPage() {
                 {brand.logo_url ? (
                   <div className="relative inline-block">
                     <img src={brand.logo_url} alt="Logo preview" className="h-40 max-w-md rounded-lg border bg-muted/50 object-contain p-2" />
-                    <button onClick={() => setBrand(prev => ({ ...prev, logo_url: '' }))}
+                    <PermissionGate module="settings" action="edit"><button onClick={() => setBrand(prev => ({ ...prev, logo_url: '' }))}
                       className="absolute -top-2 -right-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow-sm hover:bg-destructive/90">
                       <X className="h-3 w-3" />
-                    </button>
+                    </button></PermissionGate>
                   </div>
                 ) : (
                   <div className="flex h-40 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50">
@@ -161,10 +162,10 @@ export default function BrandingSettingsPage() {
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <Button data-rbac="settings.edit" variant="outline" size="sm" disabled={uploadingLogo} onClick={() => logoInputRef.current?.click()}>
+                  <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" variant="outline" size="sm" disabled={uploadingLogo} onClick={() => logoInputRef.current?.click()}>
                     {uploadingLogo ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
                     Upload
-                  </Button>
+                  </Button></PermissionGate>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Or enter URL</Label>
@@ -180,10 +181,10 @@ export default function BrandingSettingsPage() {
                 {brand.favicon_url ? (
                   <div className="relative inline-block">
                     <img src={brand.favicon_url} alt="Favicon preview" className="h-24 w-24 rounded-lg border bg-muted/50 object-contain p-2" />
-                    <button onClick={() => setBrand(prev => ({ ...prev, favicon_url: '' }))}
+                    <PermissionGate module="settings" action="edit"><button onClick={() => setBrand(prev => ({ ...prev, favicon_url: '' }))}
                       className="absolute -top-2 -right-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow-sm hover:bg-destructive/90">
                       <X className="h-3 w-3" />
-                    </button>
+                    </button></PermissionGate>
                   </div>
                 ) : (
                   <div className="flex h-28 w-28 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50">
@@ -191,10 +192,10 @@ export default function BrandingSettingsPage() {
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <Button data-rbac="settings.edit" variant="outline" size="sm" disabled={uploadingFavicon} onClick={() => faviconInputRef.current?.click()}>
+                  <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" variant="outline" size="sm" disabled={uploadingFavicon} onClick={() => faviconInputRef.current?.click()}>
                     {uploadingFavicon ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
                     Upload
-                  </Button>
+                  </Button></PermissionGate>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Or enter URL</Label>
@@ -217,10 +218,10 @@ export default function BrandingSettingsPage() {
               <div key={i} className="flex gap-2 items-center">
                 <Input className="flex-1" placeholder="Label" value={item.label} onChange={e => updateMenuItem(i, 'label', e.target.value)} />
                 <Input className="flex-1" placeholder="href" value={item.href} onChange={e => updateMenuItem(i, 'href', e.target.value)} />
-                <Button variant="ghost" size="icon" onClick={() => removeMenuItem(i)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                <PermissionGate module="settings" action="edit"><Button variant="ghost" size="icon" onClick={() => removeMenuItem(i)}><Trash2 className="h-4 w-4 text-destructive" /></Button></PermissionGate>
               </div>
             ))}
-            <Button data-rbac="settings.edit" variant="outline" size="sm" onClick={addMenuItem}><Plus className="h-4 w-4 mr-1" />Add Link</Button>
+            <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" variant="outline" size="sm" onClick={addMenuItem}><Plus className="h-4 w-4 mr-1" />Add Link</Button></PermissionGate>
           </CardContent>
         </Card>
 
@@ -266,10 +267,10 @@ export default function BrandingSettingsPage() {
                   <Input className="flex-1" placeholder="URL" value={link.href} onChange={e => {
                     const copy = [...foot.links]; copy[i] = { ...copy[i], href: e.target.value }; setFoot({ ...foot, links: copy });
                   }} />
-                  <Button variant="ghost" size="icon" onClick={() => removeFooterLink(i)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  <PermissionGate module="settings" action="edit"><Button variant="ghost" size="icon" onClick={() => removeFooterLink(i)}><Trash2 className="h-4 w-4 text-destructive" /></Button></PermissionGate>
                 </div>
               ))}
-              <Button data-rbac="settings.edit" variant="outline" size="sm" onClick={addFooterLink}><Plus className="h-4 w-4 mr-1" />Add Link</Button>
+              <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" variant="outline" size="sm" onClick={addFooterLink}><Plus className="h-4 w-4 mr-1" />Add Link</Button></PermissionGate>
             </div>
 
             {/* Social Icons */}
@@ -292,10 +293,10 @@ export default function BrandingSettingsPage() {
                   <Input className="w-28" placeholder="Label" value={s.label} onChange={e => {
                     const copy = [...foot.social]; copy[i] = { ...copy[i], label: e.target.value }; setFoot({ ...foot, social: copy });
                   }} />
-                  <Button variant="ghost" size="icon" onClick={() => removeSocial(i)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  <PermissionGate module="settings" action="edit"><Button variant="ghost" size="icon" onClick={() => removeSocial(i)}><Trash2 className="h-4 w-4 text-destructive" /></Button></PermissionGate>
                 </div>
               ))}
-              <Button data-rbac="settings.edit" variant="outline" size="sm" onClick={addSocial}><Plus className="h-4 w-4 mr-1" />Add Social</Button>
+              <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" variant="outline" size="sm" onClick={addSocial}><Plus className="h-4 w-4 mr-1" />Add Social</Button></PermissionGate>
             </div>
           </CardContent>
         </Card>

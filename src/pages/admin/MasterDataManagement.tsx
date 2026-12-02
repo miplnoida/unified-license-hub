@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { PermissionGate } from '@/components/auth/PermissionGate';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTableShell, Column } from '@/components/shared/DataTableShell';
@@ -173,6 +175,10 @@ export default function MasterDataManagement() {
     return items.find(i => i.id === parentId)?.name || '—';
   };
 
+  // Change controls follow the same permission the server enforces (settings.edit).
+  const { hasPermission: hasSettingsPermission } = useUserDynamicPermissions();
+  const canEditSettings = hasSettingsPermission('settings', 'edit');
+
   // Columns
   const typeColumns: Column<MasterDataType>[] = [
     { key: 'name', label: 'Name', render: r => <span className="font-medium text-foreground">{r.name}</span> },
@@ -183,8 +189,10 @@ export default function MasterDataManagement() {
       key: 'actions', label: '', render: r => (
         <RowActionsMenu actions={[
           { label: 'View items', icon: Database, onClick: () => { setSelectedTypeId(r.id); setActiveTab('items'); } },
-          { label: 'Edit', icon: Edit, onClick: () => openEditType(r) },
-          { label: 'Delete', icon: Trash2, onClick: () => handleDeleteType(r.id), destructive: true, separator: true },
+          ...(canEditSettings ? [
+            { label: 'Edit', icon: Edit, onClick: () => openEditType(r) },
+            { label: 'Delete', icon: Trash2, onClick: () => handleDeleteType(r.id), destructive: true, separator: true },
+          ] : []),
         ]} />
       ),
     },
@@ -197,7 +205,7 @@ export default function MasterDataManagement() {
     { key: 'sort_order', label: 'Order', render: r => <span>{r.sort_order}</span> },
     { key: 'status', label: 'Status', render: r => <Badge variant={r.status === 'active' ? 'default' : 'secondary'} className="capitalize">{r.status}</Badge> },
     {
-      key: 'actions', label: '', render: r => (
+      key: 'actions', label: '', render: r => !canEditSettings ? null : (
         <RowActionsMenu actions={[
           { label: 'Edit', icon: Edit, onClick: () => openEditItem(r) },
           { label: 'Delete', icon: Trash2, onClick: () => handleDeleteItem(r.id), destructive: true, separator: true },
@@ -219,7 +227,7 @@ export default function MasterDataManagement() {
 
           <TabsContent value="types">
             <DataTableShell columns={typeColumns} data={types} searchPlaceholder="Search types..."
-              actions={<Button data-rbac="settings.edit" onClick={openAddType}><Plus className="h-4 w-4 mr-2" />Add Type</Button>} />
+              actions={<PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" onClick={openAddType}><Plus className="h-4 w-4 mr-2" />Add Type</Button></PermissionGate>} />
           </TabsContent>
 
           <TabsContent value="items">
@@ -252,13 +260,13 @@ export default function MasterDataManagement() {
 
                   actions={
                     <div className="flex flex-wrap gap-2">
-                      <Button data-rbac="settings.export" variant="outline" onClick={() => downloadItemSampleExcel(selectedType?.name || 'Items')}>
+                      <PermissionGate module="settings" action="export"><Button data-rbac="settings.export" variant="outline" onClick={() => downloadItemSampleExcel(selectedType?.name || 'Items')}>
                         <FileSpreadsheet className="h-4 w-4 mr-2" />Sample Excel
-                      </Button>
-                      <Button data-rbac="settings.edit" variant="outline" onClick={() => setImportOpen(true)}>
+                      </Button></PermissionGate>
+                      <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" variant="outline" onClick={() => setImportOpen(true)}>
                         <Upload className="h-4 w-4 mr-2" />Import Excel
-                      </Button>
-                      <Button data-rbac="settings.edit" onClick={openAddItem}><Plus className="h-4 w-4 mr-2" />Add Item</Button>
+                      </Button></PermissionGate>
+                      <PermissionGate module="settings" action="edit"><Button data-rbac="settings.edit" onClick={openAddItem}><Plus className="h-4 w-4 mr-2" />Add Item</Button></PermissionGate>
                     </div>
                   } />
                 </>

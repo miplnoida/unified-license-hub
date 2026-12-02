@@ -5,6 +5,7 @@ import { LegacyInspectionRegisterRedirect, LegacyInspectionScheduleRedirect } fr
 import { ModuleRoute } from '@/components/auth/RouteGuards';
 import { SupervisoryEnterpriseRoute } from '@/routes/SupervisoryEnterpriseRoute';
 import { PortalRoute, LicensedInstitutionRoute } from '@/components/auth/PortalRoute';
+import { APPLICATIONS_STAFF_MODULES, PAYMENTS_STAFF_MODULES } from '@/lib/staffSharedPageAccess';
 import type { PermissionModule } from '@/lib/permissionModules';
 import { ExaminationDomainRoute } from '@/routes/ExaminationDomainRoute';
 import { FindingDomainRoute } from '@/routes/FindingDomainRoute';
@@ -223,8 +224,8 @@ function SE({ children }: { children: React.ReactNode }) {
 }
 
 
-function EP({ area, capability, children }: { area: PortalArea; capability: PortalCapability | PortalCapability[]; children: React.ReactNode }) {
-  return <P><PortalRoute area={area} capability={capability}>{children}</PortalRoute></P>;
+function EP({ area, capability, staffModules, children }: { area: PortalArea; capability: PortalCapability | PortalCapability[]; staffModules?: string[]; children: React.ReactNode }) {
+  return <P><PortalRoute area={area} capability={capability} staffModules={staffModules}>{children}</PortalRoute></P>;
 }
 
 function ExternalPortalOrModule({
@@ -266,7 +267,7 @@ export const dashboardRoutes = (
         filters internal-only documentation. No new permission is required. */}
     <Route path="/help/user-manual" element={<P><UserManual /></P>} />
 
-    <Route path="/applications" element={<EP area="licensing" capability="can_view_status"><ApplicationsList /></EP>} />
+    <Route path="/applications" element={<EP area="licensing" capability="can_view_status" staffModules={APPLICATIONS_STAFF_MODULES}><ApplicationsList /></EP>} />
     <Route path="/applications/new" element={<EP area="licensing" capability="can_submit"><NewApplication /></EP>} />
     <Route path="/applications/:id/continue" element={<EP area="licensing" capability={["can_submit", "can_respond_rfi"]}><NewApplication /></EP>} />
     <Route path="/applications/queue" element={<M module="application_management"><ApplicationQueue /></M>} />
@@ -300,8 +301,8 @@ export const dashboardRoutes = (
     <Route path="/compliance/returns" element={<Navigate to="/entity/returns" replace />} />
     <Route path="/compliance/returns/submit" element={<Navigate to="/entity/returns" replace />} />
 
-    <Route path="/payments" element={<EP area="licensing" capability="can_view_status"><PaymentHistory /></EP>} />
-    <Route path="/payments/:id" element={<EP area="licensing" capability="can_view_status"><PaymentDetail /></EP>} />
+    <Route path="/payments" element={<EP area="licensing" capability="can_view_status" staffModules={PAYMENTS_STAFF_MODULES}><PaymentHistory /></EP>} />
+    <Route path="/payments/:id" element={<EP area="licensing" capability="can_view_status" staffModules={PAYMENTS_STAFF_MODULES}><PaymentDetail /></EP>} />
     <Route path="/complaints" element={<ExternalPortalOrModule module="complaint_management" area="complaints" capability={["can_submit_complaints", "can_view_status"]} allowedRoles={INTERNAL_ROLES}><ComplaintsList /></ExternalPortalOrModule>} />
     <Route path="/complaints/analytics" element={<M module="complaint_management"><ComplaintsAnalytics /></M>} />
     <Route path="/complaints/bulk-intake" element={<M module="complaint_management"><ComplaintBulkIntake /></M>} />
