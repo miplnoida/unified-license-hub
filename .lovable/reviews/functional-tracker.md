@@ -790,3 +790,14 @@ Session: qa-e4-admin@qa.olras.invalid via the preview. Evidence EV-E4-21 (`e4-b2
 - No functional case executed: every remaining open case needs a regulator-scoped, institution-side or second staff session (see matrix). No case status changed.
 - Regression 2,124/2,124; build clean.
 - Totals: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
+
+
+## 2 Dec 2026 round 7 (owner decisions recorded; execution attempt)
+
+Record: `e4-b2/qa-execution-prerequisites.md`.
+- Owner decisions of 13:44 UTC recorded: matrix approved in principle (owner assigns through the application); no fee role for QA accounts; QA-B1 only for now; reuse existing institution-side accounts; configuration on isolated QA records only.
+- Session available: qa-e4-admin only. Read at 13:50 UTC: officer, analyst, supervisor and approver still have no regulator, one role each, a temporary password and no sign-in.
+- Named sign-in as the applicant qa-s12-probe-1 tried once at 13:47 UTC: refused (workspace admin or owner only). Not retried. Applicant and pre-licensee cases therefore need the owner to sign in to the preview as that account.
+- qa-e4-admin: every remaining open case in modules 02 and 19 needs a second role's sign-in, an institution-side account, integration or recovery tooling, or publishing. Nothing further runnable on this account.
+- Cases executed: 0. Newly passed: 0. No status changed.
+- Totals: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.

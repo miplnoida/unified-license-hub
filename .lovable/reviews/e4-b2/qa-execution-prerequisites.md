@@ -1,0 +1,51 @@
+# QA execution prerequisites (owner decisions of 2 Dec 2026 13:44 UTC)
+
+Read-only findings and owner steps. Nothing here has been applied by the agent.
+
+## Staff accounts (read 13:50 UTC)
+
+| Account | Regulator | Active roles | Temporary password | Ever signed in |
+|---|---|---|---|---|
+| qa-e4-admin | none | 1 (Security Administrator) | no | yes |
+| qa-e4-officer | none | 1 | yes | no |
+| qa-e4-analyst | none | 1 | yes | no |
+| qa-e4-supervisor | none | 1 | yes | no |
+| qa-e4-approver | none | 1 | yes | no |
+
+The matrix in `qa-assignment-matrix.md` is approved in principle; assignments and password resets are done by the owner through the application.
+
+## Synthetic institution
+
+- QA-E3 Registration Applicant Ltd, QA-B1 Sector, active; licence LIC-2026-000168 active.
+- No portal users, no rows in either membership store, no assigned officer or supervisor.
+- Applicant of record: qa-e3-reg1 (sign-in disabled at the earlier cleanup).
+
+## Institution-side accounts
+
+| Account | Kind | State | Institution | Usable for |
+|---|---|---|---|---|
+| qa-e3-reg1 | registration applicant | sign-in disabled | QA-E3 Registration Applicant Ltd (applicant of record, no membership) | nothing until re-enabled by the owner |
+| qa-s12-prelicence | pre-licensee | active | none | pre-licence portal, boundary refusals (T07-07) |
+| qa-s12-probe-1 to 4 | applicants | active | none | new application, fee and simulated payment, applicant-side negatives |
+| qa-e3-applicant | applicant | inactive, sign-in disabled | none | nothing |
+
+First-time Primary User versus replacement: the QA institution has no Primary User, so giving it one is first-time provisioning (Licence Holders, the institution, Web Users, "Create Primary User"). The hold (`S16_NOT_READY`) applies only where an existing Primary User would change. Replacement, Apex Commercial Bank and the pending request stay untouched. Owner choice pending: re-enable qa-e3-reg1, or allow one portal account through the normal screen for the QA institution only.
+
+## Fees: steps for an existing authorised administrator (`/admin/fees`, header regulator QA-B1 Regulator)
+
+1. Confirm "QA-B1 Application Fee" (Category scope; QA-B1 Sector / Sub-Sector / Category; QA-B1 Form; Application Fee; XCD 10.00) is Active. No change.
+2. Add fee: same scope and form; Fee Name "QA-B1 Licence Fee"; Fee Type "License Fee"; Currency XCD; Amount 25.00; Active on.
+3. Add fee: same scope and form; Fee Name "QA-B1 Application Fee USD"; Fee Type "Application Fee"; Currency USD; Amount 5.00; Active off (on only during the multi-currency case).
+4. Leave every non-QA fee, fee type and rule untouched.
+
+No fee role is given to any QA account. Runs on the existing fee with simulated payment only: T08-01-A/B/C, T08-02-A/B/C. Needs steps 2-3 or a finance reviewer screen: T08-03, T08-04, T08-05 (real permission need checked when officer and supervisor sessions exist).
+
+## QA-B2
+
+Not needed to start. Steps unchanged in `../e4-b1/owner-actions-qa-b2.md` (Files: `OLRAS_E4_B1_QA-B2_Owner_Actions.md`). Cross-regulator cases wait for it.
+
+## Configuration isolation
+
+- Only records named QA-B1 or QA-E3/E4 are created or changed.
+- Not touched: Branding, Security and other shared settings, genuine master data, existing workflows, existing notification templates, subscription package.
+- Needs separate approval before running: publishing a workflow or form that is not QA-scoped; editing a shared notification template or event; changing master data types used by genuine forms; activating any scheduler; changing the subscription package (T19-03).

@@ -345,3 +345,10 @@
 - [ ] Owner: apply the matrix checklist (QA-B1 regulator on officer/analyst/supervisor/approver, added roles on all five, password resets), then sign in to the preview as each account in turn.
 - [ ] Owner decision: fee setup (module 08) has no narrow existing role; name the "QA-B2" record or confirm QA-B1 only; name an existing institution-side QA identity for module 07 and applicant/Primary User steps.
 - [ ] Functional execution with each account as it becomes available: Partial cases first, then defect retests (DEF-E3-81, DEF-E3-80, DEF-E3-49, DEF-E3-46b, DEF-E3-67, DEF-E4-24, certificate download).
+
+## Round 7 — owner decisions of 2 Dec 2026 13:44 UTC
+- [x] Fee steps, QA-B2 pointer, institution-side account findings and isolation rule saved (`.lovable/reviews/e4-b2/qa-execution-prerequisites.md`).
+- [ ] Owner: assign QA-B1 and the matrix roles, reset the four passwords, then sign in to the preview as officer / analyst / supervisor / approver in turn (named sign-in is refused for the agent).
+- [ ] Owner: sign in to the preview as qa-s12-probe-1 or qa-s12-prelicence for applicant and pre-licence cases.
+- [ ] Owner answer pending: first Primary User of the QA institution (re-enable qa-e3-reg1, one portal account via the normal screen, or keep waiting).
+- [ ] Owner (administrator with fee rights): QA-B1 Licence Fee and QA-B1 Application Fee USD at /admin/fees.
