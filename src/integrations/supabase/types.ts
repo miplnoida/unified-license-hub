@@ -64341,6 +64341,10 @@ export type Database = {
         }[]
       }
       entity_license_summary: { Args: { _entity_id: string }; Returns: Json }
+      entity_link_current: {
+        Args: { _end: string; _is_active: boolean; _start: string }
+        Returns: boolean
+      }
       entity_link_license: {
         Args: {
           _application_id?: string
@@ -64352,6 +64356,10 @@ export type Database = {
       entity_membership_approve: { Args: { _id: string }; Returns: undefined }
       entity_membership_capability: {
         Args: { _capability: string; _entity_id: string; _user_id: string }
+        Returns: boolean
+      }
+      entity_membership_current: {
+        Args: { _from: string; _status: string; _to: string }
         Returns: boolean
       }
       entity_membership_directory: { Args: { _query: string }; Returns: Json }

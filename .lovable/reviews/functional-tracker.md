@@ -739,3 +739,17 @@ Record: `e4-b2/results/execution-2026-12-02-round2.md`. Approval request: `e4-b2
 - QA sign-in: named-account sign-in refused again at 11:49 UTC (workspace admin/owner required). Functional cases executed: 0.
 - S7: NOT completed - final statements, screen changes, authorization tests and rollback remain to be written.
 - Totals unchanged: 77 PASS / 33 Partial / 8 Blocked / 227 Not tested / 24 Frozen.
+
+## 2 Dec 2026 12:10-12:45 UTC - approved items 1-6 applied; DEF-E4-26 contained on account creation (round 3)
+
+Record: `e4-b2/results/execution-2026-12-02-round3.md`. Open requests: `e4-b2/consolidated-approval-v6.md`.
+- Primary User hold APPLIED (migration 0047); live text = tested text. Hold stays on until DEF-E4-26 is closed in the membership store and the certificate download is checked. Request 06f441fd still SUBMITTED; "Assign Primary User" held by no role; 0046 not rolled back.
+- S16 APPLIED (0048-0051) and S16b certificate rule APPLIED (0052); 28 routine fingerprints = reviewed file; post-deployment matrix PASS (ended, expired and future-dated links and memberships = no access; current access, officers, Super Administrator work). DEF-E4-22 closed in the database. Actual certificate download not yet checked (needs a QA session).
+- DEF-E4-24 APPLIED in the scoped form (0054): legacy "admin" alone refused; institution membership alone refused; 20 caller cases measured. Browser retest pending.
+- DEF-E3-46b routine APPLIED (0053); database and both screens now use the same direction field. Browser retest pending.
+- Menu icon row corrected; `validate-nav-icons` passes.
+- DEF-E4-26: confirmed in the account-creation function (second Primary membership and orphan account); FIXED and deployed for that route with 5 rule tests. Membership request + approval can still produce a second Primary: database rule prepared and tested, NOT applied (v6 item A). Existing data: Apex Commercial Bank has two approved Primary memberships - untouched.
+- QA sign-in tried once (12:25 UTC): refused, workspace admin or owner required. Functional cases executed: 0. Newly passed: 0.
+- Conduct Analyst steps and a separate approval identity (`qa-e4-supervisor`) recorded; nothing assigned.
+- S7: NOT completed.
+- Totals unchanged: 77 PASS / 33 Partial / 8 Blocked / 227 Not tested / 24 Frozen.

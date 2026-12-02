@@ -118,6 +118,14 @@ export default function ManageWebUsers() {
       return;
     }
 
+    // One active Primary User per institution; the backend enforces this, the screen says so early.
+    if (form.user_type === 'primary' && users.some(u =>
+      (u as { licensee_id?: string | null }).licensee_id === form.licensee_id
+      && (u.role === 'licensee_primary' || u.user_type === 'primary'))) {
+      toast.error('This institution already has a Primary User. Use the Primary User change process to replace them.');
+      return;
+    }
+
     const role = form.user_type === 'primary' ? 'licensee_primary' : 'licensee_secondary';
     const licensee = licensees.find(l => l.id === form.licensee_id);
 

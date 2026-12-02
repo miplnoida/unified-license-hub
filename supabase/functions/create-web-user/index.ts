@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { activePrimaryUserIds, secondPrimaryRefusal, PRIMARY_USER_EXISTS_MESSAGE } from "./primaryUserRule.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -151,6 +152,36 @@ Deno.serve(async (req) => {
       });
     }
 
+    // DEF-E4-26: one active Primary User per institution. A second one is refused before any
+    // account exists; changing the Primary User goes through the replacement process.
+    if (user_type === 'primary' && licensee_id) {
+      const [linksRes, primaryRoleRes] = await Promise.all([
+        supabaseAdmin.from('entity_user_access').select('user_id, is_active')
+          .eq('entity_id', licensee_id).eq('access_type', 'primary_user').eq('is_active', true),
+        supabaseAdmin.from('entity_membership_roles').select('id').eq('key', 'PRIMARY_REPRESENTATIVE').maybeSingle(),
+      ]);
+      const primaryMembershipRoleId = (primaryRoleRes.data as any)?.id;
+      const membershipsRes = primaryMembershipRoleId
+        ? await supabaseAdmin.from('entity_user_memberships').select('user_id, status, effective_to')
+            .eq('entity_id', licensee_id).eq('membership_role_id', primaryMembershipRoleId).eq('status', 'APPROVED')
+        : { data: [], error: null };
+      if (linksRes.error || primaryRoleRes.error || membershipsRes.error) {
+        return new Response(JSON.stringify({
+          error: "The institution's current Primary User could not be checked. No account was created.",
+          code: "PRIMARY_USER_CHECK_FAILED",
+        }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const refusal = secondPrimaryRefusal(
+        user_type,
+        activePrimaryUserIds(linksRes.data as any, membershipsRes.data as any),
+      );
+      if (refusal) {
+        return new Response(JSON.stringify(refusal), {
+          status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     // Create the auth user with metadata
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
@@ -216,34 +247,10 @@ Deno.serve(async (req) => {
       // see or file anything for the entity.
       if (isEntityWebUser) {
         try {
-          const membershipRoleKey = user_type === 'primary' ? 'PRIMARY_REPRESENTATIVE' : 'FILING_USER';
-          const { data: membershipRole } = await supabaseAdmin
-            .from('entity_membership_roles')
-            .select('id')
-            .eq('key', membershipRoleKey)
-            .maybeSingle();
-
           const nowIso = new Date().toISOString();
 
-          if ((membershipRole as any)?.id) {
-            const { error: membershipError } = await supabaseAdmin
-              .from('entity_user_memberships')
-              .insert({
-                user_id: userData.user.id,
-                entity_id: licensee_id,
-                membership_role_id: (membershipRole as any).id,
-                status: 'APPROVED',
-                requested_at: nowIso,
-                verified_at: nowIso,
-                approved_at: nowIso,
-                effective_from: nowIso,
-                authority_evidence_reference: 'Admin-provisioned entity web user',
-              });
-            if (membershipError) throw membershipError;
-          } else {
-            throw new Error(`Entity membership role ${membershipRoleKey} not configured`);
-          }
-
+          // DEF-E4-26: the link is written first. The database allows one active Primary link
+          // per institution, so of two simultaneous Primary creations only one passes this point.
           const { error: accessError } = await supabaseAdmin
             .from('entity_user_access')
             .insert({
@@ -253,12 +260,51 @@ Deno.serve(async (req) => {
               is_active: true,
             });
           if (accessError) throw accessError;
+
+          const membershipRoleKey = user_type === 'primary' ? 'PRIMARY_REPRESENTATIVE' : 'FILING_USER';
+          const { data: membershipRole } = await supabaseAdmin
+            .from('entity_membership_roles')
+            .select('id')
+            .eq('key', membershipRoleKey)
+            .maybeSingle();
+          if (!(membershipRole as any)?.id) {
+            throw new Error(`Entity membership role ${membershipRoleKey} not configured`);
+          }
+
+          const { error: membershipError } = await supabaseAdmin
+            .from('entity_user_memberships')
+            .insert({
+              user_id: userData.user.id,
+              entity_id: licensee_id,
+              membership_role_id: (membershipRole as any).id,
+              status: 'APPROVED',
+              requested_at: nowIso,
+              verified_at: nowIso,
+              approved_at: nowIso,
+              effective_from: nowIso,
+              authority_evidence_reference: 'Admin-provisioned entity web user',
+            });
+          if (membershipError) throw membershipError;
         } catch (linkErr: any) {
           console.error('Failed to provision entity membership/access:', linkErr?.message || linkErr);
-          return new Response(JSON.stringify({
-            error: `Account created but entity access could not be provisioned: ${linkErr?.message || 'unknown error'}. Please contact support.`,
-            user: userData.user,
-          }), {
+          // DEF-E4-26: never leave a half-created account. Remove what this request wrote.
+          const newUserId = userData.user.id;
+          await supabaseAdmin.from('entity_user_memberships').delete().eq('user_id', newUserId);
+          await supabaseAdmin.from('entity_user_access').delete().eq('user_id', newUserId);
+          const { error: removeErr } = await supabaseAdmin.auth.admin.deleteUser(newUserId);
+          const duplicatePrimary = user_type === 'primary' && String(linkErr?.code) === '23505';
+          const body = removeErr
+            ? {
+                error: `Entity access could not be provisioned and the new account could not be removed (${removeErr.message}). Please contact support.`,
+                code: 'ACCOUNT_CLEANUP_FAILED',
+              }
+            : duplicatePrimary
+              ? { error: PRIMARY_USER_EXISTS_MESSAGE, code: 'PRIMARY_USER_EXISTS' }
+              : {
+                  error: `Entity access could not be provisioned: ${linkErr?.message || 'unknown error'}. No account was created.`,
+                  code: 'ENTITY_ACCESS_NOT_PROVISIONED',
+                };
+          return new Response(JSON.stringify(body), {
             status: 200,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });

@@ -310,3 +310,16 @@
 - [ ] S7 final package: statements, screen changes, authorization tests, rollback still to write.
 - [ ] Owner decisions: DEF-E4-26 (second Primary via account creation), legacy admin acceptance in complaint attachments, Conduct Analyst assignment, QA sign-in.
 - [ ] Functional queue (268 cases): waits on a usable QA session.
+
+## 2 Dec 2026 round 3 (approved items applied)
+- [x] Primary User hold applied (0047) and read back.
+- [x] S16 (0048-0051) + certificate rule (0052) applied; post-deployment matrix passed.
+- [x] DEF-E4-24 scoped correction applied (0054) after a 20-case cancelled test.
+- [x] DEF-E3-46b routine applied (0053); menu icon row corrected, CI icon check passes.
+- [x] DEF-E4-26: account-creation route fixed, deployed, rule tests added.
+- [ ] DEF-E4-26 membership-store rule: prepared and tested, waits on owner approval (consolidated-approval-v6, item A).
+- [ ] Lift the Primary User hold: waits on item A, its companion change to the request-approval routine, and the certificate download check.
+- [ ] Certificate download check and browser retests (DEF-E3-46b, DEF-E3-49, DEF-E3-67, DEF-E4-24): wait on a QA session.
+- [ ] S7 final package: statements, 58 screen readers, authorization tests, rollback - still to write; not applied.
+- [ ] Functional queue (268 cases, 33 Partial first): waits on a workspace admin/owner session or QA password resets.
+- [ ] Owner: Conduct Analyst / Conduct Supervisor assignments and regulators for QA staff; decide the two Primary memberships at Apex Commercial Bank.
