@@ -228,7 +228,7 @@
 - Do not modify existing administrator accounts, standard role definitions or authentication mechanisms.
 
 ## E4 execution list (owner approved 2026-12-02 07:03 UTC)
-- [ ] S5 execute + verify (grants snapshot, rolled-back tests, zero unintended changes)
+- [x] S5 execute + verify (grants snapshot, rolled-back tests, zero unintended changes)
 - [ ] Flagged test Super Administrator (agent-test+ffde361b@example.com): removal package + rollback, prepared only; record missing grant-audit entry as a separate security defect
 - [ ] S12 final package: remove bootstrap email rule, server-only provisioning mark (not user-settable), app sign-up stops sending a role, compile functions, privileged-account report
 - [ ] S2/S3/S4 corrected coordinated package (portfolio dates, self-scope, all role sources, all write paths, shared last-Super-Admin lock on every removal path, full rollback incl. S1 trigger)
@@ -236,7 +236,9 @@
 - [ ] S7 review of every profile-read policy and backend listing/search/detail/export path (held until S2)
 - [ ] S9, S10, S11, S13, S14, S15, DEF-E4-15 exact changes + rollback (prepared only)
 - [ ] Compile all proposed backend functions; one consolidated approval document with independently approvable items
-- [ ] T02-06-B: check against original acceptance criteria, correct status
+- [x] T02-06-B: check against original acceptance criteria, correct status (now Partial)
 - [ ] Functional cases in owner priority order (Master Configuration ... reports and audit logs); PASS only on exercised journeys
 - [ ] Permission-based button hiding where backend already enforces the permission
 - [ ] Regression, typecheck, build; tracker/workbook totals; report with actual results
+- [ ] Parked 2 Dec: diagnose role editor module tick box; S13 regulator correction; S7 rewrite; compile S7/S10/S11/S13/S15; DEF-E4-15; consolidated approval document; workbook; full regression
+- [ ] Institution scope = ALL regulators (owner 2 Dec): files changed; re-compile sec_actor_covers_entity and test a multi-regulator institution

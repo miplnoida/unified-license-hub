@@ -578,7 +578,7 @@ Markers label the intended permission and do not change who sees the button; the
 **Functional execution (browser unless stated). Sign-in used: QA administrator `qa-e4-admin@qa.olras.invalid` via the owner's preview session; signed-out pages; refusal requests only.**
 | Case | Result | What was done |
 |---|---|---|
-| T02-06-B Session and recovery, negative | **PASS** (EV-E4-09) | Signed-out protected pages -> sign-in with destination kept; empty and wrong credentials refused, no session; reset page without link refused; empty forgot-password sends nothing; no-session / forged-session / signed-out role command -> 401. Not covered: expired code, lockout; no reset email requested. |
+| T02-06-B Session and recovery, negative | Partial (EV-E4-09; restated 2 Dec against the original criteria: wrong-state/expired code, lockout, audit of refusals and the other roles not covered) | Signed-out protected pages -> sign-in with destination kept; empty and wrong credentials refused, no session; reset page without link refused; empty forgot-password sends nothing; no-session / forged-session / signed-out role command -> 401. Not covered: expired code, lockout; no reset email requested. |
 | T07-02-B Service catalogue, negative | **PASS** (EV-E4-09) | Unknown service address -> catalogue; all 11 destinations opened signed out -> sign-in. DEF-E4-14 found, fixed, retested. |
 | T07-02-A Service catalogue, positive | Partial (EV-E4-09) | 13 services, process pages, 3 public links, 13 sign-in links verified; redirect after sign-in verified with the QA administrator. Not verified as an institution user (DEF-E3-80/51). |
 | T07-02-C Service catalogue, persistence | Partial (EV-E4-09) | Same catalogue after reload and across sessions; institution user not verified. |
@@ -595,3 +595,14 @@ Also confirmed in the browser: Employee Management shows 0 accounts to the QA ad
 **Checks:** build OK (06:28 UTC); 24 focused tests pass (route guards, package gate, redirect). Full regression 06:42 UTC: 2,023 / 2,023 tests pass (224 files); typecheck exit 0; build OK (06:37). Lint unchanged (historical explicit-any only; no work done on it).
 
 **Emails actually delivered: 0. Simulated: 0.** Data created: QA administrator's own phone and department (synthetic account). Cleanup addition: none required beyond the existing list.
+
+## 2 Dec 2026 (later) - execution list
+- S5 EXECUTED (migration 0036) and verified: `e4-b2/s5/s5-results.md`. No other database change.
+- Compiled + rolled-back tests, NOT applied: S12 final (`results/s12-compile-and-tests.md`), S2 v3 (`results/s2-compile-and-tests.md`), S6 v3 (`results/s6-compile-and-tests.md`). Proposed backend functions (S3, S4, S9, S14, S12 marker) type-check identically to the live versions.
+- Flagged test Super Administrator: `results/flagged-superadmin-snapshot.md` (removal prepared, not executed). DEF-E4-17 High recorded (grant has no identified actor, absent from Activity log; duplicate audit triggers on the role table).
+- T02-06-B restated PASS -> Partial. Totals: 77 PASS / 30 Partial / 8 Blocked / 230 Not tested / 24 Frozen = 369.
+- T02-05 role screen (QA administrator, browser): empty name, duplicate name and no-permission role each refused with a message. Creation NOT completed: the module tick box in the editor did not select (cause not yet diagnosed; no role was created). No status change.
+- Frontend: public sign-up call can only send applicant / pre-licence registrant (`lib/auth/publicSignupRole.ts`, test added).
+- Not done: S7 rewrite (finding: every internal staff level can read all profiles through the "triage" rule, so an added rule cannot restrict), S13 correction, compile of S7/S10/S11/S13/S15 statements, DEF-E4-15 fix, consolidated approval document, workbook update, two-session concurrency test, full regression, further functional cases.
+- Open permission question for S2: role assignment is checked against `role_management.assign`; the Security Administrator and QA administrator hold `assign_role` instead.
+- Emails actually delivered: 0. Simulated: 0.

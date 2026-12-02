@@ -38,7 +38,8 @@ RETURNS uuid[] LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' 
    WHERE _entity_id IS NOT NULL AND NULLIF(e->>'regulator_id', '') IS NOT NULL;
 $fn$;
 
--- An institution is in an actor's scope when the actor is assigned to at least one of its regulators.
+-- Owner decision 2 Dec 2026: an institution is in an actor's scope only when the actor is assigned to
+-- EVERY one of its regulators.
 -- An institution with no resolvable regulator, or an actor with none, is Super-Administrator-only.
 CREATE OR REPLACE FUNCTION public.sec_actor_covers_entity(_actor uuid, _entity_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $fn$
@@ -46,7 +47,7 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
      AND EXISTS (SELECT 1 FROM public.licensees l WHERE l.id = _entity_id)
      AND (public.is_super_admin(_actor)
           OR (cardinality(public.sec_entity_regulators(_entity_id)) > 0
-              AND public.sec_entity_regulators(_entity_id) && public.sec_user_regulators(_actor)));
+              AND public.sec_entity_regulators(_entity_id) <@ public.sec_user_regulators(_actor)));
 $fn$;
 
 REVOKE ALL ON FUNCTION public.sec_user_regulators(uuid) FROM PUBLIC, anon, authenticated;
