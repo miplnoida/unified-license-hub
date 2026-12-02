@@ -39,9 +39,22 @@ From `.lovable/reviews/e4-b2/s1/s1-results.md`, rolled-back tests on synthetic Q
 4. Defect work beyond S2-S11: diagnose and fix the open functional defects that need only screen or app-code changes, retest each in the browser, and convert the seven label-only buttons to real hiding where the matching server rule already exists (the rest wait on S6 and S11). Review the hook-dependency warnings for real faults only.
 5. After each group: update the tracker, workbook and defect register, then report in the format you listed.
 
+### Added by your approval note (2 Dec, 06:19 UTC)
+
+- S2, S5, S6, S7 review documents each carry: complete statement, undo, dependencies, operational impact, test cases. Not executed until you approve each separately.
+- S2 read-only impact assessment: which legitimate administrative operations stop working while only 1 of 65 accounts has a regulator, and a safe transition proposal. No account is modified automatically and strict scope is not weakened.
+- S12 / DEF-E4-11 as critical priority: review every account-creation and profile-provisioning path; confirm supplied role, account type, regulator, institution and status cannot raise privileges; account type decided on the server; ordinary registration and employee creation preserved. Exact correction prepared, not applied.
+- DEF-E4-12 closed inside S2, covering every older role-assignment path.
+- `assign_primary_user`: review and prepare the missing scope correction (not applied).
+- Remaining S1 verification: blocked-account refusal and the backend bypass paths.
+- DEF-E4-13: find why QA-generated in-app notices reach genuine administrators and prepare a correction that keeps genuine operational notices.
+- Blocked cases: record the dependency and move straight to the next independent case.
+- Report additionally: regression, typecheck and build results; totals reconciling to 369.
+- These tasks are added to the task list as the first action once building starts.
+
 ## 4. Limits kept
 
-- No database change, backend deployment, real email, real payment, publishing, scheduler activation or AML/CFT work without your approval; the 24 AML cases stay Frozen.
+- No database change, backend deployment, real email, real payment, publishing, scheduler activation, scanner bypass, genuine record change or AML/CFT work without your approval; the 24 AML cases stay Frozen.
 - No change for the historical explicit-any lint debt; CI checks and test assertions untouched.
 - No replacement QA accounts, no role changes; positive journeys only through the browser.
 - Applicant and portal journeys stay held while DEF-E4-11 is open.
