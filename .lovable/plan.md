@@ -39,7 +39,7 @@ Only these wait; everything else proceeds.
 - DEF-E4-21 and the new permission: T02-03-A, T02-03-B, T02-03-C (Primary user handover).
 - S6 amendment: the Primary-User-change variant inside T02-02-A/B/C (Entity access request). The add, change-role and remove-secondary variants run now.
 - S16: only the "ended, expired or not-yet-started access is refused" checks inside T02-04-B, T07 portal negatives and T09 filing negatives. Their other checks run now; a case stays Partial until its held check passes.
-- S7: no case is held. Staff-directory visibility checks are recorded against the current behaviour and retested after S7.
+- S7: no case is held from execution, but a staff-visibility case is not PASS while current behaviour breaks its criteria; it is retested after S7.
 
 This list is from the case titles; the first step confirms it line by line against each case's acceptance criteria and records it in the tracker.
 
@@ -80,6 +80,16 @@ Cases run as soon as their prerequisites exist, not batch by batch.
 - Amend the access-request decision the same way, keeping reviewer-differs-from-decider, permission and all-regulators scope.
 - Apply S16, the replacement fix and the S6 amendment together, only after the approved safety conditions pass, with the exact undo kept.
 - Finish the S7 reader classification and final rule text; S7 is applied only on your separate approval.
+
+## First steps on approval (owner instructions, 2 Dec 10:17 UTC)
+
+1. Reconcile the workbook, tracker and open-case inventory to one set of totals, with every original test ID and acceptance criterion untouched.
+2. Check in the browser whether the QA Administrator and the synthetic applicant sessions actually work; cases are assigned to them only after that check.
+3. Start every available case straight away: the 33 Partial cases first, then the 227 Not tested, without waiting for your actions.
+4. Hold only the single acceptance criterion a pending security change affects, never a whole module, and never run an operation through an authorization path already known to be unsafe.
+5. Staff-visibility cases tied to S7 are not marked PASS while today's behaviour breaks their original criteria; they stay Partial or Fail with the defect noted.
+6. Database and backend approval requests are collected into one consolidated request instead of interrupting execution.
+7. Batches follow one another without waiting for your approval; after each one the workbook, tracker, defect register and evidence records are updated and the report is sent.
 
 ## Report after every batch
 
