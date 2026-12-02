@@ -592,6 +592,6 @@ Also confirmed in the browser: Employee Management shows 0 accounts to the QA ad
 
 **Totals:** 78 PASS / 29 Partial / 8 Blocked / 0 FAIL / 24 Frozen / 230 Not tested = 369. Features 8/123 (F02-06 2/3, F07-02 1/3 + 2 Partial, F19-04 1 Partial). Journeys 0/26.
 
-**Checks:** build OK (06:28 UTC); 24 focused tests pass (route guards, package gate, redirect). Full regression and typecheck: see the next line of this entry.
+**Checks:** build OK (06:28 UTC); 24 focused tests pass (route guards, package gate, redirect). Full regression 06:42 UTC: 2,023 / 2,023 tests pass (224 files); typecheck exit 0; build OK (06:37). Lint unchanged (historical explicit-any only; no work done on it).
 
 **Emails actually delivered: 0. Simulated: 0.** Data created: QA administrator's own phone and department (synthetic account). Cleanup addition: none required beyond the existing list.
