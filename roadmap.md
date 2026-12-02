@@ -261,3 +261,9 @@
 - [ ] After S2 approval: hide "Save Roles" for users without assign role; browser multi-regulator journeys (need a two-regulator QA institution and QA officers with regulator assignments).
 - [ ] Owner decision: narrow the "Internal staff can read profiles for triage" rule (S7 cannot).
 - [ ] Cleanup list addition: QA role `QA-E4 Application Review Clerk`.
+
+## Coordinated S16 + DEF-E4-21 (approved 2026-12-02 15:16 IST)
+- [ ] S16 final text in `e4-b2/sql/v5` (26 routines, 8 read rules, shared current-link rule); cancelled behaviour tests for every changed routine; storage rule for licence certificates reviewed.
+- [ ] DEF-E4-21: new dedicated "assign Primary User" permission (owner choice 15:21 IST; no role holds it until the owner grants it) in catalogue + database; command requires it plus strict scope; predefined portal role resolved internally; both membership stores reconciled; two-session test; apply together with S16.
+- [ ] DEF-E4-23 own-profile label from an active Primary User link; tests.
+- [ ] Regression tests DEF-E4-20/21/22/23; full suite; S7 final package; independent functional cases.

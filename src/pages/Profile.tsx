@@ -3,6 +3,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { hasCurrentPrimaryUserLink } from '@/lib/primaryUserStatus';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
@@ -32,36 +33,23 @@ export default function Profile() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
-  // Primary User detection. Use the best available source:
-  //   - profiles.user_type = 'primary'
-  //   - profiles.licensee_id set
-  //   - user_roles.role includes 'licensee_primary'
-  const [primaryUserSignals, setPrimaryUserSignals] = useState<{
-    hasLicensee: boolean;
-    userTypePrimary: boolean;
-    hasPrimaryRole: boolean;
-  }>({ hasLicensee: !!(user as any)?.licenseeId, userTypePrimary: false, hasPrimaryRole: false });
+  // Primary User status comes only from a current Primary User link to an
+  // institution (DEF-E4-23); account type alone never counts.
+  const [isPrimaryUser, setIsPrimaryUser] = useState(false);
 
   useEffect(() => {
     if (!user || (user as any).isPreLicensee) return;
+    let cancelled = false;
     (async () => {
-      const [{ data: prof }, { data: roles }] = await Promise.all([
-        supabase.from('profiles').select('licensee_id, user_type').eq('id', user.id).maybeSingle(),
-        supabase.from('user_roles').select('role').eq('user_id', user.id),
-      ]);
-      setPrimaryUserSignals({
-        hasLicensee: !!(prof as any)?.licensee_id,
-        userTypePrimary: String((prof as any)?.user_type || '').toLowerCase() === 'primary',
-        hasPrimaryRole: ((roles || []) as any[]).some(r => String(r.role) === 'licensee_primary'),
-      });
+      const { data } = await supabase
+        .from('entity_user_access')
+        .select('access_type, is_active, start_date, end_date')
+        .eq('user_id', user.id)
+        .eq('access_type', 'primary_user');
+      if (!cancelled) setIsPrimaryUser(hasCurrentPrimaryUserLink(data as any));
     })();
+    return () => { cancelled = true; };
   }, [user?.id]);
-
-  const isPrimaryUser =
-    primaryUserSignals.hasLicensee ||
-    primaryUserSignals.userTypePrimary ||
-    primaryUserSignals.hasPrimaryRole;
-
 
   const profileTable = (user as any)?.isPreLicensee ? 'pre_license_users' : 'profiles';
 

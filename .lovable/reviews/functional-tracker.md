@@ -653,3 +653,17 @@ Role editor tick-box (DEF-E4-18, fixed, retested, 9 browser checks): module tick
 **Emails actually delivered: 0. Simulated: 0.**
 
 **Full regression 09:30-09:35 UTC (after all changes above):** 229 files / 2,049 tests passed, 0 failed (was 2,045 / 227 before the two new test files). No assertion or check changed.
+
+
+## 2 Dec 2026 09:45-09:58 UTC - S16 review and cancelled test; DEF-E4-23; regression tests
+
+- S16 final statement written (`e4-b2/sql/v5`): one shared "current link" rule and one "current membership" rule, used by 26 routines and 8 read rules. Review and results: `e4-b2/s16-review.md`. **Not applied.**
+- Cancelled behaviour test (9 synthetic accounts, nothing kept): confirmed live today that ended, expired and future-dated links, and revoked, expired and future-dated memberships, can file returns, and that expired / future-dated ones can also read. With S16 only current links and memberships keep access; current access and no-access cases unchanged. 6 of 26 routines exercised.
+- Owner decision 15:21 IST: Primary User replacement requires a new dedicated permission (no holder until granted). DEF-E4-21 command not yet rewritten for it; not applied.
+- DEF-E4-23 fixed: own-profile "Primary user" label now reads a current Primary User link (`src/lib/primaryUserStatus.ts`, `src/pages/Profile.tsx`); 5 rule tests. Not yet seen in the browser.
+- New regression tests: DEF-E4-20 (3), DEF-E4-22 (28), DEF-E4-23 (5).
+
+**Cases:** none executed. **Totals unchanged:** 77 PASS / 33 Partial / 8 Blocked / 0 FAIL / 24 Frozen / 227 Not tested = 369.
+**Emails actually delivered: 0.** Synthetic test accounts created and kept: 0.
+
+**Full regression 09:54-09:58 UTC:** 232 files / 2,085 tests passed, 0 failed. Build clean (09:54:47). No assertion or check weakened.
