@@ -1,6 +1,6 @@
 # Complete the existing 369-case functional certification programme
 
-Continues the existing programme. Nothing is restarted, no case ID is invented, no screen-load check is scored as a pass, and no held change runs without your approval.
+Continues the existing programme, with your 12 corrections of 2 Dec applied. Execution starts on approval of this plan; work that needs nothing from you runs first and does not wait. Nothing is restarted, no case ID is invented, no screen-load check is scored as a pass, and no held change runs without your approval.
 
 ## Baseline confirmed today (read-only)
 
@@ -48,8 +48,8 @@ Environment state today:
 
 ## Step 2 — Finish E4 Batch 1
 
-1. **Replacement QA operational accounts.** Your new instruction asks for replacement accounts; yesterday you chose to reset the existing four instead. This plan follows the new instruction: four new accounts (`qa-e4-officer2@`, `-supervisor2@`, `-analyst2@`, `-approver2@qa.olras.invalid`) created through Employee Management by the QA administrator, each with the same single role as its original. Passwords are held only in the running browser session, never written to the repository, tracker, logs or chat. The four unused originals are left untouched and added to the cleanup register.
-2. Sign in as each account, complete the forced password change, and compare effective permissions with the role definition.
+1. **Existing four QA operational accounts are reset by you; no replacement accounts are created.** Your steps are under "What I need from you". Their roles are not changed.
+2. After your reset, each account signs in, completes the forced password change, and its effective permissions are compared with the role definition. A check confirms the resets queued no notice and no email.
 3. Institution B under QA-B1 through registration, approval and application, using the normal screens.
 4. Institution C under QA-B2 once you have created QA-B2. Before the approved Fit & Proper setting is applied: confirm QA-B2 holds only QA-named records. After: confirm three rows, the two existing rows unchanged, no other regulator's application matched.
 5. Applicant, Primary User and Secondary User for B and C; Primary provisioning is verified, not assumed.
@@ -64,21 +64,22 @@ Registration code capture is switched on for QA addresses only for the B and C r
 ## Step 3 — Technical blockers
 
 Done under this plan (screens and tooling only, no backend change):
-- CI typecheck: add the missing typecheck tool to the project's development dependencies so the existing CI step resolves. Confirmed by running the same command locally.
-- The 16 unguarded buttons: wrap each in the existing permission wrapper using the permission the server already enforces for that action. Any button whose correct permission is not clear from the server rule is left open and reported rather than guessed. The four failing tests must then pass, with no new failure in the full regression.
+- CI: pin a compatible version of the typecheck tool in the development dependencies and update the lockfile, then run typecheck, build and the full regression. No CI check is disabled, skipped or weakened.
+- The 16 unguarded buttons: wrap each with the correct existing permission, and for each one confirm the server refuses the same action without that permission. A button whose server-side check is missing or unclear is recorded as a defect, not hidden behind a guessed permission. The regression assertions are not edited.
 
-Prepared for your approval, not applied (each with root cause, exact change, impact, tests, undo):
-- DEF-E4-01: account creation applies whatever roles the caller sends. Proposed: check the caller's authority for each requested role before any account is created, with privileged roles reserved to the Super Administrator.
-- DEF-E4-02: password reset and status change have no restriction on the target account. Proposed: refuse targets holding a higher role than the caller.
+One consolidated approval package, prepared and not applied, with independently approvable items (each: root cause, exact SQL or code, impact, tests, undo):
+- DEF-E4-01 and DEF-E4-02 together, covering every role-assignment path (account creation, role assignment screen and command, entity portal users, access requests, status and password actions): privilege hierarchy (no granting or acting above one's own level), regulator scope, target-account restrictions, and protected administrator roles reserved to the Super Administrator.
 - DEF-E4-03: Security Administrator sees only its own row in Employee Management.
 - DEF-E4-04: internal overdue-action emails with no confirmed delivery.
 - DEF-E4-05: forgot-password email runs outside the test-origin check.
-- DEF-E3-84 remainder: correspondence sending does not check that the sender may act on the source record or that the recipient belongs to it.
-- Any cross-regulator, role-scope, provisioning or maker/checker defect confirmed in Step 2.
+- DEF-E3-84 remainder: correspondence sending does not check the sender's right to the source record or the recipient's link to it.
+- Any cross-regulator, role-scope, provisioning or maker/checker defect confirmed during testing is added to the same package rather than raised one by one.
+
+If a critical security defect makes a test group unsafe to run, its item is brought to you first.
 
 ## Step 4 — Remaining functional cases
 
-Run in your dependency order, using the workbook's own IDs:
+The 270 open cases are run in your dependency order, using the workbook's own IDs. The 75 existing PASS results stand unless a later change touches them, in which case they are retested. Target within the authorised scope: 345 of 369 PASS, with the 24 AML/CFT cases reported separately as Frozen.
 1. Modules 01, 02, 19 (administration, security, configuration)
 2. Modules 03, 04 and workflow
 3. Modules 05, 08, 06, 07
@@ -87,7 +88,7 @@ Run in your dependency order, using the workbook's own IDs:
 6. Modules 16, 17, 18 and the remaining operations cases
 7. Closure of earlier Partial and Blocked cases, then full regression
 
-Positive scenarios run through the screens as QA identities, with separate maker, checker and approver. Direct requests are used only to read or to prove a refusal. Additional operational roles are requested from you only when a group needs them. A case that needs a held change, a real scanner, a real payment or real email stays Blocked with its reason. Module 11 stays Frozen and is reported separately.
+Positive scenarios run through the screens as QA identities, with separate maker, checker and approver. Direct requests are used only to read or to prove a refusal. Additional operational roles are requested from you only when a group needs them. A blocked case is recorded with its case ID, dependency and defect, and testing moves on to independent cases; one blocked module does not stop the run. A case that needs a held change, a real scanner, a real payment or real email stays Blocked with its reason. Module 11 stays Frozen and is reported separately.
 
 ## Step 5 — Restrictions kept
 
@@ -95,17 +96,17 @@ No change to genuine or demonstration records. No real email (at most 1–2 in t
 
 ## Step 6 — Reporting after each group
 
-The existing tracker and workbook are updated (no second tracker) with: totals reconciling to 369, features out of 123, journeys out of 26, remaining case IDs per module, new defects, code changes and regression result, QA records and cleanup obligations, emails actually delivered (separately from simulated), and GO/NO-GO.
+After each execution group the existing tracker and workbook are updated (no second tracker) with: exact case IDs completed, defects resolved, totals reconciling to 369, features out of 123, journeys out of 26, remaining case IDs per module, new defects, code changes and regression result, QA records and cleanup obligations, emails actually delivered (separately from simulated), and GO/NO-GO.
 
 Full certification is not claimed while any case lacks a final disposition, any journey is incomplete, a critical defect is open, CI fails, or frozen cases remain unauthorised.
 
-## What I need from you
+## What I need from you (one consolidated list)
 
-1. Sign in once as the QA administrator in the preview, so the replacement accounts can be created.
-2. Create QA-B2 as Super Administrator using the sheet already in your Files.
-3. Approve or reject each remediation package when it is presented.
+1. As Super Administrator, reset the four QA accounts in User Management (`/admin/users`): for each of `qa-e4-officer@`, `qa-e4-supervisor@`, `qa-e4-analyst@`, `qa-e4-approver@qa.olras.invalid`, open the row menu, choose Reset password, copy the generated password, confirm. Then sign in once as each account in the preview and complete the forced password change, keeping the passwords only in your password manager. Tell me when all four are done; do not paste passwords in chat.
+2. As Super Administrator, create QA-B2 using the sheet `OLRAS_E4_B1_QA-B2_Owner_Actions.md` in your Files.
+3. Decide on the consolidated security package when it is presented, item by item.
 
-Work that needs none of these (inventory, CI fix, button wrappers, remediation packages, signed-out public cases) starts first.
+Inventory, workbook reconciliation, CI correction, button fixes, the security package and signed-out public cases proceed without waiting for these.
 
 ## Technical details
 
