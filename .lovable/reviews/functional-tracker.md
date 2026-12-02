@@ -556,3 +556,5 @@ Markers label the intended permission and do not change who sees the button; the
 **Consolidated execution request v2 (not applied):** `e4-b2/consolidated-execution-request.md`, statements in `e4-b2/sql/v2/`.
 
 **Cleanup additions:** disposable test user `agent-test+6e6bbd86@example.com` (removed by the platform at turn end; its in-app notices to administrators remain). S1 trigger and function are permanent controls.
+
+**Regression after the S1 batch (2 Dec 06:04 UTC):** vitest 2,021 / 2,021 pass (223 files); typecheck exit 0; build OK; lint still fails on historical explicit-any only.
