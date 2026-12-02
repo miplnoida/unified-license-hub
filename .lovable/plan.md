@@ -1,6 +1,6 @@
 # S16 + DEF-E4-21 coordinated remediation, DEF-E4-23, S7 completion, regression, certification
 
-Your decisions of 15:09 IST are adopted as written. The project is in plan mode, so approving this card is what lets me start; no further plan follows.
+Your decisions of 15:09 and conditions of 15:16 IST are adopted as written. The project is in plan mode, so approving this card is what lets me start; no further plan follows.
 
 ## New findings from the wider search just run (read-only)
 
@@ -72,6 +72,13 @@ Finish `e4-b2/s7-final.md`: confirmed classification of the 58 reads, 11 views a
 ## Step 9 - Report
 
 Execution results for S16 and DEF-E4-21, positive and negative access verification, DEF-E4-23, regression figures, S7 readiness, case IDs executed, new totals, blockers.
+
+## Conditions added at 15:16 IST
+
+- S16 reviews both membership stores together with profile associations, point-of-contact mappings and effective role assignments; an ended, inactive, expired or future-dated membership must not regain access by any other path. Ended records stay readable for authorized reporting only. Read, create, update, submit, approve, download, export and direct API paths are each checked where they exist.
+- DEF-E4-21: the command-local grant uses no session flag, metadata or reusable bypass a caller could set. The predefined role is resolved inside the command; a missing, duplicate or unexpected mapping refuses the whole operation. If no suitable Primary User assignment permission exists, only this package stops and I present the exact options.
+- Tests exercise real authorization behaviour. The two-session test uses isolated synthetic fixtures, separate transactions and verified cleanup.
+- Independent functional cases start immediately, alongside the security work.
 
 ## Safeguards (unchanged)
 
