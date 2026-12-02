@@ -1,0 +1,48 @@
+A7 before and after values shown in the entry detail
+A8 export: security-events-2026-12-02.csv lines 501 | header: "event_time","event_type","user_id","ip_address","target_resource","detail"
+SWEEP /applications -> /applications | ['License Requests']
+SWEEP /admin/licensees -> /admin/licensees | ['Access Denied']
+SWEEP /returns/queue -> /returns/queue | ['Access Denied']
+SWEEP /reports -> /reports | ['Access Denied']
+SWEEP /admin/forms -> /admin/forms | ['Access Denied']
+SWEEP /admin/workflows -> /admin/workflows | ['404']
+SWEEP /admin/master-data -> /admin/master-data | ['Master Data Management']
+SWEEP /supervision/plans -> /supervision/plans | ['Access Denied']
+SWEEP /complaints -> /complaints | ['Access Denied']
+SWEEP /enforcement -> /enforcement | ['Access Denied']
+SWEEP /examinations -> /examinations | ['404']
+SWEEP /documents/registry -> /documents/registry | ['Access Denied']
+SWEEP /fpa/initiation -> /fpa/initiation | ['Access Denied']
+SWEEP /correspondence -> /correspondence | ['Access Denied']
+SWEEP /admin/regulators -> /admin/regulators | ['Regulator Management']
+SWEEP /admin/sectors -> /admin/sectors | ['404']
+SWEEP /settings/branding -> /settings/branding | ['Branding Settings', 'Logo & Identity', 'Header Navigation Menu']
+SWEEP /settings/security -> /settings/security | ['Security Settings', 'Password Policy', 'Session Management']
+SWEEP /admin/integration-logs -> /admin/integration-logs | ['Integration Logs', 'Filters', '0 record(s)']
+SWEEP /admin/notification-channel-health -> /admin/notification-channel-health | ['Access Denied']
+SWEEP /admin/fees -> /admin/fees | ['Access Denied']
+SWEEP /payments -> /payments | ['Payments & Receipts']
+SWEEP /admin/registration-review -> /admin/registration-review | ['Access Denied']
+SWEEP /entity/returns -> /returns/queue | ['Access Denied']
+SWEEP /admin/audit-export -> /admin/audit-export | ['Audit Log Export', 'New export', 'Recent exports']
+SWEEP /admin/case-audit -> /admin/case-audit | ['Case Audit Trail', 'Load a case', 'Timeline (0 events)']
+SWEEP /governance/ai/activity -> /governance/ai/activity | ['AI Activity Register']
+WEBUSER dialog:
+ - dialog "Add Licensee Web User":
+  - heading "Add Licensee Web User" [level=2]
+  - text: Licensee Entity *
+  - combobox: Select licensee entity
+  - paragraph: No active licensees found. Create one first.
+  - text: Full Name *
+  - textbox
+  - text: Email *
+  - textbox
+  - text: Password *
+  - textbox "Min 6 characters"
+  - text: User Type *
+  - combobox: Secondary User (data entry only)
+  - button "Cancel"
+  - button "Create User"
+  - button "Close":
+    - img
+    - text: Close

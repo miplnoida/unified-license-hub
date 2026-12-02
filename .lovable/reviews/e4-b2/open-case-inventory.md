@@ -382,7 +382,7 @@ Entry dependency: Open defect(s): DEF-E3-68, DEF-E3-69; QA staff sign-in (owner 
 | T19-01-C | My Work and assignment | Integration / persistence | Not tested | B |  |  |
 | T19-03-A | Package entitlement | Positive | Not tested | B |  |  |
 | T19-03-C | Package entitlement | Integration / persistence | Not tested | B |  |  |
-| T19-04-A | Audit and monitoring | Positive | Partial | A |  | DEF-E4-15, DEF-E4-16 |
+| T19-04-A | Audit and monitoring | Positive | PASS | A |  | DEF-E4-15, DEF-E4-16 |
 | T19-04-B | Audit and monitoring | Negative / exception | Partial | A |  | DEF-E4-16, DEF-E4-19 (fixed) |
 | T19-04-C | Audit and monitoring | Integration / persistence | Partial | A |  | DEF-E4-15 |
 | T19-05-A | Integration and retry | Positive | Not tested | B |  |  |

@@ -1,0 +1,12 @@
+A1 before: phone=+1 758 452 0142 dept=Information Security
+A1 save notice: Profile updated
+A2 persisted after reload
+A3 log heading: Activity Log (50 of 36771)
+   row: 12/2/2026, 1:18:51 PM Profile updated profile#5f810338 QA-E4 Administrator <qa-e4-admin@qa.olras.invalid> — View
+   row: 12/2/2026, 7:57:35 AM Security save role sec_role#a47f31ca QA-E4 Administrator <qa-e4-admin@qa.olras.invalid> — View
+   row: 12/2/2026, 7:57:35 AM Rbac action role management assign permissions role_management QA-E4 Administrator <qa-e4-admin@qa.olras.invalid> — View
+   row: 12/2/2026, 7:57:31 AM Security save role sec_role#a47f31ca QA-E4 Administrator <qa-e4-admin@qa.olras.invalid> — View
+   row: 12/2/2026, 7:57:31 AM Rbac action role management assign permissions role_management QA-E4 Administrator <qa-e4-admin@qa.olras.invalid> — View
+A4 detail: Profile updated profile_updated Timestamp 12/2/2026, 1:18:51 PM Actor QA-E4 Administrator <qa-e4-admin@qa.olras.invalid> Role — Entity profile#5f810338 Advanced details (raw JSON) Close
+A5 denied page shown
+A6 security event: 12/2/2026, 1:17:34 PM ACCESS DENIED medium — 5f810338 34.187.73.190 /admin/decision-authority {}

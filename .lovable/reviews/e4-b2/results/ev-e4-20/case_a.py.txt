@@ -1,0 +1,60 @@
+import asyncio, re, time
+from pathlib import Path
+from playwright.async_api import async_playwright, expect
+from lovable_playwright_defaults import signed_in_context
+S = Path(__file__).parent / "screenshots"; S.mkdir(exist_ok=True)
+expect.set_options(timeout=40_000)
+PHONE="+1 758 452 0177"; DEPT="Information Security and Assurance"
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(headless=True)
+        c = await signed_in_context(b, viewport={"width":1280,"height":1800})
+        page = await c.new_page()
+        page.on("pageerror", lambda e: print("PAGEERROR:", e))
+        try:
+            await page.goto("http://localhost:8080/profile", wait_until="domcontentloaded")
+            panel=page.get_by_role("tabpanel", name="Profile Details")
+            await expect(panel).to_be_visible()
+            boxes=panel.get_by_role("textbox")
+            await expect(boxes.nth(0)).to_have_value("QA-E4 Administrator")
+            print("A1 before: phone=%s dept=%s" % (await boxes.nth(2).input_value(), await boxes.nth(3).input_value()))
+            await boxes.nth(2).fill(PHONE); await boxes.nth(3).fill(DEPT)
+            await panel.get_by_role("button", name="Save Changes").click()
+            toast=page.get_by_role("region", name="Notifications alt+T").get_by_role("listitem").first
+            await expect(toast).to_be_visible()
+            print("A1 save notice:", await toast.inner_text())
+            await page.screenshot(path=str(S/"a1_profile_saved.png"))
+            await page.reload(wait_until="domcontentloaded")
+            boxes=page.get_by_role("tabpanel", name="Profile Details").get_by_role("textbox")
+            await expect(boxes.nth(2)).to_have_value(PHONE); await expect(boxes.nth(3)).to_have_value(DEPT)
+            print("A2 persisted after reload")
+            # activity log entry
+            await page.goto("http://localhost:8080/admin/audit-logs", wait_until="domcontentloaded")
+            table=page.get_by_role("table")
+            await expect(table).to_be_visible()
+            print("A3 log heading:", await page.get_by_role("heading", level=3).first.inner_text())
+            rows=table.get_by_role("row").filter(has_text="QA-E4 Administrator")
+            await expect(rows.first).to_be_visible()
+            for t in (await rows.all_inner_texts())[:6]: print("   row:", re.sub(r"\s+"," ",t))
+            prow=rows.filter(has_text=re.compile("profile", re.I)).first
+            await expect(prow).to_be_visible()
+            await prow.get_by_role("button", name="View").click()
+            dlg=page.get_by_role("dialog")
+            await expect(dlg).to_be_visible()
+            print("A4 detail:", re.sub(r"\s+"," ", await dlg.inner_text())[:1500])
+            await dlg.screenshot(path=str(S/"a4_log_detail.png"))
+            await page.keyboard.press("Escape")
+            # failure trace
+            await page.goto("http://localhost:8080/admin/decision-authority", wait_until="domcontentloaded")
+            await expect(page.get_by_role("heading", name="Access Denied")).to_be_visible()
+            print("A5 denied page shown")
+            await page.goto("http://localhost:8080/admin/security-events", wait_until="domcontentloaded")
+            ev=page.get_by_role("row").filter(has_text="/admin/decision-authority").first
+            await expect(ev).to_be_visible()
+            print("A6 security event:", re.sub(r"\s+"," ", await ev.inner_text()))
+            await page.screenshot(path=str(S/"a6_security_events.png"))
+        except Exception:
+            print("URL", page.url); print((await page.locator("body").aria_snapshot())[:5000]); await page.screenshot(path=str(S/"failure.png")); raise
+        finally:
+            await b.close()
+asyncio.run(main())

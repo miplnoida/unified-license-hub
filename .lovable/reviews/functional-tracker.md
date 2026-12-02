@@ -765,3 +765,16 @@ Record: `e4-b2/results/execution-2026-12-02-round4.md`. Evidence EV-E4-19.
 - DEF-E3-80 fixed on screen: "Create Primary/Secondary User" shown only with the user-creation permission; refusal in plain words. Browser retest pending.
 - DEF-E4-27 (low, backend) recorded.
 - Totals: 77 PASS / 34 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
+
+
+## 2 Dec 2026 round 5 (QA Security Administrator session)
+
+Session: qa-e4-admin@qa.olras.invalid via the preview (works from 13:12 UTC). Role: Security Administrator; no regulator; permissions only in roles, users (view/create/edit), activity log, security events, settings (view), AI panels (view). Evidence EV-E4-20.
+- T19-04-A Partial -> PASS: profile change, log entry with actor and earlier/new values, refused page recorded in Security Events, export; DEF-E4-15 and DEF-E4-16 closed by retest.
+- T19-04-B, T19-04-C stay Partial: need an institution/applicant session and a second staff session.
+- T02-05-C, T02-06-B/C, T16-01-C, T18-06-A, T19-01-A not completable on this account (next-role sign-in, officer, report or institution access).
+- Access sweep (27 addresses): 14 show the access notice as expected (licensees, returns queue, reports, forms, supervision plans, complaints, enforcement, documents, Fit & Proper, correspondence, channel health, fees, registration review). Opened though outside the remit: /applications, /payments (empty) - DEF-E4-28; settings and master data change buttons shown to a view-only role - DEF-E4-29.
+- Supervisory Plan retest not possible: /supervision/plans is refused for this role (needs two QA users with prudential permissions).
+- DEF-E3-80 retest not possible: /admin/licensees refused; "Add Web User" lists no institution for an account without a regulator.
+- Role needed per remaining group: licensing officer + approver (Batch C), prudential analyst + supervisor (E), conduct analyst + supervisor on QA-B1 (F), institution Primary/Secondary user (D, module 07), configuration administrator (Batch B T01), Super Administrator (T19-03 package).
+- Totals: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.

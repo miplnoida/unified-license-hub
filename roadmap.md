@@ -333,3 +333,8 @@
 - [ ] Next screen fixes while waiting: DEF-E3-69, DEF-E3-27 confirmation message.
 - [ ] Next consolidated request (backend): DEF-E4-27, DEF-E3-84, DEF-E3-17; membership one-Primary rule (v6 item A) still waiting. S7 and DEF-E4-26 get no further effort unless they block a case.
 - [ ] Daily management report; targets 130 / 190 / 245 / 300 / 345 reported against actual results.
+
+## 2 Dec 2026 round 5 (QA Security Administrator session)
+- [x] T19-04-A PASS; DEF-E4-15/16 closed by browser retest; access sweep recorded (EV-E4-20).
+- [ ] DEF-E4-28 (/applications, /payments open without permission) and DEF-E4-29 (change buttons for view-only settings access): screen fixes.
+- [ ] Waits on other QA sessions: Supervisory Plan retest (two prudential users), DEF-E3-80 retest, T19-04-B/C, T02-05-C, Batches B-G. Owner: password resets, QA-B1 responsibilities, sign in to the preview as each account.
