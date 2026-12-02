@@ -8,7 +8,7 @@ Functional certification leads from here (about 80% of effort); the remaining se
 - The open-case inventory still shows the earlier 75 / 26 split; it is brought in line with the tracker before the first batch report.
 - The four QA staff accounts (Officer, Supervisor, Analyst, Approver) still require a password change, so none of them can sign in.
 - Only QA-B1 Regulator exists. QA-B2 Regulator has not been created.
-- No QA staff account has a regulator assigned.
+- None of the five QA staff accounts has a regulator recorded on its profile.
 - The Primary User replacement fix, the S16 corrections and S7 are prepared but not applied.
 
 ## Your actions (one list, nothing else needed from you)
