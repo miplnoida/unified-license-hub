@@ -138,21 +138,21 @@ Entry dependency: Licensee portal Primary User (DEF-E3-80/51); public cases need
 |---|---|---|---|---|---|---|
 | T07-02-A | Service catalogue | Positive | Partial | A |  | DEF-E3-80, DEF-E3-51 |
 | T07-02-C | Service catalogue | Integration / persistence | Partial | A |  | DEF-E3-80, DEF-E3-51 |
-| T07-03-A | Membership and access letter | Positive | Blocked | G |  | DEF-E3-80, DEF-E3-51 |
-| T07-03-B | Membership and access letter | Negative / exception | Not tested | C | S16: ended/expired/future access refusal only (where the case uses an institution user) |  |
-| T07-03-C | Membership and access letter | Integration / persistence | Not tested | C |  |  |
+| T07-03-A | Membership and access letter | Positive | Partial | G |  | DEF-E3-80, DEF-E3-51 |
+| T07-03-B | Membership and access letter | Negative / exception | Partial | C | S16: ended/expired/future access refusal only (where the case uses an institution user) |  |
+| T07-03-C | Membership and access letter | Integration / persistence | Partial | C |  |  |
 | T07-04-A | Delegated preparation and signing | Positive | Not tested | C |  |  |
 | T07-04-B | Delegated preparation and signing | Negative / exception | Not tested | C | S16: ended/expired/future access refusal only (where the case uses an institution user) |  |
 | T07-04-C | Delegated preparation and signing | Integration / persistence | Not tested | C |  |  |
-| T07-05-A | Entity deadlines and F&P workspace | Positive | Not tested | C |  |  |
+| T07-05-A | Entity deadlines and F&P workspace | Positive | Partial | C |  |  |
 | T07-05-B | Entity deadlines and F&P workspace | Negative / exception | Not tested | C | S16: ended/expired/future access refusal only (where the case uses an institution user) |  |
 | T07-05-C | Entity deadlines and F&P workspace | Integration / persistence | Not tested | C |  |  |
 | T07-06-A | Examination and enforcement response | Positive | Not tested | C |  |  |
 | T07-06-B | Examination and enforcement response | Negative / exception | Not tested | C | S16: ended/expired/future access refusal only (where the case uses an institution user) |  |
 | T07-06-C | Examination and enforcement response | Integration / persistence | Not tested | C |  |  |
-| T07-07-A | Cross-entity and pre-licence boundary | Positive | Not tested | C |  |  |
+| T07-07-A | Cross-entity and pre-licence boundary | Positive | PASS (EV-E4-25) | C |  |  |
 | T07-07-B | Cross-entity and pre-licence boundary | Negative / exception | Partial | A | S16: ended/expired/future access refusal only (where the case uses an institution user) | DEF-E3-80 |
-| T07-07-C | Cross-entity and pre-licence boundary | Integration / persistence | Not tested | C |  |  |
+| T07-07-C | Cross-entity and pre-licence boundary | Integration / persistence | PASS (EV-E4-25, EV-E4-28) | C |  |  |
 
 ## 08 Fees, payments & reconciliation - 15 open (Partial 3, Not tested 12)
 
@@ -315,7 +315,7 @@ Entry dependency: Open defect(s): DEF-E3-46b, DEF-E3-84; QA staff sign-in (owner
 
 | Test ID | Capability | Scenario | Status | Batch | Held criterion | Gap |
 |---|---|---|---|---|---|---|
-| T16-01-C | Inbound correspondence | Integration / persistence | Partial | A |  | DEF-E3-46b, DEF-E3-84 |
+| T16-01-C | Inbound correspondence | Integration / persistence | PASS (EV-E4-26) | A |  | DEF-E3-46b, DEF-E3-84 |
 | T16-02-A | RFI thread | Positive | Not tested | F |  |  |
 | T16-02-B | RFI thread | Negative / exception | Not tested | F |  |  |
 | T16-02-C | RFI thread | Integration / persistence | Not tested | F |  |  |
@@ -383,8 +383,8 @@ Entry dependency: Open defect(s): DEF-E3-68, DEF-E3-69; QA staff sign-in (owner 
 | T19-03-A | Package entitlement | Positive | Not tested | B |  |  |
 | T19-03-C | Package entitlement | Integration / persistence | Not tested | B |  |  |
 | T19-04-A | Audit and monitoring | Positive | PASS | A |  | DEF-E4-15, DEF-E4-16 |
-| T19-04-B | Audit and monitoring | Negative / exception | Partial | A |  | DEF-E4-16, DEF-E4-19 (fixed) |
-| T19-04-C | Audit and monitoring | Integration / persistence | Partial | A |  | DEF-E4-15 |
+| T19-04-B | Audit and monitoring | Negative / exception | PASS (EV-E4-25) | A |  | DEF-E4-16, DEF-E4-19 (fixed) |
+| T19-04-C | Audit and monitoring | Integration / persistence | PASS (EV-E4-28) | A |  | DEF-E4-15 |
 | T19-05-A | Integration and retry | Positive | Not tested | B |  |  |
 | T19-05-B | Integration and retry | Negative / exception | Not tested | B |  |  |
 | T19-05-C | Integration and retry | Integration / persistence | Not tested | B |  |  |

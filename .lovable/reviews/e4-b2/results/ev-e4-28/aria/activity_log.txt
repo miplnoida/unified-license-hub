@@ -1,0 +1,40 @@
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Administration" [disabled]
+      - listitem:
+        - link "Security & Audit" [disabled]
+      - listitem:
+        - link "Audit Trail" [disabled]
+  - heading "Activity Logs" [level=1]:
+    - img
+    - text: Activity Logs
+  - paragraph: Searchable history of recorded platform actions.
+  - heading "Activity Log (0 of 36781)" [level=3]
+  - button "Clear filters"
+  - img
+  - 'textbox "Search loaded results (action, user, app #)…"': Marcia
+  - combobox: All categories
+  - combobox: All entities
+  - textbox:
+    - /placeholder: From
+  - textbox:
+    - /placeholder: To
+  - combobox: All users (in loaded results)
+  - table:
+    - rowgroup:
+      - row "Timestamp Action Entity User Role Details":
+        - columnheader "Timestamp"
+        - columnheader "Action"
+        - columnheader "Entity"
+        - columnheader "User"
+        - columnheader "Role"
+        - columnheader "Details"
+    - rowgroup:
+      - row "No audit logs found":
+        - cell "No audit logs found"
+  - button "Load more (36731 remaining)"

@@ -352,3 +352,11 @@
 - [ ] Owner: sign in to the preview as qa-s12-probe-1 or qa-s12-prelicence for applicant and pre-licence cases.
 - [ ] Owner answer pending: first Primary User of the QA institution (re-enable qa-e3-reg1, one portal account via the normal screen, or keep waiting).
 - [ ] Owner (administrator with fee rights): QA-B1 Licence Fee and QA-B1 Application Fee USD at /admin/fees.
+
+## Round 10 follow-ups (2 Dec 2026)
+- [x] Institution portal cases with qa-e3-primary: 5 new PASS, 4 moved to Partial; records updated (85/32/7/221/24).
+- [x] DEF-E4-30 Web Users listing fixed; [ ] institution tab browser retest (needs an account with Licence Holders access).
+- [x] DEF-E4-31 draft leak fixed on screen; [ ] server read rule (addendum in consolidated-approval-v6.md) waits on owner approval.
+- [ ] DEF-E4-32 Activity Logs actor name.
+- [ ] QA-B1 post-licence services and return setup: steps in qa-execution-prerequisites.md; wait on an authorised configuration account.
+- [ ] Staff-side steps (access request review, correspondence reply, returns review): wait on the four QA staff accounts.

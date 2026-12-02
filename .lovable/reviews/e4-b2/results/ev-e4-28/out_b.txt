@@ -1,0 +1,8 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Sandbox sign-in: restored the session from `lovable auth-session` (the app user signed in to the preview with this message) for qa-e4-admin@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-03 14:51:13 UTC).
+G1 activity log, search 'profile_updated': 8 rows
+    Timestamp Action Entity User Role Details
+    12/2/2026, 2:48:58 PM Profile updated profile#b8f800c9 b8f800c9-1c86-4801-a080-47f200a8aaed — View
+    12/2/2026, 2:22:04 PM Profile updated profile#b8f800c9 System — View
+    12/2/2026, 2:21:20 PM Profile updated profile#5f810338 System — View
+    12/2/2026, 2:20:28 PM Profile updated profile#b8f800c9 System — View

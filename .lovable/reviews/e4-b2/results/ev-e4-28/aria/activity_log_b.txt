@@ -1,0 +1,102 @@
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Administration" [disabled]
+      - listitem:
+        - link "Security & Audit" [disabled]
+      - listitem:
+        - link "Audit Trail" [disabled]
+  - heading "Activity Logs" [level=1]:
+    - img
+    - text: Activity Logs
+  - paragraph: Searchable history of recorded platform actions.
+  - heading "Activity Log (8 of 36781)" [level=3]
+  - button "Clear filters"
+  - img
+  - 'textbox "Search loaded results (action, user, app #)…"': profile_updated
+  - combobox: All categories
+  - combobox: All entities
+  - textbox:
+    - /placeholder: From
+  - textbox:
+    - /placeholder: To
+  - combobox: All users (in loaded results)
+  - table:
+    - rowgroup:
+      - row "Timestamp Action Entity User Role Details":
+        - columnheader "Timestamp"
+        - columnheader "Action"
+        - columnheader "Entity"
+        - columnheader "User"
+        - columnheader "Role"
+        - columnheader "Details"
+    - rowgroup:
+      - row "12/2/2026, 2:48:58 PM Profile updated profile#b8f800c9 b8f800c9-1c86-4801-a080-47f200a8aaed — View":
+        - cell "12/2/2026, 2:48:58 PM"
+        - cell "Profile updated"
+        - cell "profile#b8f800c9"
+        - cell "b8f800c9-1c86-4801-a080-47f200a8aaed"
+        - cell "—"
+        - cell "View":
+          - button "View"
+      - row "12/2/2026, 2:22:04 PM Profile updated profile#b8f800c9 System — View":
+        - cell "12/2/2026, 2:22:04 PM"
+        - cell "Profile updated"
+        - cell "profile#b8f800c9"
+        - cell "System"
+        - cell "—"
+        - cell "View":
+          - button "View"
+      - row "12/2/2026, 2:21:20 PM Profile updated profile#5f810338 System — View":
+        - cell "12/2/2026, 2:21:20 PM"
+        - cell "Profile updated"
+        - cell "profile#5f810338"
+        - cell "System"
+        - cell "—"
+        - cell "View":
+          - button "View"
+      - row "12/2/2026, 2:20:28 PM Profile updated profile#b8f800c9 System — View":
+        - cell "12/2/2026, 2:20:28 PM"
+        - cell "Profile updated"
+        - cell "profile#b8f800c9"
+        - cell "System"
+        - cell "—"
+        - cell "View":
+          - button "View"
+      - row "12/2/2026, 2:19:57 PM Profile updated profile#5f810338 System — View":
+        - cell "12/2/2026, 2:19:57 PM"
+        - cell "Profile updated"
+        - cell "profile#5f810338"
+        - cell "System"
+        - cell "—"
+        - cell "View":
+          - button "View"
+      - row "12/2/2026, 2:16:06 PM Profile updated profile#5f810338 System — View":
+        - cell "12/2/2026, 2:16:06 PM"
+        - cell "Profile updated"
+        - cell "profile#5f810338"
+        - cell "System"
+        - cell "—"
+        - cell "View":
+          - button "View"
+      - row "12/2/2026, 2:15:29 PM Profile updated profile#5f810338 System — View":
+        - cell "12/2/2026, 2:15:29 PM"
+        - cell "Profile updated"
+        - cell "profile#5f810338"
+        - cell "System"
+        - cell "—"
+        - cell "View":
+          - button "View"
+      - row "12/2/2026, 1:18:51 PM Profile updated profile#5f810338 QA-E4 Administrator <qa-e4-admin@qa.olras.invalid> — View":
+        - cell "12/2/2026, 1:18:51 PM"
+        - cell "Profile updated"
+        - cell "profile#5f810338"
+        - cell "QA-E4 Administrator <qa-e4-admin@qa.olras.invalid>"
+        - cell "—"
+        - cell "View":
+          - button "View"
+  - button "Load more (36731 remaining)"

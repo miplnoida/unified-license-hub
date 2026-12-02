@@ -1,0 +1,203 @@
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home" [expanded]:
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work" [expanded]:
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation":
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector QA-B1 Sector":
+    - img
+    - text: Sector QA-B1 Sector
+  - button "Notifications":
+    - img
+  - button "M Ms. Marcia Joseph Regulated Entity User, Applicant":
+    - text: M
+    - paragraph: Ms. Marcia Joseph
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Licences":
+          - /url: /licenses
+      - listitem:
+        - link "LIC-2026-000168" [disabled]
+  - link "Back to My Licenses":
+    - /url: /licenses
+    - img
+    - text: Back to My Licenses
+  - heading "License LIC-2026-000168" [level=1]
+  - paragraph: QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited
+  - button "Download Certificate":
+    - img
+    - text: Download Certificate
+  - text: Active
+  - heading "License Details" [level=3]
+  - paragraph: License Number
+  - paragraph: LIC-2026-000168
+  - paragraph: Type
+  - paragraph: QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited
+  - paragraph: Issued
+  - paragraph: 12/1/2026
+  - paragraph: Valid From
+  - paragraph: 12/1/2026
+  - paragraph: Valid Until
+  - paragraph: 11/30/2028
+  - heading "Licence Term History" [level=3]:
+    - img
+    - text: Licence Term History
+  - paragraph: Renewal cycle
+  - paragraph: annual
+  - paragraph: Term length
+  - paragraph: 365 days
+  - paragraph: Renewal window
+  - paragraph: 90 days before expiry
+  - paragraph: Grace period
+  - paragraph: 30 days
+  - text: "Policy source: platform default · verification step required"
+  - paragraph: No term history recorded.
+  - heading "Licence Conditions" [level=3]:
+    - img
+    - text: Licence Conditions
+  - paragraph: No conditions attached to this licence.
+  - heading "Action History" [level=3]
+  - text: reinstate
+  - paragraph: 12/1/2026, 8:53:01 AM
+  - paragraph: suspended → active
+  - paragraph: "\"Licence reinstated: suspension conditions met and verified against the validated corrective action RA-2026-00341.\""
+  - text: complete reinstatement verification
+  - paragraph: 12/1/2026, 8:52:03 AM
+  - paragraph: suspended → suspended
+  - paragraph: "\"Verification complete: ageing report evidence for 24-28 November reviewed; suspension conditions met.\""
+  - text: begin reinstatement
+  - paragraph: 12/1/2026, 8:50:43 AM
+  - paragraph: suspended → suspended
+  - paragraph: "\"Institution confirmed daily ageing monitoring is operating; conditions for lifting the suspension are met.\""
+  - text: suspend
+  - paragraph: 12/1/2026, 8:49:34 AM
+  - paragraph: active → suspended
+  - paragraph: "\"Licence suspended for 30 days pending confirmation that withdrawal processing meets the service standard.\""
+  - text: complete evidence review
+  - paragraph: 12/1/2026, 8:48:13 AM
+  - paragraph: active → active
+  - paragraph: "\"Evidence reviewed: breach established under ENF-2026-00017; remediation validated. Recommend a 30-day suspension is not required; refer to decision maker.\""
+  - text: close representation window
+  - paragraph: 12/1/2026, 8:47:16 AM
+  - paragraph: active → active
+  - paragraph: "\"Representations received and considered; representation period closed.\""
+  - text: record representation
+  - paragraph: 12/1/2026, 8:46:16 AM
+  - paragraph: active → active
+  - paragraph: "\"Institution's written representations received by hand on 1 December 2026; it accepts the breach and points to completed remediation.\""
+  - text: issue notice
+  - paragraph: 12/1/2026, 8:45:32 AM
+  - paragraph: active → active
+  - paragraph: "\"Notice of proposed suspension issued; the institution may make representations within 14 days.\""
+  - text: begin suspension
+  - paragraph: 12/1/2026, 8:42:24 AM
+  - paragraph: active → active
+  - paragraph: "\"Suspension review opened following enforcement decision ENF-2026-00017 (breach established).\""
+  - text: approve renewal
+  - paragraph: 12/1/2026, 6:08:11 AM
+  - paragraph: active → active
+  - paragraph: "\"Renewal approved: annual obligations reviewed, no open conditions, fees or enforcement matters on the licence.\""
+  - text: start renewal
+  - paragraph: 12/1/2026, 5:43:33 AM
+  - paragraph: active → active
+  - paragraph: "\"Renewal opened ahead of the annual term end at the licensee's request.\""

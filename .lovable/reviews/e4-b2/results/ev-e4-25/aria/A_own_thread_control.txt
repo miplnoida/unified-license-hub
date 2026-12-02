@@ -1,0 +1,186 @@
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home" [expanded]:
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work" [expanded]:
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation":
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector QA-B1 Sector":
+    - img
+    - text: Sector QA-B1 Sector
+  - button "Notifications, 1 unread":
+    - img
+    - text: "1"
+  - button "M Ms. Marcia Joseph Regulated Entity User, Applicant":
+    - text: M
+    - paragraph: Ms. Marcia Joseph
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Correspondence":
+          - /url: /entity/correspondence
+      - listitem:
+        - link "COR-2026-000018" [disabled]
+  - link "Back to my correspondence":
+    - /url: /entity/correspondence
+    - img
+    - text: Back to my correspondence
+  - heading "Notification of change of registered office address" [level=1]
+  - paragraph: COR-2026-000018 · last activity 01 Dec 2026, 07:29 am
+  - text: Assigned
+  - img
+  - text: Received
+  - img
+  - text: Classified
+  - img
+  - text: Assigned
+  - img
+  - text: Under Review
+  - img
+  - text: Approved
+  - img
+  - text: Responded
+  - img
+  - text: Closed
+  - heading "Summary" [level=3]
+  - text: Institution notifies a change of registered office effective 15 December 2026.
+  - heading "Conversation" [level=3]
+  - text: Marlon Etienne External sender Inbound Visible to entity Dec 1, 2026, 7:29 AM We write to notify the Authority that our registered office will move to 14 Jeremie Street, Castries with effect from 15 December 2026.
+  - paragraph: Your drafts
+  - text: The Authority acknowledges your notification of the change of registered office effective 15 December 2026. Please file the certified notice of change within 14 days.
+  - button "Edit":
+    - img
+    - text: Edit
+  - button:
+    - img
+  - text: Write a reply to the regulator 0 / 5000
+  - button "Bold":
+    - img
+  - button "Italic":
+    - img
+  - button "Underline":
+    - img
+  - button "Bulleted list":
+    - img
+  - button "Numbered list":
+    - img
+  - textbox "Write your message…"
+  - button "Choose File"
+  - button "Preview" [disabled]
+  - button "Save draft"
+  - button "Send":
+    - img
+    - text: Send
+  - heading "Documents" [level=3]
+  - paragraph: No attachments on this thread.
+  - list
+  - button "Choose File"
+  - img
+  - text: Re-uploading a file with the same name creates a new version.
+  - heading "Details" [level=3]
+  - text: Category General Channel email Stage Open conversation Response due 11 Dec 2026, 07:29 am Service level on track Waiting on regulator Next action Review inbound message and respond Handled by Registry
+  - heading "Delivery evidence" [level=3]
+  - text: email Received Received 01 Dec 2026, 07:29 am
+  - heading "Progress history" [level=3]
+  - list:
+    - listitem:
+      - img
+      - text: "THREAD_CREATED QA-E1 Analyst · Staff · 1 day ago Type: general_correspondence · Module: general · Channel: email"

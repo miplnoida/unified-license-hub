@@ -1,0 +1,23 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+START_UTC 2026-12-02T14:49:50.341716+00:00
+U0 authorised users tab: Name Email Role Status Approved Ms. Marcia Joseph qa-e3-primary@qa.olras.invalid Primary RepresentativePrimary Approved 02 Dec 2026 User access requests Request user change Change Primary User Reference Request User Status Submitted No requests yet
+U1 refused without letter
+U2 refused without reason
+U3 refused without role
+   role chosen: Authorized Representative
+U4 refused without name and email
+U5 request submitted: toast shown
+U6 request listed: UAR-2026-7254A7BA Add user Mr. Darnell Felix qa-e3-secondary@qa.olras.invalid Submitted 02 Dec 2026 Withdraw
+U7 request persists after reload: UAR-2026-7254A7BA Add user Mr. Darnell Felix qa-e3-secondary@qa.olras.invalid Submitted 02 Dec 2026 Withdraw
+U8 letter opens in new tab; private signed link: False | host 
+U9 withdrawn: UAR-2026-7254A7BA Add user Mr. Darnell Felix qa-e3-secondary@qa.olras.invalid Withdrawn 02 Dec 2026 
+U10 withdrawn state persists after reload: UAR-2026-7254A7BA Add user Mr. Darnell Felix qa-e3-secondary@qa.olras.invalid Withdrawn 02 Dec 2026 
+C1 officer's unsent draft shown to institution: False | 'Your drafts' block shown: False
+C2 own draft saved and listed under 'Your drafts'
+C3 own draft persists after reload; block text: Your drafts Draft note: confirm filing date with the company secretary before sending. Edit
+C4 own draft discarded
+C5 reply sent: toast 'Message sent'
+C6 reply shown in conversation after reload
+C7 thread details after reply: 
+C8 list row: COR-2026-000018 Notification of change of registered office address1 new General 02 Dec 2026, 02:50 pm 11 Dec 2026, 07:29 am Regulator Open Open
+END_UTC 2026-12-02T14:50:33.450097+00:00

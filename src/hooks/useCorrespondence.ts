@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { readableMessages } from '@/lib/correspondenceDrafts';
 import { supabase } from '@/integrations/supabase/client';
 
 export type CorrespondenceStatus =
@@ -284,6 +285,8 @@ export function useCorrespondenceThread(id?: string) {
     enabled: !!id,
     queryKey: ['correspondence-thread', id],
     queryFn: async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const readerId = sessionData?.session?.user?.id ?? null;
       const [thread, messages, attachments, events, participants] = await Promise.all([
         (supabase as any).from(TABLE).select('*').eq('id', id).maybeSingle(),
         (supabase as any).from('correspondence_messages').select('*').eq('thread_id', id).order('sent_at', { ascending: true }),
@@ -295,7 +298,8 @@ export function useCorrespondenceThread(id?: string) {
       if (!thread.data) throw new Error('Correspondence not found or not accessible.');
       return {
         thread: thread.data as CorrespondenceThread,
-        messages: (messages.data ?? []) as CorrespondenceMessage[],
+        // Another party's unsent draft is dropped before any screen can render it.
+        messages: readableMessages((messages.data ?? []) as CorrespondenceMessage[], readerId),
         attachments: (attachments.data ?? []) as CorrespondenceAttachment[],
         events: (events.data ?? []) as CorrespondenceEvent[],
         participants: (participants.data ?? []) as CorrespondenceParticipant[],

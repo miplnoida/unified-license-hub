@@ -1,0 +1,42 @@
+- region "Notifications alt+T":
+  - list:
+    - listitem:
+      - img
+      - text: Name and email are required
+    - listitem:
+      - img
+      - text: Select a role
+    - listitem:
+      - img
+      - text: Please give a reason
+    - listitem:
+      - img
+      - text: Please attach the signed authorisation letter
+- dialog "Request user change":
+  - heading "Request user change" [level=2]
+  - paragraph: Attach an authorisation letter signed by an authorised signatory. The regulator reviews and approves the change.
+  - text: Request type
+  - combobox: Add a new user
+  - text: Full name
+  - textbox: Mr. Darnell Felix
+  - text: Email
+  - textbox: qa-e3-secondary@qa.olras.invalid
+  - text: Phone
+  - textbox: +1 758 452 0148
+  - text: Position / title
+  - textbox: Finance Officer
+  - text: Role
+  - combobox: Authorized Representative
+  - text: Requested effective date (optional)
+  - textbox
+  - text: Reason
+  - textbox: Mr. Felix prepares the quarterly prudential returns and needs portal access to draft filings for the Primary User's sign-off.
+  - text: Authorisation letter (required, max 20 MB)
+  - button "Choose File"
+  - text: Supporting documents (optional)
+  - button "Choose File"
+  - button "Cancel"
+  - button "Submit request"
+  - button "Close":
+    - img
+    - text: Close

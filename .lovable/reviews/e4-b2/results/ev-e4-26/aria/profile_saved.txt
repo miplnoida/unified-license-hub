@@ -1,0 +1,168 @@
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home" [expanded]:
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation":
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector QA-B1 Sector":
+    - img
+    - text: Sector QA-B1 Sector
+  - button "Notifications, 1 unread":
+    - img
+    - text: "1"
+  - button "M Ms. Marcia Joseph Regulated Entity User, Applicant":
+    - text: M
+    - paragraph: Ms. Marcia Joseph
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "My profile" [disabled]
+  - heading "Profile" [level=1]
+  - paragraph: Manage your account information and security settings.
+  - tablist:
+    - tab "Profile Details" [selected]:
+      - img
+      - text: Profile Details
+    - tab "Change Password":
+      - img
+      - text: Change Password
+    - tab "Notifications":
+      - img
+      - text: Notifications
+  - tabpanel "Profile Details":
+    - heading "Personal Information" [level=3]
+    - button "Save Changes":
+      - img
+      - text: Save Changes
+    - text: M
+    - heading "Ms. Marcia Joseph" [level=3]
+    - text: licensee_primary
+    - button "Change Photo":
+      - img
+      - text: Change Photo
+    - text: Full Name
+    - textbox: Ms. Marcia Joseph
+    - text: Email Address
+    - textbox [disabled]: qa-e3-primary@qa.olras.invalid
+    - text: Phone Number
+    - textbox: +1 758 452 0147
+    - text: Department
+    - textbox: Compliance
+    - text: Bio
+    - textbox "Brief description..."
+    - heading "Account Roles" [level=3]
+    - paragraph: Primary User access and PPOC mappings are distinct. PPOC rights only apply through explicit admin mappings — not from your profile role.
+    - paragraph: Primary User
+    - paragraph: Account owner with direct access to your own licensee entity.
+    - text: "Yes"
+    - paragraph: PPOC (Principal Point of Contact)
+    - paragraph: Active only through admin-managed PPOC mappings.
+    - text: "No"
+    - heading "Security" [level=3]
+    - img
+    - paragraph: Two-Factor Authentication
+    - paragraph: Not enabled
+    - switch "Toggle two-factor authentication"
+    - img
+    - paragraph: Active Sessions
+    - paragraph: Manage devices signed in to your account
+    - button "Manage"

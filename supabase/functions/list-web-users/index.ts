@@ -28,11 +28,26 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Fetch all profiles
-    const { data: profiles, error } = await supabaseAdmin
-      .from("profiles")
-      .select("*")
-      .order("created_at", { ascending: false });
+    // Optional narrowing to one institution (institution Web Users tab).
+    // Without it the behaviour is unchanged: every account is returned.
+    let licenseeId: string | null = null;
+    if (req.method === "POST") {
+      const body = await req.json().catch(() => null);
+      const raw = body && typeof body === "object" ? (body as Record<string, unknown>).licensee_id : undefined;
+      if (raw !== undefined && raw !== null) {
+        if (typeof raw !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) {
+          return new Response(JSON.stringify({ error: "licensee_id must be a valid identifier" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        licenseeId = raw;
+      }
+    }
+
+    let query = supabaseAdmin.from("profiles").select("*");
+    if (licenseeId) query = query.eq("licensee_id", licenseeId);
+    const { data: profiles, error } = await query.order("created_at", { ascending: false });
 
     if (error) {
       return new Response(JSON.stringify({ error: error.message }), {

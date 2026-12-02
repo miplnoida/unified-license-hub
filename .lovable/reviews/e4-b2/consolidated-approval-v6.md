@@ -13,3 +13,32 @@ Owner actions requested:
 - Conduct Analyst and Conduct Supervisor assignments and regulator, as listed in the round-3 record.
 - Regulator assignments for the QA staff accounts (complaint attachments by staff now require regulator scope).
 - Apex Commercial Bank has two approved Primary memberships (one without an account profile): decide which stays.
+
+## Addendum, 2 Dec 2026: DEF-E4-31 correspondence drafts (prepared, NOT applied)
+
+Problem: `corr_messages_read` lets anyone who can see a thread read every non-internal message, including another person's unsent draft. An institution user could read an officer's draft reply through the API (the screens no longer display it).
+
+Apply:
+```sql
+DROP POLICY corr_messages_read ON public.correspondence_messages;
+CREATE POLICY corr_messages_read ON public.correspondence_messages
+  FOR SELECT TO authenticated
+  USING (
+    correspondence_thread_visible(thread_id, auth.uid())
+    AND ((is_internal_note = false) OR is_internal_staff(auth.uid()))
+    AND ((is_draft = false) OR (author_id = auth.uid()) OR is_internal_staff(auth.uid()))
+  );
+```
+Rollback:
+```sql
+DROP POLICY corr_messages_read ON public.correspondence_messages;
+CREATE POLICY corr_messages_read ON public.correspondence_messages
+  FOR SELECT TO authenticated
+  USING (
+    correspondence_thread_visible(thread_id, auth.uid())
+    AND ((is_internal_note = false) OR is_internal_staff(auth.uid()))
+  );
+```
+Effect: staff behaviour unchanged; an institution user reads sent messages and only their own drafts. Check after applying: as qa-e3-primary, the draft on COR-2026-000018 is not returned; own draft save/edit/discard still works.
+
+Also noted, no change proposed yet: `list-web-users` returns every account to any holder of user-management view, without regulator scope.

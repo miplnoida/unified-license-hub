@@ -1,0 +1,5 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Sandbox sign-in: restored the session from `lovable auth-session` (the app user signed in to the preview with this message) for qa-e4-admin@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-03 14:51:13 UTC).
+signed in as: Search... ⌘K Q QA-E4 Administrator Analyst
+W1 institution record page: Home Licensing & Authorisation Licences Licence Holders Entity Access Denied You don't have permission to access this page. Please contact your administrator if you believe this is an error. Go to Dashboard
+W2 Licensee Web Users page, search 'qa-e3-primary': ['NAME USER TYPE LICENSEE ENTITY ROLE CREATED STATUS ', 'MMJ Ms. Marcia Joseph qa-e3-primary@qa.olras.invalid Primary QA-E3 Registration Applicant Ltd Primary User 12/2/2026 Active ']

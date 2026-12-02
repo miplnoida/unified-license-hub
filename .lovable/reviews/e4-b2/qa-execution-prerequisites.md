@@ -65,3 +65,26 @@ Not needed to start. Steps unchanged in `../e4-b1/owner-actions-qa-b2.md` (Files
 - Only records named QA-B1 or QA-E3/E4 are created or changed.
 - Not touched: Branding, Security and other shared settings, genuine master data, existing workflows, existing notification templates, subscription package.
 - Needs separate approval before running: publishing a workflow or form that is not QA-scoped; editing a shared notification template or event; changing master data types used by genuine forms; activating any scheduler; changing the subscription package (T19-03).
+
+## QA-B1 post-licence services and returns: normal-screen steps (prepared 2 Dec 2026, not applied)
+
+Findings (read-only): QA-B1 Sub-Sector has one service, "QA-B1 Service Edited", status inactive, and no post-licence form linked to it. The QA sector has no return definition and no obligation rule, so QA-E3 has 0 obligations. qa-e4-admin cannot open the form or return setup pages (Access Denied), so these steps need an account that already holds configuration rights (matrix: Regulatory Data Administrator / Workflow Administrator), with QA-B1 selected as the active regulator and sector throughout. Field names below follow the route and data structure; confirm the exact labels on screen.
+
+### A. Post-licence services (renewal, variation, surrender)
+1. Administration, Master configuration, Services (`/admin/masters/services`), Services tab. Filter to QA-B1 Sector / QA-B1 Sub-Sector.
+2. Add three services under QA-B1 Sub-Sector, status Active: "QA-B1 Licence Renewal", "QA-B1 Licence Variation", "QA-B1 Voluntary Surrender". Leave "QA-B1 Service Edited" as it is.
+3. Administration, Form Management, Post-License tab (`/admin/forms?tab=post_license`). For each service create one post-licence form scoped to QA-B1 Sector / QA-B1 Sub-Sector and that service (copy the fields of an existing renewal, variation and surrender form rather than editing the original), then publish it.
+4. Check on Administration, Service completeness (`/admin/service-completeness`) that the three QA-B1 services show forms, workflow and fee as complete. Use the existing QA-B1 workflow; the existing QA-B1 Application Fee (XCD 10.00) is the only fee, so add a QA-B1 fee item at `/admin/fees` only if a case needs a renewal or variation fee.
+5. Result to expect: the Primary User's "New Post-License Application" page lists the three services for LIC-2026-000168.
+
+Not to be touched: services, forms, workflows or fees of any genuine sector.
+
+### B. Returns for the QA sector
+1. Administration, Returns & Prudential, Return Types (`/admin/returns/types`): add "QA-B1 Quarterly Prudential Return".
+2. Return Configurations (`/admin/returns/configurations`): one configuration for that type, regulator QA-B1, frequency Quarterly, due 30 days after period end, declaration required, with one QA-B1 return form attached (copy of an existing quarterly form, QA-B1 scope).
+3. Cut-off and Due Dates (`/admin/returns/cutoff`, `/admin/returns/due-dates`): period Q4 2026 (1 Oct to 31 Dec 2026), due 30 Jan 2027; add one already-open period (Q3 2026, due date in the future) so a filing can be started now.
+4. Validations (`/admin/returns/validations`): one required-field rule and one arithmetic rule (total = sum of parts) on the QA-B1 form.
+5. Reporting obligations (`/returns/configuration`, which opens Regulatory Data Model, Reporting): one obligation rule linking the return to QA-B1 Sector, "requires active licence" on. Then on Returns, Obligations (`/returns/obligations`) confirm QA-E3 Registration Applicant Ltd shows the obligation.
+6. Result to expect: the Primary User's "New Return" lists the QA-B1 return and the obligations calendar shows the period.
+
+Cannot be isolated, needs separate approval before use: late-fee tiers, shared return notification templates, and the schedule/sweep that generates periods and reminders (scheduler stays off; periods are added by hand as in step 3).

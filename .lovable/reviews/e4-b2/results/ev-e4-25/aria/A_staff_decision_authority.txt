@@ -1,0 +1,130 @@
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home" [expanded]:
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work" [expanded]:
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation" [expanded]:
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector QA-B1 Sector":
+    - img
+    - text: Sector QA-B1 Sector
+  - button "Notifications, 1 unread":
+    - img
+    - text: "1"
+  - button "M Ms. Marcia Joseph Regulated Entity User, Applicant":
+    - text: M
+    - paragraph: Ms. Marcia Joseph
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Administration" [disabled]
+      - listitem:
+        - link "People & Access" [disabled]
+      - listitem:
+        - link "Roles":
+          - /url: /admin/roles
+      - listitem:
+        - link "Decision authority" [disabled]
+  - img
+  - heading "Access Denied" [level=1]
+  - paragraph: You don't have permission to access this page. Please contact your administrator if you believe this is an error.
+  - link "Go to Dashboard":
+    - /url: /dashboard

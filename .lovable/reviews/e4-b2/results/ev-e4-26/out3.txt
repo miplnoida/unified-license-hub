@@ -1,0 +1,10 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+START_UTC 2026-12-02T14:53:40.152563+00:00
+X {"name": "submit with empty letter (own institution)", "status": 400, "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"An authorisation letter is required\"}"}
+X {"name": "submit with a letter path outside own institution folder", "status": 400, "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"An authorisation letter is required\"}"}
+X {"name": "submit with unknown request type", "status": 400, "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"Unknown request type\"}"}
+X {"name": "review own withdrawn request (staff action)", "status": 403, "body": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"You do not have permission to review portal access requests\"}"}
+X {"name": "decide own withdrawn request (staff action)", "status": 403, "body": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"You do not have permission to decide portal access requests\"}"}
+X {"name": "withdraw an already withdrawn request", "status": 403, "body": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Only your own unreviewed request can be withdrawn\"}"}
+X {"name": "read another institution's self profile", "status": 403, "body": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not a member of this entity\"}"}
+END_UTC 2026-12-02T14:53:50.185910+00:00

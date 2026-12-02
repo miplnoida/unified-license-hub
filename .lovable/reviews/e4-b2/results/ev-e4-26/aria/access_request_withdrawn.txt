@@ -1,0 +1,178 @@
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home" [expanded]:
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work" [expanded]:
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation":
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector QA-B1 Sector":
+    - img
+    - text: Sector QA-B1 Sector
+  - button "Notifications":
+    - img
+  - button "M Ms. Marcia Joseph Regulated Entity User, Applicant":
+    - text: M
+    - paragraph: Ms. Marcia Joseph
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "My Work" [disabled]
+      - listitem:
+        - link "My Institution" [disabled]
+  - heading "My Institution" [level=1]
+  - paragraph: Your institution's details as recorded by the regulator
+  - img
+  - heading "QA-E3 Registration Applicant Ltd" [level=3]
+  - text: Active
+  - paragraph: Sector
+  - paragraph: QA-B1 Sector
+  - paragraph: Sub-sector
+  - paragraph: QA-B1 Sub-Sector
+  - paragraph: Lead regulator
+  - paragraph: —
+  - paragraph: On register since
+  - paragraph: 01 Dec 2026
+  - tablist:
+    - tab "Licences (1)"
+    - tab "Key persons (0)"
+    - tab "Authorised users (1)" [selected]
+  - tabpanel "Authorised users (1)":
+    - table:
+      - rowgroup:
+        - row "Name Email Role Status Approved":
+          - columnheader "Name"
+          - columnheader "Email"
+          - columnheader "Role"
+          - columnheader "Status"
+          - columnheader "Approved"
+      - rowgroup:
+        - row "Ms. Marcia Joseph qa-e3-primary@qa.olras.invalid Primary Representative Primary Approved 02 Dec 2026":
+          - cell "Ms. Marcia Joseph"
+          - cell "qa-e3-primary@qa.olras.invalid"
+          - cell "Primary Representative Primary"
+          - cell "Approved"
+          - cell "02 Dec 2026"
+    - heading "User access requests" [level=3]
+    - button "Request user change":
+      - img
+      - text: Request user change
+    - button "Change Primary User":
+      - img
+      - text: Change Primary User
+    - table:
+      - rowgroup:
+        - row "Reference Request User Status Submitted":
+          - columnheader "Reference"
+          - columnheader "Request"
+          - columnheader "User"
+          - columnheader "Status"
+          - columnheader "Submitted"
+          - columnheader
+      - rowgroup:
+        - row "UAR-2026-7254A7BA Add user Mr. Darnell Felix qa-e3-secondary@qa.olras.invalid Withdrawn 02 Dec 2026":
+          - cell "UAR-2026-7254A7BA"
+          - cell "Add user"
+          - cell "Mr. Darnell Felix qa-e3-secondary@qa.olras.invalid"
+          - cell "Withdrawn"
+          - cell "02 Dec 2026"
+          - cell:
+            - button:
+              - img

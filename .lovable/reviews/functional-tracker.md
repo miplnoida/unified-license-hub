@@ -829,3 +829,35 @@ Owner approved one new QA portal account via the normal Web Users screen. Browse
 
 - New observations: candidate DEF-E4-30 (creator's Web Users list does not show the user just created); QA-B1 has no post-licence service configured, so post-licence journeys wait on configuration.
 - Totals: 80 PASS / 31 Partial / 8 Blocked / 226 Not tested / 24 Frozen. Workbook update due with the next batch.
+
+## Round 10 (2 Dec 2026, 14:32-15:00 UTC): institution portal execution, two defects fixed
+
+Sessions: qa-e3-primary (institution Primary User, normal sign-in) and qa-e4-admin (read-only checks). Only QA-E3 records and the Primary User's own profile were changed, through the normal screens. No e-mail sent (2 notices queued, both held as QA origin), no payment, no publishing, no role, account or Primary User change, no access request reviewed or decided. Apex Commercial Bank's pending request is still SUBMITTED.
+
+| Case | Result | What was done |
+|---|---|---|
+| T07-07-A Cross-entity boundary, positive | **PASS** (EV-E4-25; was Not tested) | Other institution's licence, thread and filing refused by direct address; 8 staff pages refused; server returns only own records. |
+| T07-07-C Cross-entity boundary, persistence | **PASS** (EV-E4-25, EV-E4-28; was Not tested) | Same refusals after reload and in a second sign-in; 16 refusal events stored and visible to the Security Administrator. |
+| T16-01-C Inbound correspondence, persistence | **PASS** (EV-E4-26; was Partial) | Institution reply on COR-2026-000018 sent, kept after reload, waiting party and held notices correct. |
+| T19-04-B Audit and monitoring, negative | **PASS** (EV-E4-25; was Partial) | Institution user reads no audit or security rows; refusals recorded. |
+| T19-04-C Audit and monitoring, persistence | **PASS** (EV-E4-28; was Partial) | Institution user's profile change and refusals visible to the Security Administrator and reconciled. |
+| T07-03-A Membership and access letter, positive | Partial (was Blocked) | First Primary User provisioned (EV-E4-23); access request submitted and withdrawn; staff approval not done. |
+| T07-03-B negative | Partial (was Not tested) | Screen and server refusals verified; S16 date-bound refusal held. |
+| T07-03-C persistence | Partial (was Not tested) | Request and withdrawal persist with events; staff-side reconciliation pending. |
+| T07-05-A Deadlines and F&P workspace, positive | Partial (was Not tested) | Pages open with correct empty states; no obligation or assessment request exists for QA-E3. |
+| T07-07-B negative | Partial (unchanged) | Write and service refusals added; only the S16 date-bound refusal remains. |
+
+Attempted, not runnable with this account alone: T07-04 (needs a secondary user), T07-05-B/C and T07-06 (no obligation, action or request exists), returns filing and post-licence requests (QA-B1 has no return rule and its one service is inactive).
+
+Features: F07-02, F16-01 and F19-04 now 3/3 (awaiting independent review); F07-07 2/3. Journeys: J07 Blocked to Partial; J04 portal hand-over demonstrated; J09 still Blocked (no return rules); J16 updated.
+
+Defects:
+- DEF-E4-30 Web Users listing: cause confirmed (direct read of the accounts table, empty for staff without an older role type). Fixed: tab reads through the permission-checked list service narrowed to the institution; failed read is shown as such and offers no create button. Service redeployed (rollback: previous file). Verified at the service and on Licensee Web Users as qa-e4-admin (EV-E4-27). Institution tab not retested in the browser: qa-e4-admin has no Licence Holders access.
+- DEF-E4-31 (new, High): an officer's unsent draft reply was shown to the institution user with Edit/Delete. Fixed on screen and browser-retested (EV-E4-26). The server read rule still returns the draft through the API: exact change in `e4-b2/consolidated-approval-v6.md` addendum, not applied.
+- DEF-E4-32 (new, Low): Activity Logs show an institution user as an account id.
+- DEF-E3-26 / DEF-E3-51: partly resolved (supported provisioning route works; no automatic provisioning at licence issue; no QA post-licence service). DEF-E3-80: permitted-user path browser-verified; non-permitted officer retest pending. DEF-E3-46b: institution screen wording verified.
+- Certificate storage rule (0052): institution user downloaded `license-certificate-LIC-2026-000168.pdf` in the browser.
+
+Regression: 2,132/2,132 tests; build clean. Workbook, queue, inventory and evidence register updated (EV-E4-21 to EV-E4-28).
+
+Totals: **85 PASS / 32 Partial / 7 Blocked / 221 Not tested / 24 Frozen** (369).

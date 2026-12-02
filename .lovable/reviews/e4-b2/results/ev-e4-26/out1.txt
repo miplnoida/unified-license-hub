@@ -1,0 +1,18 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+START_UTC 2026-12-02T14:48:47.835540+00:00
+P1 profile saved: toast 'Profile updated'
+P2 profile values persist after reload
+P3 notification preferences tab: SMS delivery unavailable SMS is not yet configured. An administrator must enable an SMS provider in Settings → Email & SMS before SMS notifications can be switched on. Regulatory guarantees Critical alerts are always shown in-app. Critical and high urgency notifications are always sent immediately and can never be batched into a digest. Mandatory notifications cannot be switched off or muted. Changes apply to notifications sent from now on. All modules Administration 6 notification types Notification In-App Email SMS Frequency Mute Escalation rule {{change_type}}: {{rule_name}} High Mandatory 
+N0 unread tab before: Unread
+1
+N1 after 'Mark all read': 'Unread'
+N2 unread stays cleared after reload
+N3 notice still listed under All
+N4 dashboard shows 0 unread notifications
+L1 certificate: {'download': 'license-certificate-LIC-2026-000168.pdf'} | messages: []
+R1 obligations calendar: Obligations calendar Return Period Due date Status Progress Version Action No obligations found
+R2 New Return -> /entity/returns | Home Returns Returns Regulatory returns, filings and obligations for your organisation New Return Acting as Primary Representative for QA-E3 Registration Applicant Ltd ACTIVE OBLIGATIONS 0 NEXT DUE None OVERDUE 0 CORRECTION REQUESTED 0 My Returns Obligations Calendar Obligations calendar Return Period Due date Status Progress Version Action No obligations found
+   dialog: New Return Start an eligible regulatory return for your organisation. There are currently no regulatory returns configured for your licensed sector. Cancel Start Return Close
+R3 dashboard 'Returns due' -> /entity/returns | Home Home Help & User Manual My Work Notifications My Institution My Licences My Returns My Appeals My Correspondence Information Requests Supervisory Actions My Payments Help & Support Licensing & Authorisation Applications Pre-Licensing Post-Licensing Return
+R4 post-licensing list: Home Applications My Applications View and manage your license applications New Application Total Requests 0 Approved 0 Pending 0 Rejected 0 Contains All Statuses Group By Export CSV Application # Applicant License Type Sector Sub Sector Category / Service Payment Application Status Licensee Status SLA Total SLA Date History Actions No applications found.
+END_UTC 2026-12-02T14:49:42.362468+00:00

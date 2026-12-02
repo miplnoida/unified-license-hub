@@ -17,6 +17,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { authorizedAction } from '@/lib/rbac/authorizedAction';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { describeCreateWebUserFailure } from '@/lib/webUserCreateFailure';
+import { loadEntityWebUsers, webUserCreateOffer } from '@/lib/webUsersListing';
 
 interface WebUsersTabProps {
   entityId: string;
@@ -26,6 +27,7 @@ interface WebUsersTabProps {
 export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) {
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -64,9 +66,13 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
   const [userMappings, setUserMappings] = useState<Record<string, MappingSummary[]>>({});
 
   const loadUsers = async () => {
-    const { data } = await supabase.from('profiles').select('*').eq('licensee_id', entityId).order('full_name');
-    const list = data || [];
+    // The accounts table is not readable by every authorised staff role, and a
+    // refused direct read looks like "no users". The permission-checked service
+    // is the single source, and a failed read is never an empty list.
+    const result = await loadEntityWebUsers(entityId);
+    const list = result.users;
     setUsers(list);
+    setLoadError(result.error);
     setLoading(false);
 
     // Load PPOC mappings for the listed users (read-only enrichment).
@@ -114,9 +120,9 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
 
   useEffect(() => { loadUsers(); }, [entityId]);
 
-  const hasPrimary = users.some(u => u.user_type === 'primary');
-  const userType = hasPrimary ? 'secondary' : 'primary';
-  const buttonLabel = hasPrimary ? 'Create Secondary User' : 'Create Primary User';
+  const createOffer = webUserCreateOffer(users, loadError);
+  const userType = createOffer === 'primary' ? 'primary' : 'secondary';
+  const buttonLabel = createOffer === 'primary' ? 'Create Primary User' : 'Create Secondary User';
 
   const resetForm = () => {
     setTitle('Mr.');
@@ -288,11 +294,11 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-lg"><Users2 className="h-5 w-5 text-primary" />Web Portal Users</CardTitle>
           {/* The server requires user_management.create (create-web-user); offer the action only to holders. */}
-          <PermissionGate module="user_management" action="create">
+          {createOffer && <PermissionGate module="user_management" action="create">
             <Button size="sm" data-rbac="user_management.create" onClick={() => setOpen(true)}>
               <Plus className="h-4 w-4 mr-1" />{buttonLabel}
             </Button>
-          </PermissionGate>
+          </PermissionGate>}
         </div>
       </CardHeader>
       <CardContent>
@@ -303,7 +309,13 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
         <p className="mb-3 text-xs text-muted-foreground">
           PPOC Mappings show additional licensees a user is authorized to act on. Manage them in Admin → PPOC Mapping.
         </p>
-        {filtered.length === 0 ? (
+        {loadError ? (
+          <div role="alert" className="text-center py-8 text-destructive">
+            <p className="font-medium">The users of this institution could not be loaded.</p>
+            <p className="text-sm text-muted-foreground mt-1">{loadError} No user can be added until the list is available.</p>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => { setLoading(true); loadUsers(); }}>Try again</Button>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground"><Users2 className="h-10 w-10 mx-auto mb-3 opacity-30" /><p>No web users linked to this entity.</p></div>
         ) : (
           <TooltipProvider delayDuration={200}>

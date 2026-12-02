@@ -38,3 +38,5 @@
 - CI typecheck resolves `tsgo` from the exact-pinned `@typescript/native-preview` devDependency, never from the registry — so `bunx tsgo` cannot fetch an unrelated package.
 - A `data-rbac` marker only labels an action for the coverage scan; real hiding needs `PermissionGate`, and the permission used must be the one the server command enforces (mismatches are logged as defects, not papered over).
 - Privileged profile fields are never browser-writable (`trg_profiles_protect_privileged_columns`, super admin excepted); forced password change completes only via `complete-password-change` — so no user can self-elevate.
+- The institution Web Users tab reads accounts only through `loadEntityWebUsers` (`list-web-users` with `licensee_id`) and decides the create button with `webUserCreateOffer`; a failed read is an error, never an empty list — so a refused read can't offer a second Primary User.
+- Correspondence screens pass messages through `readableMessages`/`ownDrafts` (`src/lib/correspondenceDrafts.ts`): a draft is shown only to its author — so an officer's unsent reply never reaches the institution.

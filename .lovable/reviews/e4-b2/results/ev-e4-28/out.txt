@@ -1,0 +1,20 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Sandbox sign-in: restored the session from `lovable auth-session` (the app user signed in to the preview with this message) for qa-e4-admin@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-03 14:51:13 UTC).
+G1 activity log, search 'Marcia': 1 rows
+    Timestamp Action Entity User Role Details
+    No audit logs found
+G2 security events page: rows 500 | rows for the Primary User's refused pages: 6
+    12/2/2026, 2:45:52 PM ACCESS DENIED medium — b8f800c9 34.187.73.190 /admin/fees {}
+    12/2/2026, 2:45:28 PM ACCESS DENIED medium — b8f800c9 34.187.73.190 /admin/web-users {}
+    12/2/2026, 2:44:30 PM ACCESS DENIED medium — b8f800c9 34.187.73.190 /admin/fees {}
+    12/2/2026, 2:44:12 PM ACCESS DENIED medium — b8f800c9 34.187.73.190 /admin/web-users {}
+    12/2/2026, 1:21:01 PM ACCESS DENIED medium — 5f810338 34.187.73.190 /admin/fees {}
+    12/1/2026, 9:26:16 AM ACCESS DENIED medium — 6350bd7b 34.76.187.119 /admin/web-users {}
+G3 access request decisions /admin/user-access-requests -> /admin/user-access-requests | Home Licensing & Authorisation Licences Entity User Access Requests Access Denied You don't have permission to access this page. Please contact your administrator if you believe this is an error. Go to Dashboard
+G3 services master /admin/masters/services -> /admin/masters/services | Home Administration Master configuration Services Master Configuration Manage sectors, sub-sectors, categories, and services. Sectors Sub-Sectors Categories Services 0 records Sample Excel SECTOR SUB-SECTOR SERVICE NAME STATUS No records found. No records 25 / page
+G3 post-licence forms /admin/forms/post-license -> /admin/forms?tab=post_license | Home Administration Configuration Licensing & Registration Form Management Access Denied You don't have permission to access this page. Please contact your administrator if you believe this is an error. Go to Dashboard
+G3 returns configuration /returns/configuration -> /admin/regulatory-data-model/reporting | Home Administration Configuration Regulatory Data Model Reporting & Metrics Access Denied You don't have permission to access this page. Please contact your administrator if you believe this is an error. Go to Dashboard
+G3 return types /admin/returns/types -> /admin/returns/types | Home Administration Configuration Returns & Prudential Return Types Access Denied You don't have permission to access this page. Please contact your administrator if you believe this is an error. Go to Dashboard
+G3 return configurations /admin/returns/configurations -> /admin/returns/configurations | Home Administration Configuration Returns & Prudential Return Configurations Access Denied You don't have permission to access this page. Please contact your administrator if you believe this is an error. Go to Dashboard
+G3 return schedule /admin/returns/schedule -> /admin/returns/schedule | Home Administration Configuration Returns & Prudential Schedule Calendar Access Denied You don't have permission to access this page. Please contact your administrator if you believe this is an error. Go to Dashboard
+G3 return validations /admin/returns/validations -> /admin/returns/validations | Home Administration Configuration Returns & Prudential Validations Access Denied You don't have permission to access this page. Please contact your administrator if you believe this is an error. Go to Dashboard

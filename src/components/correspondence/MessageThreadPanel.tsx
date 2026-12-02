@@ -10,6 +10,8 @@ import {
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { ownDrafts } from '@/lib/correspondenceDrafts';
 import { RichTextComposer, htmlToPlainText } from './RichTextComposer';
 import {
   useCaseDocuments,
@@ -94,6 +96,7 @@ export function MessageThreadPanel({
   forceInternal = false,
   templates = [],
 }: Props) {
+  const { user } = useAuth();
   const [body, setBody] = useState('');
   const [internal, setInternal] = useState(forceInternal);
   const [files, setFiles] = useState<File[]>([]);
@@ -107,7 +110,8 @@ export function MessageThreadPanel({
 
   const plain = useMemo(() => htmlToPlainText(body), [body]);
   const visible = messages.filter((m) => !m.is_draft);
-  const drafts = messages.filter((m) => m.is_draft);
+  // Only the author's own drafts: another party's unsent draft is never offered here.
+  const drafts = ownDrafts(messages, user?.id);
 
   const resetComposer = () => {
     setBody(''); setFiles([]); setDocIds([]); setDraftId(null);

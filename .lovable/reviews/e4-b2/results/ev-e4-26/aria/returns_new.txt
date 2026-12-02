@@ -1,0 +1,14 @@
+- region "Notifications alt+T"
+- dialog "New Return":
+  - heading "New Return" [level=2]
+  - paragraph: Start an eligible regulatory return for your organisation.
+  - alert:
+    - img
+    - text: There are currently no regulatory returns configured for your licensed sector.
+  - button "Cancel"
+  - button "Start Return" [disabled]:
+    - text: Start Return
+    - img
+  - button "Close":
+    - img
+    - text: Close

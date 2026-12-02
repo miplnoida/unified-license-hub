@@ -1,0 +1,3458 @@
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home" [expanded]:
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation":
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector QA-B1 Sector":
+    - img
+    - text: Sector QA-B1 Sector
+  - button "Notifications, 1 unread":
+    - img
+    - text: "1"
+  - button "M Ms. Marcia Joseph Regulated Entity User, Applicant":
+    - text: M
+    - paragraph: Ms. Marcia Joseph
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "My profile" [disabled]
+  - heading "Profile" [level=1]
+  - paragraph: Manage your account information and security settings.
+  - tablist:
+    - tab "Profile Details":
+      - img
+      - text: Profile Details
+    - tab "Change Password":
+      - img
+      - text: Change Password
+    - tab "Notifications" [selected]:
+      - img
+      - text: Notifications
+  - tabpanel "Notifications":
+    - alert:
+      - img
+      - heading "SMS delivery unavailable" [level=5]
+      - text: SMS is not yet configured. An administrator must enable an SMS provider in Settings → Email & SMS before SMS notifications can be switched on.
+    - alert:
+      - img
+      - heading "Regulatory guarantees" [level=5]
+      - text: Critical alerts are always shown in-app. Critical and high urgency notifications are always sent immediately and can never be batched into a digest. Mandatory notifications cannot be switched off or muted. Changes apply to notifications sent from now on.
+    - img
+    - textbox "Search notifications…"
+    - combobox: All modules
+    - heading "administration" [level=3]
+    - paragraph: 6 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Escalation rule {{change_type}}: {{rule_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Escalation rule created, updated or deactivated
+    - paragraph: escalation_rule.changed
+    - 'switch "In-app — Escalation rule {{change_type}}: {{rule_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Escalation rule {{change_type}}: {{rule_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Escalation rule {{change_type}}: {{rule_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Escalation rule {{change_type}}: {{rule_name}}" [disabled]': Immediate
+    - 'switch "Mute — Escalation rule {{change_type}}: {{rule_name}}" [disabled]'
+    - img
+    - paragraph: "Role change: {{target_user_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Internal user role assignment changed
+    - paragraph: user.role_changed
+    - 'switch "In-app — Role change: {{target_user_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Role change: {{target_user_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Role change: {{target_user_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Role change: {{target_user_name}}" [disabled]': Immediate
+    - 'switch "Mute — Role change: {{target_user_name}}" [disabled]'
+    - img
+    - paragraph: "Rule \"{{rule_name}}\" fired for the first time"
+    - text: Medium
+    - paragraph: Rule fired for the first time after activation
+    - paragraph: rule.first_fired
+    - 'switch "In-app — Rule \"{{rule_name}}\" fired for the first time" [checked]'
+    - 'switch "Email — Rule \"{{rule_name}}\" fired for the first time" [checked]'
+    - 'switch "SMS — Rule \"{{rule_name}}\" fired for the first time" [disabled]'
+    - img
+    - 'combobox "Frequency — Rule \"{{rule_name}}\" fired for the first time"': Immediate
+    - 'switch "Mute — Rule \"{{rule_name}}\" fired for the first time" [disabled]'
+    - img
+    - paragraph: "Rule activated: {{rule_name}}"
+    - text: Medium
+    - paragraph: Automation/business rule activated
+    - paragraph: rule.activated
+    - 'switch "In-app — Rule activated: {{rule_name}}" [checked]'
+    - 'switch "Email — Rule activated: {{rule_name}}" [checked]'
+    - 'switch "SMS — Rule activated: {{rule_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Rule activated: {{rule_name}}"': Immediate
+    - 'switch "Mute — Rule activated: {{rule_name}}" [disabled]'
+    - img
+    - paragraph: "Template published: {{template_name}}"
+    - text: Medium
+    - paragraph: Notification template version published
+    - paragraph: notification_template.published
+    - 'switch "In-app — Template published: {{template_name}}" [checked]'
+    - 'switch "Email — Template published: {{template_name}}" [disabled]'
+    - img
+    - 'switch "SMS — Template published: {{template_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Template published: {{template_name}}"': Immediate
+    - 'switch "Mute — Template published: {{template_name}}" [disabled]'
+    - img
+    - paragraph: "Workflow published: {{workflow_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Approval workflow version published
+    - paragraph: workflow.published
+    - 'switch "In-app — Workflow published: {{workflow_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Workflow published: {{workflow_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Workflow published: {{workflow_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Workflow published: {{workflow_name}}" [disabled]': Immediate
+    - 'switch "Mute — Workflow published: {{workflow_name}}" [disabled]'
+    - img
+    - heading "aml supervision" [level=3]
+    - paragraph: 10 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "AML/CFT approval required: {{entity_name}}"
+    - text: High
+    - paragraph: AML/CFT assessment awaiting approval
+    - paragraph: aml.assessment_approval_required
+    - 'switch "In-app — AML/CFT approval required: {{entity_name}}" [checked]'
+    - 'switch "Email — AML/CFT approval required: {{entity_name}}" [disabled]'
+    - img
+    - 'switch "SMS — AML/CFT approval required: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AML/CFT approval required: {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — AML/CFT approval required: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "AML/CFT assessment approved: {{entity_name}}"
+    - text: Medium
+    - paragraph: AML/CFT assessment approved
+    - paragraph: aml.assessment_approved
+    - 'switch "In-app — AML/CFT assessment approved: {{entity_name}}" [checked]'
+    - 'switch "Email — AML/CFT assessment approved: {{entity_name}}" [disabled]'
+    - img
+    - 'switch "SMS — AML/CFT assessment approved: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AML/CFT assessment approved: {{entity_name}}"': Immediate
+    - 'switch "Mute — AML/CFT assessment approved: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "AML/CFT assessment assigned: {{entity_name}}"
+    - text: Medium
+    - paragraph: AML/CFT assessment assigned to an officer
+    - paragraph: aml.assessment_assigned
+    - 'switch "In-app — AML/CFT assessment assigned: {{entity_name}}" [checked]'
+    - 'switch "Email — AML/CFT assessment assigned: {{entity_name}}" [disabled]'
+    - img
+    - 'switch "SMS — AML/CFT assessment assigned: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AML/CFT assessment assigned: {{entity_name}}"': Immediate
+    - 'switch "Mute — AML/CFT assessment assigned: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "AML/CFT assessment returned: {{entity_name}}"
+    - text: Medium
+    - paragraph: AML/CFT assessment returned for amendment
+    - paragraph: aml.assessment_returned
+    - 'switch "In-app — AML/CFT assessment returned: {{entity_name}}" [checked]'
+    - 'switch "Email — AML/CFT assessment returned: {{entity_name}}" [disabled]'
+    - img
+    - 'switch "SMS — AML/CFT assessment returned: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AML/CFT assessment returned: {{entity_name}}"': Immediate
+    - 'switch "Mute — AML/CFT assessment returned: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "AML/CFT assessment submitted: {{entity_name}}"
+    - text: Medium
+    - paragraph: AML/CFT assessment submitted for review
+    - paragraph: aml.assessment_submitted
+    - 'switch "In-app — AML/CFT assessment submitted: {{entity_name}}" [checked]'
+    - 'switch "Email — AML/CFT assessment submitted: {{entity_name}}" [disabled]'
+    - img
+    - 'switch "SMS — AML/CFT assessment submitted: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AML/CFT assessment submitted: {{entity_name}}"': Immediate
+    - 'switch "Mute — AML/CFT assessment submitted: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "AML/CFT finding issued: {{reference}}"
+    - text: High
+    - paragraph: AML/CFT supervisory finding issued
+    - paragraph: aml.finding_issued
+    - 'switch "In-app — AML/CFT finding issued: {{reference}}" [checked]'
+    - 'switch "Email — AML/CFT finding issued: {{reference}}" [disabled]'
+    - img
+    - 'switch "SMS — AML/CFT finding issued: {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AML/CFT finding issued: {{reference}}" [disabled]': Immediate
+    - 'switch "Mute — AML/CFT finding issued: {{reference}}" [disabled]'
+    - img
+    - paragraph: "AML/CFT reassessment required: {{entity_name}}"
+    - text: High
+    - paragraph: AML/CFT reassessment requirement raised
+    - paragraph: aml.reassessment_required
+    - 'switch "In-app — AML/CFT reassessment required: {{entity_name}}" [checked]'
+    - 'switch "Email — AML/CFT reassessment required: {{entity_name}}" [disabled]'
+    - img
+    - 'switch "SMS — AML/CFT reassessment required: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AML/CFT reassessment required: {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — AML/CFT reassessment required: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "AML/CFT remediation due: {{reference}}"
+    - text: High
+    - paragraph: AML/CFT remediation action due or overdue
+    - paragraph: aml.remediation_due
+    - 'switch "In-app — AML/CFT remediation due: {{reference}}" [checked]'
+    - 'switch "Email — AML/CFT remediation due: {{reference}}" [disabled]'
+    - img
+    - 'switch "SMS — AML/CFT remediation due: {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AML/CFT remediation due: {{reference}}" [disabled]': Immediate
+    - 'switch "Mute — AML/CFT remediation due: {{reference}}" [disabled]'
+    - img
+    - paragraph: "Management response due: {{reference}}"
+    - text: High
+    - paragraph: AML/CFT management response due or overdue
+    - paragraph: aml.management_response_due
+    - 'switch "In-app — Management response due: {{reference}}" [checked]'
+    - 'switch "Email — Management response due: {{reference}}" [disabled]'
+    - img
+    - 'switch "SMS — Management response due: {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Management response due: {{reference}}" [disabled]': Immediate
+    - 'switch "Mute — Management response due: {{reference}}" [disabled]'
+    - img
+    - paragraph: "Validation required: {{reference}}"
+    - text: High
+    - paragraph: AML/CFT remediation awaiting supervisory validation
+    - paragraph: aml.validation_required
+    - 'switch "In-app — Validation required: {{reference}}" [checked]'
+    - 'switch "Email — Validation required: {{reference}}" [disabled]'
+    - img
+    - 'switch "SMS — Validation required: {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Validation required: {{reference}}" [disabled]': Immediate
+    - 'switch "Mute — Validation required: {{reference}}" [disabled]'
+    - img
+    - heading "application" [level=3]
+    - paragraph: 18 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "AI recommendation {{decision}}"
+    - text: Medium
+    - paragraph: Analyst has overridden or escalated an AI assessment recommendation
+    - paragraph: application.ai_overridden
+    - 'switch "In-app — AI recommendation {{decision}}" [checked]'
+    - 'switch "Email — AI recommendation {{decision}}" [checked]'
+    - 'switch "SMS — AI recommendation {{decision}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AI recommendation {{decision}}"': Immediate
+    - 'switch "Mute — AI recommendation {{decision}}" [disabled]'
+    - img
+    - paragraph: "Application approved | {{application_number}}"
+    - text: Low
+    - paragraph: Application final-approved
+    - paragraph: application.final_approved
+    - 'switch "In-app — Application approved | {{application_number}}" [checked]'
+    - 'switch "Email — Application approved | {{application_number}}" [checked]'
+    - 'switch "SMS — Application approved | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Application approved | {{application_number}}"': Immediate
+    - 'switch "Mute — Application approved | {{application_number}}"'
+    - paragraph: "Application cancelled | {{application_number}}"
+    - text: Medium
+    - paragraph: Application cancelled
+    - paragraph: application.cancelled
+    - 'switch "In-app — Application cancelled | {{application_number}}" [checked]'
+    - 'switch "Email — Application cancelled | {{application_number}}" [disabled]'
+    - img
+    - 'switch "SMS — Application cancelled | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Application cancelled | {{application_number}}"': Immediate
+    - 'switch "Mute — Application cancelled | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Application Resubmitted for Review - {{application_number}}"
+    - text: Medium
+    - paragraph: Sent to assigned workflow reviewers / sector regulators when an applicant resubmits.
+    - paragraph: application.resubmitted.reviewer
+    - 'switch "In-app — Application Resubmitted for Review - {{application_number}}" [checked]'
+    - 'switch "Email — Application Resubmitted for Review - {{application_number}}" [checked]'
+    - 'switch "SMS — Application Resubmitted for Review - {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Application Resubmitted for Review - {{application_number}}"': Immediate
+    - 'switch "Mute — Application Resubmitted for Review - {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Application returned for correction | {{application_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Application sent back
+    - paragraph: application.send_back
+    - 'switch "In-app — Application returned for correction | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Application returned for correction | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Application returned for correction | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Application returned for correction | {{application_number}}" [disabled]': Immediate
+    - 'switch "Mute — Application returned for correction | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Application submitted | {{application_number}}"
+    - text: Medium
+    - paragraph: Application submitted
+    - paragraph: application.submitted
+    - 'switch "In-app — Application submitted | {{application_number}}" [checked]'
+    - 'switch "Email — Application submitted | {{application_number}}" [checked]'
+    - 'switch "SMS — Application submitted | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Application submitted | {{application_number}}"': Immediate
+    - 'switch "Mute — Application submitted | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Application submitted | {{application_number}}"
+    - text: Medium
+    - paragraph: Confirmation email to the applicant after successful application submission.
+    - paragraph: application.submitted.applicant
+    - 'switch "In-app — Application submitted | {{application_number}}" [checked]'
+    - 'switch "Email — Application submitted | {{application_number}}" [checked]'
+    - 'switch "SMS — Application submitted | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Application submitted | {{application_number}}"': Immediate
+    - 'switch "Mute — Application submitted | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Assessment progressed | {{application_number}}"
+    - text: Low
+    - paragraph: Workflow step approved (not final)
+    - paragraph: application.approved_step
+    - 'switch "In-app — Assessment progressed | {{application_number}}" [checked]'
+    - 'switch "Email — Assessment progressed | {{application_number}}" [disabled]'
+    - img
+    - 'switch "SMS — Assessment progressed | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Assessment progressed | {{application_number}}"': Immediate
+    - 'switch "Mute — Assessment progressed | {{application_number}}"'
+    - paragraph: "Assessment update | {{application_number}}"
+    - text: Medium
+    - paragraph: Workflow action taken
+    - paragraph: application.workflow_action_taken
+    - 'switch "In-app — Assessment update | {{application_number}}" [checked]'
+    - 'switch "Email — Assessment update | {{application_number}}" [disabled]'
+    - img
+    - 'switch "SMS — Assessment update | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Assessment update | {{application_number}}"': Immediate
+    - 'switch "Mute — Assessment update | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Determination issued | {{application_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Application rejected
+    - paragraph: application.rejected
+    - 'switch "In-app — Determination issued | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Determination issued | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Determination issued | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Determination issued | {{application_number}}" [disabled]': Immediate
+    - 'switch "Mute — Determination issued | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Information request due shortly | {{application_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: RFI response is due within 48 hours.
+    - paragraph: application.rfi_near_due
+    - 'switch "In-app — Information request due shortly | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Information request due shortly | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Information request due shortly | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Information request due shortly | {{application_number}}" [disabled]': Immediate
+    - 'switch "Mute — Information request due shortly | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Information request overdue | {{application_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: RFI item has passed its due date without response
+    - paragraph: application.rfi_overdue
+    - 'switch "In-app — Information request overdue | {{application_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Information request overdue | {{application_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Information request overdue | {{application_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Information request overdue | {{application_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Information request overdue | {{application_reference}}" [disabled]'
+    - img
+    - paragraph: "Information required | {{application_number}}"
+    - text: Medium
+    - paragraph: A reviewer requested more information on an application.
+    - paragraph: application.rfi_raised
+    - 'switch "In-app — Information required | {{application_number}}" [checked]'
+    - 'switch "Email — Information required | {{application_number}}" [checked]'
+    - 'switch "SMS — Information required | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Information required | {{application_number}}"': Immediate
+    - 'switch "Mute — Information required | {{application_number}}" [disabled]'
+    - img
+    - paragraph: New Application Assigned for Review
+    - text: Medium
+    - paragraph: Notification to workflow reviewers when a new application is assigned for review.
+    - paragraph: application.submitted.reviewer
+    - switch "In-app — New Application Assigned for Review" [checked]
+    - switch "Email — New Application Assigned for Review" [checked]
+    - switch "SMS — New Application Assigned for Review" [disabled]
+    - img
+    - combobox "Frequency — New Application Assigned for Review": Immediate
+    - switch "Mute — New Application Assigned for Review" [disabled]
+    - img
+    - paragraph: "Query raised | {{application_number}}"
+    - text: Medium
+    - paragraph: Reviewer saved a comment on an application without changing workflow state.
+    - paragraph: application.comment_saved
+    - 'switch "In-app — Query raised | {{application_number}}" [checked]'
+    - 'switch "Email — Query raised | {{application_number}}" [checked]'
+    - 'switch "SMS — Query raised | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Query raised | {{application_number}}"': Immediate
+    - 'switch "Mute — Query raised | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Resubmission received | {{application_number}}"
+    - text: Medium
+    - paragraph: Sent to the applicant after a resubmission is accepted by the server.
+    - paragraph: application.resubmitted.applicant
+    - 'switch "In-app — Resubmission received | {{application_number}}" [checked]'
+    - 'switch "Email — Resubmission received | {{application_number}}" [checked]'
+    - 'switch "SMS — Resubmission received | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Resubmission received | {{application_number}}"': Immediate
+    - 'switch "Mute — Resubmission received | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Resubmission required | {{application_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Resubmission requested
+    - paragraph: application.resubmission_requested
+    - 'switch "In-app — Resubmission required | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Resubmission required | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Resubmission required | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Resubmission required | {{application_number}}" [disabled]': Immediate
+    - 'switch "Mute — Resubmission required | {{application_number}}" [disabled]'
+    - img
+    - paragraph: RFI response submitted
+    - text: Medium
+    - paragraph: An applicant submitted responses to an RFI.
+    - paragraph: application.rfi_responded
+    - switch "In-app — RFI response submitted" [checked]
+    - switch "Email — RFI response submitted" [disabled]
+    - img
+    - switch "SMS — RFI response submitted" [disabled]
+    - img
+    - combobox "Frequency — RFI response submitted": Immediate
+    - switch "Mute — RFI response submitted" [disabled]
+    - img
+    - heading "communications" [level=3]
+    - paragraph: 7 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Internal note on {{reference}}"
+    - text: Medium
+    - paragraph: An internal note was posted on a thread
+    - paragraph: correspondence.internal_message_posted
+    - 'switch "In-app — Internal note on {{reference}}" [checked]'
+    - 'switch "Email — Internal note on {{reference}}" [checked]'
+    - 'switch "SMS — Internal note on {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Internal note on {{reference}}"': Immediate
+    - 'switch "Mute — Internal note on {{reference}}" [disabled]'
+    - img
+    - paragraph: "New correspondence | {{reference}}"
+    - text: High
+    - paragraph: A regulator message was sent on a communication thread
+    - paragraph: correspondence.external_message_sent
+    - 'switch "In-app — New correspondence | {{reference}}" [checked]'
+    - 'switch "Email — New correspondence | {{reference}}" [checked]'
+    - 'switch "SMS — New correspondence | {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — New correspondence | {{reference}}" [disabled]': Immediate
+    - 'switch "Mute — New correspondence | {{reference}}" [disabled]'
+    - img
+    - paragraph: "Response deadline approaching — {{reference}}"
+    - text: High
+    - paragraph: A thread response deadline is approaching
+    - paragraph: correspondence.sla_near_breach
+    - 'switch "In-app — Response deadline approaching — {{reference}}" [checked]'
+    - 'switch "Email — Response deadline approaching — {{reference}}" [checked]'
+    - 'switch "SMS — Response deadline approaching — {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Response deadline approaching — {{reference}}" [disabled]': Immediate
+    - 'switch "Mute — Response deadline approaching — {{reference}}" [disabled]'
+    - img
+    - paragraph: "Response deadline breached — {{reference}}"
+    - text: Critical
+    - paragraph: A thread response deadline has been breached
+    - paragraph: correspondence.sla_breached
+    - 'switch "In-app — Response deadline breached — {{reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Response deadline breached — {{reference}}" [checked]'
+    - 'switch "SMS — Response deadline breached — {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Response deadline breached — {{reference}}" [disabled]': Immediate
+    - 'switch "Mute — Response deadline breached — {{reference}}" [disabled]'
+    - img
+    - paragraph: "Response received on {{reference}}"
+    - text: High
+    - paragraph: An entity replied on a communication thread
+    - paragraph: correspondence.external_response_received
+    - 'switch "In-app — Response received on {{reference}}" [checked]'
+    - 'switch "Email — Response received on {{reference}}" [checked]'
+    - 'switch "SMS — Response received on {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Response received on {{reference}}" [disabled]': Immediate
+    - 'switch "Mute — Response received on {{reference}}" [disabled]'
+    - img
+    - paragraph: "Response required | {{reference}}"
+    - text: Medium
+    - paragraph: A thread is awaiting a response
+    - paragraph: correspondence.awaiting_response
+    - 'switch "In-app — Response required | {{reference}}" [checked]'
+    - 'switch "Email — Response required | {{reference}}" [checked]'
+    - 'switch "SMS — Response required | {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Response required | {{reference}}"': Immediate
+    - 'switch "Mute — Response required | {{reference}}" [disabled]'
+    - img
+    - paragraph: You were added to a communication thread
+    - text: Medium
+    - paragraph: An internal colleague was added to a thread
+    - paragraph: correspondence.internal_participant_added
+    - switch "In-app — You were added to a communication thread" [checked]
+    - switch "Email — You were added to a communication thread" [checked]
+    - switch "SMS — You were added to a communication thread" [disabled]
+    - img
+    - combobox "Frequency — You were added to a communication thread": Immediate
+    - switch "Mute — You were added to a communication thread" [disabled]
+    - img
+    - heading "complaint" [level=3]
+    - paragraph: 10 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Complaint closed | {{complaint_number}}"
+    - text: Medium
+    - paragraph: Fired when a complaint is closed.
+    - paragraph: complaint.closed
+    - 'switch "In-app — Complaint closed | {{complaint_number}}" [checked]'
+    - 'switch "Email — Complaint closed | {{complaint_number}}" [checked]'
+    - 'switch "SMS — Complaint closed | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint closed | {{complaint_number}}"': Immediate
+    - 'switch "Mute — Complaint closed | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Complaint referred to enforcement | {{complaint_number}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Fired when a complaint is escalated to an enforcement case.
+    - paragraph: complaint.escalated_to_enforcement
+    - 'switch "In-app — Complaint referred to enforcement | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint referred to enforcement | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint referred to enforcement | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint referred to enforcement | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint referred to enforcement | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Complaint resolved | {{complaint_number}}"
+    - text: Low
+    - paragraph: Fired when a complaint is marked resolved.
+    - paragraph: complaint.resolved
+    - 'switch "In-app — Complaint resolved | {{complaint_number}}" [checked]'
+    - 'switch "Email — Complaint resolved | {{complaint_number}}" [checked]'
+    - 'switch "SMS — Complaint resolved | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint resolved | {{complaint_number}}"': Immediate
+    - 'switch "Mute — Complaint resolved | {{complaint_number}}"'
+    - paragraph: "Complaint under investigation | {{complaint_number}}"
+    - text: Medium
+    - paragraph: Fired when a complaint enters investigation.
+    - paragraph: complaint.investigation_started
+    - 'switch "In-app — Complaint under investigation | {{complaint_number}}" [checked]'
+    - 'switch "Email — Complaint under investigation | {{complaint_number}}" [checked]'
+    - 'switch "SMS — Complaint under investigation | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint under investigation | {{complaint_number}}"': Immediate
+    - 'switch "Mute — Complaint under investigation | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Information request due | {{complaint_number}}"
+    - text: High
+    - paragraph: "A complaint information request is approaching its due date [P08: wired to a real scheduled emitter]"
+    - paragraph: complaint.rfi_due_reminder
+    - 'switch "In-app — Information request due | {{complaint_number}}" [checked]'
+    - 'switch "Email — Information request due | {{complaint_number}}" [checked]'
+    - 'switch "SMS — Information request due | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Information request due | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Information request due | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Information required | {{complaint_number}}"
+    - text: High
+    - paragraph: A complaint information request was issued to a regulated entity
+    - paragraph: complaint.rfi_issued
+    - 'switch "In-app — Information required | {{complaint_number}}" [checked]'
+    - 'switch "Email — Information required | {{complaint_number}}" [checked]'
+    - 'switch "SMS — Information required | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Information required | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Information required | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "RFI approval needed: {{complaint_number}}"
+    - text: High
+    - paragraph: A complaint information request was submitted for supervisory approval
+    - paragraph: complaint.rfi_approval_requested
+    - 'switch "In-app — RFI approval needed: {{complaint_number}}" [checked]'
+    - 'switch "Email — RFI approval needed: {{complaint_number}}" [checked]'
+    - 'switch "SMS — RFI approval needed: {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — RFI approval needed: {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — RFI approval needed: {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "RFI approved: {{complaint_number}}"
+    - text: Medium
+    - paragraph: A complaint information request was approved and dispatched to the entity
+    - paragraph: complaint.rfi_approved
+    - 'switch "In-app — RFI approved: {{complaint_number}}" [checked]'
+    - 'switch "Email — RFI approved: {{complaint_number}}" [disabled]'
+    - img
+    - 'switch "SMS — RFI approved: {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — RFI approved: {{complaint_number}}"': Immediate
+    - 'switch "Mute — RFI approved: {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "RFI response received: {{complaint_number}}"
+    - text: Medium
+    - paragraph: A regulated entity submitted responses to a complaint information request
+    - paragraph: complaint.rfi_response_submitted
+    - 'switch "In-app — RFI response received: {{complaint_number}}" [checked]'
+    - 'switch "Email — RFI response received: {{complaint_number}}" [checked]'
+    - 'switch "SMS — RFI response received: {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — RFI response received: {{complaint_number}}"': Immediate
+    - 'switch "Mute — RFI response received: {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "RFI returned: {{complaint_number}}"
+    - text: High
+    - paragraph: A complaint information request was rejected by the approver
+    - paragraph: complaint.rfi_rejected
+    - 'switch "In-app — RFI returned: {{complaint_number}}" [checked]'
+    - 'switch "Email — RFI returned: {{complaint_number}}" [checked]'
+    - 'switch "SMS — RFI returned: {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — RFI returned: {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — RFI returned: {{complaint_number}}" [disabled]'
+    - img
+    - heading "complaints" [level=3]
+    - paragraph: 7 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Complaint accepted for handling | {{complaint_number}}"
+    - text: Medium Mandatory — overrides preferences
+    - paragraph: Complainant notice that the complaint falls within the regulator's remit.
+    - paragraph: complaint_jurisdiction_accepted
+    - 'switch "In-app — Complaint accepted for handling | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint accepted for handling | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint accepted for handling | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint accepted for handling | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint accepted for handling | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Complaint outside our remit | {{complaint_number}}"
+    - text: Medium Mandatory — overrides preferences
+    - paragraph: Complainant notice that the complaint falls outside the regulator's remit.
+    - paragraph: complaint_jurisdiction_out_of_scope
+    - 'switch "In-app — Complaint outside our remit | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint outside our remit | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint outside our remit | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint outside our remit | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint outside our remit | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Complaint partially accepted | {{complaint_number}}"
+    - text: Medium Mandatory — overrides preferences
+    - paragraph: Complainant notice that part of the complaint falls within remit.
+    - paragraph: complaint_jurisdiction_partially_accepted
+    - 'switch "In-app — Complaint partially accepted | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint partially accepted | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint partially accepted | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint partially accepted | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint partially accepted | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Complaint referred | {{complaint_number}}"
+    - text: Medium Mandatory — overrides preferences
+    - paragraph: Complainant notice that the complaint has been referred to another body.
+    - paragraph: complaint_jurisdiction_referred
+    - 'switch "In-app — Complaint referred | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint referred | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint referred | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint referred | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint referred | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Complaint reopened | {{complaint_number}}"
+    - text: Medium Mandatory — overrides preferences
+    - paragraph: Complainant notice that a closed complaint has been reopened.
+    - paragraph: complaint.reopened
+    - 'switch "In-app — Complaint reopened | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint reopened | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint reopened | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint reopened | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint reopened | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Information needed | {{complaint_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Information requested from the complainant so the complaint can progress.
+    - paragraph: complaint.information_requested
+    - 'switch "In-app — Information needed | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Information needed | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Information needed | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Information needed | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Information needed | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Redress completed | {{complaint_number}}"
+    - text: Medium Mandatory — overrides preferences
+    - paragraph: Complainant notice that agreed redress has been completed.
+    - paragraph: complaint.redress_communicated
+    - 'switch "In-app — Redress completed | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Redress completed | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Redress completed | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Redress completed | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Redress completed | {{complaint_number}}" [disabled]'
+    - img
+    - heading "compliance" [level=3]
+    - paragraph: 4 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Correction required | {{return_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Return rejected/changes requested
+    - paragraph: compliance.return_rejected_or_changes_requested
+    - 'switch "In-app — Correction required | {{return_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Correction required | {{return_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Correction required | {{return_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Correction required | {{return_name}}" [disabled]': Immediate
+    - 'switch "Mute — Correction required | {{return_name}}" [disabled]'
+    - img
+    - paragraph: "Regulatory return due | {{return_name}}"
+    - text: Medium
+    - paragraph: Compliance return due
+    - paragraph: compliance.return_due
+    - 'switch "In-app — Regulatory return due | {{return_name}}" [checked]'
+    - 'switch "Email — Regulatory return due | {{return_name}}" [checked]'
+    - 'switch "SMS — Regulatory return due | {{return_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Regulatory return due | {{return_name}}"': Immediate
+    - 'switch "Mute — Regulatory return due | {{return_name}}" [disabled]'
+    - img
+    - paragraph: "Return reviewed | {{return_name}}"
+    - text: Low
+    - paragraph: Return reviewed
+    - paragraph: compliance.return_reviewed
+    - 'switch "In-app — Return reviewed | {{return_name}}" [checked]'
+    - 'switch "Email — Return reviewed | {{return_name}}" [checked]'
+    - 'switch "SMS — Return reviewed | {{return_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return reviewed | {{return_name}}"': Immediate
+    - 'switch "Mute — Return reviewed | {{return_name}}"'
+    - paragraph: "Return submitted | {{return_name}}"
+    - text: Medium
+    - paragraph: Return submitted
+    - paragraph: compliance.return_submitted
+    - 'switch "In-app — Return submitted | {{return_name}}" [checked]'
+    - 'switch "Email — Return submitted | {{return_name}}" [disabled]'
+    - img
+    - 'switch "SMS — Return submitted | {{return_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return submitted | {{return_name}}"': Immediate
+    - 'switch "Mute — Return submitted | {{return_name}}" [disabled]'
+    - img
+    - heading "conduct" [level=3]
+    - paragraph: 19 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Closure approval required: {{investigation_code}}"
+    - paragraph: Investigation closure submitted for supervisory approval
+    - paragraph: conduct_investigation.closure_requested
+    - 'switch "In-app — Closure approval required: {{investigation_code}}" [checked]'
+    - 'switch "Email — Closure approval required: {{investigation_code}}" [checked]'
+    - 'switch "SMS — Closure approval required: {{investigation_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Closure approval required: {{investigation_code}}"': Immediate
+    - 'switch "Mute — Closure approval required: {{investigation_code}}"'
+    - paragraph: "Closure approved: {{investigation_code}}"
+    - paragraph: Investigation closure approved
+    - paragraph: conduct_investigation.closure_approved
+    - 'switch "In-app — Closure approved: {{investigation_code}}" [checked]'
+    - 'switch "Email — Closure approved: {{investigation_code}}" [checked]'
+    - 'switch "SMS — Closure approved: {{investigation_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Closure approved: {{investigation_code}}"': Immediate
+    - 'switch "Mute — Closure approved: {{investigation_code}}"'
+    - paragraph: "Closure returned: {{investigation_code}}"
+    - paragraph: Investigation closure returned to the investigator
+    - paragraph: conduct_investigation.closure_rejected
+    - 'switch "In-app — Closure returned: {{investigation_code}}" [checked]'
+    - 'switch "Email — Closure returned: {{investigation_code}}" [checked]'
+    - 'switch "SMS — Closure returned: {{investigation_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Closure returned: {{investigation_code}}"': Immediate
+    - 'switch "Mute — Closure returned: {{investigation_code}}"'
+    - paragraph: "Complaint {{complaint_number}} assigned to you"
+    - text: Medium
+    - paragraph: Complaint assigned to an investigator
+    - paragraph: complaint.assigned
+    - 'switch "In-app — Complaint {{complaint_number}} assigned to you" [checked]'
+    - 'switch "Email — Complaint {{complaint_number}} assigned to you" [checked]'
+    - 'switch "SMS — Complaint {{complaint_number}} assigned to you" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint {{complaint_number}} assigned to you"': Immediate
+    - 'switch "Mute — Complaint {{complaint_number}} assigned to you" [disabled]'
+    - img
+    - paragraph: "Complaint acknowledged | {{complaint_number}}"
+    - text: Medium Mandatory — overrides preferences
+    - paragraph: Complaint acknowledgement to complainant
+    - paragraph: complaint.acknowledged
+    - 'switch "In-app — Complaint acknowledged | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint acknowledged | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint acknowledged | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint acknowledged | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint acknowledged | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Complaint outcome issued | {{complaint_number}}"
+    - text: Medium Mandatory — overrides preferences
+    - paragraph: Complaint outcome released
+    - paragraph: complaint.outcome_released
+    - 'switch "In-app — Complaint outcome issued | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint outcome issued | {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint outcome issued | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint outcome issued | {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint outcome issued | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Complaint pattern alert: {{pattern_label}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Pattern detected across complaints
+    - paragraph: conduct.pattern_alert
+    - 'switch "In-app — Complaint pattern alert: {{pattern_label}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Complaint pattern alert: {{pattern_label}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Complaint pattern alert: {{pattern_label}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint pattern alert: {{pattern_label}}" [disabled]': Immediate
+    - 'switch "Mute — Complaint pattern alert: {{pattern_label}}" [disabled]'
+    - img
+    - paragraph: "Complaint update | {{complaint_number}}"
+    - text: Medium
+    - paragraph: Progress update issued to the complainant
+    - paragraph: complaint.complainant_update
+    - 'switch "In-app — Complaint update | {{complaint_number}}" [checked]'
+    - 'switch "Email — Complaint update | {{complaint_number}}" [checked]'
+    - 'switch "SMS — Complaint update | {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint update | {{complaint_number}}"': Immediate
+    - 'switch "Mute — Complaint update | {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Intelligence report awaiting approval: {{report_title}}"
+    - paragraph: An intelligence report was submitted for approval
+    - paragraph: conduct_intelligence_report_submitted
+    - 'switch "In-app — Intelligence report awaiting approval: {{report_title}}" [checked]'
+    - 'switch "Email — Intelligence report awaiting approval: {{report_title}}" [checked]'
+    - 'switch "SMS — Intelligence report awaiting approval: {{report_title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Intelligence report awaiting approval: {{report_title}}"': Immediate
+    - 'switch "Mute — Intelligence report awaiting approval: {{report_title}}"'
+    - paragraph: "Interview record finalised: {{interviewee_name}}"
+    - text: Medium
+    - paragraph: An investigation interview record was finalised
+    - paragraph: conduct.interview_record_finalised
+    - 'switch "In-app — Interview record finalised: {{interviewee_name}}" [checked]'
+    - 'switch "Email — Interview record finalised: {{interviewee_name}}" [checked]'
+    - 'switch "SMS — Interview record finalised: {{interviewee_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Interview record finalised: {{interviewee_name}}"': Immediate
+    - 'switch "Mute — Interview record finalised: {{interviewee_name}}" [disabled]'
+    - img
+    - paragraph: "Interview scheduled: {{interviewee_name}}"
+    - text: Medium
+    - paragraph: An investigation interview was scheduled
+    - paragraph: conduct.interview_scheduled
+    - 'switch "In-app — Interview scheduled: {{interviewee_name}}" [checked]'
+    - 'switch "Email — Interview scheduled: {{interviewee_name}}" [checked]'
+    - 'switch "SMS — Interview scheduled: {{interviewee_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Interview scheduled: {{interviewee_name}}"': Immediate
+    - 'switch "Mute — Interview scheduled: {{interviewee_name}}" [disabled]'
+    - img
+    - paragraph: "Investigation discontinued: {{investigation_code}}"
+    - paragraph: Investigation discontinued
+    - paragraph: conduct_investigation.discontinued
+    - 'switch "In-app — Investigation discontinued: {{investigation_code}}" [checked]'
+    - 'switch "Email — Investigation discontinued: {{investigation_code}}" [checked]'
+    - 'switch "SMS — Investigation discontinued: {{investigation_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Investigation discontinued: {{investigation_code}}"': Immediate
+    - 'switch "Mute — Investigation discontinued: {{investigation_code}}"'
+    - paragraph: "Monitoring activated: {{investigation_code}}"
+    - paragraph: Post-closure monitoring activated
+    - paragraph: conduct_investigation.monitoring_activated
+    - 'switch "In-app — Monitoring activated: {{investigation_code}}" [checked]'
+    - 'switch "Email — Monitoring activated: {{investigation_code}}" [checked]'
+    - 'switch "SMS — Monitoring activated: {{investigation_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Monitoring activated: {{investigation_code}}"': Immediate
+    - 'switch "Mute — Monitoring activated: {{investigation_code}}"'
+    - paragraph: "New regulatory intelligence: {{report_title}}"
+    - paragraph: An intelligence report was published to the sector
+    - paragraph: conduct_intelligence_report_published
+    - 'switch "In-app — New regulatory intelligence: {{report_title}}" [checked]'
+    - 'switch "Email — New regulatory intelligence: {{report_title}}" [checked]'
+    - 'switch "SMS — New regulatory intelligence: {{report_title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — New regulatory intelligence: {{report_title}}"': Immediate
+    - 'switch "Mute — New regulatory intelligence: {{report_title}}"'
+    - paragraph: "Overdue investigation: {{complaint_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Complaint investigation past its SLA
+    - paragraph: complaint.investigation_overdue
+    - 'switch "In-app — Overdue investigation: {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Overdue investigation: {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Overdue investigation: {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Overdue investigation: {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Overdue investigation: {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Priority changed: {{complaint_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Complaint priority or severity changed
+    - paragraph: complaint.priority_changed
+    - 'switch "In-app — Priority changed: {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Priority changed: {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Priority changed: {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Priority changed: {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — Priority changed: {{complaint_number}}" [disabled]'
+    - img
+    - paragraph: "Signature refused: {{interviewee_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: An interviewee refused to sign the interview record
+    - paragraph: conduct.interview_signature_refused
+    - 'switch "In-app — Signature refused: {{interviewee_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Signature refused: {{interviewee_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Signature refused: {{interviewee_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Signature refused: {{interviewee_name}}" [disabled]': Immediate
+    - 'switch "Mute — Signature refused: {{interviewee_name}}" [disabled]'
+    - img
+    - paragraph: "Systemic issue flagged: {{entity_name}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Complaint flagged as systemic
+    - paragraph: conduct.systemic_flag_raised
+    - 'switch "In-app — Systemic issue flagged: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Systemic issue flagged: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Systemic issue flagged: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Systemic issue flagged: {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Systemic issue flagged: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Unresolved supervisory risks: {{total}}"
+    - text: High
+    - paragraph: Weekly digest of unresolved supervisory risks from the Supervision Loop dashboard
+    - paragraph: conduct_supervision_unresolved_risk_digest
+    - 'switch "In-app — Unresolved supervisory risks: {{total}}" [checked]'
+    - 'switch "Email — Unresolved supervisory risks: {{total}}" [checked]'
+    - 'switch "SMS — Unresolved supervisory risks: {{total}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Unresolved supervisory risks: {{total}}" [disabled]': Immediate
+    - 'switch "Mute — Unresolved supervisory risks: {{total}}" [disabled]'
+    - img
+    - heading "conduct action assigned" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Action assigned: {{title}}"
+    - text: Medium
+    - paragraph: A conduct action was assigned
+    - paragraph: conduct_action_assigned
+    - 'switch "In-app — Action assigned: {{title}}" [checked]'
+    - 'switch "Email — Action assigned: {{title}}" [checked]'
+    - 'switch "SMS — Action assigned: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Action assigned: {{title}}"': Immediate
+    - 'switch "Mute — Action assigned: {{title}}" [disabled]'
+    - img
+    - heading "conduct action cancelled" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Action cancelled: {{title}}"
+    - text: Medium
+    - paragraph: conduct_action_cancelled
+    - 'switch "In-app — Action cancelled: {{title}}" [checked]'
+    - 'switch "Email — Action cancelled: {{title}}" [checked]'
+    - 'switch "SMS — Action cancelled: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Action cancelled: {{title}}"': Immediate
+    - 'switch "Mute — Action cancelled: {{title}}" [disabled]'
+    - img
+    - heading "conduct action completed" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Action completed: {{title}}"
+    - text: Medium
+    - paragraph: A conduct action was completed
+    - paragraph: conduct_action_completed
+    - 'switch "In-app — Action completed: {{title}}" [checked]'
+    - 'switch "Email — Action completed: {{title}}" [checked]'
+    - 'switch "SMS — Action completed: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Action completed: {{title}}"': Immediate
+    - 'switch "Mute — Action completed: {{title}}" [disabled]'
+    - img
+    - heading "conduct action created" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Supervisory action issued: {{title}}"
+    - text: Medium
+    - paragraph: conduct_action_created
+    - 'switch "In-app — Supervisory action issued: {{title}}" [checked]'
+    - 'switch "Email — Supervisory action issued: {{title}}" [checked]'
+    - 'switch "SMS — Supervisory action issued: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Supervisory action issued: {{title}}"': Immediate
+    - 'switch "Mute — Supervisory action issued: {{title}}" [disabled]'
+    - img
+    - heading "conduct action overdue" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Action overdue: {{title}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: A conduct action is overdue
+    - paragraph: conduct_action_overdue
+    - 'switch "In-app — Action overdue: {{title}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Action overdue: {{title}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Action overdue: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Action overdue: {{title}}" [disabled]': Immediate
+    - 'switch "Mute — Action overdue: {{title}}" [disabled]'
+    - img
+    - heading "conduct action waived" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Action waived: {{title}}"
+    - text: Medium
+    - paragraph: conduct_action_waived
+    - 'switch "In-app — Action waived: {{title}}" [checked]'
+    - 'switch "Email — Action waived: {{title}}" [checked]'
+    - 'switch "SMS — Action waived: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Action waived: {{title}}"': Immediate
+    - 'switch "Mute — Action waived: {{title}}" [disabled]'
+    - img
+    - heading "conduct alert acknowledged" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Alert acknowledged: {{title}}"
+    - text: Medium
+    - paragraph: A conduct alert was acknowledged
+    - paragraph: conduct_alert_acknowledged
+    - 'switch "In-app — Alert acknowledged: {{title}}" [checked]'
+    - 'switch "Email — Alert acknowledged: {{title}}" [disabled]'
+    - img
+    - 'switch "SMS — Alert acknowledged: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Alert acknowledged: {{title}}"': Immediate
+    - 'switch "Mute — Alert acknowledged: {{title}}" [disabled]'
+    - img
+    - heading "conduct alert closed" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Alert closed: {{title}}"
+    - text: Medium
+    - paragraph: A conduct alert was closed
+    - paragraph: conduct_alert_closed
+    - 'switch "In-app — Alert closed: {{title}}" [checked]'
+    - 'switch "Email — Alert closed: {{title}}" [disabled]'
+    - img
+    - 'switch "SMS — Alert closed: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Alert closed: {{title}}"': Immediate
+    - 'switch "Mute — Alert closed: {{title}}" [disabled]'
+    - img
+    - heading "conduct alert created" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "New conduct alert: {{title}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: A conduct alert was raised
+    - paragraph: conduct_alert_created
+    - 'switch "In-app — New conduct alert: {{title}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — New conduct alert: {{title}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — New conduct alert: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — New conduct alert: {{title}}" [disabled]': Immediate
+    - 'switch "Mute — New conduct alert: {{title}}" [disabled]'
+    - img
+    - heading "conduct complaint created" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "New complaint: {{subject}}"
+    - text: Medium
+    - paragraph: A new complaint was created
+    - paragraph: conduct_complaint_created
+    - 'switch "In-app — New complaint: {{subject}}" [checked]'
+    - 'switch "Email — New complaint: {{subject}}" [checked]'
+    - 'switch "SMS — New complaint: {{subject}}" [disabled]'
+    - img
+    - 'combobox "Frequency — New complaint: {{subject}}"': Immediate
+    - 'switch "Mute — New complaint: {{subject}}" [disabled]'
+    - img
+    - heading "conduct complaint triaged" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Complaint triaged: {{complaint_number}}"
+    - text: Medium
+    - paragraph: A complaint completed triage
+    - paragraph: conduct_complaint_triaged
+    - 'switch "In-app — Complaint triaged: {{complaint_number}}" [checked]'
+    - 'switch "Email — Complaint triaged: {{complaint_number}}" [disabled]'
+    - img
+    - 'switch "SMS — Complaint triaged: {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Complaint triaged: {{complaint_number}}"': Immediate
+    - 'switch "Mute — Complaint triaged: {{complaint_number}}" [disabled]'
+    - img
+    - heading "conduct evidence access denied" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: Access denied to restricted evidence
+    - text: High Mandatory — overrides preferences
+    - paragraph: Restricted evidence access was denied
+    - paragraph: conduct_evidence_access_denied
+    - switch "In-app — Access denied to restricted evidence" [checked] [disabled]
+    - img
+    - switch "Email — Access denied to restricted evidence" [disabled]
+    - img
+    - switch "SMS — Access denied to restricted evidence" [disabled]
+    - img
+    - combobox "Frequency — Access denied to restricted evidence" [disabled]: Immediate
+    - switch "Mute — Access denied to restricted evidence" [disabled]
+    - img
+    - heading "conduct evidence uploaded" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Evidence uploaded: {{title}}"
+    - text: Medium
+    - paragraph: Evidence was uploaded
+    - paragraph: conduct_evidence_uploaded
+    - 'switch "In-app — Evidence uploaded: {{title}}" [checked]'
+    - 'switch "Email — Evidence uploaded: {{title}}" [disabled]'
+    - img
+    - 'switch "SMS — Evidence uploaded: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Evidence uploaded: {{title}}"': Immediate
+    - 'switch "Mute — Evidence uploaded: {{title}}" [disabled]'
+    - img
+    - heading "conduct high severity complaint" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "High-severity complaint: {{complaint_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: A high or critical severity complaint was recorded
+    - paragraph: conduct_high_severity_complaint
+    - 'switch "In-app — High-severity complaint: {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — High-severity complaint: {{complaint_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — High-severity complaint: {{complaint_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — High-severity complaint: {{complaint_number}}" [disabled]': Immediate
+    - 'switch "Mute — High-severity complaint: {{complaint_number}}" [disabled]'
+    - img
+    - heading "conduct investigation" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Monitoring review due | {{investigation_code}}"
+    - text: Medium
+    - paragraph: "Post-closure monitoring review due [P08: wired to a real scheduled emitter]"
+    - paragraph: conduct_investigation.monitoring_review_due
+    - 'switch "In-app — Monitoring review due | {{investigation_code}}" [checked]'
+    - 'switch "Email — Monitoring review due | {{investigation_code}}" [checked]'
+    - 'switch "SMS — Monitoring review due | {{investigation_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Monitoring review due | {{investigation_code}}"': Immediate
+    - 'switch "Mute — Monitoring review due | {{investigation_code}}" [disabled]'
+    - img
+    - heading "conduct investigation assigned" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: Investigation assigned to you
+    - text: Medium
+    - paragraph: A conduct investigation was assigned
+    - paragraph: conduct_investigation_assigned
+    - switch "In-app — Investigation assigned to you" [checked]
+    - switch "Email — Investigation assigned to you" [checked]
+    - switch "SMS — Investigation assigned to you" [disabled]
+    - img
+    - combobox "Frequency — Investigation assigned to you": Immediate
+    - switch "Mute — Investigation assigned to you" [disabled]
+    - img
+    - heading "conduct investigation closed" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: Investigation closed
+    - text: Medium
+    - paragraph: A conduct investigation was closed
+    - paragraph: conduct_investigation_closed
+    - switch "In-app — Investigation closed" [checked]
+    - switch "Email — Investigation closed" [disabled]
+    - img
+    - switch "SMS — Investigation closed" [disabled]
+    - img
+    - combobox "Frequency — Investigation closed": Immediate
+    - switch "Mute — Investigation closed" [disabled]
+    - img
+    - heading "conduct investigation opened" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Investigation opened: {{allegation}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: A conduct investigation was opened
+    - paragraph: conduct_investigation_opened
+    - 'switch "In-app — Investigation opened: {{allegation}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Investigation opened: {{allegation}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Investigation opened: {{allegation}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Investigation opened: {{allegation}}" [disabled]': Immediate
+    - 'switch "Mute — Investigation opened: {{allegation}}" [disabled]'
+    - img
+    - heading "conduct monitoring rule triggered" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Monitoring rule triggered: {{rule_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: A monitoring rule fired
+    - paragraph: conduct_monitoring_rule_triggered
+    - 'switch "In-app — Monitoring rule triggered: {{rule_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Monitoring rule triggered: {{rule_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Monitoring rule triggered: {{rule_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Monitoring rule triggered: {{rule_name}}" [disabled]': Immediate
+    - 'switch "Mute — Monitoring rule triggered: {{rule_name}}" [disabled]'
+    - img
+    - heading "conduct thematic review assigned" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: Thematic review assigned to you
+    - text: Medium
+    - paragraph: A thematic review was assigned
+    - paragraph: conduct_thematic_review_assigned
+    - switch "In-app — Thematic review assigned to you" [checked]
+    - switch "Email — Thematic review assigned to you" [checked]
+    - switch "SMS — Thematic review assigned to you" [disabled]
+    - img
+    - combobox "Frequency — Thematic review assigned to you": Immediate
+    - switch "Mute — Thematic review assigned to you" [disabled]
+    - img
+    - heading "conduct thematic review closed" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Thematic review closed: {{title}}"
+    - text: Medium
+    - paragraph: A thematic review was closed
+    - paragraph: conduct_thematic_review_closed
+    - 'switch "In-app — Thematic review closed: {{title}}" [checked]'
+    - 'switch "Email — Thematic review closed: {{title}}" [disabled]'
+    - img
+    - 'switch "SMS — Thematic review closed: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Thematic review closed: {{title}}"': Immediate
+    - 'switch "Mute — Thematic review closed: {{title}}" [disabled]'
+    - img
+    - heading "conduct thematic review created" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Thematic review created: {{title}}"
+    - text: Medium
+    - paragraph: A thematic review was created
+    - paragraph: conduct_thematic_review_created
+    - 'switch "In-app — Thematic review created: {{title}}" [checked]'
+    - 'switch "Email — Thematic review created: {{title}}" [disabled]'
+    - img
+    - 'switch "SMS — Thematic review created: {{title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Thematic review created: {{title}}"': Immediate
+    - 'switch "Mute — Thematic review created: {{title}}" [disabled]'
+    - img
+    - heading "correspondence" [level=3]
+    - paragraph: 2 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "New reply on {{reference}}"
+    - text: Medium
+    - paragraph: A licensee replied on a correspondence thread
+    - paragraph: correspondence.reply_received
+    - 'switch "In-app — New reply on {{reference}}" [checked]'
+    - 'switch "Email — New reply on {{reference}}" [checked]'
+    - 'switch "SMS — New reply on {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — New reply on {{reference}}"': Immediate
+    - 'switch "Mute — New reply on {{reference}}" [disabled]'
+    - img
+    - paragraph: "Response on {{reference}}"
+    - text: Medium
+    - paragraph: A regulator response was sent on a correspondence thread
+    - paragraph: correspondence.response_sent
+    - 'switch "In-app — Response on {{reference}}" [checked]'
+    - 'switch "Email — Response on {{reference}}" [checked]'
+    - 'switch "SMS — Response on {{reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Response on {{reference}}"': Immediate
+    - 'switch "Mute — Response on {{reference}}" [disabled]'
+    - img
+    - heading "enforcement" [level=3]
+    - paragraph: 5 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Enforcement case closed | {{enforcement_case_number}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Fired when an enforcement case is closed.
+    - paragraph: enforcement.case_closed
+    - 'switch "In-app — Enforcement case closed | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Enforcement case closed | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Enforcement case closed | {{enforcement_case_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Enforcement case closed | {{enforcement_case_number}}" [disabled]': Immediate
+    - 'switch "Mute — Enforcement case closed | {{enforcement_case_number}}" [disabled]'
+    - img
+    - paragraph: "Enforcement case withdrawn | {{enforcement_case_number}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Fired when an enforcement case is withdrawn.
+    - paragraph: enforcement.case_withdrawn
+    - 'switch "In-app — Enforcement case withdrawn | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Enforcement case withdrawn | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Enforcement case withdrawn | {{enforcement_case_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Enforcement case withdrawn | {{enforcement_case_number}}" [disabled]': Immediate
+    - 'switch "Mute — Enforcement case withdrawn | {{enforcement_case_number}}" [disabled]'
+    - img
+    - paragraph: "Enforcement decision issued | {{enforcement_case_number}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Fired when a decision is recorded on an enforcement case.
+    - paragraph: enforcement.decision_recorded
+    - 'switch "In-app — Enforcement decision issued | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Enforcement decision issued | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Enforcement decision issued | {{enforcement_case_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Enforcement decision issued | {{enforcement_case_number}}" [disabled]': Immediate
+    - 'switch "Mute — Enforcement decision issued | {{enforcement_case_number}}" [disabled]'
+    - img
+    - paragraph: "Enforcement notice issued | {{enforcement_case_number}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Fired when a formal notice is issued on an enforcement case.
+    - paragraph: enforcement.notice_issued
+    - 'switch "In-app — Enforcement notice issued | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Enforcement notice issued | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Enforcement notice issued | {{enforcement_case_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Enforcement notice issued | {{enforcement_case_number}}" [disabled]': Immediate
+    - 'switch "Mute — Enforcement notice issued | {{enforcement_case_number}}" [disabled]'
+    - img
+    - paragraph: "Response received | {{enforcement_case_number}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Fired when a licensee response is recorded on an enforcement case.
+    - paragraph: enforcement.response_received
+    - 'switch "In-app — Response received | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Response received | {{enforcement_case_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Response received | {{enforcement_case_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Response received | {{enforcement_case_number}}" [disabled]': Immediate
+    - 'switch "Mute — Response received | {{enforcement_case_number}}" [disabled]'
+    - img
+    - heading "entity" [level=3]
+    - paragraph: 4 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Portal access granted | {{entity_name}}"
+    - text: Medium
+    - paragraph: Secondary entity user created
+    - paragraph: entity.secondary_user_created
+    - 'switch "In-app — Portal access granted | {{entity_name}}" [checked]'
+    - 'switch "Email — Portal access granted | {{entity_name}}" [checked]'
+    - 'switch "SMS — Portal access granted | {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Portal access granted | {{entity_name}}"': Immediate
+    - 'switch "Mute — Portal access granted | {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Portal access granted | {{entity_name}}"
+    - text: Medium
+    - paragraph: Primary entity user created
+    - paragraph: entity.primary_user_created
+    - 'switch "In-app — Portal access granted | {{entity_name}}" [checked]'
+    - 'switch "Email — Portal access granted | {{entity_name}}" [checked]'
+    - 'switch "SMS — Portal access granted | {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Portal access granted | {{entity_name}}"': Immediate
+    - 'switch "Mute — Portal access granted | {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Portal access withdrawn | {{entity_name}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: User access revoked
+    - paragraph: entity.user_access_revoked
+    - 'switch "In-app — Portal access withdrawn | {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Portal access withdrawn | {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Portal access withdrawn | {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Portal access withdrawn | {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Portal access withdrawn | {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Portal permissions updated | {{entity_name}}"
+    - text: Medium
+    - paragraph: User role changed
+    - paragraph: entity.user_role_changed
+    - 'switch "In-app — Portal permissions updated | {{entity_name}}" [checked]'
+    - 'switch "Email — Portal permissions updated | {{entity_name}}" [disabled]'
+    - img
+    - 'switch "SMS — Portal permissions updated | {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Portal permissions updated | {{entity_name}}"': Immediate
+    - 'switch "Mute — Portal permissions updated | {{entity_name}}" [disabled]'
+    - img
+    - heading "fit and proper" [level=3]
+    - paragraph: 11 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Committee decision: {{individual_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Committee decision recorded
+    - paragraph: fp.committee_decision
+    - 'switch "In-app — Committee decision: {{individual_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Committee decision: {{individual_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Committee decision: {{individual_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Committee decision: {{individual_name}}" [disabled]': Immediate
+    - 'switch "Mute — Committee decision: {{individual_name}}" [disabled]'
+    - img
+    - paragraph: "Committee ready: {{individual_name}}"
+    - text: Medium
+    - paragraph: Case ready for committee consideration
+    - paragraph: fp.committee_ready
+    - 'switch "In-app — Committee ready: {{individual_name}}" [checked]'
+    - 'switch "Email — Committee ready: {{individual_name}}" [checked]'
+    - 'switch "SMS — Committee ready: {{individual_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Committee ready: {{individual_name}}"': Immediate
+    - 'switch "Mute — Committee ready: {{individual_name}}" [disabled]'
+    - img
+    - paragraph: "F&P assessment assigned: {{individual_name}}"
+    - text: Medium
+    - paragraph: Fit and proper assessment assigned
+    - paragraph: fp.assessment_assigned
+    - 'switch "In-app — F&P assessment assigned: {{individual_name}}" [checked]'
+    - 'switch "Email — F&P assessment assigned: {{individual_name}}" [checked]'
+    - 'switch "SMS — F&P assessment assigned: {{individual_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — F&P assessment assigned: {{individual_name}}"': Immediate
+    - 'switch "Mute — F&P assessment assigned: {{individual_name}}" [disabled]'
+    - img
+    - paragraph: F&P committee decision recorded
+    - paragraph: A Fit & Proper committee recorded and froze its final decision on an assessment.
+    - paragraph: fp_committee_decision_recorded
+    - switch "In-app — F&P committee decision recorded" [checked]
+    - switch "Email — F&P committee decision recorded" [disabled]
+    - img
+    - switch "SMS — F&P committee decision recorded" [disabled]
+    - img
+    - combobox "Frequency — F&P committee decision recorded": Immediate
+    - switch "Mute — F&P committee decision recorded"
+    - paragraph: F&P declaration submitted
+    - paragraph: A Fit & Proper personal questionnaire (PQ) was submitted.
+    - paragraph: fp_assessment_submitted
+    - switch "In-app — F&P declaration submitted" [checked]
+    - switch "Email — F&P declaration submitted" [disabled]
+    - img
+    - switch "SMS — F&P declaration submitted" [disabled]
+    - img
+    - combobox "Frequency — F&P declaration submitted": Immediate
+    - switch "Mute — F&P declaration submitted"
+    - paragraph: F&P determination finalized
+    - paragraph: A Fit & Proper determination was finalized for an individual.
+    - paragraph: fp_determination_finalized
+    - switch "In-app — F&P determination finalized" [checked]
+    - switch "Email — F&P determination finalized" [disabled]
+    - img
+    - switch "SMS — F&P determination finalized" [disabled]
+    - img
+    - combobox "Frequency — F&P determination finalized": Immediate
+    - switch "Mute — F&P determination finalized"
+    - paragraph: F&P high-severity finding confirmed
+    - paragraph: A HIGH-severity Fit & Proper screening finding was confirmed as a true positive.
+    - paragraph: fp_high_finding_confirmed
+    - switch "In-app — F&P high-severity finding confirmed" [checked]
+    - switch "Email — F&P high-severity finding confirmed" [disabled]
+    - img
+    - switch "SMS — F&P high-severity finding confirmed" [disabled]
+    - img
+    - combobox "Frequency — F&P high-severity finding confirmed": Immediate
+    - switch "Mute — F&P high-severity finding confirmed"
+    - paragraph: "Fit and proper determination issued | {{individual_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Determination dispatched to the individual/entity
+    - paragraph: fp.determination_dispatched
+    - 'switch "In-app — Fit and proper determination issued | {{individual_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Fit and proper determination issued | {{individual_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Fit and proper determination issued | {{individual_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Fit and proper determination issued | {{individual_name}}" [disabled]': Immediate
+    - 'switch "Mute — Fit and proper determination issued | {{individual_name}}" [disabled]'
+    - img
+    - paragraph: "Fit and proper questionnaire required | {{source_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Personal questionnaire invitation issued
+    - paragraph: fp.pq_invitation
+    - 'switch "In-app — Fit and proper questionnaire required | {{source_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Fit and proper questionnaire required | {{source_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Fit and proper questionnaire required | {{source_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Fit and proper questionnaire required | {{source_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Fit and proper questionnaire required | {{source_reference}}" [disabled]'
+    - img
+    - paragraph: "Questionnaire submitted: {{individual_name}}"
+    - text: Medium
+    - paragraph: Personal questionnaire submitted
+    - paragraph: fp.pq_submitted
+    - 'switch "In-app — Questionnaire submitted: {{individual_name}}" [checked]'
+    - 'switch "Email — Questionnaire submitted: {{individual_name}}" [checked]'
+    - 'switch "SMS — Questionnaire submitted: {{individual_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Questionnaire submitted: {{individual_name}}"': Immediate
+    - 'switch "Mute — Questionnaire submitted: {{individual_name}}" [disabled]'
+    - img
+    - paragraph: "Screening completed: {{individual_name}}"
+    - text: Medium
+    - paragraph: Screening run completed with results
+    - paragraph: fp.screening_completed
+    - 'switch "In-app — Screening completed: {{individual_name}}" [checked]'
+    - 'switch "Email — Screening completed: {{individual_name}}" [checked]'
+    - 'switch "SMS — Screening completed: {{individual_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Screening completed: {{individual_name}}"': Immediate
+    - 'switch "Mute — Screening completed: {{individual_name}}" [disabled]'
+    - img
+    - heading "form version" [level=3]
+    - paragraph: 2 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Form version update: {{form_name}}"
+    - text: Medium
+    - paragraph: Admin-triggered notice that a new form version is available to licensees/PPOC users
+    - paragraph: form_version.published
+    - 'switch "In-app — Form version update: {{form_name}}" [checked]'
+    - 'switch "Email — Form version update: {{form_name}}" [checked]'
+    - 'switch "SMS — Form version update: {{form_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Form version update: {{form_name}}"': Immediate
+    - 'switch "Mute — Form version update: {{form_name}}" [disabled]'
+    - img
+    - paragraph: "Upcoming form version: {{form_name}}"
+    - text: Medium
+    - paragraph: Notice that a scheduled form version will become effective on a future date
+    - paragraph: form_version.upcoming
+    - 'switch "In-app — Upcoming form version: {{form_name}}" [checked]'
+    - 'switch "Email — Upcoming form version: {{form_name}}" [checked]'
+    - 'switch "SMS — Upcoming form version: {{form_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Upcoming form version: {{form_name}}"': Immediate
+    - 'switch "Mute — Upcoming form version: {{form_name}}" [disabled]'
+    - img
+    - heading "fp appeal decided" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: F&P appeal decided
+    - text: Medium
+    - paragraph: A Fit & Proper appeal decision was recorded.
+    - paragraph: fp_appeal_decided
+    - switch "In-app — F&P appeal decided" [checked]
+    - switch "Email — F&P appeal decided" [disabled]
+    - img
+    - switch "SMS — F&P appeal decided" [disabled]
+    - img
+    - combobox "Frequency — F&P appeal decided": Immediate
+    - switch "Mute — F&P appeal decided" [disabled]
+    - img
+    - heading "fp condition overdue" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: Fit and proper condition overdue
+    - text: High Mandatory — overrides preferences
+    - paragraph: A Fit & Proper determination condition is overdue.
+    - paragraph: fp_condition_overdue
+    - switch "In-app — Fit and proper condition overdue" [checked] [disabled]
+    - img
+    - switch "Email — Fit and proper condition overdue" [disabled]
+    - img
+    - switch "SMS — Fit and proper condition overdue" [disabled]
+    - img
+    - combobox "Frequency — Fit and proper condition overdue" [disabled]: Immediate
+    - switch "Mute — Fit and proper condition overdue" [disabled]
+    - img
+    - heading "fp condition reminder" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: Fit and proper condition due shortly
+    - text: Medium
+    - paragraph: A Fit & Proper determination condition is due soon.
+    - paragraph: fp_condition_reminder
+    - switch "In-app — Fit and proper condition due shortly" [checked]
+    - switch "Email — Fit and proper condition due shortly" [disabled]
+    - img
+    - switch "SMS — Fit and proper condition due shortly" [disabled]
+    - img
+    - combobox "Frequency — Fit and proper condition due shortly": Immediate
+    - switch "Mute — Fit and proper condition due shortly" [disabled]
+    - img
+    - heading "fp cycle assessment opened" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: Cycle reassessment opened
+    - text: Medium
+    - paragraph: The cycle scheduler opened a new Fit & Proper reassessment.
+    - paragraph: fp_cycle_assessment_opened
+    - switch "In-app — Cycle reassessment opened" [checked]
+    - switch "Email — Cycle reassessment opened" [disabled]
+    - img
+    - switch "SMS — Cycle reassessment opened" [disabled]
+    - img
+    - combobox "Frequency — Cycle reassessment opened": Immediate
+    - switch "Mute — Cycle reassessment opened" [disabled]
+    - img
+    - heading "fp finding assigned" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: F&P finding assigned to you
+    - text: Medium
+    - paragraph: A Fit & Proper screening finding was assigned for manual review.
+    - paragraph: fp_finding_assigned
+    - switch "In-app — F&P finding assigned to you" [checked]
+    - switch "Email — F&P finding assigned to you" [disabled]
+    - img
+    - switch "SMS — F&P finding assigned to you" [disabled]
+    - img
+    - combobox "Frequency — F&P finding assigned to you": Immediate
+    - switch "Mute — F&P finding assigned to you" [disabled]
+    - img
+    - heading "fp finding resolved" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: F&P finding resolved
+    - text: Medium
+    - paragraph: A Fit & Proper screening finding was resolved (cleared or confirmed adverse).
+    - paragraph: fp_finding_resolved
+    - switch "In-app — F&P finding resolved" [checked]
+    - switch "Email — F&P finding resolved" [disabled]
+    - img
+    - switch "SMS — F&P finding resolved" [disabled]
+    - img
+    - combobox "Frequency — F&P finding resolved": Immediate
+    - switch "Mute — F&P finding resolved" [disabled]
+    - img
+    - heading "fp high severity finding" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: High-severity F&P finding
+    - text: Medium
+    - paragraph: A high-severity Fit & Proper screening finding was raised.
+    - paragraph: fp_high_severity_finding
+    - switch "In-app — High-severity F&P finding" [checked]
+    - switch "Email — High-severity F&P finding" [disabled]
+    - img
+    - switch "SMS — High-severity F&P finding" [disabled]
+    - img
+    - combobox "Frequency — High-severity F&P finding": Immediate
+    - switch "Mute — High-severity F&P finding" [disabled]
+    - img
+    - heading "fp monitoring alert" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: F&P monitoring alert
+    - text: Medium
+    - paragraph: Ongoing-monitoring recheck produced a medium/high severity finding.
+    - paragraph: fp_monitoring_alert
+    - switch "In-app — F&P monitoring alert" [checked]
+    - switch "Email — F&P monitoring alert" [disabled]
+    - img
+    - switch "SMS — F&P monitoring alert" [disabled]
+    - img
+    - combobox "Frequency — F&P monitoring alert": Immediate
+    - switch "Mute — F&P monitoring alert" [disabled]
+    - img
+    - heading "license" [level=3]
+    - paragraph: 12 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Licence issued | {{license_number}}"
+    - text: Low
+    - paragraph: License issued
+    - paragraph: license.created
+    - 'switch "In-app — Licence issued | {{license_number}}" [checked]'
+    - 'switch "Email — Licence issued | {{license_number}}" [checked]'
+    - 'switch "SMS — Licence issued | {{license_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Licence issued | {{license_number}}"': Immediate
+    - 'switch "Mute — Licence issued | {{license_number}}"'
+    - paragraph: "Licence renewal approved | {{license_number}}"
+    - text: Low
+    - paragraph: License renewal approved
+    - paragraph: license.renewal_approved
+    - 'switch "In-app — Licence renewal approved | {{license_number}}" [checked]'
+    - 'switch "Email — Licence renewal approved | {{license_number}}" [checked]'
+    - 'switch "SMS — Licence renewal approved | {{license_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Licence renewal approved | {{license_number}}"': Immediate
+    - 'switch "Mute — Licence renewal approved | {{license_number}}"'
+    - paragraph: "Licence status updated | {{license_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: License status changed
+    - paragraph: license.status_changed
+    - 'switch "In-app — Licence status updated | {{license_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Licence status updated | {{license_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Licence status updated | {{license_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Licence status updated | {{license_number}}" [disabled]': Immediate
+    - 'switch "Mute — Licence status updated | {{license_number}}" [disabled]'
+    - img
+    - paragraph: "License {{license_number}} cancelled"
+    - text: High Mandatory — overrides preferences
+    - paragraph: License has been cancelled
+    - paragraph: license.cancelled
+    - 'switch "In-app — License {{license_number}} cancelled" [checked] [disabled]'
+    - img
+    - 'switch "Email — License {{license_number}} cancelled" [checked] [disabled]'
+    - img
+    - 'switch "SMS — License {{license_number}} cancelled" [disabled]'
+    - img
+    - 'combobox "Frequency — License {{license_number}} cancelled" [disabled]': Immediate
+    - 'switch "Mute — License {{license_number}} cancelled" [disabled]'
+    - img
+    - paragraph: "License {{license_number}} expired"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: License has expired
+    - paragraph: license.expired
+    - 'switch "In-app — License {{license_number}} expired" [checked] [disabled]'
+    - img
+    - 'switch "Email — License {{license_number}} expired" [checked] [disabled]'
+    - img
+    - 'switch "SMS — License {{license_number}} expired" [disabled]'
+    - img
+    - 'combobox "Frequency — License {{license_number}} expired" [disabled]': Immediate
+    - 'switch "Mute — License {{license_number}} expired" [disabled]'
+    - img
+    - paragraph: "License {{license_number}} expires in {{days_until_expiry}} day(s)"
+    - text: High Mandatory — overrides preferences
+    - paragraph: License expiring soon reminder
+    - paragraph: license.expiring_soon
+    - 'switch "In-app — License {{license_number}} expires in {{days_until_expiry}} day(s)" [checked] [disabled]'
+    - img
+    - 'switch "Email — License {{license_number}} expires in {{days_until_expiry}} day(s)" [checked] [disabled]'
+    - img
+    - 'switch "SMS — License {{license_number}} expires in {{days_until_expiry}} day(s)" [disabled]'
+    - img
+    - 'combobox "Frequency — License {{license_number}} expires in {{days_until_expiry}} day(s)" [disabled]': Immediate
+    - 'switch "Mute — License {{license_number}} expires in {{days_until_expiry}} day(s)" [disabled]'
+    - img
+    - paragraph: "License {{license_number}} expiring"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Officer alert for upcoming license expiry
+    - paragraph: license.expiring_soon_officer
+    - 'switch "In-app — License {{license_number}} expiring" [checked] [disabled]'
+    - img
+    - 'switch "Email — License {{license_number}} expiring" [checked] [disabled]'
+    - img
+    - 'switch "SMS — License {{license_number}} expiring" [disabled]'
+    - img
+    - 'combobox "Frequency — License {{license_number}} expiring" [disabled]': Immediate
+    - 'switch "Mute — License {{license_number}} expiring" [disabled]'
+    - img
+    - paragraph: "License {{license_number}} reinstated"
+    - text: Low
+    - paragraph: License has been reinstated
+    - paragraph: license.reinstated
+    - 'switch "In-app — License {{license_number}} reinstated" [checked]'
+    - 'switch "Email — License {{license_number}} reinstated" [checked]'
+    - 'switch "SMS — License {{license_number}} reinstated" [disabled]'
+    - img
+    - 'combobox "Frequency — License {{license_number}} reinstated"': Immediate
+    - 'switch "Mute — License {{license_number}} reinstated"'
+    - paragraph: "License {{license_number}} renewed"
+    - text: Low
+    - paragraph: License has been renewed
+    - paragraph: license.renewed
+    - 'switch "In-app — License {{license_number}} renewed" [checked]'
+    - 'switch "Email — License {{license_number}} renewed" [checked]'
+    - 'switch "SMS — License {{license_number}} renewed" [disabled]'
+    - img
+    - 'combobox "Frequency — License {{license_number}} renewed"': Immediate
+    - 'switch "Mute — License {{license_number}} renewed"'
+    - paragraph: "License {{license_number}} revoked"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: License has been revoked
+    - paragraph: license.revoked
+    - 'switch "In-app — License {{license_number}} revoked" [checked] [disabled]'
+    - img
+    - 'switch "Email — License {{license_number}} revoked" [checked] [disabled]'
+    - img
+    - 'switch "SMS — License {{license_number}} revoked" [disabled]'
+    - img
+    - 'combobox "Frequency — License {{license_number}} revoked" [disabled]': Immediate
+    - 'switch "Mute — License {{license_number}} revoked" [disabled]'
+    - img
+    - paragraph: "License {{license_number}} suspended"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: License has been suspended
+    - paragraph: license.suspended
+    - 'switch "In-app — License {{license_number}} suspended" [checked] [disabled]'
+    - img
+    - 'switch "Email — License {{license_number}} suspended" [checked] [disabled]'
+    - img
+    - 'switch "SMS — License {{license_number}} suspended" [disabled]'
+    - img
+    - 'combobox "Frequency — License {{license_number}} suspended" [disabled]': Immediate
+    - 'switch "Mute — License {{license_number}} suspended" [disabled]'
+    - img
+    - paragraph: "Renewal requested: {{license_number}}"
+    - text: Medium
+    - paragraph: A licensee/officer initiated a license renewal
+    - paragraph: license.renewal_requested
+    - 'switch "In-app — Renewal requested: {{license_number}}" [checked]'
+    - 'switch "Email — Renewal requested: {{license_number}}" [checked]'
+    - 'switch "SMS — Renewal requested: {{license_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Renewal requested: {{license_number}}"': Immediate
+    - 'switch "Mute — Renewal requested: {{license_number}}" [disabled]'
+    - img
+    - heading "license appeal" [level=3]
+    - paragraph: 7 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Appeal {{appeal_reference}} acknowledged"
+    - text: Medium
+    - paragraph: Licensing appeal acknowledged
+    - paragraph: license_appeal.acknowledged
+    - 'switch "In-app — Appeal {{appeal_reference}} acknowledged" [checked]'
+    - 'switch "Email — Appeal {{appeal_reference}} acknowledged" [checked]'
+    - 'switch "SMS — Appeal {{appeal_reference}} acknowledged" [disabled]'
+    - img
+    - 'combobox "Frequency — Appeal {{appeal_reference}} acknowledged"': Immediate
+    - 'switch "Mute — Appeal {{appeal_reference}} acknowledged" [disabled]'
+    - img
+    - paragraph: "Appeal {{appeal_reference}} referred to panel"
+    - text: Medium
+    - paragraph: Licensing appeal panel assigned
+    - paragraph: license_appeal.panel_assigned
+    - 'switch "In-app — Appeal {{appeal_reference}} referred to panel" [checked]'
+    - 'switch "Email — Appeal {{appeal_reference}} referred to panel" [checked]'
+    - 'switch "SMS — Appeal {{appeal_reference}} referred to panel" [disabled]'
+    - img
+    - 'combobox "Frequency — Appeal {{appeal_reference}} referred to panel"': Immediate
+    - 'switch "Mute — Appeal {{appeal_reference}} referred to panel" [disabled]'
+    - img
+    - paragraph: "Appeal lodged: {{appeal_reference}}"
+    - text: Medium
+    - paragraph: Licensing appeal lodged
+    - paragraph: license_appeal.filed
+    - 'switch "In-app — Appeal lodged: {{appeal_reference}}" [checked]'
+    - 'switch "Email — Appeal lodged: {{appeal_reference}}" [checked]'
+    - 'switch "SMS — Appeal lodged: {{appeal_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Appeal lodged: {{appeal_reference}}"': Immediate
+    - 'switch "Mute — Appeal lodged: {{appeal_reference}}" [disabled]'
+    - img
+    - paragraph: "Decision on appeal {{appeal_reference}}"
+    - text: Medium
+    - paragraph: Licensing appeal decided
+    - paragraph: license_appeal.decided
+    - 'switch "In-app — Decision on appeal {{appeal_reference}}" [checked]'
+    - 'switch "Email — Decision on appeal {{appeal_reference}}" [checked]'
+    - 'switch "SMS — Decision on appeal {{appeal_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Decision on appeal {{appeal_reference}}"': Immediate
+    - 'switch "Mute — Decision on appeal {{appeal_reference}}" [disabled]'
+    - img
+    - paragraph: "Hearing rescheduled for appeal {{appeal_reference}}"
+    - text: Medium
+    - paragraph: Appeal hearing rescheduled
+    - paragraph: license_appeal.hearing_rescheduled
+    - 'switch "In-app — Hearing rescheduled for appeal {{appeal_reference}}" [checked]'
+    - 'switch "Email — Hearing rescheduled for appeal {{appeal_reference}}" [checked]'
+    - 'switch "SMS — Hearing rescheduled for appeal {{appeal_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Hearing rescheduled for appeal {{appeal_reference}}"': Immediate
+    - 'switch "Mute — Hearing rescheduled for appeal {{appeal_reference}}" [disabled]'
+    - img
+    - paragraph: "Hearing scheduled for appeal {{appeal_reference}}"
+    - text: Medium
+    - paragraph: Appeal hearing scheduled
+    - paragraph: license_appeal.hearing_scheduled
+    - 'switch "In-app — Hearing scheduled for appeal {{appeal_reference}}" [checked]'
+    - 'switch "Email — Hearing scheduled for appeal {{appeal_reference}}" [checked]'
+    - 'switch "SMS — Hearing scheduled for appeal {{appeal_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Hearing scheduled for appeal {{appeal_reference}}"': Immediate
+    - 'switch "Mute — Hearing scheduled for appeal {{appeal_reference}}" [disabled]'
+    - img
+    - paragraph: You have been assigned to an appeal panel
+    - text: Medium
+    - paragraph: Appeal panel member assigned
+    - paragraph: license_appeal.panel_member_assigned
+    - switch "In-app — You have been assigned to an appeal panel" [checked]
+    - switch "Email — You have been assigned to an appeal panel" [disabled]
+    - img
+    - switch "SMS — You have been assigned to an appeal panel" [disabled]
+    - img
+    - combobox "Frequency — You have been assigned to an appeal panel": Immediate
+    - switch "Mute — You have been assigned to an appeal panel" [disabled]
+    - img
+    - heading "licensee" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Licensee Created: {{licensee_name}}"
+    - text: Medium
+    - paragraph: Licensee created
+    - paragraph: licensee.created
+    - 'switch "In-app — Licensee Created: {{licensee_name}}" [checked]'
+    - 'switch "Email — Licensee Created: {{licensee_name}}" [disabled]'
+    - img
+    - 'switch "SMS — Licensee Created: {{licensee_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Licensee Created: {{licensee_name}}"': Immediate
+    - 'switch "Mute — Licensee Created: {{licensee_name}}" [disabled]'
+    - img
+    - heading "licensing" [level=3]
+    - paragraph: 9 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Analyst assignment: {{application_number}}"
+    - text: Medium
+    - paragraph: Analyst assigned to an application
+    - paragraph: application.analyst_assigned
+    - 'switch "In-app — Analyst assignment: {{application_number}}" [checked]'
+    - 'switch "Email — Analyst assignment: {{application_number}}" [checked]'
+    - 'switch "SMS — Analyst assignment: {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Analyst assignment: {{application_number}}"': Immediate
+    - 'switch "Mute — Analyst assignment: {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Application {{application_number}} assigned to you"
+    - text: Medium
+    - paragraph: Licensing officer assigned to an application
+    - paragraph: application.officer_assigned
+    - 'switch "In-app — Application {{application_number}} assigned to you" [checked]'
+    - 'switch "Email — Application {{application_number}} assigned to you" [checked]'
+    - 'switch "SMS — Application {{application_number}} assigned to you" [disabled]'
+    - img
+    - 'combobox "Frequency — Application {{application_number}} assigned to you"': Immediate
+    - 'switch "Mute — Application {{application_number}} assigned to you" [disabled]'
+    - img
+    - paragraph: "Application escalated | {{application_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Application escalated to supervisor
+    - paragraph: application.escalated_to_supervisor
+    - 'switch "In-app — Application escalated | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Application escalated | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Application escalated | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Application escalated | {{application_number}}" [disabled]': Immediate
+    - 'switch "Mute — Application escalated | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Decision issued | {{application_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Decision dispatched to applicant
+    - paragraph: application.decision_dispatched
+    - 'switch "In-app — Decision issued | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Decision issued | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Decision issued | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Decision issued | {{application_number}}" [disabled]': Immediate
+    - 'switch "Mute — Decision issued | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Decision ready: {{application_number}}"
+    - text: Medium
+    - paragraph: Decision package ready for issue
+    - paragraph: application.decision_ready
+    - 'switch "In-app — Decision ready: {{application_number}}" [checked]'
+    - 'switch "Email — Decision ready: {{application_number}}" [checked]'
+    - 'switch "SMS — Decision ready: {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Decision ready: {{application_number}}"': Immediate
+    - 'switch "Mute — Decision ready: {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Legal review completed: {{application_number}}"
+    - text: Medium
+    - paragraph: Legal review completed
+    - paragraph: application.legal_review_completed
+    - 'switch "In-app — Legal review completed: {{application_number}}" [checked]'
+    - 'switch "Email — Legal review completed: {{application_number}}" [checked]'
+    - 'switch "SMS — Legal review completed: {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Legal review completed: {{application_number}}"': Immediate
+    - 'switch "Mute — Legal review completed: {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Legal review required: {{application_number}}"
+    - text: Medium
+    - paragraph: Application routed to legal review
+    - paragraph: application.routed_to_legal
+    - 'switch "In-app — Legal review required: {{application_number}}" [checked]'
+    - 'switch "Email — Legal review required: {{application_number}}" [checked]'
+    - 'switch "SMS — Legal review required: {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Legal review required: {{application_number}}"': Immediate
+    - 'switch "Mute — Legal review required: {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Licence certificate available | {{license_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Licence certificate issued
+    - paragraph: license.certificate_issued
+    - 'switch "In-app — Licence certificate available | {{license_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Licence certificate available | {{license_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Licence certificate available | {{license_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Licence certificate available | {{license_number}}" [disabled]': Immediate
+    - 'switch "Mute — Licence certificate available | {{license_number}}" [disabled]'
+    - img
+    - paragraph: "Licence varied | {{license_number}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Licence variation approved
+    - paragraph: license.varied
+    - 'switch "In-app — Licence varied | {{license_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Licence varied | {{license_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Licence varied | {{license_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Licence varied | {{license_number}}" [disabled]': Immediate
+    - 'switch "Mute — Licence varied | {{license_number}}" [disabled]'
+    - img
+    - heading "market conduct" [level=3]
+    - paragraph: 4 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Closure approval needed: {{review_code}}"
+    - text: High
+    - paragraph: Thematic review closure submitted for supervisory approval
+    - paragraph: thematic_review.closure_requested
+    - 'switch "In-app — Closure approval needed: {{review_code}}" [checked]'
+    - 'switch "Email — Closure approval needed: {{review_code}}" [checked]'
+    - 'switch "SMS — Closure approval needed: {{review_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Closure approval needed: {{review_code}}" [disabled]': Immediate
+    - 'switch "Mute — Closure approval needed: {{review_code}}" [disabled]'
+    - img
+    - paragraph: "Closure rejected: {{review_code}}"
+    - text: High
+    - paragraph: Thematic review closure request rejected
+    - paragraph: thematic_review.closure_rejected
+    - 'switch "In-app — Closure rejected: {{review_code}}" [checked]'
+    - 'switch "Email — Closure rejected: {{review_code}}" [checked]'
+    - 'switch "SMS — Closure rejected: {{review_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Closure rejected: {{review_code}}" [disabled]': Immediate
+    - 'switch "Mute — Closure rejected: {{review_code}}" [disabled]'
+    - img
+    - paragraph: "Thematic review closed: {{review_code}}"
+    - text: Medium
+    - paragraph: Thematic review closure approved
+    - paragraph: thematic_review.closure_approved
+    - 'switch "In-app — Thematic review closed: {{review_code}}" [checked]'
+    - 'switch "Email — Thematic review closed: {{review_code}}" [checked]'
+    - 'switch "SMS — Thematic review closed: {{review_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Thematic review closed: {{review_code}}"': Immediate
+    - 'switch "Mute — Thematic review closed: {{review_code}}" [disabled]'
+    - img
+    - paragraph: "Thematic review report published: {{review_code}}"
+    - text: Medium
+    - paragraph: A thematic review report artefact was published
+    - paragraph: thematic_review.report_published
+    - 'switch "In-app — Thematic review report published: {{review_code}}" [checked]'
+    - 'switch "Email — Thematic review report published: {{review_code}}" [checked]'
+    - 'switch "SMS — Thematic review report published: {{review_code}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Thematic review report published: {{review_code}}"': Immediate
+    - 'switch "Mute — Thematic review report published: {{review_code}}" [disabled]'
+    - img
+    - heading "notification" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: ⚠ Email delivery failures detected
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Repeated email delivery failures
+    - paragraph: notification.admin_failure_alert
+    - switch "In-app — ⚠ Email delivery failures detected" [checked] [disabled]
+    - img
+    - switch "Email — ⚠ Email delivery failures detected" [checked] [disabled]
+    - img
+    - switch "SMS — ⚠ Email delivery failures detected" [disabled]
+    - img
+    - combobox "Frequency — ⚠ Email delivery failures detected" [disabled]: Immediate
+    - switch "Mute — ⚠ Email delivery failures detected" [disabled]
+    - img
+    - heading "payment" [level=3]
+    - paragraph: 3 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Payment not accepted | {{application_number}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Payment failed
+    - paragraph: payment.failed
+    - 'switch "In-app — Payment not accepted | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Payment not accepted | {{application_number}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Payment not accepted | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Payment not accepted | {{application_number}}" [disabled]': Immediate
+    - 'switch "Mute — Payment not accepted | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Payment received | {{application_number}}"
+    - text: Medium
+    - paragraph: Payment received
+    - paragraph: payment.received
+    - 'switch "In-app — Payment received | {{application_number}}" [checked]'
+    - 'switch "Email — Payment received | {{application_number}}" [checked]'
+    - 'switch "SMS — Payment received | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Payment received | {{application_number}}"': Immediate
+    - 'switch "Mute — Payment received | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Payment required | {{application_number}}"
+    - text: Medium
+    - paragraph: Payment required
+    - paragraph: payment.required
+    - 'switch "In-app — Payment required | {{application_number}}" [checked]'
+    - 'switch "Email — Payment required | {{application_number}}" [checked]'
+    - 'switch "SMS — Payment required | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Payment required | {{application_number}}"': Immediate
+    - 'switch "Mute — Payment required | {{application_number}}" [disabled]'
+    - img
+    - heading "prudential" [level=3]
+    - paragraph: 10 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Early warning: {{entity_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Early warning indicator triggered
+    - paragraph: prudential.early_warning_triggered
+    - 'switch "In-app — Early warning: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Early warning: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Early warning: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Early warning: {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Early warning: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Examination assigned: {{entity_name}}"
+    - text: Medium
+    - paragraph: Examination team assignment
+    - paragraph: prudential.examination_assigned
+    - 'switch "In-app — Examination assigned: {{entity_name}}" [checked]'
+    - 'switch "Email — Examination assigned: {{entity_name}}" [checked]'
+    - 'switch "SMS — Examination assigned: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Examination assigned: {{entity_name}}"': Immediate
+    - 'switch "Mute — Examination assigned: {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Examination finding recorded | {{entity_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Examination finding recorded
+    - paragraph: prudential.examination_finding_recorded
+    - 'switch "In-app — Examination finding recorded | {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Examination finding recorded | {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Examination finding recorded | {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Examination finding recorded | {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Examination finding recorded | {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Examination notice issued | {{entity_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Examination notice issued to entity
+    - paragraph: prudential.examination_notice_issued
+    - 'switch "In-app — Examination notice issued | {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Examination notice issued | {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Examination notice issued | {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Examination notice issued | {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Examination notice issued | {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Group contagion alert: {{group_name}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Group-wide contagion risk alert
+    - paragraph: prudential.group_contagion_alert
+    - 'switch "In-app — Group contagion alert: {{group_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Group contagion alert: {{group_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Group contagion alert: {{group_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Group contagion alert: {{group_name}}" [disabled]': Immediate
+    - 'switch "Mute — Group contagion alert: {{group_name}}" [disabled]'
+    - img
+    - paragraph: "Information required | {{return_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Information request raised on a return
+    - paragraph: return.rfi_raised
+    - 'switch "In-app — Information required | {{return_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Information required | {{return_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Information required | {{return_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Information required | {{return_name}}" [disabled]': Immediate
+    - 'switch "Mute — Information required | {{return_name}}" [disabled]'
+    - img
+    - paragraph: "Late incident notification: {{operator_name}}"
+    - text: High
+    - paragraph: Payment system incident notified outside the configured window
+    - paragraph: prudential.payment_incident_late_notification
+    - 'switch "In-app — Late incident notification: {{operator_name}}" [checked]'
+    - 'switch "Email — Late incident notification: {{operator_name}}" [checked]'
+    - 'switch "SMS — Late incident notification: {{operator_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Late incident notification: {{operator_name}}" [disabled]': Immediate
+    - 'switch "Mute — Late incident notification: {{operator_name}}" [disabled]'
+    - img
+    - paragraph: "PFMI non-observance: {{operator_name}}"
+    - text: High
+    - paragraph: PFMI assessment completed with partly/not observed principles
+    - paragraph: prudential.pfmi_non_observance
+    - 'switch "In-app — PFMI non-observance: {{operator_name}}" [checked]'
+    - 'switch "Email — PFMI non-observance: {{operator_name}}" [checked]'
+    - 'switch "SMS — PFMI non-observance: {{operator_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — PFMI non-observance: {{operator_name}}" [disabled]': Immediate
+    - 'switch "Mute — PFMI non-observance: {{operator_name}}" [disabled]'
+    - img
+    - paragraph: "Remediation action due | {{entity_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Remediation action due soon
+    - paragraph: prudential.remediation_due
+    - 'switch "In-app — Remediation action due | {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Remediation action due | {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Remediation action due | {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Remediation action due | {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Remediation action due | {{entity_name}}" [disabled]'
+    - img
+    - paragraph: "Supervisory plan created: {{entity_name}}"
+    - text: Medium
+    - paragraph: Supervisory plan created for a licensee
+    - paragraph: supervisory_plan.created
+    - 'switch "In-app — Supervisory plan created: {{entity_name}}" [checked]'
+    - 'switch "Email — Supervisory plan created: {{entity_name}}" [checked]'
+    - 'switch "SMS — Supervisory plan created: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Supervisory plan created: {{entity_name}}"': Immediate
+    - 'switch "Mute — Supervisory plan created: {{entity_name}}" [disabled]'
+    - img
+    - heading "prudential action assigned" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Action assigned: {{action_title}}"
+    - text: Medium
+    - paragraph: A prudential remediation action has been assigned.
+    - paragraph: prudential_action_assigned
+    - 'switch "In-app — Action assigned: {{action_title}}" [checked]'
+    - 'switch "Email — Action assigned: {{action_title}}" [checked]'
+    - 'switch "SMS — Action assigned: {{action_title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Action assigned: {{action_title}}"': Immediate
+    - 'switch "Mute — Action assigned: {{action_title}}" [disabled]'
+    - img
+    - heading "prudential action completed" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Action completed: {{action_title}}"
+    - text: Low
+    - paragraph: Prudential action completed.
+    - paragraph: prudential_action_completed
+    - 'switch "In-app — Action completed: {{action_title}}" [checked]'
+    - 'switch "Email — Action completed: {{action_title}}" [disabled]'
+    - img
+    - 'switch "SMS — Action completed: {{action_title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Action completed: {{action_title}}"': Immediate
+    - 'switch "Mute — Action completed: {{action_title}}"'
+    - heading "prudential action overdue" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Action overdue: {{action_title}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: A prudential remediation action is overdue.
+    - paragraph: prudential_action_overdue
+    - 'switch "In-app — Action overdue: {{action_title}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Action overdue: {{action_title}}" [disabled]'
+    - img
+    - 'switch "SMS — Action overdue: {{action_title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Action overdue: {{action_title}}" [disabled]': Immediate
+    - 'switch "Mute — Action overdue: {{action_title}}" [disabled]'
+    - img
+    - heading "prudential assessment approved" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Assessment approved: {{entity_name}} · {{overall_rating}}"
+    - text: Low
+    - paragraph: Prudential assessment approved.
+    - paragraph: prudential_assessment_approved
+    - 'switch "In-app — Assessment approved: {{entity_name}} · {{overall_rating}}" [checked]'
+    - 'switch "Email — Assessment approved: {{entity_name}} · {{overall_rating}}" [checked]'
+    - 'switch "SMS — Assessment approved: {{entity_name}} · {{overall_rating}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Assessment approved: {{entity_name}} · {{overall_rating}}"': Immediate
+    - 'switch "Mute — Assessment approved: {{entity_name}} · {{overall_rating}}"'
+    - heading "prudential assessment reviewed" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Assessment reviewed: {{entity_name}}"
+    - text: Medium
+    - paragraph: Prudential assessment reviewed.
+    - paragraph: prudential_assessment_reviewed
+    - 'switch "In-app — Assessment reviewed: {{entity_name}}" [checked]'
+    - 'switch "Email — Assessment reviewed: {{entity_name}}" [checked]'
+    - 'switch "SMS — Assessment reviewed: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Assessment reviewed: {{entity_name}}"': Immediate
+    - 'switch "Mute — Assessment reviewed: {{entity_name}}" [disabled]'
+    - img
+    - heading "prudential assessment submitted" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Assessment submitted: {{entity_name}}"
+    - text: Medium
+    - paragraph: Prudential assessment submitted for review.
+    - paragraph: prudential_assessment_submitted
+    - 'switch "In-app — Assessment submitted: {{entity_name}}" [checked]'
+    - 'switch "Email — Assessment submitted: {{entity_name}}" [checked]'
+    - 'switch "SMS — Assessment submitted: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Assessment submitted: {{entity_name}}"': Immediate
+    - 'switch "Mute — Assessment submitted: {{entity_name}}" [disabled]'
+    - img
+    - heading "prudential breach detected" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Threshold breach: {{entity_name}} · {{metric_key}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Prudential threshold breach detected.
+    - paragraph: prudential_breach_detected
+    - 'switch "In-app — Threshold breach: {{entity_name}} · {{metric_key}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Threshold breach: {{entity_name}} · {{metric_key}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Threshold breach: {{entity_name}} · {{metric_key}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Threshold breach: {{entity_name}} · {{metric_key}}" [disabled]': Immediate
+    - 'switch "Mute — Threshold breach: {{entity_name}} · {{metric_key}}" [disabled]'
+    - img
+    - heading "prudential escalation created" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Escalation raised: {{entity_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Prudential escalation created.
+    - paragraph: prudential_escalation_created
+    - 'switch "In-app — Escalation raised: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Escalation raised: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Escalation raised: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Escalation raised: {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Escalation raised: {{entity_name}}" [disabled]'
+    - img
+    - heading "prudential escalation resolved" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Escalation resolved: {{entity_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Prudential escalation resolved.
+    - paragraph: prudential_escalation_resolved
+    - 'switch "In-app — Escalation resolved: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Escalation resolved: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Escalation resolved: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Escalation resolved: {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Escalation resolved: {{entity_name}}" [disabled]'
+    - img
+    - heading "prudential return validation failed" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Return validation failed: {{entity_name}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Return validation failed during prudential evaluation.
+    - paragraph: prudential_return_validation_failed
+    - 'switch "In-app — Return validation failed: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Return validation failed: {{entity_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Return validation failed: {{entity_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return validation failed: {{entity_name}}" [disabled]': Immediate
+    - 'switch "Mute — Return validation failed: {{entity_name}}" [disabled]'
+    - img
+    - heading "prudential stress indicator triggered" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Stress indicator triggered: {{label}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: A prudential stress indicator has been triggered.
+    - paragraph: prudential_stress_indicator_triggered
+    - 'switch "In-app — Stress indicator triggered: {{label}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Stress indicator triggered: {{label}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Stress indicator triggered: {{label}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Stress indicator triggered: {{label}}" [disabled]': Immediate
+    - 'switch "Mute — Stress indicator triggered: {{label}}" [disabled]'
+    - img
+    - heading "registration" [level=3]
+    - paragraph: 22 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Correction required | {{registration_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Sent to the applicant when correction is required
+    - paragraph: registration.correction_required
+    - 'switch "In-app — Correction required | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Correction required | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Correction required | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Correction required | {{registration_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Correction required | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Information required | {{registration_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Triggered when more information is requested on a registration
+    - paragraph: registration.more_info_requested
+    - 'switch "In-app — Information required | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Information required | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Information required | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Information required | {{registration_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Information required | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "New registration assigned: {{registration_reference}}"
+    - text: Medium
+    - paragraph: Triggered when a registration step is assigned to a reviewer
+    - paragraph: registration.step_assigned
+    - 'switch "In-app — New registration assigned: {{registration_reference}}" [checked]'
+    - 'switch "Email — New registration assigned: {{registration_reference}}" [checked]'
+    - 'switch "SMS — New registration assigned: {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — New registration assigned: {{registration_reference}}"': Immediate
+    - 'switch "Mute — New registration assigned: {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: New Registration Submitted
+    - text: Medium
+    - paragraph: Notify super admins, admins, and selected sector regulators about a new registration
+    - paragraph: registration.submitted
+    - switch "In-app — New Registration Submitted" [checked]
+    - switch "Email — New Registration Submitted" [checked]
+    - switch "SMS — New Registration Submitted" [disabled]
+    - img
+    - combobox "Frequency — New Registration Submitted": Immediate
+    - switch "Mute — New Registration Submitted" [disabled]
+    - img
+    - paragraph: "New registration submitted: {{registration_reference}}"
+    - text: Medium
+    - paragraph: Notifies admins of a new registration submission
+    - paragraph: registration.new_submission
+    - 'switch "In-app — New registration submitted: {{registration_reference}}" [checked]'
+    - 'switch "Email — New registration submitted: {{registration_reference}}" [checked]'
+    - 'switch "SMS — New registration submitted: {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — New registration submitted: {{registration_reference}}"': Immediate
+    - 'switch "Mute — New registration submitted: {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Registration {{registration_reference}} — step approved"
+    - text: Low
+    - paragraph: Triggered when a registration step is approved
+    - paragraph: registration.approved_step
+    - 'switch "In-app — Registration {{registration_reference}} — step approved" [checked]'
+    - 'switch "Email — Registration {{registration_reference}} — step approved" [checked]'
+    - 'switch "SMS — Registration {{registration_reference}} — step approved" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration {{registration_reference}} — step approved"': Immediate
+    - 'switch "Mute — Registration {{registration_reference}} — step approved"'
+    - paragraph: "Registration {{registration_reference}} escalated"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Triggered when a registration is escalated
+    - paragraph: registration.escalated
+    - 'switch "In-app — Registration {{registration_reference}} escalated" [checked] [disabled]'
+    - img
+    - 'switch "Email — Registration {{registration_reference}} escalated" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Registration {{registration_reference}} escalated" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration {{registration_reference}} escalated" [disabled]': Immediate
+    - 'switch "Mute — Registration {{registration_reference}} escalated" [disabled]'
+    - img
+    - paragraph: "Registration {{registration_reference}} pending review"
+    - text: Medium
+    - paragraph: Triggered when a registration is pending review
+    - paragraph: registration.pending_review
+    - 'switch "In-app — Registration {{registration_reference}} pending review" [checked]'
+    - 'switch "Email — Registration {{registration_reference}} pending review" [checked]'
+    - 'switch "SMS — Registration {{registration_reference}} pending review" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration {{registration_reference}} pending review"': Immediate
+    - 'switch "Mute — Registration {{registration_reference}} pending review" [disabled]'
+    - img
+    - paragraph: "Registration {{registration_reference}} reached step {{step_name}}"
+    - text: Medium
+    - paragraph: Triggered when a registration enters a new workflow step
+    - paragraph: registration.step_entered
+    - 'switch "In-app — Registration {{registration_reference}} reached step {{step_name}}" [checked]'
+    - 'switch "Email — Registration {{registration_reference}} reached step {{step_name}}" [checked]'
+    - 'switch "SMS — Registration {{registration_reference}} reached step {{step_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration {{registration_reference}} reached step {{step_name}}"': Immediate
+    - 'switch "Mute — Registration {{registration_reference}} reached step {{step_name}}" [disabled]'
+    - img
+    - paragraph: "Registration {{registration_reference}} resubmitted"
+    - text: Medium
+    - paragraph: Triggered when a registration is resubmitted
+    - paragraph: registration.resubmitted
+    - 'switch "In-app — Registration {{registration_reference}} resubmitted" [checked]'
+    - 'switch "Email — Registration {{registration_reference}} resubmitted" [checked]'
+    - 'switch "SMS — Registration {{registration_reference}} resubmitted" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration {{registration_reference}} resubmitted"': Immediate
+    - 'switch "Mute — Registration {{registration_reference}} resubmitted" [disabled]'
+    - img
+    - paragraph: "Registration {{registration_reference}} workflow started"
+    - text: Medium
+    - paragraph: Triggered when a registration workflow starts
+    - paragraph: registration.workflow_started
+    - 'switch "In-app — Registration {{registration_reference}} workflow started" [checked]'
+    - 'switch "Email — Registration {{registration_reference}} workflow started" [checked]'
+    - 'switch "SMS — Registration {{registration_reference}} workflow started" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration {{registration_reference}} workflow started"': Immediate
+    - 'switch "Mute — Registration {{registration_reference}} workflow started" [disabled]'
+    - img
+    - paragraph: "Registration approved | {{registration_reference}}"
+    - text: Low
+    - paragraph: Triggered when a registration is finally approved
+    - paragraph: registration.final_approved
+    - 'switch "In-app — Registration approved | {{registration_reference}}" [checked]'
+    - 'switch "Email — Registration approved | {{registration_reference}}" [disabled]'
+    - img
+    - 'switch "SMS — Registration approved | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration approved | {{registration_reference}}"': Immediate
+    - 'switch "Mute — Registration approved | {{registration_reference}}"'
+    - paragraph: "Registration approved | {{registration_reference}}"
+    - text: Low
+    - paragraph: Registration approved
+    - paragraph: registration.approved
+    - 'switch "In-app — Registration approved | {{registration_reference}}" [checked]'
+    - 'switch "Email — Registration approved | {{registration_reference}}" [checked]'
+    - 'switch "SMS — Registration approved | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration approved | {{registration_reference}}"': Immediate
+    - 'switch "Mute — Registration approved | {{registration_reference}}"'
+    - paragraph: "Registration not approved | {{registration_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Registration rejected
+    - paragraph: registration.rejected
+    - 'switch "In-app — Registration not approved | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Registration not approved | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Registration not approved | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration not approved | {{registration_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Registration not approved | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Registration not approved | {{registration_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Triggered when a registration is finally rejected
+    - paragraph: registration.final_rejected
+    - 'switch "In-app — Registration not approved | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Registration not approved | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Registration not approved | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration not approved | {{registration_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Registration not approved | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Registration received | {{registration_reference}}"
+    - text: Medium
+    - paragraph: Registration acknowledgement for applicant
+    - paragraph: registration.received
+    - 'switch "In-app — Registration received | {{registration_reference}}" [checked]'
+    - 'switch "Email — Registration received | {{registration_reference}}" [checked]'
+    - 'switch "SMS — Registration received | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration received | {{registration_reference}}"': Immediate
+    - 'switch "Mute — Registration received | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Registration returned | {{registration_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Triggered when a registration step is sent back
+    - paragraph: registration.send_back
+    - 'switch "In-app — Registration returned | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Registration returned | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Registration returned | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration returned | {{registration_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Registration returned | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Registration returned for correction | {{registration_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Triggered when a registration is returned for correction
+    - paragraph: registration.returned_for_correction
+    - 'switch "In-app — Registration returned for correction | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Registration returned for correction | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Registration returned for correction | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration returned for correction | {{registration_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Registration returned for correction | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Registration update | {{registration_reference}}"
+    - text: Medium
+    - paragraph: Triggered when any workflow action is taken on a registration
+    - paragraph: registration.action_taken
+    - 'switch "In-app — Registration update | {{registration_reference}}" [checked]'
+    - 'switch "Email — Registration update | {{registration_reference}}" [disabled]'
+    - img
+    - 'switch "SMS — Registration update | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration update | {{registration_reference}}"': Immediate
+    - 'switch "Mute — Registration update | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Registration workflow completed: {{registration_reference}}"
+    - text: Medium
+    - paragraph: Triggered when a registration workflow completes
+    - paragraph: registration.workflow_completed
+    - 'switch "In-app — Registration workflow completed: {{registration_reference}}" [checked]'
+    - 'switch "Email — Registration workflow completed: {{registration_reference}}" [disabled]'
+    - img
+    - 'switch "SMS — Registration workflow completed: {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Registration workflow completed: {{registration_reference}}"': Immediate
+    - 'switch "Mute — Registration workflow completed: {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Resubmission required | {{registration_reference}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Triggered when a registration resubmission is requested
+    - paragraph: registration.resubmission_requested
+    - 'switch "In-app — Resubmission required | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Resubmission required | {{registration_reference}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Resubmission required | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Resubmission required | {{registration_reference}}" [disabled]': Immediate
+    - 'switch "Mute — Resubmission required | {{registration_reference}}" [disabled]'
+    - img
+    - paragraph: "Reviewer remark | {{registration_reference}}"
+    - text: Medium
+    - paragraph: Reviewer saved a comment on a registration without changing workflow state.
+    - paragraph: registration.comment_saved
+    - 'switch "In-app — Reviewer remark | {{registration_reference}}" [checked]'
+    - 'switch "Email — Reviewer remark | {{registration_reference}}" [checked]'
+    - 'switch "SMS — Reviewer remark | {{registration_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Reviewer remark | {{registration_reference}}"': Immediate
+    - 'switch "Mute — Reviewer remark | {{registration_reference}}" [disabled]'
+    - img
+    - heading "regulator" [level=3]
+    - paragraph: 3 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Application {{application_number}} reassigned"
+    - text: Medium
+    - paragraph: Regulator assignment changed
+    - paragraph: regulator.assignment_changed
+    - 'switch "In-app — Application {{application_number}} reassigned" [checked]'
+    - 'switch "Email — Application {{application_number}} reassigned" [disabled]'
+    - img
+    - 'switch "SMS — Application {{application_number}} reassigned" [disabled]'
+    - img
+    - 'combobox "Frequency — Application {{application_number}} reassigned"': Immediate
+    - 'switch "Mute — Application {{application_number}} reassigned" [disabled]'
+    - img
+    - paragraph: "Assessment update | {{application_number}}"
+    - text: Medium
+    - paragraph: Regulator action on application
+    - paragraph: regulator.action_taken_on_application
+    - 'switch "In-app — Assessment update | {{application_number}}" [checked]'
+    - 'switch "Email — Assessment update | {{application_number}}" [disabled]'
+    - img
+    - 'switch "SMS — Assessment update | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Assessment update | {{application_number}}"': Immediate
+    - 'switch "Mute — Assessment update | {{application_number}}" [disabled]'
+    - img
+    - paragraph: "Query raised | {{application_number}}"
+    - text: Medium
+    - paragraph: Regulator comment/query
+    - paragraph: regulator.comment_added_or_query_raised
+    - 'switch "In-app — Query raised | {{application_number}}" [checked]'
+    - 'switch "Email — Query raised | {{application_number}}" [checked]'
+    - 'switch "SMS — Query raised | {{application_number}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Query raised | {{application_number}}"': Immediate
+    - 'switch "Mute — Query raised | {{application_number}}" [disabled]'
+    - img
+    - heading "reporting" [level=3]
+    - paragraph: 6 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "AI processing failed: {{job_label}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: AI processing failure
+    - paragraph: ai.processing_failed
+    - 'switch "In-app — AI processing failed: {{job_label}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — AI processing failed: {{job_label}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — AI processing failed: {{job_label}}" [disabled]'
+    - img
+    - 'combobox "Frequency — AI processing failed: {{job_label}}" [disabled]': Immediate
+    - 'switch "Mute — AI processing failed: {{job_label}}" [disabled]'
+    - img
+    - paragraph: "Critical AI insight: {{insight_title}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Critical AI insight requiring review
+    - paragraph: ai.critical_insight
+    - 'switch "In-app — Critical AI insight: {{insight_title}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Critical AI insight: {{insight_title}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Critical AI insight: {{insight_title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Critical AI insight: {{insight_title}}" [disabled]': Immediate
+    - 'switch "Mute — Critical AI insight: {{insight_title}}" [disabled]'
+    - img
+    - paragraph: "New AI insight: {{insight_title}}"
+    - text: Low
+    - paragraph: AI insight generated
+    - paragraph: ai.insight_generated
+    - 'switch "In-app — New AI insight: {{insight_title}}" [checked]'
+    - 'switch "Email — New AI insight: {{insight_title}}" [disabled]'
+    - img
+    - 'switch "SMS — New AI insight: {{insight_title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — New AI insight: {{insight_title}}"': Immediate
+    - 'switch "Mute — New AI insight: {{insight_title}}"'
+    - paragraph: "Report delivered: {{report_name}}"
+    - text: Low
+    - paragraph: Scheduled report delivered
+    - paragraph: report.scheduled_delivered
+    - 'switch "In-app — Report delivered: {{report_name}}" [checked]'
+    - 'switch "Email — Report delivered: {{report_name}}" [checked]'
+    - 'switch "SMS — Report delivered: {{report_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Report delivered: {{report_name}}"': Immediate
+    - 'switch "Mute — Report delivered: {{report_name}}"'
+    - paragraph: "Report delivery failed: {{report_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Scheduled report delivery failed
+    - paragraph: report.delivery_failed
+    - 'switch "In-app — Report delivery failed: {{report_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Report delivery failed: {{report_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Report delivery failed: {{report_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Report delivery failed: {{report_name}}" [disabled]': Immediate
+    - 'switch "Mute — Report delivery failed: {{report_name}}" [disabled]'
+    - img
+    - paragraph: "Schedule confirmed: {{report_name}}"
+    - text: Low
+    - paragraph: First successful delivery of a new schedule
+    - paragraph: report.first_delivery_success
+    - 'switch "In-app — Schedule confirmed: {{report_name}}" [checked]'
+    - 'switch "Email — Schedule confirmed: {{report_name}}" [checked]'
+    - 'switch "SMS — Schedule confirmed: {{report_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Schedule confirmed: {{report_name}}"': Immediate
+    - 'switch "Mute — Schedule confirmed: {{report_name}}"'
+    - heading "return" [level=3]
+    - paragraph: 20 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Analysis ready for {{return_name}} ({{period}})"
+    - text: Medium
+    - paragraph: Consolidated prudential analysis has been generated for a return
+    - paragraph: return.analysis_complete
+    - 'switch "In-app — Analysis ready for {{return_name}} ({{period}})" [checked]'
+    - 'switch "Email — Analysis ready for {{return_name}} ({{period}})" [checked]'
+    - 'switch "SMS — Analysis ready for {{return_name}} ({{period}})" [disabled]'
+    - img
+    - 'combobox "Frequency — Analysis ready for {{return_name}} ({{period}})"': Immediate
+    - 'switch "Mute — Analysis ready for {{return_name}} ({{period}})" [disabled]'
+    - img
+    - paragraph: "ESCALATION: {{return_name}} — {{risk_level}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Critical prudential risks detected — supervisor attention required
+    - paragraph: return.supervisor_escalation
+    - 'switch "In-app — ESCALATION: {{return_name}} — {{risk_level}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — ESCALATION: {{return_name}} — {{risk_level}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — ESCALATION: {{return_name}} — {{risk_level}}" [disabled]'
+    - img
+    - 'combobox "Frequency — ESCALATION: {{return_name}} — {{risk_level}}" [disabled]': Immediate
+    - 'switch "Mute — ESCALATION: {{return_name}} — {{risk_level}}" [disabled]'
+    - img
+    - paragraph: Prudential indicator outside expected range
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Prudential warning
+    - paragraph: return.breach_warning
+    - switch "In-app — Prudential indicator outside expected range" [checked] [disabled]
+    - img
+    - switch "Email — Prudential indicator outside expected range" [checked] [disabled]
+    - img
+    - switch "SMS — Prudential indicator outside expected range" [disabled]
+    - img
+    - combobox "Frequency — Prudential indicator outside expected range" [disabled]: Immediate
+    - switch "Mute — Prudential indicator outside expected range" [disabled]
+    - img
+    - paragraph: Prudential threshold breach recorded
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Prudential breach
+    - paragraph: return.breach_critical
+    - switch "In-app — Prudential threshold breach recorded" [checked] [disabled]
+    - img
+    - switch "Email — Prudential threshold breach recorded" [checked] [disabled]
+    - img
+    - switch "SMS — Prudential threshold breach recorded" [disabled]
+    - img
+    - combobox "Frequency — Prudential threshold breach recorded" [disabled]: Immediate
+    - switch "Mute — Prudential threshold breach recorded" [disabled]
+    - img
+    - paragraph: "Remark recorded | {{return_reference}}"
+    - text: Medium
+    - paragraph: Reviewer saved a comment on a compliance return without changing workflow state.
+    - paragraph: return.comment_saved
+    - 'switch "In-app — Remark recorded | {{return_reference}}" [checked]'
+    - 'switch "Email — Remark recorded | {{return_reference}}" [checked]'
+    - 'switch "SMS — Remark recorded | {{return_reference}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Remark recorded | {{return_reference}}"': Immediate
+    - 'switch "Mute — Remark recorded | {{return_reference}}" [disabled]'
+    - img
+    - paragraph: "Remark recorded | {{return_unique_id}}"
+    - text: Medium
+    - paragraph: Notify the opposite party when a new return comment is added.
+    - paragraph: return.comment_added
+    - 'switch "In-app — Remark recorded | {{return_unique_id}}" [checked]'
+    - 'switch "Email — Remark recorded | {{return_unique_id}}" [checked]'
+    - 'switch "SMS — Remark recorded | {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Remark recorded | {{return_unique_id}}"': Immediate
+    - 'switch "Mute — Remark recorded | {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Resubmission required | {{unique_id}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Alias of return.edit_requested (legacy event key)
+    - paragraph: return.resubmission_requested
+    - 'switch "In-app — Resubmission required | {{unique_id}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Resubmission required | {{unique_id}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Resubmission required | {{unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Resubmission required | {{unique_id}}" [disabled]': Immediate
+    - 'switch "Mute — Resubmission required | {{unique_id}}" [disabled]'
+    - img
+    - paragraph: "Return accepted | {{return_unique_id}}"
+    - text: Low
+    - paragraph: Notify licensee users that a return has been approved.
+    - paragraph: return.approved
+    - 'switch "In-app — Return accepted | {{return_unique_id}}" [checked]'
+    - 'switch "Email — Return accepted | {{return_unique_id}}" [checked]'
+    - 'switch "SMS — Return accepted | {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return accepted | {{return_unique_id}}"': Immediate
+    - 'switch "Mute — Return accepted | {{return_unique_id}}"'
+    - paragraph: "Return advanced to next review step: {{return_unique_id}}"
+    - text: Medium
+    - paragraph: Notify the next workflow approvers when a return advances to the next review step.
+    - paragraph: return.approved_step
+    - 'switch "In-app — Return advanced to next review step: {{return_unique_id}}" [checked]'
+    - 'switch "Email — Return advanced to next review step: {{return_unique_id}}" [checked]'
+    - 'switch "SMS — Return advanced to next review step: {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return advanced to next review step: {{return_unique_id}}"': Immediate
+    - 'switch "Mute — Return advanced to next review step: {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Return not accepted | {{return_unique_id}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Notify licensee users that a return has been rejected.
+    - paragraph: return.rejected
+    - 'switch "In-app — Return not accepted | {{return_unique_id}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Return not accepted | {{return_unique_id}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Return not accepted | {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return not accepted | {{return_unique_id}}" [disabled]': Immediate
+    - 'switch "Mute — Return not accepted | {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Return overdue | {{return_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Return overdue
+    - paragraph: return.overdue
+    - 'switch "In-app — Return overdue | {{return_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Return overdue | {{return_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Return overdue | {{return_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return overdue | {{return_name}}" [disabled]': Immediate
+    - 'switch "Mute — Return overdue | {{return_name}}" [disabled]'
+    - img
+    - paragraph: "Return reopened for editing | {{return_unique_id}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Notify licensee users that edits were requested on a return.
+    - paragraph: return.edit_requested
+    - 'switch "In-app — Return reopened for editing | {{return_unique_id}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Return reopened for editing | {{return_unique_id}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Return reopened for editing | {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return reopened for editing | {{return_unique_id}}" [disabled]': Immediate
+    - 'switch "Mute — Return reopened for editing | {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Return resubmitted | {{return_unique_id}}"
+    - text: Medium
+    - paragraph: Confirm to the submitter that a return was resubmitted successfully.
+    - paragraph: return.resubmitted.confirmation
+    - 'switch "In-app — Return resubmitted | {{return_unique_id}}" [checked]'
+    - 'switch "Email — Return resubmitted | {{return_unique_id}}" [checked]'
+    - 'switch "SMS — Return resubmitted | {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return resubmitted | {{return_unique_id}}"': Immediate
+    - 'switch "Mute — Return resubmitted | {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Return resubmitted: {{return_unique_id}}"
+    - text: Medium
+    - paragraph: Notify reviewers and admins when a return is resubmitted after edits.
+    - paragraph: return.resubmitted
+    - 'switch "In-app — Return resubmitted: {{return_unique_id}}" [checked]'
+    - 'switch "Email — Return resubmitted: {{return_unique_id}}" [checked]'
+    - 'switch "SMS — Return resubmitted: {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return resubmitted: {{return_unique_id}}"': Immediate
+    - 'switch "Mute — Return resubmitted: {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Return returned for correction | {{return_unique_id}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Notify users when a return is sent back in workflow.
+    - paragraph: return.send_back
+    - 'switch "In-app — Return returned for correction | {{return_unique_id}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Return returned for correction | {{return_unique_id}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Return returned for correction | {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return returned for correction | {{return_unique_id}}" [disabled]': Immediate
+    - 'switch "Mute — Return returned for correction | {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Return submitted | {{return_unique_id}}"
+    - text: Medium
+    - paragraph: Confirm to the submitter that a return was submitted successfully.
+    - paragraph: return.submitted.confirmation
+    - 'switch "In-app — Return submitted | {{return_unique_id}}" [checked]'
+    - 'switch "Email — Return submitted | {{return_unique_id}}" [checked]'
+    - 'switch "SMS — Return submitted | {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return submitted | {{return_unique_id}}"': Immediate
+    - 'switch "Mute — Return submitted | {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Return submitted for review: {{return_unique_id}}"
+    - text: Medium
+    - paragraph: Notify reviewers and admins when a return is submitted for review.
+    - paragraph: return.submitted
+    - 'switch "In-app — Return submitted for review: {{return_unique_id}}" [checked]'
+    - 'switch "Email — Return submitted for review: {{return_unique_id}}" [checked]'
+    - 'switch "SMS — Return submitted for review: {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return submitted for review: {{return_unique_id}}"': Immediate
+    - 'switch "Mute — Return submitted for review: {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: Return validation passed
+    - text: Medium
+    - paragraph: Return validation passed
+    - paragraph: return.validation_passed
+    - switch "In-app — Return validation passed" [checked]
+    - switch "Email — Return validation passed" [disabled]
+    - img
+    - switch "SMS — Return validation passed" [disabled]
+    - img
+    - combobox "Frequency — Return validation passed": Immediate
+    - switch "Mute — Return validation passed" [disabled]
+    - img
+    - paragraph: "Return workflow updated: {{return_unique_id}}"
+    - text: Medium
+    - paragraph: General audit-style workflow notification for return actions.
+    - paragraph: return.workflow_action_taken
+    - 'switch "In-app — Return workflow updated: {{return_unique_id}}" [checked]'
+    - 'switch "Email — Return workflow updated: {{return_unique_id}}" [checked]'
+    - 'switch "SMS — Return workflow updated: {{return_unique_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Return workflow updated: {{return_unique_id}}"': Immediate
+    - 'switch "Mute — Return workflow updated: {{return_unique_id}}" [disabled]'
+    - img
+    - paragraph: "Validation issues found | Return {{return_id}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Return validation failed
+    - paragraph: return.validation_failed
+    - 'switch "In-app — Validation issues found | Return {{return_id}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Validation issues found | Return {{return_id}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Validation issues found | Return {{return_id}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Validation issues found | Return {{return_id}}" [disabled]': Immediate
+    - 'switch "Mute — Validation issues found | Return {{return_id}}" [disabled]'
+    - img
+    - heading "rule engine" [level=3]
+    - paragraph: 3 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "{{alert_title}}"
+    - text: High
+    - paragraph: A rule engine rule generated an alert
+    - paragraph: engine_rule_alert_generated
+    - 'switch "In-app — {{alert_title}}" [checked]'
+    - 'switch "Email — {{alert_title}}" [checked]'
+    - 'switch "SMS — {{alert_title}}" [disabled]'
+    - img
+    - 'combobox "Frequency — {{alert_title}}" [disabled]': Immediate
+    - 'switch "Mute — {{alert_title}}" [disabled]'
+    - img
+    - paragraph: "Rule {{rule_name}} fired for the first time"
+    - text: High
+    - paragraph: A rule engine rule fired for the first time after activation
+    - paragraph: admin_rule_first_fire
+    - 'switch "In-app — Rule {{rule_name}} fired for the first time" [checked]'
+    - 'switch "Email — Rule {{rule_name}} fired for the first time" [checked]'
+    - 'switch "SMS — Rule {{rule_name}} fired for the first time" [disabled]'
+    - img
+    - 'combobox "Frequency — Rule {{rule_name}} fired for the first time" [disabled]': Immediate
+    - 'switch "Mute — Rule {{rule_name}} fired for the first time" [disabled]'
+    - img
+    - paragraph: "Rule activated: {{rule_name}}"
+    - text: Medium
+    - paragraph: A rule engine rule was activated
+    - paragraph: admin_rule_activated
+    - 'switch "In-app — Rule activated: {{rule_name}}" [checked]'
+    - 'switch "Email — Rule activated: {{rule_name}}" [checked]'
+    - 'switch "SMS — Rule activated: {{rule_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Rule activated: {{rule_name}}"': Immediate
+    - 'switch "Mute — Rule activated: {{rule_name}}" [disabled]'
+    - img
+    - heading "sla" [level=3]
+    - paragraph: 3 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "SLA breached on {{step_name}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: SLA Breached
+    - paragraph: sla.breach
+    - 'switch "In-app — SLA breached on {{step_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — SLA breached on {{step_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — SLA breached on {{step_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — SLA breached on {{step_name}}" [disabled]': Immediate
+    - 'switch "Mute — SLA breached on {{step_name}}" [disabled]'
+    - img
+    - paragraph: "SLA updated: {{process_type}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: SLA / escalation configuration changed — notifies only team leads mapped to the affected process_type.
+    - paragraph: sla.configuration_updated
+    - 'switch "In-app — SLA updated: {{process_type}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — SLA updated: {{process_type}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — SLA updated: {{process_type}}" [disabled]'
+    - img
+    - 'combobox "Frequency — SLA updated: {{process_type}}" [disabled]': Immediate
+    - 'switch "Mute — SLA updated: {{process_type}}" [disabled]'
+    - img
+    - paragraph: "SLA warning on {{step_name}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: SLA Warning
+    - paragraph: sla.warning
+    - 'switch "In-app — SLA warning on {{step_name}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — SLA warning on {{step_name}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — SLA warning on {{step_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — SLA warning on {{step_name}}" [disabled]': Immediate
+    - 'switch "Mute — SLA warning on {{step_name}}" [disabled]'
+    - img
+    - heading "system" [level=3]
+    - paragraph: 11 notification types
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Cron job failed: {{job_label}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Database cron job failure
+    - paragraph: system_health.cron_failure
+    - 'switch "In-app — Cron job failed: {{job_label}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Cron job failed: {{job_label}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Cron job failed: {{job_label}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Cron job failed: {{job_label}}" [disabled]': Immediate
+    - 'switch "Mute — Cron job failed: {{job_label}}" [disabled]'
+    - img
+    - paragraph: "Email delivery failures: {{failure_count}} in {{window_label}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Email delivery failure threshold breached
+    - paragraph: system_health.smtp_failure_threshold
+    - 'switch "In-app — Email delivery failures: {{failure_count}} in {{window_label}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Email delivery failures: {{failure_count}} in {{window_label}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Email delivery failures: {{failure_count}} in {{window_label}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Email delivery failures: {{failure_count}} in {{window_label}}" [disabled]': Immediate
+    - 'switch "Mute — Email delivery failures: {{failure_count}} in {{window_label}}" [disabled]'
+    - img
+    - paragraph: "Escalation {{escalation_ref}} assigned to you"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Escalation ownership taken or assigned
+    - paragraph: escalation.ownership_assigned
+    - 'switch "In-app — Escalation {{escalation_ref}} assigned to you" [checked] [disabled]'
+    - img
+    - 'switch "Email — Escalation {{escalation_ref}} assigned to you" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Escalation {{escalation_ref}} assigned to you" [disabled]'
+    - img
+    - 'combobox "Frequency — Escalation {{escalation_ref}} assigned to you" [disabled]': Immediate
+    - 'switch "Mute — Escalation {{escalation_ref}} assigned to you" [disabled]'
+    - img
+    - paragraph: "Escalation {{escalation_ref}} now at tier {{current_tier}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Escalation advanced to the next tier
+    - paragraph: escalation.tier_advanced
+    - 'switch "In-app — Escalation {{escalation_ref}} now at tier {{current_tier}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Escalation {{escalation_ref}} now at tier {{current_tier}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Escalation {{escalation_ref}} now at tier {{current_tier}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Escalation {{escalation_ref}} now at tier {{current_tier}}" [disabled]': Immediate
+    - 'switch "Mute — Escalation {{escalation_ref}} now at tier {{current_tier}}" [disabled]'
+    - img
+    - paragraph: "Escalation raised: {{escalation_ref}}"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Escalation raised on the shared spine
+    - paragraph: escalation.created
+    - 'switch "In-app — Escalation raised: {{escalation_ref}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Escalation raised: {{escalation_ref}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Escalation raised: {{escalation_ref}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Escalation raised: {{escalation_ref}}" [disabled]': Immediate
+    - 'switch "Mute — Escalation raised: {{escalation_ref}}" [disabled]'
+    - img
+    - paragraph: "Escalation resolved: {{escalation_ref}}"
+    - text: Medium
+    - paragraph: Escalation resolved with narrative
+    - paragraph: escalation.resolved
+    - 'switch "In-app — Escalation resolved: {{escalation_ref}}" [checked]'
+    - 'switch "Email — Escalation resolved: {{escalation_ref}}" [checked]'
+    - 'switch "SMS — Escalation resolved: {{escalation_ref}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Escalation resolved: {{escalation_ref}}"': Immediate
+    - 'switch "Mute — Escalation resolved: {{escalation_ref}}" [disabled]'
+    - img
+    - paragraph: "Integration failing: {{integration_key}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Integration failure threshold breached
+    - paragraph: system_health.integration_failure
+    - 'switch "In-app — Integration failing: {{integration_key}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Integration failing: {{integration_key}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Integration failing: {{integration_key}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Integration failing: {{integration_key}}" [disabled]': Immediate
+    - 'switch "Mute — Integration failing: {{integration_key}}" [disabled]'
+    - img
+    - paragraph: "Notification backlog: {{backlog_count}} pending"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Notification queue backlog above threshold
+    - paragraph: system_health.notification_queue_backlog
+    - 'switch "In-app — Notification backlog: {{backlog_count}} pending" [checked] [disabled]'
+    - img
+    - 'switch "Email — Notification backlog: {{backlog_count}} pending" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Notification backlog: {{backlog_count}} pending" [disabled]'
+    - img
+    - 'combobox "Frequency — Notification backlog: {{backlog_count}} pending" [disabled]': Immediate
+    - 'switch "Mute — Notification backlog: {{backlog_count}} pending" [disabled]'
+    - img
+    - paragraph: "Repeated dispatch failure: {{event_key}}"
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Repeated dispatch failure for the same event
+    - paragraph: system_health.dispatch_failure_repeated
+    - 'switch "In-app — Repeated dispatch failure: {{event_key}}" [checked] [disabled]'
+    - img
+    - 'switch "Email — Repeated dispatch failure: {{event_key}}" [checked] [disabled]'
+    - img
+    - 'switch "SMS — Repeated dispatch failure: {{event_key}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Repeated dispatch failure: {{event_key}}" [disabled]': Immediate
+    - 'switch "Mute — Repeated dispatch failure: {{event_key}}" [disabled]'
+    - img
+    - paragraph: Scheduler failures detected
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: Scheduled job failures detected
+    - paragraph: system_health.scheduler_failure
+    - switch "In-app — Scheduler failures detected" [checked] [disabled]
+    - img
+    - switch "Email — Scheduler failures detected" [checked] [disabled]
+    - img
+    - switch "SMS — Scheduler failures detected" [disabled]
+    - img
+    - combobox "Frequency — Scheduler failures detected" [disabled]: Immediate
+    - switch "Mute — Scheduler failures detected" [disabled]
+    - img
+    - paragraph: SMS provider failure
+    - text: Critical Mandatory — overrides preferences
+    - paragraph: SMS provider unavailable or failing
+    - paragraph: system_health.sms_provider_failure
+    - switch "In-app — SMS provider failure" [checked] [disabled]
+    - img
+    - switch "Email — SMS provider failure" [checked] [disabled]
+    - img
+    - switch "SMS — SMS provider failure" [disabled]
+    - img
+    - combobox "Frequency — SMS provider failure" [disabled]: Immediate
+    - switch "Mute — SMS provider failure" [disabled]
+    - img
+    - heading "user" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "Welcome to {{app_name}}"
+    - text: Medium
+    - paragraph: A new user was invited
+    - paragraph: user.invited
+    - 'switch "In-app — Welcome to {{app_name}}" [checked]'
+    - 'switch "Email — Welcome to {{app_name}}" [checked]'
+    - 'switch "SMS — Welcome to {{app_name}}" [disabled]'
+    - img
+    - 'combobox "Frequency — Welcome to {{app_name}}"': Immediate
+    - 'switch "Mute — Welcome to {{app_name}}" [disabled]'
+    - img
+    - heading "workflow" [level=3]
+    - paragraph: 1 notification type
+    - text: Notification In-App Email SMS Frequency Mute
+    - paragraph: "SLA Escalation — Tier {{tier}} ({{process_type}})"
+    - text: High Mandatory — overrides preferences
+    - paragraph: Fired by the SLA escalation sweep when a workflow instance passes its SLA deadline and a new escalation tier becomes due.
+    - paragraph: workflow.sla_escalation
+    - 'switch "In-app — SLA Escalation — Tier {{tier}} ({{process_type}})" [checked] [disabled]'
+    - img
+    - 'switch "Email — SLA Escalation — Tier {{tier}} ({{process_type}})" [checked] [disabled]'
+    - img
+    - 'switch "SMS — SLA Escalation — Tier {{tier}} ({{process_type}})" [disabled]'
+    - img
+    - 'combobox "Frequency — SLA Escalation — Tier {{tier}} ({{process_type}})" [disabled]': Immediate
+    - 'switch "Mute — SLA Escalation — Tier {{tier}} ({{process_type}})" [disabled]'
+    - img
+    - paragraph: No personal preferences saved yet — defaults apply.
+    - button "Reset" [disabled]:
+      - img
+      - text: Reset
+    - button "Save Changes" [disabled]:
+      - img
+      - text: Save Changes

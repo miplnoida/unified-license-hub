@@ -1,0 +1,161 @@
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home" [expanded]:
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work" [expanded]:
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation":
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector QA-B1 Sector":
+    - img
+    - text: Sector QA-B1 Sector
+  - button "Notifications":
+    - img
+  - button "M Ms. Marcia Joseph Regulated Entity User, Applicant":
+    - text: M
+    - paragraph: Ms. Marcia Joseph
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Notifications" [disabled]
+  - heading "Notification Centre" [level=1]
+  - paragraph: Every alert, task and system message addressed to you
+  - button "Export":
+    - img
+    - text: Export
+  - button "Refresh":
+    - img
+    - text: Refresh
+  - paragraph: "0"
+  - paragraph: Unread
+  - paragraph: "0"
+  - paragraph: Urgent (critical/high)
+  - paragraph: "0"
+  - paragraph: Action required
+  - paragraph: "0"
+  - paragraph: Alerts
+  - tablist:
+    - tab "All" [selected]
+    - tab "Unread"
+    - tab "Action required"
+    - tab "Alerts"
+    - tab "System"
+    - tab "Archived"
+  - img
+  - textbox "Search notifications":
+    - /placeholder: Search title, message or reference…
+  - combobox "Severity": All severities
+  - combobox "Module": All modules
+  - combobox "Status": Any status
+  - textbox "From date"
+  - textbox "To date"
+  - checkbox "Select all"
+  - text: Select all loaded
+  - checkbox "Select Portal access granted | QA-E3 Registration Applicant Ltd"
+  - img
+  - button "Portal access granted | QA-E3 Registration Applicant Ltd Medium system Ms. Marcia Joseph has been granted primary portal access for QA-E3 Registration Applicant Ltd. Sign-in details have been issued to qa-e3-primary@qa.olras.inval… 29 minutes ago":
+    - paragraph: Portal access granted | QA-E3 Registration Applicant Ltd
+    - text: Medium system
+    - paragraph: Ms. Marcia Joseph has been granted primary portal access for QA-E3 Registration Applicant Ltd. Sign-in details have been issued to qa-e3-primary@qa.olras.inval…
+    - text: 29 minutes ago
+  - button "Forward to a colleague":
+    - img
+  - button "Archive":
+    - img
