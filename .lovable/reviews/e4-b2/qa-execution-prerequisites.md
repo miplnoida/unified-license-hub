@@ -29,7 +29,14 @@ The matrix in `qa-assignment-matrix.md` is approved in principle; assignments an
 | qa-s12-probe-1 to 4 | applicants | active | none | new application, fee and simulated payment, applicant-side negatives |
 | qa-e3-applicant | applicant | inactive, sign-in disabled | none | nothing |
 
-First-time Primary User versus replacement: the QA institution has no Primary User, so giving it one is first-time provisioning (Licence Holders, the institution, Web Users, "Create Primary User"). The hold (`S16_NOT_READY`) applies only where an existing Primary User would change. Replacement, Apex Commercial Bank and the pending request stay untouched. Owner choice pending: re-enable qa-e3-reg1, or allow one portal account through the normal screen for the QA institution only.
+First-time Primary User versus replacement: the QA institution has no Primary User, so giving it one is first-time provisioning (Licence Holders, the institution, Web Users, "Create Primary User"). The hold (`S16_NOT_READY`) applies only where an existing Primary User would change. Replacement, Apex Commercial Bank and the pending request stay untouched. Owner choice (2 Dec 2026): re-enable qa-e3-reg1 as the first Primary User, no new account.
+
+Read-only finding on that choice (2 Dec 2026, no change made):
+- qa-e3-reg1 is a pre-licence registration account only (row in `pre_license_users`, status active; no `profiles` row, no role, no membership). Its sign-in is blocked at the sign-in service (`banned_until` 2126-12-01).
+- No application screen re-enables it: User Management and Manage Web Users list staff/licensee profiles only, so the account never appears there.
+- No application screen attaches an existing account to an institution as Primary User: Web Users "Create Primary User" (`create-web-user`) always creates a new sign-in and would refuse this email as already registered.
+- The choice therefore cannot be carried out through a normal browser workflow. It would need a direct backend change (lift the sign-in block, create the profile, role and Primary membership by hand), which is outside the standing safeguards and was not done.
+- Institution portal, returns filing and post-licence journeys keep waiting. Second owner question open: allow one new portal account through the normal screen for the QA institution only, or keep waiting.
 
 ## Fees: steps for an existing authorised administrator (`/admin/fees`, header regulator QA-B1 Regulator)
 

@@ -801,3 +801,7 @@ Record: `e4-b2/qa-execution-prerequisites.md`.
 - qa-e4-admin: every remaining open case in modules 02 and 19 needs a second role's sign-in, an institution-side account, integration or recovery tooling, or publishing. Nothing further runnable on this account.
 - Cases executed: 0. Newly passed: 0. No status changed.
 - Totals: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
+
+## Round 7a — first Primary User choice (2 Dec 2026)
+
+Owner chose to re-enable qa-e3-reg1 as the QA institution's first Primary User. Read-only check: the account is a pre-licence registration account with a blocked sign-in; no screen re-enables it and no screen attaches an existing account as Primary User. Not carried out; no record changed. Details in `e4-b2/qa-execution-prerequisites.md`. Cases executed 0, passed 0. Totals unchanged: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
