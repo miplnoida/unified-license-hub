@@ -66,6 +66,29 @@ Deno.serve(async (req) => {
       for (const f of fields) {
         if (updates && updates[f] !== undefined) allowed[f] = updates[f];
       }
+      // S4 v3: operation-specific authority. Changing the account type is a privilege change and is
+      // Super-Administrator-only; changing the status needs the status authority as well as edit.
+      if (allowed.user_type !== undefined) {
+        const { data: callerIsSuper } = await supabaseAdmin.rpc("is_super_admin", { _user_id: (__authzGate as any).userId });
+        if (callerIsSuper !== true) {
+          return new Response(JSON.stringify({ error: "Only a Super Administrator can change the account type", code: "ACCOUNT_TYPE_PROTECTED" }), {
+            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        if (!["primary", "secondary", "employee"].includes(String(allowed.user_type))) {
+          return new Response(JSON.stringify({ error: "Unknown account type", code: "INVALID_ACCOUNT_TYPE" }), {
+            status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+      if (allowed.status !== undefined) {
+        const { data: statusOk, error: statusErr } = await supabaseAdmin.rpc("sec_can_manage_user", { _actor: (__authzGate as any).userId, _target: user_id, _operation: "status" });
+        if (statusErr || statusOk !== true || !["active", "inactive"].includes(String(allowed.status))) {
+          return new Response(JSON.stringify({ error: "You are not allowed to change this account's status", code: "STATUS_NOT_ALLOWED" }), {
+            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
       allowed.updated_at = new Date().toISOString();
       const { error } = await supabaseAdmin.from("profiles").update(allowed).eq("id", user_id);
       if (error) {

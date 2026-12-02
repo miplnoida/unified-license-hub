@@ -1,0 +1,21 @@
+S5 - grants captured before execution (read-only query, 2026-12-02 ~07:05 UTC)
+
+Routine: public.seed_external_portal_defaults(uuid,uuid,app_role,uuid)   (single overload, SECURITY DEFINER, owner postgres)
+Access list (proacl) BEFORE:
+  {postgres=X/postgres,service_role=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres,authenticated=X/postgres,app_certification_runner=X/postgres}
+  - PUBLIC: no execute      - anon: no execute
+  - authenticated: EXECUTE  (removed by S5)
+  - service_role, app_certification_runner, sandbox_exec, postgres: EXECUTE (kept)
+
+Legitimate callers confirmed:
+  - supabase/functions/register-pre-licensee/index.ts:415   (service-role client)
+  - supabase/functions/approve-pre-licensee/index.ts:225, 244 (service-role client)
+  - public.tg_seed_dynamic_role_on_user_roles (SECURITY DEFINER, owner postgres) via trigger
+    user_roles_seed_dynamic_role on public.user_roles (enabled) - runs with owner rights, unaffected
+  - No call from browser code (src/) and no SECURITY INVOKER database routine calls it.
+Routine writes only to: public.user_dynamic_roles
+
+Row counts BEFORE: user_roles=75 sec_user_roles=63 profiles=64 pre_license_users=11
+
+Exact rollback (restores the one removed grant):
+  GRANT EXECUTE ON FUNCTION public.seed_external_portal_defaults(uuid, uuid, public.app_role, uuid) TO authenticated;

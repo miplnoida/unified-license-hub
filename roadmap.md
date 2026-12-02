@@ -226,3 +226,17 @@
 - [ ] Create the remaining QA users from that account through supported screens; privileged grants needing Super Administrator are done by the owner.
 - [ ] After functional certification: block the temporary QA administrator, revoke its sessions and permissions.
 - Do not modify existing administrator accounts, standard role definitions or authentication mechanisms.
+
+## E4 execution list (owner approved 2026-12-02 07:03 UTC)
+- [ ] S5 execute + verify (grants snapshot, rolled-back tests, zero unintended changes)
+- [ ] Flagged test Super Administrator (agent-test+ffde361b@example.com): removal package + rollback, prepared only; record missing grant-audit entry as a separate security defect
+- [ ] S12 final package: remove bootstrap email rule, server-only provisioning mark (not user-settable), app sign-up stops sending a role, compile functions, privileged-account report
+- [ ] S2/S3/S4 corrected coordinated package (portfolio dates, self-scope, all role sources, all write paths, shared last-Super-Admin lock on every removal path, full rollback incl. S1 trigger)
+- [ ] S6 revised package (institution/role/staff/separation/NULL fail-closed) + synthetic refusal tests
+- [ ] S7 review of every profile-read policy and backend listing/search/detail/export path (held until S2)
+- [ ] S9, S10, S11, S13, S14, S15, DEF-E4-15 exact changes + rollback (prepared only)
+- [ ] Compile all proposed backend functions; one consolidated approval document with independently approvable items
+- [ ] T02-06-B: check against original acceptance criteria, correct status
+- [ ] Functional cases in owner priority order (Master Configuration ... reports and audit logs); PASS only on exercised journeys
+- [ ] Permission-based button hiding where backend already enforces the permission
+- [ ] Regression, typecheck, build; tracker/workbook totals; report with actual results

@@ -50,6 +50,24 @@ Deno.serve(async (req) => {
     // Decided by the same database rule as the Edit roles command, before any
     // account is created.
     const callerId = (__authzGate as any).userId as string;
+    // S3 v3: malformed role lists are refused before anything else happens.
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (dynamicRoleIds.some((r) => typeof r !== "string" || !UUID_RE.test(r)) || new Set(dynamicRoleIds).size !== dynamicRoleIds.length) {
+      return new Response(JSON.stringify({ error: "The selected roles are not valid", code: "INVALID_ROLE_LIST" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // S3 v3: the create authority itself is re-checked here (operation-specific), not only by the gate.
+    {
+      const { data: mayCreate, error: createAuthErr } = await supabaseAdmin.rpc("has_permission", { _user_id: callerId, _module: "user_management", _action: "create" });
+      if (createAuthErr || mayCreate !== true) {
+        return new Response(JSON.stringify({ error: "You are not allowed to create accounts", code: "CREATE_NOT_ALLOWED" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
     const { data: callerIsSuper } = await supabaseAdmin.rpc("is_super_admin", { _user_id: callerId });
     for (const rid of dynamicRoleIds) {
       const { data: grantable, error: grantErr } = await supabaseAdmin.rpc("sec_can_grant_role", { _actor: callerId, _role_id: rid });
@@ -73,9 +91,10 @@ Deno.serve(async (req) => {
     }
     // An institution account may be created only for an institution inside the caller's regulator scope.
     if (licensee_id && callerIsSuper !== true) {
-      const { data: lic } = await supabaseAdmin.from("licensees").select("lead_regulator_id").eq("id", licensee_id).maybeSingle();
-      const regs = (lic as any)?.lead_regulator_id ? [(lic as any).lead_regulator_id] : [];
-      const { data: covered, error: covErr } = await supabaseAdmin.rpc("sec_actor_covers_regulators", { _actor: callerId, _regulators: regs });
+      const { data: lic } = await supabaseAdmin.from("licensees").select("id").eq("id", licensee_id).maybeSingle();
+      // v3: scope comes from the institution's regulators (sector, supervision assignment, reporting
+      // obligations), never from the lead officer field.
+      const { data: covered, error: covErr } = await supabaseAdmin.rpc("sec_actor_covers_entity", { _actor: callerId, _entity_id: licensee_id });
       if (!lic || covErr || covered !== true) {
         return new Response(JSON.stringify({ error: "This institution is outside your regulator scope", code: "ENTITY_OUT_OF_SCOPE" }), {
         status: 403,

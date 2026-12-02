@@ -18,6 +18,7 @@ export function safeAuthErrorMessage(message: string | undefined, status?: numbe
   return m;
 }
 import { logLogin, logLogout, logSecurityEvent } from '@/lib/complianceAudit';
+import { publicSignupRole } from "@/lib/auth/publicSignupRole";
 
 export type MfaStatus = 'not_required' | 'pending' | 'verified';
 
@@ -201,7 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       password,
       options: {
-        data: { full_name: fullName, role: role || 'pre_licensee' },
+        data: { full_name: fullName, role: publicSignupRole(role) },
         emailRedirectTo: window.location.origin,
       },
     });
