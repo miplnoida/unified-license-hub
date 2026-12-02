@@ -1,6 +1,6 @@
 # Remaining remediation, verification and certification
 
-The project is in plan mode, so nothing below has been changed yet. Approving this starts execution in the order shown; no further plan follows.
+Your corrections of 14:57 are incorporated. The project is still in plan mode, so I cannot change anything until you approve this card; approving it starts execution immediately, with no further plan.
 
 ## What the read-only checks in this turn established
 
@@ -11,65 +11,57 @@ The project is in plan mode, so nothing below has been changed yet. Approving th
 - 49 screens/hooks read profiles directly; the commonest request is `id, full_name, email` (name display). 11 report and work-item views read profiles under the reader's own rights, so they are affected by any narrowing. No backend function reads profiles with the caller's rights.
 - 50 active staff; only 1 profile has a regulator set (the rest rely on portfolios, 21 active). A purely regulator-scoped row rule would therefore blank applicant and colleague names for almost all staff. Row rules cannot hide individual fields, so S7 needs two parts (below).
 
-## Step 1 - DEF-E4-21 fix (database command, one migration)
+## Step 1 - DEF-E4-21 fix (conditionally approved; your corrections applied)
 
-Change only the retire branch of `assign_primary_user`; everything else stays byte-identical to the S13 text now live.
+Decision recorded: a replaced Primary User becomes an ordinary applicant only when no other legitimate institution access remains; never auto-converted to Secondary User.
 
-```sql
--- before (live)
-UPDATE public.profiles
-   SET role = 'applicant', user_type = 'applicant', updated_at = v_now
- WHERE id = v_existing.user_id AND licensee_id = _entity_id AND role = 'licensee_primary';
+The retire branch of `assign_primary_user` is rewritten as below; scope, eligibility and first-assignment logic stay as the S13 text now live.
 
--- after
-UPDATE public.profiles
-   SET role = 'applicant',
-       user_type = 'primary',      -- the account type every public applicant already has
-       licensee_id = NULL,         -- no longer attached to this institution
-       updated_at = v_now
- WHERE id = v_existing.user_id AND licensee_id = _entity_id AND role = 'licensee_primary';
+1. Lock the institution's active Primary User link, then lock the outgoing and incoming profiles in id order (no deadlock between two replacements).
+2. End the outgoing user's Primary link for this institution only.
+3. Read the outgoing user's **remaining** active memberships (Primary elsewhere, independently approved Secondary anywhere) before touching their profile.
+4. Outgoing profile:
+   - Primary elsewhere remains: keep role and account type `primary`; move the institution association to that institution.
+   - Only Secondary access remains: role `licensee_secondary`, account type `secondary`, association to that institution.
+   - Nothing remains: role `applicant`, account type `primary` (the value public applicants already carry), association cleared.
+5. Reconcile every role store for the outgoing user from the same remaining-membership result: older role rows, canonical role assignments (ended, not deleted) and dynamic role links tied to the replaced institution; add `applicant` only if no role remains.
+6. Incoming user: new active Primary link, profile role/type/association, and every role assignment that a Primary User created through licence approval receives (mirrored from `approve-pre-licensee`, confirmed by reading it first).
+7. One activity-log entry with previous and new holder plus what was kept or removed.
 
-DELETE FROM public.user_roles
- WHERE user_id = v_existing.user_id AND role = 'licensee_primary'
-   AND NOT EXISTS (SELECT 1 FROM public.entity_user_access a
-                    WHERE a.user_id = v_existing.user_id
-                      AND a.access_type = 'primary_user' AND a.is_active);
-INSERT INTO public.user_roles (user_id, role)
-SELECT v_existing.user_id, 'applicant'
- WHERE NOT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = v_existing.user_id);
-```
+All of it runs in the single command transaction; the existing one-active-Primary index is untouched.
 
-- Default applied: the previous Primary User becomes an ordinary applicant with no access to that institution; a Primary User link they hold at another institution is kept. If you would rather they become a Secondary User of the same institution, say so and only this block changes.
-- Before applying: confirm how the new Primary User receives the `licensee_primary` role row (trigger or not) and mirror it for the incoming user if it is missing; confirm no other rule relies on the removed row.
-- Rollback: re-apply `.lovable/reviews/e4-b2/sql/v3/s13-assign-primary-user-scope.sql` (live text, hash `23faca49...`).
-- Proof before applying: a cancelled test on synthetic rows covering replacement, retained access elsewhere, duplicate refusal, out-of-scope, cross-institution, non-eligible target, and the activity-log entry. A repository test will fail if an account-type value outside the allowed three appears in this command.
+Checks before applying (stop if any fails):
+- Read every rule that tests account type `primary` and confirm it also requires a role or an active membership, so an applicant with that type gains no institution authority. If any rule relies on type alone, I stop and report it.
+- Cancelled synthetic tests: plain replacement; outgoing keeps Primary elsewhere; outgoing keeps approved Secondary access; outgoing loses everything and can no longer read the institution's records; incoming receives all assignments; two simultaneous replacements (one waits, one refused, never two active); already-Primary refusal; out-of-scope officer; cross-institution target; staff or protected target; activity log present.
+- Rollback: re-apply the live S13 text (`s13-assign-primary-user-scope.sql`, hash `23faca49...`); verified by hash after a cancelled apply-and-rollback.
+- A repository test fails if this command writes an account type outside the allowed three.
 
-## Step 2 - S7 (exact text, then apply)
+## Step 2 - S7 (prepare everything; apply only after your final yes)
 
-**Part A - row rule.**
+Approved in principle: remove the staff-wide read rule and the legacy administrator-wide rule; keep Super Administrator global, own profile, and scoped User Management visibility.
+
+Row rules:
 
 ```sql
 DROP POLICY "Internal staff can read profiles for triage" ON public.profiles;
 DROP POLICY "Admins can read all profiles" ON public.profiles;
 CREATE POLICY "Super administrators can read all profiles" ON public.profiles
   FOR SELECT TO authenticated USING ((SELECT public.is_super_admin((SELECT auth.uid()))));
--- plus the prepared "User administrators can read profiles in scope" rule and
--- sec_can_view_user (user_management.view + strict all-regulators / institution scope), unchanged.
--- "Users can read own profile" stays.
+-- plus the prepared scoped User Management rule; "Users can read own profile" stays.
 ```
 
-**Part B - name lookup, so displays keep working.**
+Display and picker access, revised to your conditions:
 
-- `profile_display(_ids uuid[])` returns only id, full name, email and institution name for the ids supplied, to signed-in internal staff; it cannot list or search.
-- `staff_directory()` returns active employees (id, name, email, department) to internal staff for assignment pickers.
-- The 11 views switch their name columns to a definer name helper; no other column changes.
-- Screens that only display names or fill pickers move to these two; account lists, search, detail and export (User Management, Employee Management, Web Users, the staff count widget) stay on the table and so become scoped.
+- No "any id" lookup. Each display gets its name through the record it belongs to: a lookup takes the **record type and record id**, checks the caller can read that record under its own rules, and returns only the people attached to that record.
+- Fields are per display: name only by default; email or institution name only where the screen genuinely needs it, listed case by case in the classification.
+- Assignment pickers take the assignment context (record, step, regulator) and return only employees eligible for it; the caller must hold the permission to assign in that context.
+- Every definer function: explicit authorization first, fixed search path, execution revoked from public and signed-out callers, granted only to signed-in users.
+- The 11 views keep their existing record restrictions; only the name column source changes, and it resolves names solely for rows the view already lets the reader see.
+- All backend functions that read profiles with full rights are reviewed and listed with what they return to the caller.
 
-**Impact.** Staff other than Super Administrators lose phone, status, role, regulator and security fields of other accounts; names and emails remain for records they already open. Account lists show only in-scope accounts, which today is nobody for staff without regulators (see Step 3).
+Deliverable `.lovable/reviews/e4-b2/s7-final.md`: classification of all 49 readers and 11 views, final SQL, screen changes, operational impact, authorization tests (run in a cancelled transaction), executable rollback. Unrelated work continues while you review.
 
-**Before applying:** classify all 49 readers and 11 views into self / name display / picker / account administration and attach the list, the full SQL and the rollback (re-create the two dropped rules verbatim, drop the new objects, restore view text) to `.lovable/reviews/e4-b2/s7-final.md`. I will show you that file and wait for your yes on S7 only; everything else continues meanwhile.
-
-## Step 3 - Scope-transition checklist
+## Step 3 - Scope-transition checklist (done first, in parallel)
 
 Write `.lovable/reviews/e4-b2/scope-transition-checklist.md` from live data: each QA account by name, the regulators it needs, permissions it already holds, the exact screen address and clicks, expected result after each step, password reset steps, QA-B2 creation, and the two-regulator QA institution setup. Nothing is assigned by me; genuine accounts are not touched.
 
@@ -82,7 +74,7 @@ Write `.lovable/reviews/e4-b2/scope-transition-checklist.md` from live data: eac
 ## Step 5 - Verification of applied packages
 
 Positive and negative, through the browser where it is a positive journey:
-S2/S3/S4 (create, assign role, reset, status, edit), S6 (submit, review, decide with different officers), S9 (source access and recipient binding actually reached), S11 (payer's automatic receipt on an already-settled QA payment; finance issue), S13 (first assignment, then replacement after Step 1), DEF-E4-15 (allowed QA profile edit, entry read back), DEF-E4-18 (Save Roles shown to holder, hidden from non-holder), S15 (holder vs non-holder). Items needing regulator assignments or reset QA accounts are marked Blocked with the owner dependency, not passed.
+S2/S3/S4 (create, assign role, reset, status, edit), S6 (submit, review, decide with different officers), S9 (source access and recipient binding actually reached), S11 (payer's automatic receipt on an already-settled QA payment; finance issue), S13 (first assignment, then replacement after Step 1), DEF-E4-15 (allowed QA profile edit, entry read back), DEF-E4-18 (Save Roles shown to holder, hidden from non-holder), S15 (holder vs non-holder, cross-regulator restriction, events with no regulator). Items needing regulator assignments or reset QA accounts are marked Blocked with the owner dependency, not passed.
 
 ## Step 6 - Full regression
 
@@ -101,7 +93,7 @@ S7 readiness, DEF-E4-20 verification, DEF-E4-21 cause and fix, security results,
 
 ## Safeguards (unchanged)
 
-No real emails or payments, no publishing, scheduler activation or scanner bypass, no AML/CFT work, no changes to genuine accounts or unrelated records, no replacement QA accounts. Database changes limited to Step 1 and, after your yes, Step 2.
+No real emails or payments, no publishing, scheduler activation or scanner bypass, no AML/CFT work, no changes to genuine accounts or unrelated records, no replacement QA accounts. Database changes limited to Step 1 (once its checks pass) and, after your final yes, Step 2. Original test IDs and acceptance criteria are not changed.
 
 ## Owner dependencies
 
