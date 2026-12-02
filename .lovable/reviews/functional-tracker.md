@@ -805,3 +805,7 @@ Record: `e4-b2/qa-execution-prerequisites.md`.
 ## Round 7a — first Primary User choice (2 Dec 2026)
 
 Owner chose to re-enable qa-e3-reg1 as the QA institution's first Primary User. Read-only check: the account is a pre-licence registration account with a blocked sign-in; no screen re-enables it and no screen attaches an existing account as Primary User. Not carried out; no record changed. Details in `e4-b2/qa-execution-prerequisites.md`. Cases executed 0, passed 0. Totals unchanged: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
+
+## Round 7b — first Primary User, new QA account approved (2 Dec 2026)
+
+Owner approved one new QA portal account via the normal Web Users screen. Browser attempt as qa-e4-admin stopped at "Access Denied" on the institution page (no Licence Holders access, no regulator); nothing submitted, no record changed. Evidence EV-E4-22. Creation now waits on the owner following the steps in `e4-b2/qa-execution-prerequisites.md`. Cases executed 0, passed 0. Totals unchanged: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.

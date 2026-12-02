@@ -36,7 +36,16 @@ Read-only finding on that choice (2 Dec 2026, no change made):
 - No application screen re-enables it: User Management and Manage Web Users list staff/licensee profiles only, so the account never appears there.
 - No application screen attaches an existing account to an institution as Primary User: Web Users "Create Primary User" (`create-web-user`) always creates a new sign-in and would refuse this email as already registered.
 - The choice therefore cannot be carried out through a normal browser workflow. It would need a direct backend change (lift the sign-in block, create the profile, role and Primary membership by hand), which is outside the standing safeguards and was not done.
-- Institution portal, returns filing and post-licence journeys keep waiting. Second owner question open: allow one new portal account through the normal screen for the QA institution only, or keep waiting.
+- Institution portal, returns filing and post-licence journeys keep waiting. Second owner choice (2 Dec 2026, 13:53 UTC): one new QA portal account through the normal Web Users screen, QA institution only, QA address, no email.
+
+Attempt as qa-e4-admin (browser, EV-E4-22): `/admin/licensees/c25f633d-2b01-4e80-9b7d-0aa5a48c6402` shows "Access Denied". The QA administrator has no Licence Holders access and no regulator, so the server would also refuse the institution as outside scope. Expected behaviour, not a defect. Nothing was submitted; no account, membership or notice was created.
+
+Owner steps (Super Administrator, or an account with Licence Holders access, user creation rights and QA-B1 cover):
+1. Licence Holders, open "QA-E3 Registration Applicant Ltd", tab "Web Users". It should read "No web users linked to this entity."
+2. "Create Primary User": Title Ms., First Name Marcia, Last Name Joseph, Email qa-e3-primary@qa.olras.invalid, Username qa-e3-primary, Position Compliance Manager.
+3. Confirm. The address matches the QA pattern, so the credentials email is withheld and nothing leaves the system.
+4. Set a temporary password with the row action "Reset Password", then sign in as that account in the preview so the institution journeys can run.
+Do not touch any other institution, Apex Commercial Bank or the pending Primary User request.
 
 ## Fees: steps for an existing authorised administrator (`/admin/fees`, header regulator QA-B1 Regulator)
 
