@@ -809,3 +809,10 @@ Owner chose to re-enable qa-e3-reg1 as the QA institution's first Primary User. 
 ## Round 7b — first Primary User, new QA account approved (2 Dec 2026)
 
 Owner approved one new QA portal account via the normal Web Users screen. Browser attempt as qa-e4-admin stopped at "Access Denied" on the institution page (no Licence Holders access, no regulator); nothing submitted, no record changed. Evidence EV-E4-22. Creation now waits on the owner following the steps in `e4-b2/qa-execution-prerequisites.md`. Cases executed 0, passed 0. Totals unchanged: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
+
+## Round 8 (2 Dec 2026): QA Primary User, owner-approved plan
+
+- Temporary view-only role and QA-B1 placement given to qa-e4-admin, then removed and verified removed (EV-E4-23, exact statements kept).
+- Creation not carried out: no QA administrator session is available (preview signed in as the owner's own account; named-account sign-in refused). No account created.
+- Finding: neither "Create Primary User" nor "Reset Password" shows the temporary password; QA mail is withheld, so a new QA portal account cannot be signed into without a visible password.
+- Cases executed 0, passed 0. Totals unchanged: 78 PASS / 33 Partial / 8 Blocked / 226 Not tested / 24 Frozen.
