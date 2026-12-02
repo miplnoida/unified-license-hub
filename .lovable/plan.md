@@ -4,7 +4,7 @@ Baseline kept: 369 total, 75 PASS, 26 Partial, 8 Blocked, 236 Not tested, 24 Fro
 
 ## What approving this plan authorises
 
-1. Applying the revised S1 change shown in full below to the shared database, with its tests and undo.
+1. Deploying the one new function (S1a) and applying the one database change (S1b) shown below. No other backend deployment or database change.
 2. Screen and code corrections that need no database or backend-function change (sections C and D).
 3. Running the open cases that do not depend on unfixed authorization controls.
 4. Preparing, but not applying, one consolidated execution request for S2 to S7 and S9 to S11.
@@ -30,9 +30,16 @@ Changes against the earlier draft:
 
 ### S1a - backend function `complete-password-change` (new)
 
-Takes the signed-in caller and a new password, checks the minimum length, sets the password with the administration API, then clears the flag for that same user only. It accepts no user identifier, so one user cannot act for another. The Change Password screen calls it instead of writing the flag. Profile and Reset Password screens are unchanged. No email is sent.
+- Validates the caller's session in the function itself; an invalid or expired session is refused.
+- The target is always the validated caller. The request carries no user identifier.
+- The password is changed through the standard account password route using the caller's own session, not the administration route. Existing complexity, reauthentication and session rules therefore apply exactly as today, and no alternative way around them is created.
+- Refuses when the profile is not active or the account is blocked.
+- The password is never logged, stored or returned; errors carry codes only.
+- The flag is cleared only after the password route confirms success.
+- Partial failure: if the password changed but clearing the flag fails, the flag stays set (the safe side), the clearing is retried, the user is told the password was changed and is asked to complete the step again, and the event is audited without the password.
+- Sends no email and queues no notice.
 
-Deployed before S1b so the forced password change never breaks.
+The Change Password screen calls this instead of writing the flag. Profile and Reset Password screens are unchanged. Deployed and verified before S1b so the forced change never breaks.
 
 ### S1b - exact statement
 
@@ -80,21 +87,42 @@ Undo of S1a: restore the previous Change Password screen and delete the new func
 
 ### Checks before applying
 
+- Snapshot of the profile rules, triggers, function definitions and grants saved with the evidence.
 - `is_super_admin` can be run by signed-in users (the rule calls it as the caller). If not, I stop and report instead of widening rights.
-- Snapshot of the current profile rules, triggers and grants saved with the evidence.
 
-### Tests (synthetic QA accounts, one rolled-back transaction, no rows kept)
+### Tests
+
+Database tests run in rolled-back transactions on synthetic QA rows. The password-change test uses one disposable synthetic QA account, because account-service changes cannot be undone by a database rollback; it goes on the cleanup checklist.
 
 | As | Action | Expected |
 |---|---|---|
-| QA non-admin | change own role, account type, institution, regulator, status, email, role link | refused, each one |
-| QA non-admin | clear own password-change requirement directly | refused |
-| QA non-admin | change own name, phone, photo, department, bio | allowed |
+| QA non-admin | change own role | refused |
+| QA non-admin | change own account type | refused |
+| QA non-admin | change own institution | refused |
+| QA non-admin | change own regulator | refused |
+| QA non-admin | change own status | refused |
+| QA non-admin | change own email | refused |
+| QA non-admin | change own role link | refused |
+| QA non-admin | clear own password-change requirement | refused |
+| QA non-admin | change own profile ID | refused |
 | QA non-admin | insert a profile row | refused |
+| QA non-admin | change own name, phone, photo, department, bio | allowed |
+| QA non-admin | change another account's fields | refused |
 | Built-in admin, not Super Admin | change another account's role or regulator directly | refused |
 | Super Administrator | change another account's regulator | allowed |
-| Server command | `sec_assign_user_roles`, `assign_primary_user` on QA rows | still update the profile |
-| Browser | forced password change for a QA account end to end | flag cleared, lands on dashboard, zero emails queued |
+| Server commands | `sec_assign_user_roles`, `assign_primary_user` on QA rows | still update the profile |
+| Function, no session / invalid session | call | refused |
+| Function, inactive or blocked QA account | call | refused, password unchanged |
+| Function, weak password | call | refused by the existing rules, flag still set |
+| Browser, disposable QA account | forced password change end to end | password changed, flag cleared, dashboard opens, zero emails and zero notices |
+
+### Routines that bypass the rule
+
+Every owner-run database routine and backend function that writes profiles is reviewed and listed with its caller check: verified, or open and assigned to S2-S4. I will not report that all privilege-escalation paths are closed while any of them is unverified.
+
+### If something fails
+
+The affected activity stops, the risk is contained, and the exact failure is reported. The previous vulnerable write path is not restored automatically; the undo above is used only on your instruction.
 
 ### Read-only review, no corrections
 
@@ -129,7 +157,9 @@ Fix the hook-order error and the unnecessary-escape error; review the 130 hook-d
 
 Starting in the same turn as S1:
 
-- Independent cases from the existing inventory and execution groups that touch no applicant, portal or security-sensitive staff action.
+- Independent cases from the existing 270-case inventory, in this order: configuration and master data, Form Builder, Workflow Designer, safe administrative operations, public signed-out pages needing no held change, audit and monitoring, independent reporting, other cases with no applicant or portal dependency.
+- A page merely loading is never scored as PASS; each case needs its functional outcome evidenced.
+- No security-sensitive workflow is run against a known vulnerable authorization path.
 - Read-only diagnosis of the section F blockers (Primary User provisioning, Fit & Proper committee and determination, supervisory plan creation, returns configuration and submission, payment visibility and reconciliation, examination creation and closure, conduct signal creation, document permissions, maker-checker, grant preservation, workflow and notification defects). Fixes that need no backend change are made; the rest go into the consolidated request.
 
 Waiting on you:
@@ -141,6 +171,8 @@ Waiting on you:
 A blocked case is recorded with its exact dependency and work moves to the next independent case.
 
 ## Step 6 - reporting after each execution group
+
+The next report carries results, not a plan: S1 implementation and verification, exact controls tested, executed case IDs with passed, failed, partial and blocked, totals reconciling to 369, defects fixed, the consolidated S2-S11 request, typecheck, build, lint and regression results, actual emails delivered, owner dependencies, GO/NO-GO.
 
 Workbook, tracker and defect register updated with: newly passed case IDs, remaining IDs and blockers, features out of 123, journeys out of 26, defects fixed and retested, security changes applied, regression results, actual emails delivered, QA cleanup obligations, GO/NO-GO.
 
