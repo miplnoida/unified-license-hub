@@ -906,5 +906,5 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - DEF-E4-56 (new, Critical): bulk intake filed applications in any person's name. Restricted to the officer's regulator scope over the person's institution; deployed; Fixed - Verification Pending (EV-E4-31 addenda 10:55, 11:30).
 - DEF-E4-57 (new, High): bulk intake service checked the complaint permission while the screen used Application Management. Service and screen now require Application Management Import; no role granted; deployed; Fixed - Verification Pending.
 - DEF-E4-58 (new, High, open): bulk intake audit not atomic and names the applicant as creator. SQL prepared, not applied; feature disabled for all workflow types.
-- DEF-E4-59 (new, High, open): no rule stops the filing officer or the applicant from approving or rejecting the same application. SQL prepared, not applied.
+- DEF-E4-59 (High, Fixed - Verification Pending): applicant and filing officer can no longer approve or reject the same application on any path (migration 0063; in-migration self-test T1-T7 passed; EV-E4-31 addendum 12:00). Signed-in browser verification pending a QA staff session.
 

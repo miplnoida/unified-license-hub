@@ -42,6 +42,13 @@ function jsonResponse(req: Request, status: number, body: Record<string, unknown
   });
 }
 
+// DEF-E4-59: the database refuses a decision by the applicant or the filing officer.
+const SEPARATION_MESSAGE =
+  "You cannot approve or reject an application that you filed or that is filed in your name.";
+function isSeparationRefusal(message?: string | null): boolean {
+  return /MAKER_CANNOT_DECIDE|DECISION_ACTOR_UNKNOWN/.test(message ?? "");
+}
+
 function errorResponse(req: Request, status: number, error: string, code: string, details?: unknown) {
   return jsonResponse(req, status, { error, code, ...(details !== undefined ? { details } : {}) });
 }
@@ -267,6 +274,9 @@ export async function handler(req: Request): Promise<Response> {
 
     if (rpcErr) {
       console.error("perform_workflow_transition error:", rpcErr);
+      if (isSeparationRefusal(rpcErr.message)) {
+        return errorResponse(req, 403, SEPARATION_MESSAGE, "MAKER_CHECKER");
+      }
       return errorResponse(req, 500, rpcErr.message || "Workflow transition failed", "DB_ERROR");
     }
 
@@ -321,6 +331,9 @@ export async function handler(req: Request): Promise<Response> {
       );
       if (finalRpcErr) {
         console.error("perform_final_workflow_approval error:", finalRpcErr);
+        if (isSeparationRefusal(finalRpcErr.message)) {
+          return errorResponse(req, 403, SEPARATION_MESSAGE, "MAKER_CHECKER");
+        }
         return errorResponse(req, 500, finalRpcErr.message || "Final approval failed", "DB_ERROR");
       }
       const finalResult = (finalRpc || {}) as Record<string, unknown>;

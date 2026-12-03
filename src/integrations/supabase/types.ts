@@ -2318,6 +2318,7 @@ export type Database = {
           data: Json | null
           decision_rationale: string | null
           entity_id: string | null
+          filed_by: string | null
           form_version_id: string | null
           id: string
           last_sufficiency_evaluation_id: string | null
@@ -2355,6 +2356,7 @@ export type Database = {
           data?: Json | null
           decision_rationale?: string | null
           entity_id?: string | null
+          filed_by?: string | null
           form_version_id?: string | null
           id?: string
           last_sufficiency_evaluation_id?: string | null
@@ -2391,6 +2393,7 @@ export type Database = {
           data?: Json | null
           decision_rationale?: string | null
           entity_id?: string | null
+          filed_by?: string | null
           form_version_id?: string | null
           id?: string
           last_sufficiency_evaluation_id?: string | null
@@ -59430,6 +59433,10 @@ export type Database = {
         }
         Returns: Json
       }
+      application_decision_separation: {
+        Args: { _actor: string; _app: string }
+        Returns: undefined
+      }
       application_delete_draft: {
         Args: { _application_id: string }
         Returns: Json
@@ -60731,6 +60738,7 @@ export type Database = {
           data: Json | null
           decision_rationale: string | null
           entity_id: string | null
+          filed_by: string | null
           form_version_id: string | null
           id: string
           last_sufficiency_evaluation_id: string | null
@@ -63239,6 +63247,7 @@ export type Database = {
           data: Json | null
           decision_rationale: string | null
           entity_id: string | null
+          filed_by: string | null
           form_version_id: string | null
           id: string
           last_sufficiency_evaluation_id: string | null
@@ -64648,6 +64657,7 @@ export type Database = {
           data: Json | null
           decision_rationale: string | null
           entity_id: string | null
+          filed_by: string | null
           form_version_id: string | null
           id: string
           last_sufficiency_evaluation_id: string | null

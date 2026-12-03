@@ -157,6 +157,8 @@ Deno.serve(async (req) => {
           regulator_id: r.regulator_id || null,
           assigned_to: originatorId,
           assigned_by: originatorId,
+          // DEF-E4-59: immutable record of the filing officer (separation of duties).
+          filed_by: meta.applicant_id === originatorId ? null : originatorId,
           assigned_at: new Date().toISOString(),
         })
         .select("id, application_number")

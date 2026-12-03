@@ -90,3 +90,19 @@ Read-only findings that shape Step 2 (11:00-11:28 UTC)
 DEF-E4-58 (atomic audit, officer/applicant/institution/authority) and DEF-E4-59 (maker-checker on every decision path): OPEN - exact SQL in `.lovable/plan/bulk-intake-step-1-approved-and-corrected-step-2-for-final-a-2026-12-03.md`; nothing applied. Containment: feature disabled for every workflow type and usable only with Import (no role).
 
 Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369).
+
+## Addendum 12:00 UTC - DEF-E4-59 separation rule applied (owner choice: "Separation rule only")
+
+Applied: migration `drizzle/migrations/0063_def_e4_59_application_decision_separation.sql`. Rollback: `.lovable/reviews/e4-b2/sql/v11/def-e4-59-rollback.sql` (guards are never dropped; nothing is granted).
+
+- `applications.filed_by` (nullable, set only by backend at creation, immutable - `trg_application_filed_by_guard`). 60 applications, 0 with a filer, none updated (max `updated_at` 10:31:45 UTC, before the migration).
+- `application_decision_separation(app, actor)`: refuses the applicant and the filing officer (Super Administrator included); refuses an unidentified actor when a filer is recorded.
+- `trg_application_action_separation` (BEFORE INSERT on `approval_actions`, action types approve / reject, application rows only) and `trg_application_status_separation` (BEFORE UPDATE OF status on `applications`, to approved / rejected). Covers `perform_workflow_transition`, `perform_final_workflow_approval`, `reject_application_action` and any other path.
+- `workflow_resolve_actor` now publishes the resolved actor (`app.workflow_actor_id`) so service-role decision calls are attributable.
+- Not affected: submit, withdraw, save comment, return for correction, information request, resubmission, routing.
+- `perform-workflow-action` returns 403 `MAKER_CHECKER` with a plain message; `bulk-intake` stores `filed_by` when filing for another person. Both deployed. Bulk intake still disabled for all six workflow types; no role holds Import.
+
+Verification (in-migration self-test; a failed assertion would have aborted the migration; no probe persisted):
+T1 unrelated officer passes; T2 unknown actor passes when no filer recorded; T3 applicant refused by rule; T4/T5 applicant refused recording approve / reject; T6 applicant refused on status change via published backend actor; T7 `filed_by` cannot be changed; probe application status unchanged. Read-back: three triggers enabled; 0 approval actions created in the window.
+
+Pending: signed-in browser checks (officer approves normally; applicant/filer refused) - needs a QA staff session. Filer-specific refusal cannot be exercised with live data while bulk intake is off. Status: DEF-E4-59 Fixed - Verification Pending. DEF-E4-58 (atomic bulk audit) remains open, contained by the disabled feature.
