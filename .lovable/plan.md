@@ -9,7 +9,7 @@ The DEF-E4-56 restriction stays, and all four defects stay Fixed - Verification 
 | Permission | A dedicated permission already exists: "Import" under Application Management. No role holds it, and the bulk intake buttons are already labelled with it. The upload service, however, checks the complaint "create" permission, which 14 roles hold. No new permission needs creating. |
 | Audit | The batch entry omits applicants, ignores a failed write, and the per-application "created" entry names the applicant as actor. No batch has ever been committed. |
 | Separation | None of the application decision routines checks who filed the application. There are about 20 status-changing routines open to signed-in callers. |
-| Unassigned drafts | All 60 existing applications, in every status, are unassigned. Leaving bulk drafts unassigned is therefore the normal state; assignment is only read as a fallback notification recipient. |
+| Unassigned drafts | All 60 existing applications, in every status, are unassigned, so unassigned is the normal state for allocation, submission and routing. |
 
 ## Step 1. DEF-E4-57 (no database change)
 - The upload service requires Application Management "Import" instead of complaint "create".
@@ -24,7 +24,7 @@ Impact:
 - New records only. No existing application, audit entry or assignment is read for change or rewritten.
 - The whole batch succeeds or none of it does.
 - A filing officer can never change the status of, or record a workflow action on, an application they bulk-filed for someone else, whoever it is assigned to later, Super Administrator included.
-- The existing automatic "created" entry still names the applicant; the new entry beside it names the officer. History is not rewritten.
+- The automatic "created" entry still names the applicant; the new entry names the officer.
 
 Rollback: remove the two guards and the commit routine and redeploy the previous service. The origin table and its rows are kept as audit history. The rollback grants nothing to signed-in or signed-out roles.
 
@@ -155,7 +155,6 @@ DROP TRIGGER trg_application_bulk_filer_guard_action ON public.approval_actions;
 DROP FUNCTION public.application_bulk_filer_guard_status();
 DROP FUNCTION public.application_bulk_filer_guard_action();
 DROP FUNCTION public.application_bulk_intake_commit(uuid, text, jsonb);
--- application_bulk_intake_origin and its rows are kept.
 ```
 
 Service change: `bulk-intake` gate becomes `requireUserPermission(req, "application_management", "import")`; commit calls `application_bulk_intake_commit` with the verified caller id and no longer sets `assigned_to` / `assigned_by`; validation keeps `onBehalf.ts`.
