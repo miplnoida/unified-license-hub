@@ -1,4 +1,4 @@
-# OLRAS stabilisation - 3 working days (3, 4, 7 Dec 2026)
+# OLRAS stabilisation and security closure
 
 Goal: a secure, stable baseline so three developers and QA can work module by module without colliding. This continues from yesterday's unfinished security work; it is not a new assessment.
 
@@ -17,34 +17,38 @@ Goal: a secure, stable baseline so three developers and QA can work module by mo
 | Security scan | 83 database findings (18 Critical); most Critical ones are the certification test routines. The scan predates yesterday's changes and must be re-run. |
 | Monitoring | 9 open high findings: web-user deletion leaves a half-removed account, workflow final approval error, public complaint filing error, complaint vulnerability review error, Institution 360 business profile error, entity access "permission denied" errors, notification health monitor, email provider rejection, AML examination list |
 
-## Day 1 (3 Dec) - close the open security holes
+## Work order (by priority, no dates; independent items run in parallel)
 
-1. **Test routines (Critical).** Remove signed-in and public run rights from the unguarded test and timing routines; keep them for the trusted server only. Re-check every routine of the same kind (26 run commands built at run time) and record which already verify the caller.
-2. **Correspondence drafts (DEF-E4-31).** Apply the prepared read rule, then retest as the QA Primary User: the officer draft is not returned, own draft save and discard still work.
-3. **Web Users listing scope.** Limit the listing to institutions whose regulators the officer is fully assigned to (all regulators, otherwise Super Administrator only); add a test for the rule.
-4. **All-regulators rule sweep.** Read every routine and backend function that changes institution portal users, access requests, Primary User and licence-holder records, and list any that still accept "any one regulator". Fix code-only gaps directly; database gaps go in the package.
-5. **Web-user deletion.** Reorder the deletion so the sign-in is removed first and nothing is left half-deleted; the audit-link change goes in the package.
-6. **Re-run both security scans** after the changes and reconcile every finding to: fixed, intended public reference data, or open with an owner.
-7. **Daily report 1.**
+Approved by you on 3 Dec: package items 1 and 2 only. Everything else that touches the database waits for separate approval with exact statements, impact and rollback.
 
-## Day 2 (4 Dec) - functional blockers and remaining access items
+1. **Dangerous routines (approved).** Remove signed-in and public run rights from the unguarded test and timing routines, keeping them for the trusted server only. Then prove it: a signed-in QA account is refused on each one.
+2. **Correspondence drafts (approved).** Apply the reviewed read rule exactly as written; retest as the QA Primary User that the officer draft is no longer returned and own drafts still save and discard.
+3. **All-regulators sweep.** Read every database routine, backend function and API that acts on an institution (portal users, access requests, Primary User, licence holders, correspondence, complaints, returns, examinations, enforcement) and classify each as: enforces all regulators, accepts any one regulator, or has no scope check. Code-only gaps are fixed at once, including the Web Users listing; database gaps go into the package with exact statements.
+4. **Web-user deletion.** Make deletion safe to repeat and recoverable: the sign-in is removed first, a failed step leaves the account fully intact, a repeated request finishes the job, and audit history is kept. The code part is done at once; the audit-link change goes into the package.
+5. **Primary User integrity.** Read-only check of every institution for more than one Primary, Primary without an account, and ended or expired links still counted. Results reported; no Apex record changed, containment not lifted.
+6. **AML/CFT critical security only.** Check AML routines and read rules for unguarded run rights, missing caller checks and cross-institution reads, and fix or contain anything Critical. No AML functional work; the freeze and both TEST drafts are preserved.
+7. **Both security scans re-run** after items 1-6, with every finding reconciled to: fixed and verified, intended public reference data (with reason), or contained. No Critical finding is left simply assigned to an owner.
+8. **Lint baseline proposal** (below), applied only on your yes.
+9. **QA access and cross-regulator prerequisites.** Written step lists for the four QA staff sign-ins, the QA-B2 regulator and institution C, and the QA-B1 return and post-licence setup, so they can be done in one sitting; cases that need none of these continue meanwhile.
+10. **Functional blockers** from monitoring: workflow final approval, public complaint filing without a respondent name, complaint vulnerability review, Institution 360 business profile, entity access permission errors, notification health monitor.
+11. **Tracker reconciliation.** The 369-case tracker and workbook are updated only from browser runs with saved evidence; nothing moves to PASS otherwise.
+12. **Regression** after each group of changes: typecheck, build, automated tests, role and navigation checks, database role tests.
 
-1. Fix the monitoring errors that block journeys: workflow final approval, public complaint filing without a respondent name, complaint vulnerability review, Institution 360 business profile, entity access permission errors, notification health monitor.
-2. DEF-E4-26: apply the tested one-Primary rule; then prepare (not apply) lifting the Primary User hold. The pending Apex request and its two memberships stay untouched.
-3. S7 profile visibility: finish statements, screen changes, tests and rollback; apply only on your separate yes.
-4. Low items: Activity Logs show a name instead of an account id (DEF-E4-32); own-profile label (DEF-E4-23).
-5. Browser verification of each fix as an authorised and an unauthorised QA user, with reload and read-back.
-6. Daily report 2.
+A progress report follows each completed group, in the format below, and any real blocker is reported as soon as it is found, with a recommended way through.
 
-## Day 3 (7 Dec) - regression, tracker, handover
+## Lint baseline proposal (needs your yes before the CI file changes)
 
-1. Full run: typecheck, build, 2,132 automated tests, role and navigation checks, database role tests, both security scans.
-2. Reconcile the 369-case tracker and workbook; a case moves to PASS only with browser evidence.
-3. Final stabilisation report with evidence references. Stabilisation is declared only if every Critical item is closed or has a named owner decision.
+Today the lint step fails on 6,823 historical errors, and because it runs before the build and tests, those and the whole role-check job never run in CI.
+
+- Every lint rule stays switched on at its current strictness.
+- A recorded baseline lists the existing violations per file and rule.
+- CI fails if any file gains a violation or a file not in the baseline has one; the baseline may only shrink.
+- The build, tests and role checks then run on every change.
+- No historical violation is edited.
 
 ## One approval package (v7) - exact statements, impact and rollback
 
-Written on Day 1 before anything is applied; each item approvable alone.
+Items 1 and 2 are approved. Items 3-7 are written up with exact statements, impact and rollback and wait for your separate approval; each is approvable alone.
 
 | # | Item | Effect on users |
 |---|---|---|
@@ -53,10 +57,9 @@ Written on Day 1 before anything is applied; each item approvable alone.
 | 3 | One Primary User per institution in the membership store | A second Primary is refused |
 | 4 | Audit link keeps history when an account is deleted | Deletion completes; history kept |
 | 5 | Any database gap found in the all-regulators sweep | Officers not assigned to every regulator are refused |
-| 6 | Database parts of the Day 2 error fixes | Listed per fix |
+| 6 | Database parts of the functional error fixes and any AML security fix | Listed per fix |
 | 7 | S7 profile visibility | Separate yes required |
 
-Approving this plan authorises items 1 and 2 now (both already specified above and in the existing package). Items 3-7 wait for the written package.
 
 ## Ownership boundaries for three developers and QA
 
@@ -75,8 +78,7 @@ Issues resolved (with defect IDs) / verification evidence / pending issues / blo
 
 ## Not in this plan
 
-- **Lint debt.** The CI lint step can only pass by fixing the 6,823 historical errors or changing the check. Your standing rule (2 Dec) forbids both, so it stays recorded as known debt and every other CI step is kept green. Tell me if you now want it handled differently.
-- AML/CFT (frozen), including the AML examination list error.
+- AML/CFT functional work (frozen), including the AML examination list error; critical AML security issues are in scope.
 - Email provider rejection: needs working mail credentials from you; no real email is sent meanwhile.
 - New features, refactoring, new QA accounts, role changes on QA accounts, Primary User changes or request decisions, publishing, payments, schedulers.
 
