@@ -1,4 +1,25 @@
-# Security closure: results so far and approval package v8
+# Security closure: execution on approval of this card
+
+Approving this card is the only step left: it returns the project to build mode, which is required before any change can be made. No new decision is requested.
+
+## Owner approval received 09:19 UTC
+Approved: D1, D2, D3, DS-1, DS-3, DS-4, DS-5, DS-6 and the preventive DS-7 changes. DS-2 is to be prepared for approval, not applied.
+
+## Execution order and the conditions attached
+1. DS-6, D2, D3, D1 (database). Before each: confirm internal callers run with owner rights, check alternate routine and read-rule paths to the same data, confirm the legitimate screen still loads. After each: read back effective rights, refused direct call, regulator-scope check.
+2. DS-3, DS-4, DS-5 (backend functions) with tests for permitted, refused, other-regulator and other-institution requests.
+3. DS-1: direct email path closed to signed-in callers; Fit and Proper invitations sent from the server using the stored invitation, with invitation authorisation, a duplicate-send guard and QA suppression kept. Rollback keeps the path closed.
+4. DS-7: simulated payments labelled as simulated, refused outside a non-production environment on the server, and unable to satisfy a production payment requirement; full payment-to-licence trace recorded. The existing 11 online and 24 simulated rows are not modified.
+5. DS-2 package: exact SQL and implementation for server-side second check (session binding, expiry, replay prevention, sign-out invalidation, direct API protection), delivered for approval.
+6. Account-by-account impact report for the 56 staff accounts without a regulator assignment, with recommended assignments for approval. No assignment is made and no scope rule is weakened.
+7. Both security scans and the regression suite after each group; evidence recorded in EV-E4-30. Roadmap, tracker and defect register updated.
+8. Remaining authorised work continues alongside: all-regulators sweep, Primary User integrity checks, Web User deletion follow-up, functional blockers, QA access and return setup dependencies.
+
+Apex memberships, Primary User containment, genuine business records and the AML/CFT functional freeze stay untouched. No case is marked PASS without browser evidence.
+
+---
+
+# Reference: results so far and approval package v8
 
 ## Results obtained this turn (read-only; the project is in plan mode, so nothing was changed)
 
@@ -65,11 +86,6 @@ REVOKE INSERT ON public.complaint_closure_reviews FROM anon, authenticated;
 ### DS-7. Simulated payment recorded as a genuine online payment - Critical, owner decision
 - Change proposed: the routine records method `simulated`, receipts and the payments list show "Simulated payment", and the routine refuses to run unless the environment is marked non-production. Existing 11 rows are not altered; they are listed for your decision.
 - Impact: none on QA journeys. Rollback: keep the label; only the environment refusal can be relaxed.
-
-## Work that starts as soon as build mode resumes (already authorised, no further approval)
-- Signed-in negative calls and browser regression for the two closed routines, once a QA session exists.
-- DS-3, DS-4 and DS-5 are code-only scope checks in line with the approved all-regulators sweep; I will apply them with tests unless you prefer to approve them individually.
-- Continue the sweep on the remaining backend functions in report-only mode, Primary User integrity re-check (read-only), and the workflow final-approval blocker.
 
 ## QA dependencies still blocking verification
 - QA staff sign-ins (officer, supervisor) and regulator assignment: 56 staff accounts hold roles without a regulator assignment, so scope enforcement cannot be switched on broadly.
