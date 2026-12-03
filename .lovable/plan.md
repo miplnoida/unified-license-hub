@@ -21,14 +21,14 @@ Goal: a secure, stable baseline so three developers and QA can work module by mo
 
 Approved by you on 3 Dec: package items 1 and 2 only. Everything else that touches the database waits for separate approval with exact statements, impact and rollback.
 
-1. **Dangerous routines (approved).** Remove signed-in and public run rights from the unguarded test and timing routines, keeping them for the trusted server only. Then prove it: a signed-in QA account is refused on each one.
+1. **Dangerous routines (approved).** Remove signed-in and public run rights from the unguarded test and timing routines, keeping them for the trusted server only. Then prove it: effective rights are read back for every role, including rights inherited through role membership and the default public grant, and a signed-in QA account is refused on each routine. The rollback never gives signed-in or public accounts these rights back; it only restores trusted-server access if that were ever lost.
 2. **Correspondence drafts (approved).** Apply the reviewed read rule exactly as written; retest as the QA Primary User that the officer draft is no longer returned and own drafts still save and discard.
-3. **All-regulators sweep.** Read every database routine, backend function and API that acts on an institution (portal users, access requests, Primary User, licence holders, correspondence, complaints, returns, examinations, enforcement) and classify each as: enforces all regulators, accepts any one regulator, or has no scope check. Code-only gaps are fixed at once, including the Web Users listing; database gaps go into the package with exact statements.
-4. **Web-user deletion.** Make deletion safe to repeat and recoverable: the sign-in is removed first, a failed step leaves the account fully intact, a repeated request finishes the job, and audit history is kept. The code part is done at once; the audit-link change goes into the package.
+3. **All-regulators sweep.** Read every database routine, backend function, read and write rule on tables, and directly callable API that acts on an institution (portal users, access requests, Primary User, licence holders, correspondence, complaints, returns, examinations, enforcement) and classify each as: enforces all regulators, accepts any one regulator, or has no scope check. Row security being switched on is not taken as proof: each rule's actual condition is read, and direct API calls as an out-of-scope QA account confirm the refusals. Code-only gaps are fixed at once, including the Web Users listing; database gaps go into the package with exact statements.
+4. **Web-user deletion.** Make deletion safe to repeat and recoverable: the sign-in is removed first, a failed step leaves the account fully intact, a repeated request finishes the job, and audit history is kept. A failure is forced at every stage in tests, and each must leave a consistent account that a repeat request completes. The code part is done at once; the audit-link change goes into the package.
 5. **Primary User integrity.** Read-only check of every institution for more than one Primary, Primary without an account, and ended or expired links still counted. Results reported; no Apex record changed, containment not lifted.
 6. **AML/CFT critical security only.** Check AML routines and read rules for unguarded run rights, missing caller checks and cross-institution reads, and fix or contain anything Critical. No AML functional work; the freeze and both TEST drafts are preserved.
 7. **Both security scans re-run** after items 1-6, with every finding reconciled to: fixed and verified, intended public reference data (with reason), or contained. No Critical finding is left simply assigned to an owner.
-8. **Lint baseline proposal** (below), applied only on your yes.
+8. **Lint baseline** (approved, below): put in place and proven by a deliberately added violation failing the check.
 9. **QA access and cross-regulator prerequisites.** Written step lists for the four QA staff sign-ins, the QA-B2 regulator and institution C, and the QA-B1 return and post-licence setup, so they can be done in one sitting; cases that need none of these continue meanwhile.
 10. **Functional blockers** from monitoring: workflow final approval, public complaint filing without a respondent name, complaint vulnerability review, Institution 360 business profile, entity access permission errors, notification health monitor.
 11. **Tracker reconciliation.** The 369-case tracker and workbook are updated only from browser runs with saved evidence; nothing moves to PASS otherwise.
@@ -36,14 +36,15 @@ Approved by you on 3 Dec: package items 1 and 2 only. Everything else that touch
 
 A progress report follows each completed group, in the format below, and any real blocker is reported as soon as it is found, with a recommended way through.
 
-## Lint baseline proposal (needs your yes before the CI file changes)
+## Lint baseline (approved 3 Dec)
 
 Today the lint step fails on 6,823 historical errors, and because it runs before the build and tests, those and the whole role-check job never run in CI.
 
 - Every lint rule stays switched on at its current strictness.
 - A recorded baseline lists the existing violations per file and rule.
 - CI fails if any file gains a violation or a file not in the baseline has one; the baseline may only shrink.
-- The build, tests and role checks then run on every change.
+- The baseline is never regenerated automatically; it changes only by a reviewed, deliberate edit that removes entries.
+- Typecheck, build, tests and role checks each run independently, so one failing does not hide the others.
 - No historical violation is edited.
 
 ## One approval package (v7) - exact statements, impact and rollback
@@ -91,7 +92,7 @@ Issues resolved (with defect IDs) / verification evidence / pending issues / blo
 
 ## Technical details
 
-- Item 1: `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` on `rc1_time_ms(text,int)`, `cert_reset_force_delete(text[])`, `cert_reset_detach_optional_links(text[])`, `cert_v2_verify(text)`, `cert_v2_zero_message_runtime()`, and the `cert_v2_*` routines guarded only by `cert_v2_assert_allowed`; `GRANT EXECUTE ... TO service_role`. Rollback re-grants to `authenticated`.
+- Item 1: `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` on `rc1_time_ms(text,int)`, `cert_reset_force_delete(text[])`, `cert_reset_detach_optional_links(text[])`, `cert_v2_verify(text)`, `cert_v2_zero_message_runtime()`, and the `cert_v2_*` routines guarded only by `cert_v2_assert_allowed`; `GRANT EXECUTE ... TO service_role`. Rollback is `GRANT EXECUTE ... TO service_role` only; it never re-grants to `authenticated`, `anon` or `PUBLIC`. Verification reads `has_function_privilege` for `anon`, `authenticated`, `service_role` and every role they are members of, plus `proacl` for the PUBLIC default.
 - Item 2: statement and rollback exactly as in `e4-b2/consolidated-approval-v6.md` addendum (`corr_messages_read`).
 - Item 3: `e4-b2/sql/v8/def-e4-26-single-primary-membership.sql` and its rollback (cancelled run, 10 checks).
 - Item 4: `audit_logs_user_id_fkey` currently `ON DELETE SET NULL`, blocked by the immutability triggers; change to a plain historical reference; reorder steps in `manage-web-user`.
