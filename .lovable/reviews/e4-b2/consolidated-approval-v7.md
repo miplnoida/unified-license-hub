@@ -11,7 +11,7 @@ Preview and test server share one database: an approved item takes effect on bot
 
 ## Awaiting separate approval (nothing below is applied)
 
-### 1b. Two more routines any signed-in account can run directly (found by the re-scan; Critical)
+### 1b. APPLIED 2026-12-03 (migration 0057, see EV-E4-29 addendum) - Two more routines any signed-in account can run directly (found by the re-scan; Critical)
 
 - `supervisory_evidence_source_resolve(uuid,text,uuid,uuid)`: tells any signed-in caller whether a record with a given id exists in a supervisory source table and returns its reference and institution id. Called only from three internal routines (`supervisory_assessment_evidence_link`, `_evidence_register`, `_risk_lineage`), which run with their own rights.
 - `returns_calculate_metrics(uuid)`: lets any signed-in caller trigger recalculation of the stored metrics of any filing version. Called only from `returns_submit_filing` (internal) and the test seeding routine. The formula text is validated before it runs, so it cannot run arbitrary commands.
