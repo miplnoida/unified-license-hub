@@ -424,10 +424,10 @@
 ## Stabilisation round approved 2026-12-03 11:52 UTC
 - [x] Item C one Primary User per institution (0064) - screen check waits on QA staff session.
 - [x] Item B / N1 access-request account matching (0065) - screen check waits on two QA staff sessions.
-- [ ] Item A second sign-in enforcement - SQL core prepared; outstanding: routine guard list (1,218), backend gate (90 functions), QA account with the check on (owner question open).
+- [ ] Item A second sign-in enforcement - SQL core prepared; outstanding: routine guard list (1,218), backend gate (90 functions), QA account chosen by owner 12:08 UTC: qa-s12-probe-1 (switch the check on only for the test, off again afterwards).
 - [ ] Item D S7 profile visibility - SQL, screens, tests, rollback still to write; deployment held for regulator assignments.
 - [ ] Item E all-regulators shared rules - prepared; deployment held for regulator assignments.
 - [ ] Reconcile the deep scan started 11:53 UTC when it completes.
 - [ ] Browser verification of every Fixed - Verification Pending item - waits on QA sessions (`e4-b2/qa-analyst-checklist.md`).
 - [ ] Institution 360 Regulatory history error - needs a staff session to reproduce.
-
+- [ ] New scan findings (12:07 UTC): caller-chosen notification recipients and file extraction path (code, in progress); screening provider "verified" flag, complaint duplicate confirmation with view-only permission, staff guidance bundled for external users (to assess; database parts need approval).

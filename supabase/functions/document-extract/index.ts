@@ -121,7 +121,9 @@ Deno.serve(async (req) => {
 
     // Sign a URL for the model
     const bucket = (file as any).bucket_name || "secure-files";
-    const { data: signed, error: sErr } = await admin
+    // The stored object is opened with the caller's own rights: a row the caller can read (or
+    // inserted) never grants access to an object the caller's storage rules do not allow.
+    const { data: signed, error: sErr } = await __authzGate.authClient
       .storage.from(bucket)
       .createSignedUrl((file as any).file_path, 60 * 15);
     if (sErr || !signed?.signedUrl) {

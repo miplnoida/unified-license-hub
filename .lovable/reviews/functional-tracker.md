@@ -914,4 +914,5 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - Item A (second sign-in enforcement) and item E (all-regulators shared rules): SQL prepared, not applied. S7 not advanced.
 - Named QA sign-in refused a third time; no browser case executed. QA analyst list: `e4-b2/qa-analyst-checklist.md`.
 - Totals unchanged: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369). Evidence: EV-E4-31 addendum 12:20.
+- 12:25 UTC: deep scan reconciled (EV-E4-31 addendum). DEF-E4-60 (Critical, Fixed - Verification Pending): signed-in callers cannot choose notification recipients or wording. DS-5 follow-up fixed. New open: DEF-E4-61 (screening provider verified flag), DEF-E4-62 (complaint duplicate confirmation with view-only), DEF-E4-63 (staff guidance bundled for external users), queued-email path in send-notification. Second sign-in test account chosen by owner: qa-s12-probe-1.
 

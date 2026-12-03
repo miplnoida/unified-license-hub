@@ -132,3 +132,15 @@ Critical findings, scan of 10:41 UTC (13 code + 1 database), grouped by defect -
 A new deep scan was started at 11:53 UTC (before today's 0064/0065), result pending.
 
 QA session: `--user` sign-in for qa-e4-admin refused a third time (workspace admins and owners only). No browser case executed. Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen.
+
+## Addendum 12:25 UTC - deep scan of 11:53 UTC reconciled (ran on code before 0064/0065)
+
+13 Critical code + 1 Critical database; 61 Warnings. Compared with the 10:41 scan:
+- No longer reported: direct email with caller HTML (ff0c4a), return analysis x2 (cbe025, a658e0), bulk intake on behalf (388ede), fees marked paid (bb4f78). Recorded as "not re-reported"; they stay Fixed - Verification Pending until signed-in checks.
+- Still reported: second sign-in x5 (item A, open); invited account 357eb0 (fixed by 0065 after the scan started); send-notification queue path 95db58 (OPEN, not yet examined this round); file extraction 5a66e9 (re-worded: stored path taken from a caller-insertable row).
+- New: DEF-E4-60 caller-chosen recipient/wording through the event dispatcher (c62de3, 2167a1); DEF-E4-61 screening provider "verified" flag writable by settings editors (9e96a6); DEF-E4-62 complaint duplicate confirmation allowed with view-only permission (9f3e2c); DEF-E4-63 staff guidance bundled into the manual page for external users (242188).
+
+Fixed and deployed 12:20 UTC:
+- DEF-E4-60: `dispatch-notification-event` strips recipient, template, wording and complainant fields from signed-in callers' requests and honours a request-named address only for trusted server callers (workflow action functions call it with the server credential and are unaffected). Test `src/test/dispatchCallerControlledFields.test.ts`; 30 related tests pass. Side effect to verify with a staff session: fit-and-proper determination and scheduled-report notices fired from a screen no longer reach an individual named only by address in the request.
+- DS-5 follow-up (5a66e9): `document-extract` opens the stored object with the caller's own storage rights. To verify: legitimate extraction by staff still works.
+Signed-out call refused. Signed-in checks pending. DEF-E4-61, 62 need database changes (approval); DEF-E4-63 and 95db58 open.

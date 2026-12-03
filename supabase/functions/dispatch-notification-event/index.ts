@@ -911,7 +911,10 @@ async function resolveRecipients(
           // designer, or a payload key naming the address (used by the seeded
           // complaint configs, e.g. {"type":"custom_email","key":"complainant_email"}).
           const literal = typeof rule.email === "string" ? rule.email.trim().toLowerCase() : "";
-          const fromPayload = typeof rule.key === "string" && typeof ctx.payload?.[rule.key] === "string"
+          // An address named by the request is honoured only for trusted server callers; a
+          // signed-in caller can never choose an outside recipient.
+          const fromPayload = (ctx as any).trusted_caller === true
+            && typeof rule.key === "string" && typeof ctx.payload?.[rule.key] === "string"
             ? String(ctx.payload[rule.key]).trim().toLowerCase()
             : "";
           const email = literal || fromPayload;
@@ -1018,6 +1021,18 @@ async function resolveRecipients(
   return filtered;
 }
 
+const CALLER_CONTROLLED_NOTIFICATION_FIELDS = [
+  "action_notification_override", "recipient_type", "recipient_config", "template_id",
+  "body_override", "subject_override", "complainant_email", "complainant_id", "complainant_user_id",
+] as const;
+
+export function stripCallerControlledNotificationFields(payload: unknown): Record<string, any> {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return {};
+  const clean: Record<string, any> = { ...(payload as Record<string, any>) };
+  for (const key of CALLER_CONTROLLED_NOTIFICATION_FIELDS) delete clean[key];
+  return clean;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -1052,7 +1067,11 @@ Deno.serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceKey);
 
     // `reminder_window` (e.g. "30d", "15d", "1d", "0d") makes dedupe per-window for cron-driven reminders.
-    const { event_key, entity_type, entity_id, payload, reminder_window } = await req.json();
+    const { event_key, entity_type, entity_id, payload: rawPayload, reminder_window } = await req.json();
+    // A signed-in caller may report a business event but never chooses who is emailed or what the
+    // message says: recipient, template and wording overrides are honoured only for trusted server
+    // callers, and the complainant is resolved from the stored complaint.
+    const payload = __workerGate.ok ? rawPayload : stripCallerControlledNotificationFields(rawPayload);
     if (!event_key) {
       return new Response(JSON.stringify({ error: "event_key required" }), {
         status: 200,
@@ -1273,6 +1292,7 @@ Deno.serve(async (req) => {
         app,
         ret,
         registration,
+        trusted_caller: __workerGate.ok,
       } as any);
       summary.recipients += recipients.length;
       console.log("dispatch-notification-event", { event_key: dispatchCfg.eventKey, entity_type, entity_id, recipient_count: recipients.length });

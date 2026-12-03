@@ -13,3 +13,5 @@
 - Sign-in codes (`login_2fa`) take email and session from the caller's token (`_shared/secondFactor.ts`); only `verify-registration-otp` records a passed check, via `second_factor_record`.
 - Second sign-in check: only the server record (`second_factor_satisfied()` over `auth_second_factor_sessions`) counts, never browser storage — a password alone cannot pass. The app reads it in `AuthContext`.
 - `bulk-intake` is gated by `application_management.import` (the permission its screen actions carry), never a complaint permission, and files a row under another person only through `onBehalf.ts` (Super Administrator, or `sec_actor_covers_entity` over that person's institution); unknown and out-of-scope emails are refused identically — so a module permission never lets staff create records in an arbitrary account.
+- `dispatch-notification-event` honours recipient, template, wording and request-named addresses only for trusted server callers (`__workerGate.ok`); a signed-in caller reports an event and nothing else — so no user can choose who is emailed.
+
