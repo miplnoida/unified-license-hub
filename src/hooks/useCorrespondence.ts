@@ -309,12 +309,24 @@ export function useCorrespondenceThread(id?: string) {
 }
 
 
+/**
+ * Every cached view a correspondence change can make stale: the legacy list, the feed, the staff
+ * work queue, and for a named thread its conversation and its case header / delivery evidence.
+ */
+export function correspondenceMutationKeys(id?: string): unknown[][] {
+  const keys: unknown[][] = [
+    ['correspondence-threads'],
+    ['correspondence-feed'],
+    ['correspondence-work-queue'],
+  ];
+  if (id) keys.push(['correspondence-thread', id], ['correspondence-thread-case', id]);
+  return keys;
+}
+
 function useInvalidate(id?: string) {
   const qc = useQueryClient();
   return () => {
-    qc.invalidateQueries({ queryKey: ['correspondence-threads'] });
-    qc.invalidateQueries({ queryKey: ['correspondence-feed'] });
-    if (id) qc.invalidateQueries({ queryKey: ['correspondence-thread', id] });
+    for (const queryKey of correspondenceMutationKeys(id)) qc.invalidateQueries({ queryKey });
   };
 }
 

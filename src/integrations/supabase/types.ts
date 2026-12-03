@@ -70453,6 +70453,10 @@ export type Database = {
         Args: { _evidence_id: string; _reason: string }
         Returns: undefined
       }
+      review_narrative_field_allowed: {
+        Args: { _col: string; _tbl: string }
+        Returns: boolean
+      }
       review_prudential_action_response: {
         Args: { _action_id: string; _decision: string; _notes: string }
         Returns: Json

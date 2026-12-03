@@ -404,3 +404,12 @@
 - [ ] Primary User integrity report.
 - [ ] Local pipeline run (5 jobs); GitHub run reported separately.
 - [ ] Reconcile fresh deep scan; tracker, workbook, defects DEF-E4-49..54, evidence EV-E4-31.
+
+## Round 13 open items (3 Dec 2026)
+- [x] N3, N6, N5 applied (0062); signed-out refusal verified.
+- [ ] Signed-in refusal + screen checks for N3/N5/N6, DS-1..DS-7, DEF-E4-50/52/54/55 — waits on a QA session (owner signs in to the preview as the QA account, or a workspace owner/admin sends the request).
+- [ ] QA configuration roles and QA-B1/QA-B2 data through the screens — waits on a qa-e4-admin session.
+- [ ] Workflow final approval, Institution 360, notification checks in the browser — waits on QA staff sessions.
+- [ ] Reconcile the deep scan started 10:24 UTC when it ends.
+- [ ] S7: record-bound lookups, screen changes, tests, rollback; then approval package.
+- [ ] N1, package v7 items 3-7, DS-2 stage 4 — wait on owner approval.

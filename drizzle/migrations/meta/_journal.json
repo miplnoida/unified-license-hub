@@ -435,6 +435,13 @@
       "when": 1796292283584,
       "tag": "0061_ds2_stage3_two_step_switch_off_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796293340549,
+      "tag": "0062_n3_n5_n6_close_routines_and_review_field_allowlist",
+      "breakpoints": true
     }
   ]
 }

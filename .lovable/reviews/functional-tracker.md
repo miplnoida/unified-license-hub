@@ -895,3 +895,11 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - Backend-to-backend return analysis call now carries the caller's token (no privileged identity).
 - No QA session available (named sign-in refused). Totals: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369).
 - DEF-E4-55 (new, Critical): media screening on any named individual. Fixed and deployed; signed-in check pending. Second deep scan reconciled in EV-E4-31 addendum; local pipeline all green after one lint correction.
+
+## Round 13 (3 Dec 2026, 10:20-10:35 UTC) - EV-E4-32
+- DEF-E4-51 (N3), DEF-E4-54 database part (N6), DEF-E4-53 (N5): applied (change 0062); rights and trigger read back; signed-out calls refused. Fixed - Verification Pending (signed-in and screen checks need a QA session).
+- Correspondence refresh after reply/dispatch: fixed in code, 1 test; screen check pending.
+- DEF-E4-34: 11 deletion tests re-run, pass; database part still package v7 item 4.
+- Primary User integrity re-read: 8 active links, none duplicated; Apex still the only institution with two approved Primary memberships; nothing changed.
+- Quick scan: 1 Critical (D1 structural flag), 38 Warnings. Deep scan started 10:24 UTC.
+- Named QA session refused again; no case executed. Totals: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369).

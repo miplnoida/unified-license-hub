@@ -1,0 +1,3 @@
+-- Text of public.accept_review_suggestion(uuid) read 3 Dec 2026 before N5. SECURITY DEFINER, search_path public.
+-- Differs from the applied version only by the absence of the nine-pair allow-list test after the registry lookup.
+-- (Full text captured in ev-e4-32/README.md pre-apply read.)
