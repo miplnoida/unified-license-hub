@@ -2,7 +2,7 @@
 
 The DEF-E4-56 restriction stays, and all four defects stay Fixed - Verification Pending until signed-in permitted, refused and cross-regulator uploads are checked on screen.
 
-## What the reads showed (11:00-11:07 UTC)
+## What the reads showed
 
 | Point | Finding |
 |---|---|
@@ -21,7 +21,7 @@ The DEF-E4-56 restriction stays, and all four defects stay Fixed - Verification 
 One routine creates the application, its origin record and its audit entries in a single transaction, so an audit failure undoes the application. Two guards refuse a decision by the filing officer on every path.
 
 Impact:
-- New records only. No existing application, audit entry or assignment is read for change or rewritten.
+- New records only. No existing application, audit entry or assignment is rewritten.
 - The whole batch succeeds or none of it does.
 - A filing officer can never change the status of, or record a workflow action on, an application they bulk-filed for someone else, whoever it is assigned to later, Super Administrator included.
 - The automatic "created" entry still names the applicant; the new entry names the officer.
