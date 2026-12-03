@@ -12,3 +12,4 @@
 - A function calling another on a user's behalf forwards that user's Authorization header; the callee re-checks permission and record scope. The backend credential is never an identity — chained calls cannot widen access.
 - Sign-in codes (`login_2fa`) take email and session from the caller's token (`_shared/secondFactor.ts`); only `verify-registration-otp` records a passed check, via `second_factor_record`.
 - Second sign-in check: only the server record (`second_factor_satisfied()` over `auth_second_factor_sessions`) counts, never browser storage — a password alone cannot pass. The app reads it in `AuthContext`.
+- `bulk-intake` files a row under another person only through `onBehalf.ts` (Super Administrator, or `sec_actor_covers_entity` over that person's institution); unknown and out-of-scope emails are refused identically — so a module permission never lets staff create records in an arbitrary account.

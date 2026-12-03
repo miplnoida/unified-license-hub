@@ -64,3 +64,9 @@ Still reported at Critical (13):
 
 Findings were not marked fixed in the scanner: verification is pending.
 Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369).
+
+## Addendum 10:55 UTC - DEF-E4-56 bulk intake (owner decision 10:49 UTC: "Staff covering that institution")
+- Change: `bulk-intake` names another person only for a Super Administrator or when `sec_actor_covers_entity` holds for that person's institution (`profiles.licensee_id`); a person with no institution, an uncovered institution, a failed coverage check and an unknown email are all refused with one identical message. Rows with no email, or the caller's own email, are filed under the caller as before. Rule in `supabase/functions/bulk-intake/onBehalf.ts`; 7 tests in `src/test/security/bulkIntakeOnBehalf.test.ts`.
+- No database change. No existing application altered.
+- Status: see deployment and call results below; signed-in permitted/refused check pending a QA staff session - Fixed - Verification Pending.
+- Deployed 10:51 UTC (source sha256 073ac608b3ade478f07d153b3e4eef7f3fab75160f8946923c1c9d9ca880d212). Signed-out call: HTTP 401; anon-key call refused (see below). Build entry 10:50:11Z "build OK"; 7 new tests pass.

@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { onBehalfDecision, type NamedProfile } from "./onBehalf.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -75,14 +76,32 @@ Deno.serve(async (req) => {
           .filter(Boolean),
       ),
     );
-    const emailToId = new Map<string, string>();
+    const emailToProfile = new Map<string, NamedProfile>();
+    // DEF-E4-56: filing in another person's name needs the all-regulators rule over that
+    // person's institution (or Super Administrator). A check that fails or errors is not covered.
+    const covered = new Set<string>();
+    let isSuperAdmin = false;
     if (emails.length > 0) {
-      const { data: profs } = await admin
+      const { data: profs, error: profErr } = await admin
         .from("profiles")
-        .select("id, email")
+        .select("id, email, licensee_id")
         .in("email", emails);
-      for (const p of (profs ?? []) as any[]) {
-        if (p.email) emailToId.set(String(p.email).toLowerCase(), p.id);
+      if (profErr) return json({ error: profErr.message }, 500);
+      for (const p of (profs ?? []) as Array<{ id: string; email: string | null; licensee_id: string | null }>) {
+        if (p.email) emailToProfile.set(String(p.email).toLowerCase(), { id: p.id, licensee_id: p.licensee_id });
+      }
+      const { data: superAdmin } = await admin.rpc("is_super_admin", { _user_id: originatorId });
+      isSuperAdmin = superAdmin === true;
+      if (!isSuperAdmin) {
+        const ids = [...new Set([...emailToProfile.values()]
+          .filter((p) => p.id !== originatorId && !!p.licensee_id)
+          .map((p) => p.licensee_id as string))];
+        for (let i = 0; i < ids.length; i += 10) {
+          await Promise.all(ids.slice(i, i + 10).map(async (entityId) => {
+            const { data: covers, error: coverErr } = await admin.rpc("sec_actor_covers_entity", { _actor: originatorId, _entity_id: entityId });
+            if (!coverErr && covers === true) covered.add(entityId);
+          }));
+        }
       }
     }
 
@@ -94,12 +113,9 @@ Deno.serve(async (req) => {
 
       let applicantId: string | undefined;
       const email = (r.applicant_email || "").trim().toLowerCase();
-      if (email) {
-        applicantId = emailToId.get(email);
-        if (!applicantId) errs.push(`No profile found for email '${email}'`);
-      } else {
-        applicantId = originatorId;
-      }
+      const decision = onBehalfDecision(email, originatorId, emailToProfile.get(email), covered, isSuperAdmin);
+      if (decision.ok) applicantId = decision.applicantId;
+      else errs.push(decision.error);
 
       results.push({
         row_number: r.row_number,
