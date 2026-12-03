@@ -45,7 +45,7 @@ The project is in plan mode, so this turn was read-only: nothing was changed, de
 All rows except DS-2 stay "Fixed - Verification Pending".
 
 ### GitHub pipeline
-I can't confirm that from here: the sandbox has no access to GitHub's run history. The pipeline definition has five independent jobs (typecheck, lint baseline, build, frontend tests, permission oracles). To check: the Actions tab of the GitHub repository, run for the latest commit ("Security closure v8 ..."). Step 6 reproduces every job's exact command locally so any failure is known before you look.
+I can't confirm that from here: the sandbox cannot read GitHub's run history. Check the Actions tab for the latest commit; step 8 reports local results separately.
 
 ### Certification totals
 Unchanged: 85 PASS / 32 Partial / 7 Blocked / 221 Not tested / 24 Frozen.
@@ -65,14 +65,7 @@ Read from the live account list this turn.
 | qa-s12-probe-1 to 4 | Active applicants | Nothing |
 | qa-e1-* (4), qa-e3-applicant | Inactive, sign-in disabled | Leave as they are |
 
-Test-data prerequisites (normal screens, QA-B1 records only; exact steps are in the QA prerequisites sheet):
-1. Three active QA-B1 post-licence services (renewal, variation, surrender), each with a published QA-B1 form.
-2. QA-B1 return type, configuration, one open period (Q3 2026) and Q4 2026, two validations, one obligation rule for QA-B1 Sector.
-3. Two extra QA-B1 fees (Licence Fee XCD 25.00 active; Application Fee USD 5.00 inactive).
-4. QA-B2 regulator and Institution C for cross-regulator cases.
-5. One QA staff browser session at a time in the preview, or passwords set so sessions can be opened without your genuine account.
-
-Items 1-3 can be done by qa-e4-admin once it holds the configuration roles above; I will do them through the browser in that case.
+Still needed from you: password resets for the four qa-e4 staff accounts, QA-B1 Regulator on them (your decision, in the application), a Super Administrator granting the qa-e4-admin roles, and the QA-B2 regulator. I do the QA-B1 services, forms, return setup and fees through the browser once qa-e4-admin holds those roles.
 
 ## 3. Approvals
 
