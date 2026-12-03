@@ -87,11 +87,6 @@ REVOKE INSERT ON public.complaint_closure_reviews FROM anon, authenticated;
 - Change proposed: the routine records method `simulated`, receipts and the payments list show "Simulated payment", and the routine refuses to run unless the environment is marked non-production. Existing 11 rows are not altered; they are listed for your decision.
 - Impact: none on QA journeys. Rollback: keep the label; only the environment refusal can be relaxed.
 
-## Work that starts as soon as build mode resumes (already authorised, no further approval)
-- Signed-in negative calls and browser regression for the two closed routines, once a QA session exists.
-- DS-3, DS-4 and DS-5 are code-only scope checks in line with the approved all-regulators sweep; I will apply them with tests unless you prefer to approve them individually.
-- Continue the sweep on the remaining backend functions in report-only mode, Primary User integrity re-check (read-only), and the workflow final-approval blocker.
-
 ## QA dependencies still blocking verification
 - QA staff sign-ins (officer, supervisor) and regulator assignment: 56 staff accounts hold roles without a regulator assignment, so scope enforcement cannot be switched on broadly.
 - QA-B1 return and post-licence setup, and QA-B2 for cross-regulator cases.
