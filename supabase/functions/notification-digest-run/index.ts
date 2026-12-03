@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Period-aware notification digest worker (hourly / daily).
 //
 // Eligibility, duplicate prevention and run bookkeeping all live in the
@@ -137,6 +138,7 @@ async function deliver(run: DigestRun) {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const gate = requireWorkerInvocation(req);

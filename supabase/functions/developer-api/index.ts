@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Public developer API. Auth via `X-API-Key: <prefix>.<secret>`.
 // Read-only endpoints backed by the public registry data.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -11,6 +12,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const started = Date.now();
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 

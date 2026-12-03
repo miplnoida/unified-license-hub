@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Complaint triage engine v4 (MC-02 convergence).
 //
 // Body: { complaint_id: string, dry_run?: boolean, triggered_by?: string }
@@ -139,6 +140,7 @@ async function sha1Hex(s: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const pre = handleCorsPreflight(req);
   if (pre) return pre;
   const cors = buildCorsHeaders(req);

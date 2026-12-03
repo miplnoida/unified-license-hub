@@ -1,3 +1,4 @@
+import { csvSafeText } from '@/lib/csvSafe';
 import { useMemo, useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -92,7 +93,7 @@ export default function SecurityEvents() {
       r.target_resource ?? '', JSON.stringify(r.detail ?? {}),
     ]);
     const csv = [header, ...rows]
-      .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .map((row) => row.map((v) => `"${csvSafeText(String(v)).replace(/"/g, '""')}"`).join(','))
       .join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

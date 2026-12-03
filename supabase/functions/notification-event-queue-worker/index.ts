@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Notification event queue worker.
 //
 // Drains public.notification_event_queue (written transactionally by database
@@ -27,6 +28,7 @@ const BATCH_SIZE = 50;
 const MAX_ATTEMPTS = 5;
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const gate = await requireWorkerInvocationAsync(req, "notification-event-queue-worker");

@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Legacy entrypoint retained for existing callers/cron history.
 // All digest logic now lives in `notification-digest-run` (period aware,
 // duplicate-safe, driven by notification_event_configs + user preferences).
@@ -11,6 +12,7 @@ const supabase = createClient(
 );
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const gate = requireWorkerInvocation(req);

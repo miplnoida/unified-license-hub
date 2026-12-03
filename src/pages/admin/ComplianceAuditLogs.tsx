@@ -1,3 +1,4 @@
+import { csvSafeText } from '@/lib/csvSafe';
 import { useEffect, useMemo, useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -129,7 +130,7 @@ function toCsv(rows: any[], headers: string[]): string {
   const esc = (v: any) => {
     if (v == null) return '';
     const s = typeof v === 'string' ? v : JSON.stringify(v);
-    return `"${s.replace(/"/g, '""')}"`;
+    return `"${csvSafeText(s).replace(/"/g, '""')}"`;
   };
   return [headers.join(','), ...rows.map(r => headers.map(h => esc(r[h])).join(','))].join('\n');
 }

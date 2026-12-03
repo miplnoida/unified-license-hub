@@ -1,3 +1,4 @@
+import { withSecondFactor } from "../_shared/secondFactorGate.ts";
 // Generates (and optionally signs) a PDF license certificate, stores it in the
 // `license-certificates` private bucket, and records it in `license_certificates`.
 //
@@ -572,4 +573,4 @@ export async function handler(req: Request): Promise<Response> {
   }
 }
 
-Deno.serve(handler);
+Deno.serve(withSecondFactor(handler));

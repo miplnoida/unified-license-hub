@@ -1,3 +1,4 @@
+import { csvSafeText } from '@/lib/csvSafe';
 import { useEffect, useMemo, useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -78,7 +79,7 @@ export default function RuleOverrides() {
       const s = v === null || v === undefined
         ? ''
         : typeof v === 'string' ? v : JSON.stringify(v);
-      return `"${s.replace(/"/g, '""')}"`;
+      return `"${csvSafeText(s).replace(/"/g, '""')}"`;
     };
     const csv = [
       header.join(','),

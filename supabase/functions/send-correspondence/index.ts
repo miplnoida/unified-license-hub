@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Send correspondence: render template with source-record context, log dispatch,
 // and create an in-app notification for the recipient. Actual email delivery is
 // deferred to the existing notification/email pipeline.
@@ -49,6 +50,7 @@ async function loadSource(admin: any, source_type: string, source_id: string) {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const pre = handleCorsPreflight(req);
   if (pre) return pre;
 

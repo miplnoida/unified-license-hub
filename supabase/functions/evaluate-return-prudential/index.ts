@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Server-side prudential evaluation for a filed return.
 // Runs configured validation rules, computes ratios, persists ratios,
 // detects & persists threshold breaches, and dispatches notifications.
@@ -178,6 +179,7 @@ function topoOrderRatios(ratios: any[]): any[] {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
   const __authzGate = await requireUserPermission(req, "returns_management", "view");

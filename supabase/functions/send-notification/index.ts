@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { isQaEmail, originHoldCode, resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -17,6 +18,7 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -202,6 +204,13 @@ serve(async (req) => {
 
     }
 
+
+    // Queueing a notice for a chosen person and draining the email queue are for
+    // trusted server callers only: a signed-in session can never pick who is
+    // emailed, the subject, or trigger delivery of queued messages.
+    if (!__workerGate.ok && (action === "dispatch" || action === "process_queue")) {
+      return new Response(JSON.stringify({ success: false, error: "Forbidden", code: "QUEUE_ACTIONS_SERVER_ONLY" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     if (action === "dispatch") {
       // Manual dispatch from admin

@@ -1,4 +1,4 @@
-import type { Entity360SectionDoc } from './types';
+import type { Entity360SectionDoc } from './types.ts';
 
 /**
  * Entity 360 documentation.

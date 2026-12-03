@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // SEC-CRIT-01A — pre-registration file capability.
 //
 // Unsigned applicants have no account yet, so storage cannot bind their
@@ -32,6 +33,7 @@ function randomSecret(): string {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   try {
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);

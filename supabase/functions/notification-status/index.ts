@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Read-only health check for the notification system. Returns:
 //   - smtp_configured: boolean (from site_settings.email_sms_settings)
 //   - admin_emails_configured: boolean (ADMIN_NOTIFICATION_EMAILS env)
@@ -17,6 +18,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const __authzGate = await requireUserPermission(req, "notification_management", "view");

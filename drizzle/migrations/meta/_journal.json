@@ -463,6 +463,41 @@
       "when": 1796299024666,
       "tag": "0065_n1_def_e4_49_access_request_account_matching",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796304479269,
+      "tag": "0066_def_e4_61_provider_verified_server_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796304495752,
+      "tag": "0067_classification_dependency_impact_static",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796304548085,
+      "tag": "0068_def_e4_62_duplicate_decision_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796304682319,
+      "tag": "0069_ds2_stage4_second_factor_central_gate",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1796305869687,
+      "tag": "0070_sweep_close_internal_routines_to_clients",
+      "breakpoints": true
     }
   ]
 }

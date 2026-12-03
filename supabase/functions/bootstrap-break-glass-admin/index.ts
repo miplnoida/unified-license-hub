@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // ============================================================================
 // ONE-TIME break-glass Super Administrator bootstrap.
 //
@@ -22,6 +23,7 @@ const TARGET_NAME = 'Rohit (Break-glass Super Administrator)';
 const SUPER_ADMIN_ROLE_KEY = 'super_admin';
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const json = (body: unknown, status = 200) =>

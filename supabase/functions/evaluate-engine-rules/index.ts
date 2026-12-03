@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Unified Rule Engine runner (ADM-RE-003 Rule Tester + real scheduled execution).
 //
 // Modes:
@@ -32,6 +33,7 @@ const isUniqueViolation = (e: Any) =>
   String(e?.code || '') === '23505' || /duplicate key value/i.test(String(e?.message || ''));
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};

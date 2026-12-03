@@ -1,3 +1,4 @@
+import { csvSafeText } from '@/lib/csvSafe';
 import { supabase } from '@/integrations/supabase/client';
 
 /**
@@ -153,7 +154,7 @@ export function inventoryCsv(rows: InventoryRule[]): string {
     'Status', 'Active Version', 'Current Version', 'Trigger Count', 'Last Triggered', 'Last Tested',
     'Owner', 'Runtime Owner', 'Last Modified By', 'Last Modified', 'Source Screen',
   ];
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const esc = (v: unknown) => `"${csvSafeText(String(v ?? '')).replace(/"/g, '""')}"`;
   const lines = rows.map((r) => [
     r.rule_code, r.name, r.description, r.family_label, r.module, r.sub_module, r.rule_type,
     r.severity, r.status, r.active_version, r.version, r.trigger_count, r.last_triggered_at,

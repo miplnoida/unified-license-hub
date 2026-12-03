@@ -11,3 +11,6 @@
 - `trg_single_primary_membership` refuses a second current approved Primary membership per institution (advisory lock shared with the replacement routine, which is exempt via `app.primary_user_replacement`); legacy duplicates stay editable — so no creation, approval or update path can add a second Primary.
 - Access-request approval resolves the beneficiary only through `entity_access_request_resolve_account` (unique, active, confirmed, ownership proven by an existing link to that institution or a passed `login_2fa` code); no account means nobody is attached — an email match alone never grants institution access.
 
+- The Data API pre-request gate `second_factor_request_gate` (role setting on `authenticator`) must always exist and keep its two exempt paths; storage and live-update tables carry the restrictive `second_factor_required` rule — a newly published live-update table needs the same rule, so a pending session can never read data by another channel.
+- `integration_connections.provider_verified` changes only from the trusted backend (`trg_integration_connections_protect_verified`); duplicate decisions pass `complaint_duplicate_decision_allowed` and the pairs table has no client write rule.
+- Worker, sweep, queue and as-actor logging routines are `service_role` only (0070); a new one is created without client execute rights.

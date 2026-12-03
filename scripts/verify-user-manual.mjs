@@ -49,7 +49,10 @@ if (process.env.PGHOST) {
 
 
 /* -------------------------------------------------------------- registry */
-const src = (f) => read(`src/content/user-manual/${f}`);
+// Chapters are served by the `user-manual` backend function (staff-only chapters to staff only);
+// meta, help links and the screenshot list stay with the app.
+const SERVED = new Set(['personas.ts', 'sections.ts', 'entity360.ts', 'aiSurfaces.ts', 'journeys.ts', 'demoPlaybook.ts']);
+const src = (f) => read(SERVED.has(f) ? `supabase/functions/user-manual/content/${f}` : `src/content/user-manual/${f}`);
 const count = (text, re) => (text.match(re) ?? []).length;
 
 const meta = src('meta.ts');

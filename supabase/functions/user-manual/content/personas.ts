@@ -1,4 +1,4 @@
-import type { PersonaDoc } from './types';
+import type { PersonaDoc } from './types.ts';
 
 /**
  * Personas discovered from the actual application role model

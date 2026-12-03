@@ -1,3 +1,4 @@
+import { withSecondFactor } from "../_shared/secondFactorGate.ts";
 // Decision-time document preview for licensing approvers.
 //
 // Renders a DRAFT (watermarked) licence certificate PDF from a pending
@@ -262,4 +263,4 @@ export async function handler(req: Request): Promise<Response> {
   }
 }
 
-Deno.serve(handler);
+Deno.serve(withSecondFactor(handler));

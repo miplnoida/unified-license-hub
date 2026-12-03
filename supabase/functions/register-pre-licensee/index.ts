@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
 markPublicFunction('Public self-registration intake (OTP-gated downstream)');
@@ -8,6 +9,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }

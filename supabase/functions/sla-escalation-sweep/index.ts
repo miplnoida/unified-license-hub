@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // SLA Escalation Sweep
 // -------------------------------------------------------------------
 // Stage-driven sweep over public.sla_stage_instances (Phase 1A).
@@ -47,6 +48,7 @@ type SlaTier = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS")
     return new Response("ok", { headers: corsHeaders });
 

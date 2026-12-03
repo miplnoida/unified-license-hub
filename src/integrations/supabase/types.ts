@@ -60905,6 +60905,10 @@ export type Database = {
         Args: { _complaint_id: string }
         Returns: Json
       }
+      complaint_duplicate_decision_allowed: {
+        Args: { _actor: string; _pair_id: string }
+        Returns: boolean
+      }
       complaint_evidence_assess: {
         Args: {
           _evidence_id: string
@@ -70751,6 +70755,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      second_factor_request_gate: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       second_factor_revoke_current: {
         Args: Record<PropertyKey, never>

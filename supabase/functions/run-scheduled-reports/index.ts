@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Scheduled report runner. Reuses the shared report-generator so manual + scheduled
 // runs produce identical results. Resolves schedule source from explicit source or
 // the report definition slug; never uses a slug as a table name.
@@ -21,6 +22,7 @@ function nextRunAt(freq: Freq, from = new Date()): Date {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
 

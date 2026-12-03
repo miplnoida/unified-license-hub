@@ -1,4 +1,4 @@
-import type { NarrativeSection, ProcessSection } from './types';
+import type { NarrativeSection, ProcessSection } from './types.ts';
 
 /**
  * Process chapters. Every significant process uses the SAME standard format

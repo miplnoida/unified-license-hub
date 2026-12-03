@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Weekly unresolved-risk digest for the Supervision Loop dashboard (MCS-MON-002).
 //
 // Aggregates the same unresolved supervisory risks shown on
@@ -18,6 +19,7 @@ function json(body: unknown, status = 200) {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const gate = await requireWorkerInvocationAsync(req, 'conduct-supervision-loop-digest');

@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // ADM-INT-001 — durable integration retry worker (pg_cron, every minute).
 //
 // Drains `integration_retry_queue`:
@@ -29,6 +30,7 @@ const BATCH_SIZE = 15;
 const LEASE_SECONDS = 120;
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   // Accepts the service-role bearer, the standing worker token, or a

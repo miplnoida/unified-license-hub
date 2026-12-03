@@ -1,4 +1,4 @@
-import type { JourneyDoc } from './types';
+import type { JourneyDoc } from './types.ts';
 
 /**
  * End-to-end journeys A–F. Each journey crosses module boundaries and is the

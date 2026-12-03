@@ -10,12 +10,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MANUAL_META } from '../src/content/user-manual/meta';
-import { PROCESS_SECTIONS, NARRATIVE_SECTIONS } from '../src/content/user-manual/sections';
-import { PERSONAS } from '../src/content/user-manual/personas';
-import { ENTITY_360_SECTIONS, E360_GROUP_DOCS } from '../src/content/user-manual/entity360';
-import { AI_SURFACES, AI_MUST_NOT_CLAIM, AUTOMATION_CLASSIFICATION } from '../src/content/user-manual/aiSurfaces';
-import { JOURNEYS } from '../src/content/user-manual/journeys';
-import { DEMO_SCRIPTS, AI_DEMO_SCENARIOS } from '../src/content/user-manual/demoPlaybook';
+import { PROCESS_SECTIONS, NARRATIVE_SECTIONS } from '../supabase/functions/user-manual/content/sections';
+import { PERSONAS } from '../supabase/functions/user-manual/content/personas';
+import { ENTITY_360_SECTIONS, E360_GROUP_DOCS } from '../supabase/functions/user-manual/content/entity360';
+import { AI_SURFACES, AI_MUST_NOT_CLAIM, AUTOMATION_CLASSIFICATION } from '../supabase/functions/user-manual/content/aiSurfaces';
+import { JOURNEYS } from '../supabase/functions/user-manual/content/journeys';
+import { DEMO_SCRIPTS, AI_DEMO_SCENARIOS } from '../supabase/functions/user-manual/content/demoPlaybook';
 import { SCREENSHOTS, MANDATORY_DEMO_SCREENSHOTS } from '../src/content/user-manual/screenshotManifest';
 import { HELP_LINKS } from '../src/content/user-manual/helpLinks';
 

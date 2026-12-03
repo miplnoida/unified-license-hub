@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 /**
  * ADM-INT-001 — Test Connection.
  *
@@ -9,6 +10,7 @@ import { requireUserPermission, jsonResponse, corsHeaders } from '../_shared/aut
 import { logIntegration } from '../_shared/integration-log.ts';
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const gate = await requireUserPermission(req, 'settings', 'edit');

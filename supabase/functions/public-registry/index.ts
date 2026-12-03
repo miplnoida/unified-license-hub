@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Public Registry (no auth) - exposes sanitized, publishable data:
 //   ?action=licensees&q=&sector=&limit=&offset=   -> active licenses
 //   ?action=licensee&id=<license_id>              -> single license + open enforcement count
@@ -27,6 +28,7 @@ function holder(row: Record<string, unknown> | null): Record<string, any> | null
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const pre = handleCorsPreflight(req);
   if (pre) return pre;
   const cors = buildCorsHeaders(req);

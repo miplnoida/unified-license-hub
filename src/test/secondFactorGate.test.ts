@@ -1,0 +1,36 @@
+import { describe, it, expect } from 'vitest';
+import { classifyBearer, decideFromAnswer } from '../../supabase/functions/_shared/secondFactorGate';
+
+const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const token = (claims: unknown) => `${b64({ alg: 'HS256' })}.${b64(claims)}.sig`;
+
+describe('second sign-in gate for backend functions', () => {
+  it('treats a token naming a user as a user session, whatever role it claims to hold', () => {
+    expect(classifyBearer(`Bearer ${token({ sub: 'u1', role: 'authenticated' })}`)).toBe('user');
+    expect(classifyBearer(`Bearer ${token({ sub: 'u1' })}`)).toBe('user');
+    expect(classifyBearer(`bearer ${token({ sub: 'u1', role: 'super_admin' })}`)).toBe('user');
+  });
+
+  it('leaves signed-out, publishable-key and backend callers to the function own authorization', () => {
+    expect(classifyBearer(null)).toBe('none');
+    expect(classifyBearer('')).toBe('none');
+    expect(classifyBearer('Bearer sb_publishable_abc')).toBe('none');
+    expect(classifyBearer(`Bearer ${token({ role: 'anon' })}`)).toBe('none');
+    expect(classifyBearer(`Bearer ${token({ role: 'service_role' })}`)).toBe('none');
+    expect(classifyBearer('Bearer a.b.c')).toBe('none');
+  });
+
+  it('allows only a literal true answer from the database', () => {
+    expect(decideFromAnswer(200, true)).toBe('allow');
+    expect(decideFromAnswer(200, false)).toBe('second_factor_required');
+    expect(decideFromAnswer(200, 'true')).toBe('second_factor_required');
+    expect(decideFromAnswer(200, null)).toBe('second_factor_required');
+    expect(decideFromAnswer(403, { message: 'SECOND_FACTOR_REQUIRED' })).toBe('second_factor_required');
+  });
+
+  it('refuses when the caller cannot be identified or the check cannot be made', () => {
+    expect(decideFromAnswer(401, null)).toBe('unauthenticated');
+    expect(decideFromAnswer(500, null)).toBe('unavailable');
+    expect(decideFromAnswer(503, true)).toBe('unavailable');
+  });
+});

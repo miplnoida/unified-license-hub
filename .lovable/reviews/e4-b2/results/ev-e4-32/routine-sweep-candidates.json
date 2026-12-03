@@ -1,0 +1,788 @@
+[
+ {
+  "name": "ai_gov_log_event",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "ai_governance_record_attempt",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "approval_action_notification_delete",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "approval_action_notification_save",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "approval_step_delete",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "approval_step_entry_notification_delete",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "approval_step_entry_notification_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "approval_step_save",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "bootstrap_supervisory_profile",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "complaint_intake_persist_structured",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "conduct_ai_insight_record",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "conduct_ai_insight_refresh_staleness",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "conduct_cluster_log",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "conduct_intel_ai_insight_record",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "conduct_intel_ai_refresh_staleness",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "conduct_planning_ai_insight_record",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "conduct_reporting_ai_insight_record",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "conduct_signal_log",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "consume_worker_token",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "correspondence_sla_sweep",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "create_audit_log",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "create_notification",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "enforcement_next_case_number",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "ensure_submission_acknowledgement",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "entity_link_license",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "escalation_notify",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "escalation_sweep",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "evaluate_complaint_escalations",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "evaluate_complaint_vulnerability_escalations",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "expire_delegation_rules",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "generate_complaint_duplicate_candidates",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "integration_alert_sweep",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "integration_record_fallback",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "integration_record_outcome",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "integration_retry_claim",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "integration_retry_enqueue",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "integration_retry_heartbeat",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "integration_retry_record_outcome",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "issue_worker_token",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "license_expiry_sweep",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "log_compliance_audit_as_actor",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "log_security_event_as_actor",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "log_workflow_authz_denial",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "mark_expired_licenses",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "mark_prudential_actions_breached",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "mark_prudential_actions_overdue",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "notification_digest_build",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "notification_digest_dispatch",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "notification_digest_mark",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "notification_enqueue_event",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "notification_event_config_set_active",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "notification_record_delivery",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "notification_template_snapshot",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "notify_application_rfi_deadlines",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "notify_upcoming_form_versions",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "onboarding_evaluate_alert_rules",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "onboarding_log_identification_event",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "provision_application_entity",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "purge_expired_audit_exports",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "reap_stuck_notification_event_queue",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "record_return_breach",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "registration_licensing_handoff",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "repair_application_workflow",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "reset_system_role_permissions",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "resume_registration_workflow",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "returns_extract_metrics",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "returns_snapshot_filing_currency",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "returns_validate_filing",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "sla_stage_complete",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "sla_stage_mark_breached",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "sla_stage_mark_escalated",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": true
+ },
+ {
+  "name": "sla_stage_pause",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "sla_stage_resume",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "start_return_workflow",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "submit_declaration_by_token",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "submit_declaration_form",
+  "anon": true,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "supervisory_assessment_calculation_run_record",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_dimension_materialise_internal",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_evidence_exception_request",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_evidence_unlink",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_fact_override",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_fact_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_adopt_reference",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_retire",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_set_create",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_set_lifecycle",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_set_new_version",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_set_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_trigger_remove",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_trigger_upsert",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_assessment_programme_upsert",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_calculation_applicability_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_calculation_dimension_weights_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_calculation_fact_rules_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_calculation_materiality_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_calculation_override_propose",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_calculation_question_weights_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_adopt_reference",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_dimension_retire",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_dimension_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_fact_requirement_delete",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_fact_requirement_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_metadata_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_new_version",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_parameter_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_question_attributes_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_question_fact_link",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_question_fact_unlink",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_question_purge",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_question_retire",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_question_rule_remove",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_question_rule_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_question_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_reference_decision_record",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_semantic_profile_retire",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_methodology_semantic_profile_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_component_lifecycle",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_component_new_version",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_component_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_profile_adopt_reference",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_profile_binding_clear",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_profile_binding_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_profile_new_version",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_profile_requirement_set",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "supervisory_policy_profile_save",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "verify_declaration_identity",
+  "anon": true,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "wb_grant_template",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ },
+ {
+  "name": "workflow_hard_delete",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "workflow_retire",
+  "anon": false,
+  "browser_rpc": true,
+  "any_rpc": true
+ },
+ {
+  "name": "write_audit",
+  "anon": false,
+  "browser_rpc": false,
+  "any_rpc": false
+ }
+]

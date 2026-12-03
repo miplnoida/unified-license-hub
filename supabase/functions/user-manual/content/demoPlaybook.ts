@@ -1,4 +1,4 @@
-import type { AiDemoScenario, DemoScript } from './types';
+import type { AiDemoScenario, DemoScript } from './types.ts';
 
 /**
  * Internal-only Demo Playbook. Never present this material to an external

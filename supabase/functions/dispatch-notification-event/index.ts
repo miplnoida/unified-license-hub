@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Reusable server-side notification dispatcher.
 //
 // Body: { event_key: string, entity_type?: string, entity_id?: string, payload?: Record<string, any> }
@@ -913,7 +914,7 @@ async function resolveRecipients(
           const literal = typeof rule.email === "string" ? rule.email.trim().toLowerCase() : "";
           // An address named by the request is honoured only for trusted server callers; a
           // signed-in caller can never choose an outside recipient.
-          const fromPayload = (ctx as any).trusted_caller === true
+          const fromPayload = (ctx as { trusted_caller?: boolean }).trusted_caller === true
             && typeof rule.key === "string" && typeof ctx.payload?.[rule.key] === "string"
             ? String(ctx.payload[rule.key]).trim().toLowerCase()
             : "";
@@ -1026,14 +1027,15 @@ const CALLER_CONTROLLED_NOTIFICATION_FIELDS = [
   "body_override", "subject_override", "complainant_email", "complainant_id", "complainant_user_id",
 ] as const;
 
-export function stripCallerControlledNotificationFields(payload: unknown): Record<string, any> {
+export function stripCallerControlledNotificationFields(payload: unknown): Record<string, unknown> {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return {};
-  const clean: Record<string, any> = { ...(payload as Record<string, any>) };
+  const clean: Record<string, unknown> = { ...(payload as Record<string, unknown>) };
   for (const key of CALLER_CONTROLLED_NOTIFICATION_FIELDS) delete clean[key];
   return clean;
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   // Accept either a worker/cron invocation (service key or worker token) OR a
@@ -1408,8 +1410,8 @@ Deno.serve(async (req) => {
       let qaRecipientIds: Set<string> | null = null;
       if (originDecision.origin === "qa") {
         const ids = recipients.filter((r) => !r.startsWith("email:"));
-        const { data: reg } = ids.length ? await admin.from("qa_identity_registry").select("user_id").in("user_id", ids) : { data: [] as any[] };
-        qaRecipientIds = new Set((reg || []).map((r: any) => String(r.user_id)));
+        const { data: reg } = ids.length ? await admin.from("qa_identity_registry").select("user_id").in("user_id", ids) : { data: [] as { user_id: string }[] };
+        qaRecipientIds = new Set(((reg || []) as { user_id: string }[]).map((r) => String(r.user_id)));
       }
       for (const userId of recipients) {
         if (qaRecipientIds && !userId.startsWith("email:") && !qaRecipientIds.has(userId)) {

@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // ============================================================================
 // Certification V2 — governed certification-user fixtures (NON-PRODUCTION only).
 //
@@ -73,6 +74,7 @@ const LEGACY_APP_ROLE: Record<string, string> = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   // Two independent controls: the caller must be an operator (service-role

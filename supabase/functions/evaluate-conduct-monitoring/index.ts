@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
@@ -7,6 +8,7 @@ import { requireUserPermission } from "../_shared/authz.ts";
 type Any = any;
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   // Scheduled/worker invocation OR an authenticated user holding the

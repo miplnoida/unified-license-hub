@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Generate a report server-side using the shared report-generator module.
 // Authorization: `report_management.view` for previews, `report_management.export`
 // when persisting a run (mode !== 'preview'). No legacy role fallback.
@@ -11,6 +12,7 @@ const PREVIEW_LIMIT = 100;
 const GENERATE_LIMIT = 10000;
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {

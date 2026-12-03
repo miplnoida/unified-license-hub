@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // P04 A.13 — governed licence expiry / lapse sweep (service-role job).
 //
 // The regulatory logic lives entirely in `public.license_expiry_sweep_run()`,
@@ -28,6 +29,7 @@ const cors = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
   const gate = await requireWorkerInvocationAsync(req, "license-expiry-sweep");

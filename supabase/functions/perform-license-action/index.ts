@@ -1,3 +1,4 @@
+import { withSecondFactor } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { logComplianceAudit, logSecurityEvent } from "../_shared/audit.ts";
@@ -269,4 +270,4 @@ export async function handler(req: Request): Promise<Response> {
   }
 }
 
-Deno.serve(handler);
+Deno.serve(withSecondFactor(handler));

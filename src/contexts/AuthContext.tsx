@@ -79,11 +79,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     setMfaStatus(satisfied ? 'verified' : 'pending');
+    if (satisfied) {
+      // The profile could not be read before the check was passed: load it now.
+      try {
+        const { data } = await supabase.auth.getSession();
+        const sess = data.session;
+        if (sess?.user) {
+          const platformUser = await fetchPlatformUser(sess.user.id, sess.user.email || '');
+          setUser(platformUser);
+        }
+      } catch (err) {
+        console.error('[Auth] Failed to load profile after the sign-in check:', err);
+      }
+    }
     return satisfied;
   }, [readSecondFactor]);
 
   const hydrateUser = useCallback(async (sess: Session) => {
     try {
+      // Ask the server first. A definite "not passed" means this account needs
+      // the second sign-in check and the server refuses every other request for
+      // this session, so the profile cannot be read yet: show the code step with
+      // the identity from the sign-in itself and load the profile afterwards.
+      const gateAnswer = await readSecondFactor();
+      if (gateAnswer === false) {
+        setUser((prev) => prev && prev.id === sess.user.id ? prev : {
+          id: sess.user.id,
+          email: sess.user.email || '',
+          fullName: sess.user.email || '',
+          role: 'applicant',
+          status: 'active',
+          isPreLicensee: false,
+          forcePasswordChange: false,
+          twoFactorEnabled: true,
+        } as PlatformUser);
+        try {
+          sessionStorage.setItem('pending_2fa_user_id', sess.user.id);
+        } catch {
+          /* ignore */
+        }
+        setMfaStatus('pending');
+        return;
+      }
       const platformUser = await fetchPlatformUser(sess.user.id, sess.user.email || '');
       setUser(platformUser);
       if (platformUser.twoFactorEnabled) {

@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // sign-license-certificate
 // ------------------------------------------------------------------
 // Cryptographically records a signature (HMAC-SHA256 of the certificate PDF
@@ -50,6 +51,7 @@ function fingerprint(secret: string): string {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 

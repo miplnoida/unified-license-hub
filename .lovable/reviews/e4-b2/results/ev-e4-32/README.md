@@ -1,47 +1,35 @@
-# EV-E4-32 - 3 Dec 2026, 10:20-10:35 UTC
+# EV-E4-32 - Security closure round, 3 Dec 2026 13:20-14:00 UTC
 
-## 1. N3, N6, N5 (owner approval 10:20 UTC) - change 0062
-Pre-apply reads
-- Rights before: `_prudential_canonical_detect_run`, `resubmit_return`, `accept_review_suggestion` all executable by `authenticated` (plus owner, `service_role`, the sandbox read role and `app_certification_runner`); none by `anon`/PUBLIC.
-- Callers: detection routine - `prudential_canonical_detect`, `tg_prudential_detect_on_acceptance` (both owner rights) and backend `prudential-monitoring-sweep` (backend credential). Resubmission routine - backend `resubmit-return` only. No screen calls either. `accept_review_suggestion` - screen hook `useCollabReview` (signed-in), so its execute right is kept.
-- `review_narrative_fields` live rows = exactly the nine approved pairs.
+Owner approval: plan card 13:18 UTC with ten conditions. Scan basis: deep scan completed 12:07 UTC (13 Critical code, 1 Critical database, 61 + 38 warnings). Digest: `scan-2026-12-03-1207.json`.
 
-Applied
-- N3 / N6: execute revoked from PUBLIC, anon, authenticated; `service_role` kept.
-- N5: one shared test `review_narrative_field_allowed(table, column)`; registry trigger `trg_review_narrative_fields_allowlist` (insert/update) and the same test inside `accept_review_suggestion` after the registry lookup. Routine otherwise unchanged (text before the change is in the pre-apply read and in git history of this file's sibling `sql/v10/`).
+## Database changes applied (exact text in drizzle/migrations)
+| No. | Item | Self-test inside the change (rolled back) |
+|---|---|---|
+| 0066 | DEF-E4-61 provider "verified" marker server-only (trigger on integration_connections) | Super Administrator update refused; other settings still editable; signed-in insert with marker refused; trusted backend allowed |
+| 0067 | Classification impact routine: fixed look-ups, no built commands; caller check unchanged | no EXECUTE/format left; licensee count equals direct count; unknown type unsupported |
+| 0068 | DEF-E4-62 duplicate decisions: triage authority + all-regulators cover of both complaints; direct writes removed | no caller, QA applicant, view-only account (if any) refused; Super Administrator allowed; unknown pair refused; three routines refuse; record unchanged; no write rule or privilege left |
+| 0069 | DS-2 stage 4: central request gate (`pgrst.db_pre_request`), storage rule, live-update table rules | for a Super Administrator and an ordinary account: off = pass; on = data and routine calls refused; status and sign-out calls pass; passed check opens only that session; other session refused; revoked and expired refused; signed-out and trusted backend pass; check left on for nobody |
+| 0070 | DEF-E4-64 sweep: 38 internal routines closed to signed-in sessions | dependency guard (no caller-rights routine, rule, default or view uses them); read-back: no client role can run, trusted backend can |
 
-Read back
-- `authenticated` execute: detection false, resubmission false, accept true (intended). `anon` false on all. `service_role` true on all. Trigger present and enabled.
-- `app_certification_runner` and the sandbox read role still hold execute on these routines (not ordinary accounts; not changed, not in the approved text).
+Rollback rule for all five: enforcement is never removed; a faulty statement is corrected by a new change. Emergency only for 0069: `ALTER ROLE authenticator RESET pgrst.db_pre_request; NOTIFY pgrst, 'reload config';` (equivalent to today while no account has the check on).
 
-Signed-out direct calls (`signed-out-calls.txt`): detection 401 permission denied; resubmission 401 permission denied; accept 401 permission denied.
+## Code changes deployed
+- `_shared/secondFactorGate.ts` in front of 86 backend functions (all except the two code functions); refuses a user session unless the database answers "passed"; forged tokens 401; check unavailable 503.
+- `AuthContext`: asks the server first; a pending session gets the code step without reading the profile, profile loads after the check.
+- DEF-E4-65 `send-notification`: "dispatch" and "process_queue" server-only (no screen or function used them).
+- DEF-E4-63 manual chapters moved out of the app into the `user-manual` function; staff-only chapters returned only when the database confirms staff.
+- DEF-E4-66 formula-safe text in eight spreadsheet exports (`csvSafe.ts`).
+- Lint: four new findings in the event dispatcher removed. Permission register: `complaint_management.create` dispositioned (unused by screens since DEF-E4-57).
 
-NOT verified: signed-in refusal of N3/N6; a filing acceptance still recording a detection run; a return resubmission through the screen; accepting a suggestion on screen; refusal of a tenth registry pair by a configuration manager. All need a QA session. Status: Fixed - Verification Pending.
+## Live checks run (signed-out / forged caller only)
+- Gate marker header `x-second-factor-gate: on` present on a live data request; role setting read back; 0 accounts with the check on.
+- Signed-out: `second_factor_satisfied`, `decide_duplicate_pair` -> 401; provider marker update -> no row changed; `send-notification` dispatch/process_queue -> 401; forged user token on three functions -> 401; public registry still 200.
 
-Rollback: `sql/v10/rollback.sql` (never re-grants N3/N6 to ordinary accounts; N5 rollback drops only the registry trigger).
+## Not proven (needs a signed-in QA session)
+Every positive path and every signed-in refusal: second sign-in code step end to end with the check on for one QA account, storage and live-update refusal for a pending session, duplicate decision by a triage officer in and out of scope, settings editor saving a connection, manual page for staff and for an institution user, exports opened in a spreadsheet.
 
-## 2. QA sessions
-Named session for qa-e3-primary refused a third time: "Only workspace admins and owners can mint a session as a specific auth user". No test user created (no replacement accounts), requester's own account not used. Manual route given to the owner: sign in to the preview as the QA account and say which one is signed in.
+## Routine sweep status
+1,740 owner-rights routines callable by signed-in sessions; 455 carry no recognised caller check; 132 of those write. 38 closed (0070). 15 are called by screens and 79 are supervisory/returns/conduct/SLA routines whose check may sit in a helper not recognised by the catalogue query: listed in `routine-sweep-candidates.json`, review outstanding (package v12 group R). 323 read-only routines without a recognised check: review outstanding.
 
-## 3. Correspondence refresh (codebase note 8)
-`correspondenceMutationKeys` now covers the list, feed, staff work queue, and for the open thread its conversation and case header / delivery evidence; every correspondence mutation uses it. Test `src/test/correspondenceRefresh.test.ts` (1). Screen check pending a session.
-
-## 4. Web User deletion (DEF-E4-34)
-Code path unchanged this round; its 11 failure-stage tests re-run and pass. Database part remains package v7 item 4 (not approved). No live deletion run.
-
-## 5. Primary User integrity (read-only re-run)
-- Active Primary links: 8; institutions with two or more active links: 0.
-- Approved Primary memberships: 18; institutions with two or more: 1 (Apex, unchanged).
-- Active links without an approved Primary membership: 2 (unchanged).
-- Approved Primary memberships without an active link: 12 (EV-E4-29 recorded 13; 11 still belong to one account). The one-row difference was not traced.
-- Nothing changed.
-
-## 6. Scans
-- Quick scan after 0062: complete; 1 Critical (the D1 structural flag on `classification_dependency_impact`, caller check already applied in 0058), 38 Warnings, 29 Info. The detection and resubmission routines are not reported.
-- Deep scan started 10:24 UTC against the last saved code; result not in at the time of writing.
-
-## 7. Local checks
-Build OK (10:24:26Z entry). Code-quality baseline: no new violations (7,066 existing / 7,068 recorded). Targeted tests 12/12. Full regression not re-run this round. GitHub's own run: not confirmable from here.
-
-## Not done
-Workflow final approval, Institution 360, notification checks, QA configuration roles and QA-B1/QA-B2 data, DS-2 sign-in verification: all need a QA session. S7: not advanced (58 screen readers, 21 backend functions and 148 database routines still need the record-bound lookups, tests and rollback written). No certification case executed. Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen.
+## Observation
+DEF-E4-67 (Low): manual screenshots of staff screens are public static files under /user-manual/screenshots (synthetic data only).

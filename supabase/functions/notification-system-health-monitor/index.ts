@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // System health monitor.
 //
 // Threshold-based, incident-scoped health notifications required by the FRD:
@@ -39,6 +40,7 @@ function bucket(): string {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const gate = await requireWorkerInvocationAsync(req, "notification-system-health-monitor");

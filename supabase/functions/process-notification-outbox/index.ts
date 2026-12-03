@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Notification outbox worker (v2).
 //
 // Uses the atomic `claim_notification_outbox` RPC (FOR UPDATE SKIP LOCKED) so
@@ -24,6 +25,7 @@ const BATCH_SIZE = 50;
 const MAX_ATTEMPTS = 6;
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
 

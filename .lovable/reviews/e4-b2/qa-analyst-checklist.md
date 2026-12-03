@@ -36,3 +36,15 @@ The four inactive QA accounts stay untouched.
 - DEF-E4-31 correspondence drafts; correspondence list refresh after send. Institution 360 sections, including Regulatory history.
 - DS-1, DS-3, DS-4, DS-5, DS-6, D1-D3 positive paths for legitimate users.
 - T15-01-C staff-side view of complaint CMP-2026-000135.
+
+## 5. Security closure checks added 3 Dec 2026 14:00 UTC (EV-E4-32)
+Do these in order; tell the assistant the result of each or let it drive the signed-in browser.
+1. Regression, any staff account (check off): sign in, open Dashboard, Applications, Complaints, Notifications, a document download and Help > User Manual. All must load as before.
+2. Institution user (qa-e3-primary): open Help > User Manual. Entity 360, AI & human control and Demo playbook tabs must be absent and no "Internal only" chapter listed.
+3. Staff: Help > User Manual shows all seven tabs with chapters.
+4. Second sign-in test (one QA account only, never a genuine one): a Super Administrator switches the check on for the QA account in its profile. Sign in with password: only the code step appears. Before entering the code, open /applications directly: the code step must remain and no data shows. Enter the emailed code (QA mailbox capture): the account loads normally. Sign out, sign in again: code is asked again. Switch the check off afterwards.
+5. Same test with qa-e4-admin (administrator): result must be identical.
+6. Complaints > Duplicate detection as an officer with triage and QA-B1: confirm or dismiss one QA pair - succeeds. As an account with view only: refused. As a triage officer without the complaint's regulator: refused.
+7. Settings > Integrations as a settings editor: edit and save a connection's description - succeeds; the "verified" state cannot be changed.
+8. Export from Applications list, Rule library, Rule overrides, Security events, Compliance audit logs and Early warnings: a value starting with "=" opens as text.
+9. Workflow approval, return analysis, report generation and web-user listing still work for a signed-in officer (backend functions now carry the sign-in gate).

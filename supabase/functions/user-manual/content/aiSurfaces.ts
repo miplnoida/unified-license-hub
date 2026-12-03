@@ -1,4 +1,4 @@
-import type { AiSurfaceDoc } from './types';
+import type { AiSurfaceDoc } from './types.ts';
 
 /**
  * Governed AI surface documentation.

@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Scheduled (daily via pg_cron) — dispatches license expiry reminders.
 //
 // For each active license, if valid_until - today matches any window in
@@ -80,6 +81,7 @@ function dateOnly(iso: string): string {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const __workerGate = requireWorkerInvocation(req);

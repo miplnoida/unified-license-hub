@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Scheduled (hourly via pg_cron) — if there were N+ failed email dispatches in the
 // last hour, send an admin alert email to ADMIN_NOTIFICATION_EMAILS.
 //
@@ -15,6 +16,7 @@ const corsHeaders = {
 const FAILURE_THRESHOLD = 3;
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const __workerGate = requireWorkerInvocation(req);

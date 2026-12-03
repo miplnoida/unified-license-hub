@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Advisory AI analysis for supervisory modules: examinations, enforcement,
 // complaints/market conduct, cross-module intelligence and executive
 // workbenches.
@@ -851,6 +852,7 @@ async function assembleFacts(
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   let body: any = {};

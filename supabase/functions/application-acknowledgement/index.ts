@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Submission acknowledgement service (FRD 6.1).
 //
 // Responsibilities:
@@ -154,6 +155,7 @@ function mapDispatchRowsToState(rows: Array<{ status: string; error: string | nu
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const pre = handleCorsPreflight(req);
   if (pre) return pre;
 

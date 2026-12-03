@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Advisory AI analysis for prudential risk scoring, ratio/peer analytics and
 // risk dashboards.
 //
@@ -91,6 +92,7 @@ You produce ADVISORY interpretation only. Absolute rules:
 Return strict JSON only, matching this shape exactly: ${SCHEMA_HINT}`;
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const gate = await requireUserPermission(req, 'prudential_supervision', 'view');

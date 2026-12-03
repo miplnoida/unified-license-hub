@@ -29,13 +29,10 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAuth } from '@/contexts/AuthContext';
 import { INTERNAL_ROLES } from '@/types/platform';
-import {
-  MANUAL_META, CERTIFIED_MODULES,
-  PERSONAS, PROCESS_SECTIONS, NARRATIVE_SECTIONS,
-  ENTITY_360_SECTIONS, E360_GROUP_DOCS,
-  AI_SURFACES, AI_SURFACE_CENSUS, AUTOMATION_CLASSIFICATION, AI_MUST_NOT_CLAIM, AI_DEMO_SCENARIOS,
-  JOURNEYS, DEMO_SCRIPTS, SCREENSHOT_BY_ID,
-} from '@/content/user-manual';
+import { MANUAL_META, CERTIFIED_MODULES, SCREENSHOT_BY_ID, EMPTY_MANUAL_CONTENT } from '@/content/user-manual';
+import type { ManualContent } from '@/content/user-manual';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import type {
   ManualAudience, NarrativeSection, PersonaDoc, ProcessSection, ScreenshotEntry,
 } from '@/content/user-manual/types';
@@ -237,6 +234,23 @@ export default function UserManual() {
   const isInternal = !!user && INTERNAL_ROLES.includes(user.role);
   const location = useLocation();
 
+  // Chapters come from the server, which returns staff-only chapters to staff only.
+  const { data: manualContent, isLoading: contentLoading, isError: contentError } = useQuery({
+    queryKey: ['user-manual-content', user?.id ?? 'none'],
+    enabled: !!user,
+    staleTime: 30 * 60 * 1000,
+    queryFn: async (): Promise<ManualContent> => {
+      const { data, error } = await supabase.functions.invoke('user-manual');
+      if (error) throw error;
+      return { ...EMPTY_MANUAL_CONTENT, ...(data as Partial<ManualContent>) };
+    },
+  });
+  const {
+    PERSONAS, PROCESS_SECTIONS, NARRATIVE_SECTIONS, ENTITY_360_SECTIONS, E360_GROUP_DOCS,
+    AI_SURFACES, AI_SURFACE_CENSUS, AUTOMATION_CLASSIFICATION, AI_MUST_NOT_CLAIM, AI_DEMO_SCENARIOS,
+    JOURNEYS, DEMO_SCRIPTS,
+  } = manualContent ?? EMPTY_MANUAL_CONTENT;
+
   const [tab, setTab] = useState<TabKey>('overview');
   const [query, setQuery] = useState('');
   const [persona, setPersona] = useState<string>('all');
@@ -248,7 +262,7 @@ export default function UserManual() {
 
   const personas = useMemo(
     () => PERSONAS.filter((p) => visible(p.audience, isInternal)),
-    [isInternal],
+    [isInternal, PERSONAS],
   );
 
   const processes = useMemo(() => {
@@ -258,26 +272,26 @@ export default function UserManual() {
       .filter((s) => module === 'all' || s.module === module)
       .filter((s) => persona === 'all' || haystack(s.actors, s.demoNotes, s.processFlow).includes(persona.replace(/_/g, ' ')) || s.audience === 'any')
       .filter((s) => !q || haystack(s).includes(q));
-  }, [query, module, persona, isInternal]);
+  }, [query, module, persona, isInternal, PROCESS_SECTIONS]);
 
   const narratives = useMemo(() => {
     const q = query.trim().toLowerCase();
     return NARRATIVE_SECTIONS
       .filter((s) => visible(s.audience, isInternal))
       .filter((s) => !q || haystack(s).includes(q));
-  }, [query, isInternal]);
+  }, [query, isInternal, NARRATIVE_SECTIONS]);
 
   const e360 = useMemo(() => {
     const q = query.trim().toLowerCase();
     return ENTITY_360_SECTIONS
       .filter((s) => visible(s.audience, isInternal))
       .filter((s) => !q || haystack(s).includes(q));
-  }, [query, isInternal]);
+  }, [query, isInternal, ENTITY_360_SECTIONS]);
 
   const aiSurfaces = useMemo(() => {
     const q = query.trim().toLowerCase();
     return AI_SURFACES.filter((s) => visible(s.audience, isInternal)).filter((s) => !q || haystack(s).includes(q));
-  }, [query, isInternal]);
+  }, [query, isInternal, AI_SURFACES]);
 
   const journeys = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -285,11 +299,11 @@ export default function UserManual() {
       .filter((j) => visible(j.audience, isInternal))
       .filter((j) => persona === 'all' || j.steps.some((st) => st.actor === persona))
       .filter((j) => !q || haystack(j).includes(q));
-  }, [query, persona, isInternal]);
+  }, [query, persona, isInternal, JOURNEYS]);
 
   const modules = useMemo(
     () => Array.from(new Set(PROCESS_SECTIONS.filter((s) => visible(s.audience, isInternal)).map((s) => s.module))).sort(),
-    [isInternal],
+    [isInternal, PROCESS_SECTIONS],
   );
 
   /** Table of contents for the active tab (also drives previous/next). */
@@ -304,7 +318,7 @@ export default function UserManual() {
       case 'demo': return DEMO_SCRIPTS.map((d) => ({ id: d.id, label: d.title }));
       default: return [];
     }
-  }, [tab, narratives, personas, processes, e360, aiSurfaces, journeys]);
+  }, [tab, narratives, personas, processes, e360, aiSurfaces, journeys, DEMO_SCRIPTS]);
 
   const [cursor, setCursor] = useState(0);
   useEffect(() => setCursor(0), [tab]);
@@ -333,7 +347,7 @@ export default function UserManual() {
       document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 250);
     return () => window.clearTimeout(t);
-  }, [location.hash, isInternal]);
+  }, [location.hash, isInternal, NARRATIVE_SECTIONS]);
 
   const capturedCount = Object.values(SCREENSHOT_BY_ID).filter((s) => s.status !== 'NEEDS_CAPTURE').length;
   const pendingCount = Object.values(SCREENSHOT_BY_ID).length - capturedCount;
@@ -376,6 +390,14 @@ export default function UserManual() {
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
+          {contentLoading && (
+            <p className="text-sm text-muted-foreground" role="status">Loading manual chapters…</p>
+          )}
+          {contentError && (
+            <p className="text-sm text-destructive" role="alert">
+              The manual chapters could not be loaded. Refresh the page to try again.
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">{MANUAL_META.certificationStatus}</p>
           <div className="flex flex-wrap gap-2 text-xs">
             {CERTIFIED_MODULES.map((m) => (

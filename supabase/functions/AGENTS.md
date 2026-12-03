@@ -15,3 +15,5 @@
 - `bulk-intake` is gated by `application_management.import` (the permission its screen actions carry), never a complaint permission, and files a row under another person only through `onBehalf.ts` (Super Administrator, or `sec_actor_covers_entity` over that person's institution); unknown and out-of-scope emails are refused identically — so a module permission never lets staff create records in an arbitrary account.
 - `dispatch-notification-event` honours recipient, template, wording and request-named addresses only for trusted server callers (`__workerGate.ok`); a signed-in caller reports an event and nothing else — so no user can choose who is emailed.
 
+- Every function starts with `secondFactorRefusal(req)` (or `withSecondFactor(handler)`) from `_shared/secondFactorGate.ts`; only `send-registration-otp` and `verify-registration-otp` are exempt — so a password-only session of an account that needs the code step never reaches full-rights code.
+- `send-notification` "dispatch" and "process_queue" are trusted-server only. Manual chapters live in `user-manual/content` and are returned per audience by the function, never bundled into the app.

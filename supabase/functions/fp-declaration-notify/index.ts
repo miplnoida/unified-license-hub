@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // fp-declaration-notify (DS-1)
 // Sends the Fit & Proper declaration invitation or reminder email for a stored
 // invitation. The caller needs fit_and_proper.edit and must be able to read the
@@ -22,6 +23,7 @@ async function sha256hex(value: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const pre = handleCorsPreflight(req);
   if (pre) return pre;
   const cors = buildCorsHeaders(req);

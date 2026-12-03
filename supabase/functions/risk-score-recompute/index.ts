@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Phase 5.4 — Composite risk scoring recompute
 // Aggregates supervisory signals per licensee and writes a composite score/band.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -38,6 +39,7 @@ function band(score: number, t: BandThresholds): string {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
 

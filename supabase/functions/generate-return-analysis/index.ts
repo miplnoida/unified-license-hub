@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Consolidated Analysis engine — turns persisted ratios + breaches into a
 // scored, categorised, peer-compared analysis row. Deterministic derivations
 // are computed here; the AI summary comes from the Lovable AI Gateway.
@@ -111,6 +112,7 @@ function pickRecommendations(ratios: RatioInput[], m: Map<string, BreachInput>) 
 
 // -------- HTTP handler ----------------------------------------------------
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
   const __authzGate = await requireUserPermission(req, "returns_management", "view");

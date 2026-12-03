@@ -1,0 +1,25 @@
+import { describe, it, expect } from 'vitest';
+import { csvSafeText } from '@/lib/csvSafe';
+import { escapeCsv } from '@/lib/applicationsExport';
+
+describe('spreadsheet exports never carry a runnable formula', () => {
+  it('writes text that starts with a formula character as text', () => {
+    expect(csvSafeText('=HYPERLINK("http://x","y")')).toBe(`'=HYPERLINK("http://x","y")`);
+    expect(csvSafeText('+1+1')).toBe(`'+1+1`);
+    expect(csvSafeText('-2+3')).toBe(`'-2+3`);
+    expect(csvSafeText('@SUM(A1)')).toBe(`'@SUM(A1)`);
+    expect(csvSafeText('\t=1')).toBe(`'\t=1`);
+  });
+
+  it('leaves ordinary text and plain numbers unchanged', () => {
+    expect(csvSafeText('Meridian Trust Bank')).toBe('Meridian Trust Bank');
+    expect(csvSafeText('-125.50')).toBe('-125.50');
+    expect(csvSafeText('+44')).toBe('+44');
+    expect(csvSafeText('')).toBe('');
+  });
+
+  it('applies to the applications export', () => {
+    expect(escapeCsv('=cmd|x')).toBe(`'=cmd|x`);
+    expect(escapeCsv('=A1,"B"')).toBe(`"'=A1,""B"""`);
+  });
+});

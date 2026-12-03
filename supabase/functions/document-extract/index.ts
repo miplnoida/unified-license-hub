@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Document Intelligence extraction.
 //
 // Body: { file_upload_id: string, preset?: string, source_type?, source_id? }
@@ -47,6 +48,7 @@ function extractJson(text: string): any {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const pre = handleCorsPreflight(req);
   if (pre) return pre;
 

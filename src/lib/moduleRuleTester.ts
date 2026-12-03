@@ -1,3 +1,4 @@
+import { csvSafeText } from '@/lib/csvSafe';
 import { supabase } from '@/integrations/supabase/client';
 
 /**
@@ -299,7 +300,7 @@ export function moduleTestCsv(result: ModuleTestResult): string {
     'rule_code', 'family', 'condition', 'metric', 'actual', 'operator', 'expected',
     'passed', 'reason', 'matched', 'correlation_id', 'duration_ms',
   ];
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const esc = (v: unknown) => `"${csvSafeText(String(v ?? '')).replace(/"/g, '""')}"`;
   const lines = [head.join(',')];
   for (const c of result.conditions || []) {
     lines.push([

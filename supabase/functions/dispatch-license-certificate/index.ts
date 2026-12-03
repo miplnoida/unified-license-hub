@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // dispatch-license-certificate
 // ------------------------------------------------------------------
 // Marks a signed license certificate as dispatched to the licensee, records the
@@ -19,6 +20,7 @@ function json(req: Request, status: number, body: Record<string, unknown>) {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 

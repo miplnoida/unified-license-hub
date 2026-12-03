@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Completes a password change for the signed-in caller and, only after the
 // password route confirms success, clears profiles.force_password_change.
 //
@@ -17,6 +18,7 @@ import { logComplianceAudit } from '../_shared/audit.ts';
 const BodySchema = z.object({ new_password: z.string().min(8).max(72) }).strict();
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
   const cors = buildCorsHeaders(req);

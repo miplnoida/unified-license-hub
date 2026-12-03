@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // F4-B (GAP-F4-08) — licensing provisioning outbox worker.
 //
 // Post-approval provisioning (portal access for the licensee, licence
@@ -39,6 +40,7 @@ type OutboxRow = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
   const gate = await requireWorkerInvocationAsync(req, "licensing-provisioning-worker");

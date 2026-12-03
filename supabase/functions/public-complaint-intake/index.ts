@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Public Market Conduct complaint intake and tracking (no portal account required).
 //
 //   GET  ?action=config                  -> intake configuration + CAPTCHA requirement
@@ -94,6 +95,7 @@ function extOf(name: string): string {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const pre = handleCorsPreflight(req);
   if (pre) return pre;
   const cors = buildCorsHeaders(req);

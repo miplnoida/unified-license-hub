@@ -1,3 +1,4 @@
+import { csvSafeText } from '@/lib/csvSafe';
 import { supabase } from '@/integrations/supabase/client';
 
 /**
@@ -158,7 +159,7 @@ export function testRunCsv(result: TesterRunResult): string {
     'Condition', 'Metric', 'Actual', 'Operator', 'Expected', 'Condition Passed',
     'Suppressed', 'Suppressed Until', 'Reason',
   ];
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const esc = (v: unknown) => `"${csvSafeText(String(v ?? '')).replace(/"/g, '""')}"`;
   const lines: string[] = [];
   for (const r of result.results || []) {
     for (const row of r.preview || []) {

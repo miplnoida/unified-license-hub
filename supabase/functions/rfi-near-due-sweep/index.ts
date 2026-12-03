@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // RFI Near-Due & Overdue Sweep
 // -------------------------------------------------------------------
 // Scans open `application_rfis` and dispatches two idempotent
@@ -28,6 +29,7 @@ type Rfi = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }

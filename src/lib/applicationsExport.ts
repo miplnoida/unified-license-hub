@@ -1,3 +1,4 @@
+import { csvSafeText } from '@/lib/csvSafe';
 /**
  * Pure helpers for the Applications CSV export.
  *
@@ -44,7 +45,7 @@ export interface CsvLookups {
 /** RFC-4180-ish CSV cell escape. */
 export function escapeCsv(v: unknown): string {
   if (v === null || v === undefined) return '';
-  const s = String(v).replace(/"/g, '""');
+  const s = csvSafeText(String(v)).replace(/"/g, '""');
   return /[",\n]/.test(s) ? `"${s}"` : s;
 }
 

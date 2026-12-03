@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Retry a failed entry in notification_dispatch_log.
 //
 // Body: { log_id: string }
@@ -26,6 +27,7 @@ function render(tpl: string | null | undefined, vars: Record<string, any>): stri
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const __authzGate = await requireUserPermission(req, "notification_management", "dispatch");

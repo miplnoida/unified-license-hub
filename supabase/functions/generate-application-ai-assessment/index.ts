@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Advisory AI Analyst Assessment generator.
 //
 // Behavior:
@@ -169,6 +170,7 @@ function safeParseJson(raw: string): Record<string, unknown> | null {
 
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

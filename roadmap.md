@@ -431,3 +431,13 @@
 - [ ] Browser verification of every Fixed - Verification Pending item - waits on QA sessions (`e4-b2/qa-analyst-checklist.md`).
 - [ ] Institution 360 Regulatory history error - needs a staff session to reproduce.
 - [ ] New scan findings (12:07 UTC): caller-chosen notification recipients and file extraction path (code, in progress); screening provider "verified" flag, complaint duplicate confirmation with view-only permission, staff guidance bundled for external users (to assess; database parts need approval).
+
+## Security closure execution (approved 2026-12-03 13:18 UTC)
+- [x] DS-2 stage 4 central gate, storage and live-update rules, 86 backend functions gated (0069); no account switched on.
+- [x] DEF-E4-61 (0066), classification routine (0067), DEF-E4-62 (0068), DEF-E4-63, DEF-E4-65, DEF-E4-66.
+- [x] Routine sweep part 1: 38 internal routines closed (0070).
+- [ ] Routine sweep part 2: 15 screen-called + 79 helper-checked + 323 read-only candidates (package v12 group R).
+- [ ] 48 open scan warnings: W-FN (code, no approval needed) next; W-DB / W-DYN / W-CFG wait on approval of package v12.
+- [ ] S7 exact text and screen list; item E waits on regulator assignments by a person.
+- [ ] Fresh deep scan reconciliation; signed-in checks in `e4-b2/qa-analyst-checklist.md` section 5 - wait on a QA session.
+- [ ] GitHub pipeline result - not readable from here; owner to confirm the run for the pushed commit.

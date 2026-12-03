@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Overdue-return notification sweep.
 // Finds returns_filed rows whose due date has passed and are still in
 // draft/pending state, and dispatches a `return.overdue` notification.
@@ -13,6 +14,7 @@ const cors = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
   const __workerGate = requireWorkerInvocation(req);

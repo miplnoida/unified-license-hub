@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Complaint Escalation Sweep
 // Runs public.evaluate_all_complaint_escalations() and returns a summary.
 // Scheduled via pg_cron; safe to invoke ad-hoc.
@@ -12,6 +13,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS")
     return new Response("ok", { headers: corsHeaders });
 

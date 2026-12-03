@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Email retry worker (pg_cron, every 2 minutes).
 //
 // Claims failed email dispatch rows atomically (claim_email_retry_batch uses
@@ -31,6 +32,7 @@ function backoffMinutes(attempts: number): number {
 }
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const gate = await requireWorkerInvocationAsync(req, "notification-email-retry-worker");

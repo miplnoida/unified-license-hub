@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Scheduled prudential monitoring sweep (canonical — PRU-CANON-001).
 //
 // Iterates supervised licensees, selects each entity's latest eligible canonical
@@ -33,6 +34,7 @@ const cors = {
 };
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
 

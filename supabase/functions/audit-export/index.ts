@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Audit export edge function.
 //
 // Authorization: uses the shared `_shared/authz.ts` helper. The caller must
@@ -12,6 +13,7 @@ import {
 // on the job (filters.truncated / total_matching / exported) — never silently.
 
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {

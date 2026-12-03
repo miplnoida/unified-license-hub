@@ -1,3 +1,4 @@
+import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { logIntegration } from '../_shared/integration-log.ts';
@@ -12,6 +13,7 @@ type Any = any;
 // Persist each hit as a fp_finding row with source='ai' and citations jsonb.
 // Analyst still has to accept/reject each row (via FpScreeningPanel triage).
 Deno.serve(async (req) => {
+  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const __authzGate = await requireUserPermission(req, "fit_and_proper", "configure");
