@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/table';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Loader2, Upload, CheckCircle2, AlertTriangle, Download } from 'lucide-react';
 
 /**
@@ -182,9 +183,11 @@ export default function BulkIntake() {
           backHref="/admin"
           backLabel="Back to Admin"
           actions={
-            <Button data-rbac="application_management.import" variant="outline" onClick={downloadTemplate}>
-              <Download className="h-4 w-4 mr-2" /> CSV Template
-            </Button>
+            <PermissionGate module="application_management" action="import">
+              <Button data-rbac="application_management.import" variant="outline" onClick={downloadTemplate}>
+                <Download className="h-4 w-4 mr-2" /> CSV Template
+              </Button>
+            </PermissionGate>
           }
         />
 
@@ -226,6 +229,11 @@ export default function BulkIntake() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">2. Preview — {parsed.rows.length} rows</CardTitle>
+              <PermissionGate
+                module="application_management"
+                action="import"
+                fallback={<p className="text-sm text-muted-foreground">Your account does not have the Import permission needed to validate or commit a batch.</p>}
+              >
               <div className="flex gap-2">
                 <Button data-rbac="application_management.import" onClick={validate} disabled={!workflowKey || validating || parsed.rows.length === 0} variant="outline">
                   {validating && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
@@ -239,6 +247,7 @@ export default function BulkIntake() {
                   <CheckCircle2 className="h-4 w-4 mr-2" /> Commit {okCount > 0 ? `(${okCount})` : ''}
                 </Button>
               </div>
+              </PermissionGate>
             </CardHeader>
             <CardContent>
               {preview && (

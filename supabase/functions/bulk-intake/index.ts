@@ -29,7 +29,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
 
-  const __authzGate = await requireUserPermission(req, "complaint_management", "create");
+  // DEF-E4-57: bulk intake has its own permission (Application Management → Import), the one the
+  // screen actions carry. It is never the complaint permission.
+  const __authzGate = await requireUserPermission(req, "application_management", "import");
   if (!__authzGate.ok) return __authzGate.response;
   try {
     const admin = createClient(

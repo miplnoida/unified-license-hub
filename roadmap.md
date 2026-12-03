@@ -413,3 +413,11 @@
 - [ ] Reconcile the deep scan started 10:24 UTC when it ends.
 - [ ] S7: record-bound lookups, screen changes, tests, rollback; then approval package.
 - [ ] N1, package v7 items 3-7, DS-2 stage 4 — wait on owner approval.
+
+## Bulk intake controls (plan approved 2026-12-03 11:2x UTC)
+- [x] DEF-E4-56 restriction kept (regulator scope over the person's institution); Fixed - Verification Pending.
+- [x] DEF-E4-57 Step 1: service + screen on Application Management Import; no role granted; complaint permission never restored.
+- [ ] DEF-E4-58/59 Step 2: dry-run the corrected SQL in a cancelled transaction, report results, then wait for owner's final approval before applying.
+- [ ] Signed-in positive / negative / cross-regulator uploads (QA staff session; QA-B2 for cross-regulator).
+- [ ] In parallel: DS-2 stage 4 SQL, N1, S7 package, Primary User integrity re-run, functional blockers.
+

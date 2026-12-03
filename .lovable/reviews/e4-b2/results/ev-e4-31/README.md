@@ -70,3 +70,23 @@ Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen 
 - No database change. No existing application altered.
 - Status: see deployment and call results below; signed-in permitted/refused check pending a QA staff session - Fixed - Verification Pending.
 - Deployed 10:51 UTC (source sha256 073ac608b3ade478f07d153b3e4eef7f3fab75160f8946923c1c9d9ca880d212). Signed-out call: HTTP 401; anon-key call refused (see below). Build entry 10:50:11Z "build OK"; 7 new tests pass.
+
+## Addendum 11:30 UTC - DEF-E4-57 applied; DEF-E4-58/59 prepared, not applied
+Owner decisions 10:59-11:17 UTC: keep the DEF-E4-56 restriction; reuse Application Management "Import"; grant it to no role; never restore the complaint permission; Step 2 SQL needs final approval.
+
+DEF-E4-57 (permission mismatch) - Fixed - Verification Pending
+- Before: service gate `complaint_management.create` (held by 14 roles); screen route `application_management`; buttons labelled `application_management.import` (held by no role).
+- Now: service gate `application_management.import`; the three screen actions sit inside `PermissionGate` for the same permission. No role grant made, so only a Super Administrator can use bulk intake.
+- Deployed 11:26 UTC, source sha256 030b4c54349f595a55aaad18e3b89c7036617363784bdf31c36406f991b0daac. Signed-out and anon-key calls: 401. Build "build OK" 11:25:39Z. Tests: bulkIntakePermission (3), bulkIntakeOnBehalf (7) pass. RBAC parity OK. Lint baseline: no new violations.
+- Not checked: signed-in refusal for a complaint-only officer and a permitted Super Administrator upload (no QA session).
+
+Read-only findings that shape Step 2 (11:00-11:28 UTC)
+- Bulk intake is disabled for all six workflow types (`bulk_intake_enabled=false`), so no batch can be committed today; `audit_logs` holds no `application.bulk_intake` entry and no application has an assigner.
+- Normal creation (`create_application_draft`) requires an approved registration handoff; classification and regulator come from the registration.
+- Approve/reject is set only by `perform_workflow_transition`, `perform_final_workflow_approval`, `reject_application_action`; all insert `approval_actions`; only the second publishes `app.workflow_actor_id`; none checks the filer or the applicant. No historical approve/reject by an application's own applicant (2 self-withdrawals only).
+- NEW, affects the approved SQL: 11 of the 12 approved registrants have no `profiles` row (pre-licensee accounts live in `pre_license_users`) and none has an institution. The commit routine in the approved plan checks `profiles` and would refuse them; under the owner's rule (no institution = ordinary staff refused) only a Super Administrator could ever file for them. Step 2's commit routine is therefore held; the maker-checker guards and the actor resolver change are independent of it.
+- No TEST super administrator account exists to run the cancelled-transaction fixtures; the dry run was not executed.
+
+DEF-E4-58 (atomic audit, officer/applicant/institution/authority) and DEF-E4-59 (maker-checker on every decision path): OPEN - exact SQL in `.lovable/plan/bulk-intake-step-1-approved-and-corrected-step-2-for-final-a-2026-12-03.md`; nothing applied. Containment: feature disabled for every workflow type and usable only with Import (no role).
+
+Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369).
