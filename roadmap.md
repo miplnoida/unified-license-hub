@@ -366,7 +366,7 @@
 - [ ] Item 2: correspondence draft read rule (DEF-E4-31) applied (0056); browser retest as QA Primary User waits on a QA session.
 - [ ] All-regulators sweep: inventory done (EV-E4-29); Web Users listing fixed; shared scope rules + 43 functions wait on staff regulator assignment and approval of v7 items 5/5b.
 - [ ] v7 item 1b (two more directly runnable routines) - awaits owner answer.
-- [ ] Deep security scan re-run and reconciliation.
+- [x] Deep security scan re-run and reconciled (EV-E4-29 addendum): 13 Critical code findings (7 issues DS-1..DS-7) + 5 database Criticals open; fixes await per-item approval.
 - [x] Web-user deletion recoverable and repeatable; failure forced at every stage in tests; audit-link change in package v7 item 4 (awaits approval).
 - [x] Primary User integrity read-only check (no Apex change, containment kept).
 - [ ] AML/CFT critical security check only (freeze kept).
