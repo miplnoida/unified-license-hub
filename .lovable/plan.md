@@ -7,7 +7,6 @@ Bulk intake is not redesigned. The restriction from DEF-E4-56 stays, and all fou
 | Point | Finding |
 |---|---|
 | Permission | A dedicated permission already exists: "Import" under Application Management. No role holds it, and the bulk intake buttons are already labelled with it. The upload service, however, checks the complaint "create" permission, which 14 roles hold. No new permission needs creating. |
-| All-regulators rule | Enforced in the service through the database rule. It will also be re-checked inside the new database routine. |
 | Audit | The batch entry omits applicants, ignores a failed write, and the per-application "created" entry names the applicant as actor. No batch has ever been committed. |
 | Separation | None of the application decision routines checks who filed the application. There are about 20 status-changing routines open to signed-in callers. |
 | Unassigned drafts | All 60 existing applications, in every status, are unassigned. Leaving bulk drafts unassigned is therefore the normal state; assignment is only read as a fallback notification recipient. |
@@ -16,7 +15,7 @@ Bulk intake is not redesigned. The restriction from DEF-E4-56 stays, and all fou
 - The upload service requires Application Management "Import" instead of complaint "create".
 - The screen shows its upload actions only to holders of "Import".
 - Role impact: complaint roles lose direct access; no role gains it. Until you grant "Import" to a role, only a Super Administrator can use bulk intake.
-- Granting it later is one row per role, and I will not add it without your named role. Rollback: point the service back at the old check (not recommended).
+- I will not grant it to any role without your named role. Rollback: point the service back at the old check.
 
 ## Step 2. DEF-E4-58 and DEF-E4-59 (database change, for your approval)
 One routine creates the application, its origin record and its audit entries in a single transaction, so an audit failure undoes the application. Two guards refuse a decision by the filing officer on every path.
@@ -30,11 +29,11 @@ Impact:
 
 Rollback: remove the two guards and the commit routine and redeploy the previous service. The origin table and its rows are kept as audit history. The rollback grants nothing to signed-in or signed-out roles.
 
-Open point I will settle before applying: confirm each backend-rights decision path records a workflow action (the first guard relies on it). Any path that does not is reported to you with its own fix, not silently skipped.
+Before applying, I confirm each backend-rights decision path records a workflow action (the first guard relies on it) and report any that does not.
 
 ## Step 3. Tests and verification
 - Tests: permission gate, authority recorded per row, audit failure rolls back, filer refused on decision and on status change, own-name row unaffected.
-- Immediately: rights read back, signed-out calls refused, the full pipeline run locally.
+- Immediately: rights read back, signed-out calls refused, full local pipeline run.
 - Needs a QA staff session: permitted upload, refused upload, cross-regulator upload, applicant then submits the unassigned draft, another officer decides it, the filer is refused.
 
 ## Step 4. In the same build round, in this order
