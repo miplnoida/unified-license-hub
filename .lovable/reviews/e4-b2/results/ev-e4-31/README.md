@@ -45,3 +45,22 @@ typecheck pass; build pass; RBAC parity, namespace and centralisation oracles pa
 
 ## QA session
 Second attempt at 10:11 UTC to open a session for qa-e3-primary was refused again: the request must come from a workspace owner or admin.
+
+## Addendum 10:41 UTC - third deep scan (status "complete"; scanned the save at commit a984a028, i.e. before commit 4c3b3a47 which holds N3/N5/N6 migration 0062)
+Result: 13 Critical code findings (was 22), 59 Warnings; database 1 Critical (D1 structure flag, caller check in place), 38 Warnings; dependency and connector scans clear.
+
+No longer reported at Critical: correspondence active content (DEF-E4-50), prudential detection routine (DEF-E4-51), fit-and-proper screening (DEF-E4-52), workflow suggestion writes (DEF-E4-53), return resubmission (DEF-E4-54), media screening (DEF-E4-55), return prudential evaluation (DS-4), forged complaint quality review (DS-6). Absence from a scan is not signed-in verification: all stay Fixed - Verification Pending.
+
+Still reported at Critical (13):
+| Finding | Count | Item | Reading against current code |
+|---|---|---|---|
+| Second sign-in check skipped (PortalRoute, RouteGuards, SupervisoryEnterpriseRoute, returnsRoutes, AuthContext role assignment) | 5 | DS-2 | Text still says the browser value is trusted; AuthContext now asks `second_factor_satisfied`. The remaining true part: data routines and policies do not themselves require the second factor = DS-2 stage 4, not applied (awaiting QA 2FA end-to-end test and approval of exact SQL). OPEN until stage 4. |
+| Signed-in user can send custom email (send-notification) | 2 | DS-1 | First-seen 09:03 text unchanged; current code returns 403 `DIRECT_EMAIL_SERVER_ONLY` for non-server callers. Fixed - Verification Pending. |
+| Return analysis written for another return (generate-return-analysis) | 2 | DS-3 | Current code calls `refuseUnlessReturnReadable`. Fixed - Verification Pending. |
+| File extraction reads any upload (document-extract) | 1 | DS-5 | Current code applies `fileScopeDecision` via caller session. Fixed - Verification Pending. |
+| Applicant can mark fees as paid (complete_or_get_application_payment) | 1 | DS-7 | Simulated payments are now labelled and fail production gates (0059); the routine still completes a payment without a provider event in non-production by design. Contained - Verification Pending (production refusal not exercisable here). |
+| Invited account claimed by email (entity_access_request_decide) | 1 | N1 / DEF-E4-49 | OPEN - package v9 N1 awaiting approval. |
+| Bulk intake creates applications in another person's name (bulk-intake) | 1 | DEF-E4-56 (new) | OPEN - confirmed in code: gate is `complaint_management.create`; `applicant_email` is resolved to any profile and inserted with the service role, no check that the caller may act for that person or institution. Needs an owner decision on who may file on behalf of whom. |
+
+Findings were not marked fixed in the scanner: verification is pending.
+Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369).
