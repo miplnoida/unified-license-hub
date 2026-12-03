@@ -106,3 +106,29 @@ Verification (in-migration self-test; a failed assertion would have aborted the 
 T1 unrelated officer passes; T2 unknown actor passes when no filer recorded; T3 applicant refused by rule; T4/T5 applicant refused recording approve / reject; T6 applicant refused on status change via published backend actor; T7 `filed_by` cannot be changed; probe application status unchanged. Read-back: three triggers enabled; 0 approval actions created in the window.
 
 Pending: signed-in browser checks (officer approves normally; applicant/filer refused) - needs a QA staff session. Filer-specific refusal cannot be exercised with live data while bulk intake is off. Status: DEF-E4-59 Fixed - Verification Pending. DEF-E4-58 (atomic bulk audit) remains open, contained by the disabled feature.
+
+## Addendum 12:20 UTC - items C and B applied; A and E prepared; reconciliations
+
+Item C / DEF-E4-26 - APPLIED, migration `0064_def_e4_26_single_primary_membership.sql`. Trigger `trg_single_primary_membership` (insert; update of status, role, institution, person, end date; per-institution advisory lock shared with the replacement routine). In-migration self-test: T1 second approved Primary refused (PRIMARY_USER_EXISTS); T2 existing holder's row editable; T3 a row of the institution with two legacy Primary records editable; membership count unchanged. Apex rows untouched. Rollback: `sql/v8/def-e4-26-single-primary-membership.rollback.sql`. Status: Fixed - Verification Pending (screen check).
+
+Item B / N1 / DEF-E4-49 - APPLIED (corrected per owner note 11:52 UTC), migration `0065_n1_def_e4_49_access_request_account_matching.sql`. New `entity_access_request_resolve_account` (service_role only; called inside the decision routine): exactly one profile; active; confirmed, undeleted, unblocked sign-in with the same address and no duplicate sign-in; ownership proof = current link or approved membership in the same institution, or a passed emailed sign-in code (`login_2fa`). A sign-in without an institution profile is refused (ACCOUNT_NOT_ELIGIBLE). No account -> APPROVED_PENDING_PROVISIONING, nobody attached; nothing consumes that status to attach later (checked: only the four request routines reference the table). Request fields cannot change after submission (no client write rule; routines only). In-migration self-test: T1 no account -> none; T2 linked account resolved for its own institution; T3 same account refused for an unrelated institution; T4 inactive refused; T5 missing address refused (11 eligible linked accounts exist, so T2/T3 ran). Previous text: `sql/v11/n1-entity_access_request_decide.before.sql`. Status: Fixed - Verification Pending (needs two staff sessions).
+
+Item A - PREPARED, NOT APPLIED: `sql/v11/item-a-second-factor-enforcement.PREPARED-NOT-APPLIED.sql`. Outstanding before it can be applied: guard list for 1,218 client-callable owner-rights routines that bypass the shared checks; backend gate across 90 functions; QA account with the check on (owner question open).
+Item E - PREPARED, NOT APPLIED: `sql/v11/item-e-all-regulators-shared-scope.PREPARED-NOT-APPLIED.sql`. Item D (S7): not advanced this round. Item F: on hold.
+
+Staff count reconciliation (live, 12:05 UTC): 71 accounts, 66 active; 55 are staff (51 active); 2 Super Administrators; 1 has a regulator on the profile; 4 hold a regulator scope; 3 hold a portfolio; 49 non-Super-Administrator staff hold no regulator scope (45 active). The earlier "50 of 54" counted staff without a regulator on 2 Dec; today it is 51 of 55 including the 2 Super Administrators, or 49 of 53 excluding them.
+
+Primary User reconciliation (live): 92 institutions; 17 with a current Primary User; 18 current records; one institution with two (Apex, contained).
+
+Critical findings, scan of 10:41 UTC (13 code + 1 database), grouped by defect - none closed on age alone:
+- Second sign-in decided in the browser: 5 findings (c48cbe, fd8ecf, 9e9832, df4e21, 9a65f4) = DS-2 stage 4 / item A. OPEN, prepared. No account has the check on.
+- Direct email sending: 2 findings (ff0c4a, 95db58) = DS-1. Fixed and deployed; signed-out refusal verified; signed-in refusal NOT verified -> Fixed - Verification Pending.
+- Return analysis: 2 findings (cbe025, a658e0) = DS-3. Same status.
+- File extraction: 1 (5a66e9) = DS-5. Same status.
+- Bulk intake on behalf: 1 (388ede) = DEF-E4-56/57. Same status; feature off.
+- Invited account: 1 (357eb0) = N1. Fixed today; Verification Pending.
+- Fees marked paid: 1 (bb4f78) = DS-7. Routine read today: refuses in production, labels `simulated`. Contained; Verification Pending.
+- Database: 1 (a3ab1d) classification impact routine, caller check added in 0058; structural flag remains.
+A new deep scan was started at 11:53 UTC (before today's 0064/0065), result pending.
+
+QA session: `--user` sign-in for qa-e4-admin refused a third time (workspace admins and owners only). No browser case executed. Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen.

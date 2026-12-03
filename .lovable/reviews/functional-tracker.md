@@ -908,3 +908,10 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - DEF-E4-58 (new, High, open): bulk intake audit not atomic and names the applicant as creator. SQL prepared, not applied; feature disabled for all workflow types.
 - DEF-E4-59 (High, Fixed - Verification Pending): applicant and filing officer can no longer approve or reject the same application on any path (migration 0063; in-migration self-test T1-T7 passed; EV-E4-31 addendum 12:00). Signed-in browser verification pending a QA staff session.
 
+## E4 - 2026-12-03 11:55-12:20 UTC (items C and B applied)
+- DEF-E4-26 (High, Fixed - Verification Pending): one current approved Primary User per institution enforced in the database (migration 0064, self-test T1-T3). Apex unchanged.
+- DEF-E4-49 / N1 (Critical, Fixed - Verification Pending): access-request approval attaches only a unique, active, confirmed account with proven ownership (migration 0065, self-test T1-T5).
+- Item A (second sign-in enforcement) and item E (all-regulators shared rules): SQL prepared, not applied. S7 not advanced.
+- Named QA sign-in refused a third time; no browser case executed. QA analyst list: `e4-b2/qa-analyst-checklist.md`.
+- Totals unchanged: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369). Evidence: EV-E4-31 addendum 12:20.
+

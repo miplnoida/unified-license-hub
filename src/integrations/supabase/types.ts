@@ -64224,6 +64224,10 @@ export type Database = {
         Args: { _approve: boolean; _id: string; _notes: string }
         Returns: string
       }
+      entity_access_request_resolve_account: {
+        Args: { _entity_id: string; _subject_email: string }
+        Returns: string
+      }
       entity_access_request_review: {
         Args: { _id: string; _notes: string; _recommendation: string }
         Returns: undefined
