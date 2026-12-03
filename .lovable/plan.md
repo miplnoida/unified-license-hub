@@ -8,7 +8,6 @@ Your approval note of 11:52 UTC is incorporated below. The project is still in p
 - 5 concern the second sign-in check being decided in the browser on some pages. No account has the second sign-in check switched on today (0 of 71), and no second-check record exists, so no real user is exposed, but the gap is real.
 - 1 is N1: approving an access request still attaches whichever account holds the invited email.
 - 1 is the simulated payment: the routine now refuses in production and labels payments "simulated", so the finding should clear on re-scan; I will confirm rather than assume.
-- The database Critical is the structural flag on the classification impact routine, already restricted to Super Administrator or settings access.
 - Primary Users: 92 institutions, 17 have a current Primary User, 18 records in total. The one extra is Apex Commercial Bank (two), unchanged and under containment. No other institution has more than one.
 - Certification stands at 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen.
 
@@ -48,10 +47,8 @@ Your approval note of 11:52 UTC is incorporated below. The project is still in p
 
 Order: C is applied first. B is applied once its corrected text passes its cancelled-run tests. A is applied in two steps: all enforcement statements are built and tested against one QA account with the check switched on (I will ask you which QA account to use, since I may not change QA accounts on my own), and only then switched on for everyone.
 
-## Not touched
-Existing business records, regulator assignments, Apex memberships, Primary User containment, the AML/CFT functional freeze, bulk intake, and any real email.
-
 ## Genuine blockers
+- Preserved throughout: business records, regulator assignments, Apex memberships, Primary User containment, the AML/CFT freeze; no external email.
 - Staff-side browser checks need a QA staff session; named sign-in has been refused to me twice.
 - Cross-regulator cases need the second QA regulator.
 - GitHub pipeline results cannot be read from here; I can only report the same checks run locally.
