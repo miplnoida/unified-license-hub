@@ -4,10 +4,22 @@ The project is in plan mode, so this turn was read-only: nothing was changed, de
 
 ## 1. Where things stand (read this turn)
 
-### Deep security scan
-- Still running (started about 13 minutes before this plan was written).
-- The saved results (13 Critical code findings, 1 database Critical) are dated 09:03 UTC, before this morning's fixes were deployed. They are not evidence that the fixes failed, and not evidence that they worked.
-- Reconciliation happens when the scan ends (step 1).
+### Deep security scan (finished 09:5x UTC, reconciled)
+- The finished scan examined the project as saved before this morning's code fixes (it ran on the save just before "Security closure v8"). It reports 20 Critical code findings and 1 database Critical (D1 structure flag), 36 + 38 Warnings; dependency and connector scans clear.
+- Still listed, but scanned before the fix was saved (cannot be judged from this scan): DS-1 (3 findings), DS-3/DS-4 (4), DS-5 (1), DS-6 (1), DS-7 (1).
+- Still open, as expected: DS-2 second sign-in check (5 findings, one new location on the returns pages).
+- New Critical issues, not seen before:
+
+| New | Finding | Defect to open |
+|---|---|---|
+| N1 | Someone can register with an invited person's email and later be matched to that institution when staff approve the access request | DEF-E4-49 |
+| N2 | A correspondence message can carry active content that runs when another participant opens it | DEF-E4-50 |
+| N3 | Any signed-in account can run the prudential detection routine on any filing (reads and writes another institution's records) | DEF-E4-51 |
+| N4 | Fit-and-proper screening can be run on an assessment the caller is not allowed to read | DEF-E4-52 |
+| N5 | A workflow administrator can use "accept suggestion" to write to an unrelated record | DEF-E4-53 |
+| N6 | Return resubmission checks the permission but not the specific return; the database routine can also be called directly with a chosen actor | DEF-E4-54 |
+
+- A fresh deep scan on the current saved project was started this turn; it reports on its own when it ends and gives the first real reading of this morning's fixes.
 
 ### Item-wise status
 
@@ -33,7 +45,7 @@ The project is in plan mode, so this turn was read-only: nothing was changed, de
 All rows except DS-2 stay "Fixed - Verification Pending".
 
 ### GitHub pipeline
-I can't confirm that from here: the sandbox has no access to GitHub's run history. The pipeline definition has five independent jobs (typecheck, lint baseline, build, frontend tests, permission oracles). To check: the Actions tab of the GitHub repository, run for the latest commit ("Security closure v8 ..."). Step 6 reproduces every job's exact command locally so any failure is known before you look.
+I can't confirm that from here: the sandbox cannot read GitHub's run history. Check the Actions tab for the latest commit; step 8 reports local results separately.
 
 ### Certification totals
 Unchanged: 85 PASS / 32 Partial / 7 Blocked / 221 Not tested / 24 Frozen.
@@ -53,44 +65,42 @@ Read from the live account list this turn.
 | qa-s12-probe-1 to 4 | Active applicants | Nothing |
 | qa-e1-* (4), qa-e3-applicant | Inactive, sign-in disabled | Leave as they are |
 
-Test-data prerequisites (normal screens, QA-B1 records only; exact steps are in the QA prerequisites sheet):
-1. Three active QA-B1 post-licence services (renewal, variation, surrender), each with a published QA-B1 form.
-2. QA-B1 return type, configuration, one open period (Q3 2026) and Q4 2026, two validations, one obligation rule for QA-B1 Sector.
-3. Two extra QA-B1 fees (Licence Fee XCD 25.00 active; Application Fee USD 5.00 inactive).
-4. QA-B2 regulator and Institution C for cross-regulator cases.
-5. One QA staff browser session at a time in the preview, or passwords set so sessions can be opened without your genuine account.
+Still needed from you: password resets for the four qa-e4 staff accounts, QA-B1 Regulator on them (your decision, in the application), a Super Administrator granting the qa-e4-admin roles, and the QA-B2 regulator. I do the QA-B1 services, forms, return setup and fees through the browser once qa-e4-admin holds those roles.
 
-Items 1-3 can be done by qa-e4-admin once it holds the configuration roles above; I will do them through the browser in that case.
+## 3. Approvals
 
-## 3. Sensitive changes awaiting your approval (nothing else is asked)
+Received 09:56 UTC: DS-2 staged implementation; temporary QA-only configuration roles (minimum, removed after testing); QA-B1/QA-B2 test-data setup.
 
-| # | Change | Document |
-|---|---|---|
-| A | DS-2: server-side second sign-in check, in stages; no account uses two-step today, so no lock-out | Approval package v8 (DS-2) |
-| B | S7 profile visibility: final statement, screen changes, tests and rollback to be completed first (step 4), then shown | S7 final review |
-| C | Package v7 items 3-7, including the Web User deletion audit link and the all-regulators shared rules | Approval package v7 |
-| D | Staff regulator assignment (50 of 54 staff have none) - your decision, made in the application | Staff regulator report |
+Still needing your individual yes (exact statements, impact and rollback will be in one consolidated package; nothing in it is applied before approval):
 
-## 4. Steps on approval of this plan
+| # | Change |
+|---|---|
+| B | S7 profile visibility |
+| C | Package v7 items 3-7 (includes the Web User deletion audit link and the all-regulators shared rules) |
+| N1 | Invited-account email claim: bind approval to a verified account, not an email match |
+| N3 | Close the detection routine to ordinary accounts (same pattern as item 1) |
+| N5 | Restrict "accept suggestion" to an allow-list of record types |
+| N6 (database part) | Close direct calls to the resubmission routine; it keeps working through the checked backend path |
 
-1. Scan: when the deep scan ends, map every Critical and High finding to its item above; mark "no longer reported", "still reported - why", or "new". New Critical/High findings go into one approval list with exact change and rollback. No finding is closed on scan output alone.
-2. Independent work that needs no QA staff session:
-   - As qa-e3-primary (browser): correspondence draft retest (item 2), invitation/reminder screens under QA hold, signed-in refusals for DS-1, DS-5, DS-6 and the 0055/0057 routines (negative tests only).
-   - As qa-s12-probe (browser): application, simulated payment shows "simulated", submission gate (DS-7); signed-in refusals.
-   - Public complaint filing success path on screen (DEF-E4-38), QA complaint only.
-   - Fix the two backend-to-backend calls that the user-permission gate rejects (return resubmission → evaluation → analysis), with tests.
-   - Institution 360, notification and vulnerability-review errors: reproduce or close as stale from live logs; fix what reproduces.
-   - Correspondence refresh after reply (small fix already noted).
-3. Primary User integrity: complete the check against live records (one active Primary per institution, ended links, Apex untouched); report only, no record change.
-4. S7: finish the reader classification, exact statement, screen changes, tests, rollback; present as item B.
-5. DS-2: if item A is approved, apply stage by stage with read-back and a refused direct call after each stage.
-6. Pipeline: run each of the five jobs' exact commands locally, one at a time, and record results next to the GitHub run you confirm.
-7. As QA staff sessions become available: workflow final approval, returns review, access-request review, cross-scope refusals, then the open certification cases in dependency order.
-8. After each group: tracker, workbook, defect register and evidence updated; totals reported; nothing marked PASS without a browser run.
+Not done under any item: assigning regulators to existing staff, Apex memberships, Primary User containment, genuine business records, real email.
 
-Unchanged throughout: business records, Apex memberships, Primary User containment, AML/CFT functional freeze, D2 (earlier hold), SEC-01, no real email, payment, publishing or scheduler.
+## 4. Execution order (build starts on approval of this card)
+
+1. DS-2, stage by stage. Before each stage the exact enforcement statement is re-read against the live definitions; after each stage: read-back, a refused direct call, and a normal sign-in still working. Stages: (1) session record + predicate, (2) verification bound to the caller's session, single-use code, 12-hour expiry, revocation at sign-out, (3) two-step setting cannot be switched off without the second check, (4) direct-access enforcement in the shared permission check and backend gate. Stage 4 is applied only after stages 1-3 are verified with a QA account that has two-step switched on.
+2. Code fixes that need no database approval, each with tests and deployment: N2 (trusted sanitiser for message display), N4 (assessment must be readable by the caller's own session), N6 function part (per-return check), backend-to-backend return calls (the original caller's token is forwarded and re-checked for that return; no privileged bypass), correspondence refresh after reply.
+3. Browser verification with existing accounts: qa-e3-primary (draft visibility, invitation and reminder screens under QA hold, institution pages, refusals for DS-1/DS-5/DS-6 and closed routines), qa-s12-probe (application, simulated payment label, submission gate), public complaint filing success with a QA complaint.
+4. QA configuration roles on qa-e4-admin through the normal role screen (needs a Super Administrator or qa-e4-admin session able to grant them; self-grant is blocked by design), then QA-B1 services, forms, return setup and fees through the browser; QA-B2 as far as the screens allow. Roles removed after testing and the removal read back.
+5. Blockers: workflow final approval and Institution 360 (reproduce with available sessions, fix what reproduces), notification errors from live logs, Web User deletion live run on one QA account once item C's audit link is approved.
+6. S7 and package v7 technical work completed; consolidated package (B, C, N1, N3, N5, N6) presented for individual approval.
+7. Primary User integrity check completed read-only and reported.
+8. Pipeline: the five jobs' exact commands run locally one at a time, results reported as "local". GitHub's own run cannot be read from here; it is reported as "not confirmed" until you check the Actions tab.
+9. Fresh scan results reconciled when they arrive; every Critical fixed, contained, or listed with its approval item.
+10. Certification cases run as prerequisites appear; tracker, workbook, defect register and evidence updated after each group. No PASS without a browser run.
 
 ## Technical details
-- Migrations applied so far: 0055-0059. DS-2 would add `auth_second_factor_sessions`, `second_factor_satisfied()`, a guard on `two_factor_enabled`, and session binding in `verify-registration-otp`.
-- Backend-to-backend fix: `evaluate-return-prudential` → `generate-return-analysis` and `resubmit-return` → `evaluate-return-prudential` are invoked with the backend credential, which `refuseUnlessReturnReadable` rejects; add a trusted-server-caller branch that carries the original caller's scope decision.
-- Local pipeline commands: `bunx tsgo --noEmit`, `node scripts/lint-baseline.mjs`, `bun run build`, `bun run test`, and the three RBAC oracle scripts.
+- DS-2: `auth_second_factor_sessions` (keyed by token `session_id`), `second_factor_satisfied()`, `second_factor_revoke_current()`, trigger on `profiles.two_factor_enabled`, `verify-registration-otp` takes the email from the token for `login_2fa`.
+- N2: replace the regex filter in `MessageThreadPanel` with DOMPurify on render.
+- N4: `fp-screening-run` reads the assessment with the caller's client first (`fp_assessments_read`).
+- N6 / backend-to-backend: `resubmit-return` and `evaluate-return-prudential` forward the caller's Authorization header downstream; each function calls `refuseUnlessReturnReadable` with that token.
+- N3: `REVOKE EXECUTE ... _prudential_canonical_detect_run FROM PUBLIC, anon, authenticated`; N6 database part: same for `resubmit_return`, after confirming no screen calls it directly.
+- Local pipeline commands: `bunx tsgo --noEmit`, `node scripts/lint-baseline.mjs`, `bun run build`, `bun run test`, three RBAC oracle scripts.
