@@ -1,6 +1,6 @@
 # Execution on approval: security closure, functional blockers, certification
 
-The project is in plan mode, so nothing below has run. Approving this card switches to build mode and I execute it top to bottom without another planning round. Bulk intake is closed for now: migration 0063 accepted, DEF-E4-59 Fixed - Verification Pending, DEF-E4-58 contained, feature off.
+Your approval note of 11:52 UTC is incorporated below. The project is still in plan mode, where I cannot change code or the database, so nothing below has run. Approving this card switches to build mode and I execute it top to bottom without another planning round. Bulk intake is closed for now: migration 0063 accepted, DEF-E4-59 Fixed - Verification Pending, DEF-E4-58 contained, feature off.
 
 ## What I confirmed just now (read-only)
 - Latest deep scan is complete: 13 Critical code findings, 1 Critical database finding, 59 Warnings. Dependencies and connectors are clear.
@@ -8,14 +8,13 @@ The project is in plan mode, so nothing below has run. Approving this card switc
 - 5 concern the second sign-in check being decided in the browser on some pages. No account has the second sign-in check switched on today (0 of 71), and no second-check record exists, so no real user is exposed, but the gap is real.
 - 1 is N1: approving an access request still attaches whichever account holds the invited email.
 - 1 is the simulated payment: the routine now refuses in production and labels payments "simulated", so the finding should clear on re-scan; I will confirm rather than assume.
-- The database Critical is the structural flag on the classification impact routine, already restricted to Super Administrator or settings access.
 - Primary Users: 92 institutions, 17 have a current Primary User, 18 records in total. The one extra is Apex Commercial Bank (two), unchanged and under containment. No other institution has more than one.
-- Certification stands at 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen.
 
 ## Order of execution
 
 ### 1. Security closure
-1. Re-run both scans and reconcile every Critical against the fix that addresses it; record each as cleared, still open, or contained.
+1. Re-run both scans and reconcile each finding one by one, by testing the described route against the live system. A finding is never closed because it is older than a fix. Overlapping findings (several describe the same second sign-in gap or the same email route) are grouped under one defect with every finding id listed, so the counts add up.
+1a. Recount staff regulator assignments from the live records and explain the earlier "50 of 54" figure against today's 71 accounts (which accounts count as staff, which hold a regulator on the profile, a role scope or a portfolio).
 2. Second sign-in check, stage 4 (preparation only until you approve item A below): move the remaining page gates to the server answer, add the shared backend refusal for accounts that have the check switched on but not passed, and write tests for session binding, expiry, replay, sign-out and direct calls. Verified as a no-op for all 71 current accounts.
 3. N1: apply item B below once approved; until then the screen warns the officer when the matched account was created after the request.
 4. S7 profile visibility: finish what is still missing (record-bound name lookups, picker lookups, screen changes, authorization tests, executable rollback) and add it to the package as item D. Not applied without approval.
@@ -38,47 +37,46 @@ The project is in plan mode, so nothing below has run. Approving this card switc
 
 | Item | What changes | Who is affected | Rollback |
 |---|---|---|---|
-| A. Second sign-in enforcement (DS-2 stage 4) | Accounts with the check switched on get no permissions and no backend access until they pass it in the current session | Nobody today (0 accounts have it on); future accounts that enable it | Restore the previous permission routine text; the session records and the switch-off guard stay |
-| B. N1 invited-account matching | An account is attached automatically only if it existed before the request; otherwise approval stops and the officer provisions the person through Web Users | Officers approving access requests | Restore the previous routine text, saved before applying |
-| C. One Primary User per institution | A second approved Primary User record is refused | No existing record; Apex's two stay as they are | Drop the new rule only |
-| D. S7 profile visibility | Staff see account details only inside their scope; names on records come from record-bound lookups | Most staff lists are empty until regulators are assigned to staff, so this waits for those assignments | Recreate the current read rule |
-| E. All-regulators rule in the shared scope rules | Officers act only on institutions whose every regulator they cover | 50 of 54 staff have no regulator assigned, so applying now would lock out almost everyone; held until assignments exist | Restore both routines verbatim |
-| F. Audit link on account deletion | Lets accounts with activity be deleted while keeping history | Not recommended; deactivation stays the rule | Re-add the link |
+| A. Second sign-in enforcement (conditionally approved) | Accounts with the check switched on, Super Administrators included, get no protected data, routines, files or backend operations until they pass it in the current session. The code request, verification and sign-out stay reachable | Nobody today (0 of 71 accounts have it on) | Never removes enforcement: a fault is corrected by a new change; the session records and the switch-off guard stay |
+| B. N1 invited-account matching (corrected) | An account is attached only when it has a confirmed email, is the single account with that address, is active, and the request is still valid for that exact address and institution. Anything else is refused. When no account exists, approval creates nothing: the person is provisioned through Web Users | Officers approving access requests | Restore is not offered; the fallback is refusing all automatic attachment |
+| C. One Primary User per institution (approved) | A second current approved Primary User is refused in the database on every creation, approval and update path, including two requests at the same moment | No existing record; Apex's two stay untouched and contained | Drop the new rule only; the screen and service refusals stay |
+| D. S7 profile visibility (prepare, hold) | SQL, screen changes, tests and impact written; not deployed | Waits for staff regulator assignments | n/a until deployed |
+| E. All-regulators rule in the shared scope rules (prepare, hold) | Same: prepared and tested in a cancelled run; not deployed. No regulator is assigned automatically | Waits for staff regulator assignments | n/a until deployed |
+| F. Audit link on account deletion | On hold. Deactivation and audit history stay as they are | - | - |
 
-Items D and E are listed so the package is complete, but I recommend approving A, B and C now and holding D, E and F.
-
-## Not touched
-Existing business records, regulator assignments, Apex memberships, Primary User containment, the AML/CFT functional freeze, bulk intake, and any real email.
+Order: C is applied first. B is applied once its corrected text passes its cancelled-run tests. A is applied in two steps: all enforcement statements are built and tested against one QA account with the check switched on (I will ask you which QA account to use, since I may not change QA accounts on my own), and only then switched on for everyone.
 
 ## Genuine blockers
+- Preserved throughout: business records, regulator assignments, Apex memberships, Primary User containment, the AML/CFT freeze; no external email.
 - Staff-side browser checks need a QA staff session; named sign-in has been refused to me twice.
 - Cross-regulator cases need the second QA regulator.
-- GitHub pipeline results cannot be read from here; I can only report the same checks run locally.
+- GitHub pipeline results cannot be read from here; only local runs of the same checks.
 
 ## Technical details
 
-Item A (final text reviewed against the live routine before applying; tests in a cancelled transaction):
+Item A. `second_factor_satisfied()` (read today) returns true for accounts with the check off, so every statement below is a no-op for them.
 ```sql
--- has_permission(_user_id, _module, _action): first statement
---   IF _user_id = auth.uid() AND NOT public.second_factor_satisfied() THEN RETURN false; END IF;
--- restrictive policies on owner-row tables (profiles, notifications, applications):
---   CREATE POLICY second_factor_required ON public.<t> AS RESTRICTIVE FOR ALL TO authenticated
---     USING ((select public.second_factor_satisfied())) WITH CHECK ((select public.second_factor_satisfied()));
--- shared backend gate: supabase/functions/_shared/secondFactor.ts returns 403 SECOND_FACTOR_REQUIRED
+-- 1. has_permission and every sibling check (is_super_admin, has_role, is_internal_staff, sec_* scope helpers):
+--      when the subject is auth.uid() and NOT second_factor_satisfied() -> false. Super Administrator is not exempt.
+-- 2. RESTRICTIVE policy on every public table with row security, generated from the catalogue, plus storage.objects policies owned by the app:
+--      USING ((select public.second_factor_satisfied())) WITH CHECK (same)
+--    Excluded only: what the challenge itself needs (the caller's own two_factor flag read).
+-- 3. A guard at the top of client-callable SECURITY DEFINER routines that do not pass through the checks in 1 (list generated from the catalogue and reviewed).
+-- 4. Backend functions: _shared/secondFactor.ts gate on every function acting for a signed-in user, evaluated with the caller's own token before any full-rights client is used.
+--    Exempt: send-registration-otp, verify-registration-otp, sign-out revoke.
 ```
-`second_factor_satisfied()` already returns true for accounts with the check off, so the statements change nothing for them.
+Tests with the QA account: password-only session refused on tables, routines, files and functions; passes after the code; expired, revoked, replayed and other-session records refused; challenge and sign-out still work; accounts with the check off unchanged.
 
-Item B, in `entity_access_request_decide` (line 45 today reads `SELECT id INTO v_user FROM profiles WHERE lower(email)=r.subject_email LIMIT 1;`):
+Item B, in `entity_access_request_decide` (line 45 today: `SELECT id INTO v_user FROM profiles WHERE lower(email)=r.subject_email LIMIT 1;`):
 ```sql
-SELECT p.id INTO v_user FROM profiles p
- WHERE lower(p.email) = r.subject_email AND p.created_at < r.created_at LIMIT 1;
-IF v_user IS NULL AND EXISTS (SELECT 1 FROM profiles p WHERE lower(p.email) = r.subject_email) THEN
-  RAISE EXCEPTION 'ACCOUNT_CREATED_AFTER_REQUEST: confirm the person''s identity and provision access through Web Users'
-    USING ERRCODE = '42501';
-END IF;
+-- exactly one profile with that address, else refuse AMBIGUOUS_ACCOUNT
+-- profile status active, else refuse ACCOUNT_NOT_ACTIVE
+-- auth.users.email_confirmed_at not null and lower(auth email) = r.subject_email, else refuse EMAIL_NOT_VERIFIED
+-- request still pending/reviewed, not expired, same institution and subject address as when reviewed, else refuse REQUEST_BINDING_INVALID
+-- no account at all: approval records the decision but attaches nobody; provisioning is only through Web Users (existing Primary User and all-regulators checks apply)
 ```
-Tests: account older than request attaches; newer account refused; no account behaves as today; containment unchanged.
+The live routine is read in full and the exact replacement text, with the saved original, goes to `.lovable/reviews/e4-b2/sql/v11/n1-*.sql` before it is applied. Whether sign-up confirms email automatically is checked first; if it does, a confirmed address alone is not proof and matching additionally requires the account to have passed an emailed code.
 
-Item C: `.lovable/reviews/e4-b2/sql/v8/def-e4-26-single-primary-membership.sql` and its rollback, unchanged (10 checks passed in a cancelled run on 2 Dec). The live table has no such rule yet (only `entity_user_memberships_active_uniq`).
+Item C: `.lovable/reviews/e4-b2/sql/v8/def-e4-26-single-primary-membership.sql` and its rollback (10 checks passed in a cancelled run on 2 Dec), re-read before applying to confirm it serialises concurrent requests per institution and leaves Apex's two rows editable. The live table has no such rule yet (only `entity_user_memberships_active_uniq`).
 
 Item D: SQL written during step 1.4 to `.lovable/reviews/e4-b2/sql/v11/s7-*.sql`. Item E: `consolidated-approval-v7.md` item 5. Item F: same file, item 4.
