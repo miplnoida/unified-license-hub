@@ -64,3 +64,20 @@ export async function getAssessmentEntityName(assessmentId: string): Promise<str
   const { data: lic } = await supabase.from('licensees').select('name').eq('id', licenseeId).maybeSingle();
   return lic?.name ?? null;
 }
+
+/**
+ * Ask the server to email the declaration link for the invitation this token
+ * belongs to. The server resolves the recipient and wording from the stored
+ * invitation and sends each invitation at most once; the browser never supplies
+ * an address or message. Returns whether an email was handed to the provider.
+ */
+export async function sendDeclarationInvitationEmail(i: { rawToken: string; kind: 'invite' | 'reminder' }): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.functions.invoke('fp-declaration-notify', {
+      body: { raw_token: i.rawToken, kind: i.kind },
+    });
+    return !error && (data as { success?: boolean } | null)?.success === true;
+  } catch {
+    return false;
+  }
+}

@@ -58,6 +58,12 @@ serve(async (req) => {
 
     // ─── Direct email send path (used by dispatch-notification-event and admin Retry) ───
     if (body?.type === "email" && body?.to && body?.subject) {
+      // DS-1: the direct email path is for trusted server callers only. A signed-in
+      // session can never choose a recipient or message here; screens use a
+      // purpose-built function that resolves both from the stored record.
+      if (!__workerGate.ok) {
+        return new Response(JSON.stringify({ success: false, error: "Forbidden", code: "DIRECT_EMAIL_SERVER_ONLY" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       // E4-B1: one origin decision for every direct send. The stored notice row,
       // the signed-in sender, the recipient and the source record are all checked;
       // a trusted server caller may name the acting user. Anything other than a

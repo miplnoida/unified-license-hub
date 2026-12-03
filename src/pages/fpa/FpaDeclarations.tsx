@@ -30,7 +30,7 @@ import { canRequestDeclaration } from '@/lib/fpaAssessmentStatus';
 import { HistoryButton } from '@/components/audit/HistoryButton';
 import { PQ_STATE_META, type PqState } from '@/lib/fp/pqState';
 import { FpPqAmendmentDialog } from '@/components/fit-and-proper/FpPqAmendmentDialog';
-import { generateToken, computeVerificationHash, computeIdentityHashes, getAssessmentEntityName } from '@/lib/fpDeclarationInvitation';
+import { generateToken, computeVerificationHash, computeIdentityHashes, sendDeclarationInvitationEmail } from '@/lib/fpDeclarationInvitation';
 import { SubmittedDeclarationView } from '@/components/fit-and-proper/SubmittedDeclarationView';
 
 
@@ -358,55 +358,9 @@ export default function FpaDeclarations() {
         recipientEmail: recipientEmail || null,
       });
 
-      const portalLink = `${window.location.origin}/declaration/${rawToken}`;
       let emailSent = false;
       if (recipientEmail) {
-        const individualName = (individual as any)?.full_name || 'Applicant';
-        const entityName = await getAssessmentEntityName(assessmentId);
-        const entityLine = entityName ? ` in connection with your role at ${entityName}` : '';
-        const emailSubject = 'Reminder: Fit & Proper Declaration — Action Required';
-        const emailText = [
-          `Dear ${individualName},`,
-          '',
-          `This is a reminder that your Fit & Proper Personal Questionnaire Declaration${entityLine} is still outstanding.`,
-          '',
-          'Please use the link below to access the secure declaration form:',
-          portalLink,
-          '',
-          'When prompted, verify your identity using your date of birth and the last 4 digits of your national ID or passport number.',
-          '',
-          'This link expires in 7 days. If you did not expect this request, please disregard this message.',
-          '',
-          'Regards,',
-          'The Compliance Team',
-        ].join('\n');
-        const emailHtml = `
-          <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#1a1a1a">
-            <h2 style="margin-top:0;color:#111827">Reminder: Fit &amp; Proper Declaration</h2>
-            <p>Dear <strong>${individualName}</strong>,</p>
-            <p>This is a reminder that your <strong>Fit &amp; Proper Personal Questionnaire Declaration</strong>${entityName ? ` in connection with your role at <strong>${entityName}</strong>` : ''} is still outstanding.</p>
-            <p>Click the button below to access the secure declaration form:</p>
-            <p style="text-align:center;margin:32px 0">
-              <a href="${portalLink}" style="background:#2563eb;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">
-                Complete Declaration Form
-              </a>
-            </p>
-            <p style="font-size:13px;color:#6b7280">Or copy this link into your browser:<br>
-              <span style="word-break:break-all;color:#2563eb">${portalLink}</span>
-            </p>
-            <p>When prompted, you will need your <strong>date of birth</strong> and the <strong>last 4 digits of your national ID or passport number</strong> to verify your identity.</p>
-            <p style="color:#dc2626;font-size:13px">⚠ This link expires in 7 days.</p>
-            <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
-            <p style="font-size:12px;color:#9ca3af">This is an automated message from the Regulatory Compliance Portal. Do not reply to this email.</p>
-          </div>`;
-        try {
-          const { data: emailResult } = await supabase.functions.invoke('send-notification', {
-            body: { type: 'email', to: recipientEmail, subject: emailSubject, body: emailText, html: emailHtml },
-          });
-          emailSent = emailResult?.success === true;
-        } catch {
-          // Email send threw — the new invitation row is still valid; caller gets a warning.
-        }
+        emailSent = await sendDeclarationInvitationEmail({ rawToken, kind: 'reminder' });
       }
 
       await supabase.rpc('log_compliance_audit' as any, {
@@ -459,57 +413,10 @@ export default function FpaDeclarations() {
         note: note.trim() || null,
       });
 
-      // 6. Send the invitation email with the secure portal link
-      const portalLink = `${window.location.origin}/declaration/${rawToken}`;
+      // 6. The server emails the link to the address stored with the invitation.
       let emailSent = false;
       if (recipientEmail.trim()) {
-        const individualName = (individuals ?? []).find((i: any) => i.id === selectedIndividual)?.full_name || 'Applicant';
-        const entityName = await getAssessmentEntityName(selectedAssessment);
-        const entityLine = entityName ? ` in connection with your role at ${entityName}` : '';
-        const emailSubject = 'Fit & Proper Declaration — Action Required';
-        const emailText = [
-          `Dear ${individualName},`,
-          '',
-          `You have been invited to complete a Fit & Proper Personal Questionnaire Declaration${entityLine}.`,
-          '',
-          'Please use the link below to access the secure declaration form:',
-          portalLink,
-          '',
-          'When prompted, verify your identity using your date of birth and the last 4 digits of your national ID or passport number.',
-          '',
-          'This link expires in 7 days. If you did not expect this request, please disregard this message.',
-          '',
-          'Regards,',
-          'The Compliance Team',
-        ].join('\n');
-        const emailHtml = `
-          <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#1a1a1a">
-            <h2 style="margin-top:0;color:#111827">Fit &amp; Proper Declaration — Action Required</h2>
-            <p>Dear <strong>${individualName}</strong>,</p>
-            <p>You have been invited to complete a <strong>Fit &amp; Proper Personal Questionnaire Declaration</strong>${entityName ? ` in connection with your role at <strong>${entityName}</strong>` : ''}.</p>
-            <p>Click the button below to access the secure declaration form:</p>
-            <p style="text-align:center;margin:32px 0">
-              <a href="${portalLink}" style="background:#2563eb;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">
-                Complete Declaration Form
-              </a>
-            </p>
-            <p style="font-size:13px;color:#6b7280">Or copy this link into your browser:<br>
-              <span style="word-break:break-all;color:#2563eb">${portalLink}</span>
-            </p>
-            <p>When prompted, you will need your <strong>date of birth</strong> and the <strong>last 4 digits of your national ID or passport number</strong> to verify your identity.</p>
-            <p style="color:#dc2626;font-size:13px">⚠ This link expires in 7 days.</p>
-            <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
-            <p style="font-size:12px;color:#9ca3af">This is an automated message from the Regulatory Compliance Portal. Do not reply to this email.</p>
-          </div>`;
-
-        try {
-          const { data: emailResult } = await supabase.functions.invoke('send-notification', {
-            body: { type: 'email', to: recipientEmail.trim(), subject: emailSubject, body: emailText, html: emailHtml },
-          });
-          emailSent = emailResult?.success === true;
-        } catch {
-          // Email send threw — invitation row is still valid; caller gets a warning
-        }
+        emailSent = await sendDeclarationInvitationEmail({ rawToken, kind: 'invite' });
       }
 
       return { rawToken, emailSent, recipientEmail: recipientEmail.trim() };

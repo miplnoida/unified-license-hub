@@ -59420,6 +59420,10 @@ export type Database = {
         Args: { _application_id: string }
         Returns: Json
       }
+      application_has_settled_payment: {
+        Args: { _application_id: string }
+        Returns: boolean
+      }
       application_ids_for_licensee: {
         Args: { _licensee_id: string }
         Returns: string[]
@@ -67881,6 +67885,10 @@ export type Database = {
         Args: { _incident_id: string; _notes?: string }
         Returns: Json
       }
+      payment_is_simulated: {
+        Args: { _created_at: string; _method: string }
+        Returns: boolean
+      }
       payment_receipt_issue: { Args: { _payment_id: string }; Returns: Json }
       payment_refund_decide: {
         Args: { _decision: string; _reason: string; _refund_id: string }
@@ -67898,6 +67906,10 @@ export type Database = {
           _transaction_value: number
         }
         Returns: Json
+      }
+      payment_satisfies_requirement: {
+        Args: { _created_at: string; _method: string }
+        Returns: boolean
       }
       peer_ratio_snapshot: {
         Args: {

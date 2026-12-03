@@ -878,3 +878,7 @@ Defects:
 - Monitoring: vulnerability review, Institution 360 business profile and entity-access errors no longer reproduce in the live definitions (not browser-exercised).
 
 Regression: 245 files / 2,156 tests pass; build and typecheck clean; lint baseline in place (7,068 recorded, no new violations allowed).
+
+## Security closure v8 - 2026-12-03 (EV-E4-30)
+Certification totals unchanged: 85 PASS / 32 Partial / 7 Blocked / 221 Not tested / 24 Frozen (no browser session; nothing marked PASS).
+Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except DEF-E4-44 (DS-2, Open, package awaiting approval). Details and evidence: `.lovable/reviews/e4-b2/results/ev-e4-30/README.md`.

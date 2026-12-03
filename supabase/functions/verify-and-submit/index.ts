@@ -338,6 +338,18 @@ Deno.serve(async (req) => {
       );
     }
 
+    // DS-7: a simulated payment never satisfies the payment requirement in a production
+    // environment. The database rule decides; a failed check is treated as "not settled".
+    const { data: settled, error: settledErr } = await adminClient.rpc("application_has_settled_payment", {
+      _application_id: application_id,
+    });
+    if (settledErr || settled !== true) {
+      return new Response(
+        JSON.stringify({ error: "The payment recorded for this application cannot be accepted. Please complete payment using an available payment method.", code: "PAYMENT_NOT_SETTLED" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // 3. Verify form responses exist (check both form_responses table AND inline forms_data)
     const appData = app.data as Record<string, unknown> | null;
     const formTemplateIds = (appData?.form_template_ids as string[]) || [];

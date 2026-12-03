@@ -7,7 +7,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logIntegration } from "../_shared/integration-log.ts";
-import { requireUserPermission } from "../_shared/authz.ts";
+import { requireUserPermission, refuseUnlessReturnReadable } from "../_shared/authz.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -133,6 +133,9 @@ Deno.serve(async (req) => {
     const return_id: string | undefined = body.return_id;
     const computeAi: boolean = body.compute_ai_summary !== false;
     if (!return_id) return json({ error: "return_id is required" }, 400);
+    // DS-3: the module permission is not enough; the named return must be readable by this caller.
+    const __scopeRefusal = await refuseUnlessReturnReadable(__authzGate, return_id);
+    if (__scopeRefusal) return __scopeRefusal;
 
     const admin = createClient(url, service);
 

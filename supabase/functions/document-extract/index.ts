@@ -13,6 +13,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { logIntegration } from "../_shared/integration-log.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { fileScopeDecision } from "../_shared/recordScope.ts";
 
 const PRESET_PROMPTS: Record<string, string> = {
   generic:
@@ -79,6 +80,16 @@ Deno.serve(async (req) => {
     const { file_upload_id, preset = "generic", source_type, source_id } = await req.json();
     if (!file_upload_id) {
       return new Response(JSON.stringify({ ok: false, error: "file_upload_id required" }), { status: 200, headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
+    // DS-5: the upload must be readable under the caller's own database rules before
+    // any privileged read, link or extraction row is created.
+    const fileDecision = await fileScopeDecision(
+      (id) => __authzGate.authClient.from("file_uploads").select("id").eq("id", id).maybeSingle(),
+      file_upload_id,
+    );
+    if (fileDecision !== "allowed") {
+      return new Response(JSON.stringify({ ok: false, error: "forbidden", code: "FILE_OUT_OF_SCOPE" }), { status: 403, headers: { ...cors, "Content-Type": "application/json" } });
     }
 
     const { data: file, error: fErr } = await admin

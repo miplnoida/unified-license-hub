@@ -11,6 +11,7 @@
 // (dynamic-role catalog via has_permission). Do not roll your own role check.
 
 import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { returnScopeDecision } from './recordScope.ts';
 
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -131,7 +132,7 @@ export async function requireUserPermission(
 
 /**
  * Server-side scope validation. Uses admin client to look up the target
- * record, then defers to `public.can_view_entity_returns` for return access
+ * record, then defers to `public.can_read_return_filed` for return access
  * and `public.user_has_entity_assignment` for entity access. Never trusts
  * caller-provided user ids.
  */
@@ -142,11 +143,12 @@ async function enforceScope(
 ): Promise<AuthzResult> {
   try {
     if (scope.returnId) {
-      const { data, error } = await adminClient.rpc('can_view_entity_returns', {
-        _user_id: userId,
-        _return_id: scope.returnId,
-      });
-      if (error || data !== true) {
+      const decision = await returnScopeDecision(
+        (fn, args) => adminClient.rpc(fn, args),
+        userId,
+        scope.returnId,
+      );
+      if (decision !== 'allowed') {
         return { ok: false, response: jsonResponse({ error: 'Forbidden' }, 403) };
       }
     }
@@ -183,4 +185,14 @@ async function enforceScope(
  */
 export async function requireAuthenticatedUser(req: Request): Promise<AuthzResult> {
   return requireUserPermission(req);
+}
+
+/**
+ * Record-level check for a filed return named in the request body, for
+ * functions that must parse the body before they know the record. Returns a
+ * ready 403 response when the caller may not read that return, otherwise null.
+ */
+export async function refuseUnlessReturnReadable(gate: AuthzSuccess, returnId: unknown): Promise<Response | null> {
+  const decision = await returnScopeDecision((fn, args) => gate.adminClient.rpc(fn, args), gate.userId, returnId);
+  return decision === 'allowed' ? null : jsonResponse({ error: 'Forbidden', code: 'RETURN_OUT_OF_SCOPE' }, 403);
 }

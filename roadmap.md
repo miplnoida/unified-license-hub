@@ -376,3 +376,16 @@
 - [ ] Re-run both security scans; every Critical fixed or contained.
 - [ ] Package v7 items 3-7 with exact statements, impact, rollback (separate approval).
 - [ ] Tracker and workbook reconciled from browser evidence; regression after each group.
+
+## Security closure v8 (owner approval 2026-12-03 09:19 UTC)
+- [x] DS-6 applied (0058) incl. alternate path; signed-in + screen verification pending QA session.
+- [x] D2 / D3 applied (0058) incl. listing routine; screen verification pending QA session.
+- [x] D1 applied (0058); scanner still flags structure; screen verification pending.
+- [x] DS-3 / DS-4 deployed with unit tests; live positive/negative pending QA officer; cross-regulator pending QA-B2.
+- [x] DS-5 deployed with unit tests; live check pending QA session.
+- [x] DS-1 deployed (send-notification server-only; fp-declaration-notify); screen check pending QA session.
+- [x] DS-7 applied (0059) + submission gate; trace recorded; 35 rows untouched; browser check pending.
+- [x] DS-2 package written (consolidated-approval-v8-ds2.md) - awaits owner approval; nothing applied.
+- [x] Staff regulator report written (53 accounts; EV-E4-30) - awaits owner decision; no assignment made.
+- [ ] Both scans + regression after each group; evidence EV-E4-30.
+- [ ] Signed-in negative calls + browser regression for 0057 routines (Fixed - Verification Pending).
