@@ -22,11 +22,11 @@ The project is in plan mode, so nothing below has run. Approving this card switc
 5. Primary User integrity: write the reconciliation above into the evidence record, and offer the one-Primary-per-institution rule as item C.
 
 ### 2. Functional blockers
-1. Workflow final approval: trace the failing step with the server logs and fix the cause; verify the refusal message added for the separation rule.
-2. Institution 360: fix the sections that fail to load for scoped staff.
+1. Workflow final approval: first step is reproducing the reported blocker from the server logs; fix whatever cause that shows, and verify the refusal message added for the separation rule.
+2. Institution 360: first step is confirming which sections fail and for whom, then fix that cause.
 3. Notifications: confirm queued, held and suppressed states read correctly on screen; no external email.
-4. Web User deletion: finish wiring the recoverable deletion to both screens; live deletion is tested only on a QA account.
-5. Correspondence: list refreshes after send, save and draft discard.
+4. Web User deletion: check both screens use the recoverable deletion and wire whichever does not; live deletion is tested only on a QA account.
+5. Correspondence: check the list refreshes after send, save and draft discard, and fix where it does not.
 6. Remaining approved code fixes still marked Fixed - Verification Pending get their automated checks completed.
 
 ### 3. Certification
