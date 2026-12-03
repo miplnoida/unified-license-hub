@@ -33,9 +33,10 @@ export async function returnScopeDecision(rpc: ScopeRpc, userId: string, returnI
 }
 
 /**
- * May this caller read this uploaded file? `readAsCaller` must run with the
- * caller's own session so the database read rules for uploads decide; the
- * file is allowed only when that read returns exactly the requested row.
+ * May this caller read this record (an uploaded file, a fit-and-proper
+ * assessment)? `readAsCaller` must run with the caller's own session so the
+ * database read rules decide; the record is allowed only when that read
+ * returns exactly the requested row.
  */
 export async function fileScopeDecision(
   readAsCaller: (fileId: string) => PromiseLike<{ data: unknown; error: unknown }>,

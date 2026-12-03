@@ -295,7 +295,7 @@ Entry dependency: QA staff sign-in (owner reset of the four existing QA accounts
 
 | Test ID | Capability | Scenario | Status | Batch | Held criterion | Gap |
 |---|---|---|---|---|---|---|
-| T15-01-C | Public complaint intake | Integration / persistence | Not tested | E |  |  |
+| T15-01-C | Public complaint intake | Integration / persistence | Partial | E | EV-E4-31 | Filed in browser (CMP-2026-000135), record read back; staff-side inspection needs a QA staff session |
 | T15-03-A | Complaint response and redress | Positive | Not tested | E |  |  |
 | T15-03-B | Complaint response and redress | Negative / exception | Not tested | E |  |  |
 | T15-03-C | Complaint response and redress | Integration / persistence | Not tested | E |  |  |

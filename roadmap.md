@@ -389,3 +389,18 @@
 - [x] Staff regulator report written (53 accounts; EV-E4-30) - awaits owner decision; no assignment made.
 - [ ] Both scans + regression after each group; evidence EV-E4-30.
 - [ ] Signed-in negative calls + browser regression for 0057 routines (Fixed - Verification Pending).
+
+## Round of 2026-12-03 09:56 UTC (plan approved)
+- [x] DS-2 stage 1 (0060) and stage 3 (0061) applied; signed-out refusals verified.
+- [ ] DS-2: verify stages 1-3 with a QA account that has two-step on, then apply stage 4 (direct API enforcement).
+- [x] Code fixes: N2 sanitiser, N4 screening record check, N6 per-return check, backend-to-backend caller token (deployed; signed-in checks pending).
+- [ ] Correspondence refresh after reply (shared invalidation helper).
+- [x] Public complaint filing success in browser (T15-01-C Partial, EV-E4-31).
+- [ ] Browser verification with qa-e3-primary and qa-s12-probe - owner chose "workspace owner grants it"; retry named sign-in.
+- [ ] QA configuration roles on qa-e4-admin (needs a granting session), QA-B1 services/forms/returns/fees, QA-B2.
+- [ ] Blockers: workflow final approval, Institution 360, notifications, Web User deletion live run.
+- [x] Consolidated package v9 (N1, N3, N5, N6 database part; C = v7 items 3-7) written - awaits owner approval.
+- [ ] S7: statement, screen changes, tests, rollback still to write.
+- [ ] Primary User integrity report.
+- [ ] Local pipeline run (5 jobs); GitHub run reported separately.
+- [ ] Reconcile fresh deep scan; tracker, workbook, defects DEF-E4-49..54, evidence EV-E4-31.

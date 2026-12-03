@@ -95,7 +95,12 @@ export default function Login() {
       setOtpCode('');
       return;
     }
-    mark2FAVerified(pendingUserId);
+    const confirmed = await mark2FAVerified(pendingUserId);
+    if (!confirmed) {
+      toast.error('Verification could not be confirmed for this session. Please sign in again.');
+      setOtpCode('');
+      return;
+    }
     sessionStorage.removeItem('login_2fa_otp_sent_for');
     toast.success('Verification successful');
     navigate(redirectTarget);

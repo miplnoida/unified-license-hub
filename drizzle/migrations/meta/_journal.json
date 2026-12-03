@@ -421,6 +421,20 @@
       "when": 1796290275481,
       "tag": "0059_sec_v8_ds7_simulated_payment_controls",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796292089992,
+      "tag": "0060_ds2_stage1_second_factor_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796292283584,
+      "tag": "0061_ds2_stage3_two_step_switch_off_guard",
+      "breakpoints": true
     }
   ]
 }

@@ -882,3 +882,16 @@ Regression: 245 files / 2,156 tests pass; build and typecheck clean; lint baseli
 ## Security closure v8 - 2026-12-03 (EV-E4-30)
 Certification totals unchanged: 85 PASS / 32 Partial / 7 Blocked / 221 Not tested / 24 Frozen (no browser session; nothing marked PASS).
 Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except DEF-E4-44 (DS-2, Open, package awaiting approval). Details and evidence: `.lovable/reviews/e4-b2/results/ev-e4-30/README.md`.
+
+## Round 12 (3 Dec 2026, 09:56-10:15 UTC) - EV-E4-31
+- T15-01-C: Not tested -> **Partial** (filed in browser, CMP-2026-000135, record and QA-held notices read back; staff-side inspection pending a QA staff session).
+- DEF-E4-44 (DS-2): stage 1 (0060) and stage 3 (0061) applied and deployed; signed-out refusals verified; full sign-in verification pending a QA account with two-step on; stage 4 not applied.
+- DEF-E4-49 (new, Critical, open): invited-account email claim on access-request approval. Package v9 N1.
+- DEF-E4-50 (new, Critical): active content in correspondence messages. Fixed (trusted sanitiser), 10 tests; screen check pending.
+- DEF-E4-51 (new, Critical, open): detection routine runnable by any signed-in account. Package v9 N3.
+- DEF-E4-52 (new, Critical): screening on an unreadable assessment. Fixed and deployed; signed-in check pending.
+- DEF-E4-53 (new, Critical, open): "accept suggestion" target not restricted. Package v9 N5.
+- DEF-E4-54 (new, Critical): return resubmission without per-return check. Function part fixed and deployed; database part package v9 N6.
+- Backend-to-backend return analysis call now carries the caller's token (no privileged identity).
+- No QA session available (named sign-in refused). Totals: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369).
+- DEF-E4-55 (new, Critical): media screening on any named individual. Fixed and deployed; signed-in check pending. Second deep scan reconciled in EV-E4-31 addendum; local pipeline all green after one lint correction.

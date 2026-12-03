@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { requireUserPermission } from "../_shared/authz.ts";
+import { requireUserPermission, refuseUnlessReturnReadable } from "../_shared/authz.ts";
 
 /**
  * Licensee-side: resubmit a return after an edit request.
@@ -36,6 +36,12 @@ Deno.serve(async (req) => {
     const return_id: string | undefined = body.return_id;
     const comments: string = (body.comments || "").toString();
     if (!return_id) return jsonResponse(req, 400, { error: "return_id is required", code: "BAD_REQUEST" });
+
+    // The edit permission is not enough: the named return must be one this
+    // caller may read (own institution, or staff scope). Unknown ids are
+    // refused the same way, so ids cannot be probed.
+    const scopeRefusal = await refuseUnlessReturnReadable(__authzGate, return_id);
+    if (scopeRefusal) return jsonResponse(req, 403, { error: "Forbidden", code: "RETURN_OUT_OF_SCOPE" });
 
     const admin = createClient(supabaseUrl, serviceKey);
     const { data, error } = await admin.rpc("resubmit_return", {

@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
+import { recordSecondFactor, sessionBindingFromClaims, type SessionBinding } from "../_shared/secondFactor.ts";
 markPublicFunction('Public OTP verification for registration flow');
 
 const corsHeaders = {
@@ -28,14 +29,33 @@ Deno.serve(async (req) => {
 
     const { email, code, channel = "email", purpose = "registration", checkOnly = false, freshForUploads = false } = await req.json();
 
-    if (!email || (!checkOnly && !code)) {
+    // Sign-in codes are bound to the caller's own session: the email and the
+    // session come from the verified token, never from the request.
+    let binding: SessionBinding | null = null;
+    if (purpose === "login_2fa") {
+      const authHeader = req.headers.get("Authorization") || "";
+      const refuse = (status: number, error: string) => new Response(JSON.stringify({ error, verified: false }), {
+        status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      if (!authHeader.startsWith("Bearer ")) return refuse(401, "Unauthorized");
+      if (checkOnly) return refuse(400, "Not available for sign-in codes");
+      const authClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: authHeader } }, auth: { persistSession: false },
+      });
+      const { data: claimsData, error: claimsErr } = await authClient.auth.getClaims(authHeader.slice("Bearer ".length));
+      binding = claimsErr ? null : sessionBindingFromClaims(claimsData?.claims as Record<string, unknown> | undefined);
+      if (!binding) return refuse(401, "Unauthorized");
+      if (!code) return refuse(400, "Code is required");
+    }
+
+    if (!binding && (!email || (!checkOnly && !code))) {
       return new Response(JSON.stringify({ error: checkOnly ? "Email is required" : "Email and code are required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const normalizedEmail = String(email).trim().toLowerCase();
+    const normalizedEmail = binding ? binding.email : String(email).trim().toLowerCase();
 
     if (checkOnly) {
       let verifiedQuery = supabaseAdmin
@@ -114,11 +134,30 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Mark as verified
-    await supabaseAdmin
+    // Mark as verified. The update claims the code: a second request racing
+    // on the same code finds it already used.
+    const { data: claimed } = await supabaseAdmin
       .from("otp_verifications")
       .update({ verified_at: new Date().toISOString() })
-      .eq("id", otp.id);
+      .eq("id", otp.id)
+      .is("verified_at", null)
+      .select("id");
+    if (!claimed?.length) {
+      return new Response(
+        JSON.stringify({ error: "This code has already been used. Please request a new one.", verified: false }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (binding) {
+      const stored = await recordSecondFactor((fn, args) => supabaseAdmin.rpc(fn, args), binding, otp.id);
+      if (!stored) {
+        return new Response(
+          JSON.stringify({ error: "Verification could not be completed for this session. Please sign in again.", verified: false }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
 
     return new Response(
       JSON.stringify({ verified: true, message: "Verification successful" }),

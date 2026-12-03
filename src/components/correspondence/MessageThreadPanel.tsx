@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { ownDrafts } from '@/lib/correspondenceDrafts';
+import { sanitizeMessageHtml } from '@/lib/sanitizeMessageHtml';
 import { RichTextComposer, htmlToPlainText } from './RichTextComposer';
 import {
   useCaseDocuments,
@@ -71,11 +72,7 @@ function MessageBody({ m }: { m: CorrespondenceMessage }) {
   if (m.body_format === 'text' || !/<[a-z]/i.test(m.body)) {
     return <div className="relative whitespace-pre-wrap leading-relaxed">{m.body}</div>;
   }
-  const safe = m.body
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/\son\w+="[^"]*"/gi, '')
-    .replace(/\son\w+='[^']*'/gi, '');
+  const safe = sanitizeMessageHtml(m.body);
   return (
     <div
       className="relative leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"

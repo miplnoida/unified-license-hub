@@ -577,6 +577,9 @@ Deno.serve(async (req) => {
               ratio_key: c.ratio_key, value: c.value, null_reason: c.null_reason,
             })),
           },
+          // The analysis function re-checks this same caller for this same
+          // return; the backend credential is never used as the identity.
+          headers: { Authorization: auth },
         });
       } catch (_) { /* analysis is optional in the evaluator response */ }
     }

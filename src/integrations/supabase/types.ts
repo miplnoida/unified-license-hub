@@ -3299,6 +3299,34 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_second_factor_sessions: {
+        Row: {
+          expires_at: string
+          otp_id: string
+          revoked_at: string | null
+          session_id: string
+          user_id: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          otp_id: string
+          revoked_at?: string | null
+          session_id: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          expires_at?: string
+          otp_id?: string
+          revoked_at?: string | null
+          session_id?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       authorization_class_activities: {
         Row: {
           activity_code: string
@@ -70697,6 +70725,23 @@ export type Database = {
         }[]
       }
       sec_user_regulators: { Args: { _user_id: string }; Returns: string[] }
+      second_factor_record: {
+        Args: {
+          _otp_id: string
+          _session_id: string
+          _ttl_minutes?: number
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      second_factor_revoke_current: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      second_factor_satisfied: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       sector_effective_id: { Args: { _sector_id: string }; Returns: string }
       seed_external_portal_defaults: {
         Args: {

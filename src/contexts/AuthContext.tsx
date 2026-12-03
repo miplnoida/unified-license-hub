@@ -33,7 +33,7 @@ interface AuthContextType {
   requires2FA: boolean;
   isFullyAuthenticated: boolean;
   refreshUser: () => Promise<void>;
-  mark2FAVerified: (userId: string) => void;
+  mark2FAVerified: (userId: string) => Promise<boolean>;
   clear2FAState: () => void;
   login: (email: string, password: string) => Promise<{ error?: string; requires2FA?: boolean }>;
   signup: (email: string, password: string, fullName: string, role?: string) => Promise<{ error?: string }>;
@@ -58,23 +58,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMfaStatus('not_required');
   }, []);
 
-  const mark2FAVerified = useCallback((userId: string) => {
+  // The server decides whether this session has passed the second sign-in
+  // check; nothing stored in the browser counts as proof. Any failure to get a
+  // positive answer leaves the session pending.
+  const readSecondFactor = useCallback(async (): Promise<boolean | null> => {
+    try {
+      const { data, error } = await supabase.rpc('second_factor_satisfied');
+      if (error) return null;
+      return data === true;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const mark2FAVerified = useCallback(async (_userId: string): Promise<boolean> => {
+    const satisfied = (await readSecondFactor()) === true;
     try {
       sessionStorage.removeItem('pending_2fa_user_id');
-      sessionStorage.setItem('two_factor_verified_user_id', userId);
     } catch {
       /* ignore */
     }
-    setMfaStatus('verified');
-  }, []);
+    setMfaStatus(satisfied ? 'verified' : 'pending');
+    return satisfied;
+  }, [readSecondFactor]);
 
   const hydrateUser = useCallback(async (sess: Session) => {
     try {
       const platformUser = await fetchPlatformUser(sess.user.id, sess.user.email || '');
       setUser(platformUser);
       if (platformUser.twoFactorEnabled) {
-        const verifiedFor = sessionStorage.getItem('two_factor_verified_user_id');
-        if (verifiedFor === sess.user.id) {
+        const satisfied = await readSecondFactor();
+        if (satisfied === null) {
+          // The server could not be asked (for example a dropped connection).
+          // A session it already confirmed stays as it is; anything else waits.
+          setMfaStatus((prev) => (prev === 'verified' ? 'verified' : 'pending'));
+        } else if (satisfied) {
           setMfaStatus('verified');
           try {
             sessionStorage.removeItem('pending_2fa_user_id');
@@ -92,7 +110,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         try {
           sessionStorage.removeItem('pending_2fa_user_id');
-          sessionStorage.setItem('two_factor_verified_user_id', sess.user.id);
         } catch {
           /* ignore */
         }
@@ -105,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // current page and destroying any open dialogs / in-progress form state.
       // The existing user object remains valid — only clear it on explicit logout.
     }
-  }, []);
+  }, [readSecondFactor]);
 
   const refreshUser = useCallback(async () => {
     if (!session) return;
@@ -216,6 +233,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (currentUserId) {
       await logLogout(currentUserId).catch(() => {});
     }
+    // End the server record of this session's second sign-in check while the
+    // session still exists; sign-out continues even if this fails.
+    try {
+      await supabase.rpc('second_factor_revoke_current');
+    } catch {
+      /* ignore */
+    }
     clear2FAState();
     try {
       Object.keys(sessionStorage)
@@ -272,7 +296,7 @@ export function useAuth() {
       mfaStatus: 'not_required',
       requires2FA: false,
       isFullyAuthenticated: false,
-      mark2FAVerified: () => {},
+      mark2FAVerified: async () => false,
       clear2FAState: () => {},
       refreshUser: async () => {},
       login: async () => ({ error: 'Auth not ready' }),

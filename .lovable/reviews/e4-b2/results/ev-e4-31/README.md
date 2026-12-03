@@ -1,0 +1,47 @@
+# EV-E4-31 - round of 3 Dec 2026, 09:56-10:15 UTC
+
+No QA session could be opened this round (named sign-in refused: only a workspace owner or admin may open a session for a named account; saved QA sign-ins were cleared). No genuine account was used. Signed-in checks below are therefore PENDING.
+
+## Deep scan reconciliation
+The scan that finished at about 09:50 UTC ran on the save before "Security closure v8", so it does not judge DS-1, DS-3 to DS-7 code. 20 Critical code findings + 1 database Critical (D1 structure flag). New: DEF-E4-49 to DEF-E4-54. A fresh deep scan on the current save was started at 09:57 UTC.
+
+## Changes applied
+| Defect | Change | Evidence obtained | Still to verify |
+|---|---|---|---|
+| DEF-E4-44 DS-2 stage 1 | 0060: `auth_second_factor_sessions`, `second_factor_satisfied`, `second_factor_revoke_current`, `second_factor_record` (backend only). `verify-registration-otp` and `send-registration-otp`: for sign-in codes the email and session come from the caller's verified token; code claimed atomically; one code = one session; 12 h expiry; sign-out revokes. App reads the server check, browser storage no longer counts. | Rights read back (table: no client rights, no client rules; record routine backend only). Signed-out and anonymous-key calls: verify 401, send 401, record routine 401 permission denied, check routine 401, table 401. Registration `checkOnly` path still answers 200. 11 unit tests. Build clean. | Full sign-in with a QA account that has two-step on: code accepted once, second session refused, expiry, sign-out revocation |
+| DEF-E4-44 DS-2 stage 3 | 0061: two-step cannot be switched off by a session that has not passed the check (profiles and pre-licence accounts). Review correction: the approved draft tested the database role name, which never matches inside an owner-rights routine; the guard now relies on the server check only. | Triggers read back | Attempt to switch off from a password-only session refused |
+| DS-2 stage 4 (direct API enforcement in `has_permission`, backend gate, restrictive table rules) | NOT applied: held until stages 1-3 are verified with a QA account that has two-step on, as planned | - | - |
+| DEF-E4-50 (N2) | Correspondence message display now passes through a trusted sanitiser (allow-list of composer formatting; links forced to open safely) | 10 unit tests incl. unquoted event attributes, script, iframe, form, javascript: links. Build clean. | Thread with formatted message on screen |
+| DEF-E4-52 (N4) | `fp-screening-run`: the assessment must be readable by the caller's own session before any privileged read | Deployed; signed-out 401 | In-scope run and out-of-scope refusal with a QA officer. Note: the public declaration page and the monitoring sweep call this function without a user session and were already refused by the permission gate before this change (pre-existing; logged) |
+| DEF-E4-54 (N6, function part) | `resubmit-return`: named return must be readable by the caller (403 `RETURN_OUT_OF_SCOPE`) | Deployed; signed-out 401 | Own return resubmits; other institution's return refused. Database part in package v9 |
+| Backend-to-backend | `evaluate-return-prudential` now forwards the caller's own token to `generate-return-analysis`, which re-checks permission and that return for that caller. No backend credential is used as an identity. (`resubmit-return` already forwarded the caller's token.) | Deployed | Analysis row appears after a QA return submission |
+
+## Browser verification
+- T15-01-C (public complaint intake, persistence): filed through the seven-step public form in a browser, respondent "cannot find the business" (no genuine institution linked). Screen: "Complaint lodged successfully", reference CMP-2026-000135, tracking access code shown. Read back: complaint `submitted`, 1 respondent, 1 tracking credential; two notices queued, both stamped QA origin (held; no email). Result: **Partial** - the case also requires inspection by the next authorised staff role. Files: `submit.py`, `7_before_submit.png`, `8_submitted.png`, `complaint-out.txt`.
+- DEF-E4-38 (filing with one respondent): success path now exercised on screen.
+
+## Not done this round
+- Browser checks as qa-e3-primary and qa-s12-probe (no session).
+- QA configuration roles, QA-B1/QA-B2 setup (needs a session able to grant roles; self-grant is blocked by design).
+- Workflow final approval, Institution 360, notification and Web User deletion live checks (need staff sessions).
+- S7: still not ready (58 readers classified; statement, screen changes, tests, rollback not written).
+- Primary User integrity: last read-only result (EV-E4-29 section 5) stands; not re-run.
+
+## Approval package
+`consolidated-approval-v9.md` (Files: `OLRAS_E4_Consolidated_Approval_v9.md`): N1, N3, N5, N6 database part; C = v7 items 3-7; B (S7) not offered.
+
+## Totals
+85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369).
+
+## Addendum 10:12 UTC - second deep scan (ran on the save that includes "Security closure v8", not this round's changes; scanner status "incomplete")
+- 22 Critical code findings, 1 database Critical (D1 structure flag); dependency and connector scans clear.
+- No longer reported: DS-6 forged complaint quality review (DEF-E4-47).
+- Still listed with their original 09:03 text, which describes code that has since changed (for example the return evaluation finding cites the gate without the per-return check that is now there; the email finding ignores the 403 `DIRECT_EMAIL_SERVER_ONLY` branch): DS-1 (3), DS-3/DS-4 (3), DS-5, DS-7. An incomplete scan carries earlier findings forward without re-examining them, so these are neither confirmed fixed nor confirmed open by this scan. They stay Fixed - Verification Pending.
+- New 10:11: second sign-in bypass for role assignment (DS-2 family; stage 4 will close the direct path), return resubmission (function part fixed this round, after the scanned save; database part = package v9 N6).
+- DEF-E4-55 (Critical, was Warning): `fp-ai-media-ingest` processed any named individual. Fixed and deployed 10:13 UTC: the individual must be readable by the caller's own session (403 `INDIVIDUAL_OUT_OF_SCOPE`); signed-in check pending.
+
+## Local pipeline run (10:05-10:12 UTC) - local only; GitHub's own run not confirmed
+typecheck pass; build pass; RBAC parity, namespace and centralisation oracles pass; tests 249 files / 2,197 pass; lint baseline first failed on two new violations in the sign-in code, corrected, re-run pass (7,066 existing against 7,068 recorded).
+
+## QA session
+Second attempt at 10:11 UTC to open a session for qa-e3-primary was refused again: the request must come from a workspace owner or admin.

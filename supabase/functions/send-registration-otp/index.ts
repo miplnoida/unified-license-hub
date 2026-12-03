@@ -3,6 +3,7 @@ import { markPublicFunction } from "../_shared/publicFunction.ts";
 import { renderBrandedEmail } from "../_shared/email-layout.ts";
 import { loadEmailBranding } from "../_shared/email-branding.ts";
 import { loadEmailDeliveryConfig, sendEmailWithFallback } from "../_shared/email-provider.ts";
+import { sessionBindingFromClaims } from "../_shared/secondFactor.ts";
 import { resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 
 markPublicFunction('Public OTP dispatch for registration flow');
@@ -37,7 +38,26 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const { email, channel = "email", purpose = "registration" } = await req.json();
+    const requestBody = await req.json();
+    const { channel = "email", purpose = "registration" } = requestBody;
+    let email = requestBody.email;
+
+    // Sign-in codes go only to the signed-in caller's own address, taken from
+    // the verified token; a requested address is ignored.
+    if (purpose === "login_2fa") {
+      const authHeader = req.headers.get("Authorization") || "";
+      const unauthorized = () => new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      if (!authHeader.startsWith("Bearer ")) return unauthorized();
+      const authClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: authHeader } }, auth: { persistSession: false },
+      });
+      const { data: claimsData, error: claimsErr } = await authClient.auth.getClaims(authHeader.slice("Bearer ".length));
+      const binding = claimsErr ? null : sessionBindingFromClaims(claimsData?.claims as Record<string, unknown> | undefined);
+      if (!binding) return unauthorized();
+      email = binding.email;
+    }
 
     if (!email || typeof email !== "string") {
       return new Response(JSON.stringify({ error: "Email is required" }), {

@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { logIntegration } from '../_shared/integration-log.ts';
 import { requireUserPermission } from "../_shared/authz.ts";
+import { fileScopeDecision } from "../_shared/recordScope.ts";
 import { invokeIntegration } from '../_shared/integration/invoke.ts';
 import { resolveConnection } from '../_shared/connector/runtime.ts';
 import {
@@ -95,6 +96,16 @@ Deno.serve(async (req) => {
     const configIds: string[] | undefined = Array.isArray(body.config_ids) && body.config_ids.length ? body.config_ids : undefined;
     if (!assessmentId) {
       return new Response(JSON.stringify({ ok: false, error: 'assessment_id required' }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 });
+    }
+
+    // The execute permission is not enough: the assessment must be readable
+    // by this caller under the database read rule for assessments.
+    const scope = await fileScopeDecision(
+      (id) => __authzGate.authClient.from('fp_assessments').select('id').eq('id', id).maybeSingle(),
+      assessmentId,
+    );
+    if (scope !== 'allowed') {
+      return new Response(JSON.stringify({ ok: false, error: 'Forbidden', code: 'ASSESSMENT_OUT_OF_SCOPE' }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 });
     }
 
     const { data: assessment, error: aErr } = await supa.from('fp_assessments').select('id, individual_id, declaration_data').eq('id', assessmentId).maybeSingle();

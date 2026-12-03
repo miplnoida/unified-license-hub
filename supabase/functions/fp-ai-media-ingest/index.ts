@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { logIntegration } from '../_shared/integration-log.ts';
 import { requireUserPermission } from "../_shared/authz.ts";
+import { fileScopeDecision } from "../_shared/recordScope.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -30,6 +31,18 @@ Deno.serve(async (req) => {
     if (!individualId) {
       return new Response(JSON.stringify({ ok: false, error: 'individual_id required' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400,
+      });
+    }
+
+    // The configure permission is not enough: the individual must be readable
+    // by this caller under the database read rule for individuals.
+    const scope = await fileScopeDecision(
+      (id) => __authzGate.authClient.from('fp_individuals').select('id').eq('id', id).maybeSingle(),
+      individualId,
+    );
+    if (scope !== 'allowed') {
+      return new Response(JSON.stringify({ ok: false, error: 'Forbidden', code: 'INDIVIDUAL_OUT_OF_SCOPE' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403,
       });
     }
 
