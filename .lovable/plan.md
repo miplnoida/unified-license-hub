@@ -1,6 +1,6 @@
 # DEF-E4-57, 58, 59: bulk intake controls, then remaining stabilization
 
-Bulk intake is not redesigned. The restriction from DEF-E4-56 stays, and all four defects stay Fixed - Verification Pending until signed-in permitted, refused and cross-regulator uploads are checked on screen.
+The DEF-E4-56 restriction stays, and all four defects stay Fixed - Verification Pending until signed-in permitted, refused and cross-regulator uploads are checked on screen.
 
 ## What the reads showed (11:00-11:07 UTC)
 
@@ -24,7 +24,6 @@ Impact:
 - New records only. No existing application, audit entry or assignment is read for change or rewritten.
 - The whole batch succeeds or none of it does.
 - A filing officer can never change the status of, or record a workflow action on, an application they bulk-filed for someone else, whoever it is assigned to later, Super Administrator included.
-- Rows filed in the officer's own name are unaffected.
 - The existing automatic "created" entry still names the applicant; the new entry beside it names the officer. History is not rewritten.
 
 Rollback: remove the two guards and the commit routine and redeploy the previous service. The origin table and its rows are kept as audit history. The rollback grants nothing to signed-in or signed-out roles.
@@ -44,7 +43,7 @@ Before applying, I confirm each backend-rights decision path records a workflow 
 5. Workflow final approval, Institution 360, notifications, Web User deletion: fixes that need no session first, then on-screen checks.
 
 ## Genuine blockers
-- No named QA session can be opened by me. Sign in to the preview as `qa-e4-admin@qa.olras.invalid` and say so, or have a workspace owner or admin send the message.
+- I cannot open a named QA session: sign in to the preview as `qa-e4-admin@qa.olras.invalid` and say so, or have a workspace owner or admin send the message.
 - GitHub's own pipeline result cannot be read from here.
 
 ## Technical details: exact SQL for step 2
@@ -61,8 +60,6 @@ CREATE TABLE public.application_bulk_intake_origin (
 );
 GRANT SELECT, INSERT ON public.application_bulk_intake_origin TO service_role;
 ALTER TABLE public.application_bulk_intake_origin ENABLE ROW LEVEL SECURITY;
-CREATE INDEX application_bulk_intake_origin_filed_by_idx
-  ON public.application_bulk_intake_origin (filed_by);
 
 CREATE FUNCTION public.application_bulk_intake_commit(_actor uuid, _workflow_type text, _rows jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
