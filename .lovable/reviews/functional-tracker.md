@@ -861,3 +861,20 @@ Defects:
 Regression: 2,132/2,132 tests; build clean. Workbook, queue, inventory and evidence register updated (EV-E4-21 to EV-E4-28).
 
 Totals: **85 PASS / 32 Partial / 7 Blocked / 221 Not tested / 24 Frozen** (369).
+
+## Round 11 (3 Dec 2026, 08:20-08:50 UTC): stabilisation group 1 - security closure, no cases executed
+
+No browser case was executed (no QA session; named sign-in refused once, not retried). Totals unchanged: **85 PASS / 32 Partial / 7 Blocked / 221 Not tested / 24 Frozen** (369). Evidence: EV-E4-29.
+
+Defects:
+- DEF-E4-33 (new, Critical): 57 test and timing routines runnable by any signed-in account, two of them able to run any command or empty any table. Fixed (change 0055); effective rights read back; signed-out API calls refused.
+- DEF-E4-31: read rule applied (change 0056); rule and data read back; browser retest pending.
+- DEF-E4-34 (new, High): web-user deletion left half-removed accounts. Code fixed and deployed, 11 tests; database part is package v7 item 4; no live deletion run. 12 existing sign-ins without a profile recorded, untouched (includes qa-e3-reg1).
+- DEF-E4-35 (new, High): Web Users listing returned every account to any holder of user-management view. Fixed and deployed (all-regulators rule), 4 tests. EV-E4-27 no longer reproduces for the QA administrator, who has no regulator assigned.
+- DEF-E4-36 (new, Critical, open): two routines runnable directly by any signed-in account (`supervisory_evidence_source_resolve`, `returns_calculate_metrics`). Exact change in package v7 item 1b, awaiting approval.
+- DEF-E4-37 (new, High, open): the all-regulators rule is enforced only for account management, access requests and Primary User assignment; the shared scope rules and 43 backend functions do not apply it. 50 of 54 staff accounts have no regulator, so the correction is sequenced after regulator assignment (package v7 items 5, 5b).
+
+- DEF-E4-38 (new, High): public complaint filing failed when an extra respondent row was empty. Fixed, deployed, 5 tests; refusal verified by direct call; successful filing not re-run.
+- Monitoring: vulnerability review, Institution 360 business profile and entity-access errors no longer reproduce in the live definitions (not browser-exercised).
+
+Regression: 245 files / 2,156 tests pass; build and typecheck clean; lint baseline in place (7,068 recorded, no new violations allowed).

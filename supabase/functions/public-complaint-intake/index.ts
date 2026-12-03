@@ -16,6 +16,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
+import { screenRespondents } from "./respondentIdentity.ts";
 markPublicFunction('Public consumer market-conduct complaint intake and tracking');
 
 const MAX_PER_CONTACT_PER_HOUR = 5;
@@ -324,7 +325,7 @@ Deno.serve(async (req) => {
       };
     });
 
-    const respondents = (Array.isArray(body.respondents) ? body.respondents : [])
+    const respondentRows = (Array.isArray(body.respondents) ? body.respondents : [])
       .slice(0, 6)
       .map((r: any, i: number) => {
         const ms = clean(r?.match_state, 40).toUpperCase();
@@ -349,6 +350,8 @@ Deno.serve(async (req) => {
           consumer_notes: clean(r?.consumer_notes, 1000) || null,
         };
       });
+    // Empty extra rows are dropped; a row with details but no name is reported, not failed in the database.
+    const { kept: respondents, unnamed: unnamedRespondents } = screenRespondents(respondentRows);
 
     const supportIn = (body.support_declaration ?? {}) as Record<string, unknown>;
     const supportCategories = (Array.isArray(supportIn.categories) ? supportIn.categories : [])
@@ -416,6 +419,7 @@ Deno.serve(async (req) => {
     if (subject.length < 5) errors.subject = "Please give a short summary of your complaint.";
     if (description.length < 30) errors.description = "Please describe what happened (at least 30 characters).";
     if (!respondents.length) errors.respondents = "Please tell us who the complaint is about.";
+    else if (unnamedRespondents > 0) errors.respondents = "Please give a name for each business or person the complaint is about, or remove the empty entry.";
     if (!anonymous) {
       if (!preferredMethod) errors.preferred_method = "Please choose how we should contact you.";
       if (preferredMethod === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.email || "")) {

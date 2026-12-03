@@ -360,3 +360,19 @@
 - [ ] DEF-E4-32 Activity Logs actor name.
 - [ ] QA-B1 post-licence services and return setup: steps in qa-execution-prerequisites.md; wait on an authorised configuration account.
 - [ ] Staff-side steps (access request review, correspondence reply, returns review): wait on the four QA staff accounts.
+
+## Stabilisation and security closure (approved 2026-12-03)
+- [x] Item 1: close test and timing routines to ordinary accounts; verify effective and inherited rights and a refused call.
+- [ ] Item 2: correspondence draft read rule (DEF-E4-31) applied (0056); browser retest as QA Primary User waits on a QA session.
+- [ ] All-regulators sweep: inventory done (EV-E4-29); Web Users listing fixed; shared scope rules + 43 functions wait on staff regulator assignment and approval of v7 items 5/5b.
+- [ ] v7 item 1b (two more directly runnable routines) - awaits owner answer.
+- [ ] Deep security scan re-run and reconciliation.
+- [x] Web-user deletion recoverable and repeatable; failure forced at every stage in tests; audit-link change in package v7 item 4 (awaits approval).
+- [x] Primary User integrity read-only check (no Apex change, containment kept).
+- [ ] AML/CFT critical security check only (freeze kept).
+- [x] Lint baseline (approved): rules unchanged, no new violations, no automatic expansion, CI checks independent.
+- [ ] QA access and cross-regulator prerequisites - waits on owner (QA staff sign-ins, QA-B2, QA-B1 setup).
+- [ ] Functional blockers: complaint filing fixed; three stale; workflow final approval and health monitor need a staff/worker run.
+- [ ] Re-run both security scans; every Critical fixed or contained.
+- [ ] Package v7 items 3-7 with exact statements, impact, rollback (separate approval).
+- [ ] Tracker and workbook reconciled from browser evidence; regression after each group.

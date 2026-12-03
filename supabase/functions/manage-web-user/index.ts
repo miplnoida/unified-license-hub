@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { isQaEmail } from "../_shared/qa-suppression.ts";
+import { deleteWebUser, type Refusal } from "./deleteAccount.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,16 +48,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const notManageable = () => json({ error: "You are not allowed to manage this account", code: "TARGET_NOT_MANAGEABLE" }, 403);
+
+    const { data: targetProfile } = await supabaseAdmin.from("profiles").select("id, licensee_id").eq("id", user_id).maybeSingle();
+
     // S4 (DEF-E4-02): the target account must be one the caller may manage
     // (not a privileged account, not the caller, inside the caller's regulator scope).
-    {
+    // A repeated Delete after the profile is already gone is authorised separately below.
+    if (targetProfile || action !== "delete") {
       const { data: manageable, error: manageErr } = await supabaseAdmin.rpc("sec_can_manage_user", { _actor: caller.id, _target: user_id, _operation: action === "delete" ? "delete" : "edit" });
-      if (manageErr || manageable !== true) {
-        return new Response(JSON.stringify({ error: "You are not allowed to manage this account", code: "TARGET_NOT_MANAGEABLE" }), {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+      if (manageErr || manageable !== true) return notManageable();
     }
 
     if (action === "update") {
@@ -99,20 +102,121 @@ Deno.serve(async (req) => {
     }
 
     if (action === "delete") {
-      // Best-effort cleanup of related rows; auth deletion cascades profiles via FK if configured.
-      await supabaseAdmin.from("entity_user_access" as any).delete().eq("user_id", user_id);
-      await supabaseAdmin.from("user_dynamic_roles" as any).delete().eq("user_id", user_id);
-      const { error: profErr } = await supabaseAdmin.from("profiles").delete().eq("id", user_id);
-      if (profErr) console.error("profile delete:", profErr.message);
-      const { error: authErr } = await supabaseAdmin.auth.admin.deleteUser(user_id);
-      if (authErr) {
-        return new Response(JSON.stringify({ error: authErr.message }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+      const PRIMARY_ROLE = async () => {
+        const { data, error } = await supabaseAdmin.from("entity_membership_roles").select("id").eq("is_primary_representative", true);
+        if (error) throw new Error(error.message);
+        return ((data ?? []) as Array<{ id: string }>).map((r) => r.id);
+      };
+      const openMemberships = async () => {
+        const { data, error } = await supabaseAdmin.from("entity_user_memberships")
+          .select("id, entity_id, membership_role_id, status, effective_to").eq("user_id", user_id)
+          .in("status", ["REQUESTED", "PENDING_VERIFICATION", "VERIFIED", "APPROVED"]);
+        if (error) throw new Error(error.message);
+        return (data ?? []) as Array<{ id: string; entity_id: string; membership_role_id: string; status: string; effective_to: string | null }>;
+      };
+      const count = async (table: string, column: string) => {
+        const { count: n, error } = await supabaseAdmin.from(table).select("*", { count: "exact", head: true }).eq(column, user_id);
+        if (error) throw new Error(error.message);
+        return n ?? 0;
+      };
+
+      // Authority for a repeated Delete, when the profile no longer exists.
+      if (!targetProfile) {
+        const [{ data: mayDelete }, { data: isSuper }] = await Promise.all([
+          supabaseAdmin.rpc("has_permission", { _user_id: caller.id, _module: "user_management", _action: "delete" }),
+          supabaseAdmin.rpc("is_super_admin", { _user_id: caller.id }),
+        ]);
+        if (mayDelete !== true || caller.id === user_id) return notManageable();
+        if (isSuper !== true) {
+          let entities: string[];
+          try {
+            entities = [...new Set((await openMemberships()).map((m) => m.entity_id))];
+          } catch {
+            return notManageable();
+          }
+          const { data: authLookup } = await supabaseAdmin.auth.admin.getUserById(user_id);
+          // A sign-in without a profile, or leftovers the caller does not fully cover: Super Administrator only.
+          if (authLookup?.user) return notManageable();
+          for (const entityId of entities) {
+            const { data: covers, error: coverErr } = await supabaseAdmin.rpc("sec_actor_covers_entity", { _actor: caller.id, _entity_id: entityId });
+            if (coverErr || covers !== true) return notManageable();
+          }
+        }
       }
-      return new Response(JSON.stringify({ success: true }), {
-        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+
+      const outcome = await deleteWebUser({
+        signInExists: async () => {
+          const { data, error } = await supabaseAdmin.auth.admin.getUserById(user_id);
+          if (error && !/not found/i.test(error.message)) throw new Error(error.message);
+          return !!data?.user;
+        },
+        preflight: async (): Promise<Refusal | null> => {
+          // One Primary User per institution: the holder is changed only through the replacement process.
+          const primaryRoles = await PRIMARY_ROLE();
+          const { data: links, error: linkErr } = await supabaseAdmin.from("entity_user_access")
+            .select("id").eq("user_id", user_id).eq("access_type", "primary_user").eq("is_active", true);
+          if (linkErr) throw new Error(linkErr.message);
+          const now = Date.now();
+          const holdsPrimary = (links ?? []).length > 0 || (await openMemberships()).some((m) =>
+            m.status === "APPROVED" && primaryRoles.includes(m.membership_role_id) &&
+            (!m.effective_to || new Date(m.effective_to).getTime() > now));
+          if (holdsPrimary) {
+            return { code: "PRIMARY_USER_HOLDER", message: "This account is the institution's Primary User. Use the Primary User change process first. Nothing was changed." };
+          }
+          // Records that would be removed together with the sign-in are never deleted this way.
+          const owned = (await Promise.all([
+            count("applications", "applicant_id"),
+            count("registrations", "user_id"),
+            count("registration_form_submissions", "user_id"),
+          ])).reduce((a, b) => a + b, 0);
+          if (owned > 0) {
+            return { code: "HAS_BUSINESS_RECORDS", message: "This account owns applications or registrations, which deleting it would remove. Nothing was changed. Deactivate the account instead." };
+          }
+          return null;
+        },
+        removeSignIn: async () => {
+          const { error } = await supabaseAdmin.auth.admin.deleteUser(user_id);
+          if (error && !/not found/i.test(error.message)) throw new Error(error.message);
+        },
+        cleanup: [
+          {
+            stage: "revoke_memberships",
+            run: async () => {
+              const { error } = await supabaseAdmin.from("entity_user_memberships")
+                .update({ status: "REVOKED", revoked_at: new Date().toISOString(), revoked_by: caller.id, revocation_reason: "Account deleted" })
+                .eq("user_id", user_id).in("status", ["REQUESTED", "PENDING_VERIFICATION", "VERIFIED", "APPROVED"]);
+              if (error) throw new Error(error.message);
+            },
+          },
+          {
+            stage: "remove_role_grants",
+            run: async () => {
+              const { error } = await supabaseAdmin.from("sec_user_roles").delete().eq("user_id", user_id);
+              if (error) throw new Error(error.message);
+            },
+          },
+        ],
+        leftovers: async () => {
+          const [profile, links, dynamicRoles, roleGrants, memberships] = await Promise.all([
+            count("profiles", "id"),
+            count("entity_user_access", "user_id"),
+            count("user_dynamic_roles", "user_id"),
+            count("sec_user_roles", "user_id"),
+            openMemberships().then((m) => m.length),
+          ]);
+          const left: string[] = [];
+          if (profile) left.push("account profile");
+          if (links) left.push("institution links");
+          if (dynamicRoles) left.push("roles");
+          if (roleGrants) left.push("role grants");
+          if (memberships) left.push("open memberships");
+          return left;
+        },
       });
+
+      if (outcome.ok) return json({ success: true, state: outcome.state, message: outcome.message, completed: outcome.completed });
+      // Refusals and failures are reported in the body so the screen can show the reason.
+      return json({ error: outcome.message, code: outcome.code, state: outcome.state, stage: outcome.stage, retryable: outcome.retryable, completed: outcome.completed });
     }
 
     return new Response(JSON.stringify({ error: "Unknown action" }), {

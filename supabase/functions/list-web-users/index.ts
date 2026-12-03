@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { institutionIds, visibleProfiles } from "./coverage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,7 +30,7 @@ Deno.serve(async (req) => {
     }
 
     // Optional narrowing to one institution (institution Web Users tab).
-    // Without it the behaviour is unchanged: every account is returned.
+    // Institution accounts are returned only for institutions the caller fully covers (all regulators).
     let licenseeId: string | null = null;
     if (req.method === "POST") {
       const body = await req.json().catch(() => null);
@@ -56,7 +57,32 @@ Deno.serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ profiles }), {
+    // All-regulators rule: Super Administrator, or assigned to every regulator of the institution.
+    // A coverage check that fails or errors counts as not covered.
+    const actor = __authzGate.userId;
+    const { data: superAdmin } = await supabaseAdmin.rpc("is_super_admin", { _user_id: actor });
+    const isSuperAdmin = superAdmin === true;
+    const covered = new Set<string>();
+    if (!isSuperAdmin) {
+      const ids = institutionIds(profiles ?? []);
+      for (let i = 0; i < ids.length; i += 10) {
+        await Promise.all(ids.slice(i, i + 10).map(async (entityId) => {
+          const { data: covers, error: coverErr } = await supabaseAdmin.rpc("sec_actor_covers_entity", { _actor: actor, _entity_id: entityId });
+          if (!coverErr && covers === true) covered.add(entityId);
+        }));
+      }
+      if (licenseeId) {
+        const { data: covers, error: coverErr } = await supabaseAdmin.rpc("sec_actor_covers_entity", { _actor: actor, _entity_id: licenseeId });
+        if (coverErr || covers !== true) {
+          return new Response(JSON.stringify({ error: "This institution is outside your regulator assignments", code: "INSTITUTION_OUT_OF_SCOPE" }), {
+            status: 403,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+    }
+
+    return new Response(JSON.stringify({ profiles: visibleProfiles(profiles ?? [], covered, isSuperAdmin) }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
