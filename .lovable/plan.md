@@ -9,7 +9,6 @@ Your approval note of 11:52 UTC is incorporated below. The project is still in p
 - 1 is N1: approving an access request still attaches whichever account holds the invited email.
 - 1 is the simulated payment: the routine now refuses in production and labels payments "simulated", so the finding should clear on re-scan; I will confirm rather than assume.
 - Primary Users: 92 institutions, 17 have a current Primary User, 18 records in total. The one extra is Apex Commercial Bank (two), unchanged and under containment. No other institution has more than one.
-- Certification stands at 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen.
 
 ## Order of execution
 
@@ -51,7 +50,7 @@ Order: C is applied first. B is applied once its corrected text passes its cance
 - Preserved throughout: business records, regulator assignments, Apex memberships, Primary User containment, the AML/CFT freeze; no external email.
 - Staff-side browser checks need a QA staff session; named sign-in has been refused to me twice.
 - Cross-regulator cases need the second QA regulator.
-- GitHub pipeline results cannot be read from here; I can only report the same checks run locally.
+- GitHub pipeline results cannot be read from here; only local runs of the same checks.
 
 ## Technical details
 
