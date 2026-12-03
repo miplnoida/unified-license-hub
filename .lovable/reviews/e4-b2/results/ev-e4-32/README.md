@@ -33,3 +33,25 @@ Every positive path and every signed-in refusal: second sign-in code step end to
 
 ## Observation
 DEF-E4-67 (Low): manual screenshots of staff screens are public static files under /user-manual/screenshots (synthetic data only).
+
+## Deep scan result of 2026-12-03 14:11 UTC (run against commit 9352d1871 — before the 0066–0070 commit 951e7664d)
+
+- Scan status: **incomplete**; 14 Critical + 70 Warning code findings stored; database scan 0 Critical / 38 Warning / 29 info; dependency and connector scans clear.
+- All 14 Critical entries carry earlier dates (09:03–12:07 UTC) — they were carried over, not re-evaluated against today's fixes. None is new.
+- Mapping of the 14 to fixes already in the code (all remain **Fixed — Verification Pending**; none marked fixed in the scanner):
+  - second sign-in check skipped (5 entries) → DS-2 stage 4, migration 0069 + shared function gate
+  - arbitrary email sending (4 entries) → DS-1 / DEF-E4-65 (caller-controlled recipient and wording stripped for signed-in callers; confirmed present in `dispatch-notification-event`)
+  - invited account claimed by email → N1 / DEF-E4-49, migration 0065
+  - file extraction trusts stored path → DS-5 (object now opened with caller's own storage rights; confirmed present in `document-extract`)
+  - screening provider marked verified → DEF-E4-61, migration 0066
+  - complaint duplicate marking → DEF-E4-62, migration 0068
+  - staff-only guidance readable → DEF-E4-63
+- 10 new Warning entries this run:
+  1. FPA monitoring / initiation log / upcoming-cycles exports accept formulas (3) → **fixed this turn** (DEF-E4-66 extended): 10 further export writers now use `csvSafeText`; guard test in `src/test/csvSafe.test.ts` fails if any future export skips it.
+  2. Legal referral can be inserted already "completed" without an opinion — `application_legal_referrals` insert rule. Open, database change, needs approval.
+  3. `create-web-user`: create permission can grant a supervisor role. Open, needs approval.
+  4. `run-scheduled-reports`: report-run access can run another user's saved report. Open.
+  5. `evaluate-complaint-triage`: triage outside the caller's regulator scope. Open (belongs to all-regulators item E, held).
+  6. `dispatch-notification-event`: a signed-in caller can trigger an event for a record that is not theirs. Open.
+  7. `test-smtp-email`: test send accepts any recipient (2 entries). Open; no test email sent.
+- A fresh deep scan against the current commit is still required before any Critical is treated as cleared.

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { csvSafeText } from '@/lib/csvSafe';
 import { authorizedExport } from '@/lib/rbac/authorizedExport';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
@@ -100,7 +101,7 @@ export function exportCsv(rows: AssessmentRow[]) {
       r.submitted_at ? new Date(r.submitted_at).toLocaleDateString() : '',
       r.determined_at ? new Date(r.determined_at).toLocaleDateString() : '',
     ]
-      .map(v => `"${String(v).replace(/"/g, '""')}"`)
+      .map(v => `"${csvSafeText(String(v)).replace(/"/g, '""')}"`)
       .join(',')
   );
   const csv = [headers.join(','), ...lines].join('\n');

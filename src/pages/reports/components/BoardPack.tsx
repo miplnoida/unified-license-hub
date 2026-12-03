@@ -1,4 +1,5 @@
 import { PermissionGate } from '@/components/auth/PermissionGate';
+import { csvSafeText } from '@/lib/csvSafe';
 import { ReportLetterhead } from './ReportLetterhead';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -64,7 +65,7 @@ export function BoardPack() {
 
   const downloadCsv = () => {
     if (!data) return;
-    const cell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+    const cell = (value: string | number) => `"${csvSafeText(String(value)).replace(/"/g, '""')}"`;
     const lines = [`Scope,${cell(populationLabel)}`, `As of,${cell(new Date().toISOString())}`, 'Basis,Current status of records created within the selected dates', 'Section,Status,Count'];
     data.forEach((s) => {
       lines.push(`${cell(s.title)},Total,${s.total}`);

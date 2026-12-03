@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { csvSafeText } from '@/lib/csvSafe';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -112,7 +113,7 @@ function exportUpcomingCsv(rows: IndividualRole[]) {
       r.next_reassessment_due ? new Date(r.next_reassessment_due).toLocaleDateString() : '',
       r.next_reassessment_due ? daysUntil(r.next_reassessment_due) : '',
     ]
-      .map(v => `"${String(v).replace(/"/g, '""')}"`)
+      .map(v => `"${csvSafeText(String(v)).replace(/"/g, '""')}"`)
       .join(',')
   );
   const csv = [headers.join(','), ...lines].join('\n');

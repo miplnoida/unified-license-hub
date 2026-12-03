@@ -1,4 +1,5 @@
 import { formatBaseMoney } from '@/lib/money';
+import { csvSafeText } from '@/lib/csvSafe';
 import { useParams, Link } from 'react-router-dom';
 import { objectRoute } from '@/lib/routes/objectRoutes';
 import { useEntityHistoricalProfile, useEvaluateStressForReturn, useEntityAuditHistory } from '@/hooks/usePrudentialSupervision';
@@ -84,7 +85,7 @@ function toCsv(rows: Array<Record<string, any>>): string {
   const headers = Array.from(headerSet);
   const esc = (v: any) => {
     if (v == null) return '';
-    const s = String(v);
+    const s = csvSafeText(String(v));
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [headers.join(','), ...rows.map((r) => headers.map((h) => esc(r[h])).join(','))].join('\n');

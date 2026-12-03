@@ -5,6 +5,7 @@
  * `notification_feed` RPC. There is no hardcoded notification data here.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { csvSafeText } from '@/lib/csvSafe';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -130,7 +131,7 @@ export default function NotificationCenter() {
     const list = (data || []) as Array<Record<string, string | null>>;
     if (list.length === 0) { toast.error('There is nothing to export'); return; }
     const header = ['Date', 'Severity', 'Category', 'Module', 'Type', 'Title', 'Message', 'Reference', 'Status'];
-    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = (v: unknown) => `"${csvSafeText(String(v ?? '')).replace(/"/g, '""')}"`;
     const csv = [
       header.join(','),
       ...list.map(r => [

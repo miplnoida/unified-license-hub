@@ -6,6 +6,7 @@
  * the regulator to the exact queue state they left.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { csvSafeText } from '@/lib/csvSafe';
 import { useSearchParams } from 'react-router-dom';
 import {
   DEFAULT_PAGE_SIZE, emptyGridState,
@@ -245,7 +246,7 @@ export function exportRowsToCsv<T>(
 ): void {
   const cols = columns.filter((c) => c.exportable !== false && !!c.accessor && c.id !== 'actions');
   const escape = (v: unknown) => {
-    const s = v === null || v === undefined || typeof v === 'object' ? '' : String(v);
+    const s = v === null || v === undefined || typeof v === 'object' ? '' : csvSafeText(String(v));
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const csv = [

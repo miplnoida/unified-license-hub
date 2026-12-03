@@ -23,3 +23,24 @@ describe('spreadsheet exports never carry a runnable formula', () => {
     expect(escapeCsv('=A1,"B"')).toBe(`"'=A1,""B"""`);
   });
 });
+
+describe('every screen that downloads a spreadsheet file uses the formula-safe writer', () => {
+  // Files that mention the CSV type only to accept uploads or to offer a fixed, record-free template.
+  const NOT_AN_EXPORT_OF_RECORDS = new Set([
+    'src/lib/secureFileUpload.ts',
+    'src/lib/fileValidation.ts',
+    'src/pages/admin/BulkIntake.tsx',
+    'src/pages/complaints/BulkIntake.tsx',
+  ]);
+  const SAFE_WRITER = /csvSafeText|sanitizeCsvValue|escapeCsv|inventoryCsv|applicationsExport/;
+  const sources = import.meta.glob('/src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+  it('finds no export that writes record text unprotected', () => {
+    const unprotected = Object.entries(sources)
+      .map(([path, text]) => [path.replace(/^\//, ''), text] as const)
+      .filter(([path]) => !/\.(test|spec)\.tsx?$/.test(path) && !NOT_AN_EXPORT_OF_RECORDS.has(path))
+      .filter(([, text]) => text.includes('text/csv') && !SAFE_WRITER.test(text))
+      .map(([path]) => path);
+    expect(unprotected).toEqual([]);
+  });
+});

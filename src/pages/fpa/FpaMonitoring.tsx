@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { csvSafeText } from '@/lib/csvSafe';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -92,7 +93,7 @@ function convertToCSV(rows: Record<string, unknown>[]): string {
   const lines = rows.map((row) =>
     keys.map((k) => {
       const val = row[k] ?? '';
-      const str = String(val).replace(/"/g, '""');
+      const str = csvSafeText(String(val)).replace(/"/g, '""');
       return `"${str}"`;
     }).join(',')
   );

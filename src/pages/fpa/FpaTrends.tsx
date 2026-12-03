@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { csvSafeText } from '@/lib/csvSafe';
 import { useQuery } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -405,7 +406,7 @@ export default function FpaTrends() {
       return;
     }
     const lines: string[] = [];
-    const esc = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`;
+    const esc = (v: unknown) => `"${csvSafeText(String(v)).replace(/"/g, '""')}"`;
     const row = (...cells: unknown[]) => lines.push(cells.map(esc).join(','));
 
     lines.push(`Fit & Proper — MI Summary,Generated ${new Date().toISOString()}`);

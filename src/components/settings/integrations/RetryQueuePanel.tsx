@@ -8,6 +8,7 @@
  * retry can never create a second external record.
  */
 import { useMemo, useState } from 'react';
+import { csvSafeText } from '@/lib/csvSafe';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -100,7 +101,7 @@ function toCsv(rows: Record<string, unknown>[]): string {
   if (rows.length === 0) return '';
   const cols = Object.keys(rows[0]);
   const esc = (v: unknown) =>
-    `"${String(v ?? '').replace(/"/g, '""').replace(/\n/g, ' ')}"`;
+    `"${csvSafeText(String(v ?? '')).replace(/"/g, '""').replace(/\n/g, ' ')}"`;
   return [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
 }
 

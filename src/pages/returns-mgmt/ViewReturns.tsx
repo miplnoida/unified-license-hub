@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { csvSafeText } from '@/lib/csvSafe';
 import {
   fetchCanonicalReturnsSummary,
   type CanonicalReturnsSummary,
@@ -297,7 +298,7 @@ export default function ViewReturns() {
                       return;
                     }
                     const headers = ['Reference', 'Licensee Name', 'Return Type', 'Period Start', 'Period End', 'Submission Date', 'Status'];
-                    const escape = (v: string) => `"${(v ?? '').replace(/"/g, '""')}"`;
+                    const escape = (v: string) => `"${csvSafeText(v ?? '').replace(/"/g, '""')}"`;
                     const rows = filtered.map(r => [
                       r.unique_id || '',
                       getLicenseeName(r),
