@@ -898,6 +898,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
       setPreviewState(null);
       queryClient.invalidateQueries({ queryKey: ['workflow_instances'] });
       queryClient.invalidateQueries({ queryKey: ['approval_actions'] });
+      queryClient.invalidateQueries({ queryKey: ['application-licensing-readiness'] });
       queryClient.invalidateQueries({ queryKey: ['user_can_act_on_workflow_step'] });
       queryClient.invalidateQueries({ queryKey: entityType === 'registration' ? ['registrations'] : ['applications'] });
       onStatusChange?.();

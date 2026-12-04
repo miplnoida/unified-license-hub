@@ -396,7 +396,15 @@ Deno.serve(async (req) => {
 
     if (rpcErr) {
       return new Response(
-        JSON.stringify({ error: "Failed to submit application: " + rpcErr.message }),
+        JSON.stringify(
+          /^REQUIRED_FORMS_INCOMPLETE:/.test(rpcErr.message ?? "")
+            ? {
+                error: "Required forms are not complete — " +
+                  String(rpcErr.message).replace(/^REQUIRED_FORMS_INCOMPLETE:\s*/, ""),
+                code: "REQUIRED_FORMS_INCOMPLETE",
+              }
+            : { error: "Failed to submit application: " + rpcErr.message },
+        ),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

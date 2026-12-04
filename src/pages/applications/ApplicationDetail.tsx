@@ -62,6 +62,7 @@ import { LicenseAppealPanel } from '@/components/appeals/LicenseAppealPanel';
 import { ReinstatedAfterAppealBanner } from '@/components/appeals/ReinstatedAfterAppealBanner';
 
 import { DecisionGatesBanner } from '@/components/decision-gates/DecisionGatesBanner';
+import { LicensingReadinessPanel } from '@/components/applications/LicensingReadinessPanel';
 import { ConfigurableDecisionActions } from '@/components/applications/ConfigurableDecisionActions';
 import { ApproverDecisionView } from '@/components/applications/ApproverDecisionView';
 import { SubmissionAcknowledgementPanel } from '@/components/applications/SubmissionAcknowledgementPanel';
@@ -841,6 +842,9 @@ export default function ApplicationDetail() {
 
         {isOwner && <LicenseStatusBanner />}
         {isInternal && <DecisionGatesBanner applicationId={app.id} />}
+        {isInternal && !!app.submitted_at && !['approved', 'rejected', 'cancelled', 'withdrawn'].includes(app.status) && (
+          <LicensingReadinessPanel applicationId={app.id} />
+        )}
 
 
         <ReinstatedAfterAppealBanner applicationId={app.id} status={app.status} />

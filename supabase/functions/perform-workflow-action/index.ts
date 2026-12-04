@@ -340,7 +340,13 @@ export async function handler(req: Request): Promise<Response> {
       const finalResult = (finalRpc || {}) as Record<string, unknown>;
       if (finalResult.error) {
         const status = typeof finalResult.http === "number" ? (finalResult.http as number) : 422;
-        return errorResponse(req, status, String(finalResult.error), String(finalResult.code || "BUSINESS_ERROR"));
+        // Pass the per-gate readiness through so the approver sees which
+        // prerequisite is blocking, not only the generic sentence.
+        return jsonResponse(req, status, {
+          error: String(finalResult.error),
+          code: String(finalResult.code || "BUSINESS_ERROR"),
+          ...(finalResult.readiness !== undefined ? { readiness: finalResult.readiness } : {}),
+        });
       }
 
       // Approval is now committed in DB. Provision the licensee web user.

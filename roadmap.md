@@ -441,3 +441,10 @@
 - [ ] S7 exact text and screen list; item E waits on regulator assignments by a person.
 - [ ] Fresh deep scan reconciliation; signed-in checks in `e4-b2/qa-analyst-checklist.md` section 5 - wait on a QA session.
 - [ ] GitHub pipeline result - not readable from here; owner to confirm the run for the pushed commit.
+
+## Licensing lifecycle fixes (approved 2026-12-04 05:04 UTC)
+- [x] Change 0071: server form requirements, RFI respond right, single editability rule, repeat-submit guard, dormant payment rules (DEF-E4-68..71); self-test passed and rolled back.
+- [x] Approval service returns gate detail; readiness panel on the application page; submission service reports unanswered required forms.
+- [x] Repair and undo statements for APP-2026-002022 written, not applied - waits on owner approval.
+- [ ] Browser run of the eight scenarios with QA accounts - waits on a QA session (applicant, officer, approver on QA-B1).
+- [ ] Licence type label is not refreshed when classification changes without a new label - owner decision.

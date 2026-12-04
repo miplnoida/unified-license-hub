@@ -59418,7 +59418,15 @@ export type Database = {
         Args: { _appeal_id: string; _user_id: string }
         Returns: Json
       }
+      application_applicant_can_edit: {
+        Args: { _application_id: string }
+        Returns: boolean
+      }
       application_blockers: { Args: { _application_id: string }; Returns: Json }
+      application_can_respond_rfi: {
+        Args: { _application_id: string; _user: string }
+        Returns: boolean
+      }
       application_case: {
         Args: { _application_id: string; _audience?: string }
         Returns: Json
@@ -59468,6 +59476,10 @@ export type Database = {
         Returns: boolean
       }
       application_licensing_readiness: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
+      application_licensing_readiness_view: {
         Args: { _application_id: string }
         Returns: Json
       }
