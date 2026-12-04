@@ -59,18 +59,18 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 - Staff: approver sees the exact blocking gate. Staff edit permission is unchanged.
 - Existing records: no rows are rewritten by the fixes. Applications already under review become correctly locked.
 - Risk: drafts whose stored regulator differs from the sector's owner get forms re-resolved on the next classification change; answers are archived, never deleted.
-- Primary User containment, Apex memberships, maker-checker separation, second sign-in gate and AML/CFT freeze are untouched.
+- Primary User containment, Apex memberships, maker-checker, second sign-in gate and AML/CFT freeze untouched.
 
 ## Regression scenarios
-1. New application, sector owned by a different regulator than the applicant's default: requirement rows exist before and after submission; all seven gates pass; final approval succeeds and issues the licence.
-2. Required form unanswered: submission refused with the form named.
-3. Final approval with a real blocker: approver sees the gate name and reason on screen and in the refusal.
-4. RFI raised at step 1 (submitted) and at a later step (in progress): applicant can respond in both; unrelated applicant and uncovered institution user refused; second answer to the same item refused; closed RFI refused.
-5. Under review: classification change, draft save, form response insert/update/delete and repeat submit all refused through the screen and through direct calls.
-6. RFI open or correction requested: edits accepted; after resubmission refused again; closing one of two open RFIs keeps it editable, closing the last locks it.
-7. Double-click and retried submit produce one submission, one acknowledgement, one workflow instance.
+1. Sector owned by a different regulator than the applicant's default: requirement rows exist at submission; all gates pass; final approval issues the licence.
+2. Required form unanswered: submission refused, form named.
+3. Real blocker at final approval: approver sees gate name and reason.
+4. RFI raised at step 1 and at a later step: applicant can respond in both; unrelated applicant, uncovered institution user, repeat answer and closed RFI are refused.
+5. Under review: classification change, draft save, form response changes and repeat submit refused on screen and by direct call.
+6. Correction outstanding: edits accepted; refused again after resubmission; closing one of two open RFIs keeps it editable, closing the last locks it.
+7. Double-click or retried submit: one submission, one acknowledgement, one workflow instance.
 8. Post-licence requests, renewals and maker-checker refusals behave as before.
-Positive journeys run in the browser with QA accounts; direct calls only for the refusal cases.
+Positive journeys run in the browser with QA accounts; direct calls only for refusal cases.
 
 ## Needs your separate decision
 - **Repair of APP-2026-002022** (a business record): relink the pending requirement to the existing submitted response, restore the archived answers to their original place, remove the stray post-submission draft response, correct the stale licence type label. Exact statements and rollback will be shared first. Alternative: leave it untouched and test on a fresh application.
