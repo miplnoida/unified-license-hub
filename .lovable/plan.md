@@ -28,7 +28,7 @@ After submission the applicant account changed the classification three more tim
 ### Confirmed root cause
 The response routine and the response access rule both require the applicant to be allowed to change the application. That permission is refused whenever the application is "in progress" with a submission date (under review). Raising an RFI switches the application to "information requested" only when the status is submitted, under review or clarification requested. Once the first workflow step is completed the status is "in progress", so the switch never happens and the applicant is refused with "Not authorised to respond to this information request".
 
-Live confirmation: this application's RFI was raised at 12:47 while "in progress", status never changed, zero responses, closed at 12:53. The four earlier RFIs that received responses were all raised while "submitted".
+Live confirmation: this application's RFI was raised at 12:47 while "in progress"; the status never changed, there are zero responses, and it was closed at 12:53. The four earlier RFIs on other applications all received responses.
 
 ### Proposed permanent fix
 - Decide RFI response rights with a dedicated check: the caller is the applicant (or an institution user holding the existing "respond to RFI" capability) for that application, and the RFI is open. Staff permissions unchanged. No widening of general edit rights.
@@ -55,7 +55,7 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 - Screens: replace inline status lists with the one shared rule that mirrors the server function.
 
 ## Impact
-- Applicants: no change before submission; locked after submission; can answer RFIs at any review step; editing reopens only while a correction is outstanding.
+- Applicants: unchanged before submission; locked after; can answer RFIs at any review step; editing reopens only while a correction is outstanding.
 - Staff: approver sees the exact blocking gate. Staff edit permission is unchanged.
 - Existing records: no rows are rewritten by the fixes. Applications already under review become correctly locked.
 - Risk: drafts whose stored regulator differs from the sector's owner get forms re-resolved on the next classification change; answers are archived, never deleted.
@@ -77,7 +77,7 @@ Positive journeys run in the browser with QA accounts; direct calls only for the
 - **Related observation, not confirmed as exploitable:** the payments access rule lets a user move their own pending payment to "completed" directly. Guards may exist elsewhere; I recommend verifying this in the same work since submission depends on a completed payment.
 
 ## Technical details
-- Database (one migration; rollback never reopens the edit gaps): `application_classification_update`, `application_resolve_form_set` caller regulator, `submit_application` (pin + reconcile + submitted_at guard), `application_licensing_readiness` (reconcile first; becomes volatile), `application_rfi_submit_response`, RLS `application_rfi_responses_write`, `trg_application_rfi_open_sets_info_requested`, `application_rfi_close`, new `application_applicant_can_edit(uuid)` and `application_can_respond_rfi(uuid, uuid)`, BEFORE trigger on `form_responses` for `entity_type = 'application'`, `set_application_fp_subject`, `set_application_establishment_target`, `resolve_application_form_version`. `can_mutate_application` and `application_draft_save` reuse the new predicate.
-- Edge functions: `perform-workflow-action` (return `readiness` in the refusal body), `verify-and-submit` (completeness from requirement rows; drop reliance on `data.form_template_ids`).
-- Screens: `src/pages/NewApplication.tsx` (remove client `form_template_ids` writes at lines 1397 and 1501; use applicant-aware rule), `src/pages/applications/ApplicationDetail.tsx`, `ApplicationsList.tsx`, `src/lib/applicationStatus.ts`, `src/components/applications/WorkflowPanel.tsx`, new readiness panel, `ApplicationRfiTab.tsx` error text.
-- Tests: rolled-back database self-tests for scenarios 2, 4, 5, 6, 7; unit tests for the shared editability rule and refusal message; browser runs for 1, 3, 4, 6.
+- Database (one migration; rollback never reopens the edit gaps): `application_classification_update`, `submit_application`, `application_licensing_readiness`, `application_rfi_submit_response`, `application_rfi_close`, `trg_application_rfi_open_sets_info_requested`, rule `application_rfi_responses_write`, new `application_applicant_can_edit` and `application_can_respond_rfi`, guard trigger on `form_responses`, `set_application_fp_subject`, `set_application_establishment_target`, `resolve_application_form_version`; `can_mutate_application` and `application_draft_save` reuse the new predicate.
+- Services: `perform-workflow-action` (return `readiness`), `verify-and-submit` (completeness from requirement rows).
+- Screens: `NewApplication.tsx` (client form list at lines 1397, 1501), `ApplicationDetail.tsx`, `ApplicationsList.tsx`, `applicationStatus.ts`, `WorkflowPanel.tsx`, `ApplicationRfiTab.tsx`, new readiness panel.
+- Tests: rolled-back database self-tests for scenarios 2, 4, 5, 6, 7; unit tests for the editability rule and refusal message; browser runs for 1, 3, 4, 6.
