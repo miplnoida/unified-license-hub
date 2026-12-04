@@ -1,4 +1,7 @@
--- APP-2026-002022 repair. NOT APPLIED. Needs separate owner approval.
+-- APP-2026-002022 repair. Statements 1 and 2 APPLIED 4 Dec 2026 (owner-approved plan). Statement 3 NOT applied.
+-- Read-back: requirement 08ff0c8e SUBMITTED -> response a4399028; forms_data[75f8e526] = 82 answers, identical to the
+-- submitted response; retired_forms_data = {}; checksums of the other 59 applications, their requirements and all
+-- form responses unchanged (3c23fdfe... / fcbc3a29... / b160b86e...).
 -- Before-state (4 Dec 2026 05:20 UTC): requirement 08ff0c8e PENDING / unlinked;
 -- data.forms_data = {}; answers for form 75f8e526 sit in data.retired_forms_data and are
 -- byte-identical to submitted response a4399028; stray draft response 9852e342 (unrelated

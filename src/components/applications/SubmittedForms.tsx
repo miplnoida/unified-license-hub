@@ -21,9 +21,11 @@ interface SingleFormViewerProps {
   applicationStatus?: string;
   originalData?: Record<string, any>;
   focusSectionId?: string | null;
+  /** Shown above a read-only form that has no answers, so it is never mistaken for a blank submission. */
+  emptyAnswersNotice?: string | null;
 }
 
-function SingleFormViewer({ templateId, formData, versionId, editable, onSave, saving, applicationStatus, originalData, focusSectionId }: SingleFormViewerProps) {
+function SingleFormViewer({ templateId, formData, versionId, editable, onSave, saving, applicationStatus, originalData, focusSectionId, emptyAnswersNotice }: SingleFormViewerProps) {
   const { data: template, isLoading: tLoading } = useFormTemplate(templateId);
   const { data: latestVersion, isLoading: lvLoading } = useLatestPublishedVersion(templateId);
   // Prefer the EXACT version the applicant originally submitted on — its field
@@ -69,8 +71,13 @@ function SingleFormViewer({ templateId, formData, versionId, editable, onSave, s
           You have unsaved changes in this form. Save the form before resubmitting, otherwise your edits will not reach the reviewer.
         </div>
       )}
+      {!editable && emptyAnswersNotice && Object.keys(formData || {}).length === 0 && (
+        <div role="status" className="rounded-md border border-amber-400 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+          {emptyAnswersNotice}
+        </div>
+      )}
       <FormRenderer
-        key={`${templateId}:${resolvedVersionId || 'latest'}`}
+        key={`${templateId}:${resolvedVersionId || 'latest'}${!editable && Object.keys(formData || {}).length === 0 ? ':empty' : ''}`}
         formName={template.name}
         sections={sections}
         initialData={formData}
@@ -111,6 +118,8 @@ interface SubmittedFormsProps {
   /** Form to open (from a prerequisite link), and the section to show within it. */
   openTemplateId?: string | null;
   focusSectionId?: string | null;
+  /** Read-only views: message for a listed form with no answers. */
+  emptyAnswersNotice?: string | null;
 }
 
 export function SubmittedForms({
@@ -126,6 +135,7 @@ export function SubmittedForms({
   onAllFormsCompleted,
   openTemplateId,
   focusSectionId,
+  emptyAnswersNotice,
 }: SubmittedFormsProps) {
   const getTimestamp = (value?: string | null) => {
     if (!value) return Number.NEGATIVE_INFINITY;
@@ -212,6 +222,7 @@ export function SubmittedForms({
   if (formTemplateIds.length === 1) {
     return (
       <SingleFormViewer
+          emptyAnswersNotice={emptyAnswersNotice}
         templateId={formTemplateIds[0]}
         formData={formsData[formTemplateIds[0]] || {}}
         versionId={formVersionIds[formTemplateIds[0]] || null}
@@ -283,6 +294,7 @@ export function SubmittedForms({
               </AccordionTrigger>
               <AccordionContent>
                 <SingleFormViewer
+          emptyAnswersNotice={emptyAnswersNotice}
                   templateId={tid}
                   formData={formsData[tid] || {}}
                   versionId={formVersionIds[tid] || null}

@@ -59556,6 +59556,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      application_submitted_form_answers: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
       application_triage_update: {
         Args: {
           _application_ids: string[]

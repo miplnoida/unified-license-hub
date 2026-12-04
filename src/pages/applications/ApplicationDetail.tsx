@@ -44,7 +44,8 @@ import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { applicationRecordAction, applicationDraftSave, applicationClassificationUpdate } from '@/lib/applicationGovernedOps';
 import { useIsPreLicensee } from '@/hooks/useUserPermissions';
 import { resolveWorkflowApproval } from '@/lib/workflowApprovalResolver';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchSubmittedFormAnswers, mergeSubmittedFormAnswers, templatesMissingAnswers } from '@/lib/submittedFormAnswers';
 import { toast } from 'sonner';
 import { APPLICATION_STATUS_LABELS, ApplicationStatus, INTERNAL_ROLES } from '@/types/platform';
 import { markApplicationInProgressIfDraft, normalizeApplicationStatus, isApplicantEditable, getApplicationDisplayStatus } from '@/lib/applicationStatus';
@@ -219,6 +220,28 @@ export default function ApplicationDetail() {
   const legacyRenewalFallback: boolean = !!appData?.legacy_renewal_fallback;
   const hasRenewalDiff = isRenewalApplication && !!originalFormsData && Object.keys(originalFormsData).length > 0;
   const hasSubmittedForms = formTemplateIds.length > 0;
+
+  // Same rule as before, named so the read-only view can share it.
+  const formsEditable = !!app && !forceReadOnlyView && !!isOwner && (app.status === 'draft' || app.status === 'in_progress' || app.status === 'resubmission_requested' || app.status === 'query_raised' || app.status === 'info_requested' || app.status === 'returned_for_correction') && isApplicantEditable(app as any);
+
+  // Read-only view: where the working copy holds nothing for a listed form, show the
+  // applicant's submitted record as confirmed by the server. Editing is untouched.
+  const formsMissingAnswers = templatesMissingAnswers(formTemplateIds, formsData);
+  const submittedAnswersQuery = useQuery({
+    queryKey: ['application-submitted-form-answers', id, (app as any)?.updated_at ?? null],
+    queryFn: () => fetchSubmittedFormAnswers(id as string),
+    enabled: !!id && !!app && !formsEditable && formsMissingAnswers.length > 0,
+  });
+  const displayFormsData = formsEditable
+    ? formsData
+    : mergeSubmittedFormAnswers(formTemplateIds, formsData, submittedAnswersQuery.data);
+  const formsAnswersNotice = formsEditable || formsMissingAnswers.length === 0
+    ? null
+    : submittedAnswersQuery.isLoading
+      ? 'Loading submitted answers...'
+      : submittedAnswersQuery.isError
+        ? 'The submitted answers for this form could not be loaded. Reload the page; if this continues, the answers have not been lost and can be recovered from the submitted record.'
+        : 'No answers are stored for this form on this application.';
 
   const taxonomyEditable = !!app
     && !forceReadOnlyView
@@ -1095,14 +1118,15 @@ export default function ApplicationDetail() {
                       )}
                     <SubmittedForms
                       formTemplateIds={formTemplateIds}
-                      formsData={formsData}
+                      formsData={displayFormsData}
+                      emptyAnswersNotice={formsAnswersNotice}
                       formVersionIds={formVersionIds}
                       openTemplateId={focusFormParam}
                       focusSectionId={focusSectionParam}
                       originalFormsData={hasRenewalDiff ? originalFormsData : undefined}
                       formMeta={(appData.form_meta as Record<string, { saved_at?: string | null; submitted_at?: string | null; updated_at?: string | null; created_at?: string | null }>) || {}}
                       applicationStatus={app.status}
-                      editable={!forceReadOnlyView && isOwner && (app.status === 'draft' || app.status === 'in_progress' || app.status === 'resubmission_requested' || app.status === 'query_raised' || app.status === 'info_requested' || app.status === 'returned_for_correction') && isApplicantEditable(app as any)}
+                      editable={formsEditable}
                       onSave={async (templateId, data, versionId) => {
                         const updatedFormsData = { ...formsData, [templateId]: data };
                         const updatedFormVersionIds = versionId
