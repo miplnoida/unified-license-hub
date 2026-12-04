@@ -121,7 +121,7 @@ const WIZARD_STEPS: { key: WizardStep; label: string; icon: React.ReactNode }[] 
   { key: 'payment', label: 'Payment & Submit', icon: <CreditCard className="h-4 w-4" /> },
 ];
 
-export default function NewApplication() {
+function NewApplicationWizard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -145,6 +145,13 @@ export default function NewApplication() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [formProgressMap, setFormProgressMap] = useState<Record<string, FormProgress>>({});
   const [applicationId, setApplicationId] = useState<string | null>(null);
+  // One-time token for this wizard's "create" request: a double click or retry
+  // returns the application this attempt already created instead of a duplicate.
+  const createRequestTokenRef = useRef<string>(
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
   const [appStatus, setAppStatus] = useState<string>('draft');
   const [saving, setSaving] = useState(false);
   const { data: reviewSettings } = useReviewSettings();
@@ -778,7 +785,7 @@ export default function NewApplication() {
           params.delete('mode');
           const query = params.toString();
           const cleanPath = continueIdFromPath ? '/applications/new' : location.pathname;
-          navigate(query ? `${cleanPath}?${query}` : cleanPath, { replace: true });
+          navigate(query ? `${cleanPath}?${query}` : cleanPath, { replace: true, state: { keepWizard: true } });
           return;
         }
 
@@ -1161,17 +1168,25 @@ export default function NewApplication() {
     };
   };
 
-  /** Server pins the authoritative package / forms / versions for the draft. */
-  const syncServerFormApplicability = async (appId: string) => {
+  /**
+   * Server validates the classification, pins the authoritative package / forms /
+   * versions and archives answers that no longer apply. It is the only place an
+   * application's sector, sub-sector or category changes; a failure stops the step.
+   */
+  const syncServerFormApplicability = async (appId: string, licenseType?: string): Promise<boolean> => {
     try {
       await applicationClassificationUpdate({
         applicationId: appId,
         sectorId: selectedSector,
         subSectorId: selectedSubSector,
         categoryId: selectedCategory,
+        licenseType: licenseType || null,
       });
+      return true;
     } catch (err) {
       console.warn('[NewApplication] server form applicability sync failed', err);
+      toast.error('The selected sector and category could not be applied: ' + friendlyApplicationError(err, 'Unknown error'));
+      return false;
     }
   };
 
@@ -1187,23 +1202,20 @@ export default function NewApplication() {
         .maybeSingle();
       const payload = buildDraftPayload((existing as any)?.data || null);
       try {
-        await applicationDraftSave({
-          applicationId,
-          data: payload.data as any,
-          licenseType: payload.license_type,
-          regulatorId: payload.regulator_id,
-        });
+        // Classification keys in this save are ignored by the server for an already
+        // classified application; the classification step below applies them.
+        await applicationDraftSave({ applicationId, data: payload.data as any });
       } catch (error: any) {
         toast.error('Failed to update draft: ' + friendlyApplicationError(error, 'Unknown error'));
         return null;
       }
-      await syncServerFormApplicability(applicationId);
+      if (!(await syncServerFormApplicability(applicationId, payload.license_type))) return null;
       return applicationId;
     } else {
       const payload = buildDraftPayload(null);
       const { data, error } = await (supabase as any).rpc('create_application_draft', {
         _license_type: payload.license_type,
-        _data: payload.data,
+        _data: { ...payload.data, client_request_id: createRequestTokenRef.current },
         _regulator_id: payload.regulator_id,
       });
       if (error) {
@@ -1217,7 +1229,7 @@ export default function NewApplication() {
       }
       const newId = (data as any).id as string;
       setApplicationId(newId);
-      await syncServerFormApplicability(newId);
+      if (!(await syncServerFormApplicability(newId, payload.license_type))) return null;
       // `application.created` is written canonically by the DB trigger on
       // public.applications (tg_applications_audit). No frontend log needed.
       return newId;
@@ -1381,22 +1393,13 @@ export default function NewApplication() {
     if (applicationId) {
       setSaving(true);
       try {
-        const existingApp = await supabase.from('applications').select('data').eq('id', applicationId).single();
-        if (existingApp.error) throw existingApp.error;
-
-        const existingVersionIds = (existingApp.data?.data as any)?.form_version_ids || {};
+        // Only this form's answers are sent: the server merges them into the
+        // application and keeps every other form, the classification and the form list.
         await applicationDraftSave({
           applicationId,
           data: {
-            sector_id: selectedSector,
-            sub_sector_id: selectedSubSector,
-            category_id: selectedCategory,
-            sector_name: sectorObj?.name,
-            sub_sector_name: subSectorObj?.name,
-            category_name: categoryObj?.name,
-            form_template_ids: matchedTemplates.map(t => t.id),
-            form_version_ids: { ...existingVersionIds, ...(resolvedVersionId ? { [activeFormTemplateId]: resolvedVersionId } : {}) },
-            forms_data: { ...Object.fromEntries(Object.entries(formProgressMap).map(([k, v]) => [k, v.data])), [activeFormTemplateId]: data },
+            form_version_ids: resolvedVersionId ? { [activeFormTemplateId]: resolvedVersionId } : {},
+            forms_data: { [activeFormTemplateId]: data },
           } as any,
         });
 
@@ -1485,22 +1488,13 @@ export default function NewApplication() {
           if (insertRespErr) throw insertRespErr;
         }
 
-        const existingApp2 = await supabase.from('applications').select('data').eq('id', applicationId).single();
-        if (existingApp2.error) throw existingApp2.error;
-
-        const existingVersionIds2 = (existingApp2.data?.data as any)?.form_version_ids || {};
+        // Only this form's answers are sent: the server merges them into the
+        // application and keeps every other form, the classification and the form list.
         await applicationDraftSave({
           applicationId,
           data: {
-            sector_id: selectedSector,
-            sub_sector_id: selectedSubSector,
-            category_id: selectedCategory,
-            sector_name: sectorObj?.name,
-            sub_sector_name: subSectorObj?.name,
-            category_name: categoryObj?.name,
-            form_template_ids: matchedTemplates.map(t => t.id),
-            form_version_ids: { ...existingVersionIds2, [activeFormTemplateId]: resolvedVersionId },
-            forms_data: { ...Object.fromEntries(Object.entries(formProgressMap).map(([k, v]) => [k, v.data])), [activeFormTemplateId]: data },
+            form_version_ids: resolvedVersionId ? { [activeFormTemplateId]: resolvedVersionId } : {},
+            forms_data: { [activeFormTemplateId]: data },
           } as any,
         });
 
@@ -1773,7 +1767,7 @@ export default function NewApplication() {
         params.delete('step');
         params.delete('mode');
         const query = params.toString();
-        navigate(query ? `${location.pathname}?${query}` : location.pathname, { replace: true });
+        navigate(query ? `${location.pathname}?${query}` : location.pathname, { replace: true, state: { keepWizard: true } });
         toast.error('This request is closed and cannot be submitted. Please start a new request.');
         return;
       }
@@ -2666,4 +2660,25 @@ export default function NewApplication() {
       )}
     </DashboardLayout>
   );
+}
+
+/**
+ * One wizard instance per application. When the address stops naming the
+ * application the wizard was bound to (the user clicked "New Application", or
+ * opened a different application), the wizard is rebuilt from scratch, so no
+ * ID, selection or answer of the previous application can reach another one.
+ */
+export default function NewApplication() {
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const boundId =
+    location.pathname.match(/^\/applications\/([^/]+)\/continue$/)?.[1] || searchParams.get('draft') || null;
+  const previousBoundIdRef = useRef<string | null>(boundId);
+  const instanceRef = useRef(0);
+  if (previousBoundIdRef.current !== boundId) {
+    const keepWizard = (location.state as { keepWizard?: boolean } | null)?.keepWizard === true;
+    if (previousBoundIdRef.current && !keepWizard) instanceRef.current += 1;
+    previousBoundIdRef.current = boundId;
+  }
+  return <NewApplicationWizard key={instanceRef.current} />;
 }

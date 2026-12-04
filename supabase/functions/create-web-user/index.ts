@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
         const { data: mappedRows } = dynamicRoleIds.length
           ? await supabaseAdmin.from("roles").select("system_role").in("id", dynamicRoleIds)
           : { data: [] as { system_role: string | null }[] };
-        const backed = (mappedRows ?? []).some((r: any) => String(r?.system_role ?? "") === String(role));
+        const backed = (mappedRows ?? []).some((r: { system_role: string | null }) => String(r?.system_role ?? "") === String(role));
         if (!backed) {
           return new Response(JSON.stringify({ error: "You are not allowed to create an account at this level", code: "LEVEL_NOT_GRANTABLE" }), {
             status: 403,

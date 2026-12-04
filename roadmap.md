@@ -493,3 +493,5 @@
 - [x] Reconciliation written (`ev-e4-36/finding-reconciliation.md`): 8 Critical fixed-awaiting-scan; 37 Warning fixed, 3 contained, 22 open.
 - [ ] One full regression + typecheck + build + lint + final deep scan.
 - [ ] Update QA checklist, tracker, final GO/NO-GO. Item E stays undeployed.
+- [x] P0 New Application overwrite: server always creates a new application, merge-only saves, wizard rebuilt per application (0085; database proof 0086).
+- [ ] P0 follow-up: QA browser pass of the seven scenarios; publish so the live screen matches; APP-2026-002015 recovery awaits approval; inactive sectors still selectable.

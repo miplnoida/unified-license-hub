@@ -596,6 +596,20 @@
       "when": 1796380591337,
       "tag": "0084_security_findings_direct_write_and_scope_closure",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1796382743209,
+      "tag": "0085_p0_new_application_always_new_and_safe_draft_save",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796383019526,
+      "tag": "0086_p0_verify_application_independence_rolled_back",
+      "breakpoints": true
     }
   ]
 }
