@@ -481,3 +481,14 @@
 - [ ] W-DYN refusal tests done (EV-E4-35); notification-recipient test not started.
 - [ ] Second sign-in enforcement verified on a controlled QA account - waits on a QA session.
 - [ ] Full regression, second deep scan, reconciliation of every Critical, High and Warning, GO/NO-GO report.
+
+## Final security closure (approved 2026-12-04 09:33 UTC)
+- [ ] Commit outstanding work; published-site compatibility list (complaint tracking, registration, password setup).
+- [ ] S7: shared record-scoped name lookup across all profile-reading screens; tighten profile read rule only after migration.
+- [ ] Downloads: access re-checked on every request; no signed links handed to the browser; must stop after revocation.
+- [ ] Registration codes bound to the requesting browser session.
+- [ ] Workflow notices: authorised template editing kept; no send-time recipient/content override from screens.
+- [ ] Notification-recipient test (no real email) and second sign-in check on one controlled QA account before sign-off.
+- [ ] Reconcile 8 Critical / 62 Warning / 34 database Warning findings.
+- [ ] One full regression + typecheck + build + lint + final deep scan.
+- [ ] Update QA checklist, tracker, final GO/NO-GO. Item E stays undeployed.
