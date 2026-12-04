@@ -79,12 +79,28 @@ export default function ResetPassword() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
+    // The server route sets the password as this person and clears any "must change password"
+    // requirement, so a password set from a one-time link is final.
+    let changed = false;
+    try {
+      const { data } = await supabase.functions.invoke('complete-password-change', { body: { new_password: password } });
+      if (data?.password_changed === true) changed = true;
+      else if (data?.code === 'password_rejected') {
+        setLoading(false);
+        toast.error(data?.message || 'The password could not be changed.');
+        return;
+      }
+    } catch { /* fall through to the direct route below */ }
+    if (!changed) {
+      // Accounts without a staff or institution profile (applicants) use the direct route.
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        setLoading(false);
+        toast.error(error.message);
+        return;
+      }
     }
+    setLoading(false);
     setPassword('');
     setConfirm('');
     await supabase.auth.signOut();

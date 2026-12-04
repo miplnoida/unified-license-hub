@@ -59,6 +59,9 @@ Deno.serve(async (req) => {
       email = binding.email;
     }
 
+    // Registration codes are stored under the normalised address, as verification reads them.
+    if (typeof email === "string" && purpose !== "login_2fa") email = email.trim().toLowerCase();
+
     if (!email || typeof email !== "string") {
       return new Response(JSON.stringify({ error: "Email is required" }), {
         status: 400,
@@ -78,7 +81,8 @@ Deno.serve(async (req) => {
 
     if ((count || 0) >= 5) {
       return new Response(
-        JSON.stringify({ error: "Too many OTP requests. Please try again later." }),
+        // Same answer as a normal send, so the limit state of an address cannot be probed.
+        JSON.stringify({ success: true, message: "Verification code sent" }),
         {
           status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },

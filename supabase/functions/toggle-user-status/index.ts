@@ -1,3 +1,4 @@
+import { passwordSetupLink, passwordSetupParagraph } from "../_shared/passwordSetupLink.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
@@ -94,7 +95,7 @@ Deno.serve(async (req) => {
           await supabaseAdmin.from("notifications").insert({
             user_id,
             title: "Password Reset",
-            message: `Your password has been reset by an administrator. Please log in with your temporary password and change it immediately.`,
+            message: `Your password has been reset by an administrator. Use the link sent to your email address to set a new password.`,
             type: "system",
           });
 
@@ -111,7 +112,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify({
               to_email: profile.email,
               subject: "Your Password Has Been Reset",
-              body: `Dear ${profile.full_name || "User"},\n\nYour account password has been reset by an administrator.\n\nYour temporary password is: ${new_password}\n\nPlease log in and change your password immediately. You will be required to set a new password before accessing the system.\n\nIf you did not expect this change, please contact your administrator.\n\nRegards,\nSystem Administration`,
+              body: `Dear ${profile.full_name || "User"},\n\nYour account password has been reset by an administrator.\n\n${passwordSetupParagraph(await passwordSetupLink(supabaseAdmin, profile.email))}\n\nIf you did not expect this change, please contact your administrator.\n\nRegards,\nSystem Administration`,
               channel: "email",
             }),
           });
@@ -121,7 +122,7 @@ Deno.serve(async (req) => {
         }
       }
 
-      return new Response(JSON.stringify({ success: true, message: "Password reset successfully. Temporary password sent to user email." }), {
+      return new Response(JSON.stringify({ success: true, message: "Password reset successfully. A one-time link to set a new password was sent to the user's email." }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

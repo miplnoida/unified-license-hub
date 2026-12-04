@@ -199,7 +199,10 @@ Deno.serve(async (req) => {
       .select("id")
         .eq("user_email", normalizedEmail)
       .eq("channel", "email")
+      .eq("purpose", "registration")
       .not("verified_at", "is", null)
+      // A sign-in code or an old verification never stands in for this registration's check.
+      .gte("verified_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
       .order("created_at", { ascending: false })
       .limit(1) : { data: [{ id: 'skipped' }] };
 

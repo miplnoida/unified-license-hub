@@ -1,3 +1,4 @@
+import { passwordSetupLink, passwordSetupParagraph } from "../_shared/passwordSetupLink.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
@@ -422,8 +423,9 @@ Deno.serve(async (req) => {
               type: "email",
               to: email,
               actor_user_id: (__authzGate as any).userId ?? null,
-              subject: "Your Account Credentials",
-              body: `Dear ${full_name},\n\nYour account has been created for ${entity_name || 'the platform'}.\n\nUsername: ${username || email}\nEmail: ${email}\nTemporary Password: ${password}\n\nPlease log in and change your password immediately after first login.\n\nRegards,\nAdministration Team`,
+              subject: "Your account is ready: set your password",
+              // No password is ever emailed: the person sets their own through a one-time link.
+              body: `Dear ${full_name},\n\nYour account has been created for ${entity_name || 'the platform'}.\n\nUsername: ${username || email}\nEmail: ${email}\n\n${passwordSetupParagraph(await passwordSetupLink(supabaseAdmin, email))}\n\nRegards,\nAdministration Team`,
             },
           });
         } catch (emailErr) {

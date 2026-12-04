@@ -16,6 +16,9 @@ async function hashCode(code: string): Promise<string> {
   return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// One wording for every refusal, so the state of an address or its code cannot be read from the answer.
+const GENERIC_CODE_ERROR = "That code could not be verified. Check it and try again, or request a new code.";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -67,9 +70,10 @@ Deno.serve(async (req) => {
         .not("verified_at", "is", null)
         .order("created_at", { ascending: false })
         .limit(1);
-      if (freshForUploads === true) {
-        verifiedQuery = verifiedQuery.gte('verified_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
-      }
+      // Only a verification from the last 24 hours counts, the same window registration itself applies,
+      // so this lookup cannot be used to learn an address's older verification history.
+      void freshForUploads;
+      verifiedQuery = verifiedQuery.gte('verified_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
       const { data: verifiedRecords, error: checkError } = await verifiedQuery;
 
       if (checkError) {
@@ -100,7 +104,7 @@ Deno.serve(async (req) => {
 
     if (fetchError || !otpRecords || otpRecords.length === 0) {
       return new Response(
-        JSON.stringify({ error: "No valid verification code found. Please request a new one." }),
+        JSON.stringify({ error: GENERIC_CODE_ERROR, verified: false }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -110,7 +114,7 @@ Deno.serve(async (req) => {
     // Check max attempts
     if (otp.attempts >= otp.max_attempts) {
       return new Response(
-        JSON.stringify({ error: "Maximum verification attempts exceeded. Please request a new code." }),
+        JSON.stringify({ error: GENERIC_CODE_ERROR, verified: false }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -124,10 +128,9 @@ Deno.serve(async (req) => {
     // Verify code
     const inputHash = await hashCode(code);
     if (inputHash !== otp.code_hash) {
-      const remaining = otp.max_attempts - (otp.attempts + 1);
       return new Response(
         JSON.stringify({
-          error: `Invalid code. ${remaining} attempt${remaining !== 1 ? "s" : ""} remaining.`,
+          error: GENERIC_CODE_ERROR,
           verified: false,
         }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
