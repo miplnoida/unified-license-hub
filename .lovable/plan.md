@@ -49,7 +49,7 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 
 ### Proposed permanent fix
 - One server function answers "may the applicant side edit this application now": true for unsubmitted draft or in progress; true while a correction is outstanding (information requested, query raised, returned for correction, resubmission requested or required); false otherwise.
-- Use it in the classification change, draft save, form version resolution, fit-and-proper subject and establishment target routines, and in a guard on form responses for applications (insert, update, delete).
+- Use it in the classification change, draft save, form version, fit-and-proper subject and establishment target routines, and in a guard on application form responses.
 - Submit routine: refuse when already submitted and no correction is outstanding; keep it idempotent for retries.
 - After resubmission the status returns to submitted (already the case) and open RFIs are marked responded; after RFI closure the prior status is restored unless another RFI is still open.
 - Screens: replace inline status lists with the one shared rule that mirrors the server function.
@@ -57,7 +57,7 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 ## Impact
 - Applicants: unchanged before submission; locked after; can answer RFIs at any review step; editing reopens only while a correction is outstanding.
 - Staff: approver sees the exact blocking gate. Staff edit permission is unchanged.
-- Existing records: no rows are rewritten by the fixes. Applications already under review become correctly locked.
+- Existing records: no rows rewritten. Applications already under review become correctly locked.
 - Risk: drafts whose stored regulator differs from the sector's owner get forms re-resolved on the next classification change; answers are archived, never deleted.
 - Primary User containment, Apex memberships, maker-checker, second sign-in gate and AML/CFT freeze untouched.
 
@@ -70,11 +70,11 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 6. Correction outstanding: edits accepted; refused again after resubmission; closing one of two open RFIs keeps it editable, closing the last locks it.
 7. Double-click or retried submit: one submission, one acknowledgement, one workflow instance.
 8. Post-licence requests, renewals and maker-checker refusals behave as before.
-Positive journeys run in the browser with QA accounts; direct calls only for refusal cases.
+Positive journeys run in the browser with QA accounts; direct calls only for refusals.
 
 ## Needs your separate decision
 - **Repair of APP-2026-002022** (a business record): relink the pending requirement to the existing submitted response, restore the archived answers to their original place, remove the stray post-submission draft response, correct the stale licence type label. Exact statements and rollback will be shared first. Alternative: leave it untouched and test on a fresh application.
-- **Related observation, not confirmed as exploitable:** the payments access rule lets a user move their own pending payment to "completed" directly. Guards may exist elsewhere; I recommend verifying this in the same work since submission depends on a completed payment.
+- **Related observation, not confirmed as exploitable:** the payments access rule lets a user move their own pending payment to "completed" directly. I recommend verifying this in the same work, since submission depends on a completed payment.
 
 ## Technical details
 - Database (one migration; rollback never reopens the edit gaps): `application_classification_update`, `submit_application`, `application_licensing_readiness`, `application_rfi_submit_response`, `application_rfi_close`, `trg_application_rfi_open_sets_info_requested`, rule `application_rfi_responses_write`, new `application_applicant_can_edit` and `application_can_respond_rfi`, guard trigger on `form_responses`, `set_application_fp_subject`, `set_application_establishment_target`, `resolve_application_form_version`; `can_mutate_application` and `application_draft_save` reuse the new predicate.
