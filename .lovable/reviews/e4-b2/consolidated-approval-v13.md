@@ -1,8 +1,8 @@
 # Approval package v13 — security remediation of 4 Dec 2026
 
-Nothing in this package has been applied. Each item can be approved on its own. Exact statements are in `.lovable/reviews/e4-b2/sql/v13/`. Every item only narrows who may do something; none widens access, changes a role or edits an existing record. Rollback for each item is stated in its file; no rollback re-opens access silently.
+**Status 4 Dec 2026: P01–P10 approved by the owner ("Apply all ten") and applied as change 0075 (`drizzle/migrations/0075_v13_p01_p10_write_tightening.sql`). Sections B and C are not applied.** Exact statements are in `.lovable/reviews/e4-b2/sql/v13/`. Every item only narrows who may do something; none widens access, changes a role or edits an existing record. Rollback for each item is stated in its file; no rollback re-opens access silently.
 
-## A. Database changes ready to apply
+## A. Database changes — APPLIED (change 0075)
 
 | Item | What changes | Who is affected | Live check done | Finding |
 |---|---|---|---|---|
@@ -17,7 +17,22 @@ Nothing in this package has been applied. Each item can be approved on its own. 
 | P09 | Proposing an address link needs the subject to be inside the proposer's scope. Side effect: the batch "project sources" action fails for staff who do not cover every source subject; Super Administrators unaffected | Address staff | routines read live | 9af11e37, 9957626b, e6fb6b8f, 1f4c2dd8 |
 | P10 | An attachment can only be tied to a message of the same thread | Nobody in normal use | 0 mismatched attachments exist | f22b925f |
 
-Tests to run on approval (inside a rolled-back transaction, no business rows kept): one refusal and one allowed case per item, plus read-back of each rule.
+Tests run inside change 0075 (rolled back; counts read back unchanged afterwards: 0 referrals, 21 insights, 23 votes, 9 active committee members, 5 information requests, 85 pending documents, 6 address links, no test rows):
+
+| Item | Refusal exercised | Allowed exercised | Read-back |
+|---|---|---|---|
+| P01 | view-only complaint account refused | Super Administrator escalates | yes |
+| P02 | referral inserted as "returned" refused through the access rule | "referred" accepted | yes |
+| P03 | non-staff sets verified / accepted refused | non-staff back to pending; staff sets verified | yes |
+| P04 | insight inserted as accepted refused through the access rule | pending accepted | yes |
+| P05 | not exercised: clients hold no write right on the membership table (only read), so the rule is defence in depth | — | yes |
+| P06 | blank answer refused, nothing stored | real answer stored | yes |
+| P07 | deactivated member reads 0 votes and changes 0 votes | active member reads votes | yes |
+| P08 | not exercised: no filed return exists; unrelated account refused, applicant keeps own application | — | yes |
+| P09 | not exercised: no account other than a Super Administrator holds the propose permission | Super Administrator proposal accepted | yes |
+| P10 | attachment tied to another thread's message refused | same-thread attachment accepted | yes |
+
+All ten remain Fixed — Verification Pending until signed-in browser checks; P05, P08 and P09 additionally lack a behavioural refusal test.
 
 ## B. Database changes that need a decision first
 

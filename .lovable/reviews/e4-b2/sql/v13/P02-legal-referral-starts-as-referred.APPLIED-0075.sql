@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P02. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P02.
 -- A legal referral can only be created in its starting state; it can no longer be inserted already returned or completed.
 -- Rollback: ALTER POLICY legal_referrals_insert WITH CHECK without the status condition (reopens the finding; not recommended).
 

@@ -1,0 +1,850 @@
+{
+ "agent_security_v2": {
+  "completion_status": "complete",
+  "findings": [
+   {
+    "internal_id": "lov_finding_03e3e8b5c590ecbb",
+    "name": "Workflow staff can falsely complete legal review",
+    "level": "warn",
+    "created_at": "2026-12-03T14:11:51.492248132Z",
+    "description": "Any application workflow staff member can mark a referral complete without a legal opinion, so appeal records can falsely show that legal oversight happened."
+   },
+   {
+    "internal_id": "lov_finding_05ddc09693c62de3",
+    "name": "Signed-in users can email arbitrary recipients",
+    "level": "error",
+    "created_at": "2026-12-03T12:07:29.410706032Z",
+    "description": "The authenticated endpoint accepts caller-supplied notification overrides and uses service credentials to send to a caller-chosen email address."
+   },
+   {
+    "internal_id": "lov_finding_088fb39262bb3469",
+    "name": "Anyone can learn when an address hit the code limit",
+    "level": "warn",
+    "created_at": "2026-12-03T10:41:48.368863101Z",
+    "description": "Anyone can learn when an address has hit the code limit, so applicants' verification activity is exposed."
+   },
+   {
+    "internal_id": "lov_finding_0a36c92fcdcd607e",
+    "name": "Any signed-in user can mark their documents approved",
+    "level": "warn",
+    "created_at": "2026-12-03T09:50:25.94455264Z",
+    "description": "Any signed-in user can mark their own files as verified or accepted, so reviewers may rely on approvals that never happened."
+   },
+   {
+    "internal_id": "lov_finding_0db7b701f3418283",
+    "name": "Any membership manager can grant themselves entity access",
+    "level": "warn",
+    "created_at": "2026-12-03T10:11:16.135444582Z",
+    "description": "Any membership manager can approve their own access to an entity, so they can read that entity's private regulatory records."
+   },
+   {
+    "internal_id": "lov_finding_0f32d69f370ebec9",
+    "name": "Anyone can make warning exports run formulas",
+    "level": "warn",
+    "created_at": "2026-12-03T10:11:16.135444582Z",
+    "description": "Anyone can put a spreadsheet formula in warning exports, so supervisory staff who open them could expose data or trigger unwanted actions."
+   },
+   {
+    "internal_id": "lov_finding_116b9dac574308c9",
+    "name": "Anyone can check an email's verification status",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Anyone can learn whether an email completed registration verification, so private onboarding activity is exposed."
+   },
+   {
+    "internal_id": "lov_finding_26262cc297f1b1e7",
+    "name": "Connection testers can probe caller-configured destinations",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "The endpoint fetches a registered connection URL selected by the request."
+   },
+   {
+    "internal_id": "lov_finding_2f6a4acecc492a72",
+    "name": "Anyone with assessment editing access can approve AML reviews",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Anyone with assessment editing access can mark risk reviews as approved and change their ratings, so oversight teams may rely on assessments that were never checked."
+   },
+   {
+    "internal_id": "lov_finding_315771a9c8459a2a",
+    "name": "Staff with complaint viewing access can force escalations",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "Staff with complaint viewing access can place complaints in a chosen escalation tier, so fabricated cases can crowd the review queue and distract from genuine cases."
+   },
+   {
+    "internal_id": "lov_finding_3d8d63c4b389789e",
+    "name": "A deactivated committee member can still read committee votes",
+    "level": "warn",
+    "created_at": "2026-12-03T12:07:29.410706032Z",
+    "description": "A committee member whose access is deactivated can still read every vote in their committee, so confidential fitness decisions stay visible after their access is removed."
+   },
+   {
+    "internal_id": "lov_finding_41f974092555c406",
+    "name": "Workflow actors can override per-action notification content",
+    "level": "warn",
+    "created_at": "2026-12-03T10:41:48.368863101Z",
+    "description": "A workflow actor can provide unbounded subject and body text for configured action notifications."
+   },
+   {
+    "internal_id": "lov_finding_42250eda7080cff9_b04ab939",
+    "name": "Anyone can learn when an address hit the code limit",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Anyone can learn when an address has hit the code limit, so applicants' verification activity is exposed."
+   },
+   {
+    "internal_id": "lov_finding_42eda3f3ef76c042",
+    "name": "Anyone who can manage users can send credentials to any mailbox",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "Anyone who can manage users can send a new account's temporary password to a mailbox they choose, so sign-in details can reach the wrong person."
+   },
+   {
+    "internal_id": "lov_finding_47758f002205120c",
+    "name": "Any settings manager can send screening data to any site",
+    "level": "error",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Any user with settings and screening access can send people's identity details to a destination they choose, so sensitive personal information can be exposed."
+   },
+   {
+    "internal_id": "lov_finding_4ba91f6388557b34",
+    "name": "Anyone who can view applications can change another's assessment",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "Anyone signed in who can view applications can rewrite the AI assessment on any application, so confidential internal review records can be altered by people without edit rights."
+   },
+   {
+    "internal_id": "lov_finding_50001ba0e6fb6b8f",
+    "name": "Staff who propose addresses can attach out-of-scope records",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "Staff who propose addresses can attach an address to any person or company record, even outside their own scope, so other teams' address records show unverified links to unrelated parties."
+   },
+   {
+    "internal_id": "lov_finding_50001ba0e6fb6b8f_c76d1c81",
+    "name": "Any address manager can see addresses outside their area",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Any user with address-management access can see applicants\u2019 names and addresses outside their assigned area, so private details are exposed."
+   },
+   {
+    "internal_id": "lov_finding_6768a8e01f4c2dd8",
+    "name": "Anyone with apply permission can add address links anywhere",
+    "level": "warn",
+    "created_at": "2026-12-03T09:50:25.94455264Z",
+    "description": "Anyone with entity-structure apply permission can create address claims against entities outside their regulatory area, so other regulators see unapproved address links on their records."
+   },
+   {
+    "internal_id": "lov_finding_67ed2292a99b58a9",
+    "name": "Former committee members can still read committee votes",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Former committee members can still read committee votes after deactivation, so confidential committee decisions remain visible to people whose access was removed."
+   },
+   {
+    "internal_id": "lov_finding_68f3be67b4370cc6",
+    "name": "Any signed-in user can send false application notices",
+    "level": "warn",
+    "created_at": "2026-12-03T10:11:16.135444582Z",
+    "description": "Any signed-in user can send any user a false application notice with made-up case details, so recipients may believe an application was filed, approved or rejected when it was not."
+   },
+   {
+    "internal_id": "lov_finding_6e63df40ad62be65",
+    "name": "Someone with the link can download files after revocation",
+    "level": "warn",
+    "created_at": "2026-12-03T09:50:25.94455264Z",
+    "description": "Someone with the link can keep downloading a registration file for five minutes after its upload access is revoked, so private applicant documents remain exposed."
+   },
+   {
+    "internal_id": "lov_finding_74517e607c4bdb04",
+    "name": "Supervisory staff can read findings from other domains",
+    "level": "warn",
+    "created_at": "2026-12-03T12:07:29.410706032Z",
+    "description": "Any workspace member with a supervisory view role can read nonconfidential findings from other domains, so case details cross team boundaries."
+   },
+   {
+    "internal_id": "lov_finding_7671586368e1cd99",
+    "name": "Applicants can skip required information requests",
+    "level": "warn",
+    "created_at": "2026-12-03T10:41:48.368863101Z",
+    "description": "An applicant can mark every request as answered without providing information, so review can resume without the requested evidence."
+   },
+   {
+    "internal_id": "lov_finding_7e9b23908d658dee_9957626b",
+    "name": "Address staff can attach links outside their scope",
+    "level": "warn",
+    "created_at": "2026-12-03T12:07:29.410706032Z",
+    "description": "Staff who can propose addresses can link any address to entities, establishments or people overseen by another regulator, so those records show unverified address links."
+   },
+   {
+    "internal_id": "lov_finding_7e9b23908d658dee_9af11e37",
+    "name": "Address proposers can link another entity's address",
+    "level": "warn",
+    "created_at": "2026-12-03T12:07:29.410706032Z",
+    "description": "Any signed-in user with address proposal access can attach an address to an entity outside their scope, so regulatory address records can be changed without authority."
+   },
+   {
+    "internal_id": "lov_finding_80d5dd5ef22b925f",
+    "name": "A correspondence participant can fake another user's attachment",
+    "level": "warn",
+    "created_at": "2026-12-03T09:50:25.94455264Z",
+    "description": "A user who can access a correspondence thread can make a made-up file name appear in another user's thread export, so recipients may rely on a false record."
+   },
+   {
+    "internal_id": "lov_finding_87de987b5600a41b",
+    "name": "Settings managers can send requests to arbitrary sites",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "Anyone with settings access can make your app send a probe request to a public website they choose, so outside services see requests coming from your system."
+   },
+   {
+    "internal_id": "lov_finding_944aaad94b1b88e1",
+    "name": "Read access permits acknowledgement creation",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "A caller with read access to an application can trigger a service-role write to its acknowledgement without authorization for that mutation."
+   },
+   {
+    "internal_id": "lov_finding_959075d461c24b4f",
+    "name": "A deactivated committee member can still read committee votes",
+    "level": "warn",
+    "created_at": "2026-12-03T09:50:25.94455264Z",
+    "description": "A deactivated committee member can still read every vote in their committee, so confidential decisions remain visible after their access is withdrawn."
+   },
+   {
+    "internal_id": "lov_finding_9d75d5e9cc0ad5bb",
+    "name": "Former entity members can still read return review comments",
+    "level": "warn",
+    "created_at": "2026-12-03T10:41:48.368863101Z",
+    "description": "Any signed-in user who created a return can still read its review comments after losing entity access, so confidential review discussions remain visible."
+   },
+   {
+    "internal_id": "lov_finding_9f2ad000cb1f90f6",
+    "name": "Anyone can check which addresses completed verification",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Anyone can check whether an address completed verification, so applicants' account activity can be exposed."
+   },
+   {
+    "internal_id": "lov_finding_a062cdc55bedaeeb",
+    "name": "Any report creator can mark their own AI insights accepted",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "Any signed-in report creator can make their own AI findings appear accepted, so reviewers may rely on recommendations that were never independently reviewed."
+   },
+   {
+    "internal_id": "lov_finding_a2c71b73731d5178",
+    "name": "Anyone can exhaust another person's email verification attempts",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "Anyone can exhaust another person's email verification attempts, so that person may be blocked from finishing sign-up."
+   },
+   {
+    "internal_id": "lov_finding_a436184bf399ba14",
+    "name": "Any workspace member with edit access can approve their own assessment",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Any workspace member with assessment edit access can approve their own assessment, so regulatory decisions can bypass independent review."
+   },
+   {
+    "internal_id": "lov_finding_a86c646645861205_7cfd21ce",
+    "name": "Any signed-in user can see another application's entity link",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Any signed-in user who knows an application's identifier can retrieve the internal entity identifiers linked to it, so ownership relationships of other applications are disclosed."
+   },
+   {
+    "internal_id": "lov_finding_a86c646645861205_bd2decd5",
+    "name": "Any signed-in user can see another license's entity link",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "Any signed-in user who knows a licence's identifier can retrieve the internal entity identifiers linked to it, so ownership relationships of other licences are disclosed."
+   },
+   {
+    "internal_id": "lov_finding_a902f72b8c0650ee",
+    "name": "Signed-in users can trigger others\u2019 notifications",
+    "level": "warn",
+    "created_at": "2026-12-03T14:11:51.492248132Z",
+    "description": "Any signed-in user can prompt the notification feature to message people about another user\u2019s records, so recipients may receive unwanted or misleading emails."
+   },
+   {
+    "internal_id": "lov_finding_bce6364c089e96a6",
+    "name": "Any settings editor can mark screening providers verified",
+    "level": "error",
+    "created_at": "2026-12-03T12:07:29.410706032Z",
+    "description": "Any settings editor can mark an unverified screening provider as trusted, so a false clean result can be treated as conclusive."
+   },
+   {
+    "internal_id": "lov_finding_bfa2cfbeb0e5fa43",
+    "name": "Any signed-in user can expire every overdue license",
+    "level": "warn",
+    "created_at": "2026-12-03T10:11:16.135444582Z",
+    "description": "Any signed-in user can expire every overdue license, so active license records can be changed outside the daily job."
+   },
+   {
+    "internal_id": "lov_finding_d146114b91ad99ab",
+    "name": "Anyone can send verification emails to other people",
+    "level": "warn",
+    "created_at": "2026-12-03T10:41:48.368863101Z",
+    "description": "Anyone can send verification emails to any address in your app's name, so recipients can receive unsolicited messages."
+   },
+   {
+    "internal_id": "lov_finding_dc3f89ba7c10712a",
+    "name": "Read-only application access can change delivery state",
+    "level": "warn",
+    "created_at": "2026-12-03T09:50:25.94455264Z",
+    "description": "The same read-only application ACL authorizes reconciliation that updates an existing acknowledgement using service-role credentials."
+   },
+   {
+    "internal_id": "lov_finding_dece51d4146abb78_1f9f3e2c",
+    "name": "Signed-in viewers can mark complaints as duplicates",
+    "level": "error",
+    "created_at": "2026-12-03T12:07:29.410706032Z",
+    "description": "Any signed-in user with complaint-view access can mark a complaint as a duplicate, so valid cases can be removed from review."
+   },
+   {
+    "internal_id": "lov_finding_e176228e0475e93b",
+    "name": "Anyone with a complaint reference and email can read it",
+    "level": "warn",
+    "created_at": "2026-12-03T10:41:48.368863101Z",
+    "description": "Anyone who knows a complaint reference and the complainant's email can read its details, investigation findings and outcome, so private complaint information is exposed."
+   },
+   {
+    "internal_id": "lov_finding_e36321d3a31cf381",
+    "name": "Anyone can view other complainants\u2019 case histories",
+    "level": "warn",
+    "created_at": "2026-12-03T09:03:14.434020681Z",
+    "description": "Anyone can sign up using a complainant\u2019s email and view their case history, exposing sensitive complaint progress."
+   },
+   {
+    "internal_id": "lov_finding_e7bb9bfd709db8ae",
+    "name": "Workflow callers can write recipient notification emails",
+    "level": "warn",
+    "created_at": "2026-12-03T09:50:25.94455264Z",
+    "description": "A permitted workflow actor controls subject and body overrides forwarded with configured action notifications."
+   },
+   {
+    "internal_id": "lov_finding_e8326a2961013149",
+    "name": "Settings editors can probe arbitrary public hosts",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "The endpoint fetches a connection URL that a caller with settings.edit can choose through the writable connection record; validation blocks private addresses but imposes no host allowlist."
+   },
+   {
+    "internal_id": "lov_finding_f05b7acd0250f223",
+    "name": "View permission can trigger privileged breach writes",
+    "level": "warn",
+    "created_at": "2026-12-04T07:57:11.685790929Z",
+    "description": "The endpoint authorizes only returns_management:view, then uses its service-role client to persist breach records without requiring mutation permission."
+   },
+   {
+    "internal_id": "lov_finding_fbba3e32a85ffdcc",
+    "name": "A license manager can change any license status",
+    "level": "warn",
+    "created_at": "2026-12-03T10:11:16.135444582Z",
+    "description": "Any signed-in staff member with license-action access can change another institution's license status, so a license could be revoked outside its assigned oversight."
+   },
+   {
+    "internal_id": "lov_finding_fd3cf4ae26ffc3d2",
+    "name": "Anyone can check whether an email is already in use",
+    "level": "warn",
+    "created_at": "2026-12-03T10:41:48.368863101Z",
+    "description": "Anyone can test email addresses against the public registration form and learn which ones already have an account, so the identity of registered users can be probed."
+   },
+   {
+    "internal_id": "lov_finding_fdb66b4326d548c6",
+    "name": "Examination viewers can read other domains' cases",
+    "level": "warn",
+    "created_at": "2026-12-03T12:07:29.410706032Z",
+    "description": "A workspace member with examination-view access on an entity can read that entity's cases from every supervisory domain, so case details leak across domain teams."
+   }
+  ]
+ },
+ "app_mcp": {
+  "completion_status": "complete",
+  "findings": []
+ },
+ "app_mcp_deep": {
+  "completion_status": "complete",
+  "findings": []
+ },
+ "lov_pgscan": {
+  "completion_status": "complete",
+  "findings": [
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_300d6010b2bb4c75",
+    "name": "Caller input shapes the commands rule_inventory_search runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "The function rule_inventory_search assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs."
+   },
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_577e6bceffc16b33",
+    "name": "Caller input shapes the commands config_retire runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "The function config_retire assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs."
+   },
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_63e69db2a2bf13fe",
+    "name": "Caller input shapes the commands a database function runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "This database function assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs."
+   },
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_85b6eeeabad8ddc4",
+    "name": "Caller input shapes the commands a database function runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "This database function assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs."
+   },
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_a084a0b2f16c58bd",
+    "name": "Caller input shapes the commands config_save runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "The function config_save assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs."
+   },
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_a68532a04a7bfefb",
+    "name": "Caller input shapes the commands a database function runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "This database function assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs."
+   },
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_b367d64fa7a99c4e",
+    "name": "Caller input shapes the commands a database function runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "This database function assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs."
+   },
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_bdd9f729a2c1a7ca",
+    "name": "Caller input shapes the commands config_delete runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "The function config_delete assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs."
+   },
+   {
+    "internal_id": "lov_db_function_definer_executable_v1_d5584b59f93e0f5f",
+    "name": "Stored data decides which commands accept_review_suggestion runs",
+    "level": "warn",
+    "created_at": "2026-11-24T08:25:47.988987286Z",
+    "description": "The function accept_review_suggestion runs database commands it assembles from stored rows, and whoever signs up can call it."
+   },
+   {
+    "internal_id": "lov_db_rls_authenticated_only_v1_a9f289b6d889dab2",
+    "name": "Whoever signs up can read every record in party_kinds",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on party_kinds only checks that someone is signed in, and anyone can sign up, so whoever signs up can read every record in it."
+   },
+   {
+    "internal_id": "lov_db_rls_authenticated_only_v1_d0d0f1ffcbf3572f",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "warn",
+    "created_at": "2026-09-11T08:00:17.400433425Z",
+    "description": "An access rule on supervisory_policy_component_type only checks that someone is signed in, and anyone can sign up, so whoever signs up can read every record in it."
+   },
+   {
+    "internal_id": "lov_db_rls_authenticated_only_v1_ff5bf954229299f0",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "warn",
+    "created_at": "2026-09-11T08:00:17.400433425Z",
+    "description": "An access rule on supervisory_policy_domain_component_requirement only checks that someone is signed in, and anyone can sign up, so whoever signs up can read every record in it."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_008d67e2cf13bc95",
+    "name": "Whoever signs up can read every record in fee_configurations",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on fee_configurations lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_07cec7488bc459a7",
+    "name": "Anyone can read every record in regulated_activity_catalogue",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on regulated_activity_catalogue lets anyone read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_095a76bc73c35027",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on application_workflow_vocabulary lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_15863201b8b88e03",
+    "name": "Anyone can read every record in complaint_public_intake_config",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on complaint_public_intake_config lets anyone read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_15b52eec0c9e1577",
+    "name": "Whoever signs up can read every record in field_conditions",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on field_conditions lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_1e845341fea6da4f",
+    "name": "Whoever signs up can read every record in fee_rules",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on fee_rules lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_21d56cfd3cb34cbb",
+    "name": "Whoever signs up can read every record in report_option_sets",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on report_option_sets lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_24b76a26d7369439",
+    "name": "Whoever signs up can read every record in regulators",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on regulators lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_299780c8751ae49d",
+    "name": "Anyone can read every record in complaint_intake_rules",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on complaint_intake_rules lets anyone read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_330f770a74eaa1f3",
+    "name": "Whoever signs up can read every record in forms",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on forms lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_37543379d1d303f5",
+    "name": "Whoever signs up can read every record in sub_sectors",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on sub_sectors lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_3b0deacebf90231c",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on onboarding_stage_catalogue lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_499c2310de54a5a3",
+    "name": "Whoever signs up can read every record in currencies",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on currencies lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_4f89d2d92eaf9475",
+    "name": "Whoever signs up can read every record in return_configurations",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on return_configurations lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_4f9edef280e8b677",
+    "name": "Whoever signs up can read every record in form_versions",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on form_versions lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_5361f70dbf7d0145",
+    "name": "Whoever signs up can read every record in categories",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on categories lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_577081c699ae78b9",
+    "name": "Anyone can read every record in sectors",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on sectors lets anyone read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_58480a0c68fbacb2",
+    "name": "Anyone can read every record in registry_publication_policies",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on registry_publication_policies lets anyone read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_5b5f5522ead75d2a",
+    "name": "Whoever signs up can read every record in document_categories",
+    "level": "info",
+    "created_at": "2026-09-02T13:04:57.796214715Z",
+    "description": "An access rule on document_categories lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_6112a54414f95c90",
+    "name": "Whoever signs up can read every record in form_fields",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on form_fields lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_685d6e1845b87f7d",
+    "name": "Whoever signs up can read every record in countries",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on countries lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_68a1be6402faa6f9",
+    "name": "Whoever signs up can read every record in sector_alias_map",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on sector_alias_map lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_6a087236f3047c35",
+    "name": "Whoever signs up can read every record in return_templates",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on return_templates lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_6c2aaf9d9dce937c",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on complaint_duplicate_scoring_config lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_7280da42b0cb0328",
+    "name": "Whoever signs up can read every record in late_fee_penalty_tiers",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on late_fee_penalty_tiers lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_72f9bb6c5fd8aa29",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on business_calendar_profiles lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_770f453f11d023f5",
+    "name": "Whoever signs up can read every record in prudential_thresholds",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on prudential_thresholds lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_7a92da5601b1d544",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on business_calendar_holidays lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_806ee8aab6f1d254",
+    "name": "Anyone can read every record in common_sector_families",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on common_sector_families lets anyone read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_827df33a01f5e0c5",
+    "name": "Anyone can read every record in classification_business_types",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on classification_business_types lets anyone read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_83ec485f22582097",
+    "name": "Whoever signs up can read every record in return_types",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on return_types lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_8e440495fab84aa3",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "warn",
+    "created_at": "2026-10-28T04:49:52.156961205Z",
+    "description": "An access rule on system_subscription_package lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_8e71fb6a86f4e02b",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on return_notification_templates lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_8f30cb5f217f5b9c",
+    "name": "Whoever signs up can read every record in states",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on states lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_9d6c2043698ad4e7",
+    "name": "Anyone can read every record in complaint_status_catalogue",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on complaint_status_catalogue lets anyone read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_a3fd7bd60b2f5ff6",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on form_field_dependencies lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_a418ae3d51c82f06",
+    "name": "Whoever signs up can read every record in late_fee_structures",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on late_fee_structures lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_a51f7c7a27551b3a",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on regulatory_request_types lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_b7cb27daeb0da83e",
+    "name": "Whoever signs up can read every record in document_types",
+    "level": "info",
+    "created_at": "2026-09-02T13:04:57.796214715Z",
+    "description": "An access rule on document_types lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_bad6f4331e82c67a",
+    "name": "Whoever signs up can read every record in classification_aliases",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on classification_aliases lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_bfafb2d752049b08",
+    "name": "Whoever signs up can read every record in complaint_types",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on complaint_types lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_c13f9ad5c737611d",
+    "name": "Whoever signs up can read every record in fee_types",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on fee_types lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_c264c5c0a7df7d4c",
+    "name": "Whoever signs up can read every record in fx_rates",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on fx_rates lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_c43daddeb57b74a4",
+    "name": "Whoever signs up can read every record in report_status_options",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on report_status_options lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_c59f220b16762855",
+    "name": "Whoever signs up can read every record in return_cutoff_config",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on return_cutoff_config lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_c7b9a84d7ff5398d",
+    "name": "Whoever signs up can read every record in monetary_configs",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on monetary_configs lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_ce6d436171def524",
+    "name": "Whoever signs up can read every record in master_data_types",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on master_data_types lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_ddc734f47af0000b",
+    "name": "Whoever signs up can read every record in this table",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on entity_membership_status_catalogue lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_e84214287abaff5e",
+    "name": "Whoever signs up can read every record in services",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on services lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_f3b41ce78807a72f",
+    "name": "Whoever signs up can read every record in ownership_types",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on ownership_types lets whoever signs up read every record in it, with no limit on which ones they can see."
+   },
+   {
+    "internal_id": "lov_db_rls_tautology_permissive_v1_f7074c8ebb5ac5b5",
+    "name": "Whoever signs up can read every record in master_data_items",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "An access rule on master_data_items lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more."
+   },
+   {
+    "internal_id": "lov_db_storage_objects_owner_unbound_v1_19810a700089752f",
+    "name": "A rule lets anyone list files in branding-assets",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "Files in branding-assets are already public to anyone with a link, and this rule also lets anyone list the files it covers there."
+   },
+   {
+    "internal_id": "lov_db_storage_objects_owner_unbound_v1_64e81ee9a1233ed3",
+    "name": "A file storage rule does not tie files to who uploaded them",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "This file storage rule does not tie the files it covers in secure-documents to whoever uploaded them, but other limits on it decide what the people it covers can actually reach."
+   },
+   {
+    "internal_id": "lov_db_storage_objects_owner_unbound_v1_788428cbc75da7a9",
+    "name": "A rule lets anyone list files in avatars",
+    "level": "info",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "Files in avatars are already public to anyone with a link, and this rule also lets anyone list the files it covers there."
+   },
+   {
+    "internal_id": "lov_db_storage_objects_owner_unbound_v1_b75e4b0fd8c9af69",
+    "name": "A rule lets anyone add files to secure-documents",
+    "level": "warn",
+    "created_at": "2026-09-02T09:39:25.970381539Z",
+    "description": "On its own, this file storage rule lets anyone upload files into secure-documents without keeping each person's uploads apart from other people's files."
+   }
+  ]
+ },
+ "supply_chain": {
+  "completion_status": "complete",
+  "findings": []
+ }
+}

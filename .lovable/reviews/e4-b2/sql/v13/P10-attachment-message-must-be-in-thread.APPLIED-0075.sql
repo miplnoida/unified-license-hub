@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P10. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P10.
 -- An attachment can only be tied to a message of the same correspondence thread. Live check: 0 existing attachments point at a message of another thread.
 -- Rollback: re-create the routine without the thread check (reopens the finding).
 

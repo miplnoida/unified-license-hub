@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P04. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P04.
 -- A new AI insight is always created as pending review with no reviewer; its creator cannot insert it as already accepted.
 -- Rollback: ALTER POLICY back to the permission-only check (reopens the finding).
 

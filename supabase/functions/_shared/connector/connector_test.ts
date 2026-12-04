@@ -57,6 +57,7 @@ function stubAdmin() {
   };
 }
 
+const allowAll = (u: string) => Promise.resolve({ ok: true as const, url: new URL(u) });
 const origFetch = globalThis.fetch;
 function stubFetch(handler: (url: string, init: RequestInit) => Promise<Response>) {
   globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) =>
@@ -100,6 +101,7 @@ Deno.test('successful call logs correlation id, sizes and records health', async
   try {
     const res = await executeConnector({
       admin,
+      destinationCheck: allowAll,
       adapter: amlScreeningAdapter,
       connection: conn(),
       operation: 'screen_individual',
@@ -136,6 +138,7 @@ Deno.test('server errors are retried up to retry_count + 1 attempts', async () =
   try {
     const res = await executeConnector({
       admin,
+      destinationCheck: allowAll,
       adapter: amlScreeningAdapter,
       connection: conn({ retry_count: 2 }),
       operation: 'screen_individual',
@@ -164,6 +167,7 @@ Deno.test('provider validation rejections are not retried and do not fall back',
   try {
     const res = await executeConnector({
       admin,
+      destinationCheck: allowAll,
       adapter: amlScreeningAdapter,
       connection: conn(),
       operation: 'screen_individual',
@@ -202,6 +206,7 @@ Deno.test('timeouts are categorised and surfaced as fallback', async () => {
   try {
     const res = await executeConnector({
       admin,
+      destinationCheck: allowAll,
       adapter: amlScreeningAdapter,
       connection: conn({ timeout_ms: 1000, retry_count: 0 }),
       operation: 'screen_individual',
@@ -288,3 +293,31 @@ Deno.test('backoff grows exponentially with jitter and is capped', () => {
   assertEquals(backoff(3, 1000, () => 0.5), 4500);
   assertEquals(backoff(20, 1000, () => 1), 60_000);
 });
+
+Deno.test('connector runtime refuses a private or non-https destination before sending', async () => {
+  let called = false;
+  const admin = stubAdmin();
+  stubFetchGuard(() => { called = true; });
+  try {
+    for (const base_url of ['http://provider.example.com/v1', 'https://127.0.0.1/v1', 'https://10.0.0.5/v1', 'https://service.internal/v1']) {
+      const res = await executeConnector({
+        admin,
+        adapter: amlScreeningAdapter,
+        connection: conn({ base_url }),
+        operation: 'screen_individual',
+        input: { fullName: 'A B' },
+        context: { sourceModule: 'test', businessEvent: 'test' },
+        dryRun: true,
+      });
+      assertEquals(res.ok, false);
+      assertEquals(res.errorCategory, 'not_configured');
+    }
+    assertEquals(called, false);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+function stubFetchGuard(onCall: () => void) {
+  globalThis.fetch = (() => { onCall(); return Promise.resolve(new Response('{}')); }) as typeof fetch;
+}

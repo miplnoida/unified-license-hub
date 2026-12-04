@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P01. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P01.
 -- Viewing complaints no longer lets a person force an escalation; triage or escalate permission is required.
 -- Rollback: do not restore the view-only path; give the affected person the escalate permission instead.
 

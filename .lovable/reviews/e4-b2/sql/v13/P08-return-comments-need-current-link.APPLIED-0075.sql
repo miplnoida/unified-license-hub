@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P08. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P08.
 -- An institution user who created a return but no longer has a current link to that institution can no longer read its review comments. Staff creators and current members are unchanged.
 -- Rollback: re-create the routine with the creator-only condition (reopens the finding).
 

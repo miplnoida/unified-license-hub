@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
       const { data: supervisorRoles } = await supabaseAdmin.from("roles").select("id").eq("system_role", "supervisor");
       let mayGrantSupervisor = false;
       for (const candidate of supervisorRoles ?? []) {
-        const { data: ok, error: okErr } = await supabaseAdmin.rpc("sec_can_grant_role", { _actor: callerId, _role_id: (candidate as any).id });
+        const { data: ok, error: okErr } = await supabaseAdmin.rpc("sec_can_grant_role", { _actor: callerId, _role_id: (candidate as { id: string }).id });
         if (!okErr && ok === true) { mayGrantSupervisor = true; break; }
       }
       if (!mayGrantSupervisor) {

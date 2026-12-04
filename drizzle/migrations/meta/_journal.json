@@ -526,6 +526,13 @@
       "when": 1796369513277,
       "tag": "0074_close_two_internal_checks_to_clients",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796371047874,
+      "tag": "0075_v13_p01_p10_write_tightening",
+      "breakpoints": true
     }
   ]
 }

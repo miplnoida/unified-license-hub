@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P05. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P05.
 -- A person with the membership-management permission cannot create or change their own institution membership (Super Administrator excepted). Reading own rows is unchanged (separate read rule).
 -- Rollback: ALTER POLICY eum_manage back to the permission-only condition (reopens the finding).
 

@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P09. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P09.
 -- Proposing an address link requires that the subject (institution, establishment or person) is inside the scope of the proposer, using the same rule that decides who can see the link. Side effect: the batch project-sources action stops with an error for staff who do not cover every source subject; Super Administrators are unaffected.
 -- Rollback: re-create the routine without the scope check (reopens the finding).
 

@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P07. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P07.
 -- A deactivated committee member can no longer read or change committee votes (creating a vote already required an active member).
 -- Rollback: ALTER POLICY back without m.is_active (reopens the finding).
 

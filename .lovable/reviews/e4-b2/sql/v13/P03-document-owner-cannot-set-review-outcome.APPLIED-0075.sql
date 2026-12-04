@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Package v13, item P03. Apply only after the owner's approval.
+-- APPLIED 4 Dec 2026 as change 0075 (owner approved all ten). Package v13, item P03.
 -- A document owner who is not staff cannot set the verification or acceptance outcome of their own document. They may leave it unchanged or send it back to pending.
 -- Rollback: DROP TRIGGER trg_document_groups_owner_review_fields ON public.document_groups; DROP FUNCTION public.tg_document_groups_owner_review_fields(); (reopens the finding).
 

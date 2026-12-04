@@ -11,6 +11,7 @@
  */
 // deno-lint-ignore-file no-explicit-any
 import { logIntegration } from '../integration-log.ts';
+import { checkDestination, type DestinationDecision } from '../safeDestination.ts';
 import { redact } from '../notification-redact.ts';
 import {
   categorise,
@@ -102,6 +103,8 @@ export interface ExecuteOptions {
   idempotencyFingerprint?: string | null;
   /** Per-call timeout override, clamped by the runtime. */
   timeoutOverrideMs?: number | null;
+  /** Destination guard; defaults to the shared public-https check (tests may stub it). */
+  destinationCheck?: (url: string) => Promise<DestinationDecision>;
 }
 
 
@@ -241,6 +244,17 @@ export async function executeConnector<T = unknown>(
   }
 
   const url = buildUrl(connection.base_url, req);
+  // The address comes from settings: never send to a non-https, internal or private destination.
+  const destination = await (opts.destinationCheck ?? checkDestination)(url);
+  if (!destination.ok) {
+    return {
+      ...base,
+      ok: false,
+      errorCategory: 'not_configured',
+      error: `Integration "${connection.name}" has a destination that is not allowed (${destination.reason}).`,
+      fallback: true,
+    };
+  }
   const payload = req.body === undefined ? undefined : JSON.stringify(req.body);
   const requestBytes = payload ? new TextEncoder().encode(payload).length : 0;
   const headers: Record<string, string> = {
