@@ -43,8 +43,7 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 | Classification change routine | Treats "in progress" as editable without checking the submission date. Live proof: applicant changed classification on the submitted application on 3 Dec 13:47 and 4 Dec 04:33 and 04:34, which rewrote form requirements and archived submitted answers. |
 | Submit routine called directly | Accepts "in progress" without checking the submission date, so an under-review application can be submitted again, bypassing the checks done by the submission service. |
 | Form responses table | Owner can insert, change or delete own responses at any time. Live proof: a new draft response for an unrelated form was created on this application on 4 Dec 04:36, after submission. |
-| Draft save routine | Correct: refuses under review. |
-| Direct table update rule | Correct: refuses under review. |
+| Draft save routine, direct table update rule | Correct: refuse under review. |
 | Screens | Mostly use the applicant-aware rule, but the New Application page and several inline status lists use the older status-only rule. The screen path used for the post-submission classification changes is not yet identified; the server accepted them regardless. |
 
 ### Proposed permanent fix
@@ -56,7 +55,7 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 
 ## Impact
 - Applicants: unchanged before submission; locked after; can answer RFIs at any review step; editing reopens only while a correction is outstanding.
-- Staff: approver sees the exact blocking gate. Staff edit permission is unchanged.
+- Staff: approver sees the exact blocking gate; staff edit permission unchanged.
 - Existing records: no rows rewritten. Applications already under review become correctly locked.
 - Risk: drafts whose stored regulator differs from the sector's owner get forms re-resolved on the next classification change; answers are archived, never deleted.
 - Primary User containment, Apex memberships, maker-checker, second sign-in gate and AML/CFT freeze untouched.
