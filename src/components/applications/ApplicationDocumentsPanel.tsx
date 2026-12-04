@@ -6,6 +6,7 @@
  * internal (admin) view so both audiences see the same files.
  */
 import { useState } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -36,7 +37,7 @@ const FALLBACK_BUCKETS = ['secure-documents', 'documents'];
 async function signedUrlFor(doc: ApplicationDocumentItem): Promise<string | null> {
   const buckets = [doc.bucket, ...FALLBACK_BUCKETS.filter(b => b !== doc.bucket)];
   for (const bucket of buckets) {
-    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(doc.storagePath, 300);
+    const { data, error } = await accessCheckedFileUrl(bucket, doc.storagePath);
     if (!error && data?.signedUrl) return data.signedUrl;
   }
   return null;

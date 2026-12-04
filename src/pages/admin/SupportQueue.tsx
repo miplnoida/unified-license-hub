@@ -9,6 +9,7 @@
  * database triggers.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -136,7 +137,7 @@ export default function SupportQueue() {
   };
 
   const openAttachment = async (path: string) => {
-    const { data, error } = await supabase.storage.from('support-attachments').createSignedUrl(path, 300);
+    const { data, error } = await accessCheckedFileUrl('support-attachments', path);
     if (error || !data?.signedUrl) { toast.error('Could not open that file.'); return; }
     window.open(data.signedUrl, '_blank', 'noopener');
   };

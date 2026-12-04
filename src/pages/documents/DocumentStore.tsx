@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, type ChangeEvent } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -105,7 +106,7 @@ export default function DocumentStore() {
     // reject the whole request with 22P02 (the /documents screen showed an error).
     const userIds = [...new Set(allFiles.map(f => f.uploaded_by))].filter(isUuid);
     if (userIds.length) {
-      const { data: profiles } = await supabase.from('profiles').select('id, email').in('id', uuidList(userIds));
+      const { data: profiles } = await fetchProfileNames(uuidList(userIds));
       const emailMap: Record<string, string> = {};
       profiles?.forEach(p => { emailMap[p.id] = p.email; });
       allFiles.forEach(f => { f.uploader_email = emailMap[f.uploaded_by] || 'Unknown'; });

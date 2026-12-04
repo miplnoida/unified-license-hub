@@ -1,4 +1,5 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
+import { bindingAccepts, bindingHash } from "../_shared/registrationBinding.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
 markPublicFunction('Public self-registration intake (OTP-gated downstream)');
@@ -27,7 +28,7 @@ Deno.serve(async (req) => {
       mailing_address, physical_address, same_as_mailing, telephone,
       username, registration_number, entity_specific_data,
       documents_metadata, terms_accepted, captcha_verification_id,
-      upload_capability,
+      upload_capability, client_binding,
     } = body;
     const normalizedEmail = String(email || '').trim().toLowerCase();
 
@@ -196,7 +197,7 @@ Deno.serve(async (req) => {
     // Verify email OTP was completed (only when the control is enforced + visible)
     const { data: otpCheck } = otpEnforced ? await supabaseAdmin
       .from("otp_verifications")
-      .select("id")
+      .select("id, client_binding_hash")
         .eq("user_email", normalizedEmail)
       .eq("channel", "email")
       .eq("purpose", "registration")
@@ -204,9 +205,14 @@ Deno.serve(async (req) => {
       // A sign-in code or an old verification never stands in for this registration's check.
       .gte("verified_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
       .order("created_at", { ascending: false })
-      .limit(1) : { data: [{ id: 'skipped' }] };
+      .limit(10) : { data: [{ id: 'skipped' }] };
 
-    if (otpEnforced && (!otpCheck || otpCheck.length === 0)) {
+    // The verification must have been completed in the browser now submitting the registration.
+    const presentedBinding = await bindingHash(client_binding);
+    const otpUsable = !otpEnforced || (otpCheck ?? []).some((r: { client_binding_hash?: string | null }) =>
+      bindingAccepts(r.client_binding_hash, presentedBinding));
+
+    if (otpEnforced && !otpUsable) {
       return new Response(JSON.stringify({ error: "Email verification is required before registration" }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

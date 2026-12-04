@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import Swal from 'sweetalert2';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -81,7 +82,7 @@ export default function PpocManagement() {
     const licenseeIds = [...new Set(rows.map(r => r.licensee_id).filter(Boolean))];
 
     const [{ data: profiles }, enrichedLicensees, { data: mapSectors }, { data: secList }, { data: rawLicRows }] = await Promise.all([
-      supabase.from('profiles').select('id, full_name, email').in('id', uuidList(userIds)),
+      fetchProfileNames(uuidList(userIds)),
       // Use enriched helper without dedupe so every licensee id (including
       // "losing" duplicates) has a resolved entity display name available.
       loadApprovedLicenseeOptions({ onlyActive: false, dedupe: false }),

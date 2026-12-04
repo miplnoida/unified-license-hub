@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { File, Download, Loader2, Paperclip, Eye } from 'lucide-react';
@@ -127,9 +128,9 @@ export function AttachmentList({
     try {
       const primary = att.source === 'file_uploads' ? 'secure-documents' : 'documents';
       const fallback = primary === 'secure-documents' ? 'documents' : 'secure-documents';
-      let signed = await supabase.storage.from(primary).createSignedUrl(att.file_path, 300);
+      let signed = await accessCheckedFileUrl(primary, att.file_path);
       if (signed.error || !signed.data?.signedUrl) {
-        signed = await supabase.storage.from(fallback).createSignedUrl(att.file_path, 300);
+        signed = await accessCheckedFileUrl(fallback, att.file_path);
       }
       if (signed.error || !signed.data?.signedUrl) {
         toast.error('Unable to open file: ' + (signed.error?.message || 'File not found'));

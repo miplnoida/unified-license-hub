@@ -4,6 +4,7 @@
  * commands; this module only calls them and formats results.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 
 export const ACCESS_BUCKET = 'entity-access-requests';
 
@@ -46,7 +47,7 @@ export async function uploadAccessFile(entityId: string, file: File): Promise<st
 }
 
 export async function openAccessFile(path: string) {
-  const { data, error } = await supabase.storage.from(ACCESS_BUCKET).createSignedUrl(path, 300);
+  const { data, error } = await accessCheckedFileUrl(ACCESS_BUCKET, path);
   if (error) throw new Error(error.message);
   window.open(data.signedUrl, '_blank', 'noopener');
 }

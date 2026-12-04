@@ -10,6 +10,7 @@
  * loading and business rules.
  */
 import { useEffect, useState, type ReactNode } from 'react';
+import { fetchProfileName } from '@/lib/profileNames';
 import { supabase } from '@/integrations/supabase/client';
 import { SufficiencyPanel } from '@/components/applications/SufficiencyPanel';
 import { DecisionGatesPanel } from '@/components/applications/DecisionGatesPanel';
@@ -63,7 +64,7 @@ export function ApproverDecisionView({
     let alive = true;
     (async () => {
       const [{ data: profile }, { data: preUser }] = await Promise.all([
-        supabase.from('profiles').select('full_name, email').eq('id', applicantId).maybeSingle(),
+        fetchProfileName(applicantId),
         supabase.from('pre_license_users').select('full_name, email').eq('id', applicantId).maybeSingle(),
       ]);
       const name =

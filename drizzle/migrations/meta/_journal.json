@@ -575,6 +575,20 @@
       "when": 1796373463179,
       "tag": "0081_prudential_thresholds_read_rule",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796377370862,
+      "tag": "0082_registration_code_browser_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796377478963,
+      "tag": "0083_s7_profile_names_lookup",
+      "breakpoints": true
     }
   ]
 }

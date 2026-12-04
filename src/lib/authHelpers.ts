@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { fetchProfileName } from '@/lib/profileNames';
 import { AppRole, INTERNAL_ROLES, PlatformUser, ROLE_HIERARCHY } from '@/types/platform';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -128,11 +129,7 @@ export async function resolveActiveDelegation(userId: string): Promise<{
   // Resolve delegator name
   let fromName: string | undefined;
   try {
-    const { data: prof } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', winner.rule.delegate_from_user_id)
-      .maybeSingle();
+    const { data: prof } = await fetchProfileName(winner.rule.delegate_from_user_id);
     fromName = (prof as any)?.full_name;
   } catch {
     /* ignore */

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { registrationBinding } from '@/lib/registrationBinding';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Loader2, Mail, RefreshCw, ShieldAlert } from 'lucide-react';
@@ -143,7 +144,7 @@ export function EmailFieldControl({
     setFailure(null);
     try {
       const { data, error } = await supabase.functions.invoke('send-registration-otp', {
-        body: { email: normalized, channel: 'email' },
+        body: { email: normalized, channel: 'email', client_binding: registrationBinding() },
       });
       if (error) { setFailure('Failed to send verification code. Please try again.'); return; }
       if (data?.error) { setFailure(String(data.error)); return; }
@@ -165,7 +166,7 @@ export function EmailFieldControl({
     setFailure(null);
     try {
       const { data, error } = await supabase.functions.invoke('verify-registration-otp', {
-        body: { email: normalized, code, channel: 'email' },
+        body: { email: normalized, code, channel: 'email', client_binding: registrationBinding() },
       });
       if (error) { setFailure('Verification failed. Please try again.'); return; }
       if (data?.error) { setFailure(String(data.error)); return; }

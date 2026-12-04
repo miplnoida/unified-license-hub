@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { supabase } from '@/integrations/supabase/client';
@@ -79,8 +80,7 @@ export default function AuditLogs() {
     const userIds = [...new Set(next.map((d) => d.user_id).filter(Boolean))] as string[];
     const emailMap: Record<string, string> = {};
     if (userIds.length) {
-      const { data: profiles } = await supabase
-        .from('profiles').select('id, email, full_name').in('id', userIds);
+      const { data: profiles } = await fetchProfileNames(userIds);
       profiles?.forEach((p: any) => {
         emailMap[p.id] = p.full_name ? `${p.full_name} <${p.email}>` : p.email;
       });

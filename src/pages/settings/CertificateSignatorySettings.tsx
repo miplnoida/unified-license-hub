@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -82,7 +83,7 @@ export default function CertificateSignatorySettings() {
 
   async function refreshPreview(path: string | null, setter: (u: string | null) => void) {
     if (!path) { setter(null); return; }
-    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 300);
+    const { data } = await accessCheckedFileUrl(BUCKET, path);
     setter(data?.signedUrl || null);
   }
 

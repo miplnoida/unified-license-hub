@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { fetchProfileName } from '@/lib/profileNames';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RiskBadge } from '@/components/prudential/RiskBadge';
 import { Badge } from '@/components/ui/badge';
@@ -141,7 +142,7 @@ export function DecisionReadySummary({
         { data: wi },
         { data: aiRow },
       ] = await Promise.all([
-        supabase.from('profiles').select('full_name, email').eq('id', application.applicant_id).maybeSingle(),
+        fetchProfileName(application.applicant_id),
         supabase.from('pre_license_users').select('full_name, email').eq('id', application.applicant_id).maybeSingle(),
         supabase
           .from('documents')

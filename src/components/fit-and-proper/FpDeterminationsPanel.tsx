@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -220,7 +221,7 @@ export function FpDeterminationsPanel({ individualId }: Props) {
       if (!memberIds.length) return [];
       const { data: mems } = await supabase.from('fp_committee_members').select('id, user_id, member_role, vote_weight').in('id', memberIds);
       const userIds = (mems ?? []).map((m: any) => m.user_id);
-      const { data: profs } = await supabase.from('profiles').select('id, full_name, email').in('id', userIds);
+      const { data: profs } = await fetchProfileNames(userIds);
       const memMap = new Map((mems ?? []).map((m: any) => [m.id, m]));
       const profMap = new Map((profs ?? []).map((p: any) => [p.id, p]));
       return (data ?? []).map((v: any) => ({

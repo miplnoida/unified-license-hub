@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { accessCheckedFunctionFile, saveBlobAs } from '@/lib/accessCheckedFile';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -104,14 +105,13 @@ export default function AuditExport() {
     } catch {
       /* download register failure must not block the download itself */
     }
-    const { data, error } = await supabase.functions.invoke('audit-export', {
-      body: { action: 'download_url', file_path: filePath },
-    });
-    if (error || (data as any)?.error) {
-      toast.error((data as any)?.error ?? error?.message ?? 'Failed');
+    const fileName = filePath.split('/').pop() || 'audit-export.csv';
+    const file = await accessCheckedFunctionFile('audit-export', { action: 'download_url', file_path: filePath }, fileName);
+    if (!file.blob) {
+      toast.error(file.error ?? 'Failed');
       return;
     }
-    window.open((data as any).url, '_blank');
+    saveBlobAs(file.blob, fileName);
   };
 
   return (

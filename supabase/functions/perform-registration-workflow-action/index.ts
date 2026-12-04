@@ -1,4 +1,5 @@
 import { withSecondFactor } from "../_shared/secondFactorGate.ts";
+import { noticeOverrideMap } from "../_shared/noticeOverride.ts";
 import { isOriginAllowed } from "../_shared/cors.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
@@ -70,14 +71,8 @@ export async function handler(req: Request): Promise<Response> {
     const signature_data_url: string | null = typeof body.signature_data_url === "string" && body.signature_data_url.startsWith("data:image/")
       ? body.signature_data_url
       : null;
-    const notification_overrides: Array<{ binding_id?: string; subject?: string; body?: string }> =
-      Array.isArray(body.notification_overrides) ? body.notification_overrides : [];
-    const overrideMap = new Map<string, { subject?: string; body?: string }>();
-    for (const o of notification_overrides) {
-      if (o && typeof o.binding_id === "string") {
-        overrideMap.set(o.binding_id, { subject: o.subject, body: o.body });
-      }
-    }
+    // Plain-text rewording only; recipients and templates come from the stored configuration.
+    const overrideMap = noticeOverrideMap(body.notification_overrides);
 
     if (!registration_id) return errorResponse(req, 400, "registration_id is required", "BAD_REQUEST");
     if (!raw_action || !ACCEPTED_ACTIONS.has(raw_action)) {

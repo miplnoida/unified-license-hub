@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -111,10 +112,7 @@ export default function CoordinationDetail() {
     queryKey: ['coordination_participant_profiles', participantUserIds.join(',')],
     enabled: participantUserIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, full_name, email')
-        .in('id', participantUserIds);
+      const { data, error } = await fetchProfileNames(participantUserIds);
       if (error) throw error;
       return data ?? [];
     },

@@ -24,6 +24,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PDFDocument, StandardFonts, rgb } from "https://esm.sh/pdf-lib@1.17.1";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireAuthenticatedUser } from "../_shared/authz.ts";
+import { fileResponse, LEGACY_LINK_SECONDS } from "../_shared/fileResponse.ts";
 
 
 const ACK_BUCKET = "documents";
@@ -175,6 +176,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || "ensure");
     const applicationId: string | undefined = body?.application_id;
+    const deliver: string | undefined = body?.deliver;
     if (!applicationId) return json(req, 400, { error: "application_id is required" });
 
     // Access control: reuse the canonical DB predicate. No UI-only gating.
@@ -216,9 +218,13 @@ Deno.serve(async (req) => {
         .maybeSingle();
       const ack = ackRow as AckRow | null;
       if (!ack?.document_path) return json(req, 404, { error: "No acknowledgement document available" });
+      if (deliver === "file") {
+        const res = await fileResponse(admin, ack.document_bucket || ACK_BUCKET, ack.document_path, buildCorsHeaders(req), `acknowledgement-${ack.reference}-v${ack.submission_version}.pdf`);
+        return res ?? json(req, 200, { error: "Acknowledgement document not available" });
+      }
       const { data: signed, error: signErr } = await admin.storage
         .from(ack.document_bucket || ACK_BUCKET)
-        .createSignedUrl(ack.document_path, 300);
+        .createSignedUrl(ack.document_path, LEGACY_LINK_SECONDS);
       if (signErr || !signed?.signedUrl) return json(req, 200, { error: signErr?.message || "Failed to sign URL" });
       return json(req, 200, { url: signed.signedUrl, filename: `acknowledgement-${ack.reference}-v${ack.submission_version}.pdf` });
     }

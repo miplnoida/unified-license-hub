@@ -31770,6 +31770,7 @@ export type Database = {
         Row: {
           attempts: number
           channel: string
+          client_binding_hash: string | null
           code_hash: string
           created_at: string
           expires_at: string
@@ -31783,6 +31784,7 @@ export type Database = {
         Insert: {
           attempts?: number
           channel?: string
+          client_binding_hash?: string | null
           code_hash: string
           created_at?: string
           expires_at: string
@@ -31795,6 +31797,7 @@ export type Database = {
         Update: {
           attempts?: number
           channel?: string
+          client_binding_hash?: string | null
           code_hash?: string
           created_at?: string
           expires_at?: string
@@ -68270,6 +68273,14 @@ export type Database = {
         Returns: string[]
       }
       process_preview: { Args: { _payload?: Json }; Returns: Json }
+      profile_names: {
+        Args: { _ids: string[] }
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+        }[]
+      }
       provider_can_access_work_package: {
         Args: { _user_id: string; _work_package_id: string }
         Returns: boolean

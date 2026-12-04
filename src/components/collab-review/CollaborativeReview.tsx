@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { MessageSquarePlus, Check, X, RotateCcw, Reply, AlertTriangle, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -90,7 +91,7 @@ export function CollaborativeReview({ entityType, entityId, fields }: Props) {
     queryKey: ['collab-authors', authorIds.sort().join(',')],
     enabled: authorIds.length > 0,
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('id,full_name,email').in('id', authorIds);
+      const { data } = await fetchProfileNames(authorIds);
       return data ?? [];
     },
   });

@@ -76,3 +76,27 @@ Opening /admin, /settings, another institution's page, another person's applicat
 
 ## Reporting back
 Send the step numbers with Pass / Fail. A Fail needs the account used, the address bar and a screenshot.
+
+## Addendum - 4 Dec 2026, 10:00 UTC (changes 0082-0083 and download/notice/registration updates)
+
+Run in the preview, not the published site. Record PASS only with a screenshot or saved file.
+
+| # | Sign in as | Steps | Expected |
+|---|---|---|---|
+| A1 | Applicant with an uploaded document | Open the document from the application | Opens or downloads; address bar shows a local address (starts with "blob:"), not a storage link |
+| A2 | Staff, then have access removed (role or assignment) while the page stays open | Click the same document again | Refused with an error message; nothing opens |
+| A3 | Staff with audit export permission | Download a completed export | A CSV file is saved |
+| A4 | Licence holder | Download the licence certificate | PDF is saved |
+| A5 | Applicant | Open the submission acknowledgement | PDF opens |
+| A6 | Anyone | Upload an .html or .svg file as a supporting document, then open it | It downloads; it is never displayed in the browser |
+| A7 | Correspondence participant | Open an attachment | Opens |
+| A8 | Support requester and support staff | Open a ticket attachment | Opens |
+| N1 | Officer acting on an application step that sends a notice | In the preview, change subject and body, confirm | Notice in the queue carries the edited plain text; recipients are those configured for the step |
+| N2 | Same officer | Paste `<script>alert(1)</script>` and a line break in the subject | Stored subject is one line; body has no tags |
+| R1 | New visitor, browser 1 | Request and enter a registration code, continue | Verified; registration can be submitted |
+| R2 | Browser 2 (different browser or private window), same address, within 24 hours | Skip the code and try to submit a registration for that address | Refused: "Email verification is required" |
+| R3 | Browser 2 | Enter the code that was sent to browser 1's request | Refused with the generic code message; browser 1 can still use its remaining attempts |
+| S1 | Staff | Application detail, complaint list, audit log, return history, document store, committee pages | Officer and applicant names show as before (no "Unknown user" where a name showed previously) |
+| S2 | Applicant | Own application | Own name shows; no other person's details |
+| F1 | One QA account with the sign-in code switched on by the owner | Sign in with password only, then try any page | Held at the code step; after entering the code everything opens; after sign-out and password-only sign-in it is held again |
+| M1 | Staff without notification settings permission, using the browser's developer tools is NOT required | Perform a normal workflow action | Only the configured recipients appear in the notification queue |

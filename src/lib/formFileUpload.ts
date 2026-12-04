@@ -3,6 +3,7 @@
  * Uploads files to secure-documents bucket and returns persistent metadata.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 
 export interface FormFileData {
   name: string;
@@ -68,9 +69,7 @@ export async function uploadFormFile(
   }
 
   // Get signed URL for preview
-  const { data: urlData } = await supabase.storage
-    .from('secure-documents')
-    .createSignedUrl(filePath, 300);
+  const { data: urlData } = await accessCheckedFileUrl('secure-documents', filePath);
 
   return {
     success: true,
@@ -100,9 +99,7 @@ export async function deleteFormFile(filePath: string, uploadId?: string): Promi
  * Refresh a signed URL for a form file.
  */
 export async function refreshFormFileUrl(filePath: string): Promise<string> {
-  const { data } = await supabase.storage
-    .from('secure-documents')
-    .createSignedUrl(filePath, 300);
+  const { data } = await accessCheckedFileUrl('secure-documents', filePath);
   return data?.signedUrl || '';
 }
 

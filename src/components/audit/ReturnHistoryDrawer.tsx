@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -122,10 +123,7 @@ export function ReturnHistoryDrawer({ open, onOpenChange, returnId, title }: Pro
         ),
       );
       if (ids.length) {
-        const { data: profs } = await (supabase as any)
-          .from('profiles')
-          .select('id, full_name, email')
-          .in('id', ids);
+        const { data: profs } = await fetchProfileNames(ids);
         const map: Record<string, string> = {};
         (profs || []).forEach((p: any) => {
           map[p.id] = p.full_name || p.email || p.id.slice(0, 8);

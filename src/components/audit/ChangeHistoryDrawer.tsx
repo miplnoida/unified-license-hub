@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useMemo, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -190,10 +191,7 @@ export function ChangeHistoryDrawer({ open, onOpenChange, entityType, entityId, 
       complianceRows.forEach((r) => r.user_id && ids.add(r.user_id));
       oRes.forEach((r) => r.user_id && ids.add(r.user_id));
       if (ids.size > 0) {
-        const { data: profs } = await supabase
-          .from('profiles')
-          .select('id, full_name, email')
-          .in('id', Array.from(ids));
+        const { data: profs } = await fetchProfileNames(Array.from(ids));
         const map: Record<string, string> = {};
         (profs ?? []).forEach((p: any) => {
           const name = (p.full_name || '').trim() || p.email || '';

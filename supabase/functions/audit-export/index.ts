@@ -6,6 +6,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // role fallback — a signed-in user without the catalog permission is denied.
 
 import { corsHeaders, jsonResponse, requireUserPermission } from '../_shared/authz.ts';
+import { fileResponse, LEGACY_LINK_SECONDS } from '../_shared/fileResponse.ts';
 import {
   EXPORT_MAX_ROWS, MODULE_FILTER_COLUMN, ORDER_COLUMNS, fetchAllPages, toCsv, truncationInfo,
 } from './exportCore.ts';
@@ -92,8 +93,12 @@ Deno.serve(async (req) => {
       if (!path.startsWith(`${userId}/`)) {
         return jsonResponse({ error: 'Forbidden' }, 403);
       }
+      if (body.deliver === 'file') {
+        const res = await fileResponse(admin, 'audit-exports', path, corsHeaders, path.split('/').pop() || 'audit-export.csv');
+        return res ?? jsonResponse({ error: 'File not available' }, 200);
+      }
       const { data, error } = await admin.storage.from('audit-exports')
-        .createSignedUrl(path, 300);
+        .createSignedUrl(path, LEGACY_LINK_SECONDS);
       if (error) return jsonResponse({ error: error.message }, 200);
       return jsonResponse({ ok: true, url: data.signedUrl });
     }

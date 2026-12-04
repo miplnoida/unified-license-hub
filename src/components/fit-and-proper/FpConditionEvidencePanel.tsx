@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -102,7 +103,7 @@ export function FpConditionEvidencePanel({ conditionId, individualId }: Props) {
   });
 
   const download = async (path: string) => {
-    const { data, error } = await supabase.storage.from('fp-evidence').createSignedUrl(path, 300);
+    const { data, error } = await accessCheckedFileUrl('fp-evidence', path);
     if (error || !data?.signedUrl) {
       toast.error('Could not create download link');
       return;

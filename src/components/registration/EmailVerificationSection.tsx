@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { registrationBinding } from '@/lib/registrationBinding';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Mail, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
@@ -72,7 +73,7 @@ export function EmailVerificationSection({ form, errors, setField, verificationE
     setOtpSending(true);
     try {
       const { data, error } = await supabase.functions.invoke('send-registration-otp', {
-        body: { email: resolvedEmail, channel: 'email' },
+        body: { email: resolvedEmail, channel: 'email', client_binding: registrationBinding() },
       });
       if (error) { toast.error('Failed to send verification code'); return; }
       if (data?.error) { toast.error(data.error); return; }
@@ -96,7 +97,7 @@ export function EmailVerificationSection({ form, errors, setField, verificationE
     setOtpVerifying(true);
     try {
       const { data, error } = await supabase.functions.invoke('verify-registration-otp', {
-        body: { email: resolvedEmail, code: otpCode, channel: 'email' },
+        body: { email: resolvedEmail, code: otpCode, channel: 'email', client_binding: registrationBinding() },
       });
       if (error) { toast.error('Verification failed'); return; }
       if (data?.error) { toast.error(data.error); return; }

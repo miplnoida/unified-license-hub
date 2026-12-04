@@ -10,6 +10,7 @@
  * applications keep the identity captured at submission time. No rows are written.
  */
 import { useEffect, useState } from 'react';
+import { fetchProfileName, fetchProfileNames } from '@/lib/profileNames';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2 } from 'lucide-react';
 
@@ -47,7 +48,7 @@ export function ApplicantLicenseeIdentity({ application }: Props) {
 
       const [profileRes, preUserRes, licenseeRes] = await Promise.all([
         applicantId
-          ? supabase.from('profiles').select('full_name, email').eq('id', applicantId).maybeSingle()
+          ? fetchProfileName(applicantId)
           : Promise.resolve({ data: null } as any),
         applicantId
           ? supabase
@@ -77,10 +78,7 @@ export function ApplicantLicenseeIdentity({ application }: Props) {
           .limit(5);
         const userIds = ((memberships as any[]) || []).map(m => m.user_id).filter(Boolean);
         if (userIds.length > 0) {
-          const { data: contactProfiles } = await supabase
-            .from('profiles')
-            .select('id, email')
-            .in('id', userIds);
+          const { data: contactProfiles } = await fetchProfileNames(userIds);
           const byId = new Map(((contactProfiles as any[]) || []).map(p => [p.id, p.email]));
           for (const id of userIds) {
             const email = byId.get(id);

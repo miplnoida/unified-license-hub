@@ -7,6 +7,7 @@
  * No service role is used on the client. All access is RLS-enforced.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { validateFile, ACCEPT_STRING, MAX_FILE_SIZE } from '@/lib/secureFileUpload';
 import { registerSourceContext, type DmsSourceContextInput } from '@/services/dms';
 import { deriveDmsContext } from '@/lib/dmsContext';
@@ -416,9 +417,7 @@ export async function listActionLogs(groupId: string) {
 
 export async function getVersionSignedUrl(version: DocumentVersionRow): Promise<string | null> {
   if (!version.file?.file_path) return null;
-  const { data, error } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(version.file.file_path, SIGNED_URL_EXPIRY);
+  const { data, error } = await accessCheckedFileUrl(BUCKET, version.file.file_path);
   if (error || !data) return null;
 
   // Best-effort action log; don't fail the download if RLS blocks the insert.

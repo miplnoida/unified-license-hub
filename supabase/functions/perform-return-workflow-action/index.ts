@@ -1,4 +1,5 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
+import { noticeOverrideMap } from "../_shared/noticeOverride.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
@@ -57,14 +58,8 @@ Deno.serve(async (req) => {
     const signature_data_url: string | null = typeof body.signature_data_url === "string" && body.signature_data_url.startsWith("data:image/")
       ? body.signature_data_url
       : null;
-    const notification_overrides: Array<{ binding_id?: string; subject?: string; body?: string }> =
-      Array.isArray(body.notification_overrides) ? body.notification_overrides : [];
-    const overrideMap = new Map<string, { subject?: string; body?: string }>();
-    for (const o of notification_overrides) {
-      if (o && typeof o.binding_id === "string") {
-        overrideMap.set(o.binding_id, { subject: o.subject, body: o.body });
-      }
-    }
+    // Plain-text rewording only; recipients and templates come from the stored configuration.
+    const overrideMap = noticeOverrideMap(body.notification_overrides);
 
     if (!return_id) return errorResponse(req, 400, "return_id is required", "BAD_REQUEST");
     if (!action_type || !ACCEPTED_ACTIONS.has(action_type)) {

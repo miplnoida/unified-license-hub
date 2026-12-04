@@ -18,6 +18,7 @@ const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { fileResponse, LEGACY_LINK_SECONDS } from '../_shared/fileResponse.ts';
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
 
@@ -119,7 +120,11 @@ Deno.serve(async (req) => {
         .maybeSingle();
       if (!file || file.capability_id !== capId) return json({ error: 'path_not_owned' });
       if (file.registration_id && file.registration_id !== cap.registration_id) return json({ error: 'registration_mismatch' });
-      const { data: signed, error } = await admin.storage.from('secure-documents').createSignedUrl(path, 300);
+      if (body?.deliver === 'file') {
+        const res = await fileResponse(admin, 'secure-documents', path, cors, path.split('/').pop() || 'file');
+        return res ?? json({ error: 'not_found' });
+      }
+      const { data: signed, error } = await admin.storage.from('secure-documents').createSignedUrl(path, LEGACY_LINK_SECONDS);
       if (error || !signed?.signedUrl) return json({ error: 'not_found' });
       return json({ signedUrl: signed.signedUrl });
     }

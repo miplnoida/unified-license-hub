@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { registrationBinding } from '@/lib/registrationBinding';
 import { registrationUploadCapabilityForSubmit, setRegistrationJourneyEmail } from '@/lib/registrationFileAccess';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -1112,6 +1113,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
 
       const { data, error } = await supabase.functions.invoke('register-pre-licensee', {
         body: {
+          client_binding: registrationBinding(),
           email: emailVal,
           password: passwordVal,
           first_name: firstNameVal,

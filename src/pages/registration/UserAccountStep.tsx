@@ -13,6 +13,7 @@
  * auth mechanism is introduced.
  */
 import { useState } from 'react';
+import { registrationBinding } from '@/lib/registrationBinding';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { LandingNav } from '@/components/landing/LandingNav';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -76,7 +77,7 @@ export default function UserAccountStep() {
     setOtpSending(true);
     try {
       const { data, error } = await supabase.functions.invoke('send-registration-otp', {
-        body: { email: resolvedEmail, channel: 'email' },
+        body: { email: resolvedEmail, channel: 'email', client_binding: registrationBinding() },
       });
       if (error || data?.error) { toast.error(data?.error || 'Failed to send verification code'); return; }
       setOtpSent(true);
@@ -93,7 +94,7 @@ export default function UserAccountStep() {
     setOtpVerifying(true);
     try {
       const { data, error } = await supabase.functions.invoke('verify-registration-otp', {
-        body: { email: resolvedEmail, code: otpCode, channel: 'email' },
+        body: { email: resolvedEmail, code: otpCode, channel: 'email', client_binding: registrationBinding() },
       });
       if (error || data?.error) { toast.error(data?.error || 'Verification failed'); return; }
       if (data?.verified) {

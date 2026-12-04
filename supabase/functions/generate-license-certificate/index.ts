@@ -21,6 +21,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PDFDocument, StandardFonts, degrees, rgb } from "https://esm.sh/pdf-lib@1.17.1";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserPermission, requireAuthenticatedUser } from "../_shared/authz.ts";
+import { fileResponse, LEGACY_LINK_SECONDS } from "../_shared/fileResponse.ts";
 
 function json(req: Request, status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
@@ -335,6 +336,7 @@ export async function handler(req: Request): Promise<Response> {
   try { body = await req.json(); } catch { body = {}; }
   const mode: "generate" | "download" = body?.mode || "generate";
   const licenseId: string | undefined = body?.license_id;
+  const deliver: string | undefined = body?.deliver;
 
   if (!isSystemCall) {
     const __authzGate = await requireUserPermission(req, "license_management", "manage_certificates");
@@ -370,9 +372,13 @@ export async function handler(req: Request): Promise<Response> {
         .limit(1)
         .maybeSingle();
       if (!cert) return json(req, 200, { error: "No certificate found", code: "NOT_FOUND" });
+      if (deliver === "file") {
+        const res = await fileResponse(admin, "license-certificates", cert.file_path, buildCorsHeaders(req), "license-certificate.pdf");
+        return res ?? json(req, 200, { error: "Certificate file not available" });
+      }
       const { data: signed, error } = await admin.storage
         .from("license-certificates")
-        .createSignedUrl(cert.file_path, 300);
+        .createSignedUrl(cert.file_path, LEGACY_LINK_SECONDS);
       if (error) return json(req, 200, { error: error.message });
       return json(req, 200, { url: signed.signedUrl });
     }

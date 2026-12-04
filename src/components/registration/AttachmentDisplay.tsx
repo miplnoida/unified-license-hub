@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { Button } from '@/components/ui/button';
 import { Eye, Download, FileText, History, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -120,7 +121,7 @@ async function resolveSignedUrl(att: NormalizedAttachment): Promise<string | nul
   if (!path) path = await resolveVersionedFilePath(att);
   if (path) {
     for (const bucket of ['secure-documents', 'documents']) {
-      const { data } = await supabase.storage.from(bucket).createSignedUrl(path, 300);
+      const { data } = await accessCheckedFileUrl(bucket, path);
       if (data?.signedUrl) return data.signedUrl;
     }
     const viaCapability = await signRegistrationFile(path, 300);

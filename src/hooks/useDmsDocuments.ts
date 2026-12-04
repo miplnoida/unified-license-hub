@@ -9,6 +9,7 @@
  * never as safe.
  */
 import { useQuery } from '@tanstack/react-query';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { supabase } from '@/integrations/supabase/client';
 import {
   getDocument, searchDocuments, type DmsDocumentDetail, type DmsDocumentRow,
@@ -80,7 +81,7 @@ async function buildSupplement(rows: DmsDocumentRow[]): Promise<Record<string, D
         ? supabase.from('file_uploads').select('id, scan_status, is_quarantined').in('id', fileIds)
         : Promise.resolve({ data: [] as any[] }),
       ownerIds.length
-        ? supabase.from('profiles').select('id, email').in('id', ownerIds)
+        ? fetchProfileNames(ownerIds)
         : Promise.resolve({ data: [] as any[] }),
       entityIds.length
         ? supabase.from('licensees').select('id, name').in('id', entityIds)

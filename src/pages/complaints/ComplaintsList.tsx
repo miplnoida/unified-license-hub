@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -271,7 +272,7 @@ export default function ComplaintsList() {
     queryKey: ['complaints_list_profiles', enrichmentIds.profIds],
     enabled: isInternal && enrichmentIds.profIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('id, full_name, email').in('id', enrichmentIds.profIds);
+      const { data, error } = await fetchProfileNames(enrichmentIds.profIds);
       if (error) throw error;
       const m = new Map<string, { full_name: string | null; email: string | null }>();
       (data ?? []).forEach((p: any) => m.set(p.id, { full_name: p.full_name, email: p.email }));

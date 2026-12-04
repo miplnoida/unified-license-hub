@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -53,7 +54,7 @@ export default function FpCommittees() {
       if (error) throw error;
       const userIds = (data ?? []).map((m: any) => m.user_id);
       if (!userIds.length) return [];
-      const { data: profs } = await supabase.from('profiles').select('id, full_name, email').in('id', userIds);
+      const { data: profs } = await fetchProfileNames(userIds);
       const map = new Map((profs ?? []).map((p: any) => [p.id, p]));
       return (data ?? []).map((m: any) => ({ ...m, profile: map.get(m.user_id) }));
     },

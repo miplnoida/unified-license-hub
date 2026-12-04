@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { fetchProfileName } from '@/lib/profileNames';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -71,7 +72,7 @@ export default function ThematicReviewDetail() {
     setMonResults((mr.data as any[]) || []);
     const leadId = (rv.data as any)?.lead_officer_id;
     if (leadId) {
-      const { data: lo } = await supabase.from('profiles').select('full_name,email').eq('id', leadId).maybeSingle();
+      const { data: lo } = await fetchProfileName(leadId);
       setLeadOfficer((lo as any) || null);
     } else {
       setLeadOfficer(null);

@@ -10,6 +10,7 @@
  * AML-private tables.
  */
 import { useQuery } from '@tanstack/react-query';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { supabase } from '@/integrations/supabase/client';
 
 const sb = supabase as any;
@@ -399,7 +400,7 @@ async function enrichExaminations(rows: any[]) {
     const examinerIds = Array.from(new Set(rows.map((r) => r.lead_examiner_id).filter(Boolean))) as string[];
     const examinerById = new Map<string, string>(
       examinerIds.length
-        ? (((await sb.from('profiles').select('id, full_name').in('id', examinerIds)).data ?? []) as any[]).map(
+        ? (((await fetchProfileNames(examinerIds)).data ?? []) as any[]).map(
             (p) => [p.id, p.full_name ?? ''],
           )
         : [],

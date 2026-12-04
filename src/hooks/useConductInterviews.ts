@@ -4,6 +4,7 @@
 // (mirrors the parent investigation's permissions).
 // ============================================================
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logComplianceAudit } from '@/lib/complianceAudit';
@@ -364,9 +365,7 @@ export function usePromoteAttachmentToEvidence() {
 export async function signedInterviewFileUrl(bucket: string | null, path: string | null) {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
-  const { data, error } = await (supabase as any).storage
-    .from(bucket || 'fp-evidence')
-    .createSignedUrl(path, 300);
+  const { data, error } = await accessCheckedFileUrl(bucket || 'fp-evidence', path);
   if (error || !data?.signedUrl) return null;
   return data.signedUrl as string;
 }

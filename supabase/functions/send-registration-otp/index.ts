@@ -4,6 +4,7 @@ import { renderBrandedEmail } from "../_shared/email-layout.ts";
 import { loadEmailBranding } from "../_shared/email-branding.ts";
 import { loadEmailDeliveryConfig, sendEmailWithFallback } from "../_shared/email-provider.ts";
 import { sessionBindingFromClaims } from "../_shared/secondFactor.ts";
+import { bindingHash } from "../_shared/registrationBinding.ts";
 import { resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 
 markPublicFunction('Public OTP dispatch for registration flow');
@@ -103,6 +104,7 @@ Deno.serve(async (req) => {
           purpose,
         code_hash: codeHash,
         expires_at: expiresAt,
+        client_binding_hash: purpose === "registration" ? await bindingHash(requestBody.client_binding) : null,
       });
 
     if (insertError) {

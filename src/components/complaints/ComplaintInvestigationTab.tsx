@@ -11,6 +11,7 @@
  * work items → readiness → activity timeline → internal notes.
  */
 import { useMemo, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -64,8 +65,7 @@ export default function ComplaintInvestigationTab({ complaintId, onOpenSection }
       const authorIds = Array.from(new Set((data ?? []).map((r: any) => r.author_id).filter(Boolean)));
       const map = new Map<string, string>();
       if (authorIds.length) {
-        const { data: profs, error: profErr } = await supabase
-          .from('profiles').select('id, full_name, email').in('id', authorIds as string[]);
+        const { data: profs, error: profErr } = await fetchProfileNames(authorIds as string[]);
         if (profErr) throw profErr;
         (profs ?? []).forEach((p: any) => map.set(p.id, p.full_name || p.email));
       }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLE_LABELS } from '@/types/platform';
@@ -61,10 +62,7 @@ export function ActingOnBehalfOfBanner() {
       );
       let nameMap: Record<string, string> = {};
       if (fromIds.length > 0) {
-        const { data: profs } = await supabase
-          .from('profiles')
-          .select('id, full_name')
-          .in('id', fromIds);
+        const { data: profs } = await fetchProfileNames(fromIds);
         nameMap = Object.fromEntries(((profs || []) as any[]).map(p => [p.id, p.full_name]));
       }
 

@@ -5,6 +5,7 @@
  * `application-acknowledgement` edge function. The client never writes them.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { accessCheckedFunctionFile } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 
 export type AcknowledgementStatus =
@@ -79,10 +80,12 @@ export function useEnsureAcknowledgement(applicationId: string | undefined) {
 export function useDownloadAcknowledgement(applicationId: string | undefined) {
   return useMutation({
     mutationFn: async () => {
-      const res = await callAck('download_url', applicationId!);
-      if (!res?.url) throw new Error('No acknowledgement document available yet');
-      window.open(res.url as string, '_blank', 'noopener,noreferrer');
-      return res;
+      const file = await accessCheckedFunctionFile(
+        'application-acknowledgement', { action: 'download_url', application_id: applicationId! }, 'acknowledgement.pdf',
+      );
+      if (!file.url) throw new Error(file.error || 'No acknowledgement document available yet');
+      window.open(file.url, '_blank', 'noopener,noreferrer');
+      return { url: file.url };
     },
   });
 }

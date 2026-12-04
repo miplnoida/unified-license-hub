@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -101,9 +102,7 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
   };
 
   const handleDownload = async (att: Attachment) => {
-    const { data, error } = await supabase.storage
-      .from(att.bucket_name)
-      .createSignedUrl(att.file_path, 300);
+    const { data, error } = await accessCheckedFileUrl(att.bucket_name, att.file_path);
     if (error || !data?.signedUrl) {
       toast.error('Failed to generate download link');
       return;

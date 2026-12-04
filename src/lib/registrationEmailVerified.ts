@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { registrationBinding } from '@/lib/registrationBinding';
 
 /**
  * Persistence + server lookup for "has this registration email already been
@@ -40,7 +41,7 @@ export function clearEmailVerifiedLocally(email: string): void {
 export async function checkEmailVerifiedOnServer(email: string, freshForUploads = false): Promise<boolean> {
   try {
     const { data } = await supabase.functions.invoke('verify-registration-otp', {
-      body: { email, channel: 'email', purpose: 'registration', checkOnly: true, ...(freshForUploads ? { freshForUploads: true } : {}) },
+      body: { email, channel: 'email', purpose: 'registration', checkOnly: true, client_binding: registrationBinding(), ...(freshForUploads ? { freshForUploads: true } : {}) },
     });
     return Boolean(data?.verified);
   } catch {

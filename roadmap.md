@@ -483,12 +483,13 @@
 - [ ] Full regression, second deep scan, reconciliation of every Critical, High and Warning, GO/NO-GO report.
 
 ## Final security closure (approved 2026-12-04 09:33 UTC)
-- [ ] Commit outstanding work; published-site compatibility list (complaint tracking, registration, password setup).
-- [ ] S7: shared record-scoped name lookup across all profile-reading screens; tighten profile read rule only after migration.
-- [ ] Downloads: access re-checked on every request; no signed links handed to the browser; must stop after revocation.
-- [ ] Registration codes bound to the requesting browser session.
-- [ ] Workflow notices: authorised template editing kept; no send-time recipient/content override from screens.
+- [x] Commit outstanding work; published-site compatibility list (`e4-b2/results/ev-e4-36/publish-switch-over.md`).
+- [ ] S7: shared lookup live (0083), 29 name reads moved; ~22 picker/list/institution reads remain; rule tightening waits on item E and QA name checks.
+- [x] Downloads: access re-checked on every open; no signed links from the app.
+- [ ] After publish: apply `sql/v14/post-publish-switch.sql` (blocks direct link creation), remove 30-second link branches, set registration binding to required.
+- [x] Registration codes bound to the requesting browser (0082; transition accepts codes from the published screens).
+- [x] Workflow notices: plain-text rewording on configured notices only; recipients from configuration.
 - [ ] Notification-recipient test (no real email) and second sign-in check on one controlled QA account before sign-off.
-- [ ] Reconcile 8 Critical / 62 Warning / 34 database Warning findings.
+- [x] Reconciliation written (`ev-e4-36/finding-reconciliation.md`): 8 Critical fixed-awaiting-scan; 37 Warning fixed, 3 contained, 22 open.
 - [ ] One full regression + typecheck + build + lint + final deep scan.
 - [ ] Update QA checklist, tracker, final GO/NO-GO. Item E stays undeployed.

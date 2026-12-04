@@ -7,6 +7,7 @@
  * created/submitted dates stay where they are), so nothing is duplicated.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { fetchProfileName } from '@/lib/profileNames';
 import { supabase } from '@/integrations/supabase/client';
 import { APPLICATION_STATUS_LABELS } from '@/types/platform';
 
@@ -35,7 +36,7 @@ export function CaseSnapshotFields({ application }: Props) {
       const applicantId = application?.applicant_id as string | undefined;
       if (!applicantId) return;
       const [{ data: profile }, { data: preUser }, { data: wi }] = await Promise.all([
-        supabase.from('profiles').select('full_name, email').eq('id', applicantId).maybeSingle(),
+        fetchProfileName(applicantId),
         supabase.from('pre_license_users').select('full_name, email').eq('id', applicantId).maybeSingle(),
         supabase
           .from('workflow_instances')

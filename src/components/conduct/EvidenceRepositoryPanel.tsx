@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -114,8 +115,7 @@ export function EvidenceRepositoryPanel({ entityId, complaintId, investigationId
       window.open(row.file_url, '_blank', 'noopener');
       return;
     }
-    const { data: signed, error: signErr } = await (supabase as any).storage
-      .from('fp-evidence').createSignedUrl(row.file_url, 300);
+    const { data: signed, error: signErr } = await accessCheckedFileUrl('fp-evidence', row.file_url);
     if (signErr || !signed?.signedUrl) { toast.error('Could not generate download link'); return; }
     window.open(signed.signedUrl, '_blank', 'noopener');
   };

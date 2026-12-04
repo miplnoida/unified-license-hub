@@ -1,4 +1,5 @@
 import { withSecondFactor } from "../_shared/secondFactorGate.ts";
+import { noticeOverrideMap } from "../_shared/noticeOverride.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { logComplianceAudit, logSecurityEvent } from "../_shared/audit.ts";
@@ -86,14 +87,8 @@ export async function handler(req: Request): Promise<Response> {
       : null;
     // Optional per-binding subject/body overrides supplied from the reviewer's
     // email preview dialog. Shape: [{ binding_id, subject, body }].
-    const notification_overrides: Array<{ binding_id?: string; subject?: string; body?: string }> =
-      Array.isArray(body.notification_overrides) ? body.notification_overrides : [];
-    const overrideMap = new Map<string, { subject?: string; body?: string }>();
-    for (const o of notification_overrides) {
-      if (o && typeof o.binding_id === "string") {
-        overrideMap.set(o.binding_id, { subject: o.subject, body: o.body });
-      }
-    }
+    // Plain-text rewording only; recipients and templates come from the stored configuration.
+    const overrideMap = noticeOverrideMap(body.notification_overrides);
 
     if (!application_id) return errorResponse(req, 400, "application_id is required", "BAD_REQUEST");
     if (!raw_action || !ACCEPTED_ACTIONS.has(raw_action)) {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -480,10 +481,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
     queryKey: ['workflow-specific-approvers', specificApproverIds.sort().join(',')],
     enabled: specificApproverIds.length > 0,
     queryFn: async () => {
-      const { data } = await supabase
-        .from('profiles')
-        .select('id, full_name, email')
-        .in('id', specificApproverIds);
+      const { data } = await fetchProfileNames(specificApproverIds);
       const map: Record<string, string> = {};
       ((data as any[]) || []).forEach(p => {
         map[p.id] = p.full_name || p.email || p.id;

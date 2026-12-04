@@ -10,6 +10,7 @@
  * reference number and screenshots, so support staff do not have to ask for it.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLicenseEntitlements } from '@/hooks/useLicenseEntitlements';
@@ -127,7 +128,7 @@ export default function SupportCenter() {
   };
 
   const openAttachment = async (path: string) => {
-    const { data, error } = await supabase.storage.from('support-attachments').createSignedUrl(path, 300);
+    const { data, error } = await accessCheckedFileUrl('support-attachments', path);
     if (error || !data?.signedUrl) { toast.error('Could not open that file.'); return; }
     window.open(data.signedUrl, '_blank', 'noopener');
   };

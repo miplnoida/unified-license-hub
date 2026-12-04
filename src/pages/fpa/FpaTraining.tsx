@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -77,10 +78,7 @@ export default function FpaTraining() {
     queryKey: ['profiles_for_fp_training', memberIds],
     enabled: memberIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, full_name, email')
-        .in('id', memberIds);
+      const { data, error } = await fetchProfileNames(memberIds);
       if (error) throw error;
       return (data ?? []) as { id: string; full_name: string | null; email: string | null }[];
     },

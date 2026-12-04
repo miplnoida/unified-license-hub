@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { readableMessages } from '@/lib/correspondenceDrafts';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -623,7 +624,7 @@ export async function uploadCorrespondenceFile(threadId: string, file: File, mes
 }
 
 export async function getCorrespondenceFileUrl(storagePath: string) {
-  const { data, error } = await supabase.storage.from('correspondence').createSignedUrl(storagePath, 300);
+  const { data, error } = await accessCheckedFileUrl('correspondence', storagePath);
   if (error) throw error;
   return data.signedUrl;
 }

@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
+import { bindingAccepts, bindingHash } from "../_shared/registrationBinding.ts";
 import { recordSecondFactor, sessionBindingFromClaims, type SessionBinding } from "../_shared/secondFactor.ts";
 markPublicFunction('Public OTP verification for registration flow');
 
@@ -30,7 +31,8 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const { email, code, channel = "email", purpose = "registration", checkOnly = false, freshForUploads = false } = await req.json();
+    const { email, code, channel = "email", purpose = "registration", checkOnly = false, freshForUploads = false, client_binding } = await req.json();
+    const presentedBinding = purpose === "registration" ? await bindingHash(client_binding) : null;
 
     // Sign-in codes are bound to the caller's own session: the email and the
     // session come from the verified token, never from the request.
@@ -63,13 +65,13 @@ Deno.serve(async (req) => {
     if (checkOnly) {
       let verifiedQuery = supabaseAdmin
         .from("otp_verifications")
-        .select("id")
+        .select("id, client_binding_hash")
         .eq("user_email", normalizedEmail)
         .eq("channel", channel)
         .eq("purpose", purpose)
         .not("verified_at", "is", null)
         .order("created_at", { ascending: false })
-        .limit(1);
+        .limit(10);
       // Only a verification from the last 24 hours counts, the same window registration itself applies,
       // so this lookup cannot be used to learn an address's older verification history.
       void freshForUploads;
@@ -84,7 +86,9 @@ Deno.serve(async (req) => {
         });
       }
 
-      return new Response(JSON.stringify({ verified: !!verifiedRecords?.length }), {
+      const usable = (verifiedRecords ?? []).some((r: { client_binding_hash?: string | null }) =>
+        purpose !== "registration" || bindingAccepts(r.client_binding_hash, presentedBinding));
+      return new Response(JSON.stringify({ verified: usable }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -113,6 +117,15 @@ Deno.serve(async (req) => {
 
     // Check max attempts
     if (otp.attempts >= otp.max_attempts) {
+      return new Response(
+        JSON.stringify({ error: GENERIC_CODE_ERROR, verified: false }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // A registration code is only accepted from the browser that asked for it. A request from
+    // anywhere else is refused before it can use up the real requester's attempts.
+    if (purpose === "registration" && !bindingAccepts(otp.client_binding_hash, presentedBinding)) {
       return new Response(
         JSON.stringify({ error: GENERIC_CODE_ERROR, verified: false }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }

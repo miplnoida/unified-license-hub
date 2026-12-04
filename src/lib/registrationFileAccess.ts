@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { accessCheckedFileUrl, accessCheckedFunctionFile } from '@/lib/accessCheckedFile';
 
 /**
  * SEC-CRIT-01A/01B — pre-registration file capability (browser side).
@@ -80,12 +81,12 @@ export function registrationUploadCapabilityForSubmit(): { capability_id: string
  * normal storage authorization first; otherwise the capability is presented.
  */
 export async function signRegistrationFile(path: string, expiresIn = 300): Promise<string | null> {
-  const { data: direct } = await supabase.storage.from('secure-documents').createSignedUrl(path, expiresIn);
+  const { data: direct } = await accessCheckedFileUrl('secure-documents', path);
   if (direct?.signedUrl) return direct.signedUrl;
   const cap = readStored();
   if (!cap || !path.startsWith(`registrations/${cap.capability_id}/`)) return null;
-  const { data } = await supabase.functions.invoke('registration-file-access', {
-    body: { action: 'sign', capability_id: cap.capability_id, secret: cap.secret, path },
-  });
-  return (data?.signedUrl as string) || null;
+  const file = await accessCheckedFunctionFile(
+    'registration-file-access', { action: 'sign', capability_id: cap.capability_id, secret: cap.secret, path }, path,
+  );
+  return file.url;
 }

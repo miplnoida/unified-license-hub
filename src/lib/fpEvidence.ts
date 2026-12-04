@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { toast } from 'sonner';
 
 // fp_findings.evidence_urls has accumulated two incompatible shapes from two
@@ -65,12 +66,12 @@ export async function uploadFpEvidence(
 // (or, per the RLS gap above, may not exist anywhere) — try the canonical
 // bucket first, then fall back once, rather than assuming one or the other.
 export async function openFpEvidenceFile(path: string): Promise<void> {
-  const { data, error } = await supabase.storage.from(CANONICAL_BUCKET).createSignedUrl(path, 300);
+  const { data, error } = await accessCheckedFileUrl(CANONICAL_BUCKET, path);
   if (data?.signedUrl) {
     window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
     return;
   }
-  const fallback = await supabase.storage.from(LEGACY_BUCKET).createSignedUrl(path, 300);
+  const fallback = await accessCheckedFileUrl(LEGACY_BUCKET, path);
   if (fallback.data?.signedUrl) {
     window.open(fallback.data.signedUrl, '_blank', 'noopener,noreferrer');
     return;

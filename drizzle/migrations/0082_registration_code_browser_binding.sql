@@ -1,0 +1,2 @@
+ALTER TABLE public.otp_verifications ADD COLUMN IF NOT EXISTS client_binding_hash text;
+COMMENT ON COLUMN public.otp_verifications.client_binding_hash IS 'SHA-256 of the random value held by the browser that requested the code; a verified registration code only counts for a request presenting the same value.';

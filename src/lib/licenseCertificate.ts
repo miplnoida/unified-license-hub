@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { accessCheckedFunctionFile, saveBlobAs } from '@/lib/accessCheckedFile';
 import { toast } from 'sonner';
 
 /**
@@ -27,12 +28,10 @@ export async function downloadLicenseCertificate(opts: {
     }
   }
 
-  const { data, error } = await supabase.functions.invoke('generate-license-certificate', {
-    body: { mode: 'download', license_id: licenseId },
-  });
-  const errMsg = (data as any)?.error;
-  const code = (data as any)?.code;
-  if (error || errMsg) {
+  const file = await accessCheckedFunctionFile('generate-license-certificate', { mode: 'download', license_id: licenseId }, 'certificate.pdf');
+  const errMsg = file.error;
+  const code = file.code;
+  if (!file.blob) {
     if (code === 'NOT_FOUND') {
       toast.info('Certificate not yet issued by the regulator. You will be notified when it is available.');
     } else {
@@ -41,7 +40,7 @@ export async function downloadLicenseCertificate(opts: {
     return false;
   }
 
-  await openSignedCertificateUrl((data as any).url, licenseNumber);
+  saveBlobAs(file.blob, `license-certificate-${licenseNumber || 'certificate'}.pdf`);
   return true;
 }
 

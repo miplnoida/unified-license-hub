@@ -3,6 +3,7 @@
 // operational, but new canonical "Upload New" flows MUST use
 // `src/services/dmsIngest.ts` (dms_ingest_begin / dms_ingest_finalize).
 import { supabase } from '@/integrations/supabase/client';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 
 // Allowed MIME types for upload
 const ALLOWED_MIME_TYPES: Record<string, string[]> = {
@@ -186,9 +187,7 @@ export async function getSignedUrl(
     return { url: null, error: SCAN_BLOCK_MESSAGES[release.scanStatus] ?? 'This file is still being scanned for malware.' };
   }
 
-  const { data, error } = await supabase.storage
-    .from('secure-documents')
-    .createSignedUrl(filePath, expiresIn);
+  const { data, error } = await accessCheckedFileUrl('secure-documents', filePath);
 
   if (error) {
     return { url: null, error: error.message };

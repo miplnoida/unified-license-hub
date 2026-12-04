@@ -14,6 +14,7 @@
  * the wrong corrective action.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchProfileNames } from '@/lib/profileNames';
 import { supabase } from '@/integrations/supabase/client';
 
 const sb = supabase as any;
@@ -131,7 +132,7 @@ export interface SupervisoryFindingModel {
 async function namesFor(ids: (string | null | undefined)[]): Promise<Map<string, string>> {
   const list = [...new Set(ids.filter(Boolean))] as string[];
   if (!list.length) return new Map();
-  const { data } = await sb.from('profiles').select('id, full_name, email').in('id', list);
+  const { data } = await fetchProfileNames(list);
   return new Map((data ?? []).map((p: any) => [p.id as string, (p.full_name || p.email) as string]));
 }
 
