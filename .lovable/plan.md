@@ -55,9 +55,8 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 
 ## Impact
 - Applicants: unchanged before submission; locked after; can answer RFIs at any review step; editing reopens only while a correction is outstanding.
-- Staff: approver sees the exact blocking gate; staff edit permission unchanged.
-- Applications already under review become correctly locked; no rows rewritten.
-- Risk: drafts whose stored regulator differs from the sector's owner get forms re-resolved on the next classification change; answers are archived, never deleted.
+- Staff: approver sees the exact blocking gate; staff permissions unchanged.
+- No existing rows rewritten; drafts get forms re-resolved on the next classification change, with answers archived, never deleted.
 
 ## Regression scenarios
 1. Sector owned by a different regulator than the applicant's default: requirement rows exist at submission; all gates pass; final approval issues the licence.
