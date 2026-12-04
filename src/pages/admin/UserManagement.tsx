@@ -423,6 +423,9 @@ export default function UserManagement() {
     setSaving(false);
   };
 
+  // Test identities have no mailbox, so only they keep a staff-set temporary password.
+  const resetIsTestAccount = /^qa-e\d+[-a-z0-9]*@|@qa\.olras\.invalid$/i.test(resetUserEmail || '');
+
   const openResetPassword = (u: UserRecord) => {
     setResetUserId(u.id);
     setResetUserEmail(u.email);
@@ -439,7 +442,7 @@ export default function UserManagement() {
         headers: { Authorization: `Bearer ${session?.access_token || ''}` },
       });
       if (res.data?.success) {
-        toast.success('A one-time link to set a new password was sent to the user');
+        toast.success(resetIsTestAccount ? 'Temporary password set' : 'A one-time link to set a new password was sent to the user');
         setResetPasswordDialog(false);
       } else {
         toast.error(res.data?.error || 'Failed to reset password');
@@ -806,22 +809,28 @@ export default function UserManagement() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Reset Password</DialogTitle>
-            <DialogDescription>Generate a new password for {resetUserEmail}</DialogDescription>
+            <DialogDescription>
+              {resetIsTestAccount
+                ? `Set a temporary password for ${resetUserEmail}`
+                : `A one-time link to set a new password will be emailed to ${resetUserEmail}. Nobody else sees the password.`}
+            </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>New Password</Label>
-              <div className="flex gap-2">
-                <Input value={newPassword} readOnly className="font-mono bg-muted" />
-                <Button variant="outline" size="icon" onClick={() => setNewPassword(generatePassword())}>
-                  <RefreshCw className="h-4 w-4" />
-                </Button>
-                <Button variant="outline" size="icon" onClick={() => copyToClipboard(newPassword)}>
-                  <Copy className="h-4 w-4" />
-                </Button>
+          {resetIsTestAccount && (
+            <div className="space-y-4 py-2">
+              <div className="space-y-2">
+                <Label>Temporary Password</Label>
+                <div className="flex gap-2">
+                  <Input value={newPassword} readOnly className="font-mono bg-muted" />
+                  <Button variant="outline" size="icon" onClick={() => setNewPassword(generatePassword())}>
+                    <RefreshCw className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" size="icon" onClick={() => copyToClipboard(newPassword)}>
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setResetPasswordDialog(false)}>Cancel</Button>
             <Button onClick={handleResetPassword} disabled={saving}>{saving ? 'Resetting...' : 'Reset Password'}</Button>

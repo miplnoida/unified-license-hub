@@ -9,6 +9,12 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+/** A password no person ever sees: 32 random bytes plus every character class the policy asks for. */
+function unknowablePassword(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("") + "Aa1!";
+}
+
 Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") {
@@ -56,10 +62,22 @@ Deno.serve(async (req) => {
 
     // Handle password reset action
     if (action === "reset_password" && new_password) {
-      // Update auth password
+      // Who the account belongs to decides which password is applied.
+      const { data: profile } = await supabaseAdmin
+        .from("profiles")
+        .select("email, full_name")
+        .eq("id", user_id)
+        .single();
+      // The staff member must never know a working password for someone else's account:
+      // the password in the request is discarded and replaced by one nobody sees; the account
+      // holder sets their own through the one-time link. Only test identities, which have no
+      // mailbox to receive a link, keep the staff-set temporary password (forced change applies).
+      const qaIdentity = !!profile?.email && isQaEmail(profile.email);
+      const appliedPassword = qaIdentity ? new_password : unknowablePassword();
+
       const { error: resetError } = await supabaseAdmin.auth.admin.updateUserById(
         user_id,
-        { password: new_password }
+        { password: appliedPassword }
       );
 
       if (resetError) {
@@ -74,13 +92,6 @@ Deno.serve(async (req) => {
         .from("profiles")
         .update({ force_password_change: true, updated_at: new Date().toISOString() })
         .eq("id", user_id);
-
-      // Get user email for sending notification
-      const { data: profile } = await supabaseAdmin
-        .from("profiles")
-        .select("email, full_name")
-        .eq("id", user_id)
-        .single();
 
       // Try to send notification email via send-notification function
       // QA identities: never send the temporary password by email (E3 QA safety).
