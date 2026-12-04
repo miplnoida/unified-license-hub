@@ -2,6 +2,15 @@
 
 Already under way: a fresh deep scan was started against the saved changes, and the full regression run from the last round is still running. Both results go into the final report.
 
+## Owner conditions (4 Dec, 13:56 IST)
+- The consolidated QA checklist is delivered first, so manual verification runs alongside development.
+- E: assignment sheet only; no regulator is assigned automatically.
+- P11: existing complainants keep a working way to track throughout the transition.
+- S7: the existing profile read rule is not removed until all 58 readers are switched and name display is verified.
+- Registration, password setup and downloads: end-to-end regression of the existing journeys before each is called done.
+- Second sign-in enforcement is verified on a controlled QA account before security closure is claimed; until then it is reported as not closed.
+- Every Critical, High and Warning finding is reconciled against current code and database; none is suppressed.
+
 ## Work, in build order
 
 Groups 1 to 5 are independent and run in parallel; group 6 closes.
