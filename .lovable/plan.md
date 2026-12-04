@@ -10,13 +10,13 @@ Approving this plan switches the project to build mode and starts execution. No 
 
 2. **Parallel implementation**
    - S7: move all 58 screens to one shared, record-scoped name lookup. Existing profile access is removed only after every screen is migrated and names still show for legitimate viewers.
-   - File downloads: short-lived, revocable links issued only after a read check on the owning record.
+   - File downloads: files are streamed through the backend, which re-checks access to the owning record on every request, so a download stops working the moment access is revoked. Signed links are not handed to the browser.
    - Registration codes: bind each code to the browser session that requested it.
-   - Workflow notices: only trusted backend callers may choose recipients or wording.
+   - Workflow notices: staff with workflow configuration permission keep editing notice templates and recipient rules as today; a request raised from a screen can no longer override recipients or wording at send time.
 
 3. **Authorization tests (no real email)**
    - Notification recipients: controlled QA records, queue and log checks only.
-   - Second sign-in check: rolled-back database tests plus signed-out and pending-session refusals. No account is enabled for it; what needs a signed-in QA session is listed for your analyst.
+   - Second sign-in check: verified on one controlled QA account (qa-e4-admin unless you name another) before security sign-off: password-only session refused on data, files, live updates and backend functions; allowed after the code; refused again after sign-out. The check is switched on for that account only for the test and switched back afterwards. If no QA session can be opened, sign-off stays withheld and the exact steps go to your analyst.
 
 4. **Finding reconciliation**
    - Each of the 8 Critical, 62 Warning and 34 database Warning findings is checked against current code and marked Fixed, Contained, Open or Not applicable with a reason. Nothing genuine is suppressed.
@@ -44,7 +44,7 @@ Approving this plan switches the project to build mode and starts execution. No 
 ## Technical details
 
 - S7: a shared hook backed by a server routine that returns display names only for people attached to records the caller can read; `profiles` read rules are tightened in a later migration once all screens use it.
-- Downloads: storage read rules stay private; an edge function re-checks record scope (`recordScope.ts`) before signing a short-lived URL.
+- Downloads: storage read rules stay private; an edge function re-checks record scope (`recordScope.ts`) on each request and streams the bytes with `Content-Disposition: attachment`; the app fetches to a Blob and saves it. Existing direct signed-URL call sites are moved to this path.
 - Registration: a session token stored with the code record and checked in `verify-registration-otp` and `register-pre-licensee`; uniform answers kept.
-- Workflow notices: `__workerGate` check on recipient and template fields, matching `dispatch-notification-event`.
+- Workflow notices: send-time recipient/template/wording fields honoured only under `__workerGate`, matching `dispatch-notification-event`; stored configuration edits remain governed by the existing workflow configuration permission.
 - Each database change is its own migration with in-change assertions and a rollback script that never re-grants client access.
