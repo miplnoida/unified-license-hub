@@ -63104,6 +63104,10 @@ export type Database = {
         }
         Returns: Json
       }
+      config_table_is_protected: {
+        Args: { _table_name: string }
+        Returns: boolean
+      }
       configure_application_form: {
         Args: { _config: Json; _form_config_id: string }
         Returns: {

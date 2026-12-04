@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { usePermissions } from '@/hooks/usePermissions';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { destinationDecisionMessage } from '@/lib/integrationDestination';
 import { ShieldAlert } from 'lucide-react';
 
@@ -25,7 +25,7 @@ export const PENDING_DESTINATIONS_KEY = ['integration-pending-destinations'] as 
 export function PendingDestinationsPanel() {
   const { toast } = useToast();
   const { user } = useAuth();
-  const { isSuperAdmin } = usePermissions();
+  const { isSuperAdmin } = useUserDynamicPermissions();
   const qc = useQueryClient();
 
   const { data: rows = [], error } = useQuery({
