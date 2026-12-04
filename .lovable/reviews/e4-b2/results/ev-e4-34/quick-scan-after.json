@@ -1,0 +1,591 @@
+{
+  "act_on_findings": "The management field is each finding's saved scan state: 'active' findings can be fixed or ignored (manage_security_finding / ignore_security_finding); 'ignored_by_user' findings were dismissed by the user — do not fix, re-propose, or re-report them; 'not_persisted' findings are not active in the saved status (for example a fix was marked since the scanner last ran) and cannot be ignored or marked fixed — fix real issues in code and rescan to confirm.",
+  "completion_status": "complete",
+  "count": 63,
+  "counts_by_level": {
+    "info": 29,
+    "warn": 34
+  },
+  "findings": [
+    {
+      "description": "The function rule_inventory_search assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_300d6010b2bb4c75",
+      "level": "warn",
+      "management": "active",
+      "name": "Caller input shapes the commands rule_inventory_search runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "The function config_retire assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_577e6bceffc16b33",
+      "level": "warn",
+      "management": "active",
+      "name": "Caller input shapes the commands config_retire runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "This database function assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_63e69db2a2bf13fe",
+      "level": "warn",
+      "management": "active",
+      "name": "Caller input shapes the commands a database function runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "This database function assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_85b6eeeabad8ddc4",
+      "level": "warn",
+      "management": "active",
+      "name": "Caller input shapes the commands a database function runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "The function config_save assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_a084a0b2f16c58bd",
+      "level": "warn",
+      "management": "active",
+      "name": "Caller input shapes the commands config_save runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "This database function assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_a68532a04a7bfefb",
+      "level": "warn",
+      "management": "active",
+      "name": "Caller input shapes the commands a database function runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "This database function assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_b367d64fa7a99c4e",
+      "level": "warn",
+      "management": "active",
+      "name": "Caller input shapes the commands a database function runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "The function config_delete assembles database commands from what whoever signs up passes in, so a crafted value can change what it runs.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_bdd9f729a2c1a7ca",
+      "level": "warn",
+      "management": "active",
+      "name": "Caller input shapes the commands config_delete runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "The function accept_review_suggestion runs database commands it assembles from stored rows, and whoever signs up can call it.",
+      "id": "DB_CONFIG",
+      "internal_id": "lov_db_function_definer_executable_v1_d5584b59f93e0f5f",
+      "level": "warn",
+      "management": "active",
+      "name": "Stored data decides which commands accept_review_suggestion runs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on fee_configurations lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_008d67e2cf13bc95",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in fee_configurations",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on complaint_public_intake_config lets anyone read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_15863201b8b88e03",
+      "level": "warn",
+      "management": "active",
+      "name": "Anyone can read every record in complaint_public_intake_config",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on field_conditions lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_15b52eec0c9e1577",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in field_conditions",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on fee_rules lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_1e845341fea6da4f",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in fee_rules",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on complaint_intake_rules lets anyone read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_299780c8751ae49d",
+      "level": "warn",
+      "management": "active",
+      "name": "Anyone can read every record in complaint_intake_rules",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on forms lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_330f770a74eaa1f3",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in forms",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on return_configurations lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_4f89d2d92eaf9475",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in return_configurations",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on form_versions lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_4f9edef280e8b677",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in form_versions",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on registry_publication_policies lets anyone read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_58480a0c68fbacb2",
+      "level": "warn",
+      "management": "active",
+      "name": "Anyone can read every record in registry_publication_policies",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on form_fields lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_6112a54414f95c90",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in form_fields",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on return_templates lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_6a087236f3047c35",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in return_templates",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on late_fee_penalty_tiers lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_7280da42b0cb0328",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in late_fee_penalty_tiers",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on prudential_thresholds lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_770f453f11d023f5",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in prudential_thresholds",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on return_types lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_83ec485f22582097",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in return_types",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on system_subscription_package lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_8e440495fab84aa3",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on return_notification_templates lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_8e71fb6a86f4e02b",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on complaint_status_catalogue lets anyone read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_9d6c2043698ad4e7",
+      "level": "warn",
+      "management": "active",
+      "name": "Anyone can read every record in complaint_status_catalogue",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on form_field_dependencies lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_a3fd7bd60b2f5ff6",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on late_fee_structures lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_a418ae3d51c82f06",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in late_fee_structures",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on complaint_types lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_bfafb2d752049b08",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in complaint_types",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on return_cutoff_config lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_c59f220b16762855",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in return_cutoff_config",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on master_data_types lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_ce6d436171def524",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in master_data_types",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on master_data_items lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_f7074c8ebb5ac5b5",
+      "level": "warn",
+      "management": "active",
+      "name": "Whoever signs up can read every record in master_data_items",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "This file storage rule does not tie the files it covers in secure-documents to whoever uploaded them, but other limits on it decide what the people it covers can actually reach.",
+      "id": "STORAGE_EXPOSURE",
+      "internal_id": "lov_db_storage_objects_owner_unbound_v1_64e81ee9a1233ed3",
+      "level": "warn",
+      "management": "active",
+      "name": "A file storage rule does not tie files to who uploaded them",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "On its own, this file storage rule lets anyone upload files into secure-documents without keeping each person's uploads apart from other people's files.",
+      "id": "STORAGE_EXPOSURE",
+      "internal_id": "lov_db_storage_objects_owner_unbound_v1_b75e4b0fd8c9af69",
+      "level": "warn",
+      "management": "active",
+      "name": "A rule lets anyone add files to secure-documents",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on regulated_activity_catalogue lets anyone read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_07cec7488bc459a7",
+      "level": "info",
+      "management": "active",
+      "name": "Anyone can read every record in regulated_activity_catalogue",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on application_workflow_vocabulary lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_095a76bc73c35027",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on report_option_sets lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_21d56cfd3cb34cbb",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in report_option_sets",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on regulators lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_24b76a26d7369439",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in regulators",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on sub_sectors lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_37543379d1d303f5",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in sub_sectors",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on onboarding_stage_catalogue lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_3b0deacebf90231c",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on currencies lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_499c2310de54a5a3",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in currencies",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on categories lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_5361f70dbf7d0145",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in categories",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on sectors lets anyone read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_577081c699ae78b9",
+      "level": "info",
+      "management": "active",
+      "name": "Anyone can read every record in sectors",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on document_categories lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_5b5f5522ead75d2a",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in document_categories",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on countries lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_685d6e1845b87f7d",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in countries",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on sector_alias_map lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_68a1be6402faa6f9",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in sector_alias_map",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on business_calendar_profiles lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_72f9bb6c5fd8aa29",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on business_calendar_holidays lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_7a92da5601b1d544",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on common_sector_families lets anyone read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_806ee8aab6f1d254",
+      "level": "info",
+      "management": "active",
+      "name": "Anyone can read every record in common_sector_families",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on classification_business_types lets anyone read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_827df33a01f5e0c5",
+      "level": "info",
+      "management": "active",
+      "name": "Anyone can read every record in classification_business_types",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on states lets whoever signs up read every record in it, with no limit on which ones they can see. The technical details list 1 more.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_8f30cb5f217f5b9c",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in states",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on regulatory_request_types lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_a51f7c7a27551b3a",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on document_types lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_b7cb27daeb0da83e",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in document_types",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on classification_aliases lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_bad6f4331e82c67a",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in classification_aliases",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on fee_types lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_c13f9ad5c737611d",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in fee_types",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on fx_rates lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_c264c5c0a7df7d4c",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in fx_rates",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on report_status_options lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_c43daddeb57b74a4",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in report_status_options",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on monetary_configs lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_c7b9a84d7ff5398d",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in monetary_configs",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on entity_membership_status_catalogue lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_ddc734f47af0000b",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in this table",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on services lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_e84214287abaff5e",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in services",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "An access rule on ownership_types lets whoever signs up read every record in it, with no limit on which ones they can see.",
+      "id": "RLS_EXPOSURE",
+      "internal_id": "lov_db_rls_tautology_permissive_v1_f3b41ce78807a72f",
+      "level": "info",
+      "management": "active",
+      "name": "Whoever signs up can read every record in ownership_types",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "Files in branding-assets are already public to anyone with a link, and this rule also lets anyone list the files it covers there.",
+      "id": "STORAGE_EXPOSURE",
+      "internal_id": "lov_db_storage_objects_owner_unbound_v1_19810a700089752f",
+      "level": "info",
+      "management": "active",
+      "name": "A rule lets anyone list files in branding-assets",
+      "scanner": "lov_pgscan"
+    },
+    {
+      "description": "Files in avatars are already public to anyone with a link, and this rule also lets anyone list the files it covers there.",
+      "id": "STORAGE_EXPOSURE",
+      "internal_id": "lov_db_storage_objects_owner_unbound_v1_788428cbc75da7a9",
+      "level": "info",
+      "management": "active",
+      "name": "A rule lets anyone list files in avatars",
+      "scanner": "lov_pgscan"
+    }
+  ],
+  "metadata": {
+    "app_mcp": {
+      "items_found": 0,
+      "status": "success",
+      "version": "1.0"
+    },
+    "lov_pgscan": {
+      "items_found": 63,
+      "status": "success",
+      "version": "0.2.6"
+    }
+  },
+  "scanned_at": "2026-12-04T08:16:54.966540926Z"
+}

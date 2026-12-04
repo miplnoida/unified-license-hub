@@ -193,6 +193,18 @@ Deno.serve(async (req) => {
     if (!app) return json(req, 404, { error: "Application not found" });
     if (!app.submitted_at) return json(req, 200, { acknowledgement: null, reason: "NOT_SUBMITTED" });
 
+    // Reading an application never creates or changes its acknowledgement: only the applicant,
+    // or staff who may edit or act on the application, can have it generated or its state updated.
+    let mayWrite = user.id === (app as { applicant_id?: string }).applicant_id;
+    if (!mayWrite) {
+      for (const permission of ["edit", "workflow_action"]) {
+        const { data: allowed } = await admin.rpc("has_permission", {
+          _user_id: user.id, _module: "application_management", _action: permission,
+        } as never);
+        if (allowed === true) { mayWrite = true; break; }
+      }
+    }
+
     // ---------- download_url ----------
     if (action === "download_url") {
       const { data: ackRow } = await admin
@@ -241,7 +253,7 @@ Deno.serve(async (req) => {
 
     let ack: AckRow | null = null;
 
-    if (action === "ensure") {
+    if (action === "ensure" && mayWrite) {
       const { data: ensured, error: ensureErr } = await admin.rpc("ensure_submission_acknowledgement", {
         _application_id: applicationId,
         _ack_text: (app as any).ack_text ?? null,
@@ -266,7 +278,7 @@ Deno.serve(async (req) => {
     }
 
     // Render the document exactly once per acknowledgement record.
-    if (ack && !ack.document_path) {
+    if (ack && !ack.document_path && mayWrite) {
       let currentStep = "";
       if (app.current_step_id) {
         const { data: step } = await admin.from("approval_steps").select("name").eq("id", app.current_step_id).maybeSingle();
@@ -295,7 +307,7 @@ Deno.serve(async (req) => {
     }
 
     // Reconcile the real delivery state from the notification engine.
-    if (ack) {
+    if (ack && mayWrite) {
       const { data: logs } = await admin
         .from("notification_dispatch_log")
         .select("status, error, delivered_at, provider, provider_message_id, created_at, channel, event_key")

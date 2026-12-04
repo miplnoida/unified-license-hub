@@ -457,3 +457,13 @@
 - [ ] Feature-change decisions (registration codes, notice wording edits, credential email, file link, acknowledgement, assessment start) - wait on owner.
 - [ ] Reconcile the fresh deep scan when it completes; full regression result.
 - [ ] Signed-in verification of today's fixes - waits on QA sessions.
+
+## Security closure 4 Dec 2026 (approved plan)
+- [x] DEF-E4-76 provider address list with second-person approval (change 0076, backend + Settings panel).
+- [x] P05, P08, P09 and two Critical findings exercised by authorization tests (change 0077, rolled back).
+- [x] W-CFG part (4 internal settings tables staff-only) and W-DYN registry guard (change 0078).
+- [x] Acknowledgement no longer created or updated by readers; AI assessment start needs edit or workflow-action.
+- [ ] Final package v14 (item E, P11, P12, S7) - waits on owner approval.
+- [ ] Registration code session binding, set-password link, files through checked function - wait on owner go-ahead and a QA browser round.
+- [ ] Signed-in browser verification of all Fixed - Verification Pending items - waits on QA sessions.
+- [ ] Fresh deep scan - must start after this round's changes are saved.

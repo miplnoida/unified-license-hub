@@ -224,18 +224,13 @@ Deno.serve(async (req) => {
       }
       callerUserId = String(claimsData.claims.sub);
 
-      // Require the application-management view permission for non-service-role
-      // callers (falls back to the internal-role check below).
-      const authzGate = await requireUserPermission(req, "application_management", "view");
+      // Starting an assessment writes a record: it needs edit or workflow-action permission on
+      // applications (the permission its screen button carries). View access alone is not enough.
+      let authzGate = await requireUserPermission(req, "application_management", "edit");
       if (!authzGate.ok) {
-        const { data: roles } = await adminClient
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", callerUserId);
-        const hasInternal = (roles ?? []).some((r: { role: string }) =>
-          INTERNAL_ROLES.has(r.role),
-        );
-        if (!hasInternal) return authzGate.response;
+        const actGate = await requireUserPermission(req, "application_management", "workflow_action");
+        if (!actGate.ok) return authzGate.response;
+        authzGate = actGate;
       }
 
     } else {
