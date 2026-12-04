@@ -48,6 +48,15 @@ const PAGE_SIZE = 50;
 const CHANNELS = ['in_app', 'email', 'sms'];
 const STATUSES = ['queued', 'processing', 'sent', 'delivered', 'failed', 'bounced', 'skipped'];
 
+function retryRefusalMessage(code?: string) {
+  switch (code) {
+    case 'qa_suppressed': return 'This is a test-account notice and is held; it was not resent.';
+    case 'forbidden': return 'You are not allowed to retry notifications.';
+    case 'log entry not found': return 'This delivery record no longer exists.';
+    default: return code ? `Retry was not queued: ${code}` : 'Retry was not queued.';
+  }
+}
+
 export default function NotificationHistory() {
   const [rows, setRows] = useState<HistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,11 +103,17 @@ export default function NotificationHistory() {
 
   const retry = async (row: HistoryRow) => {
     setRetrying(row.id);
-    const { error: fnError } = await supabase.functions.invoke('notification-retry', {
-      body: { dispatch_id: row.id },
+    const { data, error: fnError } = await supabase.functions.invoke('notification-retry', {
+      body: { log_id: row.id },
     });
     setRetrying(null);
     if (fnError) { toast.error(fnError.message || 'Retry failed'); return; }
+    // The function answers 200 with ok:false when it refuses; never report that as queued.
+    if (!data || (data as any).ok === false) {
+      toast.error(retryRefusalMessage((data as any)?.error));
+      load();
+      return;
+    }
     toast.success('Retry queued');
     load();
   };

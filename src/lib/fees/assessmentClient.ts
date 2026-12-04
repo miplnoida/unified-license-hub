@@ -262,6 +262,7 @@ export const feeErrorMessage = (e: unknown): string => {
     return 'You do not have permission to perform this financial action.';
   }
 
+  if (/CURRENCY_REQUIRED/i.test(msg)) return 'Every statement item must state its currency.';
   if (/MAKER_CHECKER/i.test(msg)) return 'The requester of this action cannot approve it.';
   if (/DUPLICATE_PAYMENT_REFERENCE/i.test(msg)) return 'That payment reference has already been recorded.';
   if (/ASSESSMENT_SETTLED/i.test(msg)) return 'This assessment is settled and can no longer be re-itemised.';

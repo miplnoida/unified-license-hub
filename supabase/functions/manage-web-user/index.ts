@@ -15,7 +15,11 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
-  const __authzGate = await requireUserPermission(req, "user_management", "edit");
+  // The permission checked is the one the screen action carries: Delete needs
+  // user_management.delete, every other action user_management.edit.
+  let __requestedAction = "";
+  try { __requestedAction = String((await req.clone().json())?.action ?? ""); } catch { /* body validated below */ }
+  const __authzGate = await requireUserPermission(req, "user_management", __requestedAction === "delete" ? "delete" : "edit");
   if (!__authzGate.ok) return __authzGate.response;
 
   try {

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -37,6 +38,13 @@ export function FeeOperationsPanel() {
   const [runs, setRuns] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  // A waiver or refund decision is recorded with the reason the deciding officer types.
+  const [decision, setDecision] = useState<{ kind: 'waiver' | 'refund'; id: string; approve: boolean } | null>(null);
+  const [decisionReason, setDecisionReason] = useState('');
+  const openDecision = (kind: 'waiver' | 'refund', id: string, approve: boolean) => {
+    setDecisionReason('');
+    setDecision({ kind, id, approve });
+  };
 
   const [source, setSource] = useState('BANK_STATEMENT');
   const [statementRef, setStatementRef] = useState('');
@@ -88,12 +96,67 @@ export function FeeOperationsPanel() {
     }
   };
 
+  const confirmDecision = async () => {
+    if (!decision) return;
+    const reason = decisionReason.trim();
+    if (reason.length < 10) return;
+    setBusy(true);
+    try {
+      if (decision.kind === 'waiver') await decideFeeWaiver(decision.id, decision.approve, reason);
+      else await decideFeeRefund(decision.id, decision.approve ? 'approved' : 'rejected', reason);
+      toast.success(`${decision.kind === 'waiver' ? 'Waiver' : 'Refund'} ${decision.approve ? 'approved' : 'rejected'}`);
+      setDecision(null);
+      await load();
+    } catch (e) {
+      // Keep the dialog and the typed reason so the officer can correct and retry.
+      toast.error(feeErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading) {
     return <Card><CardContent className="py-10 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></CardContent></Card>;
   }
 
   return (
     <div className="space-y-6">
+      <Dialog open={!!decision} onOpenChange={(o) => { if (!o && !busy) setDecision(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {decision?.approve ? 'Approve' : 'Reject'} {decision?.kind === 'waiver' ? 'waiver' : 'refund'}
+            </DialogTitle>
+            <DialogDescription>
+              Your reason is recorded with the decision and shown in the audit history.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1">
+            <Label htmlFor="fee-decision-reason">Reason for decision *</Label>
+            <Textarea
+              id="fee-decision-reason" rows={4} value={decisionReason}
+              onChange={e => setDecisionReason(e.target.value)}
+              placeholder="At least 10 characters"
+            />
+            {decisionReason.trim().length > 0 && decisionReason.trim().length < 10 && (
+              <p className="text-xs text-destructive">Enter at least 10 characters.</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" disabled={busy} onClick={() => setDecision(null)}>Cancel</Button>
+            <Button
+              data-rbac="fee_management.edit"
+              variant={decision?.approve ? 'default' : 'destructive'}
+              disabled={busy || decisionReason.trim().length < 10}
+              onClick={() => void confirmDecision()}
+            >
+              {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Confirm {decision?.approve ? 'approval' : 'rejection'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <div className="flex justify-end">
         <Button variant="outline" size="sm" onClick={() => void load()} disabled={busy}>
           <RefreshCw className="h-3.5 w-3.5 mr-2" /> Refresh
@@ -135,11 +198,11 @@ export function FeeOperationsPanel() {
                         <div className="flex justify-end gap-1">
                           <Button
                             data-rbac="fee_management.edit" size="sm" variant="outline" disabled={busy}
-                            onClick={() => guarded(() => decideFeeWaiver(w.id, true, 'Approved after review of the waiver justification'), 'Waiver approved')}
+                            onClick={() => openDecision('waiver', w.id, true)}
                           >Approve</Button>
                           <Button
                             data-rbac="fee_management.edit" size="sm" variant="ghost" disabled={busy}
-                            onClick={() => guarded(() => decideFeeWaiver(w.id, false, 'Rejected: justification does not meet waiver policy'), 'Waiver rejected')}
+                            onClick={() => openDecision('waiver', w.id, false)}
                           >Reject</Button>
                         </div>
                       </PermissionGate>
@@ -189,10 +252,10 @@ export function FeeOperationsPanel() {
                         {r.status === 'pending' && (
                           <>
                             <Button data-rbac="fee_management.edit" size="sm" variant="outline" disabled={busy}
-                              onClick={() => guarded(() => decideFeeRefund(r.id, 'approved', 'Approved after refund eligibility review'), 'Refund approved')}
+                              onClick={() => openDecision('refund', r.id, true)}
                             >Approve</Button>
                             <Button data-rbac="fee_management.edit" size="sm" variant="ghost" disabled={busy}
-                              onClick={() => guarded(() => decideFeeRefund(r.id, 'rejected', 'Rejected: refund not payable under policy'), 'Refund rejected')}
+                              onClick={() => openDecision('refund', r.id, false)}
                             >Reject</Button>
                           </>
                         )}

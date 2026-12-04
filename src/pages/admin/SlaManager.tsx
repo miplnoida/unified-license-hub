@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -110,8 +110,13 @@ const RetroNotice = () => (
 
 /* -------------------- Page -------------------- */
 
+const SLA_TABS = ['sla', 'calendar', 'escalation', 'monitor', 'summary'];
+
 export default function SlaManager() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab') || '';
+  const initialTab = SLA_TABS.includes(requestedTab) ? requestedTab : 'sla';
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -125,7 +130,7 @@ export default function SlaManager() {
           }
         />
 
-        <Tabs defaultValue="sla">
+        <Tabs defaultValue={initialTab}>
           <TabsList className="flex-wrap h-auto">
             <TabsTrigger value="sla">SLA Configuration</TabsTrigger>
             <TabsTrigger value="calendar">Business Calendar</TabsTrigger>
