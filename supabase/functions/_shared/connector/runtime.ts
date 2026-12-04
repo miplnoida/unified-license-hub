@@ -207,6 +207,16 @@ export async function executeConnector<T = unknown>(
       fallback: true,
     };
   }
+  // The address must match the host approved for this connection (propose + second-person approval).
+  if (connection.destination_approved !== true) {
+    return {
+      ...base,
+      ok: false,
+      errorCategory: 'not_configured',
+      error: `Integration "${connection.name}" has an address that is not approved.`,
+      fallback: true,
+    };
+  }
   if (connection.requires_credentials && !credential) {
     return {
       ...base,

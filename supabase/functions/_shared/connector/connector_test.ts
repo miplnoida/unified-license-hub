@@ -22,6 +22,7 @@ function conn(over: Partial<ResolvedConnection> = {}): ResolvedConnection {
     protocol: 'REST',
     auth_type: 'api_key',
     base_url: 'https://provider.test/v1',
+    destination_approved: true,
     timeout_ms: 1000,
     retry_count: 2,
     retry_backoff_ms: 1,
@@ -321,3 +322,30 @@ Deno.test('connector runtime refuses a private or non-https destination before s
 function stubFetchGuard(onCall: () => void) {
   globalThis.fetch = (() => { onCall(); return Promise.resolve(new Response('{}')); }) as typeof fetch;
 }
+
+Deno.test('connector runtime refuses a connection whose address is not approved', async () => {
+  const admin = stubAdmin();
+  let called = false;
+  stubFetchGuard(() => { called = true; });
+  Deno.env.set('TEST_AML_KEY', 'k');
+  try {
+    for (const destination_approved of [false, undefined]) {
+      const res = await executeConnector({
+        admin,
+        adapter: amlScreeningAdapter,
+        connection: conn({ base_url: 'https://provider.example.com/v1', destination_approved }),
+        destinationCheck: allowAll,
+        operation: 'screen_individual',
+        input: { fullName: 'A B' },
+        context: { sourceModule: 'test', businessEvent: 'test' },
+        dryRun: true,
+      });
+      assertEquals(res.ok, false);
+      assertEquals(res.errorCategory, 'not_configured');
+    }
+    assertEquals(called, false);
+  } finally {
+    globalThis.fetch = origFetch;
+    Deno.env.delete('TEST_AML_KEY');
+  }
+});

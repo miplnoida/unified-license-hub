@@ -24,6 +24,8 @@ import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, Plug, RefreshCw, Activity, KeyRound, BellRing, Zap, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { RetryQueuePanel } from '@/components/settings/integrations/RetryQueuePanel';
+import { PendingDestinationsPanel, PENDING_DESTINATIONS_KEY } from '@/components/settings/integrations/PendingDestinationsPanel';
+import { addressNeedsApproval, destinationHost } from '@/lib/integrationDestination';
 
 
 type Health = {
@@ -139,15 +141,21 @@ export default function IntegrationSettings() {
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ['integration-health'] });
     qc.invalidateQueries({ queryKey: ['integration-events'] });
+    qc.invalidateQueries({ queryKey: PENDING_DESTINATIONS_KEY });
   };
 
   const saveConnection = useMutation({
     mutationFn: async (payload: Record<string, unknown>) => {
       const { error } = await supabase.rpc('integration_connection_save', { _payload: payload as never });
       if (error) throw error;
+      // A new connection has no approved address yet; an existing one keeps the host of its current address.
+      const current = rows.find((r) => r.connection_id === payload.id);
+      return addressNeedsApproval(payload.base_url as string | null, current ? destinationHost(current.base_url) : null);
     },
-    onSuccess: () => {
-      toast({ title: 'Connection saved' });
+    onSuccess: (held) => {
+      toast(held
+        ? { title: 'Connection saved', description: 'The new address is waiting for approval by another Super Administrator. The current address stays in use until then.' }
+        : { title: 'Connection saved' });
       setEditing(null);
       invalidate();
     },
@@ -280,6 +288,8 @@ export default function IntegrationSettings() {
             <p className="text-2xl font-bold">{errorTotal}</p>
           </CardContent></Card>
         </div>
+
+        <PendingDestinationsPanel />
 
         <Tabs defaultValue="connections">
           <TabsList>

@@ -10,6 +10,10 @@ import { requireUserPermission, jsonResponse, corsHeaders } from '../_shared/aut
 import { logIntegration } from '../_shared/integration-log.ts';
 import { checkDestination } from '../_shared/safeDestination.ts';
 
+function hostOf(raw: string): string | null {
+  try { const u = new URL(raw); return u.protocol === 'https:' ? u.hostname.toLowerCase() : null; } catch { return null; }
+}
+
 Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -25,7 +29,7 @@ Deno.serve(async (req) => {
 
     const { data: conn, error: connErr } = await adminClient
       .from('integration_connections')
-      .select('id, integration_key, name, base_url, protocol, timeout_ms, requires_credentials')
+      .select('id, integration_key, name, base_url, approved_host, protocol, timeout_ms, requires_credentials')
       .eq('id', connectionId)
       .maybeSingle();
     if (connErr) return jsonResponse({ error: connErr.message }, 200);
@@ -51,6 +55,9 @@ Deno.serve(async (req) => {
         : 'No endpoint URL configured for this connection.';
     } else if (conn.requires_credentials && !cred?.secret_ref) {
       message = 'No credential configured — connection cannot be probed.';
+    } else if (!conn.approved_host || hostOf(conn.base_url) !== conn.approved_host) {
+      // Only the host approved for this connection is probed.
+      message = 'Endpoint address is not approved for this connection.';
     } else if (!(await checkDestination(conn.base_url)).ok) {
       // Only public https destinations are probed; internal and private addresses are refused.
       message = 'Endpoint address is not allowed: use a public https address.';

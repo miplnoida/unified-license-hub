@@ -25861,6 +25861,7 @@ export type Database = {
       integration_connections: {
         Row: {
           adapter_key: string | null
+          approved_host: string | null
           auth_type: string
           avg_latency_ms: number | null
           base_url: string | null
@@ -25903,6 +25904,9 @@ export type Database = {
           name: string
           owner_team: string | null
           owner_user_id: string | null
+          pending_base_url: string | null
+          pending_base_url_at: string | null
+          pending_base_url_by: string | null
           protocol: string
           provider_verified: boolean
           rate_limit_per_minute: number | null
@@ -25919,6 +25923,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           adapter_key?: string | null
+          approved_host?: string | null
           auth_type?: string
           avg_latency_ms?: number | null
           base_url?: string | null
@@ -25961,6 +25966,9 @@ export type Database = {
           name: string
           owner_team?: string | null
           owner_user_id?: string | null
+          pending_base_url?: string | null
+          pending_base_url_at?: string | null
+          pending_base_url_by?: string | null
           protocol?: string
           provider_verified?: boolean
           rate_limit_per_minute?: number | null
@@ -25976,6 +25984,7 @@ export type Database = {
         }
         Update: {
           adapter_key?: string | null
+          approved_host?: string | null
           auth_type?: string
           avg_latency_ms?: number | null
           base_url?: string | null
@@ -26018,6 +26027,9 @@ export type Database = {
           name?: string
           owner_team?: string | null
           owner_user_id?: string | null
+          pending_base_url?: string | null
+          pending_base_url_at?: string | null
+          pending_base_url_by?: string | null
           protocol?: string
           provider_verified?: boolean
           rate_limit_per_minute?: number | null
@@ -66201,6 +66213,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      integration_destination_decide: {
+        Args: { _approve: boolean; _connection_id: string; _note?: string }
+        Returns: Json
+      }
       integration_dlq_resolve: {
         Args: { _id: string; _note: string }
         Returns: string
@@ -66391,6 +66407,7 @@ export type Database = {
         }
         Returns: string
       }
+      integration_url_host: { Args: { _url: string }; Returns: string }
       intragroup_exposure_matrix: {
         Args: { _group_id: string; _period_key: string }
         Returns: Json

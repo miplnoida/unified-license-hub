@@ -31,6 +31,8 @@ export interface ResolvedConnection {
   protocol: string;
   auth_type: string;
   base_url: string | null;
+  /** True when base_url matches the host approved for this connection (computed by the database). */
+  destination_approved?: boolean;
   timeout_ms: number;
   retry_count: number;
   retry_backoff_ms: number;

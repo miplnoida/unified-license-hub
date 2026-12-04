@@ -533,6 +533,20 @@
       "when": 1796371047874,
       "tag": "0075_v13_p01_p10_write_tightening",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796371703374,
+      "tag": "0076_def_e4_76_integration_destination_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796371946870,
+      "tag": "0077_verify_ev_e4_34_authorization_tests",
+      "breakpoints": true
     }
   ]
 }
