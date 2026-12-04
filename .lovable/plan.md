@@ -2,7 +2,7 @@
 
 ## Starting point (read today)
 
-- The file `OLRAS_Master_Certification(2).xlsx` did not arrive with the note. The copy in Files, `OLRAS_Master_Certification-E3.xlsx`, has the same shape (19 modules, 123 features, 369 cases, 26 journeys, 24 known gaps) and will be used as the master unless a newer copy is uploaded.
+- Master tracker: `OLRAS_Master_Certification-E3.xlsx` in Files (19 modules, 123 features, 369 cases, 26 journeys, 24 known gaps), confirmed by the owner.
 - Opening counts in that workbook: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen.
 - Open cases in the prioritised modules: 155.
 
@@ -20,7 +20,7 @@
 | 17 | 2 | 0 | 2 | 11 |
 | 19 | 7 | 1 | 0 | 16 |
 
-- No test account is signed in to the preview right now, and I am not permitted to open one myself. A case can only become PASS from a signed-in browser run, so each batch below needs one QA sign-in in the preview, or is handed to the QA analyst with exact steps.
+- Signed-in browser verification is done by the owner's QA analyst from module-wise retest sheets. Implementation and automated verification do not wait for a QA session.
 
 ## How the work runs
 
@@ -36,9 +36,9 @@ Each batch follows the same loop, with no separate assessment report:
 
 A blocked case does not stop the batch; it is recorded with its dependency and the next case starts.
 
-## Batches, in order
+## Batches
 
-Order favours Partial and Blocked cases that unlock other journeys.
+All 155 open cases are covered. Independent batches run in parallel; within each, Partial and Blocked cases that unlock other journeys go first. Each module's QA retest sheet is issued as soon as that module is ready.
 
 1. **Licensing spine (04, 06, 08, part of 03)**: registration approval, New Application as independent drafts, dynamic forms and uploads, fee and simulated payment, invoice and receipt, submission, RFI, correction, resubmission, review with maker-checker, final approval, licence issue. Includes the browser proof still owed for DEF-E4-68 to 75 and 81 to 84.
 2. **Platform configuration (01, 19 configuration part)**: regulators, sectors, categories, licence types, master data, Form Builder (field types, rules, versions, publication on QA forms only), Workflow Designer, fee and calendar setup, notification templates, settings, configuration history.
@@ -49,11 +49,10 @@ Order favours Partial and Blocked cases that unlock other journeys.
 7. **Consolidated regression** once, after batches 1 to 6: full automated suite, typecheck, build, lint baseline.
 8. Remaining modules (09, 10, 12 to 15, 18) continue afterwards; module 11 stays Frozen.
 
-## What I need from you
+## What stays with the owner
 
-- One QA staff sign-in and one QA applicant sign-in opened in the preview (qa-e4-admin plus an applicant such as qa-s12-probe-1, and qa-e3-primary for batch 5), or confirmation that the QA analyst runs all browser steps from my retest sheets.
-- The newer workbook file, if it differs from the E3 copy.
-- QA officer, analyst, supervisor and approver accounts still have no regulator cover or usable password; ordinary-role and maker-checker cases wait on that and will be listed as blockers, not skipped silently.
+- The QA analyst runs the retest sheets and returns results; cases move to PASS only on that evidence.
+- QA officer, analyst, supervisor and approver accounts still have no regulator cover or usable password; ordinary-role and maker-checker cases are listed as blockers with exact owner steps, not skipped silently.
 
 ## Report after each batch
 
