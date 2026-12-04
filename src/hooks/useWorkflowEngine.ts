@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logAudit } from '@/hooks/useAuditLog';
 import { throwWorkflowConfigError } from '@/lib/workflowConfigErrors';
-
+import { readinessGateReason } from '@/lib/licensingReadiness';
 import type { AppRole } from '@/types/platform';
 
 // ─── Types ───
@@ -671,7 +671,7 @@ export function describeWorkflowActionFailure(payload: any, fallback?: string): 
     .filter((g) => !['PASS', 'NOT_APPLICABLE'].includes(String(g?.state || '')))
     .map((g) => {
       const name = String(g?.gate || 'requirement').replace(/_/g, ' ');
-      const reason = g?.reason || g?.detail?.reason || String(g?.state || '');
+      const reason = readinessGateReason(g);
       return `${name}: ${reason}`;
     });
   if (blocking.length === 0) return base;
@@ -742,6 +742,11 @@ export function usePerformAction() {
         newValue: { step_id: params.step_id, action: params.action_type, entity_type: entityType },
       });
       return data;
+    },
+    onSettled: () => {
+      // A refused approval may have linked submitted forms on the server; show
+      // the approver the current prerequisites either way.
+      qc.invalidateQueries({ queryKey: ['application-licensing-readiness'] });
     },
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: ['workflow_instances'] });

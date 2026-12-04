@@ -63,6 +63,7 @@ import { ReinstatedAfterAppealBanner } from '@/components/appeals/ReinstatedAfte
 
 import { DecisionGatesBanner } from '@/components/decision-gates/DecisionGatesBanner';
 import { LicensingReadinessPanel } from '@/components/applications/LicensingReadinessPanel';
+import { ApplicantFormRequirementsPanel } from '@/components/applications/ApplicantFormRequirementsPanel';
 import { ConfigurableDecisionActions } from '@/components/applications/ConfigurableDecisionActions';
 import { ApproverDecisionView } from '@/components/applications/ApproverDecisionView';
 import { SubmissionAcknowledgementPanel } from '@/components/applications/SubmissionAcknowledgementPanel';
@@ -114,6 +115,8 @@ export default function ApplicationDetail() {
   const [searchParams] = useSearchParams();
   const forceReadOnlyView = searchParams.get('view') === 'submitted';
   const initialTabParam = searchParams.get('tab');
+  const focusFormParam = searchParams.get('form');
+  const focusSectionParam = searchParams.get('section');
   const justSubmitted = searchParams.get('submitted') === '1';
   const { user } = useAuth();
   const { hasModuleAccess, enforceDynamic } = useUserDynamicPermissions();
@@ -132,6 +135,16 @@ export default function ApplicationDetail() {
   const [workflowChecked, setWorkflowChecked] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<string>(initialTabParam || 'details');
   const [openRfiCount, setOpenRfiCount] = useState<number>(0);
+  // A prerequisite link ("Open form" / "Go to section") changes the URL on this
+  // same page: follow it to the forms tab and bring the forms into view.
+  useEffect(() => {
+    if (!focusFormParam || initialTabParam !== 'form') return;
+    setActiveTab('form');
+    const t = setTimeout(() => {
+      document.querySelector('[data-state="active"][role="tabpanel"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [focusFormParam, focusSectionParam, initialTabParam]);
   const [showReview, setShowReview] = useState(false);
   const [templateNames, setTemplateNames] = useState<Record<string, string>>({});
   const [taxSector, setTaxSector] = useState<string>('');
@@ -841,9 +854,16 @@ export default function ApplicationDetail() {
         />
 
         {isOwner && <LicenseStatusBanner />}
+        {isOwner && !isInternal && !['approved', 'rejected', 'cancelled', 'withdrawn'].includes(app.status) && (
+          <ApplicantFormRequirementsPanel applicationId={app.id} linkableTemplateIds={formTemplateIds} />
+        )}
         {isInternal && <DecisionGatesBanner applicationId={app.id} />}
         {isInternal && !!app.submitted_at && !['approved', 'rejected', 'cancelled', 'withdrawn'].includes(app.status) && (
-          <LicensingReadinessPanel applicationId={app.id} />
+          <LicensingReadinessPanel
+            applicationId={app.id}
+            linkableTemplateIds={formTemplateIds}
+            canManageForms={hasModuleAccess('form_management')}
+          />
         )}
 
 
@@ -1077,6 +1097,8 @@ export default function ApplicationDetail() {
                       formTemplateIds={formTemplateIds}
                       formsData={formsData}
                       formVersionIds={formVersionIds}
+                      openTemplateId={focusFormParam}
+                      focusSectionId={focusSectionParam}
                       originalFormsData={hasRenewalDiff ? originalFormsData : undefined}
                       formMeta={(appData.form_meta as Record<string, { saved_at?: string | null; submitted_at?: string | null; updated_at?: string | null; created_at?: string | null }>) || {}}
                       applicationStatus={app.status}

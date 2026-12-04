@@ -1,0 +1,77 @@
+[
+  {
+    "name": "all mandatory answered",
+    "sections": [{"id": "s1", "title": "Institution", "fields": [
+      {"id": "f1", "type": "text", "label": "Legal name", "fieldName": "legal_name", "required": true},
+      {"id": "f2", "type": "text", "label": "Trading name", "fieldName": "trading_name", "required": false}]}],
+    "data": {"legal_name": "Lakeside Credit Union"},
+    "missing": [], "notEvaluated": []
+  },
+  {
+    "name": "missing text, empty string, empty list and missing document",
+    "sections": [
+      {"id": "s1", "title": "Institution", "fields": [
+        {"id": "f1", "type": "text", "label": "Legal name", "fieldName": "legal_name", "required": true},
+        {"id": "f2", "type": "date", "label": "Date of incorporation", "fieldName": "incorporation_date", "required": true},
+        {"id": "f3", "type": "heading", "label": "Contact details", "fieldName": "h1", "required": true}]},
+      {"id": "s2", "title": "Supporting documents", "fields": [
+        {"id": "f4", "type": "file", "label": "Certificate of incorporation", "fieldName": "certificate", "required": true},
+        {"id": "f5", "type": "file", "label": "Bylaws", "fieldName": "bylaws", "required": true},
+        {"id": "f6", "type": "multi_select", "label": "Services offered", "fieldName": "services", "required": true},
+        {"id": "f7", "type": "checkbox", "label": "Declaration accepted", "fieldName": "declaration", "required": true}]}],
+    "data": {"incorporation_date": "", "bylaws": {"name": "bylaws.pdf", "size": 1200}, "services": [], "declaration": false},
+    "missing": ["legal_name", "incorporation_date", "certificate", "services"], "notEvaluated": []
+  },
+  {
+    "name": "field hidden by a show rule is not required",
+    "sections": [{"id": "s1", "title": "Ownership", "fields": [
+      {"id": "f1", "type": "radio", "label": "Foreign shareholders", "fieldName": "has_foreign", "required": true},
+      {"id": "f2", "type": "textarea", "label": "Foreign shareholder details", "fieldName": "foreign_details", "required": true,
+        "conditionalLogic": [{"fieldId": "f1", "operator": "equals", "value": "Yes", "action": "show"}]}]}],
+    "data": {"has_foreign": "No"},
+    "missing": [], "notEvaluated": []
+  },
+  {
+    "name": "field shown by a show rule is required",
+    "sections": [{"id": "s1", "title": "Ownership", "fields": [
+      {"id": "f1", "type": "radio", "label": "Foreign shareholders", "fieldName": "has_foreign", "required": true},
+      {"id": "f2", "type": "textarea", "label": "Foreign shareholder details", "fieldName": "foreign_details", "required": true,
+        "conditionalLogic": [{"fieldId": "f1", "operator": "equals", "value": "Yes", "action": "show"}]}]}],
+    "data": {"has_foreign": "Yes"},
+    "missing": ["foreign_details"], "notEvaluated": []
+  },
+  {
+    "name": "require, unrequire and hide rules with numeric and text operators",
+    "sections": [{"id": "s1", "title": "Capital", "fields": [
+      {"id": "f1", "type": "number", "label": "Paid-up capital", "fieldName": "capital", "required": true},
+      {"id": "f2", "type": "file", "label": "Auditor confirmation", "fieldName": "auditor_letter", "required": false,
+        "conditionalLogic": [{"fieldId": "f1", "operator": "greater_than", "value": "1000000", "action": "require"}]},
+      {"id": "f3", "type": "text", "label": "Parent company", "fieldName": "parent", "required": true,
+        "conditionalLogic": [{"fieldId": "f4", "operator": "is_empty", "action": "unrequire"}]},
+      {"id": "f4", "type": "text", "label": "Group name", "fieldName": "group_name", "required": false},
+      {"id": "f5", "type": "text", "label": "Branch count", "fieldName": "branches", "required": true,
+        "conditionalLogic": [{"fieldId": "f6", "operator": "contains", "value": "single", "action": "hide"}]},
+      {"id": "f6", "type": "text", "label": "Operating model", "fieldName": "model", "required": false},
+      {"id": "f7", "type": "text", "label": "Regulated abroad", "fieldName": "abroad", "required": true,
+        "conditionalLogic": [{"fieldId": "missing-field", "operator": "equals", "value": "x", "action": "hide"}]},
+      {"id": "f8", "type": "text", "label": "Reserve ratio", "fieldName": "reserve", "required": false,
+        "conditionalLogic": [{"fieldId": "f1", "operator": "less_than", "value": "10", "action": "require"},
+                             {"fieldId": "f6", "operator": "not_equals", "value": "none", "action": "require"}]}]}],
+    "data": {"capital": 2500000, "model": "single office"},
+    "missing": ["auditor_letter", "abroad", "reserve"], "notEvaluated": []
+  },
+  {
+    "name": "repeatable and hidden sections are reported, never guessed",
+    "sections": [
+      {"id": "s1", "title": "Directors", "isRepeatable": true, "fields": [
+        {"id": "f1", "type": "text", "label": "Director name", "fieldName": "director_name", "required": true}]},
+      {"id": "s2", "title": "Internal use", "isVisible": false, "fields": [
+        {"id": "f2", "type": "text", "label": "Reference", "fieldName": "ref", "required": true}]},
+      {"id": "s3", "title": "Notes", "isRepeatable": true, "fields": [
+        {"id": "f3", "type": "text", "label": "Note", "fieldName": "note", "required": false}]},
+      {"id": "s4", "title": "Contact", "fields": [
+        {"id": "f4", "type": "email", "label": "Contact email", "fieldName": "email", "required": true}]}],
+    "data": {},
+    "missing": ["email"], "notEvaluated": ["Directors", "Internal use"]
+  }
+]

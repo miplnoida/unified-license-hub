@@ -59458,6 +59458,10 @@ export type Database = {
         }
         Returns: Json
       }
+      application_form_requirement_details: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
       application_fp_gate: { Args: { _application_id: string }; Returns: Json }
       application_fp_readiness: {
         Args: { _application_id: string }
@@ -59515,6 +59519,10 @@ export type Database = {
       application_request_kind: {
         Args: { _application_id: string }
         Returns: string
+      }
+      application_requirements_status_view: {
+        Args: { _application_id: string }
+        Returns: Json
       }
       application_resolve_form_set: {
         Args: {
@@ -65230,9 +65238,34 @@ export type Database = {
         Args: { _payload: Json }
         Returns: string
       }
+      form_missing_required_items: {
+        Args: { _data: Json; _sections: Json }
+        Returns: Json
+      }
       form_package_item_delete: { Args: { _id: string }; Returns: boolean }
       form_package_item_save: { Args: { _payload: Json }; Returns: string }
       form_package_save: { Args: { _payload: Json }; Returns: string }
+      form_requirement_diagnosis: {
+        Args: {
+          _fields_evaluated: boolean
+          _has_definition: boolean
+          _has_draft: boolean
+          _has_submitted_other_version: boolean
+          _has_submitted_same_version: boolean
+          _missing_count: number
+          _outstanding: boolean
+          _status: string
+          _template_ok: boolean
+          _version_ok: boolean
+        }
+        Returns: string
+      }
+      form_rule_matches: {
+        Args: { _data: Json; _field_names: Json; _rule: Json }
+        Returns: boolean
+      }
+      form_rule_number: { Args: { _t: string }; Returns: number }
+      form_rule_value_text: { Args: { _v: Json }; Returns: string }
       form_save_draft: {
         Args: {
           _change_notes?: string
@@ -65242,6 +65275,7 @@ export type Database = {
         }
         Returns: Json
       }
+      form_version_sections: { Args: { _version_id: string }; Returns: Json }
       fp_appeal_assign_committee: {
         Args: { _appeal_id: string; _committee_id: string }
         Returns: Json

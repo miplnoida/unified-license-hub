@@ -19,7 +19,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
-import type { FormSection, FormField, FormRow, ConditionalRule } from '@/types/formBuilder';
+import type { FormSection, FormField, FormRow } from '@/types/formBuilder';
 import { migrateSectionsToRows } from '@/lib/formRows';
 import { isSectionEffectivelyVisible } from '@/lib/sectionVisibility';
 import { EmailFieldControl } from '@/components/forms/EmailFieldControl';
@@ -36,6 +36,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { useActiveMasterItems } from '@/hooks/useMasterData';
 import { isDisplayOnlyFieldType, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
+import { evaluateCondition, isFieldRequired, isFieldVisible } from '@/lib/formFieldRules';
 import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
@@ -104,47 +105,6 @@ interface Props {
 }
 
 
-function evaluateCondition(rule: ConditionalRule, formData: Record<string, any>, allFields: FormField[]): boolean {
-  const watchedField = allFields.find(f => f.id === rule.fieldId);
-  if (!watchedField) return false;
-  const value = formData[watchedField.fieldName] ?? '';
-  const strVal = String(value);
-
-  switch (rule.operator) {
-    case 'equals': return strVal === rule.value;
-    case 'not_equals': return strVal !== rule.value;
-    case 'contains': return strVal.includes(rule.value || '');
-    case 'not_contains': return !strVal.includes(rule.value || '');
-    case 'is_empty': return !strVal;
-    case 'is_not_empty': return !!strVal;
-    case 'greater_than': return Number(strVal) > Number(rule.value || 0);
-    case 'less_than': return Number(strVal) < Number(rule.value || 0);
-    default: return false;
-  }
-}
-
-function isFieldVisible(field: FormField, formData: Record<string, any>, allFields: FormField[]): boolean {
-  if (!field.conditionalLogic?.length) return true;
-  for (const rule of field.conditionalLogic) {
-    const result = evaluateCondition(rule, formData, allFields);
-    if (rule.action === 'show' && !result) return false;
-    if (rule.action === 'hide' && result) return false;
-  }
-  return true;
-}
-
-function isFieldRequired(field: FormField, formData: Record<string, any>, allFields: FormField[]): boolean {
-  if (isDisplayOnlyFieldType(field.type)) return false;
-  let required = field.required;
-  if (field.conditionalLogic) {
-    for (const rule of field.conditionalLogic) {
-      const result = evaluateCondition(rule, formData, allFields);
-      if (rule.action === 'require' && result) required = true;
-      if (rule.action === 'unrequire' && result) required = false;
-    }
-  }
-  return required;
-}
 // Component for fields that load options from master data
 function MasterDataField({ field, value, onChange, disabled, placeholder, allFormData }: {
   field: FormField;

@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
 import { useReviewSettings } from '@/hooks/useReviewSettings';
 import { AttachmentList } from '@/components/shared/AttachmentList';
+import { ApplicantFormRequirementsPanel } from '@/components/applications/ApplicantFormRequirementsPanel';
 import { markApplicationInProgressIfDraft, isUnderRegulatorReview } from '@/lib/applicationStatus';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, FileText, Loader2,
@@ -428,6 +429,15 @@ export default function ApplicationForms() {
             )}
           </CardContent>
         </Card>
+
+        {/* Server-reported status of each required form (same wording the regulator sees) */}
+        {applicationId && (
+          <ApplicantFormRequirementsPanel
+            applicationId={applicationId}
+            linkableTemplateIds={matchedTemplates.map((t) => t.id)}
+            hideWhenClear
+          />
+        )}
 
         {/* Uploaded Documents (visible to applicant + admin) */}
         {applicationId && (

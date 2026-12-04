@@ -20,9 +20,10 @@ interface SingleFormViewerProps {
   saving?: boolean;
   applicationStatus?: string;
   originalData?: Record<string, any>;
+  focusSectionId?: string | null;
 }
 
-function SingleFormViewer({ templateId, formData, versionId, editable, onSave, saving, applicationStatus, originalData }: SingleFormViewerProps) {
+function SingleFormViewer({ templateId, formData, versionId, editable, onSave, saving, applicationStatus, originalData, focusSectionId }: SingleFormViewerProps) {
   const { data: template, isLoading: tLoading } = useFormTemplate(templateId);
   const { data: latestVersion, isLoading: lvLoading } = useLatestPublishedVersion(templateId);
   // Prefer the EXACT version the applicant originally submitted on — its field
@@ -81,6 +82,7 @@ function SingleFormViewer({ templateId, formData, versionId, editable, onSave, s
         showFullTabTitles
         portalArea="licensing"
         originalData={originalData}
+        focusSectionId={focusSectionId || null}
       />
     </div>
   );
@@ -106,6 +108,9 @@ interface SubmittedFormsProps {
   originalFormsData?: Record<string, Record<string, any>>;
   /** Called when the last pending form is saved — parent should advance to next step (Documents/Payment) */
   onAllFormsCompleted?: () => void;
+  /** Form to open (from a prerequisite link), and the section to show within it. */
+  openTemplateId?: string | null;
+  focusSectionId?: string | null;
 }
 
 export function SubmittedForms({
@@ -119,6 +124,8 @@ export function SubmittedForms({
   applicationStatus,
   originalFormsData,
   onAllFormsCompleted,
+  openTemplateId,
+  focusSectionId,
 }: SubmittedFormsProps) {
   const getTimestamp = (value?: string | null) => {
     if (!value) return Number.NEGATIVE_INFINITY;
@@ -168,6 +175,11 @@ export function SubmittedForms({
     setOpenItem(firstPendingId);
   }, [firstPendingId]);
 
+  // A prerequisite link names the form to open; it wins over the default.
+  useEffect(() => {
+    if (openTemplateId && formTemplateIds.includes(openTemplateId)) setOpenItem(openTemplateId);
+  }, [openTemplateId, focusSectionId, formTemplateIds]);
+
   if (!formTemplateIds || formTemplateIds.length === 0) {
     return <p className="text-sm text-muted-foreground py-4">No forms were submitted with this application.</p>;
   }
@@ -208,6 +220,7 @@ export function SubmittedForms({
         saving={saving}
         applicationStatus={applicationStatus}
         originalData={originalFormsData?.[formTemplateIds[0]]}
+        focusSectionId={!openTemplateId || openTemplateId === formTemplateIds[0] ? focusSectionId : null}
       />
     );
   }
@@ -278,6 +291,7 @@ export function SubmittedForms({
                   saving={saving}
                   applicationStatus={applicationStatus}
                   originalData={originalFormsData?.[tid]}
+                  focusSectionId={openTemplateId === tid ? focusSectionId : null}
                 />
               </AccordionContent>
             </AccordionItem>
