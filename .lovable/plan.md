@@ -18,9 +18,9 @@ After submission the applicant account changed the classification three more tim
 
 ### Proposed permanent fix
 - Resolve applicable forms on the server with the regulator that owns the selected sector or category (the rule submission already uses) and store that regulator then.
-- Stop the screen from writing its own form list; it displays what the server returns.
+- The screen stops writing its own form list and shows what the server returns.
 - At submission, in one transaction: pin requirements if none exist, reconcile with submitted responses, and refuse if a required form is unanswered, judged from requirement rows.
-- Readiness check reconciles before evaluating, so stale "pending" rows with a submitted response cannot block.
+- Readiness reconciles before evaluating, so a stale pending row cannot block.
 - Pass per-gate detail through the approval service and show a readiness panel on the application page from the same server check; name the blocking gate when not ready.
 
 ## 2. RFI response refused for applicants
@@ -33,7 +33,7 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 ### Proposed permanent fix
 - Decide RFI response rights with a dedicated check: caller is the applicant (or an institution user with the existing "respond to RFI" capability) for that application and the RFI is open. Staff permissions and general edit rights unchanged.
 - Make the RFI-raised switch also cover "in progress with a submission date", remembering the prior status so closure restores it.
-- Remove the inconsistent direct status change in the RFI close routine; the existing restore-on-close trigger (which respects other open RFIs) remains the single path.
+- Remove the direct status change in the RFI close routine; the restore-on-close trigger, which respects other open RFIs, stays the single path.
 
 ## 3. Editability across the lifecycle
 
