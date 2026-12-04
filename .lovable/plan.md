@@ -20,7 +20,7 @@ After submission the applicant account changed the classification three more tim
 - Resolve applicable forms on the server with the regulator that owns the selected sector or category (the rule submission already uses) and store that regulator then.
 - The screen stops writing its own form list and shows what the server returns.
 - At submission, in one transaction: pin requirements if none exist, reconcile with submitted responses, and refuse if a required form is unanswered, judged from requirement rows.
-- Readiness reconciles before evaluating, so a stale pending row cannot block.
+- Readiness evaluation stays read-only. Reconciliation runs transactionally at submission and resubmission, and inside the final approval routine just before it evaluates readiness.
 - Pass per-gate detail through the approval service and show a readiness panel on the application page from the same server check; name the blocking gate when not ready.
 
 ## 2. RFI response refused for applicants
@@ -71,12 +71,15 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 8. Post-licence requests, renewals and maker-checker refusals behave as before.
 Positive journeys run in the browser with QA accounts; direct calls only for refusals.
 
-## Needs your separate decision
-- **Repair of APP-2026-002022** (a business record): relink the pending requirement to the existing submitted response, restore the archived answers to their original place, remove the stray post-submission draft response, correct the stale licence type label. Exact statements and rollback will be shared first. Alternative: leave it untouched and test on a fresh application.
-- **Related observation, not confirmed as exploitable:** the payments access rule lets a user move their own pending payment to "completed" directly. I recommend verifying this in the same work, since submission depends on a completed payment.
+## Your conditions (5 Dec approval) folded in
+- APP-2026-002022 and all other existing business records stay untouched. Exact repair statements and rollback are delivered as a separate document, not run.
+- Payment status check: **not exploitable today.** Signed-in accounts hold no insert or update right on the payments table (verified live), so the two permissive rules ("insert own payments", "update own pending payment to completed") are dormant. Fix prepared in the same migration: remove both dormant rules so a future grant cannot open the route; payments continue to be written only by the server routines. Screens do not write payments directly.
+- Scenario 0 added: before payment and initial submission the applicant can edit and save forms and change classification.
+- All eight scenarios run on controlled QA records; positive journeys in the browser where a QA session is available, otherwise reported as not verified rather than passed.
+- Maker-checker, second sign-in gate, Primary User containment, Apex memberships and the AML/CFT freeze are untouched. Roadmap and tracker updated with results.
 
 ## Technical details
-- Database (one migration; rollback never reopens the edit gaps): `application_classification_update`, `submit_application`, `application_licensing_readiness`, `application_rfi_submit_response`, `application_rfi_close`, `trg_application_rfi_open_sets_info_requested`, rule `application_rfi_responses_write`, new `application_applicant_can_edit` and `application_can_respond_rfi`, guard trigger on `form_responses`, `set_application_fp_subject`, `set_application_establishment_target`, `resolve_application_form_version`; `can_mutate_application` and `application_draft_save` reuse the new predicate.
+- Database (one migration; rollback never reopens the edit gaps): `application_classification_update`, `submit_application`, `perform_final_workflow_approval` (reconcile before readiness), payments rules, `application_rfi_submit_response`, `application_rfi_close`, `trg_application_rfi_open_sets_info_requested`, rule `application_rfi_responses_write`, new `application_applicant_can_edit` and `application_can_respond_rfi`, guard trigger on `form_responses`, `set_application_fp_subject`, `set_application_establishment_target`, `resolve_application_form_version`; `can_mutate_application` and `application_draft_save` reuse the new predicate.
 - Services: `perform-workflow-action` (return `readiness`), `verify-and-submit` (completeness from requirement rows).
 - Screens: `NewApplication.tsx` (client form list at lines 1397, 1501), `ApplicationDetail.tsx`, `ApplicationsList.tsx`, `applicationStatus.ts`, `WorkflowPanel.tsx`, `ApplicationRfiTab.tsx`, new readiness panel.
 - Tests: rolled-back database self-tests for scenarios 2, 4, 5, 6, 7; unit tests for the editability rule and refusal message; browser runs for 1, 3, 4, 6.
