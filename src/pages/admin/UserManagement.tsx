@@ -439,7 +439,7 @@ export default function UserManagement() {
         headers: { Authorization: `Bearer ${session?.access_token || ''}` },
       });
       if (res.data?.success) {
-        toast.success('Temporary password sent to user email');
+        toast.success('A one-time link to set a new password was sent to the user');
         setResetPasswordDialog(false);
       } else {
         toast.error(res.data?.error || 'Failed to reset password');

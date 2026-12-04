@@ -239,7 +239,7 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
   const resetPassword = async (u: any) => {
     const result = await Swal.fire({
       title: 'Reset password?',
-      text: `A new temporary password will be generated and emailed to ${u.email}.`,
+      text: `The password will be reset and a one-time link to set a new one will be emailed to ${u.email}.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, reset',
@@ -252,7 +252,7 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
     if (error || data?.error) {
       toast.error(data?.error || error?.message || 'Failed to reset password');
     } else {
-      toast.success('Password reset; temporary password sent to user');
+      toast.success('Password reset; a one-time set-password link was sent to the user');
     }
   };
 

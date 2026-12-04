@@ -471,13 +471,13 @@
 ## Final security closure 4 Dec 2026 (approved plan 08:26 UTC)
 - [x] Consolidated signed-in QA checklist delivered first.
 - [x] E: staff regulator assignment sheet (no automatic assignment; scope change stays unapplied).
-- [ ] P11: complaint tracking by access code with a transition for complaints without a code.
-- [ ] P12: examination and finding read by supervision domain (security only; AML/CFT freeze kept).
-- [ ] S7: record-checked profile look-ups; switch all 58 readers; narrow the read rule only after verification.
-- [ ] Registration code session binding and uniform answers.
-- [ ] One-time set-password link in place of an emailed temporary password.
+- [x] P11: complaint tracking by access code with a transition for complaints without a code.
+- [x] P12: examination and finding read by supervision domain (security only; AML/CFT freeze kept).
+- [ ] S7 (reader map verified, no screen switched yet): record-checked profile look-ups; switch all 58 readers; narrow the read rule only after verification.
+- [ ] Registration codes: uniform answers and 24-hour registration check done; session binding of the code not started (needs publish coordination).
+- [x] One-time set-password link in place of an emailed temporary password.
 - [ ] File downloads through the checked function with revocable grants.
-- [ ] Prudential threshold read rule; workflow notice wording restriction.
-- [ ] W-DYN and notification-recipient authorization tests on QA records (nothing sent).
+- [x] Prudential threshold read rule (0081). Workflow notice wording restriction - not started.
+- [ ] W-DYN refusal tests done (EV-E4-35); notification-recipient test not started.
 - [ ] Second sign-in enforcement verified on a controlled QA account - waits on a QA session.
 - [ ] Full regression, second deep scan, reconciliation of every Critical, High and Warning, GO/NO-GO report.
