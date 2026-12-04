@@ -448,3 +448,11 @@
 - [x] Repair and undo statements for APP-2026-002022 written, not applied - waits on owner approval.
 - [ ] Browser run of the eight scenarios with QA accounts - waits on a QA session (applicant, officer, approver on QA-B1).
 - [ ] Licence type label is not refreshed when classification changes without a new label - owner decision.
+
+## Security remediation of 2026-12-04 (approved plan)
+- [x] Assess all 84 code and 67 database findings against current code and live database (EV-E4-33).
+- [x] Apply independent fixes: change 0074, six record checks, dispatcher record scope, test-send, logs, connection test, printout.
+- [ ] Package v13 P01-P10 - waits on owner approval (question asked); P11, P12 wait on owner decision.
+- [ ] Feature-change decisions (registration codes, notice wording edits, credential email, file link, acknowledgement, assessment start) - wait on owner.
+- [ ] Reconcile the fresh deep scan when it completes; full regression result.
+- [ ] Signed-in verification of today's fixes - waits on QA sessions.

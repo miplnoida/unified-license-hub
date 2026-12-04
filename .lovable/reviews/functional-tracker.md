@@ -947,3 +947,17 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - Verification: 5 new unit tests pass; read-back as above; submitted applications with a blank listed form: 1 before, 0 after. Signed-in on-screen check as staff and execution of the restore path by a real classification change: NOT RUN (no QA session). Owner can confirm by reloading APP-2026-002022.
 - Exact SQL and rollback: `.lovable/reviews/licensing-fix/0073-submitted-form-answers.sql` / `.ROLLBACK.sql`.
 - Certification totals unchanged: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369).
+
+### 2026-12-04 security remediation round (EV-E4-33)
+- Scan of 3 Dec assessed finding by finding: `.lovable/reviews/e4-b2/results/ev-e4-33/finding-status.md` (84 code, 67 database).
+- Critical (14): 12 confirmed already fixed in current code/live database; 2 notification-dispatcher Criticals narrowed further today (record check, stored record wins over request values) with a stated residual.
+- DEF-E4-73 (Medium, Fixed - Verification Pending): change 0074 closes `application_licensing_readiness` and `_assert_review_action` to client roles; internal callers unchanged.
+- DEF-E4-76 (High, Fixed - Verification Pending): record checks added to sufficiency evaluation, complaint triage, fit-and-proper media screening, AI assessment, scheduled reports; supervisor level at account creation needs grant authority.
+- DEF-E4-77 (High, Fixed - Verification Pending): notification dispatcher refuses events about records the caller cannot read; sector/category filters must be identifiers; stored applicant/sector/institution win over request values.
+- DEF-E4-78 (Medium, Fixed - Verification Pending): test emails only to the sender's own account address; recipient addresses removed from logs; registration links use the configured site address.
+- DEF-E4-79 (Medium, Fixed - Verification Pending): connection test refuses internal/private destinations (`_shared/safeDestination.ts`).
+- DEF-E4-80 (Medium, Fixed): closure memorandum printout escapes record text (guard test).
+- Lint entries from change 0073 removed (no baseline change).
+- Signed-out, publishable-key and forged-token calls refused (401/400) on 12 redeployed functions: `ev-e4-33/signed-out-refusals.txt`. No signed-in or browser verification (no QA session). No email sent.
+- Pending approval: package v13 (P01-P10 ready; P11, P12 need a decision), v12 W-DYN/W-CFG, S7, item E. Feature-change decisions listed in v13 section C.
+- Certification totals unchanged: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369).
