@@ -17,11 +17,11 @@ The refusal was recorded five times on 3 Dec (12:56 to 13:01). Every time, six o
 After submission the applicant account changed the classification three more times (section 3). A requirement row now exists but is pending and unlinked, although a matching submitted response exists. The saved answers were moved to the record's archive area; the submitted response row is intact. Approval would still be refused today, as "required and incomplete" (inferred from the rows; I could not run the check directly).
 
 ### Proposed permanent fix
-- Resolve applicable forms on the server with the regulator that owns the selected sector or category (same rule submission already uses), and store that regulator at the same time.
+- Resolve applicable forms on the server with the regulator that owns the selected sector or category (the rule submission already uses) and store that regulator then.
 - Stop the screen from writing its own form list; it displays what the server returns.
-- At submission, inside the same transaction: pin requirements if none exist, reconcile them with submitted responses, and refuse submission if a required form is unanswered. Completeness is judged from requirement rows, not the screen-saved list.
+- At submission, in one transaction: pin requirements if none exist, reconcile with submitted responses, and refuse if a required form is unanswered, judged from requirement rows.
 - Readiness check reconciles before evaluating, so stale "pending" rows with a submitted response cannot block.
-- Pass the per-gate detail through the approval service and show a readiness panel on the application page (same server check), so screen and server always agree. Disable final approve with the named blocking gate when not ready.
+- Pass per-gate detail through the approval service and show a readiness panel on the application page from the same server check; name the blocking gate when not ready.
 
 ## 2. RFI response refused for applicants
 
@@ -31,7 +31,7 @@ The response routine and the response access rule both require the applicant to 
 Live confirmation: this application's RFI was raised at 12:47 while "in progress"; the status never changed, there are zero responses, and it was closed at 12:53. The four earlier RFIs on other applications all received responses.
 
 ### Proposed permanent fix
-- Decide RFI response rights with a dedicated check: the caller is the applicant (or an institution user holding the existing "respond to RFI" capability) for that application, and the RFI is open. Staff permissions unchanged. No widening of general edit rights.
+- Decide RFI response rights with a dedicated check: caller is the applicant (or an institution user with the existing "respond to RFI" capability) for that application and the RFI is open. Staff permissions and general edit rights unchanged.
 - Make the RFI-raised switch also cover "in progress with a submission date", remembering the prior status so closure restores it.
 - Remove the inconsistent direct status change in the RFI close routine; the existing restore-on-close trigger (which respects other open RFIs) remains the single path.
 
