@@ -169,16 +169,18 @@ Deno.serve(async (req) => {
     // Explicit duplicate guard for the primary user email across existing registrations,
     // profiles, and auth users before attempting auth account creation.
     {
+      // Match the exact address only: % and _ in the typed value are never treated as wildcards.
+      const exactEmailPattern = normalizedEmail.replace(/[\\%_]/g, "\\$&");
       const [{ data: existingRegistration }, { data: existingProfile }, { data: existingAuthEmail, error: existingAuthEmailError }] = await Promise.all([
         supabaseAdmin
           .from("registrations")
           .select("id")
-          .ilike("email", normalizedEmail)
+          .ilike("email", exactEmailPattern)
           .limit(1),
         supabaseAdmin
           .from("profiles")
           .select("id")
-          .ilike("email", normalizedEmail)
+          .ilike("email", exactEmailPattern)
           .limit(1),
         supabaseAdmin.rpc("check_primary_user_email_exists", { p_email: normalizedEmail }),
       ]);

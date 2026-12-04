@@ -1,4 +1,5 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
+import { bindingAccepts, bindingHash } from "../_shared/registrationBinding.ts";
 // SEC-CRIT-01A — pre-registration file capability.
 //
 // Unsigned applicants have no account yet, so storage cannot bind their
@@ -66,7 +67,7 @@ Deno.serve(async (req) => {
       // (also enforced by the ruc_guard_issue trigger).
       const { data: otp } = await admin
         .from('otp_verifications')
-        .select('id, verified_at')
+        .select('id, verified_at, client_binding_hash')
         .eq('user_email', email)
         .eq('channel', 'email')
         .eq('purpose', 'registration')
@@ -77,6 +78,11 @@ Deno.serve(async (req) => {
       if (!otp) return json({ error: 'journey_not_verified' });
       if (Date.parse(otp.verified_at as string) < Date.now() - 24 * 3600 * 1000) {
         return json({ error: 'verification_expired' });
+      }
+      // A code that was requested by a browser counts only for a request presenting that
+      // browser's value, so another person cannot build on someone else's verification.
+      if (!bindingAccepts((otp as { client_binding_hash?: string | null }).client_binding_hash, await bindingHash(body?.client_binding))) {
+        return json({ error: 'journey_not_verified' });
       }
       const secret = randomSecret();
       const now = new Date().toISOString();

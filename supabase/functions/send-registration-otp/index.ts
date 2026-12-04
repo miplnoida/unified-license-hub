@@ -42,6 +42,12 @@ Deno.serve(async (req) => {
     const requestBody = await req.json();
     const { channel = "email", purpose = "registration" } = requestBody;
     let email = requestBody.email;
+    // Codes are issued only for the two journeys the app has; any other purpose is refused.
+    if (purpose !== "registration" && purpose !== "login_2fa") {
+      return new Response(JSON.stringify({ error: "Unsupported request" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Sign-in codes go only to the signed-in caller's own address, taken from
     // the verified token; a requested address is ignored.

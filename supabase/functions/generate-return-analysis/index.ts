@@ -138,6 +138,17 @@ Deno.serve(async (req) => {
     // DS-3: the module permission is not enough; the named return must be readable by this caller.
     const __scopeRefusal = await refuseUnlessReturnReadable(__authzGate, return_id);
     if (__scopeRefusal) return __scopeRefusal;
+    // Producing an analysis writes a supervisory record: viewing rights alone are not enough.
+    {
+      let mayWrite = false;
+      for (const action of ["edit", "workflow_action"]) {
+        const { data: ok, error: permErr } = await __authzGate.adminClient.rpc("has_permission", {
+          _user_id: __authzGate.userId, _module: "returns_management", _action: action,
+        });
+        if (!permErr && ok === true) { mayWrite = true; break; }
+      }
+      if (!mayWrite) return json({ error: "Forbidden", code: "ANALYSIS_WRITE_NOT_PERMITTED" }, 403);
+    }
 
     const admin = createClient(url, service);
 

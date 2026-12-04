@@ -31,7 +31,7 @@ describe('fresh registration upload ownership', () => {
     await waitFor(() => expect(result.current.verified).toBe(true));
     invoke.mockResolvedValue({ data: { capability_id: 'cap', secret: 'test-only', journey_email: 'a@example.com', expires_at: '2999-01-01' } });
     await getRegistrationCapability();
-    expect(invoke).toHaveBeenLastCalledWith('registration-file-access', { body: { action: 'issue', email: 'a@example.com' } });
+    expect(invoke).toHaveBeenLastCalledWith('registration-file-access', { body: { action: 'issue', email: 'a@example.com', client_binding: expect.stringMatching(/^[A-Za-z0-9_-]{32,128}$/) } });
   });
   it('invalidates verified state and a stored capability when the email changes', async () => {
     invoke.mockResolvedValue({ data: { verified: false } });

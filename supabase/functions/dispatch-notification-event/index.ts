@@ -1046,6 +1046,11 @@ const CALLER_SCOPED_ENTITY_TABLES: Record<string, string> = {
   return: "returns_filed",
   fp_assessment: "fp_assessments",
   license: "licenses",
+  payment: "payments",
+  fp_finding: "fp_findings",
+  fp_determination: "fp_determinations",
+  fp_condition: "fp_conditions",
+  fp_appeal: "fp_appeals",
 };
 export function callerScopedTable(entityType: unknown): string | null {
   return typeof entityType === "string" ? CALLER_SCOPED_ENTITY_TABLES[entityType] ?? null : null;

@@ -27,3 +27,5 @@
 - A function that hands over a stored file answers with the bytes via `_shared/fileResponse.ts` after its own access check; the 30-second link branch exists only for not-yet-republished screens and is removed after publish - so no link outlives a revoked permission.
 - Registration codes carry the requesting browser's value hash (`_shared/registrationBinding.ts`); verify, status check and registration all use `bindingAccepts`, and a mismatched request is refused before it uses an attempt.
 - Reviewer rewording of a workflow notice passes only through `noticeOverrideMap` (plain text, looked up by the bindings loaded for the step and action); recipients and templates always come from stored configuration.
+- A staff password reset never applies the password in the request to a real account (`toggle-user-status` sets an unknowable one and sends the one-time link); only QA identities keep a staff-set temporary password.
+- `create-web-user` honours a staff sign-in level named in the request only when a selected, grant-checked role maps to it (Super Administrator excepted).

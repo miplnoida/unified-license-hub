@@ -27,7 +27,7 @@ describe('SEC-CRIT-01B registration-bound upload capability', () => {
     invoke.mockResolvedValue({ data: { capability_id: '11111111-1111-1111-1111-111111111111', secret: 'a'.repeat(64), expires_at: '2999-01-01', journey_email: 'x@y.z' } });
     setRegistrationJourneyEmail('X@Y.z');
     await getRegistrationCapability();
-    expect(invoke).toHaveBeenCalledWith('registration-file-access', { body: { action: 'issue', email: 'x@y.z' } });
+    expect(invoke).toHaveBeenCalledWith('registration-file-access', { body: { action: 'issue', email: 'x@y.z', client_binding: expect.stringMatching(/^[A-Za-z0-9_-]{32,128}$/) } });
     expect(registrationUploadCapabilityForSubmit()?.capability_id).toBe('11111111-1111-1111-1111-111111111111');
   });
 

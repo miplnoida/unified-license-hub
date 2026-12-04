@@ -589,6 +589,13 @@
       "when": 1796377478963,
       "tag": "0083_s7_profile_names_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796380591337,
+      "tag": "0084_security_findings_direct_write_and_scope_closure",
+      "breakpoints": true
     }
   ]
 }

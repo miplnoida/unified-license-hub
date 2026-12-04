@@ -122,6 +122,25 @@ Deno.serve(async (req) => {
       }
     }
 
+    // A staff sign-in level named directly in the request is honoured only when one of the selected
+    // roles (each already checked as grantable by this caller) maps to it. Otherwise only a Super
+    // Administrator may set it, so "may create users" never becomes "may hand out staff powers".
+    {
+      const EXTERNAL_LEVELS = new Set(["applicant", "pre_licensee", "licensee_primary", "licensee_secondary"]);
+      if (role && callerIsSuper !== true && !EXTERNAL_LEVELS.has(String(role))) {
+        const { data: mappedRows } = dynamicRoleIds.length
+          ? await supabaseAdmin.from("roles").select("system_role").in("id", dynamicRoleIds)
+          : { data: [] as { system_role: string | null }[] };
+        const backed = (mappedRows ?? []).some((r: any) => String(r?.system_role ?? "") === String(role));
+        if (!backed) {
+          return new Response(JSON.stringify({ error: "You are not allowed to create an account at this level", code: "LEVEL_NOT_GRANTABLE" }), {
+            status: 403,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+    }
+
     // Guard: prevent the legacy bug where Employee Management sent user_type='primary'
     // without a licensee_id, accidentally creating a licensee_primary auth role.
     if ((user_type === 'primary' || user_type === 'secondary') && !licensee_id) {

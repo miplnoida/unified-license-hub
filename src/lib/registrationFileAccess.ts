@@ -1,3 +1,4 @@
+import { registrationBinding } from '@/lib/registrationBinding';
 import { supabase } from '@/integrations/supabase/client';
 import { accessCheckedFileUrl, accessCheckedFunctionFile } from '@/lib/accessCheckedFile';
 
@@ -40,7 +41,7 @@ export async function getRegistrationCapability(): Promise<Capability> {
   if (existing && journeyEmail && existing.journey_email === journeyEmail) return existing;
   if (!journeyEmail) throw new Error('Please verify your email address before uploading documents.');
   const { data, error } = await supabase.functions.invoke('registration-file-access', {
-    body: { action: 'issue', email: journeyEmail },
+    body: { action: 'issue', email: journeyEmail, client_binding: registrationBinding() },
   });
   if (error || !data?.capability_id) {
     throw new Error(data?.error === 'journey_not_verified'

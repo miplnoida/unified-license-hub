@@ -12,6 +12,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { logIntegration } from '../_shared/integration-log.ts';
+import { fileScopeDecision } from '../_shared/recordScope.ts';
 import { requireUserPermission } from '../_shared/authz.ts';
 
 const json = (body: unknown, status = 200) =>
@@ -895,6 +896,16 @@ Deno.serve(async (req) => {
 
     if (scope !== 'portfolio' && !scopeId) {
       return json({ ok: false, error: 'A record is required for this analysis' }, 400);
+    }
+
+    // An enforcement case is analysed only for a caller whose own access lets them read that case;
+    // the module permission alone never opens a case outside their assignments.
+    if (module === 'enforcement' && scopeId) {
+      const caseScope = await fileScopeDecision(
+        (id) => gate.authClient.from('enforcement_actions').select('id').eq('id', id).maybeSingle(),
+        scopeId,
+      );
+      if (caseScope !== 'allowed') return json({ ok: false, error: 'Forbidden', code: 'RECORD_OUT_OF_SCOPE' }, 403);
     }
 
     // Reuse a stored analysis only when the underlying record has not moved on

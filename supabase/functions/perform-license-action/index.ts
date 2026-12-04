@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { logComplianceAudit, logSecurityEvent } from "../_shared/audit.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { fileScopeDecision } from "../_shared/recordScope.ts";
 
 /**
  * Server-side license action executor for suspend / revoke / cancel / reinstate
@@ -108,6 +109,21 @@ export async function handler(req: Request): Promise<Response> {
     }
     if (MANDATORY_REASON_ACTIONS.has(action_type) && reason.trim().length < MIN_REASON_LEN) {
       return jsonResponse(req, 200, { error: `Justification of at least ${MIN_REASON_LEN} characters required`, code: "REASON_REQUIRED" });
+    }
+
+    // The general permission is not enough: the named licence must be one this caller's own
+    // access lets them read. Unknown and out-of-scope licences are answered identically.
+    {
+      const scopeClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: req.headers.get("Authorization") || "" } },
+      });
+      const licenceScope = await fileScopeDecision(
+        (id) => scopeClient.from("licenses").select("id").eq("id", id).maybeSingle(),
+        license_id,
+      );
+      if (licenceScope !== "allowed") {
+        return jsonResponse(req, 200, { error: "License not found", code: "NOT_FOUND" });
+      }
     }
 
     // Load license

@@ -70829,6 +70829,10 @@ export type Database = {
         Args: { _object_path: string }
         Returns: boolean
       }
+      sec_registration_upload_allowed: {
+        Args: { _name: string }
+        Returns: boolean
+      }
       sec_role_is_protected: { Args: { _role_id: string }; Returns: boolean }
       sec_route_for_path: {
         Args: { p_path: string }
