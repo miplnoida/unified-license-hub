@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { destinationDecisionMessage } from '@/lib/integrationDestination';
 import { ShieldAlert } from 'lucide-react';
 
@@ -25,7 +24,8 @@ export const PENDING_DESTINATIONS_KEY = ['integration-pending-destinations'] as 
 export function PendingDestinationsPanel() {
   const { toast } = useToast();
   const { user } = useAuth();
-  const { isSuperAdmin } = useUserDynamicPermissions();
+  // Display only: the approval routine decides who may approve.
+  const isSuperAdmin = user?.role === 'super_admin';
   const qc = useQueryClient();
 
   const { data: rows = [], error } = useQuery({
