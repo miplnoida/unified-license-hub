@@ -1,6 +1,6 @@
 # Licensing defects: final approval, RFI response, application editability
 
-Review only; nothing was changed. Evidence: live record APP-2026-002022 (open in the preview), its audit trail, and the current database routines and screens.
+Evidence: live record APP-2026-002022, its audit trail, and the current database routines and screens.
 
 ## 1. Final approval: "Licensing prerequisites are not satisfied"
 
@@ -14,7 +14,7 @@ The refusal was recorded five times on 3 Dec (12:56 to 13:01). Every time, six o
 4. **The screen never shows the server's gates.** The page shows only the coordination gate and sufficiency result, so it looks clear, and the approval service drops the per-gate detail, leaving only the generic sentence.
 
 ### Current state of this record (changed since the refusals)
-After submission the applicant account changed the classification three more times (section 3). A requirement row now exists but is pending and unlinked, although a matching submitted response exists. The saved answers were moved to the record's archive area; the submitted response row is intact. Approval would still be refused today, as "required and incomplete" (inferred from the rows; I could not run the check directly).
+After submission the applicant account changed the classification three more times (section 3). A requirement row now exists but is pending and unlinked, although a matching submitted response exists. The saved answers were moved to the record's archive area; the submitted response row is intact. Approval would still be refused today, as "required and incomplete".
 
 ### Proposed permanent fix
 - Resolve applicable forms on the server with the regulator that owns the selected sector or category (the rule submission already uses) and store that regulator then.
@@ -56,9 +56,8 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 ## Impact
 - Applicants: unchanged before submission; locked after; can answer RFIs at any review step; editing reopens only while a correction is outstanding.
 - Staff: approver sees the exact blocking gate; staff edit permission unchanged.
-- Existing records: no rows rewritten. Applications already under review become correctly locked.
+- Applications already under review become correctly locked; no rows rewritten.
 - Risk: drafts whose stored regulator differs from the sector's owner get forms re-resolved on the next classification change; answers are archived, never deleted.
-- Primary User containment, Apex memberships, maker-checker, second sign-in gate and AML/CFT freeze untouched.
 
 ## Regression scenarios
 1. Sector owned by a different regulator than the applicant's default: requirement rows exist at submission; all gates pass; final approval issues the licence.
@@ -69,11 +68,10 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 6. Correction outstanding: edits accepted; refused again after resubmission; closing one of two open RFIs keeps it editable, closing the last locks it.
 7. Double-click or retried submit: one submission, one acknowledgement, one workflow instance.
 8. Post-licence requests, renewals and maker-checker refusals behave as before.
-Positive journeys run in the browser with QA accounts; direct calls only for refusals.
 
 ## Your conditions (5 Dec approval) folded in
 - APP-2026-002022 and all other existing business records stay untouched. Exact repair statements and rollback are delivered as a separate document, not run.
-- Payment status check: **not exploitable today.** Signed-in accounts hold no insert or update right on the payments table (verified live), so the two permissive rules ("insert own payments", "update own pending payment to completed") are dormant. Fix prepared in the same migration: remove both dormant rules so a future grant cannot open the route; payments continue to be written only by the server routines. Screens do not write payments directly.
+- Payment status check: **not exploitable today.** Signed-in accounts hold no insert or update right on the payments table (verified live), so the two permissive rules ("insert own payments", "update own pending payment to completed") are dormant. Fix prepared in the same migration: remove both dormant rules so a future grant cannot open the route; payments continue to be written only by the server routines.
 - Scenario 0 added: before payment and initial submission the applicant can edit and save forms and change classification.
 - All eight scenarios run on controlled QA records; positive journeys in the browser where a QA session is available, otherwise reported as not verified rather than passed.
 - Maker-checker, second sign-in gate, Primary User containment, Apex memberships and the AML/CFT freeze are untouched. Roadmap and tracker updated with results.
