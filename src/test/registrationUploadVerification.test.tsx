@@ -21,6 +21,7 @@ describe('fresh registration upload ownership', () => {
     expect(result.current.verified).toBe(false);
     expect(invoke).toHaveBeenCalledWith('verify-registration-otp', { body: {
       email: 'a@example.com', channel: 'email', purpose: 'registration', checkOnly: true, freshForUploads: true,
+      client_binding: expect.stringMatching(/^[0-9a-f]{64}$/),
     } });
     await expect(getRegistrationCapability()).rejects.toThrow(/verify your email/i);
   });

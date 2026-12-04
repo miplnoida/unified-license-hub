@@ -298,7 +298,7 @@ Deno.serve(async (req) => {
       const { data: issued, error: issueErr } = await admin.rpc("complaint_tracking_code_request", {
         p_reference: reference, p_email: email,
       });
-      if (issueErr || !issued || (issued as any).issue !== true) return json(uniform);
+      if (issueErr || !issued || (issued as { issue?: boolean }).issue !== true) return json(uniform);
 
       const deliver = async () => {
         const row = issued as { code: string; email: string; complaint_id: string; reference: string };
@@ -330,7 +330,7 @@ Deno.serve(async (req) => {
         });
       };
       // Answer first so the response time does not show whether a code was issued.
-      const rt = (globalThis as any).EdgeRuntime;
+      const rt = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
       if (rt?.waitUntil) rt.waitUntil(deliver()); else await deliver();
       return json(uniform);
     }

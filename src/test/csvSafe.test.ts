@@ -31,6 +31,8 @@ describe('every screen that downloads a spreadsheet file uses the formula-safe w
     'src/lib/fileValidation.ts',
     'src/pages/admin/BulkIntake.tsx',
     'src/pages/complaints/BulkIntake.tsx',
+    // Serves stored files unchanged after an access check; names the type only in its file-type table.
+    'src/lib/accessCheckedFile.ts',
   ]);
   const SAFE_WRITER = /csvSafeText|sanitizeCsvValue|escapeCsv|inventoryCsv|applicationsExport/;
   const sources = import.meta.glob('/src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;

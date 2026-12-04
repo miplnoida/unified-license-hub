@@ -1,7 +1,7 @@
 // One-time password set-up link for an existing account. The link is single use and expires
 // (sign-in service recovery link); it replaces sending a temporary password by email.
-// deno-lint-ignore no-explicit-any
-export async function passwordSetupLink(admin: any, email: string): Promise<string | null> {
+type LinkIssuer = { auth: { admin: { generateLink(args: { type: "recovery"; email: string; options?: { redirectTo: string } }): PromiseLike<{ data: { properties?: { action_link?: unknown } | null } | null; error: unknown }> } } };
+export async function passwordSetupLink(admin: LinkIssuer, email: string): Promise<string | null> {
   try {
     const base = (Deno.env.get("APP_BASE_URL") || "").replace(/\/+$/, "");
     const { data, error } = await admin.auth.admin.generateLink({

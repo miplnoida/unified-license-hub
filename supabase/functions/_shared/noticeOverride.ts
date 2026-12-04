@@ -14,9 +14,12 @@ export function plainNoticeText(value: unknown, max: number, singleLine: boolean
   if (typeof value !== "string") return undefined;
   let text = value
     .replace(/<\s*(script|style|iframe|object|embed|form|svg|math|link|meta|base)\b[\s\S]*?(<\s*\/\s*\1\s*>|$)/gi, "")
-    .replace(/<[^>]*>/g, "")
-    // deno-lint-ignore no-control-regex
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+    .replace(/<[^>]*>/g, "");
+  // Drop control characters (tab, line feed and carriage return are kept).
+  text = Array.from(text).filter((ch) => {
+    const c = ch.charCodeAt(0);
+    return !(c < 32 && c !== 9 && c !== 10 && c !== 13) && c !== 127;
+  }).join("");
   if (singleLine) text = text.replace(/[\r\n]+/g, " ");
   text = text.trim().slice(0, max);
   return text.length > 0 ? text : undefined;
