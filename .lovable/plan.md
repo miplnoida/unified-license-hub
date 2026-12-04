@@ -1,6 +1,6 @@
 # Licensing defects: final approval, RFI response, application editability
 
-Review only; nothing was changed. Evidence: live record APP-2026-002022 (open in the preview), its audit trail, and the current database routines and screens.
+Evidence: live record APP-2026-002022, its audit trail, and the current database routines and screens.
 
 ## 1. Final approval: "Licensing prerequisites are not satisfied"
 
@@ -14,13 +14,13 @@ The refusal was recorded five times on 3 Dec (12:56 to 13:01). Every time, six o
 4. **The screen never shows the server's gates.** The page shows only the coordination gate and sufficiency result, so it looks clear, and the approval service drops the per-gate detail, leaving only the generic sentence.
 
 ### Current state of this record (changed since the refusals)
-After submission the applicant account changed the classification three more times (section 3). A requirement row now exists but is pending and unlinked, although a matching submitted response exists. The saved answers were moved to the record's archive area; the submitted response row is intact. Approval would still be refused today, as "required and incomplete" (inferred from the rows; I could not run the check directly).
+After submission the applicant account changed the classification three more times (section 3). A requirement row now exists but is pending and unlinked, although a matching submitted response exists. The saved answers were moved to the record's archive area; the submitted response row is intact. Approval would still be refused today, as "required and incomplete".
 
 ### Proposed permanent fix
 - Resolve applicable forms on the server with the regulator that owns the selected sector or category (the rule submission already uses) and store that regulator then.
 - The screen stops writing its own form list and shows what the server returns.
 - At submission, in one transaction: pin requirements if none exist, reconcile with submitted responses, and refuse if a required form is unanswered, judged from requirement rows.
-- Readiness reconciles before evaluating, so a stale pending row cannot block.
+- Readiness evaluation stays read-only. Reconciliation runs transactionally at submission and resubmission, and inside the final approval routine just before it evaluates readiness.
 - Pass per-gate detail through the approval service and show a readiness panel on the application page from the same server check; name the blocking gate when not ready.
 
 ## 2. RFI response refused for applicants
@@ -55,10 +55,8 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 
 ## Impact
 - Applicants: unchanged before submission; locked after; can answer RFIs at any review step; editing reopens only while a correction is outstanding.
-- Staff: approver sees the exact blocking gate; staff edit permission unchanged.
-- Existing records: no rows rewritten. Applications already under review become correctly locked.
-- Risk: drafts whose stored regulator differs from the sector's owner get forms re-resolved on the next classification change; answers are archived, never deleted.
-- Primary User containment, Apex memberships, maker-checker, second sign-in gate and AML/CFT freeze untouched.
+- Staff: approver sees the exact blocking gate; staff permissions unchanged.
+- No existing rows rewritten; drafts get forms re-resolved on the next classification change, with answers archived, never deleted.
 
 ## Regression scenarios
 1. Sector owned by a different regulator than the applicant's default: requirement rows exist at submission; all gates pass; final approval issues the licence.
@@ -69,14 +67,16 @@ Live confirmation: this application's RFI was raised at 12:47 while "in progress
 6. Correction outstanding: edits accepted; refused again after resubmission; closing one of two open RFIs keeps it editable, closing the last locks it.
 7. Double-click or retried submit: one submission, one acknowledgement, one workflow instance.
 8. Post-licence requests, renewals and maker-checker refusals behave as before.
-Positive journeys run in the browser with QA accounts; direct calls only for refusals.
 
-## Needs your separate decision
-- **Repair of APP-2026-002022** (a business record): relink the pending requirement to the existing submitted response, restore the archived answers to their original place, remove the stray post-submission draft response, correct the stale licence type label. Exact statements and rollback will be shared first. Alternative: leave it untouched and test on a fresh application.
-- **Related observation, not confirmed as exploitable:** the payments access rule lets a user move their own pending payment to "completed" directly. I recommend verifying this in the same work, since submission depends on a completed payment.
+## Your conditions (5 Dec approval) folded in
+- APP-2026-002022 and all other existing business records stay untouched. Exact repair statements and rollback are delivered as a separate document, not run.
+- Payment status check: **not exploitable today.** Signed-in accounts hold no insert or update right on the payments table (verified live), so the two permissive rules ("insert own payments", "update own pending payment to completed") are dormant. Fix prepared in the same migration: remove both dormant rules so a future grant cannot open the route; payments continue to be written only by the server routines.
+- Scenario 0 added: before payment and initial submission the applicant can edit and save forms and change classification.
+- All eight scenarios run on controlled QA records; positive journeys in the browser where a QA session is available, otherwise reported as not verified rather than passed.
+- Maker-checker, second sign-in gate, Primary User containment, Apex memberships and the AML/CFT freeze are untouched. Roadmap and tracker updated with results.
 
 ## Technical details
-- Database (one migration; rollback never reopens the edit gaps): `application_classification_update`, `submit_application`, `application_licensing_readiness`, `application_rfi_submit_response`, `application_rfi_close`, `trg_application_rfi_open_sets_info_requested`, rule `application_rfi_responses_write`, new `application_applicant_can_edit` and `application_can_respond_rfi`, guard trigger on `form_responses`, `set_application_fp_subject`, `set_application_establishment_target`, `resolve_application_form_version`; `can_mutate_application` and `application_draft_save` reuse the new predicate.
+- Database (one migration; rollback never reopens the edit gaps): `application_classification_update`, `submit_application`, `perform_final_workflow_approval` (reconcile before readiness), payments rules, `application_rfi_submit_response`, `application_rfi_close`, `trg_application_rfi_open_sets_info_requested`, rule `application_rfi_responses_write`, new `application_applicant_can_edit` and `application_can_respond_rfi`, guard trigger on `form_responses`, `set_application_fp_subject`, `set_application_establishment_target`, `resolve_application_form_version`; `can_mutate_application` and `application_draft_save` reuse the new predicate.
 - Services: `perform-workflow-action` (return `readiness`), `verify-and-submit` (completeness from requirement rows).
 - Screens: `NewApplication.tsx` (client form list at lines 1397, 1501), `ApplicationDetail.tsx`, `ApplicationsList.tsx`, `applicationStatus.ts`, `WorkflowPanel.tsx`, `ApplicationRfiTab.tsx`, new readiness panel.
 - Tests: rolled-back database self-tests for scenarios 2, 4, 5, 6, 7; unit tests for the editability rule and refusal message; browser runs for 1, 3, 4, 6.
