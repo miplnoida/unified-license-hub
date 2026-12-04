@@ -16,6 +16,7 @@ import {
 } from '@/hooks/useInvestigationClosure';
 import { PostClosureMonitoringPanel } from './PostClosureMonitoringPanel';
 import { toast } from 'sonner';
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import Swal from 'sweetalert2';
 import {
   Loader2, Gavel, Save, Send, CheckCircle2, XCircle, Printer, AlertTriangle, ShieldAlert,
@@ -191,6 +192,8 @@ export function ClosurePanel({
 
   const printMemo = () => {
     if (!current) return;
+    // Stored text is written into the print window as text, never as markup.
+    const esc = (v: unknown) => escapeHtml(String(v ?? ''));
     const det = DETERMINATIONS.find(d => d.value === current.determination_type)?.label ?? current.determination_type;
     const html = `<!doctype html><html><head><meta charset="utf-8" />
       <title>Investigation closure memorandum</title>
@@ -203,23 +206,23 @@ export function ClosurePanel({
       </style></head><body>
       <h1>Investigation Closure Memorandum</h1>
       <div class="meta">
-        Investigation: ${investigation?.code ?? investigation?.id ?? ''}<br/>
-        Entity: ${investigation?.licensees?.name ?? '—'}<br/>
-        Determination: ${det}<br/>
-        Version: ${current.version} · Status: ${current.status}<br/>
+        Investigation: ${esc(investigation?.code ?? investigation?.id ?? '')}<br/>
+        Entity: ${esc(investigation?.licensees?.name ?? '—')}<br/>
+        Determination: ${esc(det)}<br/>
+        Version: ${esc(current.version)} · Status: ${esc(current.status)}<br/>
         ${current.approved_at ? `Approved at: ${new Date(current.approved_at).toLocaleString()}` : ''}
       </div>
-      <h2>Allegation</h2><p>${investigation?.allegation ?? ''}</p>
-      <h2>Summary of findings</h2><p>${current.findings_summary ?? '—'}</p>
+      <h2>Allegation</h2><p>${esc(investigation?.allegation ?? '')}</p>
+      <h2>Summary of findings</h2><p>${esc(current.findings_summary ?? '—')}</p>
       ${breaches.length ? `<h2>Substantiated breaches</h2><table><tr><th>Provision</th><th>Severity</th><th>Description</th></tr>
-        ${breaches.map(b => `<tr><td>${b.provision}</td><td>${b.severity}</td><td>${b.description ?? ''}</td></tr>`).join('')}</table>` : ''}
-      <h2>Evidence relied upon</h2><p>${current.evidence_relied_upon ?? '—'}</p>
-      <h2>Determination rationale</h2><p>${current.rationale ?? '—'}</p>
-      ${current.discontinuation_ground ? `<h2>Discontinuation ground</h2><p>${current.discontinuation_ground}${current.discontinuation_detail ? ` — ${current.discontinuation_detail}` : ''}</p>` : ''}
-      ${current.enforcement_action_id ? `<h2>Enforcement referral</h2><p>Enforcement case ${current.enforcement_action_id}</p>` : ''}
-      <h2>Next steps</h2><p>${current.next_steps ?? '—'}</p>
-      <h2>Regulatory learning</h2><p>${current.regulatory_learning ?? '—'}</p>
-      ${current.override_reason ? `<h2>Override</h2><p>${current.override_reason}</p>` : ''}
+        ${breaches.map(b => `<tr><td>${esc(b.provision)}</td><td>${esc(b.severity)}</td><td>${esc(b.description ?? '')}</td></tr>`).join('')}</table>` : ''}
+      <h2>Evidence relied upon</h2><p>${esc(current.evidence_relied_upon ?? '—')}</p>
+      <h2>Determination rationale</h2><p>${esc(current.rationale ?? '—')}</p>
+      ${current.discontinuation_ground ? `<h2>Discontinuation ground</h2><p>${esc(current.discontinuation_ground)}${current.discontinuation_detail ? ` — ${esc(current.discontinuation_detail)}` : ''}</p>` : ''}
+      ${current.enforcement_action_id ? `<h2>Enforcement referral</h2><p>Enforcement case ${esc(current.enforcement_action_id)}</p>` : ''}
+      <h2>Next steps</h2><p>${esc(current.next_steps ?? '—')}</p>
+      <h2>Regulatory learning</h2><p>${esc(current.regulatory_learning ?? '—')}</p>
+      ${current.override_reason ? `<h2>Override</h2><p>${esc(current.override_reason)}</p>` : ''}
       </body></html>`;
     const w = window.open('', '_blank');
     if (!w) { toast.error('Allow pop-ups to print the memorandum'); return; }

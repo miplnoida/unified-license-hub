@@ -1,4 +1,5 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
+import { isUuid, fileScopeDecision } from "../_shared/recordScope.ts";
 // Reusable server-side notification dispatcher.
 //
 // Body: { event_key: string, entity_type?: string, entity_id?: string, payload?: Record<string, any> }
@@ -306,6 +307,7 @@ async function returnSectorReviewers(
     .select("id")
     .eq("entity_type", "return")
     .eq("is_active", true);
+  if (args.sectorId && !isUuid(args.sectorId)) return [];
   if (args.sectorId) q = q.or(`sector_id.eq.${args.sectorId},sector_id.is.null`);
   const { data: workflows } = await q;
   const wfIds = (workflows || []).map((r: any) => r.id).filter(Boolean);
@@ -518,6 +520,8 @@ async function sectorRegulators(
     .eq("is_active", true)
     .eq("regulator_id", regulatorId);
 
+  if (args.categoryId && !isUuid(args.categoryId)) return [];
+  if (args.sectorId && !isUuid(args.sectorId)) return [];
   if (args.categoryId) workflowQuery = workflowQuery.or(`category_id.eq.${args.categoryId},category_id.is.null`);
   else if (args.sectorId) workflowQuery = workflowQuery.or(`sector_id.eq.${args.sectorId},sector_id.is.null`);
 
@@ -1034,6 +1038,19 @@ export function stripCallerControlledNotificationFields(payload: unknown): Recor
   return clean;
 }
 
+/** Record kinds whose events a signed-in caller may raise only for a record they can read. */
+const CALLER_SCOPED_ENTITY_TABLES: Record<string, string> = {
+  application: "applications",
+  applications: "applications",
+  complaint: "complaints",
+  return: "returns_filed",
+  fp_assessment: "fp_assessments",
+  license: "licenses",
+};
+export function callerScopedTable(entityType: unknown): string | null {
+  return typeof entityType === "string" ? CALLER_SCOPED_ENTITY_TABLES[entityType] ?? null : null;
+}
+
 Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -1074,6 +1091,28 @@ Deno.serve(async (req) => {
     // message says: recipient, template and wording overrides are honoured only for trusted server
     // callers, and the complainant is resolved from the stored complaint.
     const payload = __workerGate.ok ? rawPayload : stripCallerControlledNotificationFields(rawPayload);
+    // A signed-in caller can raise an event only about a record their own access lets them read.
+    // Unknown and out-of-scope records are refused identically, before any privileged read.
+    if (!__workerGate.ok) {
+      const table = callerScopedTable(entity_type);
+      if (table) {
+        const scopeClient = createClient(
+          supabaseUrl,
+          Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "",
+          { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } },
+        );
+        const decision = await fileScopeDecision(
+          (id) => scopeClient.from(table).select("id").eq("id", id).maybeSingle(),
+          entity_id,
+        );
+        if (decision !== "allowed") {
+          return new Response(JSON.stringify({ ok: false, error: "Forbidden", code: "RECORD_OUT_OF_SCOPE" }), {
+            status: 403,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+    }
     if (!event_key) {
       return new Response(JSON.stringify({ error: "event_key required" }), {
         status: 200,
@@ -1171,6 +1210,9 @@ Deno.serve(async (req) => {
 
 
 
+    // Trusted server callers keep their own values first; a signed-in caller's values never
+    // override what the stored record says.
+    const fromRecord = (stored: unknown, sent: unknown) => (__workerGate.ok ? (sent || stored) : (stored || sent));
     let app: any = null;
     let ret: any = null;
     let registration: any = null;
@@ -1178,9 +1220,11 @@ Deno.serve(async (req) => {
       app = await loadApplication(admin, entity_id);
       if (app) {
         vars.application_number = vars.application_number || app.application_number;
-        vars.applicant_id = vars.applicant_id || app.applicant_id;
-        vars.sector_id = vars.sector_id || app.data?.sector_id;
-        vars.licensee_id = vars.licensee_id || app.data?.licensee_id;
+        // For a signed-in caller the stored record decides who the event concerns; a value sent
+        // with the request is used only where the record holds none.
+        vars.applicant_id = fromRecord(app.applicant_id, vars.applicant_id);
+        vars.sector_id = fromRecord(app.data?.sector_id, vars.sector_id);
+        vars.licensee_id = fromRecord(app.data?.licensee_id, vars.licensee_id);
       }
     }
     if (entity_type === "registration" && entity_id) {
@@ -1189,11 +1233,11 @@ Deno.serve(async (req) => {
         vars.registration_id = vars.registration_id || registration.id;
         vars.registration_reference = vars.registration_reference || registration.registration_reference;
         vars.registration_number = vars.registration_number || registration.registration_reference;
-        vars.applicant_id = vars.applicant_id || registration.user_id;
-        vars.applicant_name = vars.applicant_name || registration.applicant_name;
-        vars.applicant_email = vars.applicant_email || registration.email;
-        vars.sector_id = vars.sector_id || registration.sector_id;
-        vars.category_id = vars.category_id || registration.category_id;
+        vars.applicant_id = fromRecord(registration.user_id, vars.applicant_id);
+        vars.applicant_name = fromRecord(registration.applicant_name, vars.applicant_name);
+        vars.applicant_email = fromRecord(registration.email, vars.applicant_email);
+        vars.sector_id = fromRecord(registration.sector_id, vars.sector_id);
+        vars.category_id = fromRecord(registration.category_id, vars.category_id);
       }
     }
     if (entity_type === "return" && entity_id) {

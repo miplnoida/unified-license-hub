@@ -146,6 +146,22 @@ Deno.serve(async (req) => {
       }
     }
 
+    // The built-in supervisor level is granted only by someone the role rule allows to grant a supervisor role.
+    if (callerIsSuper !== true && String(effectiveRole) === "supervisor") {
+      const { data: supervisorRoles } = await supabaseAdmin.from("roles").select("id").eq("system_role", "supervisor");
+      let mayGrantSupervisor = false;
+      for (const candidate of supervisorRoles ?? []) {
+        const { data: ok, error: okErr } = await supabaseAdmin.rpc("sec_can_grant_role", { _actor: callerId, _role_id: (candidate as any).id });
+        if (!okErr && ok === true) { mayGrantSupervisor = true; break; }
+      }
+      if (!mayGrantSupervisor) {
+        return new Response(JSON.stringify({ error: "You are not allowed to assign the supervisor role", code: "ROLE_NOT_GRANTABLE" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     // S3 (DEF-E4-01): the built-in sign-in level can never exceed what the caller may grant.
     if (callerIsSuper !== true && ["admin", "super_admin", "developer"].includes(String(effectiveRole))) {
       return new Response(JSON.stringify({ error: "Only a Super Administrator can create an account at this level", code: "LEVEL_NOT_GRANTABLE" }), {

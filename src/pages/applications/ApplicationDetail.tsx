@@ -228,7 +228,7 @@ export default function ApplicationDetail() {
   // applicant's submitted record as confirmed by the server. Editing is untouched.
   const formsMissingAnswers = templatesMissingAnswers(formTemplateIds, formsData);
   const submittedAnswersQuery = useQuery({
-    queryKey: ['application-submitted-form-answers', id, (app as any)?.updated_at ?? null],
+    queryKey: ['application-submitted-form-answers', id, (app as { updated_at?: string } | null)?.updated_at ?? null],
     queryFn: () => fetchSubmittedFormAnswers(id as string),
     enabled: !!id && !!app && !formsEditable && formsMissingAnswers.length > 0,
   });

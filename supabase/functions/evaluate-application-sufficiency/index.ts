@@ -2,6 +2,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { requireUserPermission } from "../_shared/authz.ts";
+import { fileScopeDecision } from "../_shared/recordScope.ts";
 
 interface Body {
   application_id: string;
@@ -34,6 +35,15 @@ Deno.serve(async (req) => {
     const body = (await req.json()) as Body;
     if (!body?.application_id) {
       return new Response(JSON.stringify({ error: 'application_id required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    // The edit permission is not enough: the application must be readable by this caller.
+    const applicationScope = await fileScopeDecision(
+      (id) => __authzGate.authClient.from('applications').select('id').eq('id', id).maybeSingle(),
+      body.application_id,
+    );
+    if (applicationScope !== 'allowed') {
+      return new Response(JSON.stringify({ error: 'Forbidden', code: 'APPLICATION_OUT_OF_SCOPE' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
     // Load application

@@ -1,0 +1,186 @@
+[
+ {
+  "id": "93c62de3",
+  "full_id": "lov_finding_05ddc09693c62de3",
+  "level": "error",
+  "name": "Signed-in users can email arbitrary recipients",
+  "subject": "supabase/functions/dispatch-notification-event/index.ts",
+  "details": "Entry: A caller with any valid signed-in JWT passes the endpoint guard (lines 1027\u20131045). The request may set action_notification_override, recipient_type=\"custom_email\", recipient_config.email, and body_override (lines 1243\u20131251); custom_email becomes a direct email recipient (lines 450\u2013453).\nOperation: admin.functions.invoke(\"send-notification\", ...) sends the resolved recipient and request-rendered email content\nImpact: The handler invokes send-notification with the service-role client and the caller-chosen address, subject and body, which sends through the configured provider to that external inbox.\n\nLocation: supabase/functions/dispatch-notification-event/index.ts"
+ },
+ {
+  "id": "0eeae738",
+  "full_id": "lov_finding_0ee71f280eeae738",
+  "level": "warn",
+  "name": "Any signed-in user can manipulate notification recipients",
+  "subject": "application sector-regulator workflow lookup: category_id OR filter",
+  "details": "Entry: A signed-in user submits a chosen payload.category_id; the handler parses and copies the request body, passes it to recipient resolution, and the sector-regulator rule reads that field as the application workflow filter.\nOperation: Interpolates the payload-derived category_id into a raw PostgREST OR filter for selecting application approval workflows.\nImpact: The injected filter widens the matched workflow set, so approvers of unrelated workflows are resolved and the dispatcher durably inserts notification_dispatch_log/notifications rows (and queues email) for them.\n\nLocation: application sector-regulator workflow lookup: category_id OR filter"
+ },
+ {
+  "id": "86a53ecf",
+  "full_id": "lov_finding_1c33143786a53ecf",
+  "level": "warn",
+  "name": "Signed-in callers can email arbitrary users with chosen subjects",
+  "subject": "supabase/functions/send-notification/index.ts",
+  "details": "Entry: A caller with a verified user JWT reaches the dispatch action, which uses request-provided event_type, user_id, and title without checking an admin role or binding the recipient to the caller.\nOperation: The process_queue action resolves the selected user's stored email address and sends the queued notification with its title as the email subject.\nImpact: The queue path invokes sendEmailWithFallback, which delivers through Resend/SMTP to the profile address of the caller-selected user_id, and marks the durable notifications row as sent; the subject comes from the caller's title.\n\nLocation: supabase/functions/send-notification/index.ts"
+ },
+ {
+  "id": "137c6404",
+  "full_id": "lov_finding_1c39642a137c6404",
+  "level": "warn",
+  "name": "Anyone with log access can see admin email addresses",
+  "subject": "supabase/functions/notification-failure-sweep/index.ts \u2014 direct admin alert failure log",
+  "details": "Entry: The scheduled worker reads configured administrator email addresses and attempts a direct alert for each address.\nOperation: Writes the configured administrator email address to server diagnostics when alert delivery throws.\nImpact: Line 84 writes the configured administrator address (`to`, from ADMIN_NOTIFICATION_EMAILS) into platform-captured edge-function log storage, i.e. persistent output outside any user's session.\n\nLocation: supabase/functions/notification-failure-sweep/index.ts \u2014 direct admin alert failure log"
+ },
+ {
+  "id": "6095db58",
+  "full_id": "lov_finding_2bdf3e0afda10211_6095db58",
+  "level": "error",
+  "name": "Any signed-in user can send emails from your app",
+  "subject": "send-notification",
+  "details": "Entry: Any valid signed-in session passes the user branch; the request can choose `user_id`, `event_type`, and `title`, queue an active email template for that user, and then invoke the queue-processing action.\nOperation: Send a queued email to the profile address for the user selected when queuing, using the request-selected title as the subject.\nImpact: The queue loop passes notif.title as the subject and delivers through sendEmailWithFallback (Resend POST / transporter.sendMail), producing an outbound email from the app's sender identity.\n\nLocation: send-notification"
+ },
+ {
+  "id": "2555c406",
+  "full_id": "lov_finding_41f974092555c406",
+  "level": "warn",
+  "name": "Workflow actors can override per-action notification content",
+  "subject": "supabase/functions/perform-return-workflow-action/index.ts",
+  "details": "Entry: A signed-in caller with returns_management.workflow_action permission supplies notification_overrides; the handler maps the request text by binding_id.\nOperation: Dispatch a per-action notification using the selected configured recipient and caller-supplied subject and body overrides.\nImpact: dispatch-notification-event takes vars.subject_override/body_override verbatim (after token rendering) as emailSubject/emailBody and sends them via send-notification to server-resolved recipient addresses.\n\nLocation: supabase/functions/perform-return-workflow-action/index.ts"
+ },
+ {
+  "id": "ef76c042",
+  "full_id": "lov_finding_42eda3f3ef76c042",
+  "level": "warn",
+  "name": "Anyone who can manage users can send credentials to any mailbox",
+  "subject": "create-web-user",
+  "details": "Entry: A signed-in user with user-creation permission supplies the new account email, password, and `send_email`; the function passes that email and password to its internal mail-delivery function.\nOperation: POST the credentials email to the configured email provider\nImpact: sendViaResend POSTs to api.resend.com with to:[input.to]; send-notification passes body.to through, and resolveEmailOrigin only withholds QA/unknown origins, so a non-QA address chosen by the request is delivered externally.\n\nLocation: create-web-user"
+ },
+ {
+  "id": "c22167a1",
+  "full_id": "lov_finding_54b680c3c22167a1",
+  "level": "error",
+  "name": "Any signed-in user can send complaint updates to anyone",
+  "subject": "dispatch-notification-event",
+  "details": "Entry: A signed-in user submits an event and payload; the active complaint-update configuration resolves its complainant email from the request payload, and the resolver accepts that address directly.\nOperation: Invoke the internal email-delivery function with the recipient and rendered message selected from the request.\nImpact: Dispatcher invokes send-notification with the service-role client, which reaches transporter.sendMail (email-provider.ts:268) addressed to the caller-supplied complainant_email with caller-written subject/body, producing an outbound message to a third party from the organization's sender identity.\n\nLocation: dispatch-notification-event"
+ },
+ {
+  "id": "b4370cc6",
+  "full_id": "lov_finding_68f3be67b4370cc6",
+  "level": "warn",
+  "name": "Any signed-in user can send false application notices",
+  "subject": "supabase/functions/dispatch-notification-event/index.ts",
+  "details": "Entry: A signed-in user can supply an event_key and arbitrary application entity_id in the request; this path checks only for a valid signed-in identity, not permission to access that application.\nOperation: Query the caller-selected application through the privileged client without checking the signed-in user's authority over that record.\nImpact: The caller-named application's applicant_id drives recipient resolution, producing queued notification_dispatch_log rows and delivered notifications (and email when the config channel includes it).\n\nLocation: supabase/functions/dispatch-notification-event/index.ts"
+ },
+ {
+  "id": "c3ae389b",
+  "full_id": "lov_finding_711515bbc3ae389b",
+  "level": "warn",
+  "name": "An email settings admin can send test mail to any address",
+  "subject": "supabase/functions/test-resend-email/index.ts",
+  "details": "Entry: A caller with notification_management/test_send permission can provide any syntactically valid recipient in the request body; the permission gate authenticates and authorizes but does not bind the recipient to the caller.\nOperation: POSTs the server-configured test message to Resend with the request-controlled address in the to field.\nImpact: The handler POSTs to Resend with to:[to] where `to` is body.to (defaulting to the caller's own address only when absent); the message is delivered to a third party chosen by the request.\n\nLocation: supabase/functions/test-resend-email/index.ts"
+ },
+ {
+  "id": "d627a9ab",
+  "full_id": "lov_finding_79a30872d627a9ab",
+  "level": "warn",
+  "name": "Any signed-in user can notify another user's inbox",
+  "subject": "supabase/functions/send-notification/index.ts",
+  "details": "Entry: A signed-in user chooses the dispatch action and another user's identifier in the request; this branch does not require worker credentials or check that the user may notify that person.\nOperation: Insert an in-app notification for the user identifier supplied in the request.\nImpact: The service-role insert persists a notifications row addressed to the caller-chosen user_id, which that user then sees in their inbox.\n\nLocation: supabase/functions/send-notification/index.ts"
+ },
+ {
+  "id": "4b1b88e1",
+  "full_id": "lov_finding_944aaad94b1b88e1",
+  "level": "warn",
+  "name": "Read access permits acknowledgement creation",
+  "subject": "supabase/functions/application-acknowledgement/index.ts",
+  "details": "Entry: supabase/functions/application-acknowledgement/index.ts accepts a verified signed-in caller, then uses can_read_application(user, applicationId) as its only per-application authorization check; it does not check write authority.\nOperation: admin.rpc(\"ensure_submission_acknowledgement\", ...) creates an acknowledgement for the request-selected existing application\nImpact: ensure_submission_acknowledgement runs as SECURITY DEFINER and INSERTs a durable application_acknowledgements row for the request-named application; the handler then uploads a PDF to the documents bucket. Effect is a durable write, limited because the row is idempotent per (application_id, submitted_at) and its content is taken from server-side application/profile fields.\n\nLocation: supabase/functions/application-acknowledgement/index.ts"
+ },
+ {
+  "id": "8c0650ee",
+  "full_id": "lov_finding_a902f72b8c0650ee",
+  "level": "warn",
+  "name": "Signed-in users can trigger others\u2019 notifications",
+  "subject": "supabase/functions/dispatch-notification-event/index.ts",
+  "details": "Entry: A signed-in user can pass the claims check and supply an event key and entity identifier in the request body; the privileged dispatcher resolves recipients and sends email without checking the user\u2019s authority over that record.\nOperation: Dispatch an email through the privileged notification service using recipients resolved for the requested event and entity.\nImpact: Recipients resolved from the caller-named record are emailed through admin.functions.invoke('send-notification') and mirrored into the notifications table, so durable rows and outbound mail result from another user's record.\n\nLocation: supabase/functions/dispatch-notification-event/index.ts"
+ },
+ {
+  "id": "99e16b88",
+  "full_id": "lov_finding_bb279a3799e16b88",
+  "level": "warn",
+  "name": "Email job operators can expose recipients\u2019 addresses",
+  "subject": "supabase/functions/process-queue/index.ts \u2014 email job diagnostic",
+  "details": "Entry: Email jobs are read from the pending-job queue and their recipient address is taken from each job\u2019s stored payload.\nOperation: Writes the queued recipient email address to the server diagnostic log.\nImpact: processEmailJob writes the queued recipient_email to the edge-function console log (line 170), platform-retained output outside the recipient's session.\n\nLocation: supabase/functions/process-queue/index.ts \u2014 email job diagnostic"
+ },
+ {
+  "id": "6e774650",
+  "full_id": "lov_finding_ce32540f6e774650",
+  "level": "error",
+  "name": "Any signed-in user can send emails from your app",
+  "subject": "send-notification",
+  "details": "Entry: Any valid signed-in session passes the user branch; the request can choose `user_id`, `event_type`, and `title`, queue an active email template for that user, and then invoke the queue-processing action.\nOperation: Send a queued email to the profile address for the user selected when queuing, using the request-selected title as the subject.\nImpact: The queue loop still calls sendEmailWithFallback with notif.title as subject to the victim profile address, and the SMTP/Resend transporter performs the external send; the queued row originates from a caller-chosen user_id and title via the ungated dispatch action.\n\nLocation: send-notification"
+ },
+ {
+  "id": "7c10712a",
+  "full_id": "lov_finding_dc3f89ba7c10712a",
+  "level": "warn",
+  "name": "Read-only application access can change delivery state",
+  "subject": "supabase/functions/application-acknowledgement/index.ts",
+  "details": "Entry: The handler accepts caller-selected application_id after only can_read_application succeeds; that predicate admits external can_view access, and no write capability is checked before reconciliation.\nOperation: admin.rpc(\"set_acknowledgement_delivery_state\", ...) updates the existing acknowledgement's status, delivery metadata, retry count, and history.\nImpact: With only can_read_application satisfied, the service-role RPC runs an UPDATE that persists status, provider, retry_count, delivered_at and delivery_history on the existing acknowledgement row; the write is durable and needs no write entitlement.\n\nLocation: supabase/functions/application-acknowledgement/index.ts"
+ },
+ {
+  "id": "709db8ae",
+  "full_id": "lov_finding_e7bb9bfd709db8ae",
+  "level": "warn",
+  "name": "Workflow callers can write recipient notification emails",
+  "subject": "supabase/functions/perform-workflow-action/index.ts",
+  "details": "Entry: A caller who passes the application_management.workflow_action gate supplies notification_overrides; the handler copies each request item's subject and body into the override map.\nOperation: For each enabled notification binding for the requested step and action, the handler invokes dispatch-notification-event.\nImpact: Dispatcher substitutes caller-supplied subject_override/body_override as emailSubject/emailBody (index.ts:1338-1345) and invokes send-notification with them (index.ts:1624) for the DB-configured recipient email, so request-written content reaches someone other than the requester with no server bound.\n\nLocation: supabase/functions/perform-workflow-action/index.ts"
+ },
+ {
+  "id": "02991627",
+  "full_id": "lov_finding_f24792b65b780e54_02991627",
+  "level": "warn",
+  "name": "Notification managers can email anyone from your app",
+  "subject": "test-smtp-email",
+  "details": "Entry: A signed-in user submits an arbitrary recipient in the request; the function uses it unless it is empty, with no check that it belongs to the user.\nOperation: Send the fixed SMTP test message to `to` from the request.\nImpact: transporter.sendMail dispatches a real SMTP message to the request-supplied `to`, and the result is persisted to email_provider_test_log. The shared origin gate (resolveEmailOrigin/originBlock) only withholds QA-origin recipients; it never bounds who the recipient may be.\n\nLocation: test-smtp-email"
+ },
+ {
+  "id": "11be277e",
+  "full_id": "lov_finding_f24792b65b780e54_11be277e",
+  "level": "warn",
+  "name": "Anyone with test-send permission can email any address",
+  "subject": "supabase/functions/test-smtp-email/index.ts",
+  "details": "Entry: `requireUserPermission` requires the caller's `notification_management:test_send` permission, but the request body supplies `to` and it is passed to the SMTP send operation.\nOperation: Send an SMTP test message to the request-controlled `to` address.\nImpact: Current code still calls transporter.sendMail with the request-derived `to` through the stored SMTP account, producing a real outbound message to an address the request chose.\n\nLocation: supabase/functions/test-smtp-email/index.ts"
+ },
+ {
+  "id": "5f77f1bf",
+  "full_id": "lov_finding_f24792b65b780e54_5f77f1bf",
+  "level": "warn",
+  "name": "SMTP test permission permits arbitrary recipients",
+  "subject": "supabase/functions/test-smtp-email/index.ts",
+  "details": "Entry: After verifying the user's test_send permission and identity, the handler assigns body.to directly to the recipient; it falls back to the caller's email only when body.to is absent.\nOperation: Sends the server-generated SMTP test email to the request-selected recipient using the saved SMTP credentials.\nImpact: transporter.sendMail sends a real message through the stored SMTP account to the request-supplied `to`; the only guard, originBlock, withholds QA recipients and unknown-origin sends and does not bound the recipient for a genuine caller.\n\nLocation: supabase/functions/test-smtp-email/index.ts"
+ },
+ {
+  "id": "9b011041",
+  "full_id": "lov_finding_f24792b65b780e54_9b011041",
+  "level": "warn",
+  "name": "Notification managers can email anyone from your app",
+  "subject": "test-smtp-email",
+  "details": "Entry: A signed-in user submits an arbitrary recipient in the request; the function uses it unless it is empty, with no check that it belongs to the user.\nOperation: Send the fixed SMTP test message to `to` from the request.\nImpact: transporter.sendMail dispatches through the saved SMTP provider to the request-supplied `to` (body?.to, defaulting to the caller only when absent); this is an external delivery beyond the direct response and is also logged to email_provider_test_log.\n\nLocation: test-smtp-email"
+ },
+ {
+  "id": "e32ef12b",
+  "full_id": "lov_finding_f24792b65b780e54_e32ef12b",
+  "level": "warn",
+  "name": "SMTP test permission permits arbitrary recipients",
+  "subject": "supabase/functions/test-smtp-email/index.ts",
+  "details": "Entry: After verifying the user's test_send permission and identity, the handler assigns body.to directly to the recipient; it falls back to the caller's email only when body.to is absent.\nOperation: Sends the server-generated SMTP test email to the request-selected recipient using the saved SMTP credentials.\nImpact: Current code still assigns the request body's `to` (line 56) and passes it to transporter.sendMail (line 128), which delivers a real message through the saved SMTP account. resolveEmailOrigin/originBlock only withhold QA or unknown-origin addresses; for a genuine signed-in caller the recipient is request-chosen with no server bound.\n\nLocation: supabase/functions/test-smtp-email/index.ts"
+ },
+ {
+  "id": "f30535b0",
+  "full_id": "lov_finding_f4fa65a6f30535b0",
+  "level": "warn",
+  "name": "Any signed-in user can reroute workflow notifications",
+  "subject": "approval_workflows: returnSectorReviewers sector filter",
+  "details": "Entry: A signed-in user submits a notification event with a crafted sector_id; rawPayload reaches the return_sector_regulators rule and its sector value is interpolated into the workflow filter.\nOperation: Build the return approval workflow OR filter by interpolating sectorId into its query-language string.\nImpact: The widened workflow set yields recipient ids that are written as in-app notification rows (notifications insert) and, on the email channel, dispatched through send-notification/SMTP, so unintended staff receive durable alerts containing the return's details.\n\nLocation: approval_workflows: returnSectorReviewers sector filter"
+ }
+]

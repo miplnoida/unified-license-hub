@@ -1,0 +1,98 @@
+[
+ {
+  "id": "370ebec9",
+  "full_id": "lov_finding_0f32d69f370ebec9",
+  "level": "warn",
+  "name": "Anyone can make warning exports run formulas",
+  "subject": "Prudential early-warning CSV export",
+  "details": "Entry: An applicant-role user can supply _data when creating an application; an approved, paid application uses its entity_name or applicant_name as the licensee name shown in warning exports.\nOperation: CSV cells are quoted and quote-escaped, but leading formula characters are not neutralised.\nImpact: Unescaped formula cell originates in an applicant-controlled stored value; realization needs an approved, paid application plus a supervisor exporting and opening the file.\n\nLocation: Prudential early-warning CSV export"
+ },
+ {
+  "id": "6194bc0c",
+  "full_id": "lov_finding_29c45ba26194bc0c",
+  "level": "warn",
+  "name": "Any signed-in user can add formulas to audit exports",
+  "subject": "FPA monitoring CSV export",
+  "details": "Entry: The audit logging procedure is executable by signed-in users and accepts caller-supplied justification text, which it stores in compliance audit rows selected for this export.\nOperation: The CSV export constructs a spreadsheet file from audit cells without formula neutralization.\nImpact: convertToCSV only doubles embedded quotes (String(val).replace(/\"/g,'\"\"')) and wraps the value in quotes, so a leading =, +, - or @ survives into the cell; the file is written to disk and opened in a spreadsheet by another user, where the formula is evaluated. Impact is bounded by the victim opening the export in a formula-evaluating viewer.\n\nLocation: FPA monitoring CSV export"
+ },
+ {
+  "id": "aad3a1dc",
+  "full_id": "lov_finding_2dd3d018aad3a1dc",
+  "level": "warn",
+  "name": "Any signed-in user can add formulas to event exports",
+  "subject": "Security-events CSV export",
+  "details": "Entry: A user can invoke the security-event logging function with a formula-leading target_resource value; the function stores that value, does not verify a privileged role, and its newly created function has no explicit execution revocation.\nOperation: Assemble the CSV rows from event data, including target_resource, without neutralizing formula-leading characters.\nImpact: Export builder quote-escapes only, so an attacker-written target_resource beginning with a formula character is delivered verbatim to an admin's spreadsheet; effect requires the admin to open the CSV in a formula-evaluating viewer.\n\nLocation: Security-events CSV export"
+ },
+ {
+  "id": "f57fdd8f",
+  "full_id": "lov_finding_5df1268df57fdd8f",
+  "level": "warn",
+  "name": "Any applicant can make application exports run formulas",
+  "subject": "ApplicationsList CSV export",
+  "details": "Entry: A registrant supplies text fields used to form their account name; the application listing exports that applicant name as a CSV cell without neutralizing formula-leading characters.\nOperation: escapeCsv returns the value after only quote doubling and CSV quoting, leaving a leading formula character intact.\nImpact: Public registration writes first_name+last_name into profile full_name; listing RPC returns it as applicant_name and escapeCsv only doubles quotes, so a leading '=' reaches a staff-opened CSV cell. Effect bounded by staff export plus opening the file.\n\nLocation: ApplicationsList CSV export"
+ },
+ {
+  "id": "837eaaff",
+  "full_id": "lov_finding_5e36b3db837eaaff",
+  "level": "warn",
+  "name": "Anyone can place formulas in application exports",
+  "subject": "ApplicationsList CSV export",
+  "details": "Entry: An applicant controls their profile name in the Full Name field and saves it to their profile; the application listing exports that applicant name through a CSV cell encoder that only quotes CSV delimiters and does not neutralize leading formula characters.\nOperation: Pass the exported applicant name through escapeCsv and append the resulting cell to the CSV row without formula neutralization.\nImpact: Signed-in applicant edits their own full_name, the listing RPC returns it as applicant_name, and escapeCsv does not prefix a leading '='; the value lands unneutralized in the exported CSV cell a staff member opens.\n\nLocation: ApplicationsList CSV export"
+ },
+ {
+  "id": "724519c5",
+  "full_id": "lov_finding_767438b1724519c5",
+  "level": "warn",
+  "name": "Signed-in users with register access can add formulas",
+  "subject": "FPA initiation log CSV export",
+  "details": "Entry: A user with fit-and-proper create access enters a name in the register form, and the create procedure stores it without removing formula characters.\nOperation: The export constructs a CSV Blob from rows whose name cells receive CSV quote escaping but no formula neutralization.\nImpact: exportCsv quotes each row value with only quote-doubling, so a person's name starting with =, +, - or @ stays a live formula in the downloaded fp-initiation-log.csv; a colleague who opens that file in a spreadsheet evaluates it. Bounded by the victim opening the export and accepting any spreadsheet prompt.\n\nLocation: FPA initiation log CSV export"
+ },
+ {
+  "id": "d00e50f9",
+  "full_id": "lov_finding_966302c3d00e50f9",
+  "level": "warn",
+  "name": "Anyone can place formulas in rule-test exports",
+  "subject": "Rule-tester CSV export",
+  "details": "Entry: Anyone can submit an entity name during public registration; it is copied into account metadata and stored as the pre-licensee's entity name.\nOperation: The rule-test CSV writer appends a row containing the entity label after only doubling quotes; it does not neutralize formula prefixes.\nImpact: testRunCsv only doubles quotes and never neutralizes leading =,+,-,@; the caller-declared entity name becomes licensees.name (used as entity_label by v_engine_metric_series), so an admin opening the exported CSV executes the formula. Reaching the export requires an approved licensee with filed returns and an admin test run, so the effect is bounded.\n\nLocation: Rule-tester CSV export"
+ },
+ {
+  "id": "f1802281",
+  "full_id": "lov_finding_d6275fb4f1802281",
+  "level": "warn",
+  "name": "Any signed-in user can add formulas to compliance exports",
+  "subject": "Compliance audit case CSV export",
+  "details": "Entry: The authenticated log_rule_override function accepts a caller-controlled overridden_value, writes it to audit_logs.new_value, and the audit timeline exposes it as after_value for case exports.\nOperation: The audit CSV encoder only doubles quote characters and preserves leading formula characters.\nImpact: No neutralization at the encoder; the formula cell is only realized when an admin traces the matching object_type/object_id and opens the downloaded CSV, so effect is real but precondition-bound.\n\nLocation: Compliance audit case CSV export"
+ },
+ {
+  "id": "2e898eb8",
+  "full_id": "lov_finding_d708cdcb2e898eb8",
+  "level": "warn",
+  "name": "Any rule editor can make exports run formulas",
+  "subject": "Rule library CSV export",
+  "details": "Entry: A rule editor can enter a formula-prefixed rule name and submit it for saving; the library later includes rule names in its CSV rows.\nOperation: Convert each exported cell to a quoted string without neutralizing a leading formula character.\nImpact: inventoryCsv's esc only doubles quotes and wraps each cell; a rule name or description beginning with =, +, -, or @ stays a live formula. RuleLibrary writes the CSV into a Blob and downloads it, so a different admin who opens the export in a spreadsheet can trigger the formula. Requires the recipient to open the file.\n\nLocation: Rule library CSV export"
+ },
+ {
+  "id": "f0bbe775",
+  "full_id": "lov_finding_dbd597ccf0bbe775",
+  "level": "warn",
+  "name": "Another user can run code through closure printouts",
+  "subject": "ClosurePanel.printMemo",
+  "details": "Entry: An investigation editor supplies an allegation through the investigation form, which is stored with the case and interpolated into the print markup without escaping.\nOperation: Write the assembled closure markup into a new browser document.\nImpact: Stored caller markup is written unescaped into a same-origin print window, so script runs in the printing user's context; exploit requires an investigator edit plus a colleague opening the print view.\n\nLocation: ClosurePanel.printMemo"
+ },
+ {
+  "id": "6619a503",
+  "full_id": "lov_finding_e0d31f126619a503",
+  "level": "warn",
+  "name": "Signed-in users with register access can add formulas",
+  "subject": "FPA upcoming-cycles CSV export",
+  "details": "Entry: A user with fit-and-proper create access enters a name in the register form, and the create procedure stores it without removing formula characters.\nOperation: The export constructs a CSV Blob from rows whose name cells receive CSV quote escaping but no formula neutralization.\nImpact: exportUpcomingCsv applies only quote-doubling when serialising each row value, so a person's name beginning with =, +, - or @ remains an executable formula in the downloaded fp-upcoming-cycles.csv; another user opening it in a spreadsheet triggers it. Bounded by the spreadsheet-open precondition.\n\nLocation: FPA upcoming-cycles CSV export"
+ },
+ {
+  "id": "3cd23169",
+  "full_id": "lov_finding_ecb825253cd23169",
+  "level": "warn",
+  "name": "Any signed-in user can add formulas to override exports",
+  "subject": "Rule overrides CSV export",
+  "details": "Entry: The log_rule_override function is executable by authenticated users and stores the caller's overridden_value in rule_overrides; the export includes that value.\nOperation: The CSV encoder only doubles quote characters and preserves leading formula characters.\nImpact: Encoder lacks formula neutralization; the payload is a stored jsonb string supplied by a signed-in user, and the effect requires staff to download and open the export.\n\nLocation: Rule overrides CSV export"
+ }
+]

@@ -62,6 +62,17 @@ Deno.serve(async (req) => {
     }
     if (!assessmentId) throw new Error('No assessment context — open an assessment first.');
 
+    // The assessment must belong to this individual and be readable by this caller.
+    const assessmentScope = await fileScopeDecision(
+      (id) => __authzGate.authClient.from('fp_assessments').select('id').eq('id', id).eq('individual_id', individualId).maybeSingle(),
+      assessmentId,
+    );
+    if (assessmentScope !== 'allowed') {
+      return new Response(JSON.stringify({ ok: false, error: 'Forbidden', code: 'ASSESSMENT_OUT_OF_SCOPE' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403,
+      });
+    }
+
     // Create the run row up front (before the AI call) so every outcome —
     // including "no API key configured" or a failed AI call — leaves a
     // durable trace in the Screening Run Log. Previously those failure paths

@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { Button } from '@/components/ui/button';
 import { Printer, X, Eye } from 'lucide-react';
 import {
@@ -94,7 +95,7 @@ export function ComplaintAcknowledgement({ open, onOpenChange, complaint, varian
     const contents = printRef.current?.innerHTML ?? '';
     const win = window.open('', '_blank', 'width=800,height=1000');
     if (!win) return;
-    win.document.write(`<!doctype html><html><head><title>Complaint Acknowledgement ${complaint.complaint_number}</title>
+    win.document.write(`<!doctype html><html><head><title>Complaint Acknowledgement ${escapeHtml(String(complaint.complaint_number ?? ''))}</title>
       <style>
         body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; padding: 40px; color: #0f172a; }
         h1 { font-size: 22px; margin: 0 0 20px; color: #1E3A8A; }

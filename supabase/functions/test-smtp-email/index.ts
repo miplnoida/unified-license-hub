@@ -55,7 +55,8 @@ serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     // SEC-CRED-01A: test only the SAVED configuration; browser-supplied SMTP fields are ignored.
     const incoming: Partial<SmtpConfig> | undefined = undefined;
-    let to: string | undefined = body?.to;
+    // A test message goes only to the signed-in sender's own account address.
+    let to: string | undefined = callerEmail;
 
     const { data: row } = await admin
       .from("site_settings")

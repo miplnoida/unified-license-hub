@@ -17,3 +17,6 @@
 
 - Every function starts with `secondFactorRefusal(req)` (or `withSecondFactor(handler)`) from `_shared/secondFactorGate.ts`; only `send-registration-otp` and `verify-registration-otp` are exempt — so a password-only session of an account that needs the code step never reaches full-rights code.
 - `send-notification` "dispatch" and "process_queue" are trusted-server only. Manual chapters live in `user-manual/content` and are returned per audience by the function, never bundled into the app.
+- A function that fetches an address taken from settings checks it with `_shared/safeDestination.ts` (`checkDestination`) first — so settings can never point the backend at internal or private addresses.
+- Test-send functions email only the signed-in caller's own account address; a recipient in the request is ignored.
+- `dispatch-notification-event`: a signed-in caller must be able to read the named record (`callerScopedTable` + `fileScopeDecision`) and the stored record's applicant, sector and institution win over request values (`fromRecord`); add new screen-raised record kinds to the map — so events cannot be raised about, or steered to, records outside the caller's access.

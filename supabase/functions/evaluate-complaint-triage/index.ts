@@ -1,4 +1,5 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
+import { fileScopeDecision } from "../_shared/recordScope.ts";
 // Complaint triage engine v4 (MC-02 convergence).
 //
 // Body: { complaint_id: string, dry_run?: boolean, triggered_by?: string }
@@ -194,6 +195,17 @@ Deno.serve(async (req) => {
       const gate = await requireUserPermission(req, 'complaint_management', 'triage');
       if (!gate.ok) return gate.response;
       actorId = gate.userId;
+
+      // The complaint itself must be readable by this caller.
+      const complaintScope = await fileScopeDecision(
+        (id) => gate.authClient.from('complaints').select('id').eq('id', id).maybeSingle(),
+        complaint_id,
+      );
+      if (complaintScope !== 'allowed') {
+        return new Response(JSON.stringify({ success: false, error: 'forbidden', code: 'COMPLAINT_OUT_OF_SCOPE' }), {
+          status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
 
       // Narrow, operation-specific authority on top of the module gate.
       const requiredAction = triggered_by === 'intake' ? 'create' : 'retry_triage';

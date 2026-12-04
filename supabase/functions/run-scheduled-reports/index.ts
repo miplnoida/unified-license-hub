@@ -39,7 +39,8 @@ Deno.serve(async (req) => {
   const admin = createClient(supabaseUrl, serviceKey);
 
   const nowIso = new Date().toISOString();
-  let q = admin.from('report_schedules').select('*').eq('is_active', true);
+  // Schedules are selected with the caller's own access: only their own schedules, or all for an administrator.
+  let q = __authzGate.authClient.from('report_schedules').select('*').eq('is_active', true);
   if (scheduleId) q = q.eq('id', scheduleId);
   else q = q.lte('next_run_at', nowIso);
 

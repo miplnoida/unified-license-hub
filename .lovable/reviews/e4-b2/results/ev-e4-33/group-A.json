@@ -1,0 +1,122 @@
+[
+ {
+  "id": "62bb3469",
+  "full_id": "lov_finding_088fb39262bb3469",
+  "level": "warn",
+  "name": "Anyone can learn when an address hit the code limit",
+  "subject": "supabase/functions/send-registration-otp/index.ts",
+  "details": "Entry: Anyone can submit an email address for a registration code; the request uses that address for a private OTP-history count without requiring a signed-in session.\nOperation: When the private count reaches the threshold, the action returns a distinct response revealing the address's recent verification-code activity.\nImpact: The login_2fa branch (lines 56-59) verifies bearer claims and rebinds the email to the token, so a caller can only count their own rows; the default registration branch performs the identical service-role count for a request-named address and returns the distinct over-limit branch, bypassing that credential gate.\n\nLocation: supabase/functions/send-registration-otp/index.ts"
+ },
+ {
+  "id": "e6357eb0",
+  "full_id": "lov_finding_0cb82ccee6357eb0",
+  "level": "error",
+  "name": "Anyone can claim an invited account by email",
+  "subject": "",
+  "details": "Entry: Anyone can register with an invited person's email while email auto-confirm is enabled. In entity_access_request_decide, authorized staff match that address to the new account and approve institution membership.\nOperation: Insert approved institution membership for the account matched by email.\nImpact: The approval operation inserts an APPROVED entity_user_memberships row, which makes wb_entity_member() true and releases durable entity stores such as entity_appointments, ownership_interests and entity_change_sets to the unverified-email claimant; the membership is the durable grant the cited application read depends on."
+ },
+ {
+  "id": "61c48cbe",
+  "full_id": "lov_finding_2811d1b961c48cbe",
+  "level": "error",
+  "name": "A supervisory user can skip the second sign-in check",
+  "subject": "src/routes/SupervisoryEnterpriseRoute.tsx",
+  "details": "Entry: A signed-in staff member can set the browser-held verified-user value to their own account ID and open the protected supervisory routes; user hydration trusts that value and marks the extra check verified.\nOperation: The supervisory route releases its children when the browser reports full authentication and the ordinary role permission is present, even though no server-side check verifies completion of the extra sign-in factor.\nImpact: The cited hooks call supervisory_portfolio and sup_team_performance, which return supervisory portfolio, finding, work-item and team workload records read from server tables; sup_read_guard (supabase/migrations/20260821053254_36d3c47d-92a5-42f5-9ee7-503e8b94f6d4.sql:1) checks only auth.uid() and an internal role, never the second factor.\n\nLocation: src/routes/SupervisoryEnterpriseRoute.tsx"
+ },
+ {
+  "id": "0afd8ecf",
+  "full_id": "lov_finding_2e39b1270afd8ecf",
+  "level": "error",
+  "name": "Anyone with a password can skip the second sign-in check",
+  "subject": "src/components/auth/PortalRoute.tsx",
+  "details": "Entry: A person with an account password can set the browser's two_factor_verified_user_id value to that account's session user id; AuthContext trusts the value and marks the session fully authenticated.\nOperation: PortalRoute returns the application-detail child after the browser-controlled MFA state passes its check; that child fetches the application record under the same signed-in session.\nImpact: ApplicationDetail still selects the applications row under the signed-in session; the read is decided solely by can_read_application, which never consults auth_second_factor_sessions, so the record is returned to a password-only session.\n\nLocation: src/components/auth/PortalRoute.tsx"
+ },
+ {
+  "id": "d4c9fb7f",
+  "full_id": "lov_finding_3be66aa1d4c9fb7f",
+  "level": "warn",
+  "name": "Anyone can check which addresses completed verification",
+  "subject": "supabase/functions/verify-registration-otp/index.ts",
+  "details": "Entry: Anyone can submit an email with checkOnly enabled; the standard registration verification branch does not require a signed-in session or OTP code.\nOperation: The check-only response returns whether a private OTP record exists for the submitted email.\nImpact: verified_at is set only after the OTP code-hash comparison at line 126; the unauthenticated checkOnly branch returns the same verified bit at line 83 without that code.\n\nLocation: supabase/functions/verify-registration-otp/index.ts"
+ },
+ {
+  "id": "ad62be65",
+  "full_id": "lov_finding_6e63df40ad62be65",
+  "level": "warn",
+  "name": "Someone with the link can download files after revocation",
+  "subject": "",
+  "details": "Entry: A holder of the registration capability secret submits it with a file-signing request; the public function checks that the capability is still live before signing.\nOperation: Create a five-minute signed URL for the requested registration file; this URL is not checked against the capability's revoked state after issuance.\nImpact: loadCap enforces the capability secret and revoked_at/status (line 49-51) as the gate on applicant documents, but the 300-second signed URL minted at the operation is self-contained, so storage serves the file for up to five minutes after the capability is revoked without re-checking that gate."
+ },
+ {
+  "id": "289a65f4",
+  "full_id": "lov_finding_765aa33b289a65f4",
+  "level": "error",
+  "name": "Any signed-in administrator can bypass the second-factor check",
+  "subject": "src/contexts/AuthContext.tsx",
+  "details": "Entry: An administrator with an active session can change the browser's two-factor verification marker; the application trusts a matching marker from session storage and marks the session fully authenticated.\nOperation: The user-management screen calls the role-assignment function using the active session; the function checks the user identity and role permission but not second-factor completion, then inserts the assigned roles.\nImpact: sec_assign_user_roles (drizzle/migrations/0039_s2_role_authority_part2_assignment.sql) checks only is_super_admin/has_permission(role_management, assign_role) and never second_factor_satisfied, then rewrites sec_user_roles, user_roles and profiles.role_id durably.\n\nLocation: src/contexts/AuthContext.tsx"
+ },
+ {
+  "id": "0c9e9832",
+  "full_id": "lov_finding_99258fa30c9e9832",
+  "level": "error",
+  "name": "Anyone with a password can skip the second sign-in check",
+  "subject": "src/components/auth/RouteGuards.tsx",
+  "details": "Entry: A person with an account password can set the browser's two_factor_verified_user_id value to that account's session user id; AuthContext trusts the value and marks the session fully authenticated.\nOperation: The module route then returns its protected child when the user's module permission is present, even though no second-factor proof was checked by the server; the child loads the application work queue.\nImpact: application_work_queue is executable by authenticated and its body (supabase/migrations/20260821131158...) filters only by caller-supplied filters over v_application_case_state (security_invoker over public.applications); no second-factor check exists, so the case rows return to a password-only session.\n\nLocation: src/components/auth/RouteGuards.tsx"
+ },
+ {
+  "id": "731d5178",
+  "full_id": "lov_finding_a2c71b73731d5178",
+  "level": "warn",
+  "name": "Anyone can exhaust another person's email verification attempts",
+  "subject": "supabase/functions/verify-registration-otp",
+  "details": "Entry: A visitor submits an email and an incorrect verification code for the registration purpose; this path does not require a signed-in session.\nOperation: The privileged client increments the attempt counter on the latest pending OTP record selected by the request-provided email.\nImpact: Service-role update writes attempts+1 to the OTP row selected by the request email; the increment is durable and, once max_attempts is reached (lines 111-116), the legitimate owner is refused the correct code.\n\nLocation: supabase/functions/verify-registration-otp"
+ },
+ {
+  "id": "91ad99ab",
+  "full_id": "lov_finding_d146114b91ad99ab",
+  "level": "warn",
+  "name": "Anyone can send verification emails to other people",
+  "subject": "send-registration-otp",
+  "details": "Entry: A visitor chooses an address and an arbitrary verification purpose in the public request; only the sign-in-code purpose replaces the address with the signed-in user's own.\nOperation: Send an email verification code to the request-selected recipient.\nImpact: sendEmailWithFallback performs a real Resend API POST or SMTP send to the request-selected address, returning delivery success; the message leaves the system to a mailbox the caller picked.\n\nLocation: send-registration-otp"
+ },
+ {
+  "id": "0475e93b",
+  "full_id": "lov_finding_e176228e0475e93b",
+  "level": "warn",
+  "name": "Anyone can view complaint updates with a known email",
+  "subject": "supabase/functions/public-complaint-intake/index.ts",
+  "details": "Entry: Anyone can supply a complaint reference and email; public.get_public_complaint_tracking_v2 accepts the email-on-file path after a matching reference.\nOperation: Call public.get_public_complaint_tracking_v2 with the visitor-supplied reference, access code, and email.\nImpact: The public track handler forwards caller email to the RPC, whose email branch authorises the read of complaint description, investigation findings, resolution and closure reason from public.complaints, bypassing the access-code credential.\n\nLocation: supabase/functions/public-complaint-intake/index.ts"
+ },
+ {
+  "id": "a31cf381",
+  "full_id": "lov_finding_e36321d3a31cf381",
+  "level": "warn",
+  "name": "Anyone can view other complainants\u2019 case histories",
+  "subject": "",
+  "details": "Entry: The public signup accepts an email supplied by the registrant; with the configured automatic email confirmation, a registrant can claim a complainant\u2019s address.\nOperation: public.get_public_complaint_tracking accepts a signed-in user when the email in their account matches the complaint\u2019s stored contact email, without checking email confirmation or mailbox proof.\nImpact: The admission branch reads public.complaints and the raw helper returns its stored subject, description, findings, resolution and timeline to a caller admitted only by matching the stored contact email."
+ },
+ {
+  "id": "6ea16d32",
+  "full_id": "lov_finding_f0d057eb6ea16d32",
+  "level": "warn",
+  "name": "Registration email links trust the caller\u2019s Origin header",
+  "subject": "supabase/functions/perform-registration-workflow-action/index.ts",
+  "details": "Entry: A caller authorized to perform a registration workflow action supplies an arbitrary Origin or Referer header; the handler accepts it as `origin`.\nOperation: Dispatch a registration notification carrying the request-derived portal URL and CTA navigation URL.\nImpact: The caller-supplied origin is dispatched through dispatchOrEnqueueNotification to the notification worker, which renders stored email templates embedding {{portal_url}} and sends an outbound email with a link to the caller-chosen origin.\n\nLocation: supabase/functions/perform-registration-workflow-action/index.ts"
+ },
+ {
+  "id": "c0df4e21",
+  "full_id": "lov_finding_f3f842dfc0df4e21",
+  "level": "error",
+  "name": "Any staff member can skip the extra sign-in check",
+  "subject": "src/routes/returnsRoutes.tsx",
+  "details": "Entry: A signed-in staff member can set the browser-held verified-user value to their own account ID and open the internal filing route; user hydration trusts that value and marks the extra check verified.\nOperation: The filing route releases its child page after the browser reports full authentication, allowing the direct route request to render filing details without server-verified completion of the extra sign-in check.\nImpact: The SECURITY DEFINER RPC reads public.return_filings, return_filing_versions, return_metric_values and return_filing_validation_results and returns them as jsonb with no second_factor_satisfied() check, so a staff session whose extra check is still pending receives the confidential filing record.\n\nLocation: src/routes/returnsRoutes.tsx"
+ },
+ {
+  "id": "26ffc3d2",
+  "full_id": "lov_finding_fd3cf4ae26ffc3d2",
+  "level": "warn",
+  "name": "Anyone can check whether an email is already in use",
+  "subject": "supabase/functions/register-pre-licensee/index.ts",
+  "details": "Entry: Anyone supplies an email in the public registration request; the function uses it to look up existing registration records, then returns a distinct response when a match exists.\nOperation: Query existing registrations by the request-supplied email using privileged access.\nImpact: The response discloses only whether a registration/profile row exists for an arbitrary caller-supplied email, and ILIKE passes wildcard characters through so patterns such as '%@domain' also answer domain-membership questions. No row content, credential, or capability is returned, so the effect is an unauthenticated existence oracle over the registered-email namespace rather than data disclosure.\n\nLocation: supabase/functions/register-pre-licensee/index.ts"
+ }
+]

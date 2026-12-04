@@ -1,0 +1,130 @@
+[
+ {
+  "id": "c8fd2a47",
+  "full_id": "lov_finding_131a4e27c8fd2a47",
+  "level": "warn",
+  "name": "Create permission can grant supervisor role",
+  "subject": "supabase/functions/create-web-user/index.ts",
+  "details": "Entry: An authenticated caller with `user_management.create` can submit `role: \"supervisor\"` while leaving `role_id`/`role_ids` empty. The guard checks dynamic role grants only and denies built-in `admin`, `super_admin`, and `developer` to non-super-admins, but does not authorize grants of `supervisor` against a role-grant policy.\nOperation: Insert the new account's `effectiveRole` into `user_roles`, where the caller-supplied built-in role becomes an active system role.\nImpact: With no dynamic role ids, effectiveRole is taken verbatim from the request; the level guard rejects only admin/super_admin/developer, so role='supervisor' survives and is durably written to public.user_roles, where has_role() and staff RLS policies trust it.\n\nLocation: supabase/functions/create-web-user/index.ts"
+ },
+ {
+  "id": "77bc23fa",
+  "full_id": "lov_finding_131a4e27c8fd2a47_77bc23fa",
+  "level": "warn",
+  "name": "Create permission can grant supervisor role",
+  "subject": "supabase/functions/create-web-user/index.ts",
+  "details": "Entry: An authenticated caller with `user_management.create` can submit `role: \"supervisor\"` while leaving `role_id`/`role_ids` empty. The guard checks dynamic role grants only and denies built-in `admin`, `super_admin`, and `developer` to non-super-admins, but does not authorize grants of `supervisor` against a role-grant policy.\nOperation: Insert the new account's `effectiveRole` into `user_roles`, where the caller-supplied built-in role becomes an active system role.\nImpact: effectiveRole is written durably to public.user_roles; the trigger sec_role_direct_write_guard only blocks current_user anon/authenticated, so the service-role insert at line 390 succeeds and has_role() then trusts the row for staff policies.\n\nLocation: supabase/functions/create-web-user/index.ts"
+ },
+ {
+  "id": "97f1b1e7",
+  "full_id": "lov_finding_26262cc297f1b1e7",
+  "level": "warn",
+  "name": "Connection testers can probe caller-configured destinations",
+  "subject": "supabase/functions/integration-test-connection/index.ts",
+  "details": "Entry: supabase/functions/integration-test-connection/index.ts: the request supplies connection_id. Database policy integration_connections_write on public.integration_connections allows users with settings edit permission to write that row, including its base_url.\nOperation: fetch(conn.base_url, ...) sends the server-side probe request to the selected connection's configured URL.\nImpact: Inspected handler lines 52-72 and 109: the probe is a blind GET to conn.base_url with redirect 'manual', a fixed User-Agent, the body drained, timeout capped at 60s, and only ok/message/latency/http_status returned, so the effect is reachability probing of a caller-chosen destination rather than response disclosure.\n\nLocation: supabase/functions/integration-test-connection/index.ts"
+ },
+ {
+  "id": "4135386f",
+  "full_id": "lov_finding_3ba9fb1c4135386f",
+  "level": "warn",
+  "name": "Report runners can execute schedules owned by others",
+  "subject": "supabase/functions/run-scheduled-reports/index.ts",
+  "details": "Entry: An authenticated caller with report_management.execute can invoke the endpoint with a scheduleId or omit it; the permission gate does not bind the caller to a particular schedule.\nOperation: The service-role query loads active schedules by caller-supplied ID, or loads all due active schedules, without filtering on created_by or checking schedule ownership.\nImpact: Each executed schedule writes report_logs rows, report_run_rows and report_schedules updates, and POSTs to send-notification with the schedule's own recipients using the service key (line 96), an outbound effect on a foreign owner's schedule.\n\nLocation: supabase/functions/run-scheduled-reports/index.ts"
+ },
+ {
+  "id": "69ff0a38",
+  "full_id": "lov_finding_479da3cc69ff0a38",
+  "level": "warn",
+  "name": "Anyone with report run access can run another's saved report",
+  "subject": "supabase/functions/run-scheduled-reports/index.ts",
+  "details": "Entry: A signed-in user with report execution access supplies another user's scheduleId. The privileged client fetches the selected schedule without an owner check, despite policy \"Read schedules\" on public.report_schedules limiting ordinary reads to the owner or administrators.\nOperation: Execute the selected schedule's stored report source using the privileged client.\nImpact: executeQuery runs under the service-role client on the schedule's stored source/filters, then persistRun inserts a reports row and report_run_rows batches under the schedule owner's id, updates report_schedules, enqueues notification events and posts to send-notification with the schedule's recipients.\n\nLocation: supabase/functions/run-scheduled-reports/index.ts"
+ },
+ {
+  "id": "88557b34",
+  "full_id": "lov_finding_4ba91f6388557b34",
+  "level": "warn",
+  "name": "Anyone who can view applications can change another's assessment",
+  "subject": "supabase/functions/generate-application-ai-assessment/index.ts",
+  "details": "Entry: A user with application_management.view supplies an application ID and assessment ID; the function accepts that permission for privileged access without checking the caller's authority over the target.\nOperation: Update the selected existing assessment through the privileged client.\nImpact: After resolving the caller-named assessment, the service-role client durably rewrites it to pending and later overwrites summary/findings/risks, bypassing the table's edit/workflow_action write policy.\n\nLocation: supabase/functions/generate-application-ai-assessment/index.ts"
+ },
+ {
+  "id": "f0880a57",
+  "full_id": "lov_finding_5541e7b4f0880a57",
+  "level": "warn",
+  "name": "Sufficiency reads any application by request ID",
+  "subject": "supabase/functions/evaluate-application-sufficiency/index.ts",
+  "details": "Entry: The handler checks application_management.edit but accepts body.application_id and immediately queries it using the service client without checking can_read_application or an equivalent record scope.\nOperation: Read the application row with the service-role client using the unbound body.application_id.\nImpact: Caller-supplied application_id drives service-role reads of a foreign application's row, form responses and coordination data, which are then durably written into the evaluation, results, an auto-generated RFI, the applications.sufficiency_status pointer and audit logs.\n\nLocation: supabase/functions/evaluate-application-sufficiency/index.ts"
+ },
+ {
+  "id": "7c4bdb04",
+  "full_id": "lov_finding_74517e607c4bdb04",
+  "level": "warn",
+  "name": "Supervisory staff can read findings from other domains",
+  "subject": "src/routes/FindingDomainRoute.tsx",
+  "details": "Entry: A signed-in member with a supervisory view permission but not the finding's domain permission controls the finding id in the route; the route gate selects the target finding's domain module, while a direct read uses the broader database policy.\nOperation: The finding workspace reads the full finding by the user-controlled id.\nImpact: The finding record is read from public.supervisory_finding through the client query; the backing policy supervisory_finding_read admits any holder of one of five supervisory view permissions, so a prudential-only officer's direct select returns AML/market-conduct non-confidential findings that the route gate denies.\n\nLocation: src/routes/FindingDomainRoute.tsx"
+ },
+ {
+  "id": "3a19cc2f",
+  "full_id": "lov_finding_776fdf603a19cc2f",
+  "level": "warn",
+  "name": "Anyone with report run access can run another's saved report",
+  "subject": "supabase/functions/run-scheduled-reports/index.ts",
+  "details": "Entry: A signed-in user with report execution access supplies another user's scheduleId. The privileged client fetches the selected schedule without an owner check, despite policy \"Read schedules\" on public.report_schedules limiting ordinary reads to the owner or administrators.\nOperation: Execute the selected schedule's stored report source using the privileged client.\nImpact: executeQuery reads the stored source/filters of the selected schedule with the service-role client, then persistRun durably inserts a reports row owned by s.created_by plus report_run_rows batches and enqueues notification events.\n\nLocation: supabase/functions/run-scheduled-reports/index.ts"
+ },
+ {
+  "id": "5600a41b",
+  "full_id": "lov_finding_87de987b5600a41b",
+  "level": "warn",
+  "name": "Settings managers can send requests to arbitrary sites",
+  "subject": "integration-test-connection",
+  "details": "Entry: A settings manager can enter and save an arbitrary HTTPS destination in an integration record, then request a probe for that record; the probe does not restrict its target to a server-defined host list.\nOperation: Fetch the stored integration URL selected by the request.\nImpact: Handler GETs conn.base_url with redirects disabled and discards the body, returning only status/latency; the destination comes from a settings-written row accepted with only an https format check, so it is request-chosen but the effect is a blind probe.\n\nLocation: integration-test-connection"
+ },
+ {
+  "id": "d95a66e9",
+  "full_id": "lov_finding_96645087d95a66e9",
+  "level": "error",
+  "name": "Extraction trusts a caller-writable storage path",
+  "subject": "supabase/functions/document-extract/index.ts",
+  "details": "Entry: requireUserPermission gates the handler, then fileScopeDecision verifies only that the caller can read the requested row ID. Policy \"Users insert uploads\" on public.file_uploads only pins uploaded_by to auth.uid(); it does not constrain file_path or bucket_name, so a caller-inserted row can carry a different stored object path.\nOperation: Sign a storage URL for the file_path loaded from the caller-readable file_uploads row.\nImpact: The service-role createSignedUrl mints a URL for the object named by the stored file_path/bucket_name, the function fetches that object and returns the model's extracted contents in the response (impact:3). Private buckets such as fp-evidence/payment-documents gate reads by role/folder, so this privileged read reaches files the caller cannot open directly.\n\nLocation: supabase/functions/document-extract/index.ts"
+ },
+ {
+  "id": "a43480c3",
+  "full_id": "lov_finding_a17a624ea43480c3",
+  "level": "warn",
+  "name": "Complaint staff can triage complaints outside their scope",
+  "subject": "supabase/functions/evaluate-complaint-triage/index.ts",
+  "details": "Entry: supabase/functions/evaluate-complaint-triage/index.ts\nOperation: Query the caller-selected complaint with the service-role client without checking row scope\nImpact: The service-role client reads the caller-named complaint, updates its triage evaluation metadata, records an evaluation ledger row and inserts conduct_alerts, all durable writes on a row the caller never had to be scoped to.\n\nLocation: supabase/functions/evaluate-complaint-triage/index.ts"
+ },
+ {
+  "id": "3401521e",
+  "full_id": "lov_finding_d88b016f3401521e",
+  "level": "warn",
+  "name": "Screening staff can add findings to another entity's assessment",
+  "subject": "supabase/functions/fp-ai-media-ingest",
+  "details": "Entry: A user with fit-and-proper configure permission submits their own readable individual_id with another person's assessment_id; the code checks access to the individual but does not check that the assessment belongs to that individual or is readable by the user.\nOperation: Create a screening run that associates the supplied assessment identifier with the authorized individual's screening.\nImpact: Service-role inserts persist fp_screening_runs and fp_findings rows under the caller-supplied assessment_id; no inspected constraint ties assessment_id to individual_id, so the foreign assessment durably gains runs and findings.\n\nLocation: supabase/functions/fp-ai-media-ingest"
+ },
+ {
+  "id": "54242188",
+  "full_id": "lov_finding_e3ef8d7a54242188",
+  "level": "error",
+  "name": "Any signed-in user can read staff-only guidance",
+  "subject": "src/pages/help/UserManual.tsx",
+  "details": "Entry: Any signed-in external user can open the manual route. The route is wrapped only in the session gate; its lazy-loaded client module imports the full documentation registry, while role-based checks filter display in the browser rather than protecting the bundled internal entries.\nOperation: The client filters the imported manual sections using the browser's current role; internal section data remains part of the lazy-loaded client module and can be inspected from that downloaded asset.\nImpact: The internal-audience manual chapters are deliberately gated behind the browser-side internal-role check (visible()/isInternal) but ship inside the statically imported client module, so the gate is bypassed and the gated internal guidance is disclosed.\n\nLocation: src/pages/help/UserManual.tsx"
+ },
+ {
+  "id": "a85ffdcc",
+  "full_id": "lov_finding_fbba3e32a85ffdcc",
+  "level": "warn",
+  "name": "Any signed-in license manager can change any license",
+  "subject": "supabase/functions/perform-license-action/index.ts",
+  "details": "Entry: A signed-in user with the license-action permission supplies a license identifier in the request; the function checks only that global permission and does not check the user's authority over the selected license.\nOperation: The service-role client updates the selected license's status.\nImpact: The service-role update persists a new status on public.licenses, inserts a license_actions row and compliance audit record, and dispatches a license notification event.\n\nLocation: supabase/functions/perform-license-action/index.ts"
+ },
+ {
+  "id": "26d548c6",
+  "full_id": "lov_finding_fdb66b4326d548c6",
+  "level": "warn",
+  "name": "Examination viewers can read other domains' cases",
+  "subject": "src/routes/ExaminationDomainRoute.tsx",
+  "details": "Entry: A signed-in member with inspection or prudential viewing rights controls the examination id in the route; the route gate selects the target record's domain module, but the database read accepts the member's inspection or prudential permission instead.\nOperation: The examination workspace reads the full record by the user-controlled id.\nImpact: The cited select reads public.examinations directly under the examinations_read policy, which delegates only to can_read_examination(auth.uid(), entity_id) - a module-permission plus entity-assignment test with no domain_code check - so case rows for another supervisory domain are returned.\n\nLocation: src/routes/ExaminationDomainRoute.tsx"
+ }
+]

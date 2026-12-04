@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
           });
           directSent++;
         } catch (e: any) {
-          console.error("direct admin alert failed", to, e?.message || e);
+          console.error("direct admin alert failed");
         }
       }
     }

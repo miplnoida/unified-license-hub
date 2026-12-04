@@ -1,0 +1,674 @@
+[
+ {
+  "id": "c590ecbb",
+  "full_id": "lov_finding_03e3e8b5c590ecbb",
+  "level": "warn",
+  "name": "Workflow staff can falsely complete legal review",
+  "subject": "public.application_legal_referrals",
+  "details": "Entry: A signed-in user with application workflow-action or edit permission can insert a referral and choose its initial status; the insert rule checks the actor and permission but does not validate status or require legal review.\nOperation: Directly insert a referral with status set to returned or completed, without an associated legal opinion.\nImpact: legal_referrals_insert pins only referred_by and permission, so a workflow_action holder durably inserts a referral already at 'completed'; the opinion gate in tg_legal_referral_transition is BEFORE UPDATE only, and appeal_case_file_status marks the legal-review item satisfied for status in ('returned','completed','closed'), which is then rendered as satisfied.\n\nLocation: public.application_legal_referrals"
+ },
+ {
+  "id": "93c62de3",
+  "full_id": "lov_finding_05ddc09693c62de3",
+  "level": "error",
+  "name": "Signed-in users can email arbitrary recipients",
+  "subject": "supabase/functions/dispatch-notification-event/index.ts",
+  "details": "Entry: A caller with any valid signed-in JWT passes the endpoint guard (lines 1027\u20131045). The request may set action_notification_override, recipient_type=\"custom_email\", recipient_config.email, and body_override (lines 1243\u20131251); custom_email becomes a direct email recipient (lines 450\u2013453).\nOperation: admin.functions.invoke(\"send-notification\", ...) sends the resolved recipient and request-rendered email content\nImpact: The handler invokes send-notification with the service-role client and the caller-chosen address, subject and body, which sends through the configured provider to that external inbox.\n\nLocation: supabase/functions/dispatch-notification-event/index.ts"
+ },
+ {
+  "id": "62bb3469",
+  "full_id": "lov_finding_088fb39262bb3469",
+  "level": "warn",
+  "name": "Anyone can learn when an address hit the code limit",
+  "subject": "supabase/functions/send-registration-otp/index.ts",
+  "details": "Entry: Anyone can submit an email address for a registration code; the request uses that address for a private OTP-history count without requiring a signed-in session.\nOperation: When the private count reaches the threshold, the action returns a distinct response revealing the address's recent verification-code activity.\nImpact: The login_2fa branch (lines 56-59) verifies bearer claims and rebinds the email to the token, so a caller can only count their own rows; the default registration branch performs the identical service-role count for a request-named address and returns the distinct over-limit branch, bypassing that credential gate.\n\nLocation: supabase/functions/send-registration-otp/index.ts"
+ },
+ {
+  "id": "cdcd607e",
+  "full_id": "lov_finding_0a36c92fcdcd607e",
+  "level": "warn",
+  "name": "Any signed-in user can mark their documents approved",
+  "subject": "public.document_groups",
+  "details": "Entry: A signed-in document owner can directly update their own row's verification_status and acceptance_status because authenticated users have table write privileges and the UPDATE policy allows owners to write their rows without restricting these decision fields.\nOperation: Directly update verification_status or acceptance_status on the owner's document group outside the permission-checked review routines.\nImpact: Owner-scoped UPDATE policy plus table-wide UPDATE grant leave verification_status/acceptance_status writable by the document owner; the write persists in document_groups and dms_search_documents and the register UI return those flags to staff.\n\nLocation: public.document_groups"
+ },
+ {
+  "id": "e6357eb0",
+  "full_id": "lov_finding_0cb82ccee6357eb0",
+  "level": "error",
+  "name": "Anyone can claim an invited account by email",
+  "subject": "",
+  "details": "Entry: Anyone can register with an invited person's email while email auto-confirm is enabled. In entity_access_request_decide, authorized staff match that address to the new account and approve institution membership.\nOperation: Insert approved institution membership for the account matched by email.\nImpact: The approval operation inserts an APPROVED entity_user_memberships row, which makes wb_entity_member() true and releases durable entity stores such as entity_appointments, ownership_interests and entity_change_sets to the unverified-email claimant; the membership is the durable grant the cited application read depends on."
+ },
+ {
+  "id": "f3418283",
+  "full_id": "lov_finding_0db7b701f3418283",
+  "level": "warn",
+  "name": "Any membership manager can grant themselves entity access",
+  "subject": "public.entity_user_memberships",
+  "details": "Entry: A signed-in user with entity_membership.manage can write any membership row because the direct-write policy has no restriction tying the target user to someone else.\nOperation: Directly update the caller's membership status to APPROVED and assign a membership role.\nImpact: entity_self_profile gates the entity profile, licences, appointments and member list on an APPROVED in-force membership row for auth.uid(); a manager can write exactly that row for themselves via eum_manage, so the gate is satisfied by their own write.\n\nLocation: public.entity_user_memberships"
+ },
+ {
+  "id": "0eeae738",
+  "full_id": "lov_finding_0ee71f280eeae738",
+  "level": "warn",
+  "name": "Any signed-in user can manipulate notification recipients",
+  "subject": "application sector-regulator workflow lookup: category_id OR filter",
+  "details": "Entry: A signed-in user submits a chosen payload.category_id; the handler parses and copies the request body, passes it to recipient resolution, and the sector-regulator rule reads that field as the application workflow filter.\nOperation: Interpolates the payload-derived category_id into a raw PostgREST OR filter for selecting application approval workflows.\nImpact: The injected filter widens the matched workflow set, so approvers of unrelated workflows are resolved and the dispatcher durably inserts notification_dispatch_log/notifications rows (and queues email) for them.\n\nLocation: application sector-regulator workflow lookup: category_id OR filter"
+ },
+ {
+  "id": "370ebec9",
+  "full_id": "lov_finding_0f32d69f370ebec9",
+  "level": "warn",
+  "name": "Anyone can make warning exports run formulas",
+  "subject": "Prudential early-warning CSV export",
+  "details": "Entry: An applicant-role user can supply _data when creating an application; an approved, paid application uses its entity_name or applicant_name as the licensee name shown in warning exports.\nOperation: CSV cells are quoted and quote-escaped, but leading formula characters are not neutralised.\nImpact: Unescaped formula cell originates in an applicant-controlled stored value; realization needs an approved, paid application plus a supervisor exporting and opening the file.\n\nLocation: Prudential early-warning CSV export"
+ },
+ {
+  "id": "c8fd2a47",
+  "full_id": "lov_finding_131a4e27c8fd2a47",
+  "level": "warn",
+  "name": "Create permission can grant supervisor role",
+  "subject": "supabase/functions/create-web-user/index.ts",
+  "details": "Entry: An authenticated caller with `user_management.create` can submit `role: \"supervisor\"` while leaving `role_id`/`role_ids` empty. The guard checks dynamic role grants only and denies built-in `admin`, `super_admin`, and `developer` to non-super-admins, but does not authorize grants of `supervisor` against a role-grant policy.\nOperation: Insert the new account's `effectiveRole` into `user_roles`, where the caller-supplied built-in role becomes an active system role.\nImpact: With no dynamic role ids, effectiveRole is taken verbatim from the request; the level guard rejects only admin/super_admin/developer, so role='supervisor' survives and is durably written to public.user_roles, where has_role() and staff RLS policies trust it.\n\nLocation: supabase/functions/create-web-user/index.ts"
+ },
+ {
+  "id": "77bc23fa",
+  "full_id": "lov_finding_131a4e27c8fd2a47_77bc23fa",
+  "level": "warn",
+  "name": "Create permission can grant supervisor role",
+  "subject": "supabase/functions/create-web-user/index.ts",
+  "details": "Entry: An authenticated caller with `user_management.create` can submit `role: \"supervisor\"` while leaving `role_id`/`role_ids` empty. The guard checks dynamic role grants only and denies built-in `admin`, `super_admin`, and `developer` to non-super-admins, but does not authorize grants of `supervisor` against a role-grant policy.\nOperation: Insert the new account's `effectiveRole` into `user_roles`, where the caller-supplied built-in role becomes an active system role.\nImpact: effectiveRole is written durably to public.user_roles; the trigger sec_role_direct_write_guard only blocks current_user anon/authenticated, so the service-role insert at line 390 succeeds and has_role() then trusts the row for staff policies.\n\nLocation: supabase/functions/create-web-user/index.ts"
+ },
+ {
+  "id": "86a53ecf",
+  "full_id": "lov_finding_1c33143786a53ecf",
+  "level": "warn",
+  "name": "Signed-in callers can email arbitrary users with chosen subjects",
+  "subject": "supabase/functions/send-notification/index.ts",
+  "details": "Entry: A caller with a verified user JWT reaches the dispatch action, which uses request-provided event_type, user_id, and title without checking an admin role or binding the recipient to the caller.\nOperation: The process_queue action resolves the selected user's stored email address and sends the queued notification with its title as the email subject.\nImpact: The queue path invokes sendEmailWithFallback, which delivers through Resend/SMTP to the profile address of the caller-selected user_id, and marks the durable notifications row as sent; the subject comes from the caller's title.\n\nLocation: supabase/functions/send-notification/index.ts"
+ },
+ {
+  "id": "137c6404",
+  "full_id": "lov_finding_1c39642a137c6404",
+  "level": "warn",
+  "name": "Anyone with log access can see admin email addresses",
+  "subject": "supabase/functions/notification-failure-sweep/index.ts \u2014 direct admin alert failure log",
+  "details": "Entry: The scheduled worker reads configured administrator email addresses and attempts a direct alert for each address.\nOperation: Writes the configured administrator email address to server diagnostics when alert delivery throws.\nImpact: Line 84 writes the configured administrator address (`to`, from ADMIN_NOTIFICATION_EMAILS) into platform-captured edge-function log storage, i.e. persistent output outside any user's session.\n\nLocation: supabase/functions/notification-failure-sweep/index.ts \u2014 direct admin alert failure log"
+ },
+ {
+  "id": "97f1b1e7",
+  "full_id": "lov_finding_26262cc297f1b1e7",
+  "level": "warn",
+  "name": "Connection testers can probe caller-configured destinations",
+  "subject": "supabase/functions/integration-test-connection/index.ts",
+  "details": "Entry: supabase/functions/integration-test-connection/index.ts: the request supplies connection_id. Database policy integration_connections_write on public.integration_connections allows users with settings edit permission to write that row, including its base_url.\nOperation: fetch(conn.base_url, ...) sends the server-side probe request to the selected connection's configured URL.\nImpact: Inspected handler lines 52-72 and 109: the probe is a blind GET to conn.base_url with redirect 'manual', a fixed User-Agent, the body drained, timeout capped at 60s, and only ok/message/latency/http_status returned, so the effect is reachability probing of a caller-chosen destination rather than response disclosure.\n\nLocation: supabase/functions/integration-test-connection/index.ts"
+ },
+ {
+  "id": "61c48cbe",
+  "full_id": "lov_finding_2811d1b961c48cbe",
+  "level": "error",
+  "name": "A supervisory user can skip the second sign-in check",
+  "subject": "src/routes/SupervisoryEnterpriseRoute.tsx",
+  "details": "Entry: A signed-in staff member can set the browser-held verified-user value to their own account ID and open the protected supervisory routes; user hydration trusts that value and marks the extra check verified.\nOperation: The supervisory route releases its children when the browser reports full authentication and the ordinary role permission is present, even though no server-side check verifies completion of the extra sign-in factor.\nImpact: The cited hooks call supervisory_portfolio and sup_team_performance, which return supervisory portfolio, finding, work-item and team workload records read from server tables; sup_read_guard (supabase/migrations/20260821053254_36d3c47d-92a5-42f5-9ee7-503e8b94f6d4.sql:1) checks only auth.uid() and an internal role, never the second factor.\n\nLocation: src/routes/SupervisoryEnterpriseRoute.tsx"
+ },
+ {
+  "id": "6194bc0c",
+  "full_id": "lov_finding_29c45ba26194bc0c",
+  "level": "warn",
+  "name": "Any signed-in user can add formulas to audit exports",
+  "subject": "FPA monitoring CSV export",
+  "details": "Entry: The audit logging procedure is executable by signed-in users and accepts caller-supplied justification text, which it stores in compliance audit rows selected for this export.\nOperation: The CSV export constructs a spreadsheet file from audit cells without formula neutralization.\nImpact: convertToCSV only doubles embedded quotes (String(val).replace(/\"/g,'\"\"')) and wraps the value in quotes, so a leading =, +, - or @ survives into the cell; the file is written to disk and opened in a spreadsheet by another user, where the formula is evaluated. Impact is bounded by the victim opening the export in a formula-evaluating viewer.\n\nLocation: FPA monitoring CSV export"
+ },
+ {
+  "id": "6095db58",
+  "full_id": "lov_finding_2bdf3e0afda10211_6095db58",
+  "level": "error",
+  "name": "Any signed-in user can send emails from your app",
+  "subject": "send-notification",
+  "details": "Entry: Any valid signed-in session passes the user branch; the request can choose `user_id`, `event_type`, and `title`, queue an active email template for that user, and then invoke the queue-processing action.\nOperation: Send a queued email to the profile address for the user selected when queuing, using the request-selected title as the subject.\nImpact: The queue loop passes notif.title as the subject and delivers through sendEmailWithFallback (Resend POST / transporter.sendMail), producing an outbound email from the app's sender identity.\n\nLocation: send-notification"
+ },
+ {
+  "id": "aad3a1dc",
+  "full_id": "lov_finding_2dd3d018aad3a1dc",
+  "level": "warn",
+  "name": "Any signed-in user can add formulas to event exports",
+  "subject": "Security-events CSV export",
+  "details": "Entry: A user can invoke the security-event logging function with a formula-leading target_resource value; the function stores that value, does not verify a privileged role, and its newly created function has no explicit execution revocation.\nOperation: Assemble the CSV rows from event data, including target_resource, without neutralizing formula-leading characters.\nImpact: Export builder quote-escapes only, so an attacker-written target_resource beginning with a formula character is delivered verbatim to an admin's spreadsheet; effect requires the admin to open the CSV in a formula-evaluating viewer.\n\nLocation: Security-events CSV export"
+ },
+ {
+  "id": "0afd8ecf",
+  "full_id": "lov_finding_2e39b1270afd8ecf",
+  "level": "error",
+  "name": "Anyone with a password can skip the second sign-in check",
+  "subject": "src/components/auth/PortalRoute.tsx",
+  "details": "Entry: A person with an account password can set the browser's two_factor_verified_user_id value to that account's session user id; AuthContext trusts the value and marks the session fully authenticated.\nOperation: PortalRoute returns the application-detail child after the browser-controlled MFA state passes its check; that child fetches the application record under the same signed-in session.\nImpact: ApplicationDetail still selects the applications row under the signed-in session; the read is decided solely by can_read_application, which never consults auth_second_factor_sessions, so the record is returned to a password-only session.\n\nLocation: src/components/auth/PortalRoute.tsx"
+ },
+ {
+  "id": "c8459a2a",
+  "full_id": "lov_finding_315771a9c8459a2a",
+  "level": "warn",
+  "name": "Staff with complaint viewing access can force escalations",
+  "subject": "public.complaint_escalation_cases",
+  "details": "Entry: An authenticated user can call public.manual_escalate_complaint with a complaint ID, rule key, target tier, and severity; its permission guard accepts view_all without requiring triage or escalate.\nOperation: Insert a pending case using the caller-provided tier and severity without checking the caller has the escalate permission.\nImpact: manual_escalate_complaint inserts complaint_escalation_cases with caller-supplied target_tier/severity behind a guard accepting view_all alone; the BEFORE INSERT trigger passes NEW.severity to escalation_raise, durably inserting escalations and tier events plus notifications. The cases surface in the reviewer queue.\n\nLocation: public.complaint_escalation_cases"
+ },
+ {
+  "id": "4135386f",
+  "full_id": "lov_finding_3ba9fb1c4135386f",
+  "level": "warn",
+  "name": "Report runners can execute schedules owned by others",
+  "subject": "supabase/functions/run-scheduled-reports/index.ts",
+  "details": "Entry: An authenticated caller with report_management.execute can invoke the endpoint with a scheduleId or omit it; the permission gate does not bind the caller to a particular schedule.\nOperation: The service-role query loads active schedules by caller-supplied ID, or loads all due active schedules, without filtering on created_by or checking schedule ownership.\nImpact: Each executed schedule writes report_logs rows, report_run_rows and report_schedules updates, and POSTs to send-notification with the schedule's own recipients using the service key (line 96), an outbound effect on a foreign owner's schedule.\n\nLocation: supabase/functions/run-scheduled-reports/index.ts"
+ },
+ {
+  "id": "d4c9fb7f",
+  "full_id": "lov_finding_3be66aa1d4c9fb7f",
+  "level": "warn",
+  "name": "Anyone can check which addresses completed verification",
+  "subject": "supabase/functions/verify-registration-otp/index.ts",
+  "details": "Entry: Anyone can submit an email with checkOnly enabled; the standard registration verification branch does not require a signed-in session or OTP code.\nOperation: The check-only response returns whether a private OTP record exists for the submitted email.\nImpact: verified_at is set only after the OTP code-hash comparison at line 126; the unauthenticated checkOnly branch returns the same verified bit at line 83 without that code.\n\nLocation: supabase/functions/verify-registration-otp/index.ts"
+ },
+ {
+  "id": "b389789e",
+  "full_id": "lov_finding_3d8d63c4b389789e",
+  "level": "warn",
+  "name": "A deactivated committee member can still read committee votes",
+  "subject": "",
+  "details": "Entry: The signed-in committee member requests vote rows in the fitness review screen; an administrator can revoke membership through public.fp_committee_member_set_active by setting is_active to false, but fp_committee_votes_read still checks only the user's committee-member row.\nOperation: The fitness review screen requests committee vote rows.\nImpact: The SELECT policy gates vote rows on a stored fp_committee_members row for auth.uid() in that committee and never consults is_active, while the sibling insert policy does require m.is_active. fp_committee_member_set_active only flips is_active=false and leaves the row, so a deactivated member still satisfies the read policy and receives vote/justification/weight rows rendered by the panel."
+ },
+ {
+  "id": "2555c406",
+  "full_id": "lov_finding_41f974092555c406",
+  "level": "warn",
+  "name": "Workflow actors can override per-action notification content",
+  "subject": "supabase/functions/perform-return-workflow-action/index.ts",
+  "details": "Entry: A signed-in caller with returns_management.workflow_action permission supplies notification_overrides; the handler maps the request text by binding_id.\nOperation: Dispatch a per-action notification using the selected configured recipient and caller-supplied subject and body overrides.\nImpact: dispatch-notification-event takes vars.subject_override/body_override verbatim (after token rendering) as emailSubject/emailBody and sends them via send-notification to server-resolved recipient addresses.\n\nLocation: supabase/functions/perform-return-workflow-action/index.ts"
+ },
+ {
+  "id": "ef76c042",
+  "full_id": "lov_finding_42eda3f3ef76c042",
+  "level": "warn",
+  "name": "Anyone who can manage users can send credentials to any mailbox",
+  "subject": "create-web-user",
+  "details": "Entry: A signed-in user with user-creation permission supplies the new account email, password, and `send_email`; the function passes that email and password to its internal mail-delivery function.\nOperation: POST the credentials email to the configured email provider\nImpact: sendViaResend POSTs to api.resend.com with to:[input.to]; send-notification passes body.to through, and resolveEmailOrigin only withholds QA/unknown origins, so a non-QA address chosen by the request is delivered externally.\n\nLocation: create-web-user"
+ },
+ {
+  "id": "69ff0a38",
+  "full_id": "lov_finding_479da3cc69ff0a38",
+  "level": "warn",
+  "name": "Anyone with report run access can run another's saved report",
+  "subject": "supabase/functions/run-scheduled-reports/index.ts",
+  "details": "Entry: A signed-in user with report execution access supplies another user's scheduleId. The privileged client fetches the selected schedule without an owner check, despite policy \"Read schedules\" on public.report_schedules limiting ordinary reads to the owner or administrators.\nOperation: Execute the selected schedule's stored report source using the privileged client.\nImpact: executeQuery runs under the service-role client on the schedule's stored source/filters, then persistRun inserts a reports row and report_run_rows batches under the schedule owner's id, updates report_schedules, enqueues notification events and posts to send-notification with the schedule's recipients.\n\nLocation: supabase/functions/run-scheduled-reports/index.ts"
+ },
+ {
+  "id": "88557b34",
+  "full_id": "lov_finding_4ba91f6388557b34",
+  "level": "warn",
+  "name": "Anyone who can view applications can change another's assessment",
+  "subject": "supabase/functions/generate-application-ai-assessment/index.ts",
+  "details": "Entry: A user with application_management.view supplies an application ID and assessment ID; the function accepts that permission for privileged access without checking the caller's authority over the target.\nOperation: Update the selected existing assessment through the privileged client.\nImpact: After resolving the caller-named assessment, the service-role client durably rewrites it to pending and later overwrites summary/findings/risks, bypassing the table's edit/workflow_action write policy.\n\nLocation: supabase/functions/generate-application-ai-assessment/index.ts"
+ },
+ {
+  "id": "e6fb6b8f",
+  "full_id": "lov_finding_50001ba0e6fb6b8f",
+  "level": "warn",
+  "name": "Staff who propose addresses can attach out-of-scope records",
+  "subject": "public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)",
+  "details": "Entry: A signed-in user can call the function granted to the authenticated database role with chosen address_id, subject_kind, subject_id, and usage details. It calls public.address_require('propose'), whose check requires a general permission but does not check the chosen target's scope.\nOperation: INSERT a new address usage association using the supplied address and subject identifiers.\nImpact: The INSERT persists an address_usages row for a caller-supplied subject that survives the request and is later returned to in-scope users through the address_usages_read policy (address_usage_visible) and address_common_matches.\n\nLocation: public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)"
+ },
+ {
+  "id": "c22167a1",
+  "full_id": "lov_finding_54b680c3c22167a1",
+  "level": "error",
+  "name": "Any signed-in user can send complaint updates to anyone",
+  "subject": "dispatch-notification-event",
+  "details": "Entry: A signed-in user submits an event and payload; the active complaint-update configuration resolves its complainant email from the request payload, and the resolver accepts that address directly.\nOperation: Invoke the internal email-delivery function with the recipient and rendered message selected from the request.\nImpact: Dispatcher invokes send-notification with the service-role client, which reaches transporter.sendMail (email-provider.ts:268) addressed to the caller-supplied complainant_email with caller-written subject/body, producing an outbound message to a third party from the organization's sender identity.\n\nLocation: dispatch-notification-event"
+ },
+ {
+  "id": "f0880a57",
+  "full_id": "lov_finding_5541e7b4f0880a57",
+  "level": "warn",
+  "name": "Sufficiency reads any application by request ID",
+  "subject": "supabase/functions/evaluate-application-sufficiency/index.ts",
+  "details": "Entry: The handler checks application_management.edit but accepts body.application_id and immediately queries it using the service client without checking can_read_application or an equivalent record scope.\nOperation: Read the application row with the service-role client using the unbound body.application_id.\nImpact: Caller-supplied application_id drives service-role reads of a foreign application's row, form responses and coordination data, which are then durably written into the evaluation, results, an auto-generated RFI, the applications.sufficiency_status pointer and audit logs.\n\nLocation: supabase/functions/evaluate-application-sufficiency/index.ts"
+ },
+ {
+  "id": "f57fdd8f",
+  "full_id": "lov_finding_5df1268df57fdd8f",
+  "level": "warn",
+  "name": "Any applicant can make application exports run formulas",
+  "subject": "ApplicationsList CSV export",
+  "details": "Entry: A registrant supplies text fields used to form their account name; the application listing exports that applicant name as a CSV cell without neutralizing formula-leading characters.\nOperation: escapeCsv returns the value after only quote doubling and CSV quoting, leaving a leading formula character intact.\nImpact: Public registration writes first_name+last_name into profile full_name; listing RPC returns it as applicant_name and escapeCsv only doubles quotes, so a leading '=' reaches a staff-opened CSV cell. Effect bounded by staff export plus opening the file.\n\nLocation: ApplicationsList CSV export"
+ },
+ {
+  "id": "837eaaff",
+  "full_id": "lov_finding_5e36b3db837eaaff",
+  "level": "warn",
+  "name": "Anyone can place formulas in application exports",
+  "subject": "ApplicationsList CSV export",
+  "details": "Entry: An applicant controls their profile name in the Full Name field and saves it to their profile; the application listing exports that applicant name through a CSV cell encoder that only quotes CSV delimiters and does not neutralize leading formula characters.\nOperation: Pass the exported applicant name through escapeCsv and append the resulting cell to the CSV row without formula neutralization.\nImpact: Signed-in applicant edits their own full_name, the listing RPC returns it as applicant_name, and escapeCsv does not prefix a leading '='; the value lands unneutralized in the exported CSV cell a staff member opens.\n\nLocation: ApplicationsList CSV export"
+ },
+ {
+  "id": "1f4c2dd8",
+  "full_id": "lov_finding_6768a8e01f4c2dd8",
+  "level": "warn",
+  "name": "Anyone with apply permission can add address links anywhere",
+  "subject": "public.address_project_sources()",
+  "details": "Entry: An authenticated user with the entity-structure apply permission can invoke this function; its only gate checks that action, then the batch processes source rows without checking the user's regulatory scope for each subject.\nOperation: The batch calls address_usage_propose for each source subject, including subjects outside the user's regulatory scope.\nImpact: Each propose call inserts a durable address_usages row under SECURITY DEFINER (owner bypasses RLS); the subject guard only checks existence, not caller scope, so PROPOSED links persist for subjects outside the caller's regulatory area.\n\nLocation: public.address_project_sources()"
+ },
+ {
+  "id": "b4370cc6",
+  "full_id": "lov_finding_68f3be67b4370cc6",
+  "level": "warn",
+  "name": "Any signed-in user can send false application notices",
+  "subject": "supabase/functions/dispatch-notification-event/index.ts",
+  "details": "Entry: A signed-in user can supply an event_key and arbitrary application entity_id in the request; this path checks only for a valid signed-in identity, not permission to access that application.\nOperation: Query the caller-selected application through the privileged client without checking the signed-in user's authority over that record.\nImpact: The caller-named application's applicant_id drives recipient resolution, producing queued notification_dispatch_log rows and delivered notifications (and email when the config channel includes it).\n\nLocation: supabase/functions/dispatch-notification-event/index.ts"
+ },
+ {
+  "id": "ad62be65",
+  "full_id": "lov_finding_6e63df40ad62be65",
+  "level": "warn",
+  "name": "Someone with the link can download files after revocation",
+  "subject": "",
+  "details": "Entry: A holder of the registration capability secret submits it with a file-signing request; the public function checks that the capability is still live before signing.\nOperation: Create a five-minute signed URL for the requested registration file; this URL is not checked against the capability's revoked state after issuance.\nImpact: loadCap enforces the capability secret and revoked_at/status (line 49-51) as the gate on applicant documents, but the 300-second signed URL minted at the operation is self-contained, so storage serves the file for up to five minutes after the capability is revoked without re-checking that gate."
+ },
+ {
+  "id": "c3ae389b",
+  "full_id": "lov_finding_711515bbc3ae389b",
+  "level": "warn",
+  "name": "An email settings admin can send test mail to any address",
+  "subject": "supabase/functions/test-resend-email/index.ts",
+  "details": "Entry: A caller with notification_management/test_send permission can provide any syntactically valid recipient in the request body; the permission gate authenticates and authorizes but does not bind the recipient to the caller.\nOperation: POSTs the server-configured test message to Resend with the request-controlled address in the to field.\nImpact: The handler POSTs to Resend with to:[to] where `to` is body.to (defaulting to the caller's own address only when absent); the message is delivered to a third party chosen by the request.\n\nLocation: supabase/functions/test-resend-email/index.ts"
+ },
+ {
+  "id": "7c4bdb04",
+  "full_id": "lov_finding_74517e607c4bdb04",
+  "level": "warn",
+  "name": "Supervisory staff can read findings from other domains",
+  "subject": "src/routes/FindingDomainRoute.tsx",
+  "details": "Entry: A signed-in member with a supervisory view permission but not the finding's domain permission controls the finding id in the route; the route gate selects the target finding's domain module, while a direct read uses the broader database policy.\nOperation: The finding workspace reads the full finding by the user-controlled id.\nImpact: The finding record is read from public.supervisory_finding through the client query; the backing policy supervisory_finding_read admits any holder of one of five supervisory view permissions, so a prudential-only officer's direct select returns AML/market-conduct non-confidential findings that the route gate denies.\n\nLocation: src/routes/FindingDomainRoute.tsx"
+ },
+ {
+  "id": "289a65f4",
+  "full_id": "lov_finding_765aa33b289a65f4",
+  "level": "error",
+  "name": "Any signed-in administrator can bypass the second-factor check",
+  "subject": "src/contexts/AuthContext.tsx",
+  "details": "Entry: An administrator with an active session can change the browser's two-factor verification marker; the application trusts a matching marker from session storage and marks the session fully authenticated.\nOperation: The user-management screen calls the role-assignment function using the active session; the function checks the user identity and role permission but not second-factor completion, then inserts the assigned roles.\nImpact: sec_assign_user_roles (drizzle/migrations/0039_s2_role_authority_part2_assignment.sql) checks only is_super_admin/has_permission(role_management, assign_role) and never second_factor_satisfied, then rewrites sec_user_roles, user_roles and profiles.role_id durably.\n\nLocation: src/contexts/AuthContext.tsx"
+ },
+ {
+  "id": "68e1cd99",
+  "full_id": "lov_finding_7671586368e1cd99",
+  "level": "warn",
+  "name": "Applicants can skip required information requests",
+  "subject": "public.application_rfi_responses",
+  "details": "Entry: An applicant controls the response text in the application response form; the form passes an empty value to the granted public.application_rfi_submit_response function, which permits the applicant to mutate the application.\nOperation: Sets the RFI item's response_status to responded even when the inserted response text is null.\nImpact: Empty caller input still produces a durable application_rfi_responses row, a durable response_status='responded' write on application_rfi_items, RFI status='responded', and resumed_at=now() on the paused approval step, lifting the SLA pause and advancing review without the requested evidence.\n\nLocation: public.application_rfi_responses"
+ },
+ {
+  "id": "724519c5",
+  "full_id": "lov_finding_767438b1724519c5",
+  "level": "warn",
+  "name": "Signed-in users with register access can add formulas",
+  "subject": "FPA initiation log CSV export",
+  "details": "Entry: A user with fit-and-proper create access enters a name in the register form, and the create procedure stores it without removing formula characters.\nOperation: The export constructs a CSV Blob from rows whose name cells receive CSV quote escaping but no formula neutralization.\nImpact: exportCsv quotes each row value with only quote-doubling, so a person's name starting with =, +, - or @ stays a live formula in the downloaded fp-initiation-log.csv; a colleague who opens that file in a spreadsheet evaluates it. Bounded by the victim opening the export and accepting any spreadsheet prompt.\n\nLocation: FPA initiation log CSV export"
+ },
+ {
+  "id": "3a19cc2f",
+  "full_id": "lov_finding_776fdf603a19cc2f",
+  "level": "warn",
+  "name": "Anyone with report run access can run another's saved report",
+  "subject": "supabase/functions/run-scheduled-reports/index.ts",
+  "details": "Entry: A signed-in user with report execution access supplies another user's scheduleId. The privileged client fetches the selected schedule without an owner check, despite policy \"Read schedules\" on public.report_schedules limiting ordinary reads to the owner or administrators.\nOperation: Execute the selected schedule's stored report source using the privileged client.\nImpact: executeQuery reads the stored source/filters of the selected schedule with the service-role client, then persistRun durably inserts a reports row owned by s.created_by plus report_run_rows batches and enqueues notification events.\n\nLocation: supabase/functions/run-scheduled-reports/index.ts"
+ },
+ {
+  "id": "d627a9ab",
+  "full_id": "lov_finding_79a30872d627a9ab",
+  "level": "warn",
+  "name": "Any signed-in user can notify another user's inbox",
+  "subject": "supabase/functions/send-notification/index.ts",
+  "details": "Entry: A signed-in user chooses the dispatch action and another user's identifier in the request; this branch does not require worker credentials or check that the user may notify that person.\nOperation: Insert an in-app notification for the user identifier supplied in the request.\nImpact: The service-role insert persists a notifications row addressed to the caller-chosen user_id, which that user then sees in their inbox.\n\nLocation: supabase/functions/send-notification/index.ts"
+ },
+ {
+  "id": "9957626b",
+  "full_id": "lov_finding_7e9b23908d658dee_9957626b",
+  "level": "warn",
+  "name": "Address staff can attach links outside their scope",
+  "subject": "public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)",
+  "details": "Entry: An authenticated user with the propose permission supplies the address and subject identifiers to this callable function; it checks only the general propose permission, not whether the user may act on those targets.\nOperation: Inserts a new address-usage row with the supplied address and subject identifiers without checking the caller's scope for either target.\nImpact: The SECURITY DEFINER insert at line 316 persists an address_usages row (approval_status PROPOSED) for a caller-chosen address and subject, a durable write into a shared table other staff read.\n\nLocation: public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)"
+ },
+ {
+  "id": "9af11e37",
+  "full_id": "lov_finding_7e9b23908d658dee_9af11e37",
+  "level": "warn",
+  "name": "Address proposers can link another entity's address",
+  "subject": "public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)",
+  "details": "Entry: A signed-in user with the propose permission supplies an address ID and subject ID to this callable function; its only authorization gate checks the user's general propose permission, not access to those targets.\nOperation: Insert a proposed address-usage row linked to the supplied address and subject identifiers.\nImpact: The INSERT writes a durable address_usages row (PROPOSED) naming the caller-supplied address and subject; the address_usages_read policy then exposes it to staff scoped to the victim subject, misrepresenting that entity's addresses.\n\nLocation: public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)"
+ },
+ {
+  "id": "f22b925f",
+  "full_id": "lov_finding_80d5dd5ef22b925f",
+  "level": "warn",
+  "name": "A correspondence participant can fake another user's attachment",
+  "subject": "public.add_correspondence_attachment(uuid,text,text,int4,text,uuid)",
+  "details": "Entry: A signed-in user who can access a thread invokes the attachment-adding function with that authorized thread and a message identifier belonging to another thread; the function checks only visibility of the supplied thread, not whether the message belongs to it.\nOperation: Insert an attachment row with the supplied message identifier without checking that the message belongs to the authorized thread.\nImpact: The SECURITY DEFINER insert durably stores the caller-supplied message_id on an attachment row, and the export manifest aggregates attachments by 'WHERE a.message_id = m.id' with no thread filter, so the caller-chosen file name is rendered into a different thread's export by another user.\n\nLocation: public.add_correspondence_attachment(uuid,text,text,int4,text,uuid)"
+ },
+ {
+  "id": "5600a41b",
+  "full_id": "lov_finding_87de987b5600a41b",
+  "level": "warn",
+  "name": "Settings managers can send requests to arbitrary sites",
+  "subject": "integration-test-connection",
+  "details": "Entry: A settings manager can enter and save an arbitrary HTTPS destination in an integration record, then request a probe for that record; the probe does not restrict its target to a server-defined host list.\nOperation: Fetch the stored integration URL selected by the request.\nImpact: Handler GETs conn.base_url with redirects disabled and discards the body, returning only status/latency; the destination comes from a settings-written row accepted with only an https format check, so it is request-chosen but the effect is a blind probe.\n\nLocation: integration-test-connection"
+ },
+ {
+  "id": "4b1b88e1",
+  "full_id": "lov_finding_944aaad94b1b88e1",
+  "level": "warn",
+  "name": "Read access permits acknowledgement creation",
+  "subject": "supabase/functions/application-acknowledgement/index.ts",
+  "details": "Entry: supabase/functions/application-acknowledgement/index.ts accepts a verified signed-in caller, then uses can_read_application(user, applicationId) as its only per-application authorization check; it does not check write authority.\nOperation: admin.rpc(\"ensure_submission_acknowledgement\", ...) creates an acknowledgement for the request-selected existing application\nImpact: ensure_submission_acknowledgement runs as SECURITY DEFINER and INSERTs a durable application_acknowledgements row for the request-named application; the handler then uploads a PDF to the documents bucket. Effect is a durable write, limited because the row is idempotent per (application_id, submitted_at) and its content is taken from server-side application/profile fields.\n\nLocation: supabase/functions/application-acknowledgement/index.ts"
+ },
+ {
+  "id": "61c24b4f",
+  "full_id": "lov_finding_959075d461c24b4f",
+  "level": "warn",
+  "name": "A deactivated committee member can still read committee votes",
+  "subject": "fp_committee_votes reads after member deactivation",
+  "details": "Entry: A former committee member can run the app's vote query for their committee after an administrator calls fp_committee_member_set_active to set that member inactive; authenticated users have SELECT privileges on the vote table.\nOperation: The client selects vote rows, and the applicable read policy checks committee membership by user ID without requiring the member to remain active.\nImpact: The committee read policy gates vote rows on stored committee membership only; fp_committee_member_set_active flips is_active, which the SELECT policy never evaluates, so a deactivated member's session still selects every vote row in that committee.\n\nLocation: fp_committee_votes reads after member deactivation"
+ },
+ {
+  "id": "d00e50f9",
+  "full_id": "lov_finding_966302c3d00e50f9",
+  "level": "warn",
+  "name": "Anyone can place formulas in rule-test exports",
+  "subject": "Rule-tester CSV export",
+  "details": "Entry: Anyone can submit an entity name during public registration; it is copied into account metadata and stored as the pre-licensee's entity name.\nOperation: The rule-test CSV writer appends a row containing the entity label after only doubling quotes; it does not neutralize formula prefixes.\nImpact: testRunCsv only doubles quotes and never neutralizes leading =,+,-,@; the caller-declared entity name becomes licensees.name (used as entity_label by v_engine_metric_series), so an admin opening the exported CSV executes the formula. Reaching the export requires an approved licensee with filed returns and an admin test run, so the effect is bounded.\n\nLocation: Rule-tester CSV export"
+ },
+ {
+  "id": "d95a66e9",
+  "full_id": "lov_finding_96645087d95a66e9",
+  "level": "error",
+  "name": "Extraction trusts a caller-writable storage path",
+  "subject": "supabase/functions/document-extract/index.ts",
+  "details": "Entry: requireUserPermission gates the handler, then fileScopeDecision verifies only that the caller can read the requested row ID. Policy \"Users insert uploads\" on public.file_uploads only pins uploaded_by to auth.uid(); it does not constrain file_path or bucket_name, so a caller-inserted row can carry a different stored object path.\nOperation: Sign a storage URL for the file_path loaded from the caller-readable file_uploads row.\nImpact: The service-role createSignedUrl mints a URL for the object named by the stored file_path/bucket_name, the function fetches that object and returns the model's extracted contents in the response (impact:3). Private buckets such as fp-evidence/payment-documents gate reads by role/folder, so this privileged read reaches files the caller cannot open directly.\n\nLocation: supabase/functions/document-extract/index.ts"
+ },
+ {
+  "id": "0c9e9832",
+  "full_id": "lov_finding_99258fa30c9e9832",
+  "level": "error",
+  "name": "Anyone with a password can skip the second sign-in check",
+  "subject": "src/components/auth/RouteGuards.tsx",
+  "details": "Entry: A person with an account password can set the browser's two_factor_verified_user_id value to that account's session user id; AuthContext trusts the value and marks the session fully authenticated.\nOperation: The module route then returns its protected child when the user's module permission is present, even though no second-factor proof was checked by the server; the child loads the application work queue.\nImpact: application_work_queue is executable by authenticated and its body (supabase/migrations/20260821131158...) filters only by caller-supplied filters over v_application_case_state (security_invoker over public.applications); no second-factor check exists, so the case rows return to a password-only session.\n\nLocation: src/components/auth/RouteGuards.tsx"
+ },
+ {
+  "id": "cc0ad5bb",
+  "full_id": "lov_finding_9d75d5e9cc0ad5bb",
+  "level": "warn",
+  "name": "Former entity members can still read return review comments",
+  "subject": "",
+  "details": "Entry: The signed-in review screen queries comments for a selected return; the database read policy calls public.can_access_review_entity with the signed-in user's identity.\nOperation: public.can_access_review_entity returns true for a return's creator even when no current entity membership exists.\nImpact: The hook selects durable review_comments rows; the RLS SELECT policy authorizes them solely through can_access_review_entity, whose 'return' branch accepts returns_filed.created_by without any current membership test, so the durable rows are still returned after entity access is revoked."
+ },
+ {
+  "id": "5bedaeeb",
+  "full_id": "lov_finding_a062cdc55bedaeeb",
+  "level": "warn",
+  "name": "Any report creator can mark their own AI insights accepted",
+  "subject": "public.ai_insights",
+  "details": "Entry: A signed-in user with report_management.create can insert an AI insight directly; the insert policy does not constrain review_status or require a separate reviewer.\nOperation: A direct database INSERT can set a new insight's review_status to accepted.\nImpact: Policy ai_insights_insert admits report_management.create holders to INSERT any column values, so a row is durably written with caller-chosen review_status='accepted'/reviewer_id; useAiInsights then reads it and AiInsightsHub renders the accepted badge and suppresses the pending-only review controls.\n\nLocation: public.ai_insights"
+ },
+ {
+  "id": "a43480c3",
+  "full_id": "lov_finding_a17a624ea43480c3",
+  "level": "warn",
+  "name": "Complaint staff can triage complaints outside their scope",
+  "subject": "supabase/functions/evaluate-complaint-triage/index.ts",
+  "details": "Entry: supabase/functions/evaluate-complaint-triage/index.ts\nOperation: Query the caller-selected complaint with the service-role client without checking row scope\nImpact: The service-role client reads the caller-named complaint, updates its triage evaluation metadata, records an evaluation ledger row and inserts conduct_alerts, all durable writes on a row the caller never had to be scoped to.\n\nLocation: supabase/functions/evaluate-complaint-triage/index.ts"
+ },
+ {
+  "id": "731d5178",
+  "full_id": "lov_finding_a2c71b73731d5178",
+  "level": "warn",
+  "name": "Anyone can exhaust another person's email verification attempts",
+  "subject": "supabase/functions/verify-registration-otp",
+  "details": "Entry: A visitor submits an email and an incorrect verification code for the registration purpose; this path does not require a signed-in session.\nOperation: The privileged client increments the attempt counter on the latest pending OTP record selected by the request-provided email.\nImpact: Service-role update writes attempts+1 to the OTP row selected by the request email; the increment is durable and, once max_attempts is reached (lines 111-116), the legitimate owner is refused the correct code.\n\nLocation: supabase/functions/verify-registration-otp"
+ },
+ {
+  "id": "8c0650ee",
+  "full_id": "lov_finding_a902f72b8c0650ee",
+  "level": "warn",
+  "name": "Signed-in users can trigger others\u2019 notifications",
+  "subject": "supabase/functions/dispatch-notification-event/index.ts",
+  "details": "Entry: A signed-in user can pass the claims check and supply an event key and entity identifier in the request body; the privileged dispatcher resolves recipients and sends email without checking the user\u2019s authority over that record.\nOperation: Dispatch an email through the privileged notification service using recipients resolved for the requested event and entity.\nImpact: Recipients resolved from the caller-named record are emailed through admin.functions.invoke('send-notification') and mirrored into the notifications table, so durable rows and outbound mail result from another user's record.\n\nLocation: supabase/functions/dispatch-notification-event/index.ts"
+ },
+ {
+  "id": "99e16b88",
+  "full_id": "lov_finding_bb279a3799e16b88",
+  "level": "warn",
+  "name": "Email job operators can expose recipients\u2019 addresses",
+  "subject": "supabase/functions/process-queue/index.ts \u2014 email job diagnostic",
+  "details": "Entry: Email jobs are read from the pending-job queue and their recipient address is taken from each job\u2019s stored payload.\nOperation: Writes the queued recipient email address to the server diagnostic log.\nImpact: processEmailJob writes the queued recipient_email to the edge-function console log (line 170), platform-retained output outside the recipient's session.\n\nLocation: supabase/functions/process-queue/index.ts \u2014 email job diagnostic"
+ },
+ {
+  "id": "089e96a6",
+  "full_id": "lov_finding_bce6364c089e96a6",
+  "level": "error",
+  "name": "Any settings editor can mark screening providers verified",
+  "subject": "public.integration_connections",
+  "details": "Entry: An authenticated user with settings edit permission can directly update integration_connections, including provider_verified; the write policy has no independent verification requirement for that field.\nOperation: Set provider_verified to true on a screening provider connection.\nImpact: invokeIntegration still derives executionMode 'real' from the caller-writable connection.provider_verified flag, and mapProviderResult then omits the SANDBOX state so a zero-hit mock response is recorded as SUCCESS_NO_MATCH, a conclusive provider state consumed as a clean screening outcome.\n\nLocation: public.integration_connections"
+ },
+ {
+  "id": "b0e5fa43",
+  "full_id": "lov_finding_bfa2cfbeb0e5fa43",
+  "level": "warn",
+  "name": "Any signed-in user can expire every overdue license",
+  "subject": "mark_expired_licenses",
+  "details": "Entry: The scheduled database function is granted to every signed-in user, and the function performs the global expiry sweep without checking the invoking identity or a scheduler credential.\nOperation: Updates every active license whose validity date has passed.\nImpact: The function performs a global UPDATE of public.licenses setting status='expired' and updated_at for every overdue row, a durable write outside the scheduled run.\n\nLocation: mark_expired_licenses"
+ },
+ {
+  "id": "6e774650",
+  "full_id": "lov_finding_ce32540f6e774650",
+  "level": "error",
+  "name": "Any signed-in user can send emails from your app",
+  "subject": "send-notification",
+  "details": "Entry: Any valid signed-in session passes the user branch; the request can choose `user_id`, `event_type`, and `title`, queue an active email template for that user, and then invoke the queue-processing action.\nOperation: Send a queued email to the profile address for the user selected when queuing, using the request-selected title as the subject.\nImpact: The queue loop still calls sendEmailWithFallback with notif.title as subject to the victim profile address, and the SMTP/Resend transporter performs the external send; the queued row originates from a caller-chosen user_id and title via the ungated dispatch action.\n\nLocation: send-notification"
+ },
+ {
+  "id": "91ad99ab",
+  "full_id": "lov_finding_d146114b91ad99ab",
+  "level": "warn",
+  "name": "Anyone can send verification emails to other people",
+  "subject": "send-registration-otp",
+  "details": "Entry: A visitor chooses an address and an arbitrary verification purpose in the public request; only the sign-in-code purpose replaces the address with the signed-in user's own.\nOperation: Send an email verification code to the request-selected recipient.\nImpact: sendEmailWithFallback performs a real Resend API POST or SMTP send to the request-selected address, returning delivery success; the message leaves the system to a mailbox the caller picked.\n\nLocation: send-registration-otp"
+ },
+ {
+  "id": "f1802281",
+  "full_id": "lov_finding_d6275fb4f1802281",
+  "level": "warn",
+  "name": "Any signed-in user can add formulas to compliance exports",
+  "subject": "Compliance audit case CSV export",
+  "details": "Entry: The authenticated log_rule_override function accepts a caller-controlled overridden_value, writes it to audit_logs.new_value, and the audit timeline exposes it as after_value for case exports.\nOperation: The audit CSV encoder only doubles quote characters and preserves leading formula characters.\nImpact: No neutralization at the encoder; the formula cell is only realized when an admin traces the matching object_type/object_id and opens the downloaded CSV, so effect is real but precondition-bound.\n\nLocation: Compliance audit case CSV export"
+ },
+ {
+  "id": "2e898eb8",
+  "full_id": "lov_finding_d708cdcb2e898eb8",
+  "level": "warn",
+  "name": "Any rule editor can make exports run formulas",
+  "subject": "Rule library CSV export",
+  "details": "Entry: A rule editor can enter a formula-prefixed rule name and submit it for saving; the library later includes rule names in its CSV rows.\nOperation: Convert each exported cell to a quoted string without neutralizing a leading formula character.\nImpact: inventoryCsv's esc only doubles quotes and wraps each cell; a rule name or description beginning with =, +, -, or @ stays a live formula. RuleLibrary writes the CSV into a Blob and downloads it, so a different admin who opens the export in a spreadsheet can trigger the formula. Requires the recipient to open the file.\n\nLocation: Rule library CSV export"
+ },
+ {
+  "id": "3401521e",
+  "full_id": "lov_finding_d88b016f3401521e",
+  "level": "warn",
+  "name": "Screening staff can add findings to another entity's assessment",
+  "subject": "supabase/functions/fp-ai-media-ingest",
+  "details": "Entry: A user with fit-and-proper configure permission submits their own readable individual_id with another person's assessment_id; the code checks access to the individual but does not check that the assessment belongs to that individual or is readable by the user.\nOperation: Create a screening run that associates the supplied assessment identifier with the authorized individual's screening.\nImpact: Service-role inserts persist fp_screening_runs and fp_findings rows under the caller-supplied assessment_id; no inspected constraint ties assessment_id to individual_id, so the foreign assessment durably gains runs and findings.\n\nLocation: supabase/functions/fp-ai-media-ingest"
+ },
+ {
+  "id": "f0bbe775",
+  "full_id": "lov_finding_dbd597ccf0bbe775",
+  "level": "warn",
+  "name": "Another user can run code through closure printouts",
+  "subject": "ClosurePanel.printMemo",
+  "details": "Entry: An investigation editor supplies an allegation through the investigation form, which is stored with the case and interpolated into the print markup without escaping.\nOperation: Write the assembled closure markup into a new browser document.\nImpact: Stored caller markup is written unescaped into a same-origin print window, so script runs in the printing user's context; exploit requires an investigator edit plus a colleague opening the print view.\n\nLocation: ClosurePanel.printMemo"
+ },
+ {
+  "id": "7c10712a",
+  "full_id": "lov_finding_dc3f89ba7c10712a",
+  "level": "warn",
+  "name": "Read-only application access can change delivery state",
+  "subject": "supabase/functions/application-acknowledgement/index.ts",
+  "details": "Entry: The handler accepts caller-selected application_id after only can_read_application succeeds; that predicate admits external can_view access, and no write capability is checked before reconciliation.\nOperation: admin.rpc(\"set_acknowledgement_delivery_state\", ...) updates the existing acknowledgement's status, delivery metadata, retry count, and history.\nImpact: With only can_read_application satisfied, the service-role RPC runs an UPDATE that persists status, provider, retry_count, delivered_at and delivery_history on the existing acknowledgement row; the write is durable and needs no write entitlement.\n\nLocation: supabase/functions/application-acknowledgement/index.ts"
+ },
+ {
+  "id": "1f9f3e2c",
+  "full_id": "lov_finding_dece51d4146abb78_1f9f3e2c",
+  "level": "error",
+  "name": "Signed-in viewers can mark complaints as duplicates",
+  "subject": "public.complaint_duplicate_pairs",
+  "details": "Entry: A signed-in user can call confirm_complaint_duplicate with chosen pair and parent IDs. Its guard calls public.has_complaint_perm with view_all, and public.has_complaint_perm maps view_all to ordinary complaint view access.\nOperation: Set a complaint's parent and mark its status as duplicate after a view-only permission check.\nImpact: The definer function's UPDATE durably sets public.complaints.status='duplicate' and parent_complaint_id (plus pair status='confirmed', decided_by) from caller-supplied pair/parent ids, bypassing RLS as postgres; this removes a complaint from review and is an authoritative record change, not a response-only effect.\n\nLocation: public.complaint_duplicate_pairs"
+ },
+ {
+  "id": "6619a503",
+  "full_id": "lov_finding_e0d31f126619a503",
+  "level": "warn",
+  "name": "Signed-in users with register access can add formulas",
+  "subject": "FPA upcoming-cycles CSV export",
+  "details": "Entry: A user with fit-and-proper create access enters a name in the register form, and the create procedure stores it without removing formula characters.\nOperation: The export constructs a CSV Blob from rows whose name cells receive CSV quote escaping but no formula neutralization.\nImpact: exportUpcomingCsv applies only quote-doubling when serialising each row value, so a person's name beginning with =, +, - or @ remains an executable formula in the downloaded fp-upcoming-cycles.csv; another user opening it in a spreadsheet triggers it. Bounded by the spreadsheet-open precondition.\n\nLocation: FPA upcoming-cycles CSV export"
+ },
+ {
+  "id": "0475e93b",
+  "full_id": "lov_finding_e176228e0475e93b",
+  "level": "warn",
+  "name": "Anyone can view complaint updates with a known email",
+  "subject": "supabase/functions/public-complaint-intake/index.ts",
+  "details": "Entry: Anyone can supply a complaint reference and email; public.get_public_complaint_tracking_v2 accepts the email-on-file path after a matching reference.\nOperation: Call public.get_public_complaint_tracking_v2 with the visitor-supplied reference, access code, and email.\nImpact: The public track handler forwards caller email to the RPC, whose email branch authorises the read of complaint description, investigation findings, resolution and closure reason from public.complaints, bypassing the access-code credential.\n\nLocation: supabase/functions/public-complaint-intake/index.ts"
+ },
+ {
+  "id": "a31cf381",
+  "full_id": "lov_finding_e36321d3a31cf381",
+  "level": "warn",
+  "name": "Anyone can view other complainants\u2019 case histories",
+  "subject": "",
+  "details": "Entry: The public signup accepts an email supplied by the registrant; with the configured automatic email confirmation, a registrant can claim a complainant\u2019s address.\nOperation: public.get_public_complaint_tracking accepts a signed-in user when the email in their account matches the complaint\u2019s stored contact email, without checking email confirmation or mailbox proof.\nImpact: The admission branch reads public.complaints and the raw helper returns its stored subject, description, findings, resolution and timeline to a caller admitted only by matching the stored contact email."
+ },
+ {
+  "id": "54242188",
+  "full_id": "lov_finding_e3ef8d7a54242188",
+  "level": "error",
+  "name": "Any signed-in user can read staff-only guidance",
+  "subject": "src/pages/help/UserManual.tsx",
+  "details": "Entry: Any signed-in external user can open the manual route. The route is wrapped only in the session gate; its lazy-loaded client module imports the full documentation registry, while role-based checks filter display in the browser rather than protecting the bundled internal entries.\nOperation: The client filters the imported manual sections using the browser's current role; internal section data remains part of the lazy-loaded client module and can be inspected from that downloaded asset.\nImpact: The internal-audience manual chapters are deliberately gated behind the browser-side internal-role check (visible()/isInternal) but ship inside the statically imported client module, so the gate is bypassed and the gated internal guidance is disclosed.\n\nLocation: src/pages/help/UserManual.tsx"
+ },
+ {
+  "id": "55c4716f",
+  "full_id": "lov_finding_e6a48410e5332d0a_55c4716f",
+  "level": "warn",
+  "name": "Any signed-in user can check another user's review access",
+  "subject": "public._assert_review_action(uuid,text,uuid,uuid,uuid,text)",
+  "details": "Entry: Any authenticated user can directly invoke this database function and supply another user's ID, entity, and review action.\nOperation: Check review-entity access for the supplied user ID; the function reports whether that ID passes the check through distinguishable results.\nImpact: Distinct exceptions (REVIEW_FORBIDDEN_ENTITY at 154, REVIEW_FORBIDDEN_ACTION at 167) versus silent success form an oracle over another user's entity access, dynamic-role membership and step/action permission under definer privileges; no row content, write or external effect, and target UUIDs must be known.\n\nLocation: public._assert_review_action(uuid,text,uuid,uuid,uuid,text)"
+ },
+ {
+  "id": "709db8ae",
+  "full_id": "lov_finding_e7bb9bfd709db8ae",
+  "level": "warn",
+  "name": "Workflow callers can write recipient notification emails",
+  "subject": "supabase/functions/perform-workflow-action/index.ts",
+  "details": "Entry: A caller who passes the application_management.workflow_action gate supplies notification_overrides; the handler copies each request item's subject and body into the override map.\nOperation: For each enabled notification binding for the requested step and action, the handler invokes dispatch-notification-event.\nImpact: Dispatcher substitutes caller-supplied subject_override/body_override as emailSubject/emailBody (index.ts:1338-1345) and invokes send-notification with them (index.ts:1624) for the DB-configured recipient email, so request-written content reaches someone other than the requester with no server bound.\n\nLocation: supabase/functions/perform-workflow-action/index.ts"
+ },
+ {
+  "id": "3cd23169",
+  "full_id": "lov_finding_ecb825253cd23169",
+  "level": "warn",
+  "name": "Any signed-in user can add formulas to override exports",
+  "subject": "Rule overrides CSV export",
+  "details": "Entry: The log_rule_override function is executable by authenticated users and stores the caller's overridden_value in rule_overrides; the export includes that value.\nOperation: The CSV encoder only doubles quote characters and preserves leading formula characters.\nImpact: Encoder lacks formula neutralization; the payload is a stored jsonb string supplied by a signed-in user, and the effect requires staff to download and open the export.\n\nLocation: Rule overrides CSV export"
+ },
+ {
+  "id": "6ea16d32",
+  "full_id": "lov_finding_f0d057eb6ea16d32",
+  "level": "warn",
+  "name": "Registration email links trust the caller\u2019s Origin header",
+  "subject": "supabase/functions/perform-registration-workflow-action/index.ts",
+  "details": "Entry: A caller authorized to perform a registration workflow action supplies an arbitrary Origin or Referer header; the handler accepts it as `origin`.\nOperation: Dispatch a registration notification carrying the request-derived portal URL and CTA navigation URL.\nImpact: The caller-supplied origin is dispatched through dispatchOrEnqueueNotification to the notification worker, which renders stored email templates embedding {{portal_url}} and sends an outbound email with a link to the caller-chosen origin.\n\nLocation: supabase/functions/perform-registration-workflow-action/index.ts"
+ },
+ {
+  "id": "02991627",
+  "full_id": "lov_finding_f24792b65b780e54_02991627",
+  "level": "warn",
+  "name": "Notification managers can email anyone from your app",
+  "subject": "test-smtp-email",
+  "details": "Entry: A signed-in user submits an arbitrary recipient in the request; the function uses it unless it is empty, with no check that it belongs to the user.\nOperation: Send the fixed SMTP test message to `to` from the request.\nImpact: transporter.sendMail dispatches a real SMTP message to the request-supplied `to`, and the result is persisted to email_provider_test_log. The shared origin gate (resolveEmailOrigin/originBlock) only withholds QA-origin recipients; it never bounds who the recipient may be.\n\nLocation: test-smtp-email"
+ },
+ {
+  "id": "11be277e",
+  "full_id": "lov_finding_f24792b65b780e54_11be277e",
+  "level": "warn",
+  "name": "Anyone with test-send permission can email any address",
+  "subject": "supabase/functions/test-smtp-email/index.ts",
+  "details": "Entry: `requireUserPermission` requires the caller's `notification_management:test_send` permission, but the request body supplies `to` and it is passed to the SMTP send operation.\nOperation: Send an SMTP test message to the request-controlled `to` address.\nImpact: Current code still calls transporter.sendMail with the request-derived `to` through the stored SMTP account, producing a real outbound message to an address the request chose.\n\nLocation: supabase/functions/test-smtp-email/index.ts"
+ },
+ {
+  "id": "5f77f1bf",
+  "full_id": "lov_finding_f24792b65b780e54_5f77f1bf",
+  "level": "warn",
+  "name": "SMTP test permission permits arbitrary recipients",
+  "subject": "supabase/functions/test-smtp-email/index.ts",
+  "details": "Entry: After verifying the user's test_send permission and identity, the handler assigns body.to directly to the recipient; it falls back to the caller's email only when body.to is absent.\nOperation: Sends the server-generated SMTP test email to the request-selected recipient using the saved SMTP credentials.\nImpact: transporter.sendMail sends a real message through the stored SMTP account to the request-supplied `to`; the only guard, originBlock, withholds QA recipients and unknown-origin sends and does not bound the recipient for a genuine caller.\n\nLocation: supabase/functions/test-smtp-email/index.ts"
+ },
+ {
+  "id": "9b011041",
+  "full_id": "lov_finding_f24792b65b780e54_9b011041",
+  "level": "warn",
+  "name": "Notification managers can email anyone from your app",
+  "subject": "test-smtp-email",
+  "details": "Entry: A signed-in user submits an arbitrary recipient in the request; the function uses it unless it is empty, with no check that it belongs to the user.\nOperation: Send the fixed SMTP test message to `to` from the request.\nImpact: transporter.sendMail dispatches through the saved SMTP provider to the request-supplied `to` (body?.to, defaulting to the caller only when absent); this is an external delivery beyond the direct response and is also logged to email_provider_test_log.\n\nLocation: test-smtp-email"
+ },
+ {
+  "id": "e32ef12b",
+  "full_id": "lov_finding_f24792b65b780e54_e32ef12b",
+  "level": "warn",
+  "name": "SMTP test permission permits arbitrary recipients",
+  "subject": "supabase/functions/test-smtp-email/index.ts",
+  "details": "Entry: After verifying the user's test_send permission and identity, the handler assigns body.to directly to the recipient; it falls back to the caller's email only when body.to is absent.\nOperation: Sends the server-generated SMTP test email to the request-selected recipient using the saved SMTP credentials.\nImpact: Current code still assigns the request body's `to` (line 56) and passes it to transporter.sendMail (line 128), which delivers a real message through the saved SMTP account. resolveEmailOrigin/originBlock only withhold QA or unknown-origin addresses; for a genuine signed-in caller the recipient is request-chosen with no server bound.\n\nLocation: supabase/functions/test-smtp-email/index.ts"
+ },
+ {
+  "id": "c0df4e21",
+  "full_id": "lov_finding_f3f842dfc0df4e21",
+  "level": "error",
+  "name": "Any staff member can skip the extra sign-in check",
+  "subject": "src/routes/returnsRoutes.tsx",
+  "details": "Entry: A signed-in staff member can set the browser-held verified-user value to their own account ID and open the internal filing route; user hydration trusts that value and marks the extra check verified.\nOperation: The filing route releases its child page after the browser reports full authentication, allowing the direct route request to render filing details without server-verified completion of the extra sign-in check.\nImpact: The SECURITY DEFINER RPC reads public.return_filings, return_filing_versions, return_metric_values and return_filing_validation_results and returns them as jsonb with no second_factor_satisfied() check, so a staff session whose extra check is still pending receives the confidential filing record.\n\nLocation: src/routes/returnsRoutes.tsx"
+ },
+ {
+  "id": "f30535b0",
+  "full_id": "lov_finding_f4fa65a6f30535b0",
+  "level": "warn",
+  "name": "Any signed-in user can reroute workflow notifications",
+  "subject": "approval_workflows: returnSectorReviewers sector filter",
+  "details": "Entry: A signed-in user submits a notification event with a crafted sector_id; rawPayload reaches the return_sector_regulators rule and its sector value is interpolated into the workflow filter.\nOperation: Build the return approval workflow OR filter by interpolating sectorId into its query-language string.\nImpact: The widened workflow set yields recipient ids that are written as in-app notification rows (notifications insert) and, on the email channel, dispatched through send-notification/SMTP, so unintended staff receive durable alerts containing the return's details.\n\nLocation: approval_workflows: returnSectorReviewers sector filter"
+ },
+ {
+  "id": "a85ffdcc",
+  "full_id": "lov_finding_fbba3e32a85ffdcc",
+  "level": "warn",
+  "name": "Any signed-in license manager can change any license",
+  "subject": "supabase/functions/perform-license-action/index.ts",
+  "details": "Entry: A signed-in user with the license-action permission supplies a license identifier in the request; the function checks only that global permission and does not check the user's authority over the selected license.\nOperation: The service-role client updates the selected license's status.\nImpact: The service-role update persists a new status on public.licenses, inserts a license_actions row and compliance audit record, and dispatches a license notification event.\n\nLocation: supabase/functions/perform-license-action/index.ts"
+ },
+ {
+  "id": "26ffc3d2",
+  "full_id": "lov_finding_fd3cf4ae26ffc3d2",
+  "level": "warn",
+  "name": "Anyone can check whether an email is already in use",
+  "subject": "supabase/functions/register-pre-licensee/index.ts",
+  "details": "Entry: Anyone supplies an email in the public registration request; the function uses it to look up existing registration records, then returns a distinct response when a match exists.\nOperation: Query existing registrations by the request-supplied email using privileged access.\nImpact: The response discloses only whether a registration/profile row exists for an arbitrary caller-supplied email, and ILIKE passes wildcard characters through so patterns such as '%@domain' also answer domain-membership questions. No row content, credential, or capability is returned, so the effect is an unauthenticated existence oracle over the registered-email namespace rather than data disclosure.\n\nLocation: supabase/functions/register-pre-licensee/index.ts"
+ },
+ {
+  "id": "26d548c6",
+  "full_id": "lov_finding_fdb66b4326d548c6",
+  "level": "warn",
+  "name": "Examination viewers can read other domains' cases",
+  "subject": "src/routes/ExaminationDomainRoute.tsx",
+  "details": "Entry: A signed-in member with inspection or prudential viewing rights controls the examination id in the route; the route gate selects the target record's domain module, but the database read accepts the member's inspection or prudential permission instead.\nOperation: The examination workspace reads the full record by the user-controlled id.\nImpact: The cited select reads public.examinations directly under the examinations_read policy, which delegates only to can_read_examination(auth.uid(), entity_id) - a module-permission plus entity-assignment test with no domain_code check - so case rows for another supervisory domain are returned.\n\nLocation: src/routes/ExaminationDomainRoute.tsx"
+ }
+]

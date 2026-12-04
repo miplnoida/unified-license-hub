@@ -13,7 +13,7 @@ export type SubmittedAnswerSource = 'application' | 'submitted_response' | 'none
 
 export interface ServerFormAnswer {
   source: SubmittedAnswerSource;
-  data: Record<string, any>;
+  data: Record<string, unknown>;
   response_id?: string;
   version_id?: string | null;
   submitted_at?: string | null;
@@ -21,13 +21,13 @@ export interface ServerFormAnswer {
 
 export type ServerFormAnswers = Record<string, ServerFormAnswer>;
 
-const hasAnswers = (value: unknown): value is Record<string, any> =>
+const hasAnswers = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value as object).length > 0;
 
 /** Listed forms whose working copy holds no answers. */
 export function templatesMissingAnswers(
   templateIds: string[],
-  formsData: Record<string, Record<string, any>> | null | undefined,
+  formsData: Record<string, Record<string, unknown>> | null | undefined,
 ): string[] {
   return (templateIds || []).filter((tid) => !hasAnswers(formsData?.[tid]));
 }
@@ -38,10 +38,10 @@ export function templatesMissingAnswers(
  */
 export function mergeSubmittedFormAnswers(
   templateIds: string[],
-  formsData: Record<string, Record<string, any>> | null | undefined,
+  formsData: Record<string, Record<string, unknown>> | null | undefined,
   serverAnswers: ServerFormAnswers | null | undefined,
-): Record<string, Record<string, any>> {
-  const merged: Record<string, Record<string, any>> = { ...(formsData || {}) };
+): Record<string, Record<string, unknown>> {
+  const merged: Record<string, Record<string, unknown>> = { ...(formsData || {}) };
   for (const tid of templateIds || []) {
     if (hasAnswers(merged[tid])) continue;
     const fromServer = serverAnswers?.[tid];
@@ -53,10 +53,14 @@ export function mergeSubmittedFormAnswers(
 }
 
 export async function fetchSubmittedFormAnswers(applicationId: string): Promise<ServerFormAnswers> {
-  const { data, error } = await (supabase.rpc as any)('application_submitted_form_answers', {
+  const rpc = supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const { data, error } = await rpc('application_submitted_form_answers', {
     _application_id: applicationId,
   });
   if (error) throw new Error(error.message);
-  const forms = (data as any)?.forms;
+  const forms = (data as { forms?: unknown } | null)?.forms;
   return forms && typeof forms === 'object' ? (forms as ServerFormAnswers) : {};
 }

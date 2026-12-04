@@ -1,0 +1,146 @@
+[
+ {
+  "id": "c590ecbb",
+  "full_id": "lov_finding_03e3e8b5c590ecbb",
+  "level": "warn",
+  "name": "Workflow staff can falsely complete legal review",
+  "subject": "public.application_legal_referrals",
+  "details": "Entry: A signed-in user with application workflow-action or edit permission can insert a referral and choose its initial status; the insert rule checks the actor and permission but does not validate status or require legal review.\nOperation: Directly insert a referral with status set to returned or completed, without an associated legal opinion.\nImpact: legal_referrals_insert pins only referred_by and permission, so a workflow_action holder durably inserts a referral already at 'completed'; the opinion gate in tg_legal_referral_transition is BEFORE UPDATE only, and appeal_case_file_status marks the legal-review item satisfied for status in ('returned','completed','closed'), which is then rendered as satisfied.\n\nLocation: public.application_legal_referrals"
+ },
+ {
+  "id": "cdcd607e",
+  "full_id": "lov_finding_0a36c92fcdcd607e",
+  "level": "warn",
+  "name": "Any signed-in user can mark their documents approved",
+  "subject": "public.document_groups",
+  "details": "Entry: A signed-in document owner can directly update their own row's verification_status and acceptance_status because authenticated users have table write privileges and the UPDATE policy allows owners to write their rows without restricting these decision fields.\nOperation: Directly update verification_status or acceptance_status on the owner's document group outside the permission-checked review routines.\nImpact: Owner-scoped UPDATE policy plus table-wide UPDATE grant leave verification_status/acceptance_status writable by the document owner; the write persists in document_groups and dms_search_documents and the register UI return those flags to staff.\n\nLocation: public.document_groups"
+ },
+ {
+  "id": "f3418283",
+  "full_id": "lov_finding_0db7b701f3418283",
+  "level": "warn",
+  "name": "Any membership manager can grant themselves entity access",
+  "subject": "public.entity_user_memberships",
+  "details": "Entry: A signed-in user with entity_membership.manage can write any membership row because the direct-write policy has no restriction tying the target user to someone else.\nOperation: Directly update the caller's membership status to APPROVED and assign a membership role.\nImpact: entity_self_profile gates the entity profile, licences, appointments and member list on an APPROVED in-force membership row for auth.uid(); a manager can write exactly that row for themselves via eum_manage, so the gate is satisfied by their own write.\n\nLocation: public.entity_user_memberships"
+ },
+ {
+  "id": "c8459a2a",
+  "full_id": "lov_finding_315771a9c8459a2a",
+  "level": "warn",
+  "name": "Staff with complaint viewing access can force escalations",
+  "subject": "public.complaint_escalation_cases",
+  "details": "Entry: An authenticated user can call public.manual_escalate_complaint with a complaint ID, rule key, target tier, and severity; its permission guard accepts view_all without requiring triage or escalate.\nOperation: Insert a pending case using the caller-provided tier and severity without checking the caller has the escalate permission.\nImpact: manual_escalate_complaint inserts complaint_escalation_cases with caller-supplied target_tier/severity behind a guard accepting view_all alone; the BEFORE INSERT trigger passes NEW.severity to escalation_raise, durably inserting escalations and tier events plus notifications. The cases surface in the reviewer queue.\n\nLocation: public.complaint_escalation_cases"
+ },
+ {
+  "id": "b389789e",
+  "full_id": "lov_finding_3d8d63c4b389789e",
+  "level": "warn",
+  "name": "A deactivated committee member can still read committee votes",
+  "subject": "",
+  "details": "Entry: The signed-in committee member requests vote rows in the fitness review screen; an administrator can revoke membership through public.fp_committee_member_set_active by setting is_active to false, but fp_committee_votes_read still checks only the user's committee-member row.\nOperation: The fitness review screen requests committee vote rows.\nImpact: The SELECT policy gates vote rows on a stored fp_committee_members row for auth.uid() in that committee and never consults is_active, while the sibling insert policy does require m.is_active. fp_committee_member_set_active only flips is_active=false and leaves the row, so a deactivated member still satisfies the read policy and receives vote/justification/weight rows rendered by the panel."
+ },
+ {
+  "id": "e6fb6b8f",
+  "full_id": "lov_finding_50001ba0e6fb6b8f",
+  "level": "warn",
+  "name": "Staff who propose addresses can attach out-of-scope records",
+  "subject": "public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)",
+  "details": "Entry: A signed-in user can call the function granted to the authenticated database role with chosen address_id, subject_kind, subject_id, and usage details. It calls public.address_require('propose'), whose check requires a general permission but does not check the chosen target's scope.\nOperation: INSERT a new address usage association using the supplied address and subject identifiers.\nImpact: The INSERT persists an address_usages row for a caller-supplied subject that survives the request and is later returned to in-scope users through the address_usages_read policy (address_usage_visible) and address_common_matches.\n\nLocation: public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)"
+ },
+ {
+  "id": "1f4c2dd8",
+  "full_id": "lov_finding_6768a8e01f4c2dd8",
+  "level": "warn",
+  "name": "Anyone with apply permission can add address links anywhere",
+  "subject": "public.address_project_sources()",
+  "details": "Entry: An authenticated user with the entity-structure apply permission can invoke this function; its only gate checks that action, then the batch processes source rows without checking the user's regulatory scope for each subject.\nOperation: The batch calls address_usage_propose for each source subject, including subjects outside the user's regulatory scope.\nImpact: Each propose call inserts a durable address_usages row under SECURITY DEFINER (owner bypasses RLS); the subject guard only checks existence, not caller scope, so PROPOSED links persist for subjects outside the caller's regulatory area.\n\nLocation: public.address_project_sources()"
+ },
+ {
+  "id": "68e1cd99",
+  "full_id": "lov_finding_7671586368e1cd99",
+  "level": "warn",
+  "name": "Applicants can skip required information requests",
+  "subject": "public.application_rfi_responses",
+  "details": "Entry: An applicant controls the response text in the application response form; the form passes an empty value to the granted public.application_rfi_submit_response function, which permits the applicant to mutate the application.\nOperation: Sets the RFI item's response_status to responded even when the inserted response text is null.\nImpact: Empty caller input still produces a durable application_rfi_responses row, a durable response_status='responded' write on application_rfi_items, RFI status='responded', and resumed_at=now() on the paused approval step, lifting the SLA pause and advancing review without the requested evidence.\n\nLocation: public.application_rfi_responses"
+ },
+ {
+  "id": "9957626b",
+  "full_id": "lov_finding_7e9b23908d658dee_9957626b",
+  "level": "warn",
+  "name": "Address staff can attach links outside their scope",
+  "subject": "public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)",
+  "details": "Entry: An authenticated user with the propose permission supplies the address and subject identifiers to this callable function; it checks only the general propose permission, not whether the user may act on those targets.\nOperation: Inserts a new address-usage row with the supplied address and subject identifiers without checking the caller's scope for either target.\nImpact: The SECURITY DEFINER insert at line 316 persists an address_usages row (approval_status PROPOSED) for a caller-chosen address and subject, a durable write into a shared table other staff read.\n\nLocation: public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)"
+ },
+ {
+  "id": "9af11e37",
+  "full_id": "lov_finding_7e9b23908d658dee_9af11e37",
+  "level": "warn",
+  "name": "Address proposers can link another entity's address",
+  "subject": "public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)",
+  "details": "Entry: A signed-in user with the propose permission supplies an address ID and subject ID to this callable function; its only authorization gate checks the user's general propose permission, not access to those targets.\nOperation: Insert a proposed address-usage row linked to the supplied address and subject identifiers.\nImpact: The INSERT writes a durable address_usages row (PROPOSED) naming the caller-supplied address and subject; the address_usages_read policy then exposes it to staff scoped to the victim subject, misrepresenting that entity's addresses.\n\nLocation: public.address_usage_propose(uuid,text,uuid,text,date,text,uuid,text)"
+ },
+ {
+  "id": "f22b925f",
+  "full_id": "lov_finding_80d5dd5ef22b925f",
+  "level": "warn",
+  "name": "A correspondence participant can fake another user's attachment",
+  "subject": "public.add_correspondence_attachment(uuid,text,text,int4,text,uuid)",
+  "details": "Entry: A signed-in user who can access a thread invokes the attachment-adding function with that authorized thread and a message identifier belonging to another thread; the function checks only visibility of the supplied thread, not whether the message belongs to it.\nOperation: Insert an attachment row with the supplied message identifier without checking that the message belongs to the authorized thread.\nImpact: The SECURITY DEFINER insert durably stores the caller-supplied message_id on an attachment row, and the export manifest aggregates attachments by 'WHERE a.message_id = m.id' with no thread filter, so the caller-chosen file name is rendered into a different thread's export by another user.\n\nLocation: public.add_correspondence_attachment(uuid,text,text,int4,text,uuid)"
+ },
+ {
+  "id": "61c24b4f",
+  "full_id": "lov_finding_959075d461c24b4f",
+  "level": "warn",
+  "name": "A deactivated committee member can still read committee votes",
+  "subject": "fp_committee_votes reads after member deactivation",
+  "details": "Entry: A former committee member can run the app's vote query for their committee after an administrator calls fp_committee_member_set_active to set that member inactive; authenticated users have SELECT privileges on the vote table.\nOperation: The client selects vote rows, and the applicable read policy checks committee membership by user ID without requiring the member to remain active.\nImpact: The committee read policy gates vote rows on stored committee membership only; fp_committee_member_set_active flips is_active, which the SELECT policy never evaluates, so a deactivated member's session still selects every vote row in that committee.\n\nLocation: fp_committee_votes reads after member deactivation"
+ },
+ {
+  "id": "cc0ad5bb",
+  "full_id": "lov_finding_9d75d5e9cc0ad5bb",
+  "level": "warn",
+  "name": "Former entity members can still read return review comments",
+  "subject": "",
+  "details": "Entry: The signed-in review screen queries comments for a selected return; the database read policy calls public.can_access_review_entity with the signed-in user's identity.\nOperation: public.can_access_review_entity returns true for a return's creator even when no current entity membership exists.\nImpact: The hook selects durable review_comments rows; the RLS SELECT policy authorizes them solely through can_access_review_entity, whose 'return' branch accepts returns_filed.created_by without any current membership test, so the durable rows are still returned after entity access is revoked."
+ },
+ {
+  "id": "5bedaeeb",
+  "full_id": "lov_finding_a062cdc55bedaeeb",
+  "level": "warn",
+  "name": "Any report creator can mark their own AI insights accepted",
+  "subject": "public.ai_insights",
+  "details": "Entry: A signed-in user with report_management.create can insert an AI insight directly; the insert policy does not constrain review_status or require a separate reviewer.\nOperation: A direct database INSERT can set a new insight's review_status to accepted.\nImpact: Policy ai_insights_insert admits report_management.create holders to INSERT any column values, so a row is durably written with caller-chosen review_status='accepted'/reviewer_id; useAiInsights then reads it and AiInsightsHub renders the accepted badge and suppresses the pending-only review controls.\n\nLocation: public.ai_insights"
+ },
+ {
+  "id": "089e96a6",
+  "full_id": "lov_finding_bce6364c089e96a6",
+  "level": "error",
+  "name": "Any settings editor can mark screening providers verified",
+  "subject": "public.integration_connections",
+  "details": "Entry: An authenticated user with settings edit permission can directly update integration_connections, including provider_verified; the write policy has no independent verification requirement for that field.\nOperation: Set provider_verified to true on a screening provider connection.\nImpact: invokeIntegration still derives executionMode 'real' from the caller-writable connection.provider_verified flag, and mapProviderResult then omits the SANDBOX state so a zero-hit mock response is recorded as SUCCESS_NO_MATCH, a conclusive provider state consumed as a clean screening outcome.\n\nLocation: public.integration_connections"
+ },
+ {
+  "id": "b0e5fa43",
+  "full_id": "lov_finding_bfa2cfbeb0e5fa43",
+  "level": "warn",
+  "name": "Any signed-in user can expire every overdue license",
+  "subject": "mark_expired_licenses",
+  "details": "Entry: The scheduled database function is granted to every signed-in user, and the function performs the global expiry sweep without checking the invoking identity or a scheduler credential.\nOperation: Updates every active license whose validity date has passed.\nImpact: The function performs a global UPDATE of public.licenses setting status='expired' and updated_at for every overdue row, a durable write outside the scheduled run.\n\nLocation: mark_expired_licenses"
+ },
+ {
+  "id": "1f9f3e2c",
+  "full_id": "lov_finding_dece51d4146abb78_1f9f3e2c",
+  "level": "error",
+  "name": "Signed-in viewers can mark complaints as duplicates",
+  "subject": "public.complaint_duplicate_pairs",
+  "details": "Entry: A signed-in user can call confirm_complaint_duplicate with chosen pair and parent IDs. Its guard calls public.has_complaint_perm with view_all, and public.has_complaint_perm maps view_all to ordinary complaint view access.\nOperation: Set a complaint's parent and mark its status as duplicate after a view-only permission check.\nImpact: The definer function's UPDATE durably sets public.complaints.status='duplicate' and parent_complaint_id (plus pair status='confirmed', decided_by) from caller-supplied pair/parent ids, bypassing RLS as postgres; this removes a complaint from review and is an authoritative record change, not a response-only effect.\n\nLocation: public.complaint_duplicate_pairs"
+ },
+ {
+  "id": "55c4716f",
+  "full_id": "lov_finding_e6a48410e5332d0a_55c4716f",
+  "level": "warn",
+  "name": "Any signed-in user can check another user's review access",
+  "subject": "public._assert_review_action(uuid,text,uuid,uuid,uuid,text)",
+  "details": "Entry: Any authenticated user can directly invoke this database function and supply another user's ID, entity, and review action.\nOperation: Check review-entity access for the supplied user ID; the function reports whether that ID passes the check through distinguishable results.\nImpact: Distinct exceptions (REVIEW_FORBIDDEN_ENTITY at 154, REVIEW_FORBIDDEN_ACTION at 167) versus silent success form an oracle over another user's entity access, dynamic-role membership and step/action permission under definer privileges; no row content, write or external effect, and target UUIDs must be known.\n\nLocation: public._assert_review_action(uuid,text,uuid,uuid,uuid,text)"
+ }
+]

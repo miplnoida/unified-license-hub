@@ -7,6 +7,7 @@ import {
   DEFAULT_FROM_EMAIL,
   DEFAULT_FROM_NAME,
   isValidRecipient,
+  originBlock,
 } from "../_shared/email-provider.ts";
 
 const corsHeaders = {
@@ -44,7 +45,8 @@ serve(async (req) => {
     if (userErr || !userData?.user) return json({ success: false, error: "Unauthorized" });
 
     const body = await req.json().catch(() => ({}));
-    const to: string = body?.to || userData.user.email || "";
+    // A test message goes only to the signed-in sender's own account address.
+    const to: string = userData.user.email || "";
     if (!isValidRecipient(to)) return json({ success: false, error: "Invalid recipient address" });
 
     // E4-B1: test sends pass the same origin gate as every other email.

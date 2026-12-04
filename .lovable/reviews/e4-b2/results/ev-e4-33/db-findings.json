@@ -1,0 +1,404 @@
+[
+ {
+  "id": "lov_db_function_definer_executable_v1_300d6010b2bb4c75",
+  "level": "warn",
+  "name": "Caller input shapes the commands rule_inventory_search runs",
+  "details": "Function public.rule_inventory_search(text, text, text, text, text, text, text, text, timestamptz, timestamptz, text, text, int4, int4) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.rule_inventory_search(text, text, text, text, text, text, t"
+ },
+ {
+  "id": "lov_db_function_definer_executable_v1_577e6bceffc16b33",
+  "level": "warn",
+  "name": "Caller input shapes the commands config_retire runs",
+  "details": "Function public.config_retire(text, uuid, text, bool) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.config_retire(text, uuid, text, bool) FROM PUBLIC, anon, authenticated; Stop building SQL from caller input. Keep it only if everyone it is o"
+ },
+ {
+  "id": "lov_db_function_definer_executable_v1_63e69db2a2bf13fe",
+  "level": "warn",
+  "name": "Caller input shapes the commands a database function runs",
+  "details": "Function public.rdm_retire_metadata(text, uuid, uuid) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.rdm_retire_metadata(text, uuid, uuid) FROM PUBLIC, anon, authenticated; Stop building SQL from caller input. Keep it only if everyone it is o"
+ },
+ {
+  "id": "lov_db_function_definer_executable_v1_85b6eeeabad8ddc4",
+  "level": "warn",
+  "name": "Caller input shapes the commands a database function runs",
+  "details": "Function public.rdm_save_metadata(text, jsonb, uuid) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.rdm_save_metadata(text, jsonb, uuid) FROM PUBLIC, anon, authenticated; Stop building SQL from caller input. Keep it only if everyone it is ope"
+ },
+ {
+  "id": "lov_db_function_definer_executable_v1_a084a0b2f16c58bd",
+  "level": "warn",
+  "name": "Caller input shapes the commands config_save runs",
+  "details": "Function public.config_save(text, jsonb, uuid, text) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.config_save(text, jsonb, uuid, text) FROM PUBLIC, anon, authenticated; Stop building SQL from caller input. Keep it only if everyone it is ope"
+ },
+ {
+  "id": "lov_db_function_definer_executable_v1_a68532a04a7bfefb",
+  "level": "warn",
+  "name": "Caller input shapes the commands a database function runs",
+  "details": "Function public.rdm_delete_metadata(text, uuid, uuid) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.rdm_delete_metadata(text, uuid, uuid) FROM PUBLIC, anon, authenticated; Stop building SQL from caller input. Keep it only if everyone it is o"
+ },
+ {
+  "id": "lov_db_function_definer_executable_v1_b367d64fa7a99c4e",
+  "level": "warn",
+  "name": "Caller input shapes the commands a database function runs",
+  "details": "Function public.rdm_promote_default_policy(text, uuid) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.rdm_promote_default_policy(text, uuid) FROM PUBLIC, anon, authenticated; Stop building SQL from caller input. Keep it only if everyone it is"
+ },
+ {
+  "id": "lov_db_function_definer_executable_v1_bdd9f729a2c1a7ca",
+  "level": "warn",
+  "name": "Caller input shapes the commands config_delete runs",
+  "details": "Function public.config_delete(text, uuid, text) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.config_delete(text, uuid, text) FROM PUBLIC, anon, authenticated; Stop building SQL from caller input. Keep it only if everyone it is open to is me"
+ },
+ {
+  "id": "lov_db_function_definer_executable_v1_d5584b59f93e0f5f",
+  "level": "warn",
+  "name": "Stored data decides which commands accept_review_suggestion runs",
+  "details": "Function public.accept_review_suggestion(uuid) is SECURITY DEFINER and authenticated can EXECUTE it, so it runs with its owner's privileges and bypasses row level security for every caller. Its body runs EXECUTE on SQL assembled at run time. If your app calls it from client code, make it SECURITY INVOKER and add the table access rules it needs, or make it answer only about the signed-in user (auth.uid()). If only server-side code (edge functions, the service role) calls it, or nothing does, revoke client access: REVOKE EXECUTE ON FUNCTION public.accept_review_suggestion(uuid) FROM PUBLIC, anon, authenticated; Do not run SQL read from table rows with the owner's privileges. Keep it only if ev"
+ },
+ {
+  "id": "lov_db_rls_authenticated_only_v1_a9f289b6d889dab2",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in party_kinds",
+  "details": "Policy \"party_kinds_read_internal\" on table public.party_kinds: its USING clause (auth.uid() IS NOT NULL) only checks that a user is signed in, so every signed-in user can read every row, and sign-up is open (disable_signup is off with no before-user-created hook), so any caller holding the project's anon key can create an account through the auth API, even when the app's website is private \u2014 the policy is effectively public. Scope the policy to the caller's rows, or keep it only if the data is meant to be shared across all users.\n\nLocation: public|party_kinds"
+ },
+ {
+  "id": "lov_db_rls_authenticated_only_v1_d0d0f1ffcbf3572f",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"component type catalogue readable by authenticated staff\" on table public.supervisory_policy_component_type: its USING clause (auth.uid() IS NOT NULL) only checks that a user is signed in, so every signed-in user can read every row, and sign-up is open (disable_signup is off with no before-user-created hook), so any caller holding the project's anon key can create an account through the auth API, even when the app's website is private \u2014 the policy is effectively public. Scope the policy to the caller's rows, or keep it only if the data is meant to be shared across all users.\n\nLocation: public|supervisory_policy_component_type"
+ },
+ {
+  "id": "lov_db_rls_authenticated_only_v1_ff5bf954229299f0",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"domain component requirement floor readable by staff\" on table public.supervisory_policy_domain_component_requirement: its USING clause (auth.uid() IS NOT NULL) only checks that a user is signed in, so every signed-in user can read every row, and sign-up is open (disable_signup is off with no before-user-created hook), so any caller holding the project's anon key can create an account through the auth API, even when the app's website is private \u2014 the policy is effectively public. Scope the policy to the caller's rows, or keep it only if the data is meant to be shared across all users.\n\nLocation: public|supervisory_policy_domain_component_requirement"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_008d67e2cf13bc95",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in fee_configurations",
+  "details": "Policy \"Anyone can read fees\" on table public.fee_configurations: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|fee_configurations"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_07cec7488bc459a7",
+  "level": "info",
+  "name": "Anyone can read every record in regulated_activity_catalogue",
+  "details": "Policy \"regulated_activity_read\" on table public.regulated_activity_catalogue: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|regulated_activity_catalogue"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_095a76bc73c35027",
+  "level": "info",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"Signed-in users can read the workflow vocabulary\" on table public.application_workflow_vocabulary: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|application_workflow_vocabulary"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_15863201b8b88e03",
+  "level": "warn",
+  "name": "Anyone can read every record in complaint_public_intake_config",
+  "details": "Policy \"cpic_public_read\" on table public.complaint_public_intake_config: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|complaint_public_intake_config"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_15b52eec0c9e1577",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in field_conditions",
+  "details": "Policy \"Anyone reads field conditions\" on table public.field_conditions: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|field_conditions"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_1e845341fea6da4f",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in fee_rules",
+  "details": "Policy \"Anyone reads fee rules\" on table public.fee_rules: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|fee_rules"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_21d56cfd3cb34cbb",
+  "level": "info",
+  "name": "Whoever signs up can read every record in report_option_sets",
+  "details": "Policy \"report_option_sets read\" on table public.report_option_sets: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|report_option_sets"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_24b76a26d7369439",
+  "level": "info",
+  "name": "Whoever signs up can read every record in regulators",
+  "details": "Policy \"Authenticated users can read regulators\" on table public.regulators: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|regulators"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_299780c8751ae49d",
+  "level": "warn",
+  "name": "Anyone can read every record in complaint_intake_rules",
+  "details": "Policy \"intake_rules_read_all\" on table public.complaint_intake_rules: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|complaint_intake_rules"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_330f770a74eaa1f3",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in forms",
+  "details": "Policy \"Authenticated read forms\" on table public.forms: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|forms"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_37543379d1d303f5",
+  "level": "info",
+  "name": "Whoever signs up can read every record in sub_sectors",
+  "details": "Policy \"Authenticated read sub_sectors\" on table public.sub_sectors: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nPolicy \"Public read sub_sectors\" on table public.sub_sectors: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|sub_sectors"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_3b0deacebf90231c",
+  "level": "info",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"onboarding_stage_catalogue_read\" on table public.onboarding_stage_catalogue: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|onboarding_stage_catalogue"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_499c2310de54a5a3",
+  "level": "info",
+  "name": "Whoever signs up can read every record in currencies",
+  "details": "Policy \"currencies readable\" on table public.currencies: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|currencies"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_4f89d2d92eaf9475",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in return_configurations",
+  "details": "Policy \"return_configurations_read\" on table public.return_configurations: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|return_configurations"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_4f9edef280e8b677",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in form_versions",
+  "details": "Policy \"Anyone reads form versions\" on table public.form_versions: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|form_versions"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_5361f70dbf7d0145",
+  "level": "info",
+  "name": "Whoever signs up can read every record in categories",
+  "details": "Policy \"Authenticated read categories\" on table public.categories: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nPolicy \"Public read categories\" on table public.categories: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|categories"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_577081c699ae78b9",
+  "level": "info",
+  "name": "Anyone can read every record in sectors",
+  "details": "Policy \"Anyone can read sectors\" on table public.sectors: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|sectors"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_58480a0c68fbacb2",
+  "level": "warn",
+  "name": "Anyone can read every record in registry_publication_policies",
+  "details": "Policy \"rpp_read\" on table public.registry_publication_policies: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|registry_publication_policies"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_5b5f5522ead75d2a",
+  "level": "info",
+  "name": "Whoever signs up can read every record in document_categories",
+  "details": "Policy \"document_categories_read\" on table public.document_categories: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|document_categories"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_6112a54414f95c90",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in form_fields",
+  "details": "Policy \"Anyone reads form fields\" on table public.form_fields: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|form_fields"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_685d6e1845b87f7d",
+  "level": "info",
+  "name": "Whoever signs up can read every record in countries",
+  "details": "Policy \"Auth read countries\" on table public.countries: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nPolicy \"Public read countries\" on table public.countries: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|countries"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_68a1be6402faa6f9",
+  "level": "info",
+  "name": "Whoever signs up can read every record in sector_alias_map",
+  "details": "Policy \"Authenticated users can read sector alias map\" on table public.sector_alias_map: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|sector_alias_map"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_6a087236f3047c35",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in return_templates",
+  "details": "Policy \"return_templates_read\" on table public.return_templates: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|return_templates"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_6c2aaf9d9dce937c",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"auth read scoring config\" on table public.complaint_duplicate_scoring_config: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|complaint_duplicate_scoring_config"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_7280da42b0cb0328",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in late_fee_penalty_tiers",
+  "details": "Policy \"Auth read penalty tiers\" on table public.late_fee_penalty_tiers: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|late_fee_penalty_tiers"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_72f9bb6c5fd8aa29",
+  "level": "info",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"Authenticated read calendar profiles\" on table public.business_calendar_profiles: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|business_calendar_profiles"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_770f453f11d023f5",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in prudential_thresholds",
+  "details": "Policy \"prudential_thresholds_read\" on table public.prudential_thresholds: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|prudential_thresholds"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_7a92da5601b1d544",
+  "level": "info",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"Authenticated read holidays\" on table public.business_calendar_holidays: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|business_calendar_holidays"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_806ee8aab6f1d254",
+  "level": "info",
+  "name": "Anyone can read every record in common_sector_families",
+  "details": "Policy \"common_sector_families_read\" on table public.common_sector_families: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|common_sector_families"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_827df33a01f5e0c5",
+  "level": "info",
+  "name": "Anyone can read every record in classification_business_types",
+  "details": "Policy \"cbt_read\" on table public.classification_business_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|classification_business_types"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_83ec485f22582097",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in return_types",
+  "details": "Policy \"return_types_read\" on table public.return_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|return_types"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_8e440495fab84aa3",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"Signed-in users read package\" on table public.system_subscription_package: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|system_subscription_package"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_8e71fb6a86f4e02b",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"return_notification_templates_read\" on table public.return_notification_templates: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|return_notification_templates"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_8f30cb5f217f5b9c",
+  "level": "info",
+  "name": "Whoever signs up can read every record in states",
+  "details": "Policy \"Auth read states\" on table public.states: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nPolicy \"Public read states\" on table public.states: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|states"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_9d6c2043698ad4e7",
+  "level": "warn",
+  "name": "Anyone can read every record in complaint_status_catalogue",
+  "details": "Policy \"Anyone can read status catalogue\" on table public.complaint_status_catalogue: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|complaint_status_catalogue"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_a3fd7bd60b2f5ff6",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"Anyone reads field dependencies\" on table public.form_field_dependencies: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|form_field_dependencies"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_a418ae3d51c82f06",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in late_fee_structures",
+  "details": "Policy \"Auth read late fees\" on table public.late_fee_structures: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|late_fee_structures"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_a51f7c7a27551b3a",
+  "level": "info",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"request types readable\" on table public.regulatory_request_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|regulatory_request_types"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_b7cb27daeb0da83e",
+  "level": "info",
+  "name": "Whoever signs up can read every record in document_types",
+  "details": "Policy \"document_types_read\" on table public.document_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|document_types"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_bad6f4331e82c67a",
+  "level": "info",
+  "name": "Whoever signs up can read every record in classification_aliases",
+  "details": "Policy \"classification_aliases_read\" on table public.classification_aliases: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|classification_aliases"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_bfafb2d752049b08",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in complaint_types",
+  "details": "Policy \"Anyone reads complaint types\" on table public.complaint_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|complaint_types"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_c13f9ad5c737611d",
+  "level": "info",
+  "name": "Whoever signs up can read every record in fee_types",
+  "details": "Policy \"Authenticated read fee types\" on table public.fee_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|fee_types"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_c264c5c0a7df7d4c",
+  "level": "info",
+  "name": "Whoever signs up can read every record in fx_rates",
+  "details": "Policy \"fx rates readable\" on table public.fx_rates: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|fx_rates"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_c43daddeb57b74a4",
+  "level": "info",
+  "name": "Whoever signs up can read every record in report_status_options",
+  "details": "Policy \"report_status_options read\" on table public.report_status_options: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|report_status_options"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_c59f220b16762855",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in return_cutoff_config",
+  "details": "Policy \"return_cutoff_config_read\" on table public.return_cutoff_config: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|return_cutoff_config"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_c7b9a84d7ff5398d",
+  "level": "info",
+  "name": "Whoever signs up can read every record in monetary_configs",
+  "details": "Policy \"monetary config readable\" on table public.monetary_configs: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|monetary_configs"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_ce6d436171def524",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in master_data_types",
+  "details": "Policy \"Auth read master data types\" on table public.master_data_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nPolicy \"Public read master data types\" on table public.master_data_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|master_data_types"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_ddc734f47af0000b",
+  "level": "info",
+  "name": "Whoever signs up can read every record in this table",
+  "details": "Policy \"entity_membership_status_catalogue_read\" on table public.entity_membership_status_catalogue: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|entity_membership_status_catalogue"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_e84214287abaff5e",
+  "level": "info",
+  "name": "Whoever signs up can read every record in services",
+  "details": "Policy \"Authenticated read services\" on table public.services: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|services"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_f3b41ce78807a72f",
+  "level": "info",
+  "name": "Whoever signs up can read every record in ownership_types",
+  "details": "Policy \"ownership types readable\" on table public.ownership_types: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|ownership_types"
+ },
+ {
+  "id": "lov_db_rls_tautology_permissive_v1_f7074c8ebb5ac5b5",
+  "level": "warn",
+  "name": "Whoever signs up can read every record in master_data_items",
+  "details": "Policy \"Auth read master data items\" on table public.master_data_items: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nPolicy \"Public read master data items\" on table public.master_data_items: its USING (true) clause lets every row through for SELECT. Replace it with a real predicate (e.g. auth.uid() = user_id), or keep it only if the data is meant to be public.\n\nLocation: public|master_data_items"
+ },
+ {
+  "id": "lov_db_storage_objects_owner_unbound_v1_19810a700089752f",
+  "level": "info",
+  "name": "A rule lets anyone list files in branding-assets",
+  "details": "Policy \"Anyone can read branding assets\" on storage.objects: its USING clause allows SELECT for client roles without tying rows to the caller (no auth.uid() binding), so every caller it covers can read every object it matches. Intended for public buckets (avatars, product images); for per-user files bind reads to their owner: owner_id = (select auth.uid()::text).\n\nLocation: storage|objects|Anyone can read branding assets"
+ },
+ {
+  "id": "lov_db_storage_objects_owner_unbound_v1_64e81ee9a1233ed3",
+  "level": "warn",
+  "name": "A file storage rule does not tie files to who uploaded them",
+  "details": "Policy \"Authenticated registration uploads\" on storage.objects: its WITH CHECK clause allows INSERT for client roles without tying rows to the caller (no auth.uid() binding), so every caller it covers can modify every object it matches. Bind writes to their owner: owner_id = (select auth.uid()::text), or (storage.foldername(name))[1] = (select auth.uid()::text) for folder-per-user layouts.\n\nLocation: storage|objects|Authenticated registration uploads"
+ },
+ {
+  "id": "lov_db_storage_objects_owner_unbound_v1_788428cbc75da7a9",
+  "level": "info",
+  "name": "A rule lets anyone list files in avatars",
+  "details": "Policy \"Avatars are publicly readable\" on storage.objects: its USING clause allows SELECT for client roles without tying rows to the caller (no auth.uid() binding), so every caller it covers can read every object it matches. Intended for public buckets (avatars, product images); for per-user files bind reads to their owner: owner_id = (select auth.uid()::text).\n\nLocation: storage|objects|Avatars are publicly readable"
+ },
+ {
+  "id": "lov_db_storage_objects_owner_unbound_v1_b75e4b0fd8c9af69",
+  "level": "warn",
+  "name": "A rule lets anyone add files to secure-documents",
+  "details": "Policy \"Allow anon registration uploads\" on storage.objects: its WITH CHECK clause allows INSERT for client roles without tying rows to the caller (no auth.uid() binding), so every caller it covers can modify every object it matches. Bind writes to their owner: owner_id = (select auth.uid()::text), or (storage.foldername(name))[1] = (select auth.uid()::text) for folder-per-user layouts.\n\nLocation: storage|objects|Allow anon registration uploads"
+ }
+]

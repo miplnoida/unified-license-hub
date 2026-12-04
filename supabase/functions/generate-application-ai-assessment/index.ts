@@ -15,6 +15,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { computeDataIntegrity } from "./dataIntegrity.ts";
 import { logIntegration } from "../_shared/integration-log.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { fileScopeDecision } from "../_shared/recordScope.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -248,11 +249,40 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Invalid JSON body" }, 400);
     }
     const application_id = body.application_id;
-    inboundAssessmentId = body.assessment_id || null;
+    const requestedAssessmentId = typeof body.assessment_id === "string" && body.assessment_id ? body.assessment_id : null;
     if (!application_id || typeof application_id !== "string") {
-      await failPending("application_id is required");
       return jsonResponse({ error: "application_id is required" }, 400);
     }
+
+    // A signed-in caller may only act on an application, and an assessment of that
+    // application, that their own access lets them read. Nothing is written before this.
+    if (!callerIsServiceRole) {
+      const scopeClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const applicationScope = await fileScopeDecision(
+        (id) => scopeClient.from("applications").select("id").eq("id", id).maybeSingle(),
+        application_id,
+      );
+      if (applicationScope !== "allowed") {
+        return jsonResponse({ error: "Forbidden", code: "APPLICATION_OUT_OF_SCOPE" }, 403);
+      }
+      if (requestedAssessmentId) {
+        const assessmentScope = await fileScopeDecision(
+          (id) => scopeClient.from("application_ai_assessments").select("id").eq("id", id).eq("application_id", application_id).maybeSingle(),
+          requestedAssessmentId,
+        );
+        if (assessmentScope !== "allowed") {
+          return jsonResponse({ error: "Forbidden", code: "ASSESSMENT_OUT_OF_SCOPE" }, 403);
+        }
+      }
+    } else if (requestedAssessmentId) {
+      const { data: owned } = await adminClient
+        .from("application_ai_assessments").select("id")
+        .eq("id", requestedAssessmentId).eq("application_id", application_id).maybeSingle();
+      if (!owned) return jsonResponse({ error: "Invalid assessment context" }, 400);
+    }
+    inboundAssessmentId = requestedAssessmentId;
 
     // Load application + adjacent data using the service role client.
     const { data: app, error: appErr } = await adminClient

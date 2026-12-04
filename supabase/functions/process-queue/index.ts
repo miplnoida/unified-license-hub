@@ -169,7 +169,7 @@ serve(async (req) => {
 
 async function processEmailJob(supabase: any, job: QueueJob) {
   const { recipient_email, subject, body, template_id } = job.payload as any;
-  console.log(`[EMAIL JOB ${job.id}] Sending to ${recipient_email}: ${subject}`);
+  console.log(`[EMAIL JOB ${job.id}] Sending email`);
   // Integration point for Resend/SendGrid/SMTP
   // For now, log and mark delivered
   if (template_id) {

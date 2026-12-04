@@ -8,6 +8,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
  */
 import { requireUserPermission, jsonResponse, corsHeaders } from '../_shared/authz.ts';
 import { logIntegration } from '../_shared/integration-log.ts';
+import { checkDestination } from '../_shared/safeDestination.ts';
 
 Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
@@ -50,6 +51,9 @@ Deno.serve(async (req) => {
         : 'No endpoint URL configured for this connection.';
     } else if (conn.requires_credentials && !cred?.secret_ref) {
       message = 'No credential configured — connection cannot be probed.';
+    } else if (!(await checkDestination(conn.base_url)).ok) {
+      // Only public https destinations are probed; internal and private addresses are refused.
+      message = 'Endpoint address is not allowed: use a public https address.';
     } else {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeout);

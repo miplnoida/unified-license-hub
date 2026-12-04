@@ -1,4 +1,5 @@
 import { withSecondFactor } from "../_shared/secondFactorGate.ts";
+import { isOriginAllowed } from "../_shared/cors.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
@@ -199,10 +200,12 @@ export async function handler(req: Request): Promise<Response> {
       if (reviewerProfile?.full_name) reviewer_name = String(reviewerProfile.full_name);
       else if (reviewerProfile?.email) reviewer_name = String(reviewerProfile.email);
 
+      // Links in notices use the configured site address. The request's own Origin is
+      // used only when no site address is configured and it is one of the app's known hosts.
+      const requestOrigin = req.headers.get("origin");
       const origin =
-        req.headers.get("origin") ||
-        req.headers.get("referer")?.replace(/\/[^/]*$/, "") ||
         Deno.env.get("APP_BASE_URL") ||
+        (requestOrigin && isOriginAllowed(requestOrigin) ? requestOrigin : "") ||
         "";
 
       // Only actions that genuinely require applicant input carry an action

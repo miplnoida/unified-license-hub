@@ -62,7 +62,8 @@ export default function EmailSmsSettings() {
   useEffect(() => { setHasSavedApiKey(!!smsSecretPresent); }, [smsSecretPresent]);
 
   useEffect(() => {
-    if (!testTo && user?.email) setTestTo(user.email);
+    // Test messages go only to the signed-in person's own account address.
+    if (user?.email && testTo !== user.email) setTestTo(user.email);
   }, [user, testTo]);
 
   const updateEmail = <K extends keyof EmailSmsSettingsT['email']>(k: K, v: EmailSmsSettingsT['email'][K]) =>
@@ -351,11 +352,13 @@ export default function EmailSmsSettings() {
             )}
             <div className="md:col-span-2 border-t pt-4 space-y-2">
               <Label>Test Recipient Email</Label>
+              <p id="test-recipient-note" className="text-xs text-muted-foreground">Test messages are sent only to your own account email address.</p>
               <div className="flex gap-2">
                 <Input
                   type="email"
                   value={testTo}
-                  onChange={(e) => setTestTo(e.target.value)}
+                  readOnly
+                  aria-describedby="test-recipient-note"
                   placeholder="recipient@example.com"
                   className="max-w-md"
                 />
@@ -478,11 +481,13 @@ export default function EmailSmsSettings() {
 
             <div className="md:col-span-2 border-t pt-4 space-y-2">
               <Label>Test Recipient Email</Label>
+              <p id="test-recipient-note" className="text-xs text-muted-foreground">Test messages are sent only to your own account email address.</p>
               <div className="flex gap-2">
                 <Input
                   type="email"
                   value={testTo}
-                  onChange={(e) => setTestTo(e.target.value)}
+                  readOnly
+                  aria-describedby="test-recipient-note"
                   placeholder="recipient@example.com"
                   className="max-w-md"
                 />
