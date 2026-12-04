@@ -1,3 +1,5 @@
+export const PENDING_DESTINATIONS_KEY = ['integration-pending-destinations'] as const;
+
 /** Host of an https address, lower-cased; null when the address is not a plain https address. */
 export function destinationHost(raw: string | null | undefined): string | null {
   const m = /^https:\/\/([^/:?#\s]+)/i.exec((raw ?? '').trim());

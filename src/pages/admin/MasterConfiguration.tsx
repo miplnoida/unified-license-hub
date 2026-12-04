@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -121,7 +122,7 @@ export default function MasterConfiguration() {
     const name = list.find((r: any) => r.id === id)?.name ?? `this ${singular[entity]}`;
     const res = await Swal.fire({
       title: `Delete ${singular[entity]}?`,
-      html: `<div style="text-align:left"><b>${name}</b> will be permanently removed.<br/><br/>This action cannot be undone.</div>`,
+      html: `<div style="text-align:left"><b>${escapeHtml(name)}</b> will be permanently removed.<br/><br/>This action cannot be undone.</div>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, delete',

@@ -5,7 +5,8 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 //   GET  ?action=types                   -> active complaint types
 //   GET  ?action=taxonomy                -> products / channels for structured capture
 //   GET  ?action=entities&q=             -> currently and previously regulated businesses
-//   POST { action: "track", ... }        -> redacted tracking (reference + access code, or legacy email)
+//   POST { action: "track", ... }        -> redacted tracking (reference + access code only)
+//   POST { action: "request_code", ... } -> issue a code to the address on the complaint (uniform answer)
 //   POST { ...complaint }               -> lodge a complaint via the governed RPC
 //
 // MC-01 boundary rule: this function is a transport and security boundary only.
@@ -18,11 +19,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
 import { screenRespondents } from "./respondentIdentity.ts";
+import { buildAccessCodeEmail } from "./accessCodeEmail.ts";
+import { originHoldCode, resolveEmailOrigin } from "../_shared/qa-suppression.ts";
+import { loadEmailDeliveryConfig, sendEmailWithFallback } from "../_shared/email-provider.ts";
+import { logIntegration } from "../_shared/integration-log.ts";
 markPublicFunction('Public consumer market-conduct complaint intake and tracking');
 
 const MAX_PER_CONTACT_PER_HOUR = 5;
 const MAX_PER_IP_PER_HOUR = 10;
 const MAX_TRACK_ATTEMPTS_PER_HOUR = 20;
+const MAX_CODE_REQUESTS_PER_HOUR = 5;
 const DEFAULT_MAX_ATTACHMENTS = 5;
 const DEFAULT_MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 const ATTACHMENT_BUCKET = "secure-documents";
@@ -256,16 +262,77 @@ Deno.serve(async (req) => {
         await admin.from("public_intake_events").insert({ kind: "complaint_track", ip_hash: ipHash });
       }
 
-      if (reference.length < 4 || (!accessCode && !email)) return json({ found: false });
+      // An email address is not a tracking credential: only the access code opens a complaint.
+      if (reference.length < 4 || !accessCode) return json({ found: false });
 
       const { data, error } = await admin.rpc("get_public_complaint_tracking_v2", {
         p_reference: reference,
-        p_access_code: accessCode || null,
-        p_email: email || null,
+        p_access_code: accessCode,
+        p_email: null,
       });
       // Uniform failure response: never disclose whether a complaint exists.
       if (error) return json({ found: false });
       return json(data ?? { found: false });
+    }
+
+    // ================= request a tracking access code =================
+    // The code goes only to the address already on the complaint, and the answer is the same
+    // whether or not the reference and address match anything.
+    if (clean(body.action, 32) === "request_code") {
+      const reference = clean(body.reference, 64);
+      const email = clean(body.email, 200).toLowerCase();
+      const uniform = { ok: true };
+
+      if (ipHash) {
+        const { count } = await admin
+          .from("public_intake_events")
+          .select("id", { count: "exact", head: true })
+          .eq("kind", "complaint_code_request")
+          .eq("ip_hash", ipHash)
+          .gte("created_at", since);
+        if ((count || 0) >= MAX_CODE_REQUESTS_PER_HOUR) return json({ ok: false, error: "rate_limited" }, 429);
+        await admin.from("public_intake_events").insert({ kind: "complaint_code_request", ip_hash: ipHash });
+      }
+      if (reference.length < 4 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(uniform);
+
+      const { data: issued, error: issueErr } = await admin.rpc("complaint_tracking_code_request", {
+        p_reference: reference, p_email: email,
+      });
+      if (issueErr || !issued || (issued as any).issue !== true) return json(uniform);
+
+      const deliver = async () => {
+        const row = issued as { code: string; email: string; complaint_id: string; reference: string };
+        const started = Date.now();
+        let status = "failure";
+        let errorMessage: string | null = null;
+        try {
+          const originDecision = await resolveEmailOrigin(admin, {
+            to: row.email, entityType: "complaint", entityId: row.complaint_id,
+          });
+          const hold = originHoldCode(originDecision);
+          if (hold) {
+            status = "skipped"; errorMessage = hold;
+          } else {
+            const mail = buildAccessCodeEmail(row.reference, row.code);
+            const config = await loadEmailDeliveryConfig(admin);
+            const result = await sendEmailWithFallback(config, {
+              to: row.email, subject: mail.subject, text: mail.text, html: mail.html, origin: originDecision,
+            });
+            if (result.success === true) status = "success";
+            else errorMessage = (result as { error?: string }).error ?? "delivery_failed";
+          }
+        } catch (e) {
+          errorMessage = e instanceof Error ? e.message : "delivery_failed";
+        }
+        await logIntegration(admin, {
+          direction: "outbound", integrationKey: "email.complaint-tracking-code", status,
+          entityType: "complaint", entityId: row.complaint_id, error: errorMessage, durationMs: Date.now() - started,
+        });
+      };
+      // Answer first so the response time does not show whether a code was issued.
+      const rt = (globalThis as any).EdgeRuntime;
+      if (rt?.waitUntil) rt.waitUntil(deliver()); else await deliver();
+      return json(uniform);
     }
 
     // ================= lodge a complaint =================

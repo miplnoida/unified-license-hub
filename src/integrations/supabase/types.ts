@@ -7933,9 +7933,15 @@ export type Database = {
           complaint_id: string
           created_at: string
           expires_at: string | null
+          failed_attempts: number
           id: string
           issued_at: string
+          last_requested_at: string | null
           last_used_at: string | null
+          locked_until: string | null
+          pending_code_hash: string | null
+          pending_code_hint: string | null
+          pending_issued_at: string | null
           revoked_at: string | null
           updated_at: string
           use_count: number
@@ -7947,9 +7953,15 @@ export type Database = {
           complaint_id: string
           created_at?: string
           expires_at?: string | null
+          failed_attempts?: number
           id?: string
           issued_at?: string
+          last_requested_at?: string | null
           last_used_at?: string | null
+          locked_until?: string | null
+          pending_code_hash?: string | null
+          pending_code_hint?: string | null
+          pending_issued_at?: string | null
           revoked_at?: string | null
           updated_at?: string
           use_count?: number
@@ -7960,9 +7972,15 @@ export type Database = {
           complaint_id?: string
           created_at?: string
           expires_at?: string | null
+          failed_attempts?: number
           id?: string
           issued_at?: string
+          last_requested_at?: string | null
           last_used_at?: string | null
+          locked_until?: string | null
+          pending_code_hash?: string | null
+          pending_code_hint?: string | null
+          pending_issued_at?: string | null
           revoked_at?: string | null
           updated_at?: string
           use_count?: number
@@ -60063,6 +60081,10 @@ export type Database = {
         Args: { _entity_id: string; _user_id: string }
         Returns: boolean
       }
+      can_read_examination_in_domain: {
+        Args: { _domain_code: string; _entity_id: string; _user_id: string }
+        Returns: boolean
+      }
       can_read_examination_linked_action: {
         Args: { _source_id: string; _source_type: string; _user: string }
         Returns: boolean
@@ -61381,6 +61403,10 @@ export type Database = {
       }
       complaint_task_set_status: {
         Args: { _status: string; _task_id: string }
+        Returns: Json
+      }
+      complaint_tracking_code_request: {
+        Args: { p_email: string; p_reference: string }
         Returns: Json
       }
       complaint_triage_confirm: {

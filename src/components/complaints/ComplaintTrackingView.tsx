@@ -101,7 +101,22 @@ export function ComplaintTrackingView({
   const [refInput, setRefInput] = useState(reference ?? '');
   const [emailInput, setEmailInput] = useState(email);
   const [codeInput, setCodeInput] = useState(accessCode);
-  const [useLegacyEmail, setUseLegacyEmail] = useState(!!email && !accessCode);
+  // Public visitors without a code can ask for one; it is sent to the address already on the complaint.
+  const [requestMode, setRequestMode] = useState(false);
+  const [requestState, setRequestState] = useState<'idle' | 'sending' | 'sent' | 'limited' | 'failed'>('idle');
+  const requestCode = async () => {
+    setRequestState('sending');
+    try {
+      const res = await fetch(PUBLIC_FN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'request_code', reference: refInput.trim(), email: emailInput.trim() }),
+      });
+      setRequestState(res.status === 429 ? 'limited' : res.ok ? 'sent' : 'failed');
+    } catch {
+      setRequestState('failed');
+    }
+  };
   const [showLookup, setShowLookup] = useState(false);
 
   const q = useQuery({
@@ -109,7 +124,7 @@ export function ComplaintTrackingView({
     enabled:
       !!reference &&
       reference.trim().length >= 4 &&
-      (!publicMode || !!email.trim() || !!accessCode.trim()),
+      (!publicMode || !!accessCode.trim()),
     queryFn: async () => {
       if (publicMode) {
         const res = await fetch(PUBLIC_FN_URL, {
@@ -119,7 +134,6 @@ export function ComplaintTrackingView({
             action: 'track',
             reference: (reference ?? '').trim(),
             access_code: accessCode.trim() || null,
-            email: email.trim() || null,
           }),
         });
         return (await res.json()) as ComplaintTracking;
@@ -127,7 +141,6 @@ export function ComplaintTrackingView({
       const { data, error } = await supabase.rpc('get_public_complaint_tracking_v2' as any, {
         p_reference: (reference ?? '').trim(),
         p_access_code: accessCode.trim() || null,
-        p_email: email.trim() || null,
       });
       if (error) throw error;
       return data as ComplaintTracking;
@@ -160,12 +173,12 @@ export function ComplaintTrackingView({
               className="space-y-3"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (publicMode && requestMode) {
+                  void requestCode();
+                  return;
+                }
                 setShowLookup(false);
-                onLookup(
-                  refInput.trim(),
-                  useLegacyEmail ? emailInput.trim() : '',
-                  useLegacyEmail ? '' : codeInput.trim(),
-                );
+                onLookup(refInput.trim(), '', codeInput.trim());
               }}
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -180,7 +193,7 @@ export function ComplaintTrackingView({
                     placeholder="e.g. CMP-2026-000123"
                   />
                 </div>
-                {publicMode && !useLegacyEmail && (
+                {publicMode && !requestMode && (
                   <div className="sm:max-w-xs sm:flex-1">
                     <Label htmlFor="ctv-code" className="text-xs">Tracking access code</Label>
                     <Input
@@ -192,7 +205,7 @@ export function ComplaintTrackingView({
                     />
                   </div>
                 )}
-                {(!publicMode || useLegacyEmail) && !hideEmailField && (
+                {(!publicMode || requestMode) && !hideEmailField && (
                   <div className="sm:max-w-xs sm:flex-1">
                     <Label htmlFor="ctv-email" className="text-xs">Contact email</Label>
                     <Input
@@ -204,9 +217,19 @@ export function ComplaintTrackingView({
                     />
                   </div>
                 )}
-                <Button type="submit" size="sm" disabled={refInput.trim().length < 4 || q.isFetching}>
-                  {q.isFetching ? 'Looking up…' : 'Track complaint'}
-                </Button>
+                {publicMode && requestMode ? (
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={refInput.trim().length < 4 || !emailInput.trim() || requestState === 'sending'}
+                  >
+                    {requestState === 'sending' ? 'Sending…' : 'Send me an access code'}
+                  </Button>
+                ) : (
+                  <Button type="submit" size="sm" disabled={refInput.trim().length < 4 || q.isFetching}>
+                    {q.isFetching ? 'Looking up…' : 'Track complaint'}
+                  </Button>
+                )}
                 {loaded && (
                   <Button type="button" size="sm" variant="ghost" onClick={() => setShowLookup(false)}>
                     Cancel
@@ -219,12 +242,28 @@ export function ComplaintTrackingView({
                   variant="link"
                   size="sm"
                   className="h-auto p-0 text-xs"
-                  onClick={() => setUseLegacyEmail((v) => !v)}
+                  onClick={() => { setRequestMode((v) => !v); setRequestState('idle'); }}
                 >
-                  {useLegacyEmail
-                    ? 'Have a tracking access code? Use that instead.'
-                    : 'Using an older complaint? Track with your email address.'}
+                  {requestMode
+                    ? 'Have a tracking access code? Enter it instead.'
+                    : 'No access code? Send one to the email address on your complaint.'}
                 </Button>
+              )}
+              {publicMode && requestMode && requestState === 'sent' && (
+                <p className="text-xs text-muted-foreground" role="status">
+                  If those details match a complaint, an access code has been sent to the email address on it.
+                  Enter the code here once it arrives. A new code can be requested after 15 minutes.
+                </p>
+              )}
+              {publicMode && requestMode && requestState === 'limited' && (
+                <p className="text-xs text-destructive" role="alert">
+                  Too many requests from this connection. Please try again in an hour.
+                </p>
+              )}
+              {publicMode && requestMode && requestState === 'failed' && (
+                <p className="text-xs text-destructive" role="alert">
+                  The request could not be sent. Please try again in a moment.
+                </p>
               )}
             </form>
           </CardContent>
@@ -260,7 +299,7 @@ export function ComplaintTrackingView({
           <CardContent className="pt-6 text-sm text-muted-foreground">
             {/* Uniform message: never disclose whether a reference exists. */}
             We could not verify those tracking details. Please check the complaint reference and the
-            tracking access code (or, for an older complaint, the email address you used) and try again.
+            tracking access code and try again. After five wrong codes, entry pauses for 30 minutes.
           </CardContent>
         </Card>
       )}

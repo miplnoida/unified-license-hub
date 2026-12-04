@@ -24,7 +24,8 @@ import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, Plug, RefreshCw, Activity, KeyRound, BellRing, Zap, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { RetryQueuePanel } from '@/components/settings/integrations/RetryQueuePanel';
-import { PendingDestinationsPanel, PENDING_DESTINATIONS_KEY } from '@/components/settings/integrations/PendingDestinationsPanel';
+import { PendingDestinationsPanel } from '@/components/settings/integrations/PendingDestinationsPanel';
+import { PENDING_DESTINATIONS_KEY } from '@/lib/integrationDestination';
 import { addressNeedsApproval, destinationHost } from '@/lib/integrationDestination';
 
 

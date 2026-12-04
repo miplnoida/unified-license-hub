@@ -140,7 +140,7 @@ export function ClosurePanel({
     if (hardBlockers.length) {
       const res = await Swal.fire({
         title: 'Readiness gate not met',
-        html: `<div style="text-align:left;font-size:13px">${hardBlockers.map(b => `• ${b}`).join('<br/>')}</div>`,
+        html: `<div style="text-align:left;font-size:13px">${hardBlockers.map(b => `• ${escapeHtml(b)}`).join('<br/>')}</div>`,
         input: 'textarea',
         inputLabel: 'Documented override reason (min 10 characters)',
         inputValidator: v => (!v || v.trim().length < 10 ? 'An override reason of at least 10 characters is required' : null),

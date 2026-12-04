@@ -554,6 +554,27 @@
       "when": 1796372089554,
       "tag": "0078_w_cfg_w_dyn_internal_config_reads_and_registry_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796373162155,
+      "tag": "0079_p12_examination_read_by_supervision_domain",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796373301886,
+      "tag": "0080_p11_complaint_tracking_access_code_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796373463179,
+      "tag": "0081_prudential_thresholds_read_rule",
+      "breakpoints": true
     }
   ]
 }

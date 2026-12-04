@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -258,7 +259,7 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
   const deleteUser = async (u: any) => {
     const result = await Swal.fire({
       title: 'Delete user?',
-      html: `This permanently removes <b>${u.full_name || u.email}</b> and revokes their access. This cannot be undone.`,
+      html: `This permanently removes <b>${escapeHtml(u.full_name || u.email)}</b> and revokes their access. This cannot be undone.`,
       icon: 'error',
       showCancelButton: true,
       confirmButtonText: 'Yes, delete',

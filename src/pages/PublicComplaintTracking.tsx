@@ -2,9 +2,9 @@
  * Truly public complaint tracking page.
  *
  * Reachable at /track/complaint with no account. For complaints lodged through
- * the MC-01 wizard, identity is proven with the complaint reference plus the
- * tracking access code issued at submission. Older complaints can still be
- * tracked with the reference plus the email address on file. Verification
+ * identity is proven with the complaint reference plus a tracking access code.
+ * A complainant without a code can have one sent to the email address already
+ * on the complaint; an email address alone never opens a complaint. Verification
  * happens server-side and the response is uniform, so nothing is disclosed when
  * the credentials do not match.
  */

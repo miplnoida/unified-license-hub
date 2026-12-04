@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { destinationDecisionMessage } from '@/lib/integrationDestination';
+import { destinationDecisionMessage, PENDING_DESTINATIONS_KEY } from '@/lib/integrationDestination';
 import { ShieldAlert } from 'lucide-react';
 
 type PendingRow = {
@@ -17,8 +17,6 @@ type PendingRow = {
   pending_base_url_by: string | null;
   pending_base_url_at: string | null;
 };
-
-export const PENDING_DESTINATIONS_KEY = ['integration-pending-destinations'] as const;
 
 /** Address changes held until a second person approves them. Renders nothing when none are waiting. */
 export function PendingDestinationsPanel() {
@@ -110,13 +108,13 @@ export function PendingDestinationsPanel() {
               </div>
               <div className="flex gap-2">
                 {(isSuperAdmin || own) && (
-                  <Button variant="outline" size="sm" disabled={decide.isPending}
+                  <Button data-rbac="settings.edit" variant="outline" size="sm" disabled={decide.isPending}
                     onClick={() => decide.mutate({ id: row.id, approve: false })}>
                     {own ? 'Withdraw' : 'Reject'}
                   </Button>
                 )}
                 {isSuperAdmin && !own && (
-                  <Button size="sm" disabled={decide.isPending} onClick={() => confirmApprove(row)}>
+                  <Button data-rbac="settings.edit" size="sm" disabled={decide.isPending} onClick={() => confirmApprove(row)}>
                     Approve
                   </Button>
                 )}

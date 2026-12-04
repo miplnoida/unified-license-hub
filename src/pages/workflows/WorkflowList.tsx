@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { useState, useMemo, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -488,7 +489,7 @@ export default function WorkflowList() {
     if (depCount > 0) {
       const res = await Swal.fire({
         title: 'Cannot delete — workflow has case history',
-        html: `<p>"<strong>${wf.name}</strong>" has <strong>${depCount}</strong> active or historical case${depCount === 1 ? '' : 's'} recorded against it.</p><p style="margin-top:8px">Retire it instead. Retirement stops it being used for new cases while preserving the definition, every version, all steps and the full case history.</p>`,
+        html: `<p>"<strong>${escapeHtml(wf.name)}</strong>" has <strong>${depCount}</strong> active or historical case${depCount === 1 ? '' : 's'} recorded against it.</p><p style="margin-top:8px">Retire it instead. Retirement stops it being used for new cases while preserving the definition, every version, all steps and the full case history.</p>`,
         icon: 'warning',
         input: 'textarea',
         inputLabel: 'Reason for retirement',

@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -93,7 +94,7 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
     const res = await Swal.fire({
       title: 'Set as current default?',
       html:
-        `<p>v${v.semantic_version || v.version} will become the version used for <strong>new applications</strong>.</p>` +
+        `<p>v${escapeHtml(String(v.semantic_version || v.version))} will become the version used for <strong>new applications</strong>.</p>` +
         `<p style="color:hsl(var(--muted-foreground));font-size:0.85rem">Previously-current versions will be retired on the last day of the current month so already-started applications can still finish on them.</p>`,
       icon: 'question',
       showCancelButton: true,
@@ -143,7 +144,7 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
     const next = v.status === 'archived' ? 'published' : 'archived';
     const res = await Swal.fire({
       title: next === 'published' ? 'Activate this version?' : 'Deactivate this version?',
-      html: `<p>v${v.semantic_version || v.version} will be <strong>${next === 'published' ? 'available' : 'hidden'}</strong> for licensees.</p>` +
+      html: `<p>v${escapeHtml(String(v.semantic_version || v.version))} will be <strong>${next === 'published' ? 'available' : 'hidden'}</strong> for licensees.</p>` +
         (next === 'archived' ? `<p style="color:hsl(var(--muted-foreground));font-size:0.85rem">Existing submissions on this version remain accessible.</p>` : ''),
       icon: 'question',
       showCancelButton: true,

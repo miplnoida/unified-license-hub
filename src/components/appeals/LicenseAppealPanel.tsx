@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { useEffect, useRef, useState } from 'react';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,7 +59,7 @@ export function LicenseAppealPanel({
     if (!existing) return;
     const confirm = await Swal.fire({
       title: 'Withdraw this appeal?',
-      html: `<p>Appeal <b>${existing.appeal_reference}</b> will be withdrawn and the regulator will stop reviewing it.<br/>This action cannot be undone.</p>`,
+      html: `<p>Appeal <b>${escapeHtml(existing.appeal_reference)}</b> will be withdrawn and the regulator will stop reviewing it.<br/>This action cannot be undone.</p>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, withdraw',

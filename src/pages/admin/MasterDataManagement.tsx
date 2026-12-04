@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { useEffect, useState } from 'react';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
@@ -113,7 +114,7 @@ export default function MasterDataManagement() {
     const itemCount = t ? items.filter(i => i.type_id === id).length : 0;
     const res = await Swal.fire({
       title: 'Delete master data type?',
-      html: `<div style="text-align:left">You are about to permanently delete <b>${t?.name ?? 'this type'}</b>.${itemCount ? `<br/><br/>This may also affect <b>${itemCount}</b> related item(s).` : ''}<br/><br/>This action cannot be undone.</div>`,
+      html: `<div style="text-align:left">You are about to permanently delete <b>${escapeHtml(t?.name ?? 'this type')}</b>.${itemCount ? `<br/><br/>This may also affect <b>${itemCount}</b> related item(s).` : ''}<br/><br/>This action cannot be undone.</div>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, delete',
@@ -154,7 +155,7 @@ export default function MasterDataManagement() {
     const childCount = it ? items.filter(i => i.parent_item_id === id).length : 0;
     const res = await Swal.fire({
       title: 'Delete master data item?',
-      html: `<div style="text-align:left">You are about to permanently delete <b>${it?.name ?? 'this item'}</b>.${childCount ? `<br/><br/>This item has <b>${childCount}</b> child item(s) which may also be affected.` : ''}<br/><br/>This action cannot be undone.</div>`,
+      html: `<div style="text-align:left">You are about to permanently delete <b>${escapeHtml(it?.name ?? 'this item')}</b>.${childCount ? `<br/><br/>This item has <b>${childCount}</b> child item(s) which may also be affected.` : ''}<br/><br/>This action cannot be undone.</div>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, delete',

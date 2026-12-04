@@ -467,3 +467,17 @@
 - [ ] Registration code session binding, set-password link, files through checked function - wait on owner go-ahead and a QA browser round.
 - [ ] Signed-in browser verification of all Fixed - Verification Pending items - waits on QA sessions.
 - [ ] Fresh deep scan - must start after this round's changes are saved.
+
+## Final security closure 4 Dec 2026 (approved plan 08:26 UTC)
+- [x] Consolidated signed-in QA checklist delivered first.
+- [x] E: staff regulator assignment sheet (no automatic assignment; scope change stays unapplied).
+- [ ] P11: complaint tracking by access code with a transition for complaints without a code.
+- [ ] P12: examination and finding read by supervision domain (security only; AML/CFT freeze kept).
+- [ ] S7: record-checked profile look-ups; switch all 58 readers; narrow the read rule only after verification.
+- [ ] Registration code session binding and uniform answers.
+- [ ] One-time set-password link in place of an emailed temporary password.
+- [ ] File downloads through the checked function with revocable grants.
+- [ ] Prudential threshold read rule; workflow notice wording restriction.
+- [ ] W-DYN and notification-recipient authorization tests on QA records (nothing sent).
+- [ ] Second sign-in enforcement verified on a controlled QA account - waits on a QA session.
+- [ ] Full regression, second deep scan, reconciliation of every Critical, High and Warning, GO/NO-GO report.

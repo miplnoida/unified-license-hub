@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -354,8 +355,8 @@ export default function RegistrationFormBuilder() {
       const result = await Swal.fire({
         title: value ? 'Activate configuration?' : 'Deactivate configuration?',
         html: value
-          ? `<p>"<strong>${name}</strong>" will become available for new registrations.</p>`
-          : `<p>"<strong>${name}</strong>" will no longer be available for new registrations.</p>`,
+          ? `<p>"<strong>${escapeHtml(name)}</strong>" will become available for new registrations.</p>`
+          : `<p>"<strong>${escapeHtml(name)}</strong>" will no longer be available for new registrations.</p>`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: value ? 'Yes, activate' : 'Yes, deactivate',
