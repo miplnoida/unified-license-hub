@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { useSectors, useSubSectors, useCategories } from '@/hooks/useMasterConfig';
+import { isSelectableClassification } from '@/lib/classificationSelectable';
 import { useFormTemplates, useResolveAppFormVersion, useVersionSections } from '@/hooks/useFormTemplates';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRegulator } from '@/contexts/RegulatorContext';
@@ -2024,7 +2025,7 @@ function NewApplicationWizard() {
                     <SelectValue placeholder={sectorsEmpty ? 'No sectors available' : 'Select Sector'} />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start" sideOffset={4} className="z-[9999] max-h-[300px] overflow-y-auto bg-popover">
-                    {sectors.map(s => (
+                    {sectors.filter(s => isSelectableClassification(s, selectedSector)).map(s => (
                       <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                     ))}
                   </SelectContent>
@@ -2045,7 +2046,7 @@ function NewApplicationWizard() {
                     <SelectValue placeholder={selectedSector ? 'Select Sub-Sector' : 'Select a sector first'} />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start" sideOffset={4} className="z-[9999] max-h-[300px] overflow-y-auto bg-popover">
-                    {filteredSubSectors.map(s => (
+                    {filteredSubSectors.filter(s => isSelectableClassification(s, selectedSubSector)).map(s => (
                       <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                     ))}
                   </SelectContent>
@@ -2059,7 +2060,7 @@ function NewApplicationWizard() {
                     <SelectValue placeholder={selectedSubSector ? 'Select Category' : 'Select a sub-sector first'} />
                   </SelectTrigger>
                   <SelectContent position="popper" side="bottom" align="start" sideOffset={4} className="z-[9999] max-h-[300px] overflow-y-auto bg-popover">
-                    {filteredCategories.map(c => (
+                    {filteredCategories.filter(c => isSelectableClassification(c, selectedCategory)).map(c => (
                       <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                     ))}
                   </SelectContent>

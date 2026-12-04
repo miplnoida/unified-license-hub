@@ -48,7 +48,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchSubmittedFormAnswers, mergeSubmittedFormAnswers, templatesMissingAnswers } from '@/lib/submittedFormAnswers';
 import { toast } from 'sonner';
 import { APPLICATION_STATUS_LABELS, ApplicationStatus, INTERNAL_ROLES } from '@/types/platform';
-import { markApplicationInProgressIfDraft, normalizeApplicationStatus, isApplicantEditable, getApplicationDisplayStatus } from '@/lib/applicationStatus';
+import { markApplicationInProgressIfDraft, normalizeApplicationStatus, isApplicantEditable, getApplicationDisplayStatus, isAwaitingApplicantCorrection } from '@/lib/applicationStatus';
 import { Send, Loader2, Building2, Layers, Tag, CheckCircle, XCircle, Ban, RotateCcw, Edit, Clock } from 'lucide-react';
 import { useLicenseStatusGate } from '@/hooks/useLicenseStatusGate';
 
@@ -222,7 +222,7 @@ export default function ApplicationDetail() {
   const hasSubmittedForms = formTemplateIds.length > 0;
 
   // Same rule as before, named so the read-only view can share it.
-  const formsEditable = !!app && !forceReadOnlyView && !!isOwner && (app.status === 'draft' || app.status === 'in_progress' || app.status === 'resubmission_requested' || app.status === 'query_raised' || app.status === 'info_requested' || app.status === 'returned_for_correction') && isApplicantEditable(app as any);
+  const formsEditable = !!app && !forceReadOnlyView && !!isOwner && (app.status === 'draft' || app.status === 'in_progress' || isAwaitingApplicantCorrection(app.status)) && isApplicantEditable(app as any);
 
   // Read-only view: where the working copy holds nothing for a listed form, show the
   // applicant's submitted record as confirmed by the server. Editing is untouched.
@@ -780,7 +780,7 @@ export default function ApplicationDetail() {
   const showEditRequestAdminPanel = isInternal && hasPendingEditRequest;
   const showResubmissionPendingNotice =
     workflowChecked && workflowOn === false && isInternal &&
-    (app.status === 'resubmission_requested' || app.status === 'query_raised' || app.status === 'info_requested' || app.status === 'returned_for_correction');
+    (isAwaitingApplicantCorrection(app.status));
   // Workflow/review lives in its own tab so it no longer repeats under every tab.
   const showWorkflowTab =
     showWorkflowPanel || showManualActions || showEditRequestAdminPanel || showResubmissionPendingNotice;
@@ -858,7 +858,7 @@ export default function ApplicationDetail() {
               <Badge variant={statusVariant[app.status] || 'outline'} className="text-sm px-3 py-1">
                 {getApplicationDisplayStatus(app as any)}
               </Badge>
-              {isOwner && (app.status === 'resubmission_requested' || app.status === 'query_raised' || app.status === 'info_requested' || app.status === 'returned_for_correction') && (
+              {isOwner && (isAwaitingApplicantCorrection(app.status)) && (
                 <Button onClick={handleResubmit} disabled={processing || licenseGate.isBlocked} size="sm">
                   <Send className="h-4 w-4 mr-2" />
                   {processing ? 'Resubmitting...' : 'Resubmit Application'}
@@ -1320,13 +1320,13 @@ export default function ApplicationDetail() {
                       // Staff itemise fees; the Add Fee button is gated on fee_management.edit
                       // and fee_component_operation enforces it server-side. Applicant ownership
                       // is irrelevant here (this panel only renders for internal users).
-                      editable={!forceReadOnlyView && (app.status === 'draft' || app.status === 'in_progress' || app.status === 'resubmission_requested' || app.status === 'query_raised' || app.status === 'info_requested' || app.status === 'returned_for_correction')}
+                      editable={!forceReadOnlyView && (app.status === 'draft' || app.status === 'in_progress' || isAwaitingApplicantCorrection(app.status))}
                     />
                   </>
                 ) : (
                   <LicenseePaymentPanel
                     applicationId={app.id}
-                    canPay={!forceReadOnlyView && isOwner && (app.status === 'draft' || app.status === 'in_progress' || app.status === 'resubmission_requested' || app.status === 'query_raised' || app.status === 'info_requested' || app.status === 'returned_for_correction')}
+                    canPay={!forceReadOnlyView && isOwner && (app.status === 'draft' || app.status === 'in_progress' || isAwaitingApplicantCorrection(app.status))}
                     onPaid={loadData}
                   />
                 ))}

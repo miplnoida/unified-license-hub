@@ -495,3 +495,14 @@
 - [ ] Update QA checklist, tracker, final GO/NO-GO. Item E stays undeployed.
 - [x] P0 New Application overwrite: server always creates a new application, merge-only saves, wizard rebuilt per application (0085; database proof 0086).
 - [ ] P0 follow-up: QA browser pass of the seven scenarios; publish so the live screen matches; APP-2026-002015 recovery awaits approval; inactive sectors still selectable.
+
+## Functional completion: Sessions 1 and 2 (approved 2026-12-04 12:37 UTC; master = OLRAS_Master_Certification-E3.xlsx; QA analyst does signed-in browser runs)
+- [ ] Batch 1 Licensing spine (04, 06, 08, part 03): read open cases, fix confirmed defects, targeted tests, QA retest sheet.
+- [ ] Batch 2 Platform configuration (01, 19 config): same loop.
+- [ ] Batch 3 Users and access (02, 19 audit): same loop; Primary User replacement stays held.
+- [ ] Batch 4 Institution records (03, 05): same loop.
+- [ ] Batch 5 After the licence (06, 07): same loop.
+- [ ] Batch 6 Connected services (16, 17): same loop; no real email.
+- [ ] Batch 7 One consolidated regression (full suite, typecheck, build, lint baseline).
+- [ ] Tracker + workbook updated per batch (IDs unchanged; PASS only on QA browser evidence).
+- [ ] Remaining modules 09, 10, 12-15, 18 afterwards; module 11 Frozen.

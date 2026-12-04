@@ -35,6 +35,19 @@ export const EDITABLE_APPLICATION_STATUSES = [
   'info_requested',
 ];
 
+/** Returned to the applicant for correction; mirrors the server's resubmission gate (verify-and-submit). */
+export const APPLICANT_CORRECTION_STATUSES = [
+  'resubmission_requested',
+  'resubmission_required',
+  'query_raised',
+  'info_requested',
+  'returned_for_correction',
+];
+
+export function isAwaitingApplicantCorrection(status: string | null | undefined) {
+  return APPLICANT_CORRECTION_STATUSES.includes(String(status ?? ''));
+}
+
 export const SUBMITTED_APPLICATION_STATUSES = [
   ...APPLICATION_QUEUE_PENDING_STATUSES,
 ];

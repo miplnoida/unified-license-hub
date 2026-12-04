@@ -1,4 +1,4 @@
-import { isApplicantEditable, getApplicationDisplayStatus } from '@/lib/applicationStatus';
+import { isApplicantEditable, getApplicationDisplayStatus, isAwaitingApplicantCorrection } from '@/lib/applicationStatus';
 import { formatRecordMoney } from '@/lib/money';
 import { useState, useEffect, useMemo, Fragment } from 'react';
 import { isPostLicenseApplicationRow } from '@/lib/applicationCategory';
@@ -1060,7 +1060,7 @@ export default function ApplicationsList() {
               {
                 label: 'Edit', icon: Pencil,
                 onClick: () => navigate(editHref),
-                hidden: !(!isInternal && ['draft', 'in_progress', 'resubmission_requested', 'query_raised', 'info_requested', 'returned_for_correction'].includes(app.status) && isApplicantEditable(app as any)),
+                hidden: !(!isInternal && (['draft', 'in_progress'].includes(app.status) || isAwaitingApplicantCorrection(app.status)) && isApplicantEditable(app as any)),
               },
               {
                 label: 'Lodge an appeal', icon: Gavel, separator: true,
