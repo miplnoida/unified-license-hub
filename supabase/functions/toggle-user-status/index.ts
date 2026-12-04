@@ -72,7 +72,17 @@ Deno.serve(async (req) => {
       // the password in the request is discarded and replaced by one nobody sees; the account
       // holder sets their own through the one-time link. Only test identities, which have no
       // mailbox to receive a link, keep the staff-set temporary password (forced change applies).
-      const qaIdentity = !!profile?.email && isQaEmail(profile.email);
+      // A test identity is one recorded in the server-only registry AND on a reserved domain that
+      // can never deliver mail; a look-alike address on a real domain is treated as a real account.
+      let qaIdentity = false;
+      if (profile?.email && isQaEmail(profile.email) && /@(qa\.olras\.invalid|example\.com)$/i.test(profile.email.trim())) {
+        const { data: registered } = await supabaseAdmin
+          .from("qa_identity_registry").select("user_id").eq("user_id", user_id).maybeSingle();
+        // The sign-in address itself (not just the editable profile copy) must be the reserved one.
+        const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(user_id);
+        const signInEmail = (authUser?.user?.email || "").trim();
+        qaIdentity = !!registered && isQaEmail(signInEmail) && /@(qa\.olras\.invalid|example\.com)$/i.test(signInEmail);
+      }
       const appliedPassword = qaIdentity ? new_password : unknowablePassword();
 
       const { error: resetError } = await supabaseAdmin.auth.admin.updateUserById(
@@ -95,7 +105,7 @@ Deno.serve(async (req) => {
 
       // Try to send notification email via send-notification function
       // QA identities: never send the temporary password by email (E3 QA safety).
-      if (profile?.email && isQaEmail(profile.email)) {
+      if (qaIdentity) {
         return new Response(JSON.stringify({ success: true, message: "Password reset. QA identity: no email sent." }), {
           status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
