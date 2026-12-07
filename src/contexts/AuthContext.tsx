@@ -3,6 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Session } from '@supabase/supabase-js';
 import { PlatformUser } from '@/types/platform';
 import { fetchPlatformUser } from '@/lib/authHelpers';
+import { DEACTIVATED_NOTICE, isDeactivatedAccount } from '@/lib/accountActiveGate';
+import { toast } from 'sonner';
 
 /**
  * Auth gateway failures (e.g. HTTP 504 with a plain-text body) surface from the
@@ -122,6 +124,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       const platformUser = await fetchPlatformUser(sess.user.id, sess.user.email || '');
+      if (isDeactivatedAccount(platformUser)) {
+        // Deactivated while signed in: end this session now instead of letting
+        // it run until the sign-in token expires.
+        toast.error(DEACTIVATED_NOTICE);
+        clear2FAState();
+        await supabase.auth.signOut().catch(() => {});
+        setUser(null);
+        setSession(null);
+        return;
+      }
       setUser(platformUser);
       if (platformUser.twoFactorEnabled) {
         const satisfied = await readSecondFactor();
@@ -159,7 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // current page and destroying any open dialogs / in-progress form state.
       // The existing user object remains valid — only clear it on explicit logout.
     }
-  }, [readSecondFactor]);
+  }, [readSecondFactor, clear2FAState]);
 
   const refreshUser = useCallback(async () => {
     if (!session) return;
