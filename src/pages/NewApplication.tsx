@@ -173,53 +173,17 @@ function NewApplicationWizard() {
 
   const { data: appSettings } = useApplicationSettings();
 
-  // Resolve the applicant's assigned regulator from their most recent
-  // registration. Used as a fallback when the header's active regulator has
-  // no sectors configured (e.g. the applicant belongs to a different
-  // regulator than the one currently selected in the switcher).
-  const { data: applicantRegulatorId } = useQuery({
-    queryKey: ['applicant-registration-regulator', user?.id],
-    enabled: !!user?.id,
-    queryFn: async () => {
-      const { data: regs } = await supabase
-        .from('registrations')
-        .select('sector_id')
-        .eq('user_id', user!.id)
-        .in('status', ['approved', 'in_progress', 'pending_review'])
-        .order('created_at', { ascending: false })
-        .limit(1);
-      const sid = (regs?.[0] as any)?.sector_id;
-      if (!sid) return null;
-      const { data: s } = await supabase
-        .from('sectors' as any)
-        .select('regulator_id')
-        .eq('id', sid)
-        .maybeSingle();
-      return ((s as any)?.regulator_id as string | null) ?? null;
-    },
-  });
+  // Every applicant is offered every sector they may read, whichever
+  // regulator owns it. The list is never narrowed by the header's remembered
+  // regulator or by the regulator of the applicant's registration: the
+  // application takes its regulator from the chosen sector, and the server
+  // decides what may be filed.
+  const sectorsQuery = useSectors();
+  const sectors = sectorsQuery.data ?? [];
+  const allSubSectors = useSubSectors().data ?? [];
+  const allCategories = useCategories().data ?? [];
 
-  // The sector list never depends on the header's remembered regulator (it
-  // defaults arbitrarily). A registered applicant sees the sectors of the
-  // regulator they registered under; when that is unknown or has none, every
-  // sector the person may read is offered.
-  const fallbackEnabled = !!applicantRegulatorId;
-  const primarySectors = useSectors(applicantRegulatorId ?? undefined);
-  const primarySubSectors = useSubSectors(applicantRegulatorId ?? undefined);
-  const primaryCategories = useCategories(applicantRegulatorId ?? undefined);
-  const fallbackSectors = useSectors();
-  const fallbackSubSectors = useSubSectors();
-  const fallbackCategories = useCategories();
-
-  const usePrimary = (primarySectors.data?.length ?? 0) > 0;
-  const sectors = usePrimary ? primarySectors.data! : (fallbackSectors.data ?? []);
-  const allSubSectors = usePrimary ? (primarySubSectors.data ?? []) : (fallbackSubSectors.data ?? []);
-  const allCategories = usePrimary ? (primaryCategories.data ?? []) : (fallbackCategories.data ?? []);
-
-  const sectorsEmpty =
-    !primarySectors.isLoading &&
-    (!fallbackEnabled || !fallbackSectors.isLoading) &&
-    sectors.length === 0;
+  const sectorsEmpty = !sectorsQuery.isLoading && sectors.length === 0;
 
   const { data: formTemplates = [] } = useFormTemplates();
 
@@ -2029,7 +1993,7 @@ function NewApplicationWizard() {
                 {sectorsEmpty && (
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
-                    No sectors are configured for your assigned regulator. Please contact the administrator.
+                    No sectors are available yet. Please contact the administrator.
                   </p>
                 )}
               </div>
