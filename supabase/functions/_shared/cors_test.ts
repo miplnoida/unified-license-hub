@@ -45,6 +45,7 @@ Deno.test("isOriginAllowed: production allowlist retains dynamic platform previe
   Deno.env.set("ALLOWED_ORIGINS", "https://app.example.com,https://admin.example.com");
   try {
     assertEquals(isOriginAllowed("https://project-thread.lovableproject.com"), true);
+    assertEquals(isOriginAllowed("https://62decc67-78ee-thr_mfuhfkhf4anp.lovableproject.com"), true);
     assertEquals(isOriginAllowed("https://id-preview-11--project.lovable.app"), true);
     assertEquals(isOriginAllowed("https://evil.example.com"), false);
     assertEquals(isOriginAllowed("http://localhost:3000"), false);
