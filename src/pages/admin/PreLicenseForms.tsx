@@ -16,7 +16,6 @@ import { PlusCircle, Eye, Pencil, Trash2, Search, Loader2 } from 'lucide-react';
 import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { useFormTemplates, useDeleteFormTemplate, useUpdateTemplateStatus, type FormTemplate } from '@/hooks/useFormTemplates';
 import { useSectors, useSubSectors, useCategories } from '@/hooks/useMasterConfig';
-import { useRegulator } from '@/contexts/RegulatorContext';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
 
@@ -32,14 +31,13 @@ const statusOptions = [
 
 export default function PreLicenseForms() {
   const navigate = useNavigate();
-  const { activeRegulatorId } = useRegulator();
-  const { data: templates = [], isLoading } = useFormTemplates('pre_license', activeRegulatorId);
+  const { data: templates = [], isLoading } = useFormTemplates('pre_license');
   const deleteTemplateMutation = useDeleteFormTemplate();
   const updateStatusMutation = useUpdateTemplateStatus();
 
-  const { data: dbSectors = [] } = useSectors(activeRegulatorId);
-  const { data: dbSubSectors = [] } = useSubSectors(activeRegulatorId);
-  const { data: dbCategories = [] } = useCategories(activeRegulatorId);
+  const { data: dbSectors = [] } = useSectors();
+  const { data: dbSubSectors = [] } = useSubSectors();
+  const { data: dbCategories = [] } = useCategories();
 
   const [searchName, setSearchName] = useState('');
   const [filterSectorId, setFilterSectorId] = useState('all');

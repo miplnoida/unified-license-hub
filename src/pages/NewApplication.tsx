@@ -199,33 +199,29 @@ function NewApplicationWizard() {
     },
   });
 
-  const primarySectors = useSectors(activeRegulator?.id);
-  const primarySubSectors = useSubSectors(activeRegulator?.id);
-  const primaryCategories = useCategories(activeRegulator?.id);
+  // The sector list never depends on the header's remembered regulator (it
+  // defaults arbitrarily). A registered applicant sees the sectors of the
+  // regulator they registered under; when that is unknown or has none, every
+  // sector the person may read is offered.
+  const fallbackEnabled = !!applicantRegulatorId;
+  const primarySectors = useSectors(applicantRegulatorId ?? undefined);
+  const primarySubSectors = useSubSectors(applicantRegulatorId ?? undefined);
+  const primaryCategories = useCategories(applicantRegulatorId ?? undefined);
+  const fallbackSectors = useSectors();
+  const fallbackSubSectors = useSubSectors();
+  const fallbackCategories = useCategories();
 
-  // Fallback queries scoped to the applicant's own regulator. Only used when
-  // the primary (header-scoped) list is empty for that entity type.
-  const fallbackEnabled = !!applicantRegulatorId && applicantRegulatorId !== activeRegulator?.id;
-  const fallbackSectors = useSectors(fallbackEnabled ? applicantRegulatorId : undefined);
-  const fallbackSubSectors = useSubSectors(fallbackEnabled ? applicantRegulatorId : undefined);
-  const fallbackCategories = useCategories(fallbackEnabled ? applicantRegulatorId : undefined);
-
-  const sectors = (primarySectors.data && primarySectors.data.length > 0)
-    ? primarySectors.data
-    : (fallbackSectors.data ?? []);
-  const allSubSectors = (primarySubSectors.data && primarySubSectors.data.length > 0)
-    ? primarySubSectors.data
-    : (fallbackSubSectors.data ?? []);
-  const allCategories = (primaryCategories.data && primaryCategories.data.length > 0)
-    ? primaryCategories.data
-    : (fallbackCategories.data ?? []);
+  const usePrimary = (primarySectors.data?.length ?? 0) > 0;
+  const sectors = usePrimary ? primarySectors.data! : (fallbackSectors.data ?? []);
+  const allSubSectors = usePrimary ? (primarySubSectors.data ?? []) : (fallbackSubSectors.data ?? []);
+  const allCategories = usePrimary ? (primaryCategories.data ?? []) : (fallbackCategories.data ?? []);
 
   const sectorsEmpty =
     !primarySectors.isLoading &&
     (!fallbackEnabled || !fallbackSectors.isLoading) &&
     sectors.length === 0;
 
-  const { data: formTemplates = [] } = useFormTemplates(undefined, activeRegulator?.id);
+  const { data: formTemplates = [] } = useFormTemplates();
 
   // Re-application guard state. The actual per-triple check runs in
   // handleProceedToForms once the user has chosen sector / sub-sector /
