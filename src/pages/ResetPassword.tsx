@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { nextStepForPasswordLink, type PasswordLinkResult } from '@/lib/passwordLinkOutcome';
 import { toast } from 'sonner';
 import { Lock, ShieldCheck, AlertTriangle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { LandingNav } from '@/components/landing/LandingNav';
@@ -81,17 +82,22 @@ export default function ResetPassword() {
     setLoading(true);
     // The server route sets the password as this person and clears any "must change password"
     // requirement, so a password set from a one-time link is final.
-    let changed = false;
+    let result: PasswordLinkResult = null;
     try {
-      const { data } = await supabase.functions.invoke('complete-password-change', { body: { new_password: password } });
-      if (data?.password_changed === true) changed = true;
-      else if (data?.code === 'password_rejected') {
-        setLoading(false);
-        toast.error(data?.message || 'The password could not be changed.');
-        return;
+      const { data, error } = await supabase.functions.invoke('complete-password-change', { body: { new_password: password } });
+      result = (data as PasswordLinkResult) ?? null;
+      if (error) {
+        const ctx = (error as { context?: { json?: () => Promise<unknown> } }).context;
+        try { result = ((await ctx?.json?.()) as PasswordLinkResult) ?? null; } catch { result = null; }
       }
-    } catch { /* fall through to the direct route below */ }
-    if (!changed) {
+    } catch { result = null; }
+    const next = nextStepForPasswordLink(result);
+    if (next.kind === 'stop') {
+      setLoading(false);
+      toast.error(next.message);
+      return;
+    }
+    if (next.kind === 'direct_route') {
       // Accounts without a staff or institution profile (applicants) use the direct route.
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
