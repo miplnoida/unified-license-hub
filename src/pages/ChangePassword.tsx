@@ -38,7 +38,7 @@ export default function ChangePassword() {
     const { data, error } = await supabase.functions.invoke('complete-password-change', {
       body: { new_password: newPassword },
     });
-    type ChangeResult = { ok?: boolean; code?: string; message?: string } | null;
+    type ChangeResult = { ok?: boolean; code?: string; error_code?: string; message?: string } | null;
     let result: ChangeResult = data as ChangeResult;
     if (error) {
       const ctx = (error as { context?: { json?: () => Promise<unknown> } }).context;
@@ -47,6 +47,12 @@ export default function ChangePassword() {
     if (!result?.ok) {
       if (result?.code === 'requirement_not_cleared') {
         toast.error('Your password was changed, but the step could not be completed. Please sign in with the new password and try again.');
+      } else if (result?.error_code === 'same_password') {
+        // The account already uses this password (for example it was set a moment ago from a
+        // screen that could not finish the step). The requirement is only cleared by a real change.
+        toast.error(isForced
+          ? 'This is already your current password. Enter a different new password to finish this step.'
+          : 'This is already your current password. Please choose a different one.');
       } else {
         toast.error(result?.message || 'The password could not be changed. Please try again.');
       }
