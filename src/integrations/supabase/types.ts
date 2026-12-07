@@ -32255,6 +32255,159 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_gateway_configs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          credentials_updated_at: string | null
+          environment: string
+          has_credentials: boolean
+          id: string
+          is_active: boolean
+          label: string
+          provider_code: string
+          settings: NonNullable<Json>
+          supported_currencies: string[]
+          test_outcome: string | null
+          tested_at: string | null
+          tested_by: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          credentials_updated_at?: string | null
+          environment: string
+          has_credentials?: boolean
+          id?: string
+          is_active?: boolean
+          label: string
+          provider_code: string
+          settings?: NonNullable<Json>
+          supported_currencies?: string[]
+          test_outcome?: string | null
+          tested_at?: string | null
+          tested_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          credentials_updated_at?: string | null
+          environment?: string
+          has_credentials?: boolean
+          id?: string
+          is_active?: boolean
+          label?: string
+          provider_code?: string
+          settings?: NonNullable<Json>
+          supported_currencies?: string[]
+          test_outcome?: string | null
+          tested_at?: string | null
+          tested_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      payment_gateway_credentials: {
+        Row: {
+          config_id: string
+          secret_values: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          config_id: string
+          secret_values: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          config_id?: string
+          secret_values?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_gateway_credentials_config_id_fkey"
+            columns: ["config_id"]
+            isOneToOne: true
+            referencedRelation: "payment_gateway_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_gateway_events: {
+        Row: {
+          amount: number | null
+          currency: string | null
+          detail: string | null
+          event_type: string
+          gateway_config_id: string
+          id: string
+          outcome: string
+          payload_digest: string | null
+          payment_id: string | null
+          provider_event_id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          currency?: string | null
+          detail?: string | null
+          event_type: string
+          gateway_config_id: string
+          id?: string
+          outcome?: string
+          payload_digest?: string | null
+          payment_id?: string | null
+          provider_event_id: string
+          received_at?: string
+        }
+        Update: {
+          amount?: number | null
+          currency?: string | null
+          detail?: string | null
+          event_type?: string
+          gateway_config_id?: string
+          id?: string
+          outcome?: string
+          payload_digest?: string | null
+          payment_id?: string | null
+          provider_event_id?: string
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_gateway_events_gateway_config_id_fkey"
+            columns: ["gateway_config_id"]
+            isOneToOne: false
+            referencedRelation: "payment_gateway_configs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_gateway_events_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_gateway_events_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "report_view_payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_oversight_config: {
         Row: {
           created_at: string
@@ -32701,8 +32854,21 @@ export type Database = {
           bank_name: string | null
           created_at: string
           currency: string
+          declared_at: string | null
           fee_configuration_id: string | null
+          finance_decided_at: string | null
+          finance_decided_by: string | null
+          finance_reason: string | null
+          finance_status: string | null
+          gateway_config_id: string | null
+          gateway_confirmed_at: string | null
+          gateway_environment: string | null
+          gateway_label: string | null
+          gateway_provider: string | null
+          gateway_reference: string | null
+          gateway_status: string | null
           id: string
+          mode: string | null
           offline_method: string | null
           paid_at: string | null
           payment_channel: string
@@ -32710,6 +32876,8 @@ export type Database = {
           payment_method: string | null
           receipt_number: string | null
           status: string
+          subject_id: string | null
+          subject_type: string | null
           transaction_ref: string | null
           user_id: string
           verification_remarks: string | null
@@ -32725,8 +32893,21 @@ export type Database = {
           bank_name?: string | null
           created_at?: string
           currency?: string
+          declared_at?: string | null
           fee_configuration_id?: string | null
+          finance_decided_at?: string | null
+          finance_decided_by?: string | null
+          finance_reason?: string | null
+          finance_status?: string | null
+          gateway_config_id?: string | null
+          gateway_confirmed_at?: string | null
+          gateway_environment?: string | null
+          gateway_label?: string | null
+          gateway_provider?: string | null
+          gateway_reference?: string | null
+          gateway_status?: string | null
           id?: string
+          mode?: string | null
           offline_method?: string | null
           paid_at?: string | null
           payment_channel?: string
@@ -32734,6 +32915,8 @@ export type Database = {
           payment_method?: string | null
           receipt_number?: string | null
           status?: string
+          subject_id?: string | null
+          subject_type?: string | null
           transaction_ref?: string | null
           user_id: string
           verification_remarks?: string | null
@@ -32748,8 +32931,21 @@ export type Database = {
           bank_name?: string | null
           created_at?: string
           currency?: string
+          declared_at?: string | null
           fee_configuration_id?: string | null
+          finance_decided_at?: string | null
+          finance_decided_by?: string | null
+          finance_reason?: string | null
+          finance_status?: string | null
+          gateway_config_id?: string | null
+          gateway_confirmed_at?: string | null
+          gateway_environment?: string | null
+          gateway_label?: string | null
+          gateway_provider?: string | null
+          gateway_reference?: string | null
+          gateway_status?: string | null
           id?: string
+          mode?: string | null
           offline_method?: string | null
           paid_at?: string | null
           payment_channel?: string
@@ -32757,6 +32953,8 @@ export type Database = {
           payment_method?: string | null
           receipt_number?: string | null
           status?: string
+          subject_id?: string | null
+          subject_type?: string | null
           transaction_ref?: string | null
           user_id?: string
           verification_remarks?: string | null
@@ -32791,6 +32989,13 @@ export type Database = {
             columns: ["fee_configuration_id"]
             isOneToOne: false
             referencedRelation: "fee_configurations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_gateway_config_id_fkey"
+            columns: ["gateway_config_id"]
+            isOneToOne: false
+            referencedRelation: "payment_gateway_configs"
             referencedColumns: ["id"]
           },
         ]
@@ -59672,6 +59877,14 @@ export type Database = {
         Args: { _application_id: string }
         Returns: Json
       }
+      applications_payment_verification_flags: {
+        Args: { _application_ids: string[] }
+        Returns: {
+          application_id: string
+          awaiting_payment_verification: boolean
+          finance_status: string
+        }[]
+      }
       apply_application_guard: {
         Args: {
           _category_id: string
@@ -67850,6 +68063,8 @@ export type Database = {
         Returns: number
       }
       num_failed: { Args: Record<PropertyKey, never>; Returns: number }
+      offline_payment_declare: { Args: { _payment_id: string }; Returns: Json }
+      offline_payment_withdraw: { Args: { _payment_id: string }; Returns: Json }
       onboarding_can_view_audit: {
         Args: { _user_id?: string }
         Returns: boolean
@@ -68013,6 +68228,75 @@ export type Database = {
       pass:
         | { Args: Record<PropertyKey, never>; Returns: string }
         | { Args: { "": string }; Returns: string }
+      payment_application_outstanding: {
+        Args: { _application_id: string }
+        Returns: number
+      }
+      payment_attempt_start_online: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
+      payment_finance_cutover: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      payment_finance_decide: {
+        Args: { _decision: string; _payment_id: string; _reason?: string }
+        Returns: Json
+      }
+      payment_finance_verified_in_full: {
+        Args: { _application_id: string }
+        Returns: boolean
+      }
+      payment_gateway_attempt_reference_internal: {
+        Args: { _gateway_reference: string; _payment_id: string }
+        Returns: Json
+      }
+      payment_gateway_availability: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      payment_gateway_confirm_internal: {
+        Args: {
+          _amount: number
+          _currency: string
+          _gateway_config_id: string
+          _gateway_reference: string
+          _outcome: string
+          _payload_digest: string
+          _payment_reference: string
+          _provider_event_id: string
+        }
+        Returns: Json
+      }
+      payment_gateway_credentials_set_internal: {
+        Args: { _actor: string; _config_id: string; _secret_values: Json }
+        Returns: Json
+      }
+      payment_gateway_mark_tested_internal: {
+        Args: {
+          _actor: string
+          _config_id: string
+          _detail: string
+          _passed: boolean
+        }
+        Returns: Json
+      }
+      payment_gateway_save: {
+        Args: {
+          _currencies: string[]
+          _environment: string
+          _id: string
+          _label: string
+          _provider_code: string
+          _settings: Json
+        }
+        Returns: Json
+      }
+      payment_gateway_set_active: {
+        Args: { _active: boolean; _id: string }
+        Returns: Json
+      }
       payment_incident_record: {
         Args: {
           _affected_transactions?: number
@@ -68055,6 +68339,11 @@ export type Database = {
       }
       payment_satisfies_requirement: {
         Args: { _created_at: string; _method: string }
+        Returns: boolean
+      }
+      payment_state: { Args: { _application_id: string }; Returns: Json }
+      payment_submission_eligible: {
+        Args: { _application_id: string }
         Returns: boolean
       }
       peer_ratio_snapshot: {

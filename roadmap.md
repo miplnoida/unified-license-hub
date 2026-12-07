@@ -511,3 +511,15 @@
 - [ ] Batch 7 One consolidated regression (full suite, typecheck, build, lint baseline).
 - [ ] Tracker + workbook updated per batch (IDs unchanged; PASS only on QA browser evidence).
 - [ ] Remaining modules 09, 10, 12-15, 18 afterwards; module 11 Frozen.
+
+## Payment workflow end to end (approved 2026-12-07 14:10 UTC; plan: .lovable/plan/payment-workflow-end-to-end-2026-12-07.md)
+- [ ] P1 Trace remaining paths (post-licence pay step, provisioning queue, notices, penalties).
+- [ ] P2 Gateway configuration: tables, commands, Payment Settings screen, key-saving function.
+- [ ] P3 Payment attempts: mode, gateway stamp, gateway status and Finance status kept separate.
+- [ ] P4 Offline: existing methods + wire transfer, proof before acceptance (application, post-licence, penalty).
+- [ ] P5 Online: provider-neutral start/confirm; unavailable until a provider is configured and tested.
+- [ ] P6 Submission eligibility rule in every entry point (separate from settlement and Finance verification).
+- [ ] P7 Finance review: Payment Details, Verify / Mark as Not Received, discrepancy hold on confirmed payments (no second charge), regulator scope.
+- [ ] P8 Institution creation only on approval + full Finance verification; exactly once.
+- [ ] P9 Notices (email + in-app, no duplicates) and history.
+- [ ] P10 Tests, browser journeys, evidence report, provider dependencies.

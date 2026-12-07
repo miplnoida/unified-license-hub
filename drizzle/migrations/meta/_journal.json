@@ -610,6 +610,20 @@
       "when": 1796383019526,
       "tag": "0086_p0_verify_application_independence_rolled_back",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796653629621,
+      "tag": "0087_payment_workflow_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796653819525,
+      "tag": "0088_payment_finance_decide_non_application_payments",
+      "breakpoints": true
     }
   ]
 }
