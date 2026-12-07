@@ -13,7 +13,7 @@ import { AlertTriangle, Lock } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function ChangePassword() {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -125,6 +125,17 @@ export default function ChangePassword() {
               <Button type="submit" className="w-full" disabled={saving}>
                 {saving ? 'Updating...' : 'Update Password'}
               </Button>
+              {isForced && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  disabled={saving}
+                  onClick={async () => { await logout(); window.location.href = '/login'; }}
+                >
+                  Sign out
+                </Button>
+              )}
             </form>
           </CardContent>
         </Card>

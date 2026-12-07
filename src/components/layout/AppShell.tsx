@@ -15,6 +15,7 @@ import { BreadcrumbLabelProvider } from './BreadcrumbLabelContext';
 import { markRouteMounted, markNavigationStart } from '@/lib/navPerf';
 import { useAuth } from '@/contexts/AuthContext';
 import { loginRedirectPath } from '@/lib/auth/loginRedirect';
+import { forcedPasswordGate, FORCED_PASSWORD_PATH } from '@/lib/forcedPasswordGate';
 
 
 const COLLAPSED_KEY = 'sidebar-collapsed';
@@ -61,12 +62,31 @@ export function AppShell() {
   // A signed-out visitor is sent to sign-in before any package check: the package
   // setting cannot be read without a session, and showing "availability could not be
   // confirmed" inside the application frame is misleading.
-  const { session, loading: authLoading } = useAuth();
+  const { session, user, loading: authLoading } = useAuth();
   const signedOut = !authLoading && !session;
   const packageBlocked = !isModuleEnabled(getModuleForPath(location.pathname));
   // While the package setting is not confirmed, a gated page is held (not redirected).
   const packagePending = packageBlocked && packageStatus === 'loading';
   const packageUnavailable = packageBlocked && packageStatus === 'error';
+
+  // An account that must change its password sees only the password screen:
+  // no menu, no header, and every other address inside the application frame
+  // is sent back here, whichever guard that page uses.
+  const passwordGate = forcedPasswordGate(session ? user : null, location.pathname);
+  if (passwordGate === 'redirect_to_password_screen') {
+    return <Navigate to={FORCED_PASSWORD_PATH} replace />;
+  }
+  if (passwordGate === 'password_screen_only') {
+    return (
+      <AppShellContext.Provider value={true}>
+        <ErrorBoundary context="RouteContent">
+          <Suspense fallback={<RouteContentSkeleton />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
+      </AppShellContext.Provider>
+    );
+  }
 
   return (
     <AppShellContext.Provider value={true}>
