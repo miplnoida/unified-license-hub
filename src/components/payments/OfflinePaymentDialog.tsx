@@ -20,6 +20,7 @@ import {
 
 export const OFFLINE_METHODS = [
   { value: 'bank_transfer', label: 'Bank transfer' },
+  { value: 'wire_transfer', label: 'Wire transfer' },
   { value: 'cheque', label: 'Cheque' },
   { value: 'manager_cheque', label: "Manager's cheque" },
   { value: 'demand_draft', label: 'Demand draft' },
@@ -103,12 +104,33 @@ export function OfflinePaymentDialog({
       if (!result?.ok) throw new Error(result?.message || 'Could not record the payment.');
 
       setPaymentId(result.payment_id ?? null);
-      toast.success('Offline payment recorded. Attach your proof of payment below.');
+      toast.success('Payment details saved. Attach your proof of payment, then submit the declaration.');
       onSubmitted?.();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not record the payment.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const [declaring, setDeclaring] = useState(false);
+  // The declaration is only accepted by the server once proof is attached.
+  const declare = async () => {
+    if (!paymentId) return;
+    setDeclaring(true);
+    try {
+      const { data, error } = await (supabase as any).rpc('offline_payment_declare', { _payment_id: paymentId });
+      if (error) throw error;
+      const result = data as { ok?: boolean; message?: string } | null;
+      if (!result?.ok) throw new Error(result?.message || 'Could not submit the declaration.');
+      toast.success('Declaration submitted. Finance will verify the payment.');
+      onSubmitted?.();
+      onOpenChange(false);
+      reset();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not submit the declaration.');
+    } finally {
+      setDeclaring(false);
     }
   };
 
@@ -195,7 +217,7 @@ export function OfflinePaymentDialog({
                   id="offline-bank"
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  placeholder="Optional"
+                  placeholder="Required except for cash"
                 />
               </div>
             </div>
@@ -226,11 +248,11 @@ export function OfflinePaymentDialog({
           <div className="space-y-4">
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900/40 dark:bg-amber-950/30">
               <p className="font-semibold text-amber-900 dark:text-amber-200">
-                Awaiting regulator verification
+                Proof of payment required
               </p>
               <p className="mt-1 text-amber-800 dark:text-amber-300">
-                Attach the deposit slip, cheque image, or transfer confirmation so the regulator can
-                verify this payment.
+                Attach the deposit slip, cheque image, or transfer confirmation, then submit the
+                declaration. It is not sent to Finance until proof is attached.
               </p>
             </div>
             <Separator />
@@ -261,7 +283,13 @@ export function OfflinePaymentDialog({
               </Button>
             </>
           ) : (
-            <Button onClick={close}>Done</Button>
+<>
+              <Button variant="outline" onClick={close} disabled={declaring}>Finish later</Button>
+              <Button data-rbac="fee_management.edit" onClick={declare} disabled={declaring}>
+                {declaring && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Submit declaration
+              </Button>
+            </>
           )}
         </DialogFooter>
       </DialogContent>

@@ -513,7 +513,7 @@
 - [ ] Remaining modules 09, 10, 12-15, 18 afterwards; module 11 Frozen.
 
 ## Payment workflow end to end (approved 2026-12-07 14:10 UTC; plan: .lovable/plan/payment-workflow-end-to-end-2026-12-07.md)
-- [ ] P1 Trace remaining paths (post-licence pay step, provisioning queue, notices, penalties).
+- [x] P1 Trace remaining paths (post-licence pay step, provisioning queue, notices, penalties).
 - [ ] P2 Gateway configuration: tables, commands, Payment Settings screen, key-saving function.
 - [ ] P3 Payment attempts: mode, gateway stamp, gateway status and Finance status kept separate.
 - [ ] P4 Offline: existing methods + wire transfer, proof before acceptance (application, post-licence, penalty).
@@ -523,3 +523,4 @@
 - [ ] P8 Institution creation only on approval + full Finance verification; exactly once.
 - [ ] P9 Notices (email + in-app, no duplicates) and history.
 - [ ] P10 Tests, browser journeys, evidence report, provider dependencies.
+- Status 2026-12-07 (stopped at the owner's credit check-in): database rules applied (0087, 0088) and checked in rolled-back runs, except the Finance decision by a regulator-scoped officer, which was refused in the test (likely the draft application carries no regulator) - investigate first. Offline dialog now submits the declaration after proof. NOT started: Payment Settings screen, key-saving and gateway functions, payer mode step (simulated Pay Online still on screens), verify-and-submit still asks for a completed payment, Finance review screen changes (old dialog still shows Reject), "Approved - Awaiting Payment Verification" label, penalty payments (no institution-facing penalty screen exists), unit tests, browser journeys, catalog.json entry for fee_management.verify_payment, AGENTS.md rule.
