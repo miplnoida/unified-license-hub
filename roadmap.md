@@ -1,5 +1,10 @@
 # Roadmap
 
+## Forced password-change preview failure (2026-12-07)
+- [x] Reproduce browser `Failed to fetch`; preflight returned `Access-Control-Allow-Origin: null` for the dynamic preview origin while production origins were accepted.
+- [x] Retain platform-hosted preview origins alongside the production allowlist; unknown origins remain refused; CORS regression 13/13 and preview build passed.
+- [ ] Deploy only `complete-password-change`, verify preflight and the supplied account's normal browser journey — waiting on approval to accept the draft; no account or password changed.
+
 ## E4 Batch 1 — Safe testing environment (approved 2026-12-01)
 - [x] A1 Destructive reset switched off; record counts unchanged.
 - [x] B1 Three notification origin states (genuine / qa / unknown) stamped server-side.

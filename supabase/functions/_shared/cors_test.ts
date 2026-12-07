@@ -22,7 +22,7 @@ Deno.test("isOriginAllowed: lovable.app subdomains are allowed by default", () =
 
 Deno.test("isOriginAllowed: custom published domain is allowed by default", () => {
   Deno.env.delete("ALLOWED_ORIGINS");
-  assertEquals(isOriginAllowed("https://boj.skntreasury.com"), true);
+  assertEquals(isOriginAllowed("https://olras.mishainfotech.com"), true);
 });
 
 Deno.test("isOriginAllowed: unknown origin is rejected by default", () => {
@@ -35,6 +35,18 @@ Deno.test("isOriginAllowed: env ALLOWED_ORIGINS overrides defaults", () => {
   try {
     assertEquals(isOriginAllowed("https://app.example.com"), true);
     assertEquals(isOriginAllowed("https://admin.example.com"), true);
+    assertEquals(isOriginAllowed("http://localhost:3000"), false);
+  } finally {
+    Deno.env.delete("ALLOWED_ORIGINS");
+  }
+});
+
+Deno.test("isOriginAllowed: production allowlist retains dynamic platform previews", () => {
+  Deno.env.set("ALLOWED_ORIGINS", "https://app.example.com,https://admin.example.com");
+  try {
+    assertEquals(isOriginAllowed("https://project-thread.lovableproject.com"), true);
+    assertEquals(isOriginAllowed("https://id-preview-11--project.lovable.app"), true);
+    assertEquals(isOriginAllowed("https://evil.example.com"), false);
     assertEquals(isOriginAllowed("http://localhost:3000"), false);
   } finally {
     Deno.env.delete("ALLOWED_ORIGINS");
@@ -60,9 +72,9 @@ Deno.test("buildCorsHeaders: returns origin echo for allowed origin", () => {
 
 Deno.test("buildCorsHeaders: returns custom published domain origin", () => {
   Deno.env.delete("ALLOWED_ORIGINS");
-  const req = new Request("http://localhost/x", { headers: { origin: "https://boj.skntreasury.com" } });
+  const req = new Request("http://localhost/x", { headers: { origin: "https://olras.mishainfotech.com" } });
   const h = buildCorsHeaders(req);
-  assertEquals(h["Access-Control-Allow-Origin"], "https://boj.skntreasury.com");
+  assertEquals(h["Access-Control-Allow-Origin"], "https://olras.mishainfotech.com");
 });
 
 Deno.test("buildCorsHeaders: returns 'null' for disallowed origin", () => {

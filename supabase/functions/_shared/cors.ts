@@ -5,22 +5,32 @@
 // Requests from unknown origins receive `Access-Control-Allow-Origin: null`,
 // which browsers treat as a CORS denial.
 
-const DEFAULT_ALLOWED_PATTERNS: RegExp[] = [
-  /^http:\/\/localhost(?::\d+)?$/,
-  /^http:\/\/127\.0\.0\.1(?::\d+)?$/,
+// Platform-hosted previews have dynamic per-draft hostnames. They must remain
+// reachable when ALLOWED_ORIGINS pins the public production domains; otherwise
+// browser requests fail during preflight before the function sees them.
+const PLATFORM_ALLOWED_PATTERNS: RegExp[] = [
   /^https:\/\/([a-z0-9-]+\.)*lovable\.app$/,
   /^https:\/\/([a-z0-9-]+\.)*lovableproject\.com$/,
   /^https:\/\/([a-z0-9-]+\.)*lovable\.dev$/,
+];
+
+const DEFAULT_ALLOWED_PATTERNS: RegExp[] = [
+  /^http:\/\/localhost(?::\d+)?$/,
+  /^http:\/\/127\.0\.0\.1(?::\d+)?$/,
+  ...PLATFORM_ALLOWED_PATTERNS,
   /^https:\/\/([a-z0-9-]+\.)*mishainfotech\.com$/,
 ];
 
 function getEnvAllowedOrigins(): (string | RegExp)[] {
   const raw = Deno.env.get("ALLOWED_ORIGINS");
   if (!raw) return DEFAULT_ALLOWED_PATTERNS;
-  return raw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  return [
+    ...PLATFORM_ALLOWED_PATTERNS,
+    ...raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ];
 }
 
 export function isOriginAllowed(origin: string | null): boolean {
