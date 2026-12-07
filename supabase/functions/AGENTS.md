@@ -29,3 +29,4 @@
 - Reviewer rewording of a workflow notice passes only through `noticeOverrideMap` (plain text, looked up by the bindings loaded for the step and action); recipients and templates always come from stored configuration.
 - A staff password reset never applies the password in the request to a real account (`toggle-user-status` sets an unknowable one and sends the one-time link); only QA identities (registry-listed and whose sign-in address is on a reserved undeliverable domain) keep a staff-set temporary password.
 - `create-web-user` honours a staff sign-in level named in the request only when a selected, grant-checked role maps to it (Super Administrator excepted).
+- An account's active/inactive label and its sign-in block change together: `toggle-user-status` and the `manage-web-user` update both apply the block first under the `status` authority and save the label only if it succeeded - so no screen can leave an "inactive" account able to sign in.

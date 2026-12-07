@@ -157,7 +157,25 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Update profile status
+    if (status !== "active" && status !== "inactive") {
+      return new Response(JSON.stringify({ error: "status must be active or inactive" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // The sign-in block changes first: if it cannot be applied, the label is
+    // not changed either, so "inactive" never shows on an account that can still sign in.
+    const { error: banError } = await supabaseAdmin.auth.admin.updateUserById(user_id, {
+      ban_duration: status === "inactive" ? "876600h" : "none",
+    });
+    if (banError) {
+      return new Response(JSON.stringify({ error: "The account status could not be changed. Nothing was saved." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { error } = await supabaseAdmin
       .from("profiles")
       .update({ status, updated_at: new Date().toISOString() })
@@ -168,13 +186,6 @@ Deno.serve(async (req) => {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-    }
-
-    // Also ban/unban the auth user
-    if (status === "inactive") {
-      await supabaseAdmin.auth.admin.updateUserById(user_id, { ban_duration: "876600h" });
-    } else {
-      await supabaseAdmin.auth.admin.updateUserById(user_id, { ban_duration: "none" });
     }
 
     return new Response(JSON.stringify({ success: true }), {

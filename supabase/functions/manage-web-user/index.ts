@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     const notManageable = () => json({ error: "You are not allowed to manage this account", code: "TARGET_NOT_MANAGEABLE" }, 403);
 
-    const { data: targetProfile } = await supabaseAdmin.from("profiles").select("id, licensee_id").eq("id", user_id).maybeSingle();
+    const { data: targetProfile } = await supabaseAdmin.from("profiles").select("id, licensee_id, status").eq("id", user_id).maybeSingle();
 
     // S4 (DEF-E4-02): the target account must be one the caller may manage
     // (not a privileged account, not the caller, inside the caller's regulator scope).
@@ -73,6 +73,21 @@ Deno.serve(async (req) => {
       const fields = ["full_name", "username", "position", "gender", "user_type", "status"];
       for (const f of fields) {
         if (updates && updates[f] !== undefined) allowed[f] = updates[f];
+      }
+      // A status change made here must behave exactly like Activate/Deactivate:
+      // same authority, and the sign-in block changes together with the label.
+      if (allowed.status !== undefined) {
+        if (allowed.status !== "active" && allowed.status !== "inactive") {
+          return json({ error: "status must be active or inactive" }, 400);
+        }
+        if (allowed.status !== targetProfile?.status) {
+          const { data: mayToggle, error: toggleErr } = await supabaseAdmin.rpc("sec_can_manage_user", { _actor: caller.id, _target: user_id, _operation: "status" });
+          if (toggleErr || mayToggle !== true) return notManageable();
+          const { error: banErr } = await supabaseAdmin.auth.admin.updateUserById(user_id, {
+            ban_duration: allowed.status === "inactive" ? "876600h" : "none",
+          });
+          if (banErr) return json({ error: "The account status could not be changed. Nothing was saved." }, 400);
+        }
       }
       allowed.updated_at = new Date().toISOString();
       const { error } = await supabaseAdmin.from("profiles").update(allowed).eq("id", user_id);
