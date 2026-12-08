@@ -74,6 +74,21 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     expect(onSubmit).toHaveBeenCalled();
   });
 
+  it('refuses to complete the form from a later section while a projection year is missing', () => {
+    const cols = [{ id: 'y', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] }, { id: 'm', label: 'Members', type: 'number' }];
+    const sections = [
+      { id: 's1', title: 'Business plan', sortOrder: 0, isRepeatable: false, fields: [f('p', 'financial_projections', 'Three-year financial projections (XCD)', 'table', { required: true, tableColumns: cols })] },
+      { id: 's2', title: 'Following section', sortOrder: 1, isRepeatable: false, fields: [f('e', 'notes', 'Following answer', 'text')] },
+    ];
+    const onSubmit = vi.fn();
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><FormRenderer formName="Plan" sections={sections as unknown as Parameters<typeof FormRenderer>[0]['sections']} initialData={{ financial_projections: [{ y: 'Year 1', m: '120' }] }} onSaveDraft={() => {}} onSubmit={onSubmit} /></QueryClientProvider>);
+    fireEvent.click(screen.getByTitle('Following section'));
+    fireEvent.click(screen.getByRole('button', { name: /submit/i }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(toastError.mock.calls[0][1].description).toMatch(/Year 2 and Year 3 are missing/);
+  });
+
   it('blocks submission when a required field is empty', () => {
     const { onSubmit, submit } = renderForm([f('a', 'entity_name', 'Entity Name', 'text', { required: true })]);
     submit();

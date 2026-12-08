@@ -653,6 +653,20 @@ export function FormRenderer({
   const handleSubmit = () => {
     const res = validateCurrentStep();
     if (!res.ok) { reportValidationFailure(res.entries); return; }
+    // A period-series table (Year 1, Year 2, Year 3 …) on a section the applicant
+    // skipped through the section tabs must still be complete before the form is.
+    for (const section of visibleSections) {
+      if (section === currentSection || section.isRepeatable) continue;
+      for (const field of section.fields) {
+        if (field.type !== 'table' || !seriesColumn(field.tableColumns || []) || !isFieldVisible(field, formData, allFields)) continue;
+        const message = tableAnswerError(field.label, formData[field.fieldName], field.tableColumns || [], isFieldRequired(field, formData, allFields));
+        if (!message) continue;
+        if (!sectionGroups) setCurrentStep(visibleSections.indexOf(section));
+        setErrors({ [field.fieldName]: message });
+        reportValidationFailure([{ fieldName: field.fieldName, label: `${field.label} (${section.title})`, message }]);
+        return;
+      }
+    }
     if (stepStorageKey) {
       try {
         sessionStorage.removeItem(stepStorageKey);
