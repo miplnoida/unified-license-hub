@@ -12,3 +12,4 @@
 - One-time-link password setting follows `passwordLinkOutcome.ts`: the direct password route is used only when the server reports no profile, never after a failed call - so a password is never changed while the "must change password" requirement stays set.
 - A session whose account is deactivated is ended on screen by `accountActiveGate.ts` (checked in `AuthContext` on every profile refresh); new sign-ins are refused by the sign-in block set in `toggle-user-status` - so deactivation does not wait for the sign-in token to expire.
 - Sign rules for form answers (negative numbers, identifier text starting with a minus) live only in `numberSign.ts`; every renderer and the form builder toggle use it - so application, registration and table inputs never disagree.
+- Registration character limits and post-code format come only from `registrationFieldLimits.ts` (a designer-set limit wins) - so the input cap and the Next-button check never disagree.

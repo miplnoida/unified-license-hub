@@ -174,7 +174,7 @@ export default function UserAccountStep() {
             </div>
             <div>
               <Label className="text-xs">Email address</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={emailVerified} placeholder="you@example.com" />
+              <Input type="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} disabled={emailVerified} placeholder="you@example.com" />
             </div>
 
             {emailVerified ? (
@@ -214,11 +214,11 @@ export default function UserAccountStep() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label className="text-xs">Password</Label>
-                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input type="password" maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div>
                 <Label className="text-xs">Confirm password</Label>
-                <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+                <Input type="password" maxLength={72} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
               </div>
             </div>
 
