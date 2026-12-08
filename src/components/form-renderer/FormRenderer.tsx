@@ -40,6 +40,7 @@ import { evaluateCondition, isFieldRequired, isFieldVisible } from '@/lib/formFi
 import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
+import { requiredTableError } from '@/lib/tableAnswers';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockMinusKey } from '@/lib/numberSign';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
@@ -468,6 +469,10 @@ export function FormRenderer({
       if (required && (val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0))) {
         pushErr(field, `${field.label} is required`);
         continue;
+      }
+      if (required && field.type === 'table') {
+        const tableErr = requiredTableError(field.label, val, (field.tableColumns || []).map(c => c.id));
+        if (tableErr) { pushErr(field, tableErr); continue; }
       }
       if (val && field.validation) {
         const v = field.validation;
