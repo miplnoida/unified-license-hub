@@ -71,7 +71,7 @@ export function SectorSelectionSection({
 
       <div className="grid md:grid-cols-3 gap-6 pt-2">
         <div className="space-y-2">
-          <Label>Sector *</Label>
+          <Label>Sector <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Select value={sectorId} onValueChange={onSectorChange}>
             <SelectTrigger className={errors.sectorId ? 'border-destructive' : ''}>
               <SelectValue placeholder="Select sector..." />
@@ -90,7 +90,7 @@ export function SectorSelectionSection({
         </div>
 
         <div className="space-y-2">
-          <Label>Sub-Sector *</Label>
+          <Label>Sub-Sector <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Select value={subSectorId} onValueChange={onSubSectorChange} disabled={!sectorId}>
             <SelectTrigger className={errors.subSectorId ? 'border-destructive' : ''}>
               <SelectValue placeholder="Select sub-sector..." />
@@ -109,7 +109,7 @@ export function SectorSelectionSection({
         </div>
 
         <div className="space-y-2">
-          <Label>Category *</Label>
+          <Label>Category <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Select value={categoryId} onValueChange={onCategoryChange} disabled={!subSectorId}>
             <SelectTrigger className={errors.categoryId ? 'border-destructive' : ''}>
               <SelectValue placeholder="Select category..." />

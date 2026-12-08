@@ -18,7 +18,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
 
       <div className="grid md:grid-cols-2 gap-6 pt-2">
         <div className="space-y-2">
-          <Label htmlFor="firstName">First Name *</Label>
+          <Label htmlFor="firstName">First Name <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Input
             id="firstName"
             maxLength={75}
@@ -30,7 +30,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
           {errors.firstName && <p className="text-sm text-destructive">{errors.firstName}</p>}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="lastName">Last Name *</Label>
+          <Label htmlFor="lastName">Last Name <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Input
             id="lastName"
             maxLength={75}
@@ -42,7 +42,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
           {errors.lastName && <p className="text-sm text-destructive">{errors.lastName}</p>}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="telephone">Telephone *</Label>
+          <Label htmlFor="telephone">Telephone <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Input
             id="telephone"
             maxLength={20}
@@ -55,7 +55,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
           {errors.telephone && <p className="text-sm text-destructive">{errors.telephone}</p>}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="email">Email *</Label>
+          <Label htmlFor="email">Email <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Input
             id="email"
             maxLength={100}

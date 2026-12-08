@@ -16,7 +16,7 @@ export function ApplicantInfoSection({ applicantName, applicantNameAlt, onChange
 
       <div className="grid md:grid-cols-2 gap-6 pt-2">
         <div className="space-y-2">
-          <Label htmlFor="applicantName">Applicant Name *</Label>
+          <Label htmlFor="applicantName">Applicant Name <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Input
             id="applicantName"
             maxLength={100}

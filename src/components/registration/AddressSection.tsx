@@ -94,7 +94,7 @@ function AddressFields({
   return (
     <div className="grid md:grid-cols-2 gap-4">
       <div className="space-y-2 md:col-span-2">
-        <Label>Number / Street / Suite *</Label>
+        <Label>Number / Street / Suite <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
         <Input
           value={address.street}
           maxLength={100}
@@ -106,7 +106,7 @@ function AddressFields({
         {errors[`${prefix}.street`] && <p className="text-sm text-destructive">{errors[`${prefix}.street`]}</p>}
       </div>
       <div className="space-y-2 md:col-span-2">
-        <Label>Country *</Label>
+        <Label>Country <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
         <Select value={address.country} onValueChange={handleCountryChange} disabled={disabled}>
           <SelectTrigger className={errors[`${prefix}.country`] ? 'border-destructive' : ''}>
             <SelectValue placeholder="Select country..." />
@@ -123,7 +123,7 @@ function AddressFields({
         {errors[`${prefix}.country`] && <p className="text-sm text-destructive">{errors[`${prefix}.country`]}</p>}
       </div>
       <div className="space-y-2">
-        <Label>State / Province / Region *</Label>
+        <Label>State / Province / Region <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
         {states.length > 0 ? (
           <Select value={address.state} onValueChange={handleStateChange} disabled={disabled || !address.country}>
             <SelectTrigger className={errors[`${prefix}.state`] ? 'border-destructive' : ''}>
@@ -148,7 +148,7 @@ function AddressFields({
         {errors[`${prefix}.state`] && <p className="text-sm text-destructive">{errors[`${prefix}.state`]}</p>}
       </div>
       <div className="space-y-2">
-        <Label>City / Town *</Label>
+        <Label>City / Town <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
         <Input
           value={address.city}
           maxLength={100}

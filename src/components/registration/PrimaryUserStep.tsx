@@ -86,7 +86,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 pt-2">
           <div className="space-y-2">
-            <Label htmlFor="firstName">First Name *</Label>
+            <Label htmlFor="firstName">First Name <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <Input
               id="firstName"
               maxLength={75}
@@ -98,7 +98,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
             {errors.firstName && <p className="text-sm text-destructive">{errors.firstName}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="lastName">Last Name *</Label>
+            <Label htmlFor="lastName">Last Name <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <Input
               id="lastName"
               maxLength={75}
@@ -111,7 +111,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="telephone">Telephone *</Label>
+            <Label htmlFor="telephone">Telephone <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -133,7 +133,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email *</Label>
+            <Label htmlFor="email">Email <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -194,7 +194,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
 
         {!updateMode && <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 pt-4">
           <div className="space-y-2">
-            <Label htmlFor="password">Password *</Label>
+            <Label htmlFor="password">Password <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -232,7 +232,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password *</Label>
+            <Label htmlFor="confirmPassword">Confirm Password <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
