@@ -718,6 +718,18 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     return true;
   }, [form.sectorId, form.subSectorId, form.categoryId, dynamicFormData, visibleSchema]);
 
+  // A sector, sub-sector or category message is removed as soon as that field has a value.
+  useEffect(() => {
+    setDynamicErrors(prev => {
+      const stale = (['sectorId', 'subSectorId', 'categoryId'] as const)
+        .filter(key => prev[key] && form[key]);
+      if (stale.length === 0) return prev;
+      const next = { ...prev };
+      stale.forEach(key => delete next[key]);
+      return next;
+    });
+  }, [form.sectorId, form.subSectorId, form.categoryId]);
+
 
   const emailUniqueness = emailUniquenessPreview;
 
