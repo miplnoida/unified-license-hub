@@ -1,69 +1,85 @@
 # PayPal Checkout for OLRAS fees
 
 ## Outcome
-Applicants can pay an application fee with PayPal once a Super Administrator has set PayPal up and tested it. Until sandbox credentials arrive, QA accounts can use a clearly labelled "Simulate PayPal payment" that follows the same checkout, submission and Finance steps. Offline payment stays available throughout. Existing payments, receipts and the 26 older simulated payments are not touched.
+Applicants can pay an application fee with PayPal once a Super Administrator has set it up, tested it and switched it on. Offline payment stays available throughout. Existing payments, receipts and the 26 older simulated payments are not touched.
 
-## Decisions already made
-- XCD fees are charged in USD at the fixed peg of 2.70 XCD per USD. The fee stays recorded in XCD; the receipt and payment detail show both amounts and the rate. Fees already in a currency PayPal accepts are charged as they are; any other currency stays offline only.
-- Submission is unlocked by a PayPal-confirmed payment or an accepted offline declaration with proof. Creating an institution still needs application approval and Finance verification of the full amount, in either order.
-- Switching or changing a gateway affects new payment attempts only.
+## Three milestones, reported separately
+1. **QA simulation** (built and evidenced now, no credentials needed).
+2. **Real PayPal sandbox verification** (when sandbox credentials arrive: set-up and verification on the settings screen only, no code change).
+3. **Live readiness** (separate live credentials, live webhook check; not claimed until done).
+
+PayPal is reported as "built, not yet verified" until a real sandbox capture and a signed webhook have passed.
+
+## Agreed scope
+- PayPal ships first for application fees only.
+- Offline payment and Finance verification for post-licence services and penalties stay in scope and keep working as they do today.
+- Finance decisions keep the template-driven email and in-app notices.
+- XCD fees are charged in USD at the fixed peg of 2.70 XCD per USD.
+- Submission is unlocked by a PayPal-confirmed payment or an accepted offline declaration with proof. Creating an institution needs approval and Finance verification of the full amount, in either order.
 
 ## What gets built
 
 ### 1. Payment Settings (Super Administrators)
-Replace the current display-only screen with a working one:
-- PayPal set-up: Sandbox or Live, Client ID, Client Secret, Webhook ID, accepted currencies.
-- Secrets are write-only: saved on the server, never shown again, never logged. The screen shows only "saved on <date>".
-- Status panel: credentials saved, credentials check passed, webhook check passed, end-to-end test passed, online payment available or the exact reason it is not.
-- "Check credentials" button (asks PayPal for an access token and confirms the Webhook ID exists and points at the OLRAS address).
-- The webhook address to copy, the events to subscribe to, and the step-by-step PayPal set-up instructions on the screen itself.
-- Enable / disable switch. Enabling is refused until the checks and one full test payment have passed.
-- Everything is done on this screen; no code change or redeploy.
+- PayPal set-up: Sandbox or Live, Client ID, Client Secret, Webhook ID, accepted currencies. Secrets are write-only; the screen shows only "saved on <date>".
+- Sandbox and Live are separate set-ups with separate credentials and separate checks; passing sandbox never counts towards live.
+- On-screen webhook address, the events to subscribe to, and step-by-step PayPal instructions.
+- "Check credentials" and "Check webhook registration" buttons.
+- **Sandbox test checkout**: a Super Administrator picks a QA application and runs a real PayPal sandbox payment from this screen while payer checkout is still off for everyone else. The successful capture and the signed webhook for it are recorded against that exact set-up version.
+- Status panel per set-up: credentials saved, credentials check, webhook check, test capture recorded, signed webhook recorded, available to payers or the exact reason not.
+- "Enable for payers" is refused until all checks for that set-up version have passed. Changing credentials creates a new version that must be tested again.
+- Because preview and the live address share one database, test access is granted to the QA account and QA application named in the test, without changing the environment or anything other users see.
 
 ### 2. Paying with PayPal (applicant)
-- "Pay Online" becomes "Pay with PayPal" and appears only when PayPal is available for that fee's currency.
-- The server creates the PayPal order from the assessed outstanding amount; the browser never supplies an amount.
-- After the payer approves in PayPal, the server captures the payment. Only a completed capture marks the fee paid.
-- Returning from PayPal, approving without capture, or a pending capture shows "Payment not yet confirmed" and leaves the fee outstanding. Cancelling returns the applicant to the payment step with the attempt marked cancelled and Offline still offered.
-- Reloading or pressing the button twice resumes the same attempt; it never creates a second order or a second charge.
+- "Pay with PayPal" appears only when PayPal is available for that fee.
+- The server creates the order from the assessed outstanding amount; the browser never supplies an amount.
+- Only a completed server capture or a verified webhook marks the fee paid. A browser return, an approval or a pending capture never does.
+- A second attempt cannot start while the first has a capture pending or an unknown outcome; cancelling in the browser alone does not unlock one. The first attempt is reconciled with PayPal first (the server asks PayPal for the order's actual state) and only a definite "not paid" outcome opens a new attempt.
+- Reloading or double-clicking resumes the same attempt.
 
-### 3. Confirmation rules (server)
-- Two accepted sources only: a successful server capture, or a signature-verified PayPal webhook for a completed capture.
-- Each confirmation is matched to the stored attempt, PayPal order ID, charged amount and currency, and the gateway set-up that started the attempt. Any mismatch is recorded and refused.
-- Duplicate webhooks and repeated capture calls are recorded once and change nothing the second time.
-- Denied, failed or reversed captures leave the fee outstanding and are shown to Finance.
-- If Finance places a confirmed payment under reconciliation, the original transaction is kept as is and no new PayPal or offline attempt can start for that fee.
+### 3. Attempts survive set-up changes
+- Each attempt is bound to the set-up version, environment, and quoted amounts that started it.
+- After a gateway switch or credential change, the earlier version stays usable for confirming and reconciling its own in-flight attempts; it is only closed to new attempts.
 
-### 4. "Simulate PayPal payment" (QA only)
-- Shown only to registered QA accounts, on QA-origin applications, while the system is marked non-production. Refused on the server for everyone else and switched off entirely in production.
-- Uses the same attempt, confirmation, submission and Finance steps through a server-controlled test adapter; the tester chooses the outcome: success, cancelled, pending, failed, duplicate confirmation.
-- Every simulated attempt is labelled "Simulated" everywhere it appears, issues no official receipt number, posts nothing to the real ledger, sends no external email, and can never satisfy a fee on a genuine application.
-- Note: preview and the live address share one database, so there is no separate QA database; isolation is enforced by these account, record and environment checks.
+### 4. Webhook behaviour
+- No OLRAS sign-in; the event is trusted only after PayPal's signature check passes using the Webhook ID of the set-up version concerned.
+- Success response only after the verified event is durably saved, or recognised as already processed.
+- Temporary processing failure returns a retryable error so PayPal redelivers. Failed signature checks are refused and logged without the payload.
+- Duplicates are recorded once and change nothing.
 
-### 5. Finance and approval
-- Finance sees PayPal payments with order ID, capture ID, charged amount, fee amount and rate, and uses the existing Verify Payment / Mark as Not Received / reconciliation actions.
-- "Approved - Awaiting Payment Verification" continues to apply when approval comes before Finance verification.
+### 5. Fee balance and PayPal charge kept apart
+- Each attempt locks three values: the original fee amount (e.g. XCD), the rounded USD charge, and the rate.
+- Confirmation matches the PayPal order, the USD charge and its currency exactly.
+- On Finance verification the original XCD amount is cleared exactly; PayPal's own fee is recorded separately and never reduces the applicant's balance.
+- A later PayPal reversal or refund keeps the original transaction, flags it for Finance reconciliation and blocks a new charge until Finance decides. An institution already created is preserved; nothing is undone automatically.
+
+### 6. "Simulate PayPal payment" (QA only)
+- Registered QA accounts, QA-origin applications, non-production only; refused on the server otherwise.
+- Same attempt, confirmation, submission and Finance steps through a server-controlled test adapter with a chosen outcome: success, cancelled, pending, failed, duplicate confirmation, later reversal.
+- Labelled "Simulated" everywhere, no official receipt number, nothing posted to the real ledger, no external email, never satisfies a genuine fee.
 
 ## Checks before handing back
-1. Automated tests for each rule: amount and currency match, peg conversion and rounding, browser return does not pay, pending does not pay, duplicate confirmation, gateway switch only affects new attempts, reconciliation blocks a second charge, simulation refused for non-QA accounts and genuine applications.
-2. QA browser journey with existing QA accounts, simulated route only, checking saved results after reload: success, cancellation, pending, failed capture, duplicate confirmation, approval then Finance verification, Finance verification then approval.
-3. Signed-out and wrong-role refusal checks on every new server entry point.
-4. Hand-back report in two parts: evidence gathered now, and checks that still wait for real PayPal credentials (real order, real capture, real signed webhook). PayPal will be reported as "built, not yet verified" until those pass.
-5. The sandbox activation checklist for you to follow when the credentials arrive.
+1. Automated tests per rule: amount/currency matching, peg rounding, browser return and pending do not pay, cancel does not unlock while outcome unknown, duplicate confirmation, old version still confirms after a switch, reversal goes to reconciliation, XCD cleared exactly with PayPal fee separate, webhook response codes, simulation and sandbox test refused for non-QA accounts and genuine applications.
+2. QA browser journey (simulation, existing QA accounts), re-checked after reload: success, cancellation, pending, failed capture, duplicate confirmation, approval then Finance verification, Finance verification then approval.
+3. Evidence that retries and simultaneous actions produce exactly one receipt, one institution and one notice per channel.
+4. Offline and Finance journeys for post-licence services and penalties re-checked for no regression.
+5. Refusal checks, signed out and wrong role, on every new server entry point.
+6. Hand-back report under the three milestones, with the sandbox activation checklist.
 
 ## Technical details
-- Database (one migration, additive only; exact SQL and rollback recorded): on `payments` add `gateway_order_id`, `gateway_capture_id`, `charge_amount`, `charge_currency`, `charge_fx_rate`, `charge_fx_basis`, `is_simulation`; unique index on (`gateway_config_id`, `gateway_order_id`). On `payment_gateway_configs` add credential-check and webhook-check outcome columns. A small governed table for fixed pegs (XCD/USD 2.70) so the rate is data, not code. Extend `payment_gateway_availability` (per-currency, requires credential check, webhook check and end-to-end test), `payment_attempt_start_online` (computes the charge amount, half-up to 2 decimals), and `payment_gateway_confirm_internal` (matches order ID, charge amount and currency, capture ID). `payment_gateway_set_active` refuses until checks pass. Simulation attempts are excluded by `payment_satisfies_requirement` for non-QA records, from receipt issue, ledger allocation and the notification dispatcher (QA origin already suppresses email).
-- Secrets stay in `payment_gateway_credentials` (no client access; service role only) via the existing `payment_gateway_credentials_set_internal`. This is deliberate instead of a project secret or the PayPal connector, because you asked for set-up through the screen with no redeploy; calls therefore go directly to PayPal's API from server functions.
-- New server functions, each verifying the caller's sign-in and scope in code, validating input with Zod, returning HTTP 200 with a result body per project convention:
-  - `payment-gateway-admin` (Super Administrator: save credentials, check credentials, verify webhook registration, never returns secrets)
-  - `paypal-create-order` and `paypal-capture-order` (applicant who may pay that application; `PayPal-Request-Id` fixed per attempt for safe retries)
-  - `paypal-webhook` (no sign-in; accepts only events that pass PayPal's `verify-webhook-signature` with the stored Webhook ID; handles `PAYMENT.CAPTURE.COMPLETED`, `DENIED`, `PENDING`, `REVERSED`/`REFUNDED`, `CHECKOUT.ORDER.APPROVED` as information only)
-  - `paypal-simulate` (QA-gated test adapter that feeds the same internal confirmation routine)
-- PayPal environment is taken from the attempt's bound gateway set-up (sandbox or live host); Sandbox allowed only while non-production, Live only in production, as today.
-- Browser: PayPal's JavaScript button loaded with the public Client ID returned by the server for the bound set-up; `LicenseePaymentPanel` and `PaymentDetail` updated; `PaymentSettings` rewritten.
-- Audit entries for set-up changes, checks, enable/disable, attempts and confirmations, without secret values.
-- No existing payment, receipt, application, role or regulator assignment is changed; AML/CFT freeze and other holds are unaffected.
+- One additive migration (exact SQL and rollback recorded):
+  - `payment_gateway_config_versions` (immutable snapshot per credential/setting change: environment, client id, webhook id, credential row, check outcomes, test capture id, test webhook event id, status open/closed-to-new); `payment_gateway_credentials` keyed per version, still no client access.
+  - `payments`: `gateway_config_version_id`, `gateway_order_id`, `gateway_capture_id`, `fee_amount`/`fee_currency` (locked original), `charge_amount`, `charge_currency`, `charge_fx_rate`, `gateway_fee_amount`, `gateway_fee_currency`, `is_simulation`, `is_gateway_test`; unique (`gateway_config_version_id`, `gateway_order_id`).
+  - Fixed-peg table (XCD/USD 2.70) so the rate is data.
+  - `payment_gateway_events`: store verified event id, version id and processing state for durable-then-acknowledge handling.
+  - Routines extended: `payment_gateway_availability` (per currency and per version checks), `payment_attempt_start_online` (locks quoted amounts; refuses while an earlier attempt is pending/unknown), `payment_gateway_confirm_internal` (matches order, charge amount, currency, version), new `payment_gateway_reversal_internal` (sets Finance reconciliation, no entity change), new `payment_gateway_test_start` (Super Administrator + QA registry account + QA-origin application). Finance verification allocates the locked fee amount; gateway fee stored separately, outside the applicant ledger.
+- Server functions (sign-in and scope checked in code, Zod validation): `payment-gateway-admin`, `paypal-create-order`, `paypal-capture-order`, `paypal-reconcile-attempt`, `paypal-simulate`; and `paypal-webhook` (signature-authenticated only; 200 after durable record or known duplicate, 5xx on transient failure, 400 on failed verification).
+- Direct PayPal API calls with credentials read server-side from the bound version (deliberate: set-up through the screen with no redeploy). `PayPal-Request-Id` fixed per attempt and step.
+- Sandbox host allowed for payers only in non-production; the test checkout path uses the sandbox host under the QA-account/record scope regardless, never for ordinary payers.
+- Browser: PayPal button with the public Client ID of the bound version; `PaymentSettings` rewritten; `LicenseePaymentPanel`, `PaymentDetail` and Finance views show order ID, capture ID, fee amount, charge amount, rate, PayPal fee, simulated/test labels.
+- Receipt, institution creation and notification keep their existing idempotency keys; tests assert single output under retry.
+- Audit entries for set-up, checks, tests, enable/disable, attempts, confirmations and reversals, without secrets.
+- No existing payment, receipt, application, role or regulator assignment is changed; AML/CFT freeze and other holds unaffected.
 
 ## Not included
-- Refunds through PayPal (deferred, as agreed earlier).
-- PayPal for non-application fees (returns late fees, penalties) until this path is verified.
+- Issuing refunds from OLRAS through PayPal (reversals initiated at PayPal are handled as above).
+- PayPal checkout for post-licence services and penalties (their offline route remains).
