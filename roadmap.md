@@ -2,14 +2,15 @@
 
 ## PayPal Checkout for application fees (plan approved 2026-12-08)
 Plan: `.lovable/plan/paypal-checkout-for-olras-fees-2026-12-08.md`. Milestones reported separately: QA simulation / real Sandbox verification / Live readiness.
-- [ ] Migration: set-up versions, attempt binding (version, order, capture, locked fee/charge/rate), fixed peg, event states (received/applied/refused/held_for_finance), reversal routine, test-start routine; SQL + rollback recorded.
-- [ ] Server functions: payment-gateway-admin, paypal-create-order, paypal-capture-order, paypal-reconcile-attempt, paypal-webhook, paypal-simulate.
-- [ ] Payment Settings rewrite (Super Administrator; write-only secrets; checks; sandbox test checkout; enable gate).
-- [ ] Applicant checkout (Pay with PayPal / Simulate PayPal payment for QA), payment detail and Finance views.
-- [ ] Automated tests per rule, incl. saved-then-failed webhook applied exactly once and late completion cannot clear a hold.
-- [ ] QA browser journey (simulation) re-checked after reload; both approval orders; single receipt/institution/notice under retry.
-- [ ] Offline + Finance regression for post-licence services and penalties.
-- [ ] Hand-back report under three milestones + sandbox activation checklist.
+- [x] Database change 0089 applied: set-up versions, attempt binding (version, order, capture, locked charge and rate), XCD/USD 2.70 peg, confirmation states (received/applied/refused/held for Finance), reversal handling, sandbox-test start, QA-only simulation rule; undo script in `.lovable/reviews/payments/rollback-0089.sql`. Not yet exercised by any rolled-back or browser check.
+- [x] Server functions written (payment-gateway-admin, paypal-create-order, paypal-capture-order, paypal-reconcile-attempt, paypal-webhook, paypal-simulate) with shared PayPal rules and their automated checks. Not yet called from any screen; not yet exercised end to end.
+- [ ] PARKED (owner stopped at credit check-in, 2026-12-08): Payment Settings rewrite (still the display-only mock-up).
+- [ ] PARKED: applicant checkout screens - `LicenseePaymentPanel` and the New Application wizard still call the old "Pay Online" route, which now answers "Online payment is not available" for everyone except registered QA accounts on QA applications. Replace with Pay with PayPal / Simulate PayPal payment.
+- [ ] PARKED: payment detail and Finance views (order, capture, charge, rate, PayPal fee, simulated/test labels).
+- [ ] PARKED: rolled-back database proof of every rule, incl. saved-then-failed webhook applied exactly once and late completion cannot clear a hold.
+- [ ] PARKED: QA browser journey (simulation), both approval orders, single receipt/institution/notice under retry. Note: no application currently belongs to a registered QA account; the three QA-regulator applications belong to team accounts that are not QA identities.
+- [ ] PARKED: offline + Finance regression for post-licence services and penalties.
+- [ ] PARKED: hand-back report under three milestones + sandbox activation checklist; AGENTS.md rules for the gateway.
 - [ ] Real Sandbox capture + signed webhook — waits on PayPal sandbox credentials from the owner.
 - [ ] Live readiness — waits on live credentials and live webhook check.
 
