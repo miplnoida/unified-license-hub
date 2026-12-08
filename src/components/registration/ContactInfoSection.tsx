@@ -58,7 +58,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
           <Label htmlFor="email">Email *</Label>
           <Input
             id="email"
-            maxLength={254}
+            maxLength={100}
             type="email"
             value={email}
             onChange={e => onChange('email', e.target.value)}

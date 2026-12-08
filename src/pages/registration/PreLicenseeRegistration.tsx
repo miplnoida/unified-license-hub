@@ -1,5 +1,5 @@
 import { negativeNumberError, identifierSignError } from '@/lib/numberSign';
-import { registrationTextError } from '@/lib/registrationFieldLimits';
+import { registrationTextError, isValidEmailFormat } from '@/lib/registrationFieldLimits';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { registrationUploadCapabilityForSubmit, setRegistrationJourneyEmail } from '@/lib/registrationFileAccess';
@@ -548,8 +548,8 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
               } catch { /* intentionally ignored */ }
             }
           }
-          if (isRegistrationEmailField(field) && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val))) {
-            errs[effectiveName] = 'Invalid email address';
+          if (isRegistrationEmailField(field) && val && !isValidEmailFormat(val)) {
+            errs[effectiveName] = 'Enter a valid email address, for example name@example.com';
           }
           if (isRegistrationEmailField(field) && val) {
             // Form-level OTP owns verification (dedicated stage), so the

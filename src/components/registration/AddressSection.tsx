@@ -97,7 +97,7 @@ function AddressFields({
         <Label>Number / Street / Suite *</Label>
         <Input
           value={address.street}
-          maxLength={200}
+          maxLength={100}
           onChange={e => onChange('street', e.target.value)}
           placeholder="Enter street address"
           disabled={disabled}

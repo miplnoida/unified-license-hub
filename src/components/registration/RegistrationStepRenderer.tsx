@@ -28,7 +28,7 @@ import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/co
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
-import { registrationMaxLength } from '@/lib/registrationFieldLimits';
+import { registrationMaxLength, registrationTypingNote, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 
 /** Optional context that enables versioned uploads for `file` fields.
  * When provided, uploaded documents are recorded in `document_groups` /
@@ -366,7 +366,9 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     }
   };
 
+  const [leftField, setLeftField] = useState(false);
   const handleBlur = (val: unknown) => {
+    setLeftField(true);
     onBlur?.(field.fieldName, val, field);
   };
 
@@ -429,6 +431,10 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     ? { ...configuredEmailSettings, requireVerification: false }
     : configuredEmailSettings;
 
+  const typingNote = !readOnly && ['text', 'email', 'phone', 'textarea', 'password', 'confirm_password'].includes(effectiveType)
+    ? registrationTypingNote({ ...field, type: effectiveType }, value, leftField)
+    : null;
+
   switch (effectiveType) {
     case 'email':
       if (!readOnly && (emailSettings.requireVerification || emailSettings.requireUniqueness)) {
@@ -489,6 +495,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
           onChange={e => {
             const raw = e.target.value;
             if (!allowsNegativeNumber(field) && raw.trim().startsWith('-')) return;
+            if (raw.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
             if (raw === '' || raw === '-') handleChange(raw);
             else {
               const num = parseInt(raw, 10);
@@ -718,6 +725,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <Input
           type="text"
+          maxLength={registrationMaxLength(field)}
           value={strValue}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}
@@ -734,6 +742,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       {input}
       {field.helpText && <p className="text-xs text-muted-foreground">{field.helpText}</p>}
       {error && <p className="text-xs text-destructive">{error}</p>}
+      {!error && typingNote && <p className="text-xs text-destructive" role="alert">{typingNote}</p>}
     </div>
   );
 }

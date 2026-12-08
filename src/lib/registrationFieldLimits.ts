@@ -14,12 +14,13 @@ export const REGISTRATION_LIMITS = {
   postCode: 12,
   phone: 20,
   identifier: 50,
-  email: 254,
+  email: 100,
   password: 72,
-  name: 150,
-  address: 200,
-  text: 150,
-  textarea: 2000,
+  name: 100,
+  address: 100,
+  text: 100,
+  textarea: 1000,
+  numberDigits: 15,
 } as const;
 
 const POST_CODE = /(post\s*code|postal|zip)/i;
@@ -53,5 +54,29 @@ export function registrationTextError(field: LimitField, value: unknown): string
   if (isPostCodeField(field) && !POST_CODE_FORMAT.test(text.trim())) {
     return 'Post code may contain only letters, numbers, spaces and hyphens';
   }
+  return null;
+}
+
+const EMAIL_FORMAT = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+
+export function isValidEmailFormat(value: unknown): boolean {
+  const text = String(value ?? '').trim();
+  return EMAIL_FORMAT.test(text) && !text.includes('..');
+}
+
+/**
+ * Message shown under a field while the applicant is still on the step:
+ * the limit was reached, or (once they leave the field) the email is not valid.
+ */
+export function registrationTypingNote(field: LimitField, value: unknown, leftField: boolean): string | null {
+  if (value === null || value === undefined || typeof value === 'object') return null;
+  const text = String(value);
+  if (!text) return null;
+  const isEmail = field.type === 'email';
+  if (isEmail && leftField && !isValidEmailFormat(text)) {
+    return 'Enter a valid email address, for example name@example.com';
+  }
+  const max = registrationMaxLength(field);
+  if (text.length >= max) return `Maximum ${max} characters reached`;
   return null;
 }
