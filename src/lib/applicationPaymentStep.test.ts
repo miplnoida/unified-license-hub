@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { resolvePaymentStep, type PaymentStateSummary } from './applicationPaymentStep';
+import {
+  resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch,
+  reviewForwardLabel, answersChanged, type PaymentStateSummary,
+} from './applicationPaymentStep';
 
 const base: PaymentStateSummary = {
   ok: true,
@@ -87,5 +90,55 @@ describe('applicant payment step', () => {
       expect(d.view).toBe('unavailable');
       expect(d.canSubmit).toBe(false);
     }
+  });
+});
+
+describe('review declaration is asked once per application', () => {
+  it('a fresh draft has not confirmed review', () => {
+    expect(isReviewConfirmed({ draft: {}, paymentMade: false })).toBe(false);
+    expect(isReviewConfirmed({ draft: null, paymentMade: false })).toBe(false);
+    expect(isReviewConfirmed({ draft: { completed_steps: ['selection', 'forms', 'documents', 'payment'] }, paymentMade: false })).toBe(false);
+  });
+
+  it('is remembered from the confirmation saved with the application', () => {
+    const draft = reviewConfirmedPatch(new Date('2026-12-08T15:00:00Z'));
+    expect(draft.review_confirmed_at).toBe('2026-12-08T15:00:00.000Z');
+    expect(isReviewConfirmed({ draft, paymentMade: false })).toBe(true);
+  });
+
+  it('is remembered from saved step progress that includes review', () => {
+    expect(isReviewConfirmed({ draft: { completed_steps: ['selection', 'forms', 'documents', 'review'] }, paymentMade: false })).toBe(true);
+  });
+
+  it('a payment already declared or completed proves review was confirmed', () => {
+    expect(paymentAlreadyMade({ ...base, new_attempt_blocked: 'AWAITING_FINANCE', submission_eligible: true })).toBe(true);
+    expect(paymentAlreadyMade({ ...base, new_attempt_blocked: 'ALREADY_PAID' })).toBe(true);
+    expect(isReviewConfirmed({ draft: {}, paymentMade: true })).toBe(true);
+  });
+
+  it('details saved without proof, or an unreadable status, are not a payment made', () => {
+    expect(paymentAlreadyMade({ ...base, new_attempt_blocked: 'PROOF_REQUIRED' })).toBe(false);
+    expect(paymentAlreadyMade(base)).toBe(false);
+    expect(paymentAlreadyMade(null)).toBe(false);
+    expect(paymentAlreadyMade({ ok: false, new_attempt_blocked: 'ALREADY_PAID' })).toBe(false);
+  });
+
+  it('changing an answer after confirming asks for the declaration once more, even after payment', () => {
+    const draft = { ...reviewConfirmedPatch(), completed_steps: ['review'], ...reviewClearedPatch() };
+    expect(isReviewConfirmed({ draft, paymentMade: true, sessionFlag: true })).toBe(false);
+    expect(isReviewConfirmed({ draft: { ...draft, ...reviewConfirmedPatch() }, paymentMade: false })).toBe(true);
+  });
+
+  it('only a real change of answers counts as a change', () => {
+    expect(answersChanged({ a: '1', b: '' }, { b: null, a: '1' })).toBe(false);
+    expect(answersChanged({ rows: [{ y: 1, m: 2 }] }, { rows: [{ m: 2, y: 1 }] })).toBe(false);
+    expect(answersChanged({ a: '1' }, { a: '2' })).toBe(true);
+    expect(answersChanged({ rows: [{ y: 1 }] }, { rows: [{ y: 1 }, { y: 2 }] })).toBe(true);
+    expect(answersChanged({}, { a: 'x' })).toBe(true);
+  });
+
+  it('the Review page leads to payment while a fee is outstanding and to submission afterwards', () => {
+    expect(reviewForwardLabel(false)).toBe('Continue to Payment');
+    expect(reviewForwardLabel(true)).toBe('Continue to Submit');
   });
 });

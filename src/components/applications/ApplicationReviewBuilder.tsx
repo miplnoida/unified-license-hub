@@ -38,6 +38,10 @@ interface Props {
    * a "Changed" badge + the prior value when it differs.
    */
   originalFormsData?: Record<string, Record<string, any>>;
+  /** The declaration was already accepted: shown as accepted instead of asked again. */
+  acknowledged?: boolean;
+  acknowledgedAt?: string | null;
+  proceedLabel?: string;
 }
 
 
@@ -55,7 +59,7 @@ type ReviewFieldEntry = { label: string; value: any; type?: 'attachment' | 'disp
 
 function ReviewBuilderInner({
   templates, formProgressMap, versionIdByTemplate, mode, loading, onAcknowledge, onEdit, onEditSection,
-  splitSections = true, title, description, originalFormsData,
+  splitSections = true, title, description, originalFormsData, acknowledged, acknowledgedAt, proceedLabel,
 }: Props) {
   // Review must use the pinned form version (versionIdByTemplate) used to fill the application
   // to avoid mismatched dynamic field keys. Latest is only a fallback for legacy/no-pinned cases.
@@ -204,6 +208,9 @@ function ReviewBuilderInner({
       mode={mode}
       loading={loading}
       onAcknowledge={onAcknowledge}
+      acknowledged={acknowledged}
+      acknowledgedAt={acknowledgedAt}
+      proceedLabel={proceedLabel}
       onEdit={(sectionIndex, editRef) => {
         const templateIndex = editRef?.templateIndex ?? sectionIndex;
         if (editRef?.sectionId && onEditSection) {

@@ -38,7 +38,10 @@ import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { usePpoc } from '@/contexts/PpocContext';
 import { resolveApplicationFeeBreakdown, resolveApplicationFeeBreakdownMeta } from '@/lib/applicationFeeBreakdown';
 import { ApplicationPaymentStep, useApplicationPaymentStep } from '@/components/applications/ApplicationPaymentStep';
-import { resolvePaymentStep } from '@/lib/applicationPaymentStep';
+import {
+  resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch,
+  reviewForwardLabel, answersChanged, type ReviewConfirmationRecord,
+} from '@/lib/applicationPaymentStep';
 import { money } from '@/lib/fees/assessmentClient';
 
 type WizardStep = 'selection' | 'forms' | 'filling' | 'documents' | 'payment' | 'review';
@@ -171,7 +174,9 @@ function NewApplicationWizard() {
   const [isRenewalApp, setIsRenewalApp] = useState(false);
   const [renewalFeeMissing, setRenewalFeeMissing] = useState(false);
   const [showInlineReview, setShowInlineReview] = useState(false);
-  const [reviewConfirmed, setReviewConfirmed] = useState(false);
+  // The review declaration as saved with the application, plus a same-tab fallback.
+  const [reviewRecord, setReviewRecord] = useState<ReviewConfirmationRecord>({});
+  const [reviewSessionFlag, setReviewSessionFlag] = useState(false);
   const [hydratedDraftTemplates, setHydratedDraftTemplates] = useState<Array<{ id: string; name: string }>>([]);
 
   const { data: appSettings } = useApplicationSettings();
@@ -674,7 +679,7 @@ function NewApplicationWizard() {
   const progress = ((stepIndex + 1) / WIZARD_STEPS.length) * 100;
   // The server's payment summary decides what the payment step offers and
   // whether an offline declaration with proof already allows submission.
-  const paymentStepQuery = useApplicationPaymentStep(applicationId, currentStep === 'payment');
+  const paymentStepQuery = useApplicationPaymentStep(applicationId, currentStep === 'payment' || currentStep === 'review');
   const paymentStepState = paymentStepQuery.isError ? null : paymentStepQuery.data?.state;
   const paymentStepDecision = resolvePaymentStep({ feeAmount, state: paymentStepState });
   const feeCurrency = paymentStepQuery.data?.currency || null;
@@ -682,19 +687,38 @@ function NewApplicationWizard() {
   const paymentComplete = !renewalFeeMissing
     && (feeAmount === 0 || paymentStatus === 'success' || hasSuccessfulPaymentRecord || paymentStepDecision.canSubmit);
 
-  // Review confirmation (review comes before payment) is remembered per
-  // application so a reload does not send the applicant back through review.
+  // The review declaration is asked once per application. It is saved with the
+  // application (not only in this tab), a payment already made also proves it,
+  // and it is asked again only when answers change after it was accepted.
   const reviewAckStorageKey = applicationId ? `newApplication:reviewConfirmed:${applicationId}` : null;
   useEffect(() => {
     if (!reviewAckStorageKey || typeof sessionStorage === 'undefined') return;
-    setReviewConfirmed(sessionStorage.getItem(reviewAckStorageKey) === 'true');
+    setReviewSessionFlag(sessionStorage.getItem(reviewAckStorageKey) === 'true');
   }, [reviewAckStorageKey]);
+  const paymentMade = paymentStatus === 'success' || hasSuccessfulPaymentRecord || paymentAlreadyMade(paymentStepState);
+  const reviewConfirmed = isReviewConfirmed({ draft: reviewRecord, paymentMade, sessionFlag: reviewSessionFlag });
+  const reviewForwardText = reviewForwardLabel(paymentMade);
+  /** Records the acceptance and returns the fields to save with the application. */
   const markReviewConfirmed = useCallback(() => {
-    setReviewConfirmed(true);
+    const patch = reviewConfirmedPatch();
+    setReviewRecord((prev) => ({ ...prev, ...patch }));
+    setReviewSessionFlag(true);
     if (reviewAckStorageKey && typeof sessionStorage !== 'undefined') {
       sessionStorage.setItem(reviewAckStorageKey, 'true');
     }
+    return patch;
   }, [reviewAckStorageKey]);
+  /** Answers changed after the declaration: returns the fields that ask for it once more. */
+  const clearReviewIfAnswersChanged = (previous: Record<string, any> | undefined, next: Record<string, any>) => {
+    if (!reviewConfirmed || !answersChanged(previous, next)) return {};
+    const patch = reviewClearedPatch();
+    setReviewRecord((prev) => ({ ...prev, ...patch, completed_steps: undefined }));
+    setReviewSessionFlag(false);
+    if (reviewAckStorageKey && typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(reviewAckStorageKey);
+    }
+    return patch;
+  };
 
   const sectorObj = sectors.find(s => s.id === selectedSector);
   const subSectorObj = allSubSectors.find(s => s.id === selectedSubSector);
@@ -764,6 +788,11 @@ function NewApplicationWizard() {
 
           const d = ((draft as any).data || {}) as Record<string, any>;
           latestDraftDataRef.current = d;
+          setReviewRecord({
+            review_confirmed_at: d.review_confirmed_at ?? null,
+            review_reconfirm_required: d.review_reconfirm_required === true,
+            completed_steps: d.completed_steps,
+          });
           setApplicationId((draft as any).id);
           setAppStatus(((draft as any).status || 'draft').toLowerCase());
           if (d.sector_id) setSelectedSector(d.sector_id);
@@ -1351,6 +1380,7 @@ function NewApplicationWizard() {
 
   const handleFormSaveDraft = async (data: Record<string, any>) => {
     if (!activeFormTemplateId) return;
+    const reviewPatch = clearReviewIfAnswersChanged(formProgressMap[activeFormTemplateId]?.data, data);
     setFormProgressMap(prev => ({
       ...prev,
       [activeFormTemplateId]: {
@@ -1371,6 +1401,7 @@ function NewApplicationWizard() {
           data: {
             form_version_ids: resolvedVersionId ? { [activeFormTemplateId]: resolvedVersionId } : {},
             forms_data: { [activeFormTemplateId]: data },
+            ...reviewPatch,
           } as any,
         });
 
@@ -1409,6 +1440,7 @@ function NewApplicationWizard() {
 
   const handleFormSubmit = async (data: Record<string, any>) => {
     if (!activeFormTemplateId) return;
+    const reviewPatch = clearReviewIfAnswersChanged(formProgressMap[activeFormTemplateId]?.data, data);
     setFormProgressMap(prev => ({
       ...prev,
       [activeFormTemplateId]: {
@@ -1466,6 +1498,7 @@ function NewApplicationWizard() {
           data: {
             form_version_ids: resolvedVersionId ? { [activeFormTemplateId]: resolvedVersionId } : {},
             forms_data: { [activeFormTemplateId]: data },
+            ...reviewPatch,
           } as any,
         });
 
@@ -1522,7 +1555,7 @@ function NewApplicationWizard() {
     }
   }, [applicationId]);
 
-  const handleProceedToPayment = async () => {
+  const handleProceedToPayment = async (reviewPatch?: Record<string, any>) => {
     await loadFees();
     if (applicationId) {
       const existing = await hydratePaymentState(applicationId);
@@ -1535,6 +1568,7 @@ function NewApplicationWizard() {
     await goToStep('payment', {
       wizard_step: 'payment',
       completed_steps: ['selection', 'forms', 'documents', 'review'],
+      ...(reviewPatch || {}),
     });
     // Once per browser session per application to avoid spam on back/forward.
     if (applicationId) {
@@ -1818,7 +1852,9 @@ function NewApplicationWizard() {
               const isCurrent = i === stepIndex;
               // Only steps the applicant has actually finished — and never a
               // step ahead of the current one — are navigable.
-              const clickable = stepDone && !isCurrent && i < stepIndex && currentStep !== 'filling';
+              // Once review is confirmed the applicant may also move forward from Review to Payment.
+              const forwardToPayment = WIZARD_STEPS[i].key === 'payment' && currentStep === 'review' && reviewConfirmed;
+              const clickable = !isCurrent && currentStep !== 'filling' && ((stepDone && i < stepIndex) || forwardToPayment);
               return (
                 <button
                   key={step.key}
@@ -1826,6 +1862,7 @@ function NewApplicationWizard() {
                   onClick={() => {
                     if (!clickable) return;
                     setActiveFormTemplateId(null);
+                    if (forwardToPayment) { void handleProceedToPayment(); return; }
                     void goToStep(WIZARD_STEPS[i].key);
                   }}
                   disabled={!clickable}
@@ -2370,13 +2407,15 @@ function NewApplicationWizard() {
                 <ArrowLeft className="h-4 w-4 mr-2" />Back to Review
               </Button>
               <Button
-                onClick={() =>
-                  handleFinalSubmit(
+                onClick={() => {
+                  // Review never confirmed: take the applicant there instead of a dead button.
+                  if (!reviewConfirmed) { void goToStep('review'); return; }
+                  void handleFinalSubmit(
                     'I have reviewed all the information and confirm the details provided are accurate and complete.'
-                  )
-                }
+                  );
+                }}
                 ref={submitButtonRef}
-                disabled={!paymentComplete || !reviewConfirmed || submitting}
+                disabled={submitting || (reviewConfirmed && !paymentComplete)}
               >
                 {submitting ? (
                   <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Submitting…</>
@@ -2418,7 +2457,11 @@ function NewApplicationWizard() {
                 <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex items-center gap-3">
                   <AlertCircle className="h-5 w-5 text-primary shrink-0" />
                   <p className="text-sm text-foreground">
-                    Confirm your review below to continue to payment. You will submit the application after payment.
+                    {reviewConfirmed
+                      ? (paymentMade
+                        ? 'You have already confirmed your review and your payment is recorded. Continue to submit the application.'
+                        : 'You have already confirmed your review. Continue to payment; you will submit the application after payment.')
+                      : 'Confirm your review below to continue to payment. You will submit the application after payment.'}
                   </p>
                 </div>
 
@@ -2431,9 +2474,11 @@ function NewApplicationWizard() {
               versionIdByTemplate={assignedVersionByTemplate}
               mode={reviewSettings?.review_mode || 'readonly'}
               loading={submitting}
+              acknowledged={reviewConfirmed}
+              acknowledgedAt={reviewRecord.review_confirmed_at || null}
+              proceedLabel={reviewConfirmed ? reviewForwardText : 'Confirm & Proceed'}
               onAcknowledge={() => {
-                markReviewConfirmed();
-                void handleProceedToPayment();
+                void handleProceedToPayment(reviewConfirmed ? undefined : markReviewConfirmed());
               }}
               onEdit={(idx) => {
                 const tmpl = reviewTemplates[idx];
@@ -2463,7 +2508,7 @@ function NewApplicationWizard() {
               </Button>
               {reviewConfirmed && (
                 <Button onClick={() => void handleProceedToPayment()}>
-                  Continue to Payment<ArrowRight className="h-4 w-4 ml-2" />
+                  {reviewForwardText}<ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
               )}
             </div>

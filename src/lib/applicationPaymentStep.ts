@@ -80,3 +80,79 @@ export function resolvePaymentStep(input: {
     offlineOffered: true,
   };
 }
+
+/** Server block codes that mean a payment has already been made or declared. */
+const PAYMENT_MADE_BLOCKS = new Set(['ALREADY_PAID', 'AWAITING_FINANCE', 'UNDER_RECONCILIATION']);
+
+/** True when the server reports a payment already made or declared for the application. */
+export function paymentAlreadyMade(state: PaymentStateSummary | null | undefined): boolean {
+  if (!state || state.ok !== true) return false;
+  return !!state.new_attempt_blocked && PAYMENT_MADE_BLOCKS.has(state.new_attempt_blocked);
+}
+
+/** The part of the saved application draft that records the applicant's review confirmation. */
+export interface ReviewConfirmationRecord {
+  review_confirmed_at?: string | null;
+  review_reconfirm_required?: boolean | null;
+  completed_steps?: unknown;
+}
+
+/**
+ * Whether the applicant has already accepted the review declaration.
+ * The declaration is asked once per application: it is remembered with the
+ * application, and a payment (which can only follow review) also proves it.
+ * Answers changed after confirming require the declaration once more.
+ */
+export function isReviewConfirmed(input: {
+  draft: ReviewConfirmationRecord | null | undefined;
+  paymentMade: boolean;
+  /** Same-tab fallback while the saved draft is still loading. */
+  sessionFlag?: boolean;
+}): boolean {
+  const draft = input.draft || {};
+  if (draft.review_reconfirm_required === true) return false;
+  if (typeof draft.review_confirmed_at === 'string' && draft.review_confirmed_at.length > 0) return true;
+  if (Array.isArray(draft.completed_steps) && draft.completed_steps.includes('review')) return true;
+  if (input.paymentMade) return true;
+  return input.sessionFlag === true;
+}
+
+/** Draft fields written when the applicant accepts the declaration. */
+export function reviewConfirmedPatch(now: Date = new Date()) {
+  return { review_confirmed_at: now.toISOString(), review_reconfirm_required: false };
+}
+
+/** Draft fields written when answers change after the declaration was accepted. */
+export function reviewClearedPatch() {
+  return { review_confirmed_at: null, review_reconfirm_required: true };
+}
+
+/** Label of the button that leaves the Review page. */
+export function reviewForwardLabel(paymentSettledOrDeclared: boolean): string {
+  return paymentSettledOrDeclared ? 'Continue to Submit' : 'Continue to Payment';
+}
+
+function normalizeAnswer(value: unknown): unknown {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (Array.isArray(value)) {
+    const items = value.map(normalizeAnswer);
+    return items.length === 0 ? undefined : items.map((item) => (item === undefined ? null : item));
+  }
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    Object.keys(value as Record<string, unknown>).sort().forEach((key) => {
+      const normalized = normalizeAnswer((value as Record<string, unknown>)[key]);
+      if (normalized !== undefined) out[key] = normalized;
+    });
+    return Object.keys(out).length === 0 ? undefined : out;
+  }
+  return value;
+}
+
+/** True when a form's answers differ in content (empty values and key order are ignored). */
+export function answersChanged(
+  previous: Record<string, unknown> | null | undefined,
+  next: Record<string, unknown> | null | undefined,
+): boolean {
+  return JSON.stringify(normalizeAnswer(previous ?? {}) ?? {}) !== JSON.stringify(normalizeAnswer(next ?? {}) ?? {});
+}
