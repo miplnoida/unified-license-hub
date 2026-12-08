@@ -524,3 +524,5 @@
 - [ ] P9 Notices (email + in-app, no duplicates) and history.
 - [ ] P10 Tests, browser journeys, evidence report, provider dependencies.
 - Status 2026-12-07 (stopped at the owner's credit check-in): database rules applied (0087, 0088) and checked in rolled-back runs, except the Finance decision by a regulator-scoped officer, which was refused in the test (likely the draft application carries no regulator) - investigate first. Offline dialog now submits the declaration after proof. NOT started: Payment Settings screen, key-saving and gateway functions, payer mode step (simulated Pay Online still on screens), verify-and-submit still asks for a completed payment, Finance review screen changes (old dialog still shows Reject), "Approved - Awaiting Payment Verification" label, penalty payments (no institution-facing penalty screen exists), unit tests, browser journeys, catalog.json entry for fee_management.verify_payment, AGENTS.md rule.
+
+- [x] Registration: unchecking "Same as Mailing Address" clears the copied address fields

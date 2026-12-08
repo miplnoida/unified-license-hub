@@ -96,9 +96,22 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
         }
       }
     }
+    if (!sameAsMailing && previousSameAsMailing.current) {
+      // Unchecked: clear what the option filled in, so a different address can
+      // be typed. A value that no longer matches the mailing address is kept.
+      for (const f of allFields) {
+        const physName = f.fieldName;
+        if (!physName || !physName.startsWith('physical_')) continue;
+        const mailingVal = data[`mailing_${physName.slice('physical_'.length)}`];
+        const physVal = data[physName];
+        if (physVal !== undefined && physVal !== null && physVal !== '' && physVal === mailingVal) {
+          onChange(physName, '');
+        }
+      }
+    }
     previousSameAsMailing.current = sameAsMailing;
     // Intentionally exclude `data` from deps to avoid a copy loop; we only
-    // want to act on the false→true edge of the checkbox.
+    // want to act on the edges of the checkbox.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sameAsMailing, hasSameAsMailingField]);
 
@@ -626,6 +639,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <div className="flex items-center gap-2">
           <Checkbox
+            aria-label={field.label}
             checked={value === true || value === 'true'}
             onCheckedChange={v => handleChange(v)}
             disabled={readOnly}
