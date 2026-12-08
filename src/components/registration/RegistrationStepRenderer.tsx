@@ -28,6 +28,7 @@ import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/co
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
+import { sanitizePhoneInput, phoneError, passwordError } from '@/lib/registrationCredentials';
 import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
 import { registrationMaxLength, registrationTypingNote, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 
@@ -447,7 +448,9 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     : configuredEmailSettings;
 
   const typingNote = !readOnly && ['text', 'email', 'phone', 'textarea', 'password', 'confirm_password'].includes(effectiveType)
-    ? registrationTypingNote({ ...field, type: effectiveType }, value, leftField)
+    ? ((effectiveType === 'phone' && leftField ? phoneError(value) : null)
+      ?? (effectiveType === 'password' && leftField ? passwordError(value) : null)
+      ?? registrationTypingNote({ ...field, type: effectiveType }, value, leftField))
     : null;
 
   switch (effectiveType) {
@@ -490,9 +493,10 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <Input
           type="tel"
+          inputMode="tel"
           maxLength={registrationMaxLength({ ...field, type: 'phone' })}
           value={strValue}
-          onChange={e => handleChange(e.target.value)}
+          onChange={e => handleChange(sanitizePhoneInput(e.target.value))}
           onBlur={e => handleBlur(e.target.value)}
           placeholder={field.placeholder || '+1 (555) 123-4567'}
           disabled={readOnly}

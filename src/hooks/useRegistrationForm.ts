@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { phoneError } from '@/lib/registrationCredentials';
 import type { AddressData } from '@/components/registration/AddressSection';
 
 const STORAGE_KEY = 'pre-licensee-registration-form';
@@ -224,8 +225,8 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
       if (!form.lastName.trim()) errs.lastName = 'Last name is required';
       if (!form.telephone.trim()) {
         errs.telephone = 'Telephone is required';
-      } else if (!/^[+]?[\d\s\-()]{7,20}$/.test(form.telephone.trim())) {
-        errs.telephone = 'Invalid phone number (7-20 digits)';
+      } else if (phoneError(form.telephone)) {
+        errs.telephone = phoneError(form.telephone) as string;
       }
       if (!form.email.trim()) {
         errs.email = 'Email is required';

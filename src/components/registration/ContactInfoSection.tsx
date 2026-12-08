@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { sanitizePhoneInput } from '@/lib/registrationCredentials';
 import { Label } from '@/components/ui/label';
 
 interface Props {
@@ -48,7 +49,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
             maxLength={20}
             type="tel"
             value={telephone}
-            onChange={e => onChange('telephone', e.target.value)}
+            onChange={e => onChange('telephone', sanitizePhoneInput(e.target.value))}
             placeholder="Enter phone number"
             className={errors.telephone ? 'border-destructive' : ''}
           />

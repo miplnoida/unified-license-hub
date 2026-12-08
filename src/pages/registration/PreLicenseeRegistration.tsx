@@ -1,5 +1,6 @@
 import { negativeNumberError, identifierSignError } from '@/lib/numberSign';
 import { registrationTextError, isValidEmailFormat } from '@/lib/registrationFieldLimits';
+import { phoneError, passwordError } from '@/lib/registrationCredentials';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { registrationUploadCapabilityForSubmit, setRegistrationJourneyEmail } from '@/lib/registrationFileAccess';
@@ -567,8 +568,13 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           }
 
 
-          if (field.type === 'phone' && val && !/^[+]?[\d\s\-()]{7,20}$/.test(String(val))) {
-            errs[effectiveName] = 'Invalid phone number';
+          if (field.type === 'phone' && val) {
+            const phoneIssue = phoneError(val);
+            if (phoneIssue) errs[effectiveName] = phoneIssue;
+          }
+          if (isRegistrationPasswordField(field) && val && !isUpdateMode) {
+            const passwordIssue = passwordError(val);
+            if (passwordIssue) errs[effectiveName] = passwordIssue;
           }
           // Confirm password: must match the referenced password field within same entry
           if (isRegistrationConfirmPasswordField(field) && val) {

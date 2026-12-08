@@ -12,13 +12,7 @@ interface Props {
   updateMode?: boolean;
 }
 
-const PASSWORD_RULES = [
-  { label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
-  { label: 'Uppercase letter', test: (p: string) => /[A-Z]/.test(p) },
-  { label: 'Lowercase letter', test: (p: string) => /[a-z]/.test(p) },
-  { label: 'Number', test: (p: string) => /\d/.test(p) },
-  { label: 'Special character (!@#$...)', test: (p: string) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(p) },
-];
+import { PASSWORD_RULES, sanitizePhoneInput, phoneError } from '@/lib/registrationCredentials';
 
 export function PrimaryUserStep({ form, errors, setField, updateMode = false }: Props) {
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
@@ -65,7 +59,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
   }, [form.username, updateMode]);
 
   const emailValid = form.email ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) : null;
-  const phoneValid = form.telephone ? /^[+]?[\d\s\-()]{7,20}$/.test(form.telephone.trim()) : null;
+  const phoneValid = form.telephone ? phoneError(form.telephone) === null : null;
   const passwordsMatch = form.confirmPassword ? form.password === form.confirmPassword : null;
 
   const passwordChecks = useMemo(() => {
@@ -119,7 +113,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
                 maxLength={20}
                 type="tel"
                 value={form.telephone}
-                onChange={e => setField('telephone', e.target.value)}
+                onChange={e => setField('telephone', sanitizePhoneInput(e.target.value))}
                 placeholder="+1 234 567 8900"
                 className={`pl-10 ${errors.telephone ? 'border-destructive' : ''}`}
               />
