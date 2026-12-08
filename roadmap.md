@@ -1,5 +1,10 @@
 # Roadmap
 
+## Governance and Fit & Proper attachment presentation (2026-12-08)
+- [x] Share format-aware actions for single/multiple form uploads: preview PDF/images; prepare Office downloads with clear messaging and a direct Download file action.
+- [x] Targeted regressions: 28 passed; stored-version resolution, downloadable filename/authorized URL, refused access without cached-link fallback, PDF previews and form validation checked; preview build OK.
+- [ ] QA: sign in as an existing applicant, open Governance and Fit & Proper, download DOCX/XLSX and open locally; confirm PDF/JPG/PNG previews. Blocker: no authorized QA applicant session supplied; no real application or upload changed.
+
 ## Forced password-change preview failure (2026-12-07)
 - [x] Reproduce browser `Failed to fetch`; preflight returned `Access-Control-Allow-Origin: null` for the dynamic preview origin while production origins were accepted.
 - [x] Retain platform-hosted preview origins alongside the production allowlist; unknown origins remain refused; CORS regression 13/13 and preview build passed.

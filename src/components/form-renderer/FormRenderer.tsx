@@ -14,7 +14,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import {
   ArrowLeft, ArrowRight, Save, CheckCircle2, Plus, Trash2,
-  FileText, Eye, Upload, Loader2, X,
+  FileText, Eye, Download, Upload, Loader2, X,
 } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
@@ -42,6 +42,7 @@ import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
 import { requiredTableError } from '@/lib/tableAnswers';
 import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
+import { formDocumentKind } from '@/lib/formDocumentPresentation';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockMinusKey } from '@/lib/numberSign';
 
@@ -836,7 +837,7 @@ export function FormRenderer({
           return;
         }
       }
-      if (fileData.url) {
+      if (!path && fileData.url?.startsWith('blob:')) {
         setPreviewFile({ name: fileData.name, url: fileData.url, type: fileData.type });
         return;
       }
@@ -1082,6 +1083,7 @@ export function FormRenderer({
                   {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </div>
               )}
+              {!readOnly && <p className="text-xs text-muted-foreground">PDFs and images can be previewed. Word and Excel files must be downloaded to view.</p>}
               {multiList.length > 0 && (
                 <div className="space-y-1.5">
                   {multiList.map((item: any, idx: number) => (
@@ -1096,10 +1098,10 @@ export function FormRenderer({
                           v{item.version}
                         </span>
                       )}
-                      <Button variant="ghost" size="icon" className="h-7 w-7" title="View document" onClick={() => handleFilePreview(item)} disabled={previewLoadingKey === (item.versionId || item.uploadId || item.groupId || item.filePath || item.name)}>
+                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={formDocumentKind(item) === 'download' ? 'Download document' : 'Preview document'} aria-label={`${formDocumentKind(item) === 'download' ? 'Download' : 'Preview'} ${item.name}`} onClick={() => handleFilePreview(item)} disabled={previewLoadingKey === (item.versionId || item.uploadId || item.groupId || item.filePath || item.name)}>
                         {previewLoadingKey === (item.versionId || item.uploadId || item.groupId || item.filePath || item.name)
                           ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          : <Eye className="h-3.5 w-3.5" />}
+                          : formDocumentKind(item) === 'download' ? <Download className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       </Button>
 
                       {item.groupId && (
@@ -1148,6 +1150,7 @@ export function FormRenderer({
                 {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
               </div>
             )}
+            {!readOnly && <p className="text-xs text-muted-foreground">PDFs and images can be previewed. Word and Excel files must be downloaded to view.</p>}
             {val && typeof val === 'object' && val.name && (
               <div className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30">
                 <FileText className="h-4 w-4 text-primary shrink-0" />
@@ -1160,10 +1163,10 @@ export function FormRenderer({
                     v{val.version}
                   </span>
                 )}
-                <Button variant="ghost" size="icon" className="h-7 w-7" title="View document" onClick={() => handleFilePreview(val)} disabled={previewLoadingKey === (val.versionId || val.uploadId || val.groupId || val.filePath || val.name)}>
+                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={formDocumentKind(val) === 'download' ? 'Download document' : 'Preview document'} aria-label={`${formDocumentKind(val) === 'download' ? 'Download' : 'Preview'} ${val.name}`} onClick={() => handleFilePreview(val)} disabled={previewLoadingKey === (val.versionId || val.uploadId || val.groupId || val.filePath || val.name)}>
                   {previewLoadingKey === (val.versionId || val.uploadId || val.groupId || val.filePath || val.name)
                     ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    : <Eye className="h-3.5 w-3.5" />}
+                    : formDocumentKind(val) === 'download' ? <Download className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </Button>
 
                 {val.groupId && (
@@ -1782,17 +1785,24 @@ export function FormRenderer({
       <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
         <DialogContent className="max-w-[95vw] sm:max-w-3xl max-h-[85vh]">
           <DialogHeader>
-            <DialogTitle className="truncate">{previewFile?.name}</DialogTitle>
+            <DialogTitle className="break-all pr-6">{previewFile?.name}</DialogTitle>
           </DialogHeader>
           <div className="overflow-auto">
-            {previewFile?.type?.startsWith('image/') ? (
+            {previewFile && formDocumentKind(previewFile) === 'image' ? (
               <img src={previewFile.url} alt={previewFile.name} className="w-full rounded-lg object-contain max-h-[65vh]" />
-            ) : previewFile?.type === 'application/pdf' ? (
+            ) : previewFile && formDocumentKind(previewFile) === 'pdf' ? (
               <iframe src={previewFile.url} className="w-full h-[65vh] rounded-lg border" title={previewFile.name} />
             ) : (
-              <p className="text-center py-8 text-muted-foreground">Preview not available for this file type</p>
+              <p className="text-center py-6 text-muted-foreground">This document cannot be previewed here. Download it, then open it in Word, Excel or another compatible application.</p>
             )}
           </div>
+          {previewFile && (
+            <Button asChild className="justify-self-end">
+              <a href={previewFile.url} download={previewFile.name}>
+                <Download className="h-4 w-4 mr-2" /> Download file
+              </a>
+            </Button>
+          )}
         </DialogContent>
       </Dialog>
       <DocumentVersionHistoryDialog
