@@ -19,6 +19,7 @@ export function ApplicantInfoSection({ applicantName, applicantNameAlt, onChange
           <Label htmlFor="applicantName">Applicant Name *</Label>
           <Input
             id="applicantName"
+            maxLength={150}
             value={applicantName}
             onChange={e => onChange('applicantName', e.target.value)}
             placeholder="Enter applicant legal name"
@@ -30,6 +31,7 @@ export function ApplicantInfoSection({ applicantName, applicantNameAlt, onChange
           <Label htmlFor="applicantNameAlt">Applicant Name (if available)</Label>
           <Input
             id="applicantNameAlt"
+            maxLength={150}
             value={applicantNameAlt}
             onChange={e => onChange('applicantNameAlt', e.target.value)}
             placeholder="Alternate or trading name"

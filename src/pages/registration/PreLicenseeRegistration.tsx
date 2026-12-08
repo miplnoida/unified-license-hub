@@ -1,4 +1,5 @@
 import { negativeNumberError, identifierSignError } from '@/lib/numberSign';
+import { registrationTextError } from '@/lib/registrationFieldLimits';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { registrationUploadCapabilityForSubmit, setRegistrationJourneyEmail } from '@/lib/registrationFileAccess';
@@ -525,6 +526,11 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
               ? negativeNumberError(field, val)
               : identifierSignError(field, val);
             if (signErr) { errs[effectiveName] = signErr; continue; }
+          }
+
+          if (['text', 'textarea', 'phone', 'email', 'password', 'confirm_password'].includes(field.type)) {
+            const limitErr = registrationTextError(field, val);
+            if (limitErr) { errs[effectiveName] = limitErr; continue; }
           }
 
           if (val && typeof val !== 'object' && field.validation) {

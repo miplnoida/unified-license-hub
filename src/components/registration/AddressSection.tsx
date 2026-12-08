@@ -97,6 +97,7 @@ function AddressFields({
         <Label>Number / Street / Suite *</Label>
         <Input
           value={address.street}
+          maxLength={200}
           onChange={e => onChange('street', e.target.value)}
           placeholder="Enter street address"
           disabled={disabled}
@@ -137,6 +138,7 @@ function AddressFields({
         ) : (
           <Input
             value={address.state}
+            maxLength={100}
             onChange={e => onChange('state', e.target.value)}
             placeholder={address.country ? "Enter state or province" : "Select country first"}
             disabled={disabled || !address.country}
@@ -149,6 +151,7 @@ function AddressFields({
         <Label>City / Town *</Label>
         <Input
           value={address.city}
+          maxLength={100}
           onChange={e => onChange('city', e.target.value)}
           placeholder="Enter city"
           disabled={disabled}

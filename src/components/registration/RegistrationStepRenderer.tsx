@@ -28,6 +28,7 @@ import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/co
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
+import { registrationMaxLength } from '@/lib/registrationFieldLimits';
 
 /** Optional context that enables versioned uploads for `file` fields.
  * When provided, uploaded documents are recorded in `document_groups` /
@@ -453,6 +454,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <Input
           type={effectiveType === 'email' ? 'email' : (effectiveType === 'password' || effectiveType === 'confirm_password') ? 'password' : 'text'}
+          maxLength={registrationMaxLength({ ...field, type: effectiveType })}
           value={strValue}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}
@@ -467,6 +469,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <Input
           type="tel"
+          maxLength={registrationMaxLength({ ...field, type: 'phone' })}
           value={strValue}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}
@@ -514,6 +517,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     case 'textarea':
       input = (
         <Textarea
+          maxLength={registrationMaxLength({ ...field, type: 'textarea' })}
           value={strValue}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}

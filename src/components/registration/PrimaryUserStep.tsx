@@ -89,6 +89,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
             <Label htmlFor="firstName">First Name *</Label>
             <Input
               id="firstName"
+              maxLength={75}
               value={form.firstName}
               onChange={e => setField('firstName', e.target.value)}
               placeholder="Enter first name"
@@ -100,6 +101,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
             <Label htmlFor="lastName">Last Name *</Label>
             <Input
               id="lastName"
+              maxLength={75}
               value={form.lastName}
               onChange={e => setField('lastName', e.target.value)}
               placeholder="Enter last name"
@@ -114,6 +116,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="telephone"
+                maxLength={20}
                 type="tel"
                 value={form.telephone}
                 onChange={e => setField('telephone', e.target.value)}
@@ -135,6 +138,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="email"
+                maxLength={254}
                 type="email"
                 value={form.email}
                 onChange={e => setField('email', e.target.value)}
@@ -171,6 +175,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="username"
+                maxLength={50}
                 value={form.username}
                 onChange={e => setField('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
                 placeholder="Choose a username (optional)"
@@ -194,6 +199,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="password"
+                maxLength={72}
                 type="password"
                 value={form.password}
                 onChange={e => setField('password', e.target.value)}
@@ -231,6 +237,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="confirmPassword"
+                maxLength={72}
                 type="password"
                 value={form.confirmPassword}
                 onChange={e => setField('confirmPassword', e.target.value)}

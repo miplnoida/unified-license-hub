@@ -1,0 +1,57 @@
+/**
+ * Character limits for registration answers.
+ * A limit set by the form designer always wins; otherwise the limit follows
+ * what the field holds (post code, name, address …).
+ */
+type LimitField = {
+  type?: string;
+  label?: string;
+  fieldName?: string;
+  validation?: { maxLength?: number } | null;
+};
+
+export const REGISTRATION_LIMITS = {
+  postCode: 12,
+  phone: 20,
+  identifier: 50,
+  email: 254,
+  password: 72,
+  name: 150,
+  address: 200,
+  text: 150,
+  textarea: 2000,
+} as const;
+
+const POST_CODE = /(post\s*code|postal|zip)/i;
+const POST_CODE_FORMAT = /^[A-Za-z0-9][A-Za-z0-9 -]*$/;
+
+export function isPostCodeField(field: LimitField): boolean {
+  return POST_CODE.test(`${field.label || ''} ${field.fieldName || ''}`.replace(/_/g, ' '));
+}
+
+export function registrationMaxLength(field: LimitField): number {
+  const configured = field.validation?.maxLength;
+  if (typeof configured === 'number' && configured > 0) return configured;
+  const name = `${field.label || ''} ${field.fieldName || ''}`.replace(/_/g, ' ').toLowerCase();
+  if (field.type === 'textarea') return REGISTRATION_LIMITS.textarea;
+  if (field.type === 'password' || field.type === 'confirm_password' || name.includes('password')) return REGISTRATION_LIMITS.password;
+  if (field.type === 'email' || name.includes('email')) return REGISTRATION_LIMITS.email;
+  if (field.type === 'phone') return REGISTRATION_LIMITS.phone;
+  if (isPostCodeField(field)) return REGISTRATION_LIMITS.postCode;
+  if (/(street|address|room|suite)/.test(name)) return REGISTRATION_LIMITS.address;
+  if (/\b(number|no\.?|code|tin|id)\b/.test(name)) return REGISTRATION_LIMITS.identifier;
+  return REGISTRATION_LIMITS.text;
+}
+
+/** Error text for a typed answer that breaks its limit or format, or null. */
+export function registrationTextError(field: LimitField, value: unknown): string | null {
+  if (value === null || value === undefined || typeof value === 'object') return null;
+  const text = String(value);
+  if (!text) return null;
+  const max = registrationMaxLength(field);
+  if (text.length > max) return `Maximum ${max} characters`;
+  if (isPostCodeField(field) && !POST_CODE_FORMAT.test(text.trim())) {
+    return 'Post code may contain only letters, numbers, spaces and hyphens';
+  }
+  return null;
+}

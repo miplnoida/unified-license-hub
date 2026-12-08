@@ -24,6 +24,7 @@ export function PasswordSection({ password, confirmPassword, onChange, errors }:
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               id="password"
+              maxLength={72}
               type="password"
               value={password}
               onChange={e => onChange('password', e.target.value)}
@@ -39,6 +40,7 @@ export function PasswordSection({ password, confirmPassword, onChange, errors }:
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               id="confirmPassword"
+              maxLength={72}
               type="password"
               value={confirmPassword}
               onChange={e => onChange('confirmPassword', e.target.value)}

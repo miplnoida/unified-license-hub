@@ -21,6 +21,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
           <Label htmlFor="firstName">First Name *</Label>
           <Input
             id="firstName"
+            maxLength={75}
             value={firstName}
             onChange={e => onChange('firstName', e.target.value)}
             placeholder="Enter first name"
@@ -32,6 +33,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
           <Label htmlFor="lastName">Last Name *</Label>
           <Input
             id="lastName"
+            maxLength={75}
             value={lastName}
             onChange={e => onChange('lastName', e.target.value)}
             placeholder="Enter last name"
@@ -43,6 +45,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
           <Label htmlFor="telephone">Telephone *</Label>
           <Input
             id="telephone"
+            maxLength={20}
             type="tel"
             value={telephone}
             onChange={e => onChange('telephone', e.target.value)}
@@ -55,6 +58,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
           <Label htmlFor="email">Email *</Label>
           <Input
             id="email"
+            maxLength={254}
             type="email"
             value={email}
             onChange={e => onChange('email', e.target.value)}
