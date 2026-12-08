@@ -76,6 +76,8 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
   const [payment, setPayment] = useState<PaymentRow | null>(null);
   const [processing, setProcessing] = useState(false);
   const [offlineOpen, setOfflineOpen] = useState(false);
+  // Set once the server says online payment cannot be used for this application.
+  const [onlineUnavailable, setOnlineUnavailable] = useState(false);
   const [invoiceLoading, setInvoiceLoading] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -176,6 +178,12 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
       const paymentAction = paymentResult?.action as string | undefined;
       const paymentRowId = paymentResult?.payment_id as string | undefined;
 
+      if (paymentAction === 'block' && paymentResult?.code === 'SIMULATED_PAYMENT_UNAVAILABLE') {
+        // Not a failed payment: nothing was attempted. Guide the payer to the offline route.
+        setOnlineUnavailable(true);
+        toast.info('Online payment is not available at the moment. Please use Paid Offline.');
+        return;
+      }
       if (paymentAction === 'block') {
         throw new Error(paymentResult?.message || 'Payment could not be processed for this application.');
       }
@@ -393,14 +401,14 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                   </div>
                   {canPay ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button onClick={handlePay} disabled={processing} size="lg">
+                      <Button onClick={handlePay} disabled={processing || onlineUnavailable} size="lg">
                         {processing ? (
                           <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processing...
                           </>
                         ) : (
                           <>
-                            <CreditCard className="h-4 w-4 mr-2" /> Pay Online
+                            <CreditCard className="h-4 w-4 mr-2" /> {onlineUnavailable ? 'Online payment unavailable' : 'Pay Online'}
                           </>
                         )}
                       </Button>

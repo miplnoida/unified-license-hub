@@ -325,29 +325,22 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 2. Verify payment exists and is completed (accept both 'completed' and 'success' for legacy compatibility)
-    const { data: payments, error: payErr } = await adminClient
-      .from("payments")
-      .select("id, status, amount")
-      .eq("application_id", application_id)
-      .in("status", ["completed", "success", "paid"])
-      .limit(1);
-
-    if (payErr || !payments || payments.length === 0) {
+    // 2. Payment requirement for submission. One server rule decides it
+    // (`payment_submission_eligible`): a confirmed payment that satisfies the
+    // requirement (a simulated payment never does in production), or an offline
+    // declaration with proof covering the full amount payable. Settlement and
+    // Finance verification are separate decisions and are not checked here. A
+    // failed check is treated as "not eligible".
+    const { data: paymentEligible, error: paymentEligibleErr } = await adminClient.rpc(
+      "payment_submission_eligible" as never,
+      { _application_id: application_id } as never,
+    );
+    if (paymentEligibleErr || paymentEligible !== true) {
       return new Response(
-        JSON.stringify({ error: "No completed payment found for this application. Please complete payment first." }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // DS-7: a simulated payment never satisfies the payment requirement in a production
-    // environment. The database rule decides; a failed check is treated as "not settled".
-    const { data: settled, error: settledErr } = await adminClient.rpc("application_has_settled_payment", {
-      _application_id: application_id,
-    });
-    if (settledErr || settled !== true) {
-      return new Response(
-        JSON.stringify({ error: "The payment recorded for this application cannot be accepted. Please complete payment using an available payment method.", code: "PAYMENT_NOT_SETTLED" }),
+        JSON.stringify({
+          error: "Payment is required before this application can be submitted. Pay online where available, or record an offline payment and attach proof of payment.",
+          code: "PAYMENT_NOT_ELIGIBLE",
+        }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

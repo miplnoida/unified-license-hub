@@ -17,3 +17,4 @@
 - Blank rows in a mandatory table are refused on Next by `tableAnswers.ts` (screen check only; the server mandatory-item list is unchanged) - so the rule has one place and is not mistaken for server enforcement.
 - Removing a row, entry or uploaded file from a form asks first through `confirmRowRemoval.ts` - so every form delete uses the same question and nothing is removed on a single click.
 - Registration telephone characters/length and new-password rules come only from `registrationCredentials.ts` (typing filter, on-screen message and Next check) - so the fixed and designer-built steps never disagree.
+- The applicant payment step is decided only by `applicationPaymentStep.ts` from the server summary `payment_state` (options offered, whether Submit opens); it never reads raw payment rows or starts a payment the server would refuse - so the screen and the submission rule cannot disagree.

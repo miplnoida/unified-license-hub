@@ -32,6 +32,8 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   applicationId: string;
   onSubmitted?: () => void;
+  /** Saved offline details still waiting for proof: open straight at the proof step. */
+  resumePaymentId?: string | null;
 }
 
 /**
@@ -42,7 +44,7 @@ interface Props {
  * mismatched currency, or a duplicate external reference.
  */
 export function OfflinePaymentDialog({
-  open, onOpenChange, applicationId, onSubmitted,
+  open, onOpenChange, applicationId, onSubmitted, resumePaymentId,
 }: Props) {
   const [method, setMethod] = useState<string>('bank_transfer');
   const [amount, setAmount] = useState<string>('');
@@ -55,6 +57,10 @@ export function OfflinePaymentDialog({
   const [outstanding, setOutstanding] = useState<number | null>(null);
   const [currency, setCurrency] = useState<string>('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (open && resumePaymentId) setPaymentId(resumePaymentId);
+  }, [open, resumePaymentId]);
 
   useEffect(() => {
     if (!open) return;
