@@ -78,6 +78,8 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
   const [offlineOpen, setOfflineOpen] = useState(false);
   // Set once the server says online payment cannot be used for this application.
   const [onlineUnavailable, setOnlineUnavailable] = useState(false);
+  // Offline details saved earlier and still waiting for proof: never asked for again.
+  const [awaitingProofId, setAwaitingProofId] = useState<string | null>(null);
   const [invoiceLoading, setInvoiceLoading] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -105,6 +107,7 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
       const successful = payments.find(p => ['success', 'paid', 'completed'].includes((p.status || '').toLowerCase()));
       const awaiting = payments.find(p => p.verification_status === 'pending');
       setPayment(successful || awaiting || payments[0] || null);
+      setAwaitingProofId(payments.find(p => p.status === 'awaiting_proof' && p.payment_channel === 'offline')?.id ?? null);
     } catch (e) {
       setState(null);
       setPreview(null);
@@ -450,7 +453,9 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
         open={offlineOpen}
         onOpenChange={setOfflineOpen}
         applicationId={applicationId}
+        resumePaymentId={awaitingProofId}
         onSubmitted={() => { void loadData(); }}
+        onDeclared={() => { onPaid?.(); }}
       />
     </Card>
   );

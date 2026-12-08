@@ -50,6 +50,8 @@ interface Props {
   onRefresh: () => void;
   /** Starts an online checkout. Without it the online option is shown as unavailable. */
   onPayOnline?: () => void;
+  /** An offline declaration was accepted; the applicant should move on to submission. */
+  onDeclared?: () => void;
 }
 
 const methodLabel = (value?: string | null) =>
@@ -61,7 +63,7 @@ const methodLabel = (value?: string | null) =>
  * by that attempt's status.
  */
 export function ApplicationPaymentStep({
-  applicationId, decision, state, currency, loading, onRefresh, onPayOnline,
+  applicationId, decision, state, currency, loading, onRefresh, onPayOnline, onDeclared,
 }: Props) {
   const [offlineOpen, setOfflineOpen] = useState(false);
   const [resumeId, setResumeId] = useState<string | null>(null);
@@ -83,16 +85,7 @@ export function ApplicationPaymentStep({
     }
   };
 
-  const dialog = (
-    <OfflinePaymentDialog
-      open={offlineOpen}
-      onOpenChange={(next) => { setOfflineOpen(next); if (!next) onRefresh(); }}
-      applicationId={applicationId}
-      resumePaymentId={resumeId}
-      onSubmitted={onRefresh}
-    />
-  );
-
+  const body = (() => {
   if (loading) {
     return (
       <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
@@ -163,7 +156,6 @@ export function ApplicationPaymentStep({
         <p className="text-xs text-muted-foreground text-center">
           Payment is mandatory before final submission.
         </p>
-        {dialog}
       </div>
     );
   }
@@ -180,7 +172,6 @@ export function ApplicationPaymentStep({
         <Button disabled={opening || !attempt} onClick={() => void openOffline(attempt?.id || null)}>
           <Paperclip className="h-4 w-4 mr-2" /> Attach proof of payment
         </Button>
-        {dialog}
       </div>
     );
   }
@@ -234,5 +225,21 @@ export function ApplicationPaymentStep({
         <RefreshCw className="h-4 w-4 mr-2" /> Check again
       </Button>
     </div>
+  );
+  })();
+
+  // The window lives at one fixed place, outside the status views, so a change
+  // of status while it is open can never rebuild it and blank what was entered.
+  return (
+    <>
+      {body}
+      <OfflinePaymentDialog
+        open={offlineOpen}
+        onOpenChange={(next) => { setOfflineOpen(next); if (!next) onRefresh(); }}
+        applicationId={applicationId}
+        resumePaymentId={resumeId}
+        onDeclared={onDeclared}
+      />
+    </>
   );
 }

@@ -313,13 +313,15 @@ export default function PostLicenseApplicationForms() {
     (async () => {
       setPaymentChecking(true);
       try {
-        const [resolvedFees, payRes] = await Promise.all([
+        const [resolvedFees, payRes, stateRes] = await Promise.all([
           resolveApplicationFeeBreakdown(applicationId),
           supabase
             .from('payments')
             .select('status')
             .eq('application_id', applicationId)
             .order('created_at', { ascending: false }),
+          // The server's payment summary: an offline declaration with proof also allows submission.
+          (supabase as any).rpc('payment_state', { _application_id: applicationId }),
         ]);
 
         if (cancelled) return;
@@ -329,7 +331,9 @@ export default function PostLicenseApplicationForms() {
           ['success', 'paid', 'completed'].includes(String(payment?.status || '').toLowerCase()),
         );
 
-        setPaymentReady(totalDue <= 0 || hasSuccessfulPayment);
+        const submissionEligible = stateRes?.data?.ok === true && stateRes.data.submission_eligible === true;
+
+        setPaymentReady(totalDue <= 0 || hasSuccessfulPayment || submissionEligible);
       } finally {
         if (!cancelled) setPaymentChecking(false);
       }

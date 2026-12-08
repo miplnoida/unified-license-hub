@@ -165,6 +165,7 @@ function NewApplicationWizard() {
   const [paymentId, setPaymentId] = useState<string | null>(null);
   const [paymentReceiptNumber, setPaymentReceiptNumber] = useState<string | null>(null);
   const [hasSuccessfulPaymentRecord, setHasSuccessfulPaymentRecord] = useState(false);
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const [feeAmount, setFeeAmount] = useState<number>(0);
   const [feeBreakdown, setFeeBreakdown] = useState<{ name: string; amount: number }[]>([]);
   const [isRenewalApp, setIsRenewalApp] = useState(false);
@@ -2326,6 +2327,13 @@ function NewApplicationWizard() {
                       void paymentStepQuery.refetch();
                       void hydratePaymentState(applicationId).catch(() => {});
                     }}
+                    onDeclared={() => {
+                      // Payment is the last step: the next action is submitting the application.
+                      requestAnimationFrame(() => {
+                        submitButtonRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        submitButtonRef.current?.focus();
+                      });
+                    }}
                   />
                 )}
 
@@ -2367,6 +2375,7 @@ function NewApplicationWizard() {
                     'I have reviewed all the information and confirm the details provided are accurate and complete.'
                   )
                 }
+                ref={submitButtonRef}
                 disabled={!paymentComplete || !reviewConfirmed || submitting}
               >
                 {submitting ? (
