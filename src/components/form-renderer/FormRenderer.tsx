@@ -41,6 +41,7 @@ import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
 import { requiredTableError } from '@/lib/tableAnswers';
+import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockMinusKey } from '@/lib/numberSign';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
@@ -451,6 +452,9 @@ export function FormRenderer({
     onChangeRef.current(getMergedData());
   }, [formData, repeatableData, getMergedData]);
 
+  const [leftFields, setLeftFields] = useState<Set<string>>(new Set());
+  const markLeft = (name: string) => setLeftFields(prev => (prev.has(name) ? prev : new Set(prev).add(name)));
+
   const validateCurrentStep = (): { ok: boolean; entries: Array<{ fieldName: string; label: string; message: string }> } => {
     if (!currentSection) return { ok: true, entries: [] };
     const stepErrors: Record<string, string> = {};
@@ -474,6 +478,10 @@ export function FormRenderer({
         const tableErr = requiredTableError(field.label, val, (field.tableColumns || []).map(c => c.id));
         if (tableErr) { pushErr(field, tableErr); continue; }
       }
+      if (['text', 'textarea', 'phone', 'email'].includes(field.type)) {
+        const limitErr = registrationTextError(field, val);
+        if (limitErr) { pushErr(field, limitErr); continue; }
+      }
       if (val && field.validation) {
         const v = field.validation;
         const strVal = String(val);
@@ -490,7 +498,7 @@ export function FormRenderer({
           }
         }
       }
-      if (field.type === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val))) {
+      if (field.type === 'email' && val && !isValidEmailFormat(val)) {
         pushErr(field, 'Invalid email address');
       }
       if (field.type === 'email' && val) {
@@ -915,6 +923,10 @@ export function FormRenderer({
       );
     }
 
+    const typingNote = !readOnly && ['text', 'email', 'phone', 'textarea'].includes(field.type)
+      ? registrationTypingNote(field, val, leftFields.has(field.fieldName))
+      : null;
+
     switch (field.type) {
       case 'text':
       case 'email': {
@@ -936,12 +948,12 @@ export function FormRenderer({
           );
           break;
         }
-        input = <Input type={field.type === 'email' ? 'email' : 'text'} value={val} onChange={e => onChange(field.fieldName, isIdentifierTextField(field) ? stripLeadingMinus(e.target.value) : e.target.value)} placeholder={field.placeholder} disabled={readOnly} />;
+        input = <Input type={field.type === 'email' ? 'email' : 'text'} maxLength={registrationMaxLength(field)} onBlur={() => markLeft(field.fieldName)} value={val} onChange={e => onChange(field.fieldName, isIdentifierTextField(field) ? stripLeadingMinus(e.target.value) : e.target.value)} placeholder={field.placeholder} disabled={readOnly} />;
         break;
       }
 
       case 'phone':
-        input = <Input type="tel" value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder || '+1 (555) 123-4567'} disabled={readOnly} />;
+        input = <Input type="tel" maxLength={registrationMaxLength(field)} value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder || '+1 (555) 123-4567'} disabled={readOnly} />;
         break;
       case 'number':
       case 'decimal':
@@ -956,6 +968,7 @@ export function FormRenderer({
               const raw = e.target.value;
               // Pasted or wheel-entered negatives are refused where the field does not accept them.
               if (!allowsNegativeNumber(field) && raw.trim().startsWith('-')) return;
+              if (raw.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
               // Store as number when valid, empty string when blank
               if (raw === '' || raw === '-') {
                 onChange(field.fieldName, raw);
@@ -973,7 +986,7 @@ export function FormRenderer({
         input = <Input type="date" value={val} onChange={e => onChange(field.fieldName, e.target.value)} disabled={readOnly} />;
         break;
       case 'textarea':
-        input = <Textarea value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder} rows={3} disabled={readOnly} />;
+        input = <Textarea maxLength={registrationMaxLength(field)} value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder} rows={3} disabled={readOnly} />;
         break;
       case 'select':
         if (field.optionSource === 'master_data' && field.masterDataTypeCode) {
@@ -1344,11 +1357,12 @@ export function FormRenderer({
                             onKeyDown={col.type === 'number' && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? blockMinusKey : undefined}
                             max={col.type === 'number' ? col.validation?.max : undefined}
                             minLength={col.type === 'text' ? col.validation?.minLength : undefined}
-                            maxLength={col.type === 'text' ? col.validation?.maxLength : undefined}
+                            maxLength={col.type === 'text' ? registrationMaxLength({ type: 'text', label: col.label, validation: col.validation }) : undefined}
                             pattern={col.type === 'text' ? col.validation?.pattern : undefined}
                             title={col.type === 'text' ? col.validation?.patternMessage : undefined}
                             onChange={e => {
                               const val = e.target.value;
+                              if (col.type === 'number' && val.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
                               if (col.type === 'number' && val.trim().startsWith('-') && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) return;
                               if (col.type === 'text' && val && col.validation?.pattern) {
                                 try {
@@ -1411,7 +1425,7 @@ export function FormRenderer({
         break;
       }
       default:
-        input = <Input value={val} onChange={e => onChange(field.fieldName, e.target.value)} disabled={readOnly} />;
+        input = <Input maxLength={registrationMaxLength(field)} value={val} onChange={e => onChange(field.fieldName, e.target.value)} disabled={readOnly} />;
     }
 
     // Diff-highlight. When a baseline is explicitly supplied (top-level or per
@@ -1451,6 +1465,7 @@ export function FormRenderer({
         {input}
         {field.helpText && <p className="text-[10px] text-muted-foreground">{field.helpText}</p>}
         {error && <p className="text-xs text-destructive">{error}</p>}
+        {!error && typingNote && <p className="text-xs text-destructive" role="alert">{typingNote}</p>}
       </div>
     );
   };

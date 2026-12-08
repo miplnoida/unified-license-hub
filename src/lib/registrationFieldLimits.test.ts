@@ -19,7 +19,11 @@ describe('registration character limits', () => {
     expect(registrationMaxLength({ type: 'text', label: 'Applicant Name' })).toBe(100);
     expect(registrationTextError({ type: 'text', label: 'Applicant Name' }, 'a'.repeat(101))).not.toBeNull();
   });
-  it('lets the form designer set a different limit', () => {
+  it('keeps a single-line answer within its ceiling even when a longer limit is configured', () => {
+    expect(registrationMaxLength({ type: 'text', label: 'Applicant Name', validation: { maxLength: 200 } })).toBe(100);
+    expect(registrationMaxLength({ type: 'textarea', label: 'Business plan', validation: { maxLength: 5000 } })).toBe(5000);
+  });
+  it('lets the form designer set a shorter limit', () => {
     const f = { type: 'text', label: 'Post Code', validation: { maxLength: 6 } };
     expect(registrationMaxLength(f)).toBe(6);
     expect(registrationTextError(f, '1234567')).toBe('Maximum 6 characters');

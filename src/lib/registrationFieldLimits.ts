@@ -1,7 +1,8 @@
 /**
- * Character limits for registration answers.
- * A limit set by the form designer always wins; otherwise the limit follows
- * what the field holds (post code, name, address …).
+ * Character limits for typed answers in registration and application forms.
+ * The limit follows what the field holds (post code, name, address …). The
+ * form designer can set a shorter limit on any field, and any limit on a
+ * long-text box; a single-line box never exceeds its ceiling.
  */
 type LimitField = {
   type?: string;
@@ -32,7 +33,15 @@ export function isPostCodeField(field: LimitField): boolean {
 
 export function registrationMaxLength(field: LimitField): number {
   const configured = field.validation?.maxLength;
-  if (typeof configured === 'number' && configured > 0) return configured;
+  const hasConfigured = typeof configured === 'number' && configured > 0;
+  // A long-text box follows the designer's limit as set. A single-line box
+  // follows it only up to the ceiling for what the box holds.
+  if (hasConfigured && field.type === 'textarea') return configured as number;
+  if (hasConfigured) return Math.min(configured as number, defaultMaxLength(field));
+  return defaultMaxLength(field);
+}
+
+function defaultMaxLength(field: LimitField): number {
   const name = `${field.label || ''} ${field.fieldName || ''}`.replace(/_/g, ' ').toLowerCase();
   if (field.type === 'textarea') return REGISTRATION_LIMITS.textarea;
   if (field.type === 'password' || field.type === 'confirm_password' || name.includes('password')) return REGISTRATION_LIMITS.password;
