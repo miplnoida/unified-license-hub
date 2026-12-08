@@ -32255,6 +32255,109 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_charge_pegs: {
+        Row: {
+          charge_currency: string
+          created_at: string
+          fee_currency: string
+          is_active: boolean
+          note: string | null
+          units_per_charge_unit: number
+        }
+        ComputedFields: never
+        Insert: {
+          charge_currency: string
+          created_at?: string
+          fee_currency: string
+          is_active?: boolean
+          note?: string | null
+          units_per_charge_unit: number
+        }
+        Update: {
+          charge_currency?: string
+          created_at?: string
+          fee_currency?: string
+          is_active?: boolean
+          note?: string | null
+          units_per_charge_unit?: number
+        }
+        Relationships: []
+      }
+      payment_gateway_config_versions: {
+        Row: {
+          client_id: string
+          config_id: string
+          created_at: string
+          created_by: string | null
+          credentials_check_outcome: string | null
+          credentials_checked_at: string | null
+          environment: string
+          id: string
+          status: string
+          superseded_at: string | null
+          test_capture_at: string | null
+          test_capture_id: string | null
+          test_payment_id: string | null
+          test_webhook_at: string | null
+          test_webhook_event_id: string | null
+          version_no: number
+          webhook_check_outcome: string | null
+          webhook_checked_at: string | null
+          webhook_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          config_id: string
+          created_at?: string
+          created_by?: string | null
+          credentials_check_outcome?: string | null
+          credentials_checked_at?: string | null
+          environment: string
+          id?: string
+          status?: string
+          superseded_at?: string | null
+          test_capture_at?: string | null
+          test_capture_id?: string | null
+          test_payment_id?: string | null
+          test_webhook_at?: string | null
+          test_webhook_event_id?: string | null
+          version_no: number
+          webhook_check_outcome?: string | null
+          webhook_checked_at?: string | null
+          webhook_id: string
+        }
+        Update: {
+          client_id?: string
+          config_id?: string
+          created_at?: string
+          created_by?: string | null
+          credentials_check_outcome?: string | null
+          credentials_checked_at?: string | null
+          environment?: string
+          id?: string
+          status?: string
+          superseded_at?: string | null
+          test_capture_at?: string | null
+          test_capture_id?: string | null
+          test_payment_id?: string | null
+          test_webhook_at?: string | null
+          test_webhook_event_id?: string | null
+          version_no?: number
+          webhook_check_outcome?: string | null
+          webhook_checked_at?: string | null
+          webhook_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_gateway_config_versions_config_id_fkey"
+            columns: ["config_id"]
+            isOneToOne: false
+            referencedRelation: "payment_gateway_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_gateway_configs: {
         Row: {
           created_at: string
@@ -32346,43 +32449,73 @@ export type Database = {
       payment_gateway_events: {
         Row: {
           amount: number | null
+          applied_at: string | null
+          capture_id: string | null
           currency: string | null
+          delivery_count: number
           detail: string | null
           event_type: string
           gateway_config_id: string
+          gateway_fee_amount: number | null
+          gateway_fee_currency: string | null
           id: string
+          order_id: string | null
           outcome: string
           payload_digest: string | null
           payment_id: string | null
+          processing_state: string
           provider_event_id: string
           received_at: string
+          signature_verified: boolean
+          source: string | null
+          version_id: string | null
         }
         ComputedFields: never
         Insert: {
           amount?: number | null
+          applied_at?: string | null
+          capture_id?: string | null
           currency?: string | null
+          delivery_count?: number
           detail?: string | null
           event_type: string
           gateway_config_id: string
+          gateway_fee_amount?: number | null
+          gateway_fee_currency?: string | null
           id?: string
+          order_id?: string | null
           outcome?: string
           payload_digest?: string | null
           payment_id?: string | null
+          processing_state?: string
           provider_event_id: string
           received_at?: string
+          signature_verified?: boolean
+          source?: string | null
+          version_id?: string | null
         }
         Update: {
           amount?: number | null
+          applied_at?: string | null
+          capture_id?: string | null
           currency?: string | null
+          delivery_count?: number
           detail?: string | null
           event_type?: string
           gateway_config_id?: string
+          gateway_fee_amount?: number | null
+          gateway_fee_currency?: string | null
           id?: string
+          order_id?: string | null
           outcome?: string
           payload_digest?: string | null
           payment_id?: string | null
+          processing_state?: string
           provider_event_id?: string
           received_at?: string
+          signature_verified?: boolean
+          source?: string | null
+          version_id?: string | null
         }
         Relationships: [
           {
@@ -32404,6 +32537,43 @@ export type Database = {
             columns: ["payment_id"]
             isOneToOne: false
             referencedRelation: "report_view_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_gateway_events_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "payment_gateway_config_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_gateway_version_credentials: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          secret_values: NonNullable<Json>
+          version_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          secret_values: NonNullable<Json>
+          version_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          secret_values?: NonNullable<Json>
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_gateway_version_credentials_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: true
+            referencedRelation: "payment_gateway_config_versions"
             referencedColumns: ["id"]
           },
         ]
@@ -32852,6 +33022,9 @@ export type Database = {
           amount: number
           application_id: string | null
           bank_name: string | null
+          charge_amount: number | null
+          charge_currency: string | null
+          charge_fx_rate: number | null
           created_at: string
           currency: string
           declared_at: string | null
@@ -32860,14 +33033,23 @@ export type Database = {
           finance_decided_by: string | null
           finance_reason: string | null
           finance_status: string | null
+          gateway_capture_id: string | null
           gateway_config_id: string | null
+          gateway_config_version_id: string | null
           gateway_confirmed_at: string | null
           gateway_environment: string | null
+          gateway_fee_amount: number | null
+          gateway_fee_currency: string | null
           gateway_label: string | null
+          gateway_order_id: string | null
           gateway_provider: string | null
           gateway_reference: string | null
+          gateway_reversal_state: string | null
+          gateway_reversed_at: string | null
           gateway_status: string | null
           id: string
+          is_gateway_test: boolean
+          is_simulation: boolean
           mode: string | null
           offline_method: string | null
           paid_at: string | null
@@ -32875,6 +33057,7 @@ export type Database = {
           payment_date: string | null
           payment_method: string | null
           receipt_number: string | null
+          simulation_state: string | null
           status: string
           subject_id: string | null
           subject_type: string | null
@@ -32891,6 +33074,9 @@ export type Database = {
           amount: number
           application_id?: string | null
           bank_name?: string | null
+          charge_amount?: number | null
+          charge_currency?: string | null
+          charge_fx_rate?: number | null
           created_at?: string
           currency?: string
           declared_at?: string | null
@@ -32899,14 +33085,23 @@ export type Database = {
           finance_decided_by?: string | null
           finance_reason?: string | null
           finance_status?: string | null
+          gateway_capture_id?: string | null
           gateway_config_id?: string | null
+          gateway_config_version_id?: string | null
           gateway_confirmed_at?: string | null
           gateway_environment?: string | null
+          gateway_fee_amount?: number | null
+          gateway_fee_currency?: string | null
           gateway_label?: string | null
+          gateway_order_id?: string | null
           gateway_provider?: string | null
           gateway_reference?: string | null
+          gateway_reversal_state?: string | null
+          gateway_reversed_at?: string | null
           gateway_status?: string | null
           id?: string
+          is_gateway_test?: boolean
+          is_simulation?: boolean
           mode?: string | null
           offline_method?: string | null
           paid_at?: string | null
@@ -32914,6 +33109,7 @@ export type Database = {
           payment_date?: string | null
           payment_method?: string | null
           receipt_number?: string | null
+          simulation_state?: string | null
           status?: string
           subject_id?: string | null
           subject_type?: string | null
@@ -32929,6 +33125,9 @@ export type Database = {
           amount?: number
           application_id?: string | null
           bank_name?: string | null
+          charge_amount?: number | null
+          charge_currency?: string | null
+          charge_fx_rate?: number | null
           created_at?: string
           currency?: string
           declared_at?: string | null
@@ -32937,14 +33136,23 @@ export type Database = {
           finance_decided_by?: string | null
           finance_reason?: string | null
           finance_status?: string | null
+          gateway_capture_id?: string | null
           gateway_config_id?: string | null
+          gateway_config_version_id?: string | null
           gateway_confirmed_at?: string | null
           gateway_environment?: string | null
+          gateway_fee_amount?: number | null
+          gateway_fee_currency?: string | null
           gateway_label?: string | null
+          gateway_order_id?: string | null
           gateway_provider?: string | null
           gateway_reference?: string | null
+          gateway_reversal_state?: string | null
+          gateway_reversed_at?: string | null
           gateway_status?: string | null
           id?: string
+          is_gateway_test?: boolean
+          is_simulation?: boolean
           mode?: string | null
           offline_method?: string | null
           paid_at?: string | null
@@ -32952,6 +33160,7 @@ export type Database = {
           payment_date?: string | null
           payment_method?: string | null
           receipt_number?: string | null
+          simulation_state?: string | null
           status?: string
           subject_id?: string | null
           subject_type?: string | null
@@ -32996,6 +33205,13 @@ export type Database = {
             columns: ["gateway_config_id"]
             isOneToOne: false
             referencedRelation: "payment_gateway_configs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_gateway_config_version_id_fkey"
+            columns: ["gateway_config_version_id"]
+            isOneToOne: false
+            referencedRelation: "payment_gateway_config_versions"
             referencedColumns: ["id"]
           },
         ]
@@ -68228,12 +68444,42 @@ export type Database = {
       pass:
         | { Args: Record<PropertyKey, never>; Returns: string }
         | { Args: { "": string }; Returns: string }
+      payment_application_is_qa: {
+        Args: { _application_id: string }
+        Returns: boolean
+      }
       payment_application_outstanding: {
         Args: { _application_id: string }
         Returns: number
       }
+      payment_attempt_binding: { Args: { _payment_id: string }; Returns: Json }
+      payment_attempt_cancel_internal: {
+        Args: { _actor: string; _payment_id: string; _provider_state: string }
+        Returns: Json
+      }
+      payment_attempt_open_internal: {
+        Args: {
+          _application_id: string
+          _kind: string
+          _payer: string
+          _version_id: string
+        }
+        Returns: Json
+      }
       payment_attempt_start_online: {
         Args: { _application_id: string }
+        Returns: Json
+      }
+      payment_attempt_start_simulated: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
+      payment_attempt_view_internal: {
+        Args: { _payment_id: string }
+        Returns: Json
+      }
+      payment_charge_quote: {
+        Args: { _fee_amount: number; _fee_currency: string }
         Returns: Json
       }
       payment_finance_cutover: {
@@ -68247,6 +68493,14 @@ export type Database = {
       payment_finance_verified_in_full: {
         Args: { _application_id: string }
         Returns: boolean
+      }
+      payment_gateway_attempt_mark_pending_internal: {
+        Args: { _payment_id: string; _simulation_state?: string }
+        Returns: Json
+      }
+      payment_gateway_attempt_order_internal: {
+        Args: { _order_id: string; _payment_id: string }
+        Returns: Json
       }
       payment_gateway_attempt_reference_internal: {
         Args: { _gateway_reference: string; _payment_id: string }
@@ -68273,6 +68527,27 @@ export type Database = {
         Args: { _actor: string; _config_id: string; _secret_values: Json }
         Returns: Json
       }
+      payment_gateway_event_apply_internal: {
+        Args: { _event_id: string }
+        Returns: Json
+      }
+      payment_gateway_event_record_internal: {
+        Args: {
+          _amount: number
+          _capture_id: string
+          _currency: string
+          _fee_amount: number
+          _fee_currency: string
+          _kind: string
+          _order_id: string
+          _payload_digest: string
+          _provider_event_id: string
+          _signature_verified: boolean
+          _source: string
+          _version_id: string
+        }
+        Returns: Json
+      }
       payment_gateway_mark_tested_internal: {
         Args: {
           _actor: string
@@ -68296,6 +68571,42 @@ export type Database = {
       payment_gateway_set_active: {
         Args: { _active: boolean; _id: string }
         Returns: Json
+      }
+      payment_gateway_setup_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      payment_gateway_test_start: {
+        Args: { _application_id: string; _config_id: string }
+        Returns: Json
+      }
+      payment_gateway_version_check_internal: {
+        Args: {
+          _actor: string
+          _detail: string
+          _kind: string
+          _passed: boolean
+          _version_id: string
+        }
+        Returns: Json
+      }
+      payment_gateway_version_readiness: {
+        Args: { _version_id: string }
+        Returns: Json
+      }
+      payment_gateway_version_set_internal: {
+        Args: {
+          _actor: string
+          _client_id: string
+          _config_id: string
+          _secret_values: Json
+          _webhook_id: string
+        }
+        Returns: Json
+      }
+      payment_gateway_version_sync_internal: {
+        Args: { _actor: string; _version_id: string }
+        Returns: undefined
       }
       payment_incident_record: {
         Args: {
@@ -68340,6 +68651,14 @@ export type Database = {
       payment_satisfies_requirement: {
         Args: { _created_at: string; _method: string }
         Returns: boolean
+      }
+      payment_simulation_allowed: {
+        Args: { _application_id: string; _uid: string }
+        Returns: boolean
+      }
+      payment_simulation_state_set_internal: {
+        Args: { _payment_id: string; _state: string }
+        Returns: Json
       }
       payment_state: { Args: { _application_id: string }; Returns: Json }
       payment_submission_eligible: {

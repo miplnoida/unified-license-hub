@@ -1,5 +1,18 @@
 # Roadmap
 
+## PayPal Checkout for application fees (plan approved 2026-12-08)
+Plan: `.lovable/plan/paypal-checkout-for-olras-fees-2026-12-08.md`. Milestones reported separately: QA simulation / real Sandbox verification / Live readiness.
+- [ ] Migration: set-up versions, attempt binding (version, order, capture, locked fee/charge/rate), fixed peg, event states (received/applied/refused/held_for_finance), reversal routine, test-start routine; SQL + rollback recorded.
+- [ ] Server functions: payment-gateway-admin, paypal-create-order, paypal-capture-order, paypal-reconcile-attempt, paypal-webhook, paypal-simulate.
+- [ ] Payment Settings rewrite (Super Administrator; write-only secrets; checks; sandbox test checkout; enable gate).
+- [ ] Applicant checkout (Pay with PayPal / Simulate PayPal payment for QA), payment detail and Finance views.
+- [ ] Automated tests per rule, incl. saved-then-failed webhook applied exactly once and late completion cannot clear a hold.
+- [ ] QA browser journey (simulation) re-checked after reload; both approval orders; single receipt/institution/notice under retry.
+- [ ] Offline + Finance regression for post-licence services and penalties.
+- [ ] Hand-back report under three milestones + sandbox activation checklist.
+- [ ] Real Sandbox capture + signed webhook — waits on PayPal sandbox credentials from the owner.
+- [ ] Live readiness — waits on live credentials and live webhook check.
+
 ## Governance and Fit & Proper attachment presentation (2026-12-08)
 - [x] Follow-up: replaced Chrome-blocked native PDF iframe with PDF.js page rendering; 31 tests passed; Chrome rendered two pages, navigation and a nonempty PDF download; mobile had no horizontal overflow. Existing applicant read-back remains QA-pending.
 - [x] User-approved draft licence certificate PDF viewer replacement applied; HTML content preview, issuance and downloads unchanged. Controlled component test verifies generator input, viewer URL and download filename; final targeted suite 32/32 passed.
