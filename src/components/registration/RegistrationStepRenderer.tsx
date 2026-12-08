@@ -28,6 +28,7 @@ import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/co
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
+import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
 import { registrationMaxLength, registrationTypingNote, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 
 /** Optional context that enables versioned uploads for `file` fields.
@@ -185,7 +186,8 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
                       variant="ghost"
                       size="sm"
                       className="text-destructive hover:text-destructive"
-                      onClick={() => {
+                      onClick={async () => {
+                        if (!(await confirmRowRemoval(`${step.repeatLabel || step.title} ${i + 1}`))) return;
                         // Drop saved values for this entry, then decrement count.
                         const baseNames = allFields.map(f => f.fieldName);
                         for (const name of baseNames) {

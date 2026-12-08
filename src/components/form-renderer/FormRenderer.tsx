@@ -41,6 +41,7 @@ import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
 import { requiredTableError } from '@/lib/tableAnswers';
+import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockMinusKey } from '@/lib/numberSign';
 
@@ -1385,7 +1386,8 @@ export function FormRenderer({
                     ))}
                     {!readOnly && (
                       <td className="p-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => {
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Delete row ${rowIdx + 1}`} onClick={async () => {
+                          if (!(await confirmRowRemoval(`row ${rowIdx + 1}`))) return;
                           const newData = tableData.filter((_: any, i: number) => i !== rowIdx);
                           onChange(field.fieldName, newData.length ? newData : [{}]);
                         }}>
@@ -1686,7 +1688,7 @@ export function FormRenderer({
                               {statusBadge(status)}
                             </span>
                             {entryIdx > 0 && !readOnly && (
-                              <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeRepeatableEntry(currentSection.id, entryIdx)}>
+                              <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" aria-label={`Delete entry ${entryIdx + 1}`} onClick={async () => { if (await confirmRowRemoval(`entry ${entryIdx + 1}`)) removeRepeatableEntry(currentSection.id, entryIdx); }}>
                                 <Trash2 className="h-3 w-3" />
                               </Button>
                             )}
