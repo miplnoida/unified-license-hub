@@ -41,7 +41,7 @@ import { evaluateCondition, isFieldRequired, isFieldVisible } from '@/lib/formFi
 import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
-import { requiredTableError } from '@/lib/tableAnswers';
+import { seriesColumn, seriesStarterRows, tableAnswerError } from '@/lib/tableAnswers';
 import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
 import { formDocumentKind } from '@/lib/formDocumentPresentation';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
@@ -401,8 +401,8 @@ export function FormRenderer({
     setErrors(prev => {
       const n = { ...prev };
       const field = allFields.find(f => f.fieldName === fieldName);
-      if (prev[fieldName] && field?.type === 'table' && isFieldRequired(field, { ...formData, [fieldName]: value }, allFields)) {
-        const error = requiredTableError(field.label, value, (field.tableColumns || []).map(c => c.id));
+      if (prev[fieldName] && field?.type === 'table') {
+        const error = tableAnswerError(field.label, value, field.tableColumns || [], isFieldRequired(field, { ...formData, [fieldName]: value }, allFields));
         if (error) { n[fieldName] = error; return n; }
       }
       delete n[fieldName];
@@ -482,8 +482,8 @@ export function FormRenderer({
       const val = formData[field.fieldName];
       const required = isFieldRequired(field, formData, allFields);
 
-      if (required && field.type === 'table') {
-        const tableErr = requiredTableError(field.label, val, (field.tableColumns || []).map(c => c.id));
+      if (field.type === 'table') {
+        const tableErr = tableAnswerError(field.label, val, field.tableColumns || [], required);
         if (tableErr) { pushErr(field, tableErr); continue; }
       }
       if (required && (val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0))) {
@@ -1192,7 +1192,8 @@ export function FormRenderer({
         );
         break;
       case 'table': {
-        const tableData = Array.isArray(val) ? val : [{}];
+        const seriesCol = seriesColumn(field.tableColumns || []);
+        const tableData = Array.isArray(val) ? val : ((!readOnly && seriesStarterRows(field.tableColumns || [])) || [{}]);
         const tableBaseline: any[] | undefined =
           baselineProvided && Array.isArray(baselineForField) ? (baselineForField as any[]) : undefined;
         const tableDiff = tableBaseline ? diffRepeatable(tableData, tableBaseline) : null;
@@ -1367,6 +1368,8 @@ export function FormRenderer({
                           <Input
                             type={col.type === 'number' ? 'number' : col.type === 'date' ? 'date' : 'text'}
                             value={row[col.id] || ''}
+                            placeholder={col.type === 'number' ? 'Number' : undefined}
+                            aria-label={`${col.label} (row ${rowIdx + 1})`}
                             min={col.type === 'number' ? (allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? col.validation?.min : Math.max(0, col.validation?.min ?? 0)) : undefined}
                             onKeyDown={col.type === 'number' && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? blockMinusKey : undefined}
                             max={col.type === 'number' ? col.validation?.max : undefined}
@@ -1423,7 +1426,10 @@ export function FormRenderer({
                 ))}
               </div>
             )}
-            {!readOnly && (
+            {seriesCol && !readOnly && (
+              <p className="text-xs text-muted-foreground">Complete one row for each of {seriesCol.options!.join(', ')}. Every column is required and takes numbers only where a figure is asked for.</p>
+            )}
+            {!readOnly && !(seriesCol && tableData.length >= seriesCol.options!.length) && (
               <Button data-rbac="form_management.edit" variant="outline" size="sm" className="text-xs" onClick={() => onChange(field.fieldName, [...tableData, {}])}>
                 <Plus className="h-3 w-3 mr-1" /> Add Row
               </Button>

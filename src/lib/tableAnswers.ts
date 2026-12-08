@@ -25,3 +25,61 @@ export function requiredTableError(label: string, value: unknown, columnIds: str
   if (blank.length === value.length) return `${label} is required — fill in at least one row`;
   return `${label}: row ${blank.join(', ')} is blank — fill it in or remove it`;
 }
+
+/**
+ * Period-series tables: a table whose choice column lists a numbered series
+ * (Year 1, Year 2, Year 3 …) asks for one complete row per period.
+ */
+export interface SeriesTableColumn { id: string; label: string; type: string; options?: string[] }
+
+const SERIES_OPTION = /^(year|yr|quarter|month|period)\s*\d+$/i;
+
+export function seriesColumn(columns: SeriesTableColumn[]): SeriesTableColumn | null {
+  return columns.find((c) => c.type === 'select' && (c.options?.length ?? 0) >= 2
+    && c.options!.every((o) => SERIES_OPTION.test(String(o).trim()))) ?? null;
+}
+
+/** One starter row per period, so the applicant sees every row that is expected. */
+export function seriesStarterRows(columns: SeriesTableColumn[]): Array<Record<string, unknown>> | null {
+  const col = seriesColumn(columns);
+  return col ? col.options!.map((o) => ({ [col.id]: o })) : null;
+}
+
+function listOf(items: string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** Error text when a period-series table does not hold one complete row per period, or null. */
+export function seriesTableError(label: string, value: unknown, columns: SeriesTableColumn[]): string | null {
+  const col = seriesColumn(columns);
+  if (!col) return null;
+  const ids = columns.map((c) => c.id);
+  const rows = (Array.isArray(value) ? value : []).filter((r) => !tableRowIsBlank(r, ids)) as Array<Record<string, unknown>>;
+  const options = col.options!;
+  const others = columns.filter((c) => c.id !== col.id);
+  const untouched = rows.every((r) => tableRowIsBlank(r, others.map((c) => c.id)));
+  if (untouched) return `${label} is required — complete ${listOf(options)}`;
+  const unnamed = rows.findIndex((r) => cellIsBlank(r[col.id]));
+  if (unnamed >= 0) return `${label}: choose the ${col.label} for each row that has values`;
+  const seen = rows.map((r) => String(r[col.id]));
+  const repeated = options.filter((o) => seen.filter((s) => s === o).length > 1);
+  if (repeated.length) return `${label}: ${listOf(repeated)} is entered more than once — keep one row for each ${col.label.toLowerCase()}`;
+  const missing = options.filter((o) => !seen.includes(o));
+  if (missing.length) return `${label}: ${listOf(missing)} ${missing.length > 1 ? 'are' : 'is'} missing — all of ${listOf(options)} must be completed`;
+  for (const o of options) {
+    const row = rows.find((r) => String(r[col.id]) === o)!;
+    const gaps = others.filter((c) => cellIsBlank(row[c.id])).map((c) => c.label);
+    if (gaps.length) return `${label}: enter ${listOf(gaps)} for ${o}`;
+  }
+  return null;
+}
+
+/** The check Next applies to a table answer: period-series rule first, then the blank-row rule. */
+export function tableAnswerError(label: string, value: unknown, columns: SeriesTableColumn[], required: boolean): string | null {
+  if (seriesColumn(columns)) {
+    const ids = columns.map((c) => c.id);
+    const started = Array.isArray(value) && value.some((r) => !tableRowIsBlank(r, ids.filter((id) => id !== seriesColumn(columns)!.id)));
+    return required || started ? seriesTableError(label, value, columns) : null;
+  }
+  return required ? requiredTableError(label, value, columns.map((c) => c.id)) : null;
+}

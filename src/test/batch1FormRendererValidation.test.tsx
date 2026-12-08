@@ -50,6 +50,30 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     expect(document.querySelector('[data-field-name="people"] .text-destructive.text-xs')).toBeNull();
   });
 
+  it('keeps the applicant on the page until Year 1, Year 2 and Year 3 projections are all complete', () => {
+    const cols = [{ id: 'y', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] }, { id: 'm', label: 'Members', type: 'number' }];
+    const fields = [f('p', 'financial_projections', 'Three-year financial projections (XCD)', 'table', { required: true, tableColumns: cols })];
+    const first = renderForm(fields, { financial_projections: [{ y: 'Year 1', m: '120' }] });
+    first.submit();
+    expect(first.onSubmit).not.toHaveBeenCalled();
+    expect(toastError.mock.calls[0][1].description).toMatch(/Year 2 and Year 3 are missing/);
+  });
+
+  it('shows a row for each projection year and accepts the table once all are complete', () => {
+    const cols = [{ id: 'y', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] }, { id: 'm', label: 'Members', type: 'number' }];
+    const { onSubmit, submit } = renderForm([f('p', 'financial_projections', 'Three-year financial projections (XCD)', 'table', { required: true, tableColumns: cols })]);
+    const cells = screen.getAllByPlaceholderText('Number');
+    expect(cells).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /add row/i })).toBeNull();
+    fireEvent.change(cells[0], { target: { value: '120' } });
+    submit();
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.change(screen.getAllByPlaceholderText('Number')[1], { target: { value: '150' } });
+    fireEvent.change(screen.getAllByPlaceholderText('Number')[2], { target: { value: '180' } });
+    submit();
+    expect(onSubmit).toHaveBeenCalled();
+  });
+
   it('blocks submission when a required field is empty', () => {
     const { onSubmit, submit } = renderForm([f('a', 'entity_name', 'Entity Name', 'text', { required: true })]);
     submit();
