@@ -15,3 +15,19 @@ export async function confirmRowRemoval(what: string): Promise<boolean> {
   });
   return result.isConfirmed === true;
 }
+
+/** Asks before an uploaded file is removed from a form answer. */
+export async function confirmFileRemoval(fileName?: string): Promise<boolean> {
+  const result = await Swal.fire({
+    title: 'Remove this file?',
+    text: fileName ? `"${fileName}" will be removed from this form.` : 'The uploaded file will be removed from this form.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, remove',
+    cancelButtonText: 'Cancel',
+    confirmButtonColor: '#dc2626',
+    reverseButtons: true,
+    focusCancel: true,
+  });
+  return result.isConfirmed === true;
+}

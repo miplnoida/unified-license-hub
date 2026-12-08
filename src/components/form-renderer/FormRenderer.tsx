@@ -41,7 +41,7 @@ import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
 import { requiredTableError } from '@/lib/tableAnswers';
-import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
+import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockMinusKey } from '@/lib/numberSign';
 
@@ -1106,7 +1106,7 @@ export function FormRenderer({
                         </Button>
                       )}
                       {!readOnly && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleMultiFileRemoveAt(field.fieldName, idx)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Remove ${item.name}`} onClick={async () => { if (await confirmFileRemoval(item.name)) handleMultiFileRemoveAt(field.fieldName, idx); }}>
                           <X className="h-3.5 w-3.5" />
                         </Button>
                       )}
@@ -1170,7 +1170,7 @@ export function FormRenderer({
                   </Button>
                 )}
                 {!readOnly && (
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleFileRemove(field.fieldName)}>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Remove ${val.name}`} onClick={async () => { if (await confirmFileRemoval(val.name)) handleFileRemove(field.fieldName); }}>
                     <X className="h-3.5 w-3.5" />
                   </Button>
                 )}
@@ -1305,6 +1305,7 @@ export function FormRenderer({
                                         size="icon"
                                         className="h-6 w-6 text-destructive"
                                         onClick={async () => {
+                                          if (!(await confirmFileRemoval(cellVal.name))) return;
                                           if (cellVal.filePath) {
                                             await deleteFormFile(cellVal.filePath, cellVal.uploadId);
                                           }

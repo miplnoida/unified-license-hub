@@ -28,7 +28,7 @@ import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/co
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
-import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
+import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
 import { registrationMaxLength, registrationTypingNote, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 
 /** Optional context that enables versioned uploads for `file` fields.
@@ -888,6 +888,7 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
   };
 
   const handleRemove = async () => {
+    if (!(await confirmFileRemoval(fileData?.name))) return;
     if (fileData?.path) {
       try {
         await supabase.storage.from('secure-documents').remove([fileData.path]);

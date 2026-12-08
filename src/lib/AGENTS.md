@@ -14,4 +14,4 @@
 - Sign rules for form answers (negative numbers, identifier text starting with a minus) live only in `numberSign.ts`; every renderer and the form builder toggle use it - so application, registration and table inputs never disagree.
 - Character limits, the email format and the post-code format for typed answers in registration and application forms come only from `registrationFieldLimits.ts` (a designer may set a shorter limit, or any limit on a long-text box; a single-line box never exceeds its ceiling) - so the input cap, the on-screen message and the Next-button check never disagree.
 - Blank rows in a mandatory table are refused on Next by `tableAnswers.ts` (screen check only; the server mandatory-item list is unchanged) - so the rule has one place and is not mistaken for server enforcement.
-- Removing a row or entry from a form asks first through `confirmRowRemoval.ts` - so every form delete uses the same question and nothing is removed on a single click.
+- Removing a row, entry or uploaded file from a form asks first through `confirmRowRemoval.ts` - so every form delete uses the same question and nothing is removed on a single click.
