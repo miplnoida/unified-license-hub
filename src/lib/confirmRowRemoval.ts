@@ -4,7 +4,7 @@ import Swal from 'sweetalert2';
 export async function confirmRowRemoval(what: string): Promise<boolean> {
   const result = await Swal.fire({
     title: `Delete ${what}?`,
-    text: 'Anything entered in it will be removed. This cannot be undone.',
+    text: `Anything entered in ${/^row\b/i.test(what) ? 'this row' : 'this entry'} will be deleted. This cannot be undone.`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Yes, delete',
