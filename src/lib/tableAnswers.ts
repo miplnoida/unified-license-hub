@@ -19,7 +19,7 @@ export function tableRowIsBlank(row: unknown, columnIds: string[]): boolean {
 
 /** Error text for a mandatory table whose rows are blank, or null. */
 export function requiredTableError(label: string, value: unknown, columnIds: string[]): string | null {
-  if (!Array.isArray(value) || value.length === 0) return null; // the plain "is required" check covers no rows
+  if (!Array.isArray(value) || value.length === 0) return `${label} is required — fill in at least one row`;
   const blank = value.map((row, i) => (tableRowIsBlank(row, columnIds) ? i + 1 : 0)).filter(Boolean);
   if (blank.length === 0) return null;
   if (blank.length === value.length) return `${label} is required — fill in at least one row`;

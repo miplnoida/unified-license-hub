@@ -24,6 +24,32 @@ function renderForm(fields: Array<Record<string, unknown>>, initialData: Record<
 beforeEach(() => toastError.mockReset());
 
 describe('FormRenderer validation (Batch 1 Form Builder)', () => {
+  it.each(['Board of directors', 'Senior management'])('blocks Next for mandatory %s and keeps the error until a row is filled', (label) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const sections = [
+      { id: 's1', title: 'Governance', sortOrder: 0, isRepeatable: false, fields: [
+        f('a', 'count', 'Number of members', 'number', { required: true }),
+        f('b', 'date', 'Date established', 'date', { required: true }),
+        f('c', 'committees', 'Committees established', 'text', { required: true }),
+        f('d', 'people', label, 'table', { required: true, tableColumns: [{ id: 'name', label: 'Full name', type: 'text' }] }),
+      ] },
+      { id: 's2', title: 'Following section', sortOrder: 1, isRepeatable: false, fields: [f('e', 'notes', 'Following answer', 'text')] },
+    ];
+    render(<QueryClientProvider client={qc}><FormRenderer formName="Governance" sections={sections as unknown as Parameters<typeof FormRenderer>[0]['sections']} onSaveDraft={() => {}} onSubmit={vi.fn()} /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(document.querySelectorAll('[data-field-name] .text-destructive.text-xs')).toHaveLength(4);
+    expect(screen.queryByText('Following answer')).toBeNull();
+    // Adding another empty row must not erase the existing mandatory error.
+    fireEvent.click(screen.getByRole('button', { name: /add row/i }));
+    expect(document.querySelector('[data-field-name="people"] .text-destructive.text-xs')).not.toBeNull();
+    const cells = document.querySelectorAll<HTMLInputElement>('[data-field-name="people"] input');
+    if (!cells[0] || !cells[1]) throw new Error('Expected two table rows');
+    fireEvent.change(cells[0], { target: { value: 'Anisha Kumar' } });
+    expect(document.querySelector('[data-field-name="people"] .text-destructive.text-xs')).not.toBeNull();
+    fireEvent.change(cells[1], { target: { value: 'Ravi Singh' } });
+    expect(document.querySelector('[data-field-name="people"] .text-destructive.text-xs')).toBeNull();
+  });
+
   it('blocks submission when a required field is empty', () => {
     const { onSubmit, submit } = renderForm([f('a', 'entity_name', 'Entity Name', 'text', { required: true })]);
     submit();

@@ -396,8 +396,17 @@ export function FormRenderer({
 
   const updateField = useCallback((fieldName: string, value: any) => {
     setFormData(prev => ({ ...prev, [fieldName]: value }));
-    setErrors(prev => { const n = { ...prev }; delete n[fieldName]; return n; });
-  }, []);
+    setErrors(prev => {
+      const n = { ...prev };
+      const field = allFields.find(f => f.fieldName === fieldName);
+      if (prev[fieldName] && field?.type === 'table' && isFieldRequired(field, { ...formData, [fieldName]: value }, allFields)) {
+        const error = requiredTableError(field.label, value, (field.tableColumns || []).map(c => c.id));
+        if (error) { n[fieldName] = error; return n; }
+      }
+      delete n[fieldName];
+      return n;
+    });
+  }, [allFields, formData]);
 
   const withCalculatedValues = useCallback((baseData: Record<string, any>): Record<string, any> => {
     const calculatedFields = allFields.filter(
@@ -471,13 +480,13 @@ export function FormRenderer({
       const val = formData[field.fieldName];
       const required = isFieldRequired(field, formData, allFields);
 
-      if (required && (val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0))) {
-        pushErr(field, `${field.label} is required`);
-        continue;
-      }
       if (required && field.type === 'table') {
         const tableErr = requiredTableError(field.label, val, (field.tableColumns || []).map(c => c.id));
         if (tableErr) { pushErr(field, tableErr); continue; }
+      }
+      if (required && (val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0))) {
+        pushErr(field, `${field.label} is required`);
+        continue;
       }
       if (['text', 'textarea', 'phone', 'email'].includes(field.type)) {
         const limitErr = registrationTextError(field, val);
@@ -567,10 +576,9 @@ export function FormRenderer({
 
   const reportValidationFailure = (entries: Array<{ fieldName: string; label: string; message: string }>) => {
     if (entries.length === 0) return;
-    const names = entries.slice(0, 3).map(e => e.label).join(', ');
-    const more = entries.length > 3 ? ` …and ${entries.length - 3} more` : '';
+    const names = entries.map(e => e.label).join(', ');
     toast.error(
-      `Please fix ${entries.length} field${entries.length > 1 ? 's' : ''}: ${names}${more}`,
+      `Please fix ${entries.length} field${entries.length > 1 ? 's' : ''}: ${names}`,
       { description: entries[0]?.message }
     );
     // Scroll to + focus first invalid field after errors paint

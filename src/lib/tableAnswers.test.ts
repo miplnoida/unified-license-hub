@@ -12,6 +12,9 @@ describe('mandatory table rows', () => {
   });
   it('accepts rows that hold a value', () => {
     expect(requiredTableError('Branches', [{ name: 'Castries', address: '' }], cols)).toBeNull();
-    expect(requiredTableError('Branches', [], cols)).toBeNull();
+  });
+  it.each([undefined, null, '', {}, [], [{}]])('rejects an absent or blank mandatory table: %j', value => {
+    expect(requiredTableError('Board of directors', value, cols)).not.toBeNull();
+    expect(requiredTableError('Senior management', value, cols)).not.toBeNull();
   });
 });
