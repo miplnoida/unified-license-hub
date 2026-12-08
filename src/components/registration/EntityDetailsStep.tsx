@@ -90,7 +90,7 @@ export function EntityDetailsStep({
             <Input
               id="registrationNumber"
               value={form.registrationNumber}
-              onChange={e => setField('registrationNumber', e.target.value)}
+              onChange={e => setField('registrationNumber', e.target.value.replace(/^\s*-+/, ''))}
               placeholder="Enter registration number"
               className={errors.registrationNumber ? 'border-destructive' : ''}
             />

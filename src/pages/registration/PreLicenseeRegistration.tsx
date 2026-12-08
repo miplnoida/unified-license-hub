@@ -1,3 +1,4 @@
+import { negativeNumberError, identifierSignError } from '@/lib/numberSign';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { registrationUploadCapabilityForSubmit, setRegistrationJourneyEmail } from '@/lib/registrationFileAccess';
@@ -517,6 +518,13 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           if (field.required && isRequiredValueMissing(field, val)) {
             errs[effectiveName] = `${field.label} is required`;
             continue;
+          }
+
+          if (val !== undefined && val !== null && val !== '' && typeof val !== 'object') {
+            const signErr = (field.type === 'number')
+              ? negativeNumberError(field, val)
+              : identifierSignError(field, val);
+            if (signErr) { errs[effectiveName] = signErr; continue; }
           }
 
           if (val && typeof val !== 'object' && field.validation) {

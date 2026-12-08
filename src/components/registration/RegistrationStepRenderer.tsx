@@ -27,6 +27,7 @@ import { validateFile, ACCEPT_STRING } from '@/lib/secureFileUpload';
 import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/components/registration/AttachmentDisplay';
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
+import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
 
 /** Optional context that enables versioned uploads for `file` fields.
  * When provided, uploaded documents are recorded in `document_groups` /
@@ -479,9 +480,12 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <Input
           type="number"
+          min={allowsNegativeNumber(field) ? undefined : 0}
+          onKeyDown={allowsNegativeNumber(field) ? undefined : blockMinusKey}
           value={strValue}
           onChange={e => {
             const raw = e.target.value;
+            if (!allowsNegativeNumber(field) && raw.trim().startsWith('-')) return;
             if (raw === '' || raw === '-') handleChange(raw);
             else {
               const num = parseInt(raw, 10);

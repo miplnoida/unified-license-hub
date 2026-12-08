@@ -40,6 +40,7 @@ import { evaluateCondition, isFieldRequired, isFieldVisible } from '@/lib/formFi
 import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
+import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockMinusKey } from '@/lib/numberSign';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
   licensing: 'can_submit',
@@ -506,7 +507,14 @@ export function FormRenderer({
         const numVal = Number(val);
         if (isNaN(numVal)) {
           pushErr(field, 'Must be a valid number');
+        } else {
+          const signErr = negativeNumberError(field, val);
+          if (signErr) pushErr(field, signErr);
         }
+      }
+      {
+        const idErr = identifierSignError(field, val);
+        if (idErr) pushErr(field, idErr);
       }
       // Table per-column validation
       if (field.type === 'table' && Array.isArray(val) && field.tableColumns) {
@@ -530,6 +538,7 @@ export function FormRenderer({
             if (col.type === 'number') {
               const n = Number(cellVal);
               if (isNaN(n)) { pushErr(errField, 'Must be a valid number'); continue; }
+              { const se = negativeNumberError({ type: 'number', label: col.label, validation: cv }, cellVal); if (se) { pushErr(errField, se); continue; } }
               if (cv.min !== undefined && n < cv.min) { pushErr(errField, `Minimum value is ${cv.min}`); continue; }
               if (cv.max !== undefined && n > cv.max) { pushErr(errField, `Maximum value is ${cv.max}`); continue; }
             }
@@ -922,7 +931,7 @@ export function FormRenderer({
           );
           break;
         }
-        input = <Input type={field.type === 'email' ? 'email' : 'text'} value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder} disabled={readOnly} />;
+        input = <Input type={field.type === 'email' ? 'email' : 'text'} value={val} onChange={e => onChange(field.fieldName, isIdentifierTextField(field) ? stripLeadingMinus(e.target.value) : e.target.value)} placeholder={field.placeholder} disabled={readOnly} />;
         break;
       }
 
@@ -935,9 +944,13 @@ export function FormRenderer({
           <Input
             type="number"
             step={field.type === 'decimal' ? '0.01' : '1'}
+            min={allowsNegativeNumber(field) ? field.validation?.min : Math.max(0, field.validation?.min ?? 0)}
+            onKeyDown={allowsNegativeNumber(field) ? undefined : blockMinusKey}
             value={val}
             onChange={e => {
               const raw = e.target.value;
+              // Pasted or wheel-entered negatives are refused where the field does not accept them.
+              if (!allowsNegativeNumber(field) && raw.trim().startsWith('-')) return;
               // Store as number when valid, empty string when blank
               if (raw === '' || raw === '-') {
                 onChange(field.fieldName, raw);
@@ -1322,7 +1335,8 @@ export function FormRenderer({
                           <Input
                             type={col.type === 'number' ? 'number' : col.type === 'date' ? 'date' : 'text'}
                             value={row[col.id] || ''}
-                            min={col.type === 'number' ? col.validation?.min : undefined}
+                            min={col.type === 'number' ? (allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? col.validation?.min : Math.max(0, col.validation?.min ?? 0)) : undefined}
+                            onKeyDown={col.type === 'number' && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? blockMinusKey : undefined}
                             max={col.type === 'number' ? col.validation?.max : undefined}
                             minLength={col.type === 'text' ? col.validation?.minLength : undefined}
                             maxLength={col.type === 'text' ? col.validation?.maxLength : undefined}
@@ -1330,6 +1344,7 @@ export function FormRenderer({
                             title={col.type === 'text' ? col.validation?.patternMessage : undefined}
                             onChange={e => {
                               const val = e.target.value;
+                              if (col.type === 'number' && val.trim().startsWith('-') && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) return;
                               if (col.type === 'text' && val && col.validation?.pattern) {
                                 try {
                                   const re = new RegExp(col.validation.pattern);
