@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch,
-  reviewForwardLabel, answersChanged, type PaymentStateSummary,
+  reviewForwardLabel, answersChanged, paymentPageHeading, type PaymentStateSummary,
 } from './applicationPaymentStep';
 
 const base: PaymentStateSummary = {
@@ -140,5 +140,24 @@ describe('review declaration is asked once per application', () => {
   it('the Review page leads to payment while a fee is outstanding and to submission afterwards', () => {
     expect(reviewForwardLabel(false)).toBe('Continue to Payment');
     expect(reviewForwardLabel(true)).toBe('Continue to Submit');
+  });
+
+  it('the payment page becomes the submission page once payment is made or declared', () => {
+    const heading = (state: PaymentStateSummary, settled = false) =>
+      paymentPageHeading({ decision: resolvePaymentStep({ feeAmount: 50, state }), settled });
+    // Nothing paid: an abandoned earlier attempt reports no block, so the page still asks for payment.
+    expect(heading(base)).toMatchObject({ title: 'Application Payment', submitReady: false });
+    expect(heading({ ...base, new_attempt_blocked: 'PROOF_REQUIRED' })).toMatchObject({ title: 'Application Payment', submitReady: false });
+    // Declared with proof for the full amount.
+    const declared = heading({ ...base, new_attempt_blocked: 'AWAITING_FINANCE', submission_eligible: true });
+    expect(declared.title).toBe('Submit Application');
+    expect(declared.description).toContain('awaiting Finance verification');
+    expect(declared.description).not.toMatch(/receipt|pending/i);
+    // Declared but not covering the amount payable: not a submission page.
+    expect(heading({ ...base, new_attempt_blocked: 'AWAITING_FINANCE', submission_eligible: false }).submitReady).toBe(false);
+    expect(heading({ ...base, new_attempt_blocked: 'ALREADY_PAID', submission_eligible: true }).title).toBe('Submit Application');
+    expect(heading(base, true).title).toBe('Submit Application');
+    expect(heading({ ...base, new_attempt_blocked: 'UNDER_RECONCILIATION' }).submitReady).toBe(false);
+    expect(heading({ ok: false }).submitReady).toBe(false);
   });
 });

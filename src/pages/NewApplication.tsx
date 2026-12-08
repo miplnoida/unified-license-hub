@@ -40,7 +40,7 @@ import { resolveApplicationFeeBreakdown, resolveApplicationFeeBreakdownMeta } fr
 import { ApplicationPaymentStep, useApplicationPaymentStep } from '@/components/applications/ApplicationPaymentStep';
 import {
   resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch,
-  reviewForwardLabel, answersChanged, type ReviewConfirmationRecord,
+  reviewForwardLabel, paymentPageHeading, answersChanged, type ReviewConfirmationRecord,
 } from '@/lib/applicationPaymentStep';
 import { money } from '@/lib/fees/assessmentClient';
 
@@ -698,6 +698,11 @@ function NewApplicationWizard() {
   const paymentMade = paymentStatus === 'success' || hasSuccessfulPaymentRecord || paymentAlreadyMade(paymentStepState);
   const reviewConfirmed = isReviewConfirmed({ draft: reviewRecord, paymentMade, sessionFlag: reviewSessionFlag });
   const reviewForwardText = reviewForwardLabel(paymentMade);
+  const paymentHeading = paymentPageHeading({
+    decision: paymentStepDecision,
+    settled: paymentStatus === 'success' || hasSuccessfulPaymentRecord,
+    feeMissing: renewalFeeMissing,
+  });
   /** Records the acceptance and returns the fields to save with the application. */
   const markReviewConfirmed = useCallback(() => {
     const patch = reviewConfirmedPatch();
@@ -1558,12 +1563,9 @@ function NewApplicationWizard() {
   const handleProceedToPayment = async (reviewPatch?: Record<string, any>) => {
     await loadFees();
     if (applicationId) {
-      const existing = await hydratePaymentState(applicationId);
-      if (existing.successful) {
-        toast.info('Payment already completed for this application.');
-      } else if (existing.pending) {
-        toast.info('Payment is already pending for this application.');
-      }
+      // The page the applicant lands on states the payment status from the server
+      // summary; raw payment rows (which can include abandoned attempts) announce nothing.
+      await hydratePaymentState(applicationId);
     }
     await goToStep('payment', {
       wizard_step: 'payment',
@@ -2287,14 +2289,12 @@ function NewApplicationWizard() {
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="flex items-center gap-2">
-                      <CreditCard className="h-5 w-5 text-primary" />
-                      Application Payment
+                      {paymentHeading.submitReady
+                        ? <Send className="h-5 w-5 text-primary" />
+                        : <CreditCard className="h-5 w-5 text-primary" />}
+                      {paymentHeading.title}
                     </CardTitle>
-                    <CardDescription>
-                      {paymentComplete
-                        ? 'Payment has already been resolved for this application. Review the receipt details and continue to submission.'
-                        : 'Complete payment to proceed with submission.'}
-                    </CardDescription>
+                    <CardDescription>{paymentHeading.description}</CardDescription>
                   </div>
                   {getPaymentStatusBadge()}
                 </div>
@@ -2506,11 +2506,6 @@ function NewApplicationWizard() {
               <Button variant="outline" onClick={() => void goToStep('documents')}>
                 <ArrowLeft className="h-4 w-4 mr-2" />Back to Documents
               </Button>
-              {reviewConfirmed && (
-                <Button onClick={() => void handleProceedToPayment()}>
-                  {reviewForwardText}<ArrowRight className="h-4 w-4 ml-2" />
-                </Button>
-              )}
             </div>
           </div>
         )}

@@ -132,6 +132,35 @@ export function reviewForwardLabel(paymentSettledOrDeclared: boolean): string {
   return paymentSettledOrDeclared ? 'Continue to Submit' : 'Continue to Payment';
 }
 
+/**
+ * Title and subtitle of the applicant's payment page. Once a payment is made or
+ * declared (and the server lets the application be submitted) the page is the
+ * submission page; an abandoned attempt never changes it.
+ */
+export function paymentPageHeading(input: {
+  decision: PaymentStepDecision;
+  /** A settled payment is already recorded for the application. */
+  settled: boolean;
+  /** The fee that must be paid is not configured, so nothing can be submitted. */
+  feeMissing?: boolean;
+}): { title: string; description: string; submitReady: boolean } {
+  const payment = (description: string) => ({ title: 'Application Payment', description, submitReady: false });
+  const submit = (description: string) => ({ title: 'Submit Application', description, submitReady: true });
+  if (input.feeMissing) return payment('The fee for this application is not configured yet.');
+  const { view, canSubmit } = input.decision;
+  if (view === 'not_required') return submit('No payment is required. You can submit your application now.');
+  if (input.settled || (view === 'paid' && canSubmit)) {
+    return submit('Payment has been received. You can submit your application now.');
+  }
+  if (view === 'awaiting_finance' && canSubmit) {
+    return submit('Your payment has been declared and is awaiting Finance verification. You can submit your application now.');
+  }
+  if (view === 'proof_required') return payment('Attach proof of payment to finish your offline payment.');
+  if (view === 'unavailable') return payment('Payment status could not be read.');
+  if (view === 'choose') return payment('Complete payment to proceed with submission.');
+  return payment('This payment must be resolved before the application can be submitted.');
+}
+
 function normalizeAnswer(value: unknown): unknown {
   if (value === undefined || value === null || value === '') return undefined;
   if (Array.isArray(value)) {
