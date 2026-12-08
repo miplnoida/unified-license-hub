@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { Input } from '@/components/ui/input';
+import { REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Loader2, Mail, RefreshCw, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
@@ -192,6 +193,7 @@ export function EmailFieldControl({
     <div className="space-y-2">
       <Input
         type="email"
+        maxLength={REGISTRATION_LIMITS.email}
         value={value ?? ''}
         onChange={e => onChange(e.target.value)}
         onBlur={e => onBlur?.(e.target.value)}
