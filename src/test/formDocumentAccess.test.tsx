@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
 
-const access = vi.hoisted(() => ({ path: vi.fn(), refresh: vi.fn(), error: vi.fn() }));
+const access = vi.hoisted(() => ({ path: vi.fn(), refresh: vi.fn(), error: vi.fn(), pdf: vi.fn() }));
+vi.mock('@/components/documents/PdfDocumentPreview', () => ({ PdfDocumentPreview: ({ url }: { url: string }) => { access.pdf(url); return null; } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: access.error, success: vi.fn() }) }));
 vi.mock('@/lib/formFileUpload', async (original) => ({
@@ -51,6 +52,6 @@ describe('form attachment access and delivery', () => {
     renderAttachment('pdf', false);
     fireEvent.click(screen.getByRole('button', { name: 'Preview officers.pdf' }));
     await waitFor(() => expect(access.refresh).toHaveBeenCalledWith('officers/current-version'));
-    expect((await screen.findByTitle('officers.pdf')).getAttribute('src')).toBe('blob:http://localhost/authorized-file');
+    await waitFor(() => expect(access.pdf).toHaveBeenCalledWith('blob:http://localhost/authorized-file'));
   });
 });

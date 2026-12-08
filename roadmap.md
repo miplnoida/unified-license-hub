@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Governance and Fit & Proper attachment presentation (2026-12-08)
+- [x] Follow-up: replaced Chrome-blocked native PDF iframe with PDF.js page rendering; 31 tests passed; Chrome rendered two pages, navigation and a nonempty PDF download; mobile had no horizontal overflow. Existing applicant read-back remains QA-pending.
+- [x] User-approved draft licence certificate PDF viewer replacement applied; HTML content preview, issuance and downloads unchanged. Controlled component test verifies generator input, viewer URL and download filename; final targeted suite 32/32 passed.
+- [x] Code review: application, post-licence, returns, Fit & Proper, licence-action, submitted-form and form-preview surfaces share FormRenderer. Registration opens a new tab; document lists/history download only (not this embedded-viewer failure). Draft certificate uses a separate native PDF iframe; HTML certificate preview is unaffected. File access checks remain unchanged; no background job or database change required.
 - [x] Share format-aware actions for single/multiple form uploads: preview PDF/images; prepare Office downloads with clear messaging and a direct Download file action.
 - [x] Targeted regressions: 28 passed; stored-version resolution, downloadable filename/authorized URL, refused access without cached-link fallback, PDF previews and form validation checked; preview build OK.
 - [ ] QA: sign in as an existing applicant, open Governance and Fit & Proper, download DOCX/XLSX and open locally; confirm PDF/JPG/PNG previews. Blocker: no authorized QA applicant session supplied; no real application or upload changed.

@@ -17,7 +17,7 @@ import {
   FileText, Eye, Download, Upload, Loader2, X,
 } from 'lucide-react';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
 import type { FormSection, FormField, FormRow } from '@/types/formBuilder';
 import { migrateSectionsToRows } from '@/lib/formRows';
@@ -31,6 +31,7 @@ import { evaluateFormula } from '@/lib/safeEval';
 import { uploadFormFile, deleteFormFile, refreshFormFileUrl, resolveFormFileStoragePath, type FormFileData } from '@/lib/formFileUpload';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { DocumentVersionHistoryDialog } from '@/components/documents/versioned/DocumentVersionHistoryDialog';
+import { PdfDocumentPreview } from '@/components/documents/PdfDocumentPreview';
 import { History } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -1786,12 +1787,13 @@ export function FormRenderer({
         <DialogContent className="max-w-[95vw] sm:max-w-3xl max-h-[85vh]">
           <DialogHeader>
             <DialogTitle className="break-all pr-6">{previewFile?.name}</DialogTitle>
+            <DialogDescription className="sr-only">Document preview and download</DialogDescription>
           </DialogHeader>
           <div className="overflow-auto">
             {previewFile && formDocumentKind(previewFile) === 'image' ? (
               <img src={previewFile.url} alt={previewFile.name} className="w-full rounded-lg object-contain max-h-[65vh]" />
             ) : previewFile && formDocumentKind(previewFile) === 'pdf' ? (
-              <iframe src={previewFile.url} className="w-full h-[65vh] rounded-lg border" title={previewFile.name} />
+              <PdfDocumentPreview url={previewFile.url} />
             ) : (
               <p className="text-center py-6 text-muted-foreground">This document cannot be previewed here. Download it, then open it in Word, Excel or another compatible application.</p>
             )}

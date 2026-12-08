@@ -26,6 +26,7 @@ import { resolveDecisionRationale, type DecisionActionRationale } from '@/lib/li
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import { useRegulator } from '@/contexts/RegulatorContext';
 import { useLicenseExpiryConfig } from '@/hooks/useLicenseExpiryConfig';
+import { PdfDocumentPreview } from '@/components/documents/PdfDocumentPreview';
 
 import { toast } from 'sonner';
 import { Copy, Download, FileText, Info, Loader2, Printer, Stamp } from 'lucide-react';
@@ -583,11 +584,7 @@ export function DecisionDocumentPreview({
                 />
 
                 {certUrl && (
-                  <iframe
-                    title="Draft licence certificate PDF preview"
-                    src={certUrl}
-                    className="h-[520px] w-full rounded-md border border-border/60 bg-muted/20"
-                  />
+                  <PdfDocumentPreview url={certUrl} />
                 )}
                 <p className="text-xs text-muted-foreground">
                   The content above is exactly what is stored when the certificate is issued. The PDF draft is
