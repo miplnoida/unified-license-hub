@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { nextStepForPasswordLink, type PasswordLinkResult } from '@/lib/passwordLinkOutcome';
 import { RESET_LINK_USED_OR_EXPIRED_MESSAGE } from '@/lib/passwordResetResend';
+import { leavePasswordRecovery } from '@/lib/passwordRecoveryExit';
 import { toast } from 'sonner';
 import { Lock, ShieldCheck, AlertTriangle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { LandingNav } from '@/components/landing/LandingNav';
@@ -70,11 +71,7 @@ export default function ResetPassword() {
   const leaveRecovery = async (destination: '/login' | '/forgot-password') => {
     setLeaving(true);
     try {
-      // A recovery link establishes a session even before the password is changed.
-      // Clear it locally before leaving; reload to discard hydrated portal state.
-      const { error } = await supabase.auth.signOut({ scope: 'local' });
-      if (error) throw error;
-      window.location.replace(destination);
+      await leavePasswordRecovery(destination);
     } catch {
       setLeaving(false);
       toast.error('Unable to end the password-reset session. Please try again.');

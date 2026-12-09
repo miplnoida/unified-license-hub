@@ -1,5 +1,9 @@
 # Roadmap
 
+## Password recovery return to sign-in (2026-12-09)
+- [x] Confirm Isha's Reset Password change is included; make both Forgot Password return buttons end recovery state and target Sign In, using one shared exit that verifies session removal.
+- [x] Twelve focused regressions passed; browser checked expired-link exit, replacement-link exit, both Forgot Password return buttons, login reload, and signed-out dashboard refusal. Controlled retained-session fixture was cleared before /login and remained cleared on reload; no runtime errors. Build OK. No real email, password change, or business record edits. Actual email-link round trip remains unverified; certification totals unchanged.
+
 ## PayPal Checkout for application fees (plan approved 2026-12-08)
 Plan: `.lovable/plan/paypal-checkout-for-olras-fees-2026-12-08.md`. Milestones reported separately: QA simulation / real Sandbox verification / Live readiness.
 - [x] Database change 0089 applied: set-up versions, attempt binding (version, order, capture, locked charge and rate), XCD/USD 2.70 peg, confirmation states (received/applied/refused/held for Finance), reversal handling, sandbox-test start, QA-only simulation rule; undo script in `.lovable/reviews/payments/rollback-0089.sql`. Not yet exercised by any rolled-back or browser check.

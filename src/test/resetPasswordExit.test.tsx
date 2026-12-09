@@ -21,7 +21,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('location', { search: '?error=access_denied&error_description=Expired', hash: '', replace: mocks.replace });
-  mocks.getSession.mockResolvedValue({ data: { session: { user: { id: 'recovery-user' } } } });
+  mocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
   mocks.signOut.mockResolvedValue({ error: null });
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -39,6 +39,13 @@ describe('leaving a password-recovery link', () => {
   });
   it('does not leave for sign-in while a session could not be cleared', async () => {
     mocks.signOut.mockResolvedValueOnce({ error: new Error('Offline') });
+    render(<ResetPassword />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to Sign In' }));
+    await waitFor(() => expect(mocks.errorToast).toHaveBeenCalled());
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+  it('refuses to navigate if a recovery session remains after sign-out', async () => {
+    mocks.getSession.mockResolvedValueOnce({ data: { session: { user: { id: 'recovery-user' } } }, error: null });
     render(<ResetPassword />);
     fireEvent.click(await screen.findByRole('button', { name: 'Back to Sign In' }));
     await waitFor(() => expect(mocks.errorToast).toHaveBeenCalled());

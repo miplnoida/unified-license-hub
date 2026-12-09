@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { leavePasswordRecovery } from '@/lib/passwordRecoveryExit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,10 +18,10 @@ import {
 type Step = 'email' | 'sent';
 
 export default function ForgotPassword() {
-  const navigate = useNavigate();
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   // Seconds until another link may be requested; applies to every address alike.
   const [waitSeconds, setWaitSeconds] = useState(0);
 
@@ -81,6 +81,16 @@ export default function ForgotPassword() {
     toast.success('If the account exists, a new reset link has been sent.');
   };
 
+  const backToSignIn = async () => {
+    setLeaving(true);
+    try {
+      await leavePasswordRecovery('/login');
+    } catch {
+      setLeaving(false);
+      toast.error('Unable to end the password-reset session. Please try again.');
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <LandingNav />
@@ -117,7 +127,7 @@ export default function ForgotPassword() {
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? 'Sending...' : 'Send Reset Link'}
                   </Button>
-                  <Button variant="ghost" className="w-full" type="button" onClick={() => navigate('/')}>
+                  <Button variant="ghost" className="w-full" type="button" disabled={leaving} onClick={() => void backToSignIn()}>
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back to Sign In
                   </Button>
                 </form>
@@ -152,7 +162,7 @@ export default function ForgotPassword() {
                       ? `Resend Reset Link in ${waitSeconds}s`
                       : 'Resend Reset Link'}
                 </Button>
-                <Button variant="ghost" className="w-full" type="button" onClick={() => navigate('/')}>
+                <Button variant="ghost" className="w-full" type="button" disabled={leaving} onClick={() => void backToSignIn()}>
                   <ArrowLeft className="mr-2 h-4 w-4" /> Back to Sign In
                 </Button>
               </CardContent>
