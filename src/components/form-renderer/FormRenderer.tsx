@@ -14,10 +14,10 @@ import {
 import { Progress } from '@/components/ui/progress';
 import {
   ArrowLeft, ArrowRight, Save, CheckCircle2, Plus, Trash2,
-  FileText, Eye, Upload, Loader2, X,
+  FileText, Eye, Download, Upload, Loader2, X,
 } from 'lucide-react';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
 import type { FormSection, FormField, FormRow } from '@/types/formBuilder';
 import { migrateSectionsToRows } from '@/lib/formRows';
@@ -31,6 +31,7 @@ import { evaluateFormula } from '@/lib/safeEval';
 import { uploadFormFile, deleteFormFile, refreshFormFileUrl, resolveFormFileStoragePath, type FormFileData } from '@/lib/formFileUpload';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { DocumentVersionHistoryDialog } from '@/components/documents/versioned/DocumentVersionHistoryDialog';
+import { PdfDocumentPreview } from '@/components/documents/PdfDocumentPreview';
 import { History } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -40,6 +41,11 @@ import { evaluateCondition, isFieldRequired, isFieldVisible } from '@/lib/formFi
 import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
+import { seriesColumn, seriesStarterRows, tableAnswerError } from '@/lib/tableAnswers';
+import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
+import { formDocumentKind } from '@/lib/formDocumentPresentation';
+import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
+import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockMinusKey } from '@/lib/numberSign';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
   licensing: 'can_submit',
@@ -392,8 +398,17 @@ export function FormRenderer({
 
   const updateField = useCallback((fieldName: string, value: any) => {
     setFormData(prev => ({ ...prev, [fieldName]: value }));
-    setErrors(prev => { const n = { ...prev }; delete n[fieldName]; return n; });
-  }, []);
+    setErrors(prev => {
+      const n = { ...prev };
+      const field = allFields.find(f => f.fieldName === fieldName);
+      if (prev[fieldName] && field?.type === 'table') {
+        const error = tableAnswerError(field.label, value, field.tableColumns || [], isFieldRequired(field, { ...formData, [fieldName]: value }, allFields));
+        if (error) { n[fieldName] = error; return n; }
+      }
+      delete n[fieldName];
+      return n;
+    });
+  }, [allFields, formData]);
 
   const withCalculatedValues = useCallback((baseData: Record<string, any>): Record<string, any> => {
     const calculatedFields = allFields.filter(
@@ -449,6 +464,9 @@ export function FormRenderer({
     onChangeRef.current(getMergedData());
   }, [formData, repeatableData, getMergedData]);
 
+  const [leftFields, setLeftFields] = useState<Set<string>>(new Set());
+  const markLeft = (name: string) => setLeftFields(prev => (prev.has(name) ? prev : new Set(prev).add(name)));
+
   const validateCurrentStep = (): { ok: boolean; entries: Array<{ fieldName: string; label: string; message: string }> } => {
     if (!currentSection) return { ok: true, entries: [] };
     const stepErrors: Record<string, string> = {};
@@ -464,9 +482,17 @@ export function FormRenderer({
       const val = formData[field.fieldName];
       const required = isFieldRequired(field, formData, allFields);
 
+      if (field.type === 'table') {
+        const tableErr = tableAnswerError(field.label, val, field.tableColumns || [], required);
+        if (tableErr) { pushErr(field, tableErr); continue; }
+      }
       if (required && (val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0))) {
         pushErr(field, `${field.label} is required`);
         continue;
+      }
+      if (['text', 'textarea', 'phone', 'email'].includes(field.type)) {
+        const limitErr = registrationTextError(field, val);
+        if (limitErr) { pushErr(field, limitErr); continue; }
       }
       if (val && field.validation) {
         const v = field.validation;
@@ -484,7 +510,7 @@ export function FormRenderer({
           }
         }
       }
-      if (field.type === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val))) {
+      if (field.type === 'email' && val && !isValidEmailFormat(val)) {
         pushErr(field, 'Invalid email address');
       }
       if (field.type === 'email' && val) {
@@ -506,7 +532,14 @@ export function FormRenderer({
         const numVal = Number(val);
         if (isNaN(numVal)) {
           pushErr(field, 'Must be a valid number');
+        } else {
+          const signErr = negativeNumberError(field, val);
+          if (signErr) pushErr(field, signErr);
         }
+      }
+      {
+        const idErr = identifierSignError(field, val);
+        if (idErr) pushErr(field, idErr);
       }
       // Table per-column validation
       if (field.type === 'table' && Array.isArray(val) && field.tableColumns) {
@@ -530,6 +563,7 @@ export function FormRenderer({
             if (col.type === 'number') {
               const n = Number(cellVal);
               if (isNaN(n)) { pushErr(errField, 'Must be a valid number'); continue; }
+              { const se = negativeNumberError({ type: 'number', label: col.label, validation: cv }, cellVal); if (se) { pushErr(errField, se); continue; } }
               if (cv.min !== undefined && n < cv.min) { pushErr(errField, `Minimum value is ${cv.min}`); continue; }
               if (cv.max !== undefined && n > cv.max) { pushErr(errField, `Maximum value is ${cv.max}`); continue; }
             }
@@ -544,10 +578,9 @@ export function FormRenderer({
 
   const reportValidationFailure = (entries: Array<{ fieldName: string; label: string; message: string }>) => {
     if (entries.length === 0) return;
-    const names = entries.slice(0, 3).map(e => e.label).join(', ');
-    const more = entries.length > 3 ? ` …and ${entries.length - 3} more` : '';
+    const names = entries.map(e => e.label).join(', ');
     toast.error(
-      `Please fix ${entries.length} field${entries.length > 1 ? 's' : ''}: ${names}${more}`,
+      `Please fix ${entries.length} field${entries.length > 1 ? 's' : ''}: ${names}`,
       { description: entries[0]?.message }
     );
     // Scroll to + focus first invalid field after errors paint
@@ -620,6 +653,20 @@ export function FormRenderer({
   const handleSubmit = () => {
     const res = validateCurrentStep();
     if (!res.ok) { reportValidationFailure(res.entries); return; }
+    // A period-series table (Year 1, Year 2, Year 3 …) on a section the applicant
+    // skipped through the section tabs must still be complete before the form is.
+    for (const section of visibleSections) {
+      if (section === currentSection || section.isRepeatable) continue;
+      for (const field of section.fields) {
+        if (field.type !== 'table' || !seriesColumn(field.tableColumns || []) || !isFieldVisible(field, formData, allFields)) continue;
+        const message = tableAnswerError(field.label, formData[field.fieldName], field.tableColumns || [], isFieldRequired(field, formData, allFields));
+        if (!message) continue;
+        if (!sectionGroups) setCurrentStep(visibleSections.indexOf(section));
+        setErrors({ [field.fieldName]: message });
+        reportValidationFailure([{ fieldName: field.fieldName, label: `${field.label} (${section.title})`, message }]);
+        return;
+      }
+    }
     if (stepStorageKey) {
       try {
         sessionStorage.removeItem(stepStorageKey);
@@ -805,7 +852,7 @@ export function FormRenderer({
           return;
         }
       }
-      if (fileData.url) {
+      if (!path && fileData.url?.startsWith('blob:')) {
         setPreviewFile({ name: fileData.name, url: fileData.url, type: fileData.type });
         return;
       }
@@ -901,6 +948,10 @@ export function FormRenderer({
       );
     }
 
+    const typingNote = !readOnly && ['text', 'email', 'phone', 'textarea'].includes(field.type)
+      ? registrationTypingNote(field, val, leftFields.has(field.fieldName))
+      : null;
+
     switch (field.type) {
       case 'text':
       case 'email': {
@@ -922,12 +973,12 @@ export function FormRenderer({
           );
           break;
         }
-        input = <Input type={field.type === 'email' ? 'email' : 'text'} value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder} disabled={readOnly} />;
+        input = <Input type={field.type === 'email' ? 'email' : 'text'} maxLength={registrationMaxLength(field)} onBlur={() => markLeft(field.fieldName)} value={val} onChange={e => onChange(field.fieldName, isIdentifierTextField(field) ? stripLeadingMinus(e.target.value) : e.target.value)} placeholder={field.placeholder} disabled={readOnly} />;
         break;
       }
 
       case 'phone':
-        input = <Input type="tel" value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder || '+1 (555) 123-4567'} disabled={readOnly} />;
+        input = <Input type="tel" maxLength={registrationMaxLength(field)} value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder || '+1 (555) 123-4567'} disabled={readOnly} />;
         break;
       case 'number':
       case 'decimal':
@@ -935,9 +986,14 @@ export function FormRenderer({
           <Input
             type="number"
             step={field.type === 'decimal' ? '0.01' : '1'}
+            min={allowsNegativeNumber(field) ? field.validation?.min : Math.max(0, field.validation?.min ?? 0)}
+            onKeyDown={allowsNegativeNumber(field) ? undefined : blockMinusKey}
             value={val}
             onChange={e => {
               const raw = e.target.value;
+              // Pasted or wheel-entered negatives are refused where the field does not accept them.
+              if (!allowsNegativeNumber(field) && raw.trim().startsWith('-')) return;
+              if (raw.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
               // Store as number when valid, empty string when blank
               if (raw === '' || raw === '-') {
                 onChange(field.fieldName, raw);
@@ -955,7 +1011,7 @@ export function FormRenderer({
         input = <Input type="date" value={val} onChange={e => onChange(field.fieldName, e.target.value)} disabled={readOnly} />;
         break;
       case 'textarea':
-        input = <Textarea value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder} rows={3} disabled={readOnly} />;
+        input = <Textarea maxLength={registrationMaxLength(field)} value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder} rows={3} disabled={readOnly} />;
         break;
       case 'select':
         if (field.optionSource === 'master_data' && field.masterDataTypeCode) {
@@ -1042,6 +1098,7 @@ export function FormRenderer({
                   {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </div>
               )}
+              {!readOnly && <p className="text-xs text-muted-foreground">PDFs and images can be previewed. Word and Excel files must be downloaded to view.</p>}
               {multiList.length > 0 && (
                 <div className="space-y-1.5">
                   {multiList.map((item: any, idx: number) => (
@@ -1056,10 +1113,10 @@ export function FormRenderer({
                           v{item.version}
                         </span>
                       )}
-                      <Button variant="ghost" size="icon" className="h-7 w-7" title="View document" onClick={() => handleFilePreview(item)} disabled={previewLoadingKey === (item.versionId || item.uploadId || item.groupId || item.filePath || item.name)}>
+                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={formDocumentKind(item) === 'download' ? 'Download document' : 'Preview document'} aria-label={`${formDocumentKind(item) === 'download' ? 'Download' : 'Preview'} ${item.name}`} onClick={() => handleFilePreview(item)} disabled={previewLoadingKey === (item.versionId || item.uploadId || item.groupId || item.filePath || item.name)}>
                         {previewLoadingKey === (item.versionId || item.uploadId || item.groupId || item.filePath || item.name)
                           ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          : <Eye className="h-3.5 w-3.5" />}
+                          : formDocumentKind(item) === 'download' ? <Download className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       </Button>
 
                       {item.groupId && (
@@ -1074,7 +1131,7 @@ export function FormRenderer({
                         </Button>
                       )}
                       {!readOnly && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleMultiFileRemoveAt(field.fieldName, idx)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Remove ${item.name}`} onClick={async () => { if (await confirmFileRemoval(item.name)) handleMultiFileRemoveAt(field.fieldName, idx); }}>
                           <X className="h-3.5 w-3.5" />
                         </Button>
                       )}
@@ -1108,6 +1165,7 @@ export function FormRenderer({
                 {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
               </div>
             )}
+            {!readOnly && <p className="text-xs text-muted-foreground">PDFs and images can be previewed. Word and Excel files must be downloaded to view.</p>}
             {val && typeof val === 'object' && val.name && (
               <div className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30">
                 <FileText className="h-4 w-4 text-primary shrink-0" />
@@ -1120,10 +1178,10 @@ export function FormRenderer({
                     v{val.version}
                   </span>
                 )}
-                <Button variant="ghost" size="icon" className="h-7 w-7" title="View document" onClick={() => handleFilePreview(val)} disabled={previewLoadingKey === (val.versionId || val.uploadId || val.groupId || val.filePath || val.name)}>
+                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={formDocumentKind(val) === 'download' ? 'Download document' : 'Preview document'} aria-label={`${formDocumentKind(val) === 'download' ? 'Download' : 'Preview'} ${val.name}`} onClick={() => handleFilePreview(val)} disabled={previewLoadingKey === (val.versionId || val.uploadId || val.groupId || val.filePath || val.name)}>
                   {previewLoadingKey === (val.versionId || val.uploadId || val.groupId || val.filePath || val.name)
                     ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    : <Eye className="h-3.5 w-3.5" />}
+                    : formDocumentKind(val) === 'download' ? <Download className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </Button>
 
                 {val.groupId && (
@@ -1138,7 +1196,7 @@ export function FormRenderer({
                   </Button>
                 )}
                 {!readOnly && (
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleFileRemove(field.fieldName)}>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Remove ${val.name}`} onClick={async () => { if (await confirmFileRemoval(val.name)) handleFileRemove(field.fieldName); }}>
                     <X className="h-3.5 w-3.5" />
                   </Button>
                 )}
@@ -1148,7 +1206,8 @@ export function FormRenderer({
         );
         break;
       case 'table': {
-        const tableData = Array.isArray(val) ? val : [{}];
+        const seriesCol = seriesColumn(field.tableColumns || []);
+        const tableData = Array.isArray(val) ? val : ((!readOnly && seriesStarterRows(field.tableColumns || [])) || [{}]);
         const tableBaseline: any[] | undefined =
           baselineProvided && Array.isArray(baselineForField) ? (baselineForField as any[]) : undefined;
         const tableDiff = tableBaseline ? diffRepeatable(tableData, tableBaseline) : null;
@@ -1273,6 +1332,7 @@ export function FormRenderer({
                                         size="icon"
                                         className="h-6 w-6 text-destructive"
                                         onClick={async () => {
+                                          if (!(await confirmFileRemoval(cellVal.name))) return;
                                           if (cellVal.filePath) {
                                             await deleteFormFile(cellVal.filePath, cellVal.uploadId);
                                           }
@@ -1322,14 +1382,19 @@ export function FormRenderer({
                           <Input
                             type={col.type === 'number' ? 'number' : col.type === 'date' ? 'date' : 'text'}
                             value={row[col.id] || ''}
-                            min={col.type === 'number' ? col.validation?.min : undefined}
+                            placeholder={col.type === 'number' ? 'Number' : undefined}
+                            aria-label={`${col.label} (row ${rowIdx + 1})`}
+                            min={col.type === 'number' ? (allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? col.validation?.min : Math.max(0, col.validation?.min ?? 0)) : undefined}
+                            onKeyDown={col.type === 'number' && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? blockMinusKey : undefined}
                             max={col.type === 'number' ? col.validation?.max : undefined}
                             minLength={col.type === 'text' ? col.validation?.minLength : undefined}
-                            maxLength={col.type === 'text' ? col.validation?.maxLength : undefined}
+                            maxLength={col.type === 'text' ? registrationMaxLength({ type: 'text', label: col.label, validation: col.validation }) : undefined}
                             pattern={col.type === 'text' ? col.validation?.pattern : undefined}
                             title={col.type === 'text' ? col.validation?.patternMessage : undefined}
                             onChange={e => {
                               const val = e.target.value;
+                              if (col.type === 'number' && val.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
+                              if (col.type === 'number' && val.trim().startsWith('-') && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) return;
                               if (col.type === 'text' && val && col.validation?.pattern) {
                                 try {
                                   const re = new RegExp(col.validation.pattern);
@@ -1351,7 +1416,8 @@ export function FormRenderer({
                     ))}
                     {!readOnly && (
                       <td className="p-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => {
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Delete row ${rowIdx + 1}`} onClick={async () => {
+                          if (!(await confirmRowRemoval(`row ${rowIdx + 1}`))) return;
                           const newData = tableData.filter((_: any, i: number) => i !== rowIdx);
                           onChange(field.fieldName, newData.length ? newData : [{}]);
                         }}>
@@ -1374,7 +1440,10 @@ export function FormRenderer({
                 ))}
               </div>
             )}
-            {!readOnly && (
+            {seriesCol && !readOnly && (
+              <p className="text-xs text-muted-foreground">Complete one row for each of {seriesCol.options!.join(', ')}. Every column is required and takes numbers only where a figure is asked for.</p>
+            )}
+            {!readOnly && !(seriesCol && tableData.length >= seriesCol.options!.length) && (
               <Button data-rbac="form_management.edit" variant="outline" size="sm" className="text-xs" onClick={() => onChange(field.fieldName, [...tableData, {}])}>
                 <Plus className="h-3 w-3 mr-1" /> Add Row
               </Button>
@@ -1391,7 +1460,7 @@ export function FormRenderer({
         break;
       }
       default:
-        input = <Input value={val} onChange={e => onChange(field.fieldName, e.target.value)} disabled={readOnly} />;
+        input = <Input maxLength={registrationMaxLength(field)} value={val} onChange={e => onChange(field.fieldName, e.target.value)} disabled={readOnly} />;
     }
 
     // Diff-highlight. When a baseline is explicitly supplied (top-level or per
@@ -1431,6 +1500,7 @@ export function FormRenderer({
         {input}
         {field.helpText && <p className="text-[10px] text-muted-foreground">{field.helpText}</p>}
         {error && <p className="text-xs text-destructive">{error}</p>}
+        {!error && typingNote && <p className="text-xs text-destructive" role="alert">{typingNote}</p>}
       </div>
     );
   };
@@ -1651,7 +1721,7 @@ export function FormRenderer({
                               {statusBadge(status)}
                             </span>
                             {entryIdx > 0 && !readOnly && (
-                              <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeRepeatableEntry(currentSection.id, entryIdx)}>
+                              <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" aria-label={`Delete entry ${entryIdx + 1}`} onClick={async () => { if (await confirmRowRemoval(`entry ${entryIdx + 1}`)) removeRepeatableEntry(currentSection.id, entryIdx); }}>
                                 <Trash2 className="h-3 w-3" />
                               </Button>
                             )}
@@ -1736,17 +1806,25 @@ export function FormRenderer({
       <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
         <DialogContent className="max-w-[95vw] sm:max-w-3xl max-h-[85vh]">
           <DialogHeader>
-            <DialogTitle className="truncate">{previewFile?.name}</DialogTitle>
+            <DialogTitle className="break-all pr-6">{previewFile?.name}</DialogTitle>
+            <DialogDescription className="sr-only">Document preview and download</DialogDescription>
           </DialogHeader>
           <div className="overflow-auto">
-            {previewFile?.type?.startsWith('image/') ? (
+            {previewFile && formDocumentKind(previewFile) === 'image' ? (
               <img src={previewFile.url} alt={previewFile.name} className="w-full rounded-lg object-contain max-h-[65vh]" />
-            ) : previewFile?.type === 'application/pdf' ? (
-              <iframe src={previewFile.url} className="w-full h-[65vh] rounded-lg border" title={previewFile.name} />
+            ) : previewFile && formDocumentKind(previewFile) === 'pdf' ? (
+              <PdfDocumentPreview url={previewFile.url} />
             ) : (
-              <p className="text-center py-8 text-muted-foreground">Preview not available for this file type</p>
+              <p className="text-center py-6 text-muted-foreground">This document cannot be previewed here. Download it, then open it in Word, Excel or another compatible application.</p>
             )}
           </div>
+          {previewFile && (
+            <Button asChild className="justify-self-end">
+              <a href={previewFile.url} download={previewFile.name}>
+                <Download className="h-4 w-4 mr-2" /> Download file
+              </a>
+            </Button>
+          )}
         </DialogContent>
       </Dialog>
       <DocumentVersionHistoryDialog

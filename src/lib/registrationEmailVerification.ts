@@ -120,6 +120,9 @@ export function findPrimaryEmailStepIndex(schema?: RegFormSchema | null): number
 }
 
 export const UPLOAD_VERIFICATION_STAGE = 'upload::email-verification';
+export const UPLOAD_VERIFICATION_LABEL = 'Document Upload Verification';
+export const VERIFICATION_CODE_REQUIRED_MESSAGE = 'Please enter the verification code before continuing.';
+export const EMAIL_VERIFICATION_REQUIRED_MESSAGE = 'Please request a verification code and verify your email address before continuing.';
 /** Separate from submission OTP: updates and disabled submission OTP still need upload ownership. */
 export function withUploadVerificationStage<T extends PlacementStep & { stepData?: RegFormSchema[number] }>(steps: T[]) {
   const uploadIndex = steps.findIndex(s => s.type === 'documents' || s.stepData?.rows.some(r => r.columns.some(c =>
@@ -129,7 +132,12 @@ export function withUploadVerificationStage<T extends PlacementStep & { stepData
   const emailIndex = steps.findIndex(s => s.stepData?.rows.some(r => r.columns.some(c => isPrimaryEmailField(c.field))));
   // If the email and upload share a section, that section renders an inline recovery block.
   if (emailIndex < 0 || emailIndex >= uploadIndex) return steps;
-  return [...steps.slice(0, uploadIndex), { id: UPLOAD_VERIFICATION_STAGE, type: 'verification', label: 'Email Verification' }, ...steps.slice(uploadIndex)];
+  // The immediately preceding email-verification stage already offers a fresh
+  // OTP. Documents still enforce independent, server-restored upload ownership
+  // and show inline recovery if that verification has expired.
+  const previous = steps[uploadIndex - 1];
+  if (previous?.type === 'verification' && isVerificationStageId(previous.id)) return steps;
+  return [...steps.slice(0, uploadIndex), { id: UPLOAD_VERIFICATION_STAGE, type: 'verification', label: UPLOAD_VERIFICATION_LABEL }, ...steps.slice(uploadIndex)];
 }
 
 export interface PlacementValidationResult {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { Input } from '@/components/ui/input';
+import { REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Loader2, Mail, RefreshCw, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
@@ -70,8 +71,8 @@ export function EmailFieldControl({
 
   // Publish state for the form validators.
   useEffect(() => {
-    setEmailFieldRuntimeState(fieldKey, { email: normalized, verified, unique });
-  }, [fieldKey, normalized, verified, unique]);
+    setEmailFieldRuntimeState(fieldKey, { email: normalized, verified, codeSent: sent, unique });
+  }, [fieldKey, normalized, verified, sent, unique]);
 
   useEffect(() => () => clearEmailFieldRuntimeState(fieldKey), [fieldKey]);
 
@@ -192,13 +193,17 @@ export function EmailFieldControl({
     <div className="space-y-2">
       <Input
         type="email"
+        maxLength={REGISTRATION_LIMITS.email}
         value={value ?? ''}
         onChange={e => onChange(e.target.value)}
         onBlur={e => onBlur?.(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className={invalid || unique === 'taken' ? 'border-destructive' : ''}
+        aria-invalid={!!invalid || (!!value && !valid) || unique === 'taken'}
+        className={invalid || (!!value && !valid) || unique === 'taken' ? 'border-destructive' : ''}
       />
+
+      {!invalid && !!value && !valid && <p className="text-xs text-destructive" role="alert">Enter a valid email address with a recognized domain ending, for example name@example.com</p>}
 
       {settings.requireUniqueness && valid && !isOwnEmail && (
         <p

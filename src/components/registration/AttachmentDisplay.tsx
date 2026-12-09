@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
+import { accessCheckedFileUrl, saveBlobAs } from '@/lib/accessCheckedFile';
 import { Button } from '@/components/ui/button';
 import { Eye, Download, FileText, History, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -138,33 +138,23 @@ async function downloadFile(att: NormalizedAttachment): Promise<void> {
     for (const bucket of ['secure-documents', 'documents']) {
       const { data } = await supabase.storage.from(bucket).download(path);
       if (data) {
-        const url = URL.createObjectURL(data);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = att.name;
-        a.click();
-        URL.revokeObjectURL(url);
+        saveBlobAs(data, att.name);
         return;
       }
     }
     const viaCapability = await signRegistrationFile(path, 300);
     if (viaCapability) {
-      const a = document.createElement('a');
-      a.href = viaCapability;
-      a.download = att.name;
-      a.rel = 'noopener noreferrer';
-      a.click();
+      const response = await fetch(viaCapability);
+      if (!response.ok) throw new Error('File not available');
+      saveBlobAs(await response.blob(), att.name);
       return;
     }
   }
   const url = att.downloadUrl || att.viewUrl;
   if (url) {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = att.name;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.click();
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('File not available');
+    saveBlobAs(await response.blob(), att.name);
     return;
   }
   throw new Error('No download URL');

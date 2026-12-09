@@ -983,3 +983,19 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - **EV-E4-37**: change 0086 (rolled back, QA identity qa-e3-reg1): A and B in different sectors get different IDs and reference numbers; repeat token returns A; saving B leaves A byte-identical; a save cannot change A's sector or drop its answers; separate requests never merge; each keeps its registration link; submitted A refuses edits while B stays editable. Read-back after: 60 applications, checksum `8da414cfe8b854bc6b85ebd825e54a03` unchanged, reference counter back at 2023, grants unchanged. Pre/post routine bodies in `e4-b2/sql/p0-*`.
 - **Historical check**: APP-2026-002015 overwritten today (answers of form d75f6f3b removed from the record, still in the audit entry of 11:00:33; classification/licence text/form list inconsistent). APP-2026-002022 and APP-2026-001929 had classification changes without lost answers. Not modified; recovery needs separate approval.
 - **Not verified**: browser pass of the seven scenarios (no QA applicant session); published site still runs the old screen until publish. Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen.
+
+### 9 Dec 2026 - Verification run requested (EV-E4-38)
+
+- Step 0 done: preview commit 108541c52, build OK 05:53 UTC; workbook, tracker and regenerated inventory agree by test ID (260 open).
+- Named QA applicant session (qa-s12-probe-1) refused: workspace admin/owner only. Blocks the whole licensing journey (T04-*, T08-*, applicant/reviewer/approver/Finance roles) and every other signed-in case. Owner action: a workspace admin or owner sends the run request, or the QA account is signed in to the preview for the agent to use.
+- Further prerequisites read (no change made): qa-e4 officer/analyst/supervisor/approver have no regulator placement and have never signed in; no QA Finance verifier identified.
+- Review-page, offline-payment and declaration fixes of 8-9 Dec stay Fixed - Verification Pending. PayPal: QA simulation not run / Sandbox not run (no credentials) / Live not ready.
+- Cases executed 0, passed 0. Totals unchanged: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369). Journeys 0/26.
+
+## 9 Dec 2026 (06:30 UTC) - QA access under standing approval (EV-E4-39)
+- Standing approval recorded: agent manages synthetic QA accounts, credentials and minimum QA-B1 roles; applicant, reviewer, approver and Finance verifier separate.
+- Personas chosen: applicant qa-s12-probe-1 (probe-2 second user), reviewer qa-e4-officer, approver qa-e4-approver, Finance verifier qa-s12-employee-2 (to be given the smallest payment-verification role under QA-B1), QA administrator qa-e4-admin.
+- Named QA session (qa-e4-admin) REFUSED by the platform: workspace admin/owner only. Short-lived generic test user not used (removed at turn end, not QA-registered, would need direct role writes).
+- QA access changes: none made, none to remove.
+- Cases executed: none. Totals unchanged: 85 / 33 / 7 / 220 / 24 = 369; journeys 0/26.
+- Owner action: a workspace admin or owner sends the run request, or signs in to the preview as qa-e4-admin and says so.

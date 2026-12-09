@@ -1,10 +1,19 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
+import { isEmailedLinkSession } from '@/lib/passwordRecoveryExit';
 import { supabase } from '@/integrations/supabase/client';
 import { Session } from '@supabase/supabase-js';
 import { PlatformUser } from '@/types/platform';
 import { fetchPlatformUser } from '@/lib/authHelpers';
 import { DEACTIVATED_NOTICE, isDeactivatedAccount } from '@/lib/accountActiveGate';
 import { toast } from 'sonner';
+
+/** Read as the app starts, before the sign-in client clears the emailed link from the address. */
+const LANDED_ON_PASSWORD_LINK = typeof window !== 'undefined' && /(^|[#&])type=recovery(&|$)/.test(window.location.hash);
+
+/** A password link that lands on any other page (links issued without a return page) goes to the password page. */
+function sendLinkLandingToPasswordPage() {
+  if (window.location.pathname !== '/reset-password') window.location.replace('/reset-password');
+}
 
 /**
  * Auth gateway failures (e.g. HTTP 504 with a plain-text body) surface from the
@@ -189,7 +198,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // updates session/user in the background. The loading gate is set once on
     // mount and cleared only after the initial getSession() resolves.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, newSession) => {
+      async (event, incoming) => {
+        // A session opened by an emailed reset link is never a portal sign-in.
+        const newSession = isEmailedLinkSession(incoming) ? null : incoming;
+        if (incoming && !newSession && event === 'PASSWORD_RECOVERY') sendLinkLandingToPasswordPage();
         setSession(newSession);
         if (newSession) {
           // Defer hydration to avoid Supabase client deadlock
@@ -210,7 +222,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // After this resolves, loading stays false forever; tab switches, token
     // refreshes, and session revalidations all happen silently.
     supabase.auth.getSession().then(({ data: { session: existing } }) => {
-      if (existing) {
+      if (existing && isEmailedLinkSession(existing) && LANDED_ON_PASSWORD_LINK) sendLinkLandingToPasswordPage();
+      if (existing && !isEmailedLinkSession(existing)) {
         setSession(existing);
         hydrateUser(existing).finally(() => setLoading(false));
       } else {

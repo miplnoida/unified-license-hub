@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Timer } from 'lucide-react';
 import { useSlaStageHistory, type SlaStageEventRow } from '@/hooks/useSlaStageHistory';
+import { formatDateTime } from '@/lib/datetime';
 
 const STATE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   active: 'default',
@@ -28,8 +29,7 @@ const EVENT_LABEL: Record<string, string> = {
 };
 
 function fmt(ts?: string | null) {
-  if (!ts) return '—';
-  return new Date(ts).toLocaleString();
+  return formatDateTime(ts);
 }
 
 function eventDetail(ev: SlaStageEventRow): string {

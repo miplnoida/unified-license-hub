@@ -76,6 +76,10 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
   const [payment, setPayment] = useState<PaymentRow | null>(null);
   const [processing, setProcessing] = useState(false);
   const [offlineOpen, setOfflineOpen] = useState(false);
+  // Set once the server says online payment cannot be used for this application.
+  const [onlineUnavailable, setOnlineUnavailable] = useState(false);
+  // Offline details saved earlier and still waiting for proof: never asked for again.
+  const [awaitingProofId, setAwaitingProofId] = useState<string | null>(null);
   const [invoiceLoading, setInvoiceLoading] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -103,6 +107,7 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
       const successful = payments.find(p => ['success', 'paid', 'completed'].includes((p.status || '').toLowerCase()));
       const awaiting = payments.find(p => p.verification_status === 'pending');
       setPayment(successful || awaiting || payments[0] || null);
+      setAwaitingProofId(payments.find(p => p.status === 'awaiting_proof' && p.payment_channel === 'offline')?.id ?? null);
     } catch (e) {
       setState(null);
       setPreview(null);
@@ -176,6 +181,12 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
       const paymentAction = paymentResult?.action as string | undefined;
       const paymentRowId = paymentResult?.payment_id as string | undefined;
 
+      if (paymentAction === 'block' && paymentResult?.code === 'SIMULATED_PAYMENT_UNAVAILABLE') {
+        // Not a failed payment: nothing was attempted. Guide the payer to the offline route.
+        setOnlineUnavailable(true);
+        toast.info('Online payment is not available at the moment. Please use Paid Offline.');
+        return;
+      }
       if (paymentAction === 'block') {
         throw new Error(paymentResult?.message || 'Payment could not be processed for this application.');
       }
@@ -393,14 +404,14 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                   </div>
                   {canPay ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button onClick={handlePay} disabled={processing} size="lg">
+                      <Button onClick={handlePay} disabled={processing || onlineUnavailable} size="lg">
                         {processing ? (
                           <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processing...
                           </>
                         ) : (
                           <>
-                            <CreditCard className="h-4 w-4 mr-2" /> Pay Online
+                            <CreditCard className="h-4 w-4 mr-2" /> {onlineUnavailable ? 'Online payment unavailable' : 'Pay Online'}
                           </>
                         )}
                       </Button>
@@ -442,7 +453,9 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
         open={offlineOpen}
         onOpenChange={setOfflineOpen}
         applicationId={applicationId}
+        resumePaymentId={awaitingProofId}
         onSubmitted={() => { void loadData(); }}
+        onDeclared={() => { onPaid?.(); }}
       />
     </Card>
   );

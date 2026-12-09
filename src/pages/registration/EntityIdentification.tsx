@@ -210,7 +210,7 @@ export default function EntityIdentification() {
           <CardContent className="space-y-3">
             <div>
               <Label className="text-xs">Entity legal name</Label>
-              <Input value={legalName} onChange={(e) => setLegalName(e.target.value)} placeholder="As registered with the company registry" />
+              <Input maxLength={200} value={legalName} onChange={(e) => setLegalName(e.target.value)} placeholder="As registered with the company registry" />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -234,6 +234,7 @@ export default function EntityIdentification() {
               <div>
                 <Label className="text-xs">Identifier value</Label>
                 <Input
+                  maxLength={50}
                   value={idValue}
                   onChange={(e) => { setIdValue(e.target.value); setIdError(validateIdentifierValue(selectedType, e.target.value)); }}
                   aria-invalid={!!idError}
@@ -243,7 +244,7 @@ export default function EntityIdentification() {
             </div>
             <div>
               <Label className="text-xs">Existing licence number (optional)</Label>
-              <Input value={licenceNumber} onChange={(e) => setLicenceNumber(e.target.value)} placeholder="Only used to look the entity up" />
+              <Input maxLength={50} value={licenceNumber} onChange={(e) => setLicenceNumber(e.target.value)} placeholder="Only used to look the entity up" />
             </div>
             <Button onClick={doResolve} disabled={resolveEntity.isPending}>
               {resolveEntity.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} Identify entity
@@ -288,7 +289,7 @@ export default function EntityIdentification() {
                   </div>
                   <div>
                     <Label className="text-xs">Evidence of authority (reference)</Label>
-                    <Input value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Board resolution / authorisation letter reference" />
+                    <Input maxLength={200} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Board resolution / authorisation letter reference" />
                   </div>
                 </div>
               )}

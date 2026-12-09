@@ -171,9 +171,10 @@ export default function FormBuilder() {
     isFetching: conditionsFetching,
   } = useFieldConditions(activeVersion?.id || null);
 
-  // An existing form is edited within its own regulator's taxonomy; the header's
-  // active regulator is only a default for new forms.
-  const taxonomyRegulatorId = (editId && (existingTemplate as any)?.regulator_id) || activeRegulatorId;
+  // An existing form is edited within its own regulator's taxonomy. A new form
+  // may use any sector the person can read and belongs to that sector's
+  // regulator; the remembered regulator is only the last-resort default.
+  const taxonomyRegulatorId = (editId && (existingTemplate as any)?.regulator_id) || undefined;
   const { data: dbSectors = [] } = useSectors(taxonomyRegulatorId);
   const { data: dbSubSectors = [] } = useSubSectors(taxonomyRegulatorId);
   const { data: dbCategories = [] } = useCategories(taxonomyRegulatorId);
@@ -192,6 +193,11 @@ export default function FormBuilder() {
   const [tabName, setTabName] = useState('');
   const [formOrder, setFormOrder] = useState(0);
   const [selectedSector, setSelectedSector] = useState('');
+  const formRegulatorId: string | null =
+    (editId && (existingTemplate as any)?.regulator_id)
+    || (dbSectors.find(x => x.id === selectedSector) as any)?.regulator_id
+    || activeRegulatorId
+    || null;
   const [selectedSubSector, setSelectedSubSector] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedService, setSelectedService] = useState('');
@@ -472,7 +478,7 @@ export default function FormBuilder() {
           // Editing always reverts the template to draft. Status changes
           // (publish/archive) are performed exclusively from the form list.
           status: 'draft',
-          regulator_id: taxonomyRegulatorId || existingTemplate?.regulator_id || null,
+          regulator_id: formRegulatorId || existingTemplate?.regulator_id || null,
           is_reusable: true,
           created_by: existingTemplate?.created_by || null,
           tab_name: tabName.trim() || null,
@@ -498,7 +504,7 @@ export default function FormBuilder() {
         status: 'draft',
         version: intVersion,
         parent_form_id: null,
-        regulator_id: taxonomyRegulatorId || existingTemplate?.regulator_id || null,
+        regulator_id: formRegulatorId || existingTemplate?.regulator_id || null,
         rows: JSON.parse(JSON.stringify(sections)),
       } as any);
 
@@ -546,7 +552,7 @@ export default function FormBuilder() {
         description: `Imported from ${result.fileName} with ${result.sheets.length} sheets`,
         source_file_name: result.fileName,
         sheet_count: result.sheets.length,
-        regulator_id: activeRegulatorId || null,
+        regulator_id: formRegulatorId || null,
       });
       if (rtErr) throw rtErr;
 
@@ -578,7 +584,7 @@ export default function FormBuilder() {
           category_id: selectedCategory || null,
           service_id: selectedService || null,
           status: 'draft',
-          regulator_id: activeRegulatorId || null,
+          regulator_id: formRegulatorId || null,
           is_reusable: true,
           return_template_id: returnTemplateId,
           sheet_name: sheet.sheetName,
@@ -611,7 +617,7 @@ export default function FormBuilder() {
           status: 'draft',
           version: 1,
           parent_form_id: null,
-          regulator_id: activeRegulatorId || null,
+          regulator_id: formRegulatorId || null,
           rows: JSON.parse(JSON.stringify(sheet.sections)),
         } as any);
       }
@@ -640,7 +646,7 @@ export default function FormBuilder() {
     } finally {
       setIsSaving(false);
     }
-  }, [canSave, formType, activeRegulatorId, selectedSector, selectedSubSector, selectedCategory, selectedService, dbSectors, dbSubSectors, dbCategories, dbServices, navigate]);
+  }, [canSave, formType, formRegulatorId, selectedSector, selectedSubSector, selectedCategory, selectedService, dbSectors, dbSubSectors, dbCategories, dbServices, navigate]);
 
   const formTypeLabel = formType === 'pre_license' ? 'Pre-License' : formType === 'post_license' ? 'Post-License' : formType === 'returns' ? 'Returns' : formType === 'registration' ? 'Registration' : formType === 'internal' ? 'Internal' : formType === 'internal_license_action' ? 'Internal — License Action' : 'Form';
 

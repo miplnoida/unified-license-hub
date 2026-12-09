@@ -37,6 +37,12 @@ import { useReviewSettings } from '@/hooks/useReviewSettings';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { usePpoc } from '@/contexts/PpocContext';
 import { resolveApplicationFeeBreakdown, resolveApplicationFeeBreakdownMeta } from '@/lib/applicationFeeBreakdown';
+import { ApplicationPaymentStep, useApplicationPaymentStep } from '@/components/applications/ApplicationPaymentStep';
+import {
+  resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch,
+  reviewForwardLabel, paymentPageHeading, answersChanged, type ReviewConfirmationRecord,
+} from '@/lib/applicationPaymentStep';
+import { money } from '@/lib/fees/assessmentClient';
 
 type WizardStep = 'selection' | 'forms' | 'filling' | 'documents' | 'payment' | 'review';
 type FormStatus = 'not_started' | 'in_progress' | 'completed' | 'needs_update';
@@ -160,72 +166,34 @@ function NewApplicationWizard() {
   const [docRefresh, setDocRefresh] = useState(0);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('pending');
   const [paymentId, setPaymentId] = useState<string | null>(null);
-  const [processingPayment, setProcessingPayment] = useState(false);
   const [paymentReceiptNumber, setPaymentReceiptNumber] = useState<string | null>(null);
   const [hasSuccessfulPaymentRecord, setHasSuccessfulPaymentRecord] = useState(false);
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const [feeAmount, setFeeAmount] = useState<number>(0);
   const [feeBreakdown, setFeeBreakdown] = useState<{ name: string; amount: number }[]>([]);
   const [isRenewalApp, setIsRenewalApp] = useState(false);
   const [renewalFeeMissing, setRenewalFeeMissing] = useState(false);
   const [showInlineReview, setShowInlineReview] = useState(false);
-  const [reviewConfirmed, setReviewConfirmed] = useState(false);
+  // The review declaration as saved with the application, plus a same-tab fallback.
+  const [reviewRecord, setReviewRecord] = useState<ReviewConfirmationRecord>({});
+  const [reviewSessionFlag, setReviewSessionFlag] = useState(false);
   const [hydratedDraftTemplates, setHydratedDraftTemplates] = useState<Array<{ id: string; name: string }>>([]);
 
   const { data: appSettings } = useApplicationSettings();
 
-  // Resolve the applicant's assigned regulator from their most recent
-  // registration. Used as a fallback when the header's active regulator has
-  // no sectors configured (e.g. the applicant belongs to a different
-  // regulator than the one currently selected in the switcher).
-  const { data: applicantRegulatorId } = useQuery({
-    queryKey: ['applicant-registration-regulator', user?.id],
-    enabled: !!user?.id,
-    queryFn: async () => {
-      const { data: regs } = await supabase
-        .from('registrations')
-        .select('sector_id')
-        .eq('user_id', user!.id)
-        .in('status', ['approved', 'in_progress', 'pending_review'])
-        .order('created_at', { ascending: false })
-        .limit(1);
-      const sid = (regs?.[0] as any)?.sector_id;
-      if (!sid) return null;
-      const { data: s } = await supabase
-        .from('sectors' as any)
-        .select('regulator_id')
-        .eq('id', sid)
-        .maybeSingle();
-      return ((s as any)?.regulator_id as string | null) ?? null;
-    },
-  });
+  // Every applicant is offered every sector they may read, whichever
+  // regulator owns it. The list is never narrowed by the header's remembered
+  // regulator or by the regulator of the applicant's registration: the
+  // application takes its regulator from the chosen sector, and the server
+  // decides what may be filed.
+  const sectorsQuery = useSectors();
+  const sectors = sectorsQuery.data ?? [];
+  const allSubSectors = useSubSectors().data ?? [];
+  const allCategories = useCategories().data ?? [];
 
-  const primarySectors = useSectors(activeRegulator?.id);
-  const primarySubSectors = useSubSectors(activeRegulator?.id);
-  const primaryCategories = useCategories(activeRegulator?.id);
+  const sectorsEmpty = !sectorsQuery.isLoading && sectors.length === 0;
 
-  // Fallback queries scoped to the applicant's own regulator. Only used when
-  // the primary (header-scoped) list is empty for that entity type.
-  const fallbackEnabled = !!applicantRegulatorId && applicantRegulatorId !== activeRegulator?.id;
-  const fallbackSectors = useSectors(fallbackEnabled ? applicantRegulatorId : undefined);
-  const fallbackSubSectors = useSubSectors(fallbackEnabled ? applicantRegulatorId : undefined);
-  const fallbackCategories = useCategories(fallbackEnabled ? applicantRegulatorId : undefined);
-
-  const sectors = (primarySectors.data && primarySectors.data.length > 0)
-    ? primarySectors.data
-    : (fallbackSectors.data ?? []);
-  const allSubSectors = (primarySubSectors.data && primarySubSectors.data.length > 0)
-    ? primarySubSectors.data
-    : (fallbackSubSectors.data ?? []);
-  const allCategories = (primaryCategories.data && primaryCategories.data.length > 0)
-    ? primaryCategories.data
-    : (fallbackCategories.data ?? []);
-
-  const sectorsEmpty =
-    !primarySectors.isLoading &&
-    (!fallbackEnabled || !fallbackSectors.isLoading) &&
-    sectors.length === 0;
-
-  const { data: formTemplates = [] } = useFormTemplates(undefined, activeRegulator?.id);
+  const { data: formTemplates = [] } = useFormTemplates();
 
   // Re-application guard state. The actual per-triple check runs in
   // handleProceedToForms once the user has chosen sector / sub-sector /
@@ -709,22 +677,53 @@ function NewApplicationWizard() {
   const displayStep = currentStep === 'filling' ? 'forms' : currentStep;
   const stepIndex = WIZARD_STEPS.findIndex(s => s.key === displayStep);
   const progress = ((stepIndex + 1) / WIZARD_STEPS.length) * 100;
-  const paymentComplete = !renewalFeeMissing && (feeAmount === 0 || paymentStatus === 'success' || hasSuccessfulPaymentRecord);
-  const hasReusablePendingPayment = paymentStatus === 'pending' && !!paymentId && !hasSuccessfulPaymentRecord;
+  // The server's payment summary decides what the payment step offers and
+  // whether an offline declaration with proof already allows submission.
+  const paymentStepQuery = useApplicationPaymentStep(applicationId, currentStep === 'payment' || currentStep === 'review');
+  const paymentStepState = paymentStepQuery.isError ? null : paymentStepQuery.data?.state;
+  const paymentStepDecision = resolvePaymentStep({ feeAmount, state: paymentStepState });
+  const feeCurrency = paymentStepQuery.data?.currency || null;
+  const formatFee = (amount: number) => (feeCurrency ? money(amount, feeCurrency) : amount.toFixed(2));
+  const paymentComplete = !renewalFeeMissing
+    && (feeAmount === 0 || paymentStatus === 'success' || hasSuccessfulPaymentRecord || paymentStepDecision.canSubmit);
 
-  // Review confirmation (review comes before payment) is remembered per
-  // application so a reload does not send the applicant back through review.
+  // The review declaration is asked once per application. It is saved with the
+  // application (not only in this tab), a payment already made also proves it,
+  // and it is asked again only when answers change after it was accepted.
   const reviewAckStorageKey = applicationId ? `newApplication:reviewConfirmed:${applicationId}` : null;
   useEffect(() => {
     if (!reviewAckStorageKey || typeof sessionStorage === 'undefined') return;
-    setReviewConfirmed(sessionStorage.getItem(reviewAckStorageKey) === 'true');
+    setReviewSessionFlag(sessionStorage.getItem(reviewAckStorageKey) === 'true');
   }, [reviewAckStorageKey]);
+  const paymentMade = paymentStatus === 'success' || hasSuccessfulPaymentRecord || paymentAlreadyMade(paymentStepState);
+  const reviewConfirmed = isReviewConfirmed({ draft: reviewRecord, paymentMade, sessionFlag: reviewSessionFlag });
+  const reviewForwardText = reviewForwardLabel(paymentMade);
+  const paymentHeading = paymentPageHeading({
+    decision: paymentStepDecision,
+    settled: paymentStatus === 'success' || hasSuccessfulPaymentRecord,
+    feeMissing: renewalFeeMissing,
+  });
+  /** Records the acceptance and returns the fields to save with the application. */
   const markReviewConfirmed = useCallback(() => {
-    setReviewConfirmed(true);
+    const patch = reviewConfirmedPatch();
+    setReviewRecord((prev) => ({ ...prev, ...patch }));
+    setReviewSessionFlag(true);
     if (reviewAckStorageKey && typeof sessionStorage !== 'undefined') {
       sessionStorage.setItem(reviewAckStorageKey, 'true');
     }
+    return patch;
   }, [reviewAckStorageKey]);
+  /** Answers changed after the declaration: returns the fields that ask for it once more. */
+  const clearReviewIfAnswersChanged = (previous: Record<string, any> | undefined, next: Record<string, any>) => {
+    if (!reviewConfirmed || !answersChanged(previous, next)) return {};
+    const patch = reviewClearedPatch();
+    setReviewRecord((prev) => ({ ...prev, ...patch, completed_steps: undefined }));
+    setReviewSessionFlag(false);
+    if (reviewAckStorageKey && typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(reviewAckStorageKey);
+    }
+    return patch;
+  };
 
   const sectorObj = sectors.find(s => s.id === selectedSector);
   const subSectorObj = allSubSectors.find(s => s.id === selectedSubSector);
@@ -794,6 +793,11 @@ function NewApplicationWizard() {
 
           const d = ((draft as any).data || {}) as Record<string, any>;
           latestDraftDataRef.current = d;
+          setReviewRecord({
+            review_confirmed_at: d.review_confirmed_at ?? null,
+            review_reconfirm_required: d.review_reconfirm_required === true,
+            completed_steps: d.completed_steps,
+          });
           setApplicationId((draft as any).id);
           setAppStatus(((draft as any).status || 'draft').toLowerCase());
           if (d.sector_id) setSelectedSector(d.sector_id);
@@ -1381,6 +1385,7 @@ function NewApplicationWizard() {
 
   const handleFormSaveDraft = async (data: Record<string, any>) => {
     if (!activeFormTemplateId) return;
+    const reviewPatch = clearReviewIfAnswersChanged(formProgressMap[activeFormTemplateId]?.data, data);
     setFormProgressMap(prev => ({
       ...prev,
       [activeFormTemplateId]: {
@@ -1401,6 +1406,7 @@ function NewApplicationWizard() {
           data: {
             form_version_ids: resolvedVersionId ? { [activeFormTemplateId]: resolvedVersionId } : {},
             forms_data: { [activeFormTemplateId]: data },
+            ...reviewPatch,
           } as any,
         });
 
@@ -1439,6 +1445,7 @@ function NewApplicationWizard() {
 
   const handleFormSubmit = async (data: Record<string, any>) => {
     if (!activeFormTemplateId) return;
+    const reviewPatch = clearReviewIfAnswersChanged(formProgressMap[activeFormTemplateId]?.data, data);
     setFormProgressMap(prev => ({
       ...prev,
       [activeFormTemplateId]: {
@@ -1496,6 +1503,7 @@ function NewApplicationWizard() {
           data: {
             form_version_ids: resolvedVersionId ? { [activeFormTemplateId]: resolvedVersionId } : {},
             forms_data: { [activeFormTemplateId]: data },
+            ...reviewPatch,
           } as any,
         });
 
@@ -1552,19 +1560,17 @@ function NewApplicationWizard() {
     }
   }, [applicationId]);
 
-  const handleProceedToPayment = async () => {
+  const handleProceedToPayment = async (reviewPatch?: Record<string, any>) => {
     await loadFees();
     if (applicationId) {
-      const existing = await hydratePaymentState(applicationId);
-      if (existing.successful) {
-        toast.info('Payment already completed for this application.');
-      } else if (existing.pending) {
-        toast.info('Payment is already pending for this application.');
-      }
+      // The page the applicant lands on states the payment status from the server
+      // summary; raw payment rows (which can include abandoned attempts) announce nothing.
+      await hydratePaymentState(applicationId);
     }
     await goToStep('payment', {
       wizard_step: 'payment',
       completed_steps: ['selection', 'forms', 'documents', 'review'],
+      ...(reviewPatch || {}),
     });
     // Once per browser session per application to avoid spam on back/forward.
     if (applicationId) {
@@ -1584,129 +1590,6 @@ function NewApplicationWizard() {
         });
       }
     }
-  };
-
-  const handleProcessPayment = async () => {
-    if (!applicationId || !user) return;
-    if (processingPayment) return;
-
-    if (paymentStatus === 'success' || hasSuccessfulPaymentRecord) {
-      toast.info('Payment already completed for this application.');
-      return;
-    }
-
-    setProcessingPayment(true);
-
-    try {
-      const existing = await hydratePaymentState(applicationId);
-      if (existing.successful) {
-        setPaymentStatus('success');
-        toast.info('Payment already completed for this application.');
-        return;
-      }
-
-      const { data: paymentResult, error: paymentResultError } = await (supabase as any).rpc(
-        'create_or_get_application_payment',
-        { _application_id: applicationId, _amount: feeAmount },
-      );
-      if (paymentResultError) throw paymentResultError;
-
-      const payment = paymentResult || {};
-      const paymentAction = payment.action as string | undefined;
-      const paymentRowId = payment.payment_id as string | undefined;
-      const paidAmount = Number(payment.amount ?? feeAmount ?? 0);
-
-      if (!paymentRowId) {
-        throw new Error('Could not initialize payment for this application.');
-      }
-
-      if (paymentAction === 'block') {
-        throw new Error((payment.message as string | undefined) || 'Payment could not be processed for this application.');
-      }
-
-      if (paymentAction === 'paid' || paymentAction === 'completed') {
-        setPaymentId(paymentRowId);
-        setPaymentReceiptNumber(payment.receipt_number || payment.transaction_ref || null);
-        setPaymentStatus('success');
-        setHasSuccessfulPaymentRecord(true);
-      } else if (paymentAction === 'pending' || paymentAction === 'created') {
-        setPaymentId(paymentRowId);
-        setPaymentReceiptNumber(payment.receipt_number || payment.transaction_ref || null);
-        setPaymentStatus('pending');
-
-        const { data: completedPaymentResult, error: completedPaymentError } = await (supabase as any).rpc(
-          'complete_or_get_application_payment',
-          { _application_id: applicationId, _amount: feeAmount },
-        );
-
-        if (completedPaymentError) throw completedPaymentError;
-
-        const completedPayment = completedPaymentResult || {};
-        const completedAction = completedPayment.action as string | undefined;
-        const completedPaymentRowId = completedPayment.payment_id as string | undefined;
-
-        if (!completedPaymentRowId || !['paid', 'completed'].includes(completedAction || '')) {
-          throw new Error('Payment could not be completed for this application.');
-        }
-
-        setPaymentId(completedPaymentRowId);
-        setPaymentReceiptNumber(completedPayment.receipt_number || completedPayment.transaction_ref || null);
-        setPaymentStatus('success');
-        setHasSuccessfulPaymentRecord(true);
-      } else {
-        throw new Error('Payment could not be completed for this application.');
-      }
-
-      // Receipts are financial evidence: the server issues them from the settled
-      // payment and the assessment of record. The browser never states an amount.
-      const { data: issuedReceipt, error: receiptError } = await supabase.rpc(
-        'payment_receipt_issue',
-        { _payment_id: paymentRowId },
-      );
-      if (receiptError) {
-        console.error('Receipt issuance failed', receiptError);
-        setPaymentReceiptNumber(null);
-      } else {
-        const issued = issuedReceipt as { receipt_number?: string | null } | null;
-        setPaymentReceiptNumber(issued?.receipt_number ?? null);
-      }
-
-      // Server-side triggers on `payments` and `payment_receipts` write the
-      // canonical `payment.completed` and `payment.receipt_generated` audit
-      // rows. No frontend log needed here.
-
-      await hydratePaymentState(applicationId);
-      toast.success(paymentAction === 'paid' ? 'Payment already completed for this application.' : 'Payment successful!');
-    } catch (err: any) {
-      setPaymentStatus('failed');
-      await logAudit({
-        action: 'payment.failed',
-        entityType: 'payment',
-        entityId: applicationId || 'unknown',
-        newValue: { error: err?.message || 'Unknown error' },
-        metadata: { source: 'frontend', application_id: applicationId, error: err?.message || 'Unknown error' },
-      }).catch(() => {});
-      toast.error('Payment failed: ' + (err.message || 'Unknown error'));
-    } finally {
-      setProcessingPayment(false);
-    }
-  };
-
-  const handleRetryPayment = async () => {
-    if (!applicationId) return;
-    const existing = await hydratePaymentState(applicationId);
-    if (existing.successful) {
-      toast.info('Payment already completed for this application.');
-      return;
-    }
-    if (existing.pending) {
-      toast.info('Payment is already pending for this application.');
-      return;
-    }
-    setHasSuccessfulPaymentRecord(false);
-    setPaymentStatus('pending');
-    setPaymentId(null);
-    setPaymentReceiptNumber(null);
   };
 
   const handleFinalSubmit = async (ackText?: string) => {
@@ -1851,9 +1734,10 @@ function NewApplicationWizard() {
     switch (paymentStatus) {
       case 'success':
         return <Badge variant="approved" className="gap-1"><CheckCircle2 className="h-3 w-3" /> Paid</Badge>;
-      case 'failed':
-        return <Badge variant="rejected" className="gap-1"><AlertCircle className="h-3 w-3" /> Failed</Badge>;
       default:
+        if (paymentStepDecision.view === 'awaiting_finance') {
+          return <Badge variant="pending" className="gap-1"><Clock className="h-3 w-3" /> Awaiting verification</Badge>;
+        }
         return <Badge variant="pending" className="gap-1"><Clock className="h-3 w-3" /> Pending</Badge>;
     }
   };
@@ -1970,7 +1854,9 @@ function NewApplicationWizard() {
               const isCurrent = i === stepIndex;
               // Only steps the applicant has actually finished — and never a
               // step ahead of the current one — are navigable.
-              const clickable = stepDone && !isCurrent && i < stepIndex && currentStep !== 'filling';
+              // Once review is confirmed the applicant may also move forward from Review to Payment.
+              const forwardToPayment = WIZARD_STEPS[i].key === 'payment' && currentStep === 'review' && reviewConfirmed;
+              const clickable = !isCurrent && currentStep !== 'filling' && ((stepDone && i < stepIndex) || forwardToPayment);
               return (
                 <button
                   key={step.key}
@@ -1978,6 +1864,7 @@ function NewApplicationWizard() {
                   onClick={() => {
                     if (!clickable) return;
                     setActiveFormTemplateId(null);
+                    if (forwardToPayment) { void handleProceedToPayment(); return; }
                     void goToStep(WIZARD_STEPS[i].key);
                   }}
                   disabled={!clickable}
@@ -2033,7 +1920,7 @@ function NewApplicationWizard() {
                 {sectorsEmpty && (
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
-                    No sectors are configured for your assigned regulator. Please contact the administrator.
+                    No sectors are available yet. Please contact the administrator.
                   </p>
                 )}
               </div>
@@ -2402,14 +2289,12 @@ function NewApplicationWizard() {
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="flex items-center gap-2">
-                      <CreditCard className="h-5 w-5 text-primary" />
-                      Application Payment
+                      {paymentHeading.submitReady
+                        ? <Send className="h-5 w-5 text-primary" />
+                        : <CreditCard className="h-5 w-5 text-primary" />}
+                      {paymentHeading.title}
                     </CardTitle>
-                    <CardDescription>
-                      {paymentComplete
-                        ? 'Payment has already been resolved for this application. Review the receipt details and continue to submission.'
-                        : 'Complete payment to proceed with submission.'}
-                    </CardDescription>
+                    <CardDescription>{paymentHeading.description}</CardDescription>
                   </div>
                   {getPaymentStatusBadge()}
                 </div>
@@ -2441,13 +2326,13 @@ function NewApplicationWizard() {
                         {feeBreakdown.map((fee, idx) => (
                           <div key={idx} className="flex items-center justify-between text-sm">
                             <span className="text-muted-foreground">{fee.name}</span>
-                            <span className="font-medium">${fee.amount.toFixed(2)}</span>
+                            <span className="font-medium">{formatFee(fee.amount)}</span>
                           </div>
                         ))}
                         <Separator />
                         <div className="flex items-center justify-between">
                           <span className="font-semibold">Total Amount</span>
-                          <span className="text-lg font-bold text-primary">${feeAmount.toFixed(2)}</span>
+                          <span className="text-lg font-bold text-primary">{formatFee(feeAmount)}</span>
                         </div>
                       </>
                     ) : renewalFeeMissing ? (
@@ -2468,50 +2353,25 @@ function NewApplicationWizard() {
                 </div>
 
                 {/* Payment Action */}
-                {hasReusablePendingPayment && feeAmount > 0 && (
-                  <div className="flex flex-col items-center gap-4 py-4">
-                    <AlertCircle className="h-8 w-8 text-amber-600 mx-auto" />
-                    <h3 className="font-semibold text-amber-800">Payment Pending</h3>
-                    <p className="text-sm text-amber-800">Payment is already pending for this application.</p>
-                    {paymentId && (
-                      <p className="text-xs text-amber-700 font-mono">Reference: {paymentId.substring(0, 8).toUpperCase()}</p>
-                    )}
-                    {paymentReceiptNumber && (
-                      <p className="text-xs text-amber-700 font-mono">Receipt: {paymentReceiptNumber}</p>
-                    )}
-                    <Button
-                      size="lg"
-                      onClick={handleProcessPayment}
-                      disabled={processingPayment || hasSuccessfulPaymentRecord}
-                      className="min-w-[200px]"
-                    >
-                      {processingPayment ? (
-                        <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processing...</>
-                      ) : (
-                        <><CreditCard className="h-4 w-4 mr-2" /> Complete Payment</>
-                      )}
-                    </Button>
-                  </div>
-                )}
-
-                {paymentStatus === 'pending' && feeAmount > 0 && !hasReusablePendingPayment && !hasSuccessfulPaymentRecord && (
-                  <div className="flex flex-col items-center gap-4 py-4">
-                    <Button
-                      size="lg"
-                      onClick={handleProcessPayment}
-                      disabled={processingPayment || hasSuccessfulPaymentRecord}
-                      className="min-w-[200px]"
-                    >
-                      {processingPayment ? (
-                        <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processing...</>
-                      ) : (
-                        <><CreditCard className="h-4 w-4 mr-2" /> Pay Now</>
-                      )}
-                    </Button>
-                    <p className="text-xs text-muted-foreground text-center">
-                      Payment is mandatory before final submission.
-                    </p>
-                  </div>
+                {feeAmount > 0 && paymentStatus !== 'success' && !hasSuccessfulPaymentRecord && (
+                  <ApplicationPaymentStep
+                    applicationId={applicationId}
+                    decision={paymentStepDecision}
+                    state={paymentStepState}
+                    currency={feeCurrency}
+                    loading={paymentStepQuery.isLoading}
+                    onRefresh={() => {
+                      void paymentStepQuery.refetch();
+                      void hydratePaymentState(applicationId).catch(() => {});
+                    }}
+                    onDeclared={() => {
+                      // Payment is the last step: the next action is submitting the application.
+                      requestAnimationFrame(() => {
+                        submitButtonRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        submitButtonRef.current?.focus();
+                      });
+                    }}
+                  />
                 )}
 
                 {/* No fees – skip payment */}
@@ -2528,7 +2388,7 @@ function NewApplicationWizard() {
                     <h3 className="font-semibold text-emerald-800">Payment Completed</h3>
                     <p className="text-sm font-medium text-emerald-800">Payment already completed for this application.</p>
                     <p className="text-sm text-emerald-700">
-                      Your payment of <strong>${feeAmount.toFixed(2)}</strong> has already been received for this application.
+                      Your payment of <strong>{formatFee(feeAmount)}</strong> has already been received for this application.
                     </p>
                     {paymentId && (
                       <p className="text-xs text-emerald-600 font-mono">Reference: {paymentId.substring(0, 8).toUpperCase()}</p>
@@ -2539,18 +2399,6 @@ function NewApplicationWizard() {
                   </div>
                 )}
 
-                {paymentStatus === 'failed' && (
-                  <div className="rounded-lg border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
-                    <AlertCircle className="h-10 w-10 text-red-500 mx-auto" />
-                    <h3 className="font-semibold text-red-800">Payment Failed</h3>
-                    <p className="text-sm text-red-700">
-                      Something went wrong. Please try again.
-                    </p>
-                    <Button variant="destructive" onClick={handleRetryPayment}>
-                      <RefreshCw className="h-4 w-4 mr-2" /> Retry Payment
-                    </Button>
-                  </div>
-                )}
               </CardContent>
             </Card>
 
@@ -2559,12 +2407,15 @@ function NewApplicationWizard() {
                 <ArrowLeft className="h-4 w-4 mr-2" />Back to Review
               </Button>
               <Button
-                onClick={() =>
-                  handleFinalSubmit(
+                onClick={() => {
+                  // Review never confirmed: take the applicant there instead of a dead button.
+                  if (!reviewConfirmed) { void goToStep('review'); return; }
+                  void handleFinalSubmit(
                     'I have reviewed all the information and confirm the details provided are accurate and complete.'
-                  )
-                }
-                disabled={!paymentComplete || !reviewConfirmed || submitting}
+                  );
+                }}
+                ref={submitButtonRef}
+                disabled={submitting || (reviewConfirmed && !paymentComplete)}
               >
                 {submitting ? (
                   <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Submitting…</>
@@ -2606,7 +2457,11 @@ function NewApplicationWizard() {
                 <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex items-center gap-3">
                   <AlertCircle className="h-5 w-5 text-primary shrink-0" />
                   <p className="text-sm text-foreground">
-                    Confirm your review below to continue to payment. You will submit the application after payment.
+                    {reviewConfirmed
+                      ? (paymentMade
+                        ? 'You have already confirmed your review and your payment is recorded. Continue to submit the application.'
+                        : 'You have already confirmed your review. Continue to payment; you will submit the application after payment.')
+                      : 'Confirm your review below to continue to payment. You will submit the application after payment.'}
                   </p>
                 </div>
 
@@ -2619,9 +2474,11 @@ function NewApplicationWizard() {
               versionIdByTemplate={assignedVersionByTemplate}
               mode={reviewSettings?.review_mode || 'readonly'}
               loading={submitting}
+              acknowledged={reviewConfirmed}
+              acknowledgedAt={reviewRecord.review_confirmed_at || null}
+              proceedLabel={reviewConfirmed ? reviewForwardText : 'Confirm & Proceed'}
               onAcknowledge={() => {
-                markReviewConfirmed();
-                void handleProceedToPayment();
+                void handleProceedToPayment(reviewConfirmed ? undefined : markReviewConfirmed());
               }}
               onEdit={(idx) => {
                 const tmpl = reviewTemplates[idx];
@@ -2649,11 +2506,6 @@ function NewApplicationWizard() {
               <Button variant="outline" onClick={() => void goToStep('documents')}>
                 <ArrowLeft className="h-4 w-4 mr-2" />Back to Documents
               </Button>
-              {reviewConfirmed && (
-                <Button onClick={() => void handleProceedToPayment()}>
-                  Continue to Payment<ArrowRight className="h-4 w-4 ml-2" />
-                </Button>
-              )}
             </div>
           </div>
         )}

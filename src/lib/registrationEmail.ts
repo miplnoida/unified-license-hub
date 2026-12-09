@@ -4,6 +4,7 @@
 
 import type { RegField, RegFormSchema } from '@/types/registrationForm';
 import { isPrimaryEmailField } from '@/lib/primaryEmailValidation';
+import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 
 const COMMON_KEYS = [
   'email',
@@ -115,7 +116,7 @@ export function resolveRegistrationEmail(
 }
 
 export function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return isValidEmailFormat(email);
 }
 
 // Resolves the registration account password. Mirrors resolveRegistrationEmail.
@@ -153,6 +154,45 @@ export function resolveRegistrationPassword(
     if (typeof v === 'string' && v.length > 0) return v;
   }
   return '';
+}
+
+export interface RegistrationPasswordProblem {
+  fieldName: string;
+  stepIndex: number;
+  message: string;
+}
+
+export const REGISTRATION_PASSWORD_MISMATCH_MESSAGE = 'Passwords do not match';
+
+// Final check before the account is created: the password that will be used
+// (resolveRegistrationPassword) must equal what was typed in every Confirm
+// Password box that refers to it. Step-by-step checks alone are not enough,
+// because an applicant can return to the step, retype one box and move on.
+export function registrationPasswordProblem(
+  dynamicData: Record<string, unknown>,
+  schema?: RegFormSchema | null,
+): RegistrationPasswordProblem | null {
+  if (!schema) return null;
+  const text = (v: unknown) => (typeof v === 'string' ? v : v === null || v === undefined ? '' : String(v));
+  const anyPassword = schema
+    .flatMap(step => step.rows.flatMap(row => row.columns.map(col => col.field)))
+    .find(field => isRegistrationPasswordField(field));
+  for (let stepIndex = 0; stepIndex < schema.length; stepIndex++) {
+    const fields = schema[stepIndex].rows.flatMap(row => row.columns.map(col => col.field)).filter(Boolean);
+    const stepPassword = fields.find(field => isRegistrationPasswordField(field));
+    for (const field of fields) {
+      if (!isRegistrationConfirmPasswordField(field)) continue;
+      const matchName = field.matchField || stepPassword?.fieldName || anyPassword?.fieldName;
+      if (!matchName) continue;
+      const password = text(dynamicData[matchName]);
+      const confirmation = text(dynamicData[field.fieldName]);
+      if (!password && !confirmation) continue;
+      if (password !== confirmation) {
+        return { fieldName: field.fieldName, stepIndex, message: REGISTRATION_PASSWORD_MISMATCH_MESSAGE };
+      }
+    }
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------

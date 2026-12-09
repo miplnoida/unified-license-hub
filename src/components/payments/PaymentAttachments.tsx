@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
+import { accessCheckedFileUrl, saveBlobAs } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -101,13 +101,23 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
     e.target.value = '';
   };
 
-  const handleDownload = async (att: Attachment) => {
+  const handleDownload = async (att: Attachment, preview = false) => {
+    try {
     const { data, error } = await accessCheckedFileUrl(att.bucket_name, att.file_path);
     if (error || !data?.signedUrl) {
       toast.error('Failed to generate download link');
       return;
     }
-    window.open(data.signedUrl, '_blank');
+    if (preview) {
+      window.open(data.signedUrl, '_blank');
+      return;
+    }
+    const response = await fetch(data.signedUrl);
+    if (!response.ok) throw new Error('File not available');
+    saveBlobAs(await response.blob(), att.file_name);
+    } catch {
+      toast.error('Download not available');
+    }
   };
 
   const handleDelete = async (att: Attachment) => {
@@ -166,7 +176,7 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
                   <Download className="h-3.5 w-3.5" />
                 </Button>
                 {att.mime_type.startsWith('image/') && (
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDownload(att)} title="Preview">
+                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDownload(att, true)} title="Preview">
                     <Eye className="h-3.5 w-3.5" />
                   </Button>
                 )}

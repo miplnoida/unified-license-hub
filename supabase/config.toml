@@ -11,3 +11,8 @@ verify_jwt = false
 
 [functions.registration-file-access]
 verify_jwt = false
+
+# Called by PayPal with PayPal's signature headers, not a user session. The
+# function accepts an event only after PayPal's own signature check passes.
+[functions.paypal-webhook]
+verify_jwt = false

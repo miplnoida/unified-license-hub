@@ -53,6 +53,11 @@ interface ReviewAcknowledgementProps {
   description?: string;
   loading?: boolean;
   showCompletionSummary?: boolean;
+  /** The declaration was already accepted for this record: shown ticked and read-only, never asked again. */
+  acknowledged?: boolean;
+  acknowledgedAt?: string | null;
+  /** Label of the forward button once the declaration is accepted. */
+  proceedLabel?: string;
 }
 
 export function ReviewAcknowledgement({
@@ -64,8 +69,15 @@ export function ReviewAcknowledgement({
   description = 'Please review all information before proceeding. Ensure all details are correct.',
   loading = false,
   showCompletionSummary = true,
+  acknowledged: alreadyAcknowledged = false,
+  acknowledgedAt = null,
+  proceedLabel = 'Confirm & Proceed',
 }: ReviewAcknowledgementProps) {
-  const [acknowledged, setAcknowledged] = useState(false);
+  const [ticked, setAcknowledged] = useState(false);
+  const acknowledged = alreadyAcknowledged || ticked;
+  const acceptedOn = alreadyAcknowledged && acknowledgedAt && !Number.isNaN(Date.parse(acknowledgedAt))
+    ? new Date(acknowledgedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
 
   const isDisplayOnlyReviewField = (field: ReviewField) => {
     return field.type === 'display' || !!field.displayKind || isDisplayOnlyField(field);
@@ -368,6 +380,7 @@ export function ReviewAcknowledgement({
               id="acknowledge"
               className="mt-0.5"
               checked={acknowledged}
+              disabled={alreadyAcknowledged}
               onCheckedChange={(v) => setAcknowledged(!!v)}
             />
             <Label htmlFor="acknowledge" className="text-sm leading-relaxed cursor-pointer font-normal">
@@ -375,6 +388,11 @@ export function ReviewAcknowledgement({
               I understand that any false or misleading information may result in rejection of my application.
             </Label>
           </div>
+          {alreadyAcknowledged && (
+            <p className="text-xs text-muted-foreground" data-testid="declaration-accepted">
+              You have already accepted this declaration{acceptedOn ? ` on ${acceptedOn}` : ''}. You do not need to accept it again.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-3">
@@ -385,7 +403,7 @@ export function ReviewAcknowledgement({
             </span>
           )}
           <Button size="lg" onClick={onAcknowledge} disabled={!acknowledged || loading}>
-            {loading ? 'Processing...' : 'Confirm & Proceed'}
+            {loading ? 'Processing...' : proceedLabel}
           </Button>
         </div>
       </CardContent>

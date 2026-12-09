@@ -54,6 +54,14 @@ export default function NewInternalComplaint() {
   const updateForm = (patch: Record<string, unknown>) => {
     setForm((prev: any) => ({ ...prev, ...patch }));
     setDirty(true);
+    // A field's message is removed as soon as that field is changed.
+    setErrors(prev => {
+      const keys = Object.keys(patch).map(k => (k === 'vulnerability_notes' ? 'vulnerability_indicator' : k));
+      if (!keys.some(k => prev[k])) return prev;
+      const next = { ...prev };
+      keys.forEach(k => delete next[k]);
+      return next;
+    });
   };
 
   const { data: refs, error: refsError } = useQuery({

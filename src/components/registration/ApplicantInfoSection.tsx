@@ -16,9 +16,10 @@ export function ApplicantInfoSection({ applicantName, applicantNameAlt, onChange
 
       <div className="grid md:grid-cols-2 gap-6 pt-2">
         <div className="space-y-2">
-          <Label htmlFor="applicantName">Applicant Name *</Label>
+          <Label htmlFor="applicantName">Applicant Name <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <Input
             id="applicantName"
+            maxLength={100}
             value={applicantName}
             onChange={e => onChange('applicantName', e.target.value)}
             placeholder="Enter applicant legal name"
@@ -30,6 +31,7 @@ export function ApplicantInfoSection({ applicantName, applicantNameAlt, onChange
           <Label htmlFor="applicantNameAlt">Applicant Name (if available)</Label>
           <Input
             id="applicantNameAlt"
+            maxLength={100}
             value={applicantNameAlt}
             onChange={e => onChange('applicantNameAlt', e.target.value)}
             placeholder="Alternate or trading name"

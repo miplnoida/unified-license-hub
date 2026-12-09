@@ -24,6 +24,71 @@ function renderForm(fields: Array<Record<string, unknown>>, initialData: Record<
 beforeEach(() => toastError.mockReset());
 
 describe('FormRenderer validation (Batch 1 Form Builder)', () => {
+  it.each(['Board of directors', 'Senior management'])('blocks Next for mandatory %s and keeps the error until a row is filled', (label) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const sections = [
+      { id: 's1', title: 'Governance', sortOrder: 0, isRepeatable: false, fields: [
+        f('a', 'count', 'Number of members', 'number', { required: true }),
+        f('b', 'date', 'Date established', 'date', { required: true }),
+        f('c', 'committees', 'Committees established', 'text', { required: true }),
+        f('d', 'people', label, 'table', { required: true, tableColumns: [{ id: 'name', label: 'Full name', type: 'text' }] }),
+      ] },
+      { id: 's2', title: 'Following section', sortOrder: 1, isRepeatable: false, fields: [f('e', 'notes', 'Following answer', 'text')] },
+    ];
+    render(<QueryClientProvider client={qc}><FormRenderer formName="Governance" sections={sections as unknown as Parameters<typeof FormRenderer>[0]['sections']} onSaveDraft={() => {}} onSubmit={vi.fn()} /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(document.querySelectorAll('[data-field-name] .text-destructive.text-xs')).toHaveLength(4);
+    expect(screen.queryByText('Following answer')).toBeNull();
+    // Adding another empty row must not erase the existing mandatory error.
+    fireEvent.click(screen.getByRole('button', { name: /add row/i }));
+    expect(document.querySelector('[data-field-name="people"] .text-destructive.text-xs')).not.toBeNull();
+    const cells = document.querySelectorAll<HTMLInputElement>('[data-field-name="people"] input');
+    if (!cells[0] || !cells[1]) throw new Error('Expected two table rows');
+    fireEvent.change(cells[0], { target: { value: 'Anisha Kumar' } });
+    expect(document.querySelector('[data-field-name="people"] .text-destructive.text-xs')).not.toBeNull();
+    fireEvent.change(cells[1], { target: { value: 'Ravi Singh' } });
+    expect(document.querySelector('[data-field-name="people"] .text-destructive.text-xs')).toBeNull();
+  });
+
+  it('keeps the applicant on the page until Year 1, Year 2 and Year 3 projections are all complete', () => {
+    const cols = [{ id: 'y', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] }, { id: 'm', label: 'Members', type: 'number' }];
+    const fields = [f('p', 'financial_projections', 'Three-year financial projections (XCD)', 'table', { required: true, tableColumns: cols })];
+    const first = renderForm(fields, { financial_projections: [{ y: 'Year 1', m: '120' }] });
+    first.submit();
+    expect(first.onSubmit).not.toHaveBeenCalled();
+    expect(toastError.mock.calls[0][1].description).toMatch(/Year 2 and Year 3 are missing/);
+  });
+
+  it('shows a row for each projection year and accepts the table once all are complete', () => {
+    const cols = [{ id: 'y', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] }, { id: 'm', label: 'Members', type: 'number' }];
+    const { onSubmit, submit } = renderForm([f('p', 'financial_projections', 'Three-year financial projections (XCD)', 'table', { required: true, tableColumns: cols })]);
+    const cells = screen.getAllByPlaceholderText('Number');
+    expect(cells).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /add row/i })).toBeNull();
+    fireEvent.change(cells[0], { target: { value: '120' } });
+    submit();
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.change(screen.getAllByPlaceholderText('Number')[1], { target: { value: '150' } });
+    fireEvent.change(screen.getAllByPlaceholderText('Number')[2], { target: { value: '180' } });
+    submit();
+    expect(onSubmit).toHaveBeenCalled();
+  });
+
+  it('refuses to complete the form from a later section while a projection year is missing', () => {
+    const cols = [{ id: 'y', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] }, { id: 'm', label: 'Members', type: 'number' }];
+    const sections = [
+      { id: 's1', title: 'Business plan', sortOrder: 0, isRepeatable: false, fields: [f('p', 'financial_projections', 'Three-year financial projections (XCD)', 'table', { required: true, tableColumns: cols })] },
+      { id: 's2', title: 'Following section', sortOrder: 1, isRepeatable: false, fields: [f('e', 'notes', 'Following answer', 'text')] },
+    ];
+    const onSubmit = vi.fn();
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><FormRenderer formName="Plan" sections={sections as unknown as Parameters<typeof FormRenderer>[0]['sections']} initialData={{ financial_projections: [{ y: 'Year 1', m: '120' }] }} onSaveDraft={() => {}} onSubmit={onSubmit} /></QueryClientProvider>);
+    fireEvent.click(screen.getByTitle('Following section'));
+    fireEvent.click(screen.getByRole('button', { name: /submit/i }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(toastError.mock.calls[0][1].description).toMatch(/Year 2 and Year 3 are missing/);
+  });
+
   it('blocks submission when a required field is empty', () => {
     const { onSubmit, submit } = renderForm([f('a', 'entity_name', 'Entity Name', 'text', { required: true })]);
     submit();

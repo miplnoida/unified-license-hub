@@ -31,7 +31,7 @@ export default function MasterConfiguration() {
   const pathTab = location.pathname.split('/admin/masters/')[1] as EntityType || 'sectors';
   const [activeTab, setActiveTab] = useState<EntityType>(pathTab);
   const { toast } = useToast();
-  const { activeRegulatorId } = useRegulator();
+  const { activeRegulatorId, regulators } = useRegulator();
   const canEdit = useCan('settings', 'edit');
 
   useEffect(() => { setActiveTab(pathTab); }, [pathTab]);
@@ -41,10 +41,12 @@ export default function MasterConfiguration() {
     navigate(`/admin/masters/${v}`);
   };
 
-  const sectorsQuery = useSectors(activeRegulatorId);
-  const subSectorsQuery = useSubSectors(activeRegulatorId);
-  const categoriesQuery = useCategories(activeRegulatorId);
-  const servicesQuery = useServices(activeRegulatorId);
+  // Configuration lists show every regulator's records the signed-in person is
+  // allowed to read; the remembered regulator is only the default for new sectors.
+  const sectorsQuery = useSectors();
+  const subSectorsQuery = useSubSectors();
+  const categoriesQuery = useCategories();
+  const servicesQuery = useServices();
   const sectors = sectorsQuery.data ?? [];
   const subSectors = subSectorsQuery.data ?? [];
   const categories = categoriesQuery.data ?? [];
@@ -58,6 +60,7 @@ export default function MasterConfiguration() {
   const [formName, setFormName] = useState('');
   const [formStatus, setFormStatus] = useState('active');
   const [formSectorId, setFormSectorId] = useState('');
+  const [formRegulatorId, setFormRegulatorId] = useState('');
   const [formSubSectorId, setFormSubSectorId] = useState('');
 
   // Import dialog state
@@ -97,6 +100,7 @@ export default function MasterConfiguration() {
     setEditId(null);
     setFormName('');
     setFormStatus('active');
+    setFormRegulatorId(activeRegulatorId || '');
     setFormSectorId('');
     setFormSubSectorId('');
     setDialogOpen(true);
@@ -108,6 +112,7 @@ export default function MasterConfiguration() {
     setEditId(row.id);
     setFormName(row.name);
     setFormStatus(row.status);
+    setFormRegulatorId(row.regulator_id || '');
     setFormSectorId(row.sector_id || '');
     setFormSubSectorId(row.sub_sector_id || '');
     setDialogOpen(true);
@@ -173,7 +178,8 @@ export default function MasterConfiguration() {
     }
     try {
       if (dialogEntity === 'sectors') {
-        await mutations.upsertSector.mutateAsync({ id: editId || undefined, name: formName.trim(), status: formStatus, regulator_id: activeRegulatorId });
+        if (!editId && !formRegulatorId) { toast({ title: 'Regulator is required', variant: 'destructive' }); return; }
+        await mutations.upsertSector.mutateAsync({ id: editId || undefined, name: formName.trim(), status: formStatus, regulator_id: formRegulatorId || null });
       } else if (dialogEntity === 'sub-sectors') {
         if (!formSectorId) { toast({ title: 'Sector is required', variant: 'destructive' }); return; }
         await mutations.upsertSubSector.mutateAsync({ id: editId || undefined, sector_id: formSectorId, name: formName.trim(), status: formStatus });
@@ -213,6 +219,7 @@ export default function MasterConfiguration() {
 
   const sectorColumns: Column<SectorRow>[] = [
     { key: 'name', label: 'Sector Name', render: (r) => <span className="font-medium text-foreground">{r.name}</span> },
+    { key: 'regulator_id', label: 'Regulator', render: (r) => <span className="text-muted-foreground">{regulators.find(x => x.id === r.regulator_id)?.name ?? '—'}</span> },
     statusCol,
     actionCol('sectors'),
   ];
@@ -299,6 +306,20 @@ export default function MasterConfiguration() {
             <DialogTitle>{editId ? 'Edit' : 'Add'} {entityLabel[dialogEntity]}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            {dialogEntity === 'sectors' && (
+              <div className="space-y-2">
+                <Label>Regulator *</Label>
+                <Select value={formRegulatorId || 'none'} onValueChange={(v) => setFormRegulatorId(v === 'none' ? '' : v)}>
+                  <SelectTrigger><SelectValue placeholder="Select regulator..." /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none" disabled>Select regulator...</SelectItem>
+                    {regulators.map(r => (
+                      <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             {needsSector && (
               <div className="space-y-2">
                 <Label>Sector *</Label>

@@ -5,6 +5,10 @@ import {
   shouldRenderEmailVerification,
   verificationStageId,
   withVerificationStage,
+  withUploadVerificationStage,
+  UPLOAD_VERIFICATION_LABEL,
+  EMAIL_VERIFICATION_REQUIRED_MESSAGE,
+  VERIFICATION_CODE_REQUIRED_MESSAGE,
 } from '@/lib/registrationEmailVerification';
 import { resolveEmailFieldSettings } from '@/lib/emailFieldConfig';
 
@@ -27,6 +31,22 @@ function runtimeEmailSettings(
 }
 
 describe('registration email verification — no duplicate OTP', () => {
+  it('distinguishes account email verification from document-upload verification', () => {
+    const emailStep = {
+      ...steps[0],
+      stepData: { id: 'step-ppoc', title: 'Principal Point of Contact', rows: [{ columns: [{ field: { type: 'email', fieldName: 'email', label: 'Email' } }] }] },
+    };
+    const generated = withVerificationStage([emailStep, ...steps.slice(1)], 'step-ppoc', { requireOtp: true });
+    const withUpload = withUploadVerificationStage(generated as Parameters<typeof withUploadVerificationStage>[0]);
+    const labels = withUpload.filter(step => step.type === 'verification').map(step => step.label);
+    expect(labels).toEqual(['Email Verification', UPLOAD_VERIFICATION_LABEL]);
+    expect(new Set(labels).size).toBe(labels.length);
+  });
+
+  it('asks for the code after one was requested, otherwise asks for verification', () => {
+    expect(VERIFICATION_CODE_REQUIRED_MESSAGE).toBe('Please enter the verification code before continuing.');
+    expect(EMAIL_VERIFICATION_REQUIRED_MESSAGE).toBe('Please request a verification code and verify your email address before continuing.');
+  });
   it('configured placement step does not itself render OTP (Scenario A/B)', () => {
     const placement = resolveEmailVerificationPlacement('step-ppoc', steps);
     expect(placement).toBe('step-ppoc');

@@ -9,6 +9,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { allowsNegativeNumber } from '@/lib/numberSign';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
 import { Settings, Plus, X, Zap, Trash2, Database } from 'lucide-react';
@@ -627,6 +628,10 @@ export function FormBuilderFieldProperties({ selectedField, allFields, onUpdateF
                 <div className="space-y-1">
                   <Label className="text-[10px] text-muted-foreground">Max Value</Label>
                   <Input type="number" className="h-7 text-xs" value={f.validation?.max ?? ''} onChange={e => updateValidation({ max: e.target.value ? Number(e.target.value) : undefined })} />
+                </div>
+                <div className="col-span-2 flex items-center justify-between">
+                  <Label className="text-[10px] text-muted-foreground">Allow negative values</Label>
+                  <Switch checked={allowsNegativeNumber(f)} onCheckedChange={val => updateValidation({ allowNegative: val })} />
                 </div>
               </div>
             )}

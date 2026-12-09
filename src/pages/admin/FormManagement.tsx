@@ -20,7 +20,6 @@ import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { VersionHistory } from '@/components/form-builder/VersionHistory';
 import { useFormTemplates, useDeleteFormTemplate, useUpdateTemplateStatus, useLatestVersionsByTemplates, type FormTemplate } from '@/hooks/useFormTemplates';
 import { useSectors, useSubSectors, useCategories, useServices } from '@/hooks/useMasterConfig';
-import { useRegulator } from '@/contexts/RegulatorContext';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -49,7 +48,6 @@ const FORM_TYPES = [
 export default function FormManagement() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { activeRegulatorId } = useRegulator();
   const queryClient = useQueryClient();
   const { hasPermission } = useUserDynamicPermissions();
   const canEditForms = hasPermission('form_management', 'edit');
@@ -63,14 +61,14 @@ export default function FormManagement() {
   };
 
 
-  const { data: templates = [], isLoading } = useFormTemplates(activeTab, activeRegulatorId);
+  const { data: templates = [], isLoading } = useFormTemplates(activeTab);
   const deleteTemplateMutation = useDeleteFormTemplate();
   const updateStatusMutation = useUpdateTemplateStatus();
 
   // Dynamic master data
-  const { data: dbSectors = [] } = useSectors(activeRegulatorId);
-  const { data: dbSubSectors = [] } = useSubSectors(activeRegulatorId);
-  const { data: dbCategories = [] } = useCategories(activeRegulatorId);
+  const { data: dbSectors = [] } = useSectors();
+  const { data: dbSubSectors = [] } = useSubSectors();
+  const { data: dbCategories = [] } = useCategories();
   const { data: dbServices = [] } = useServices();
 
   const [searchName, setSearchName] = useState('');

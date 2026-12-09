@@ -32,6 +32,7 @@ import {
   normalizeVerificationEmail,
 } from '@/lib/registrationEmailVerified';
 import { readIntentFromSearch, withIntentParam } from '@/lib/applicationIntent';
+import { EMAIL_VERIFICATION_REQUIRED_MESSAGE, VERIFICATION_CODE_REQUIRED_MESSAGE } from '@/lib/registrationEmailVerification';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -119,7 +120,10 @@ export default function UserAccountStep() {
     if (!emailValid) { toast.error('Enter a valid email address'); return; }
     if (!emailVerified) {
       const verifiedOnServer = await checkEmailVerifiedOnServer(resolvedEmail);
-      if (!verifiedOnServer) { toast.error('Please verify your email first'); return; }
+      if (!verifiedOnServer) {
+        toast.error(otpSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
+        return;
+      }
       setEmailVerified(true);
     }
     if (!firstName.trim() || !lastName.trim()) { toast.error('Enter your first and last name'); return; }
@@ -174,7 +178,7 @@ export default function UserAccountStep() {
             </div>
             <div>
               <Label className="text-xs">Email address</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={emailVerified} placeholder="you@example.com" />
+              <Input type="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} disabled={emailVerified} placeholder="you@example.com" />
             </div>
 
             {emailVerified ? (
@@ -214,11 +218,11 @@ export default function UserAccountStep() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label className="text-xs">Password</Label>
-                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input type="password" maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div>
                 <Label className="text-xs">Confirm password</Label>
-                <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+                <Input type="password" maxLength={72} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
               </div>
             </div>
 

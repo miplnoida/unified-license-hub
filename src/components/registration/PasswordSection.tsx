@@ -19,11 +19,12 @@ export function PasswordSection({ password, confirmPassword, onChange, errors }:
 
       <div className="grid md:grid-cols-2 gap-6 pt-2">
         <div className="space-y-2">
-          <Label htmlFor="password">Password *</Label>
+          <Label htmlFor="password">Password <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               id="password"
+              maxLength={72}
               type="password"
               value={password}
               onChange={e => onChange('password', e.target.value)}
@@ -34,11 +35,12 @@ export function PasswordSection({ password, confirmPassword, onChange, errors }:
           {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirm Password *</Label>
+          <Label htmlFor="confirmPassword">Confirm Password <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               id="confirmPassword"
+              maxLength={72}
               type="password"
               value={confirmPassword}
               onChange={e => onChange('confirmPassword', e.target.value)}

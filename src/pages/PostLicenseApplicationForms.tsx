@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { applicationDraftSave } from '@/lib/applicationGovernedOps';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { isReviewConfirmed, paymentAlreadyMade, reviewConfirmedPatch, reviewClearedPatch, reviewForwardLabel, answersChanged } from '@/lib/applicationPaymentStep';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
 import { markApplicationInProgressIfDraft } from '@/lib/applicationStatus';
 import { useReviewSettings } from '@/hooks/useReviewSettings';
@@ -179,12 +180,22 @@ export default function PostLicenseApplicationForms() {
       return false;
     }
   });
-  const [reviewAcknowledged, setReviewAcknowledged] = useState(() => {
+  // The review declaration is asked once per request: it is saved with the
+  // request, a payment already made also proves it, and it is asked again only
+  // when answers change afterwards. This tab-only flag is just a fallback.
+  const [paymentMade, setPaymentMade] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewAckSession, setReviewAckSession] = useState(() => {
     try {
       return sessionStorage.getItem(`${postLicenseStepStorageKey}:reviewAck`) === 'true';
     } catch {
       return false;
     }
+  });
+  const reviewAcknowledged = isReviewConfirmed({
+    draft: (appData as any)?.data,
+    paymentMade,
+    sessionFlag: reviewAckSession,
   });
   const { data: reviewSettings } = useReviewSettings();
 
@@ -196,11 +207,11 @@ export default function PostLicenseApplicationForms() {
         sessionStorage.removeItem(postLicenseStepStorageKey);
       }
       sessionStorage.setItem(`${postLicenseStepStorageKey}:review`, String(showReview));
-      sessionStorage.setItem(`${postLicenseStepStorageKey}:reviewAck`, String(reviewAcknowledged));
+      sessionStorage.setItem(`${postLicenseStepStorageKey}:reviewAck`, String(reviewAckSession));
     } catch {
       // noop
     }
-  }, [postLicenseStepStorageKey, activeFormTemplateId, showReview, reviewAcknowledged]);
+  }, [postLicenseStepStorageKey, activeFormTemplateId, showReview, reviewAckSession]);
 
 
   const serviceName = searchParams.get('service') || '';
@@ -313,13 +324,15 @@ export default function PostLicenseApplicationForms() {
     (async () => {
       setPaymentChecking(true);
       try {
-        const [resolvedFees, payRes] = await Promise.all([
+        const [resolvedFees, payRes, stateRes] = await Promise.all([
           resolveApplicationFeeBreakdown(applicationId),
           supabase
             .from('payments')
             .select('status')
             .eq('application_id', applicationId)
             .order('created_at', { ascending: false }),
+          // The server's payment summary: an offline declaration with proof also allows submission.
+          (supabase as any).rpc('payment_state', { _application_id: applicationId }),
         ]);
 
         if (cancelled) return;
@@ -329,7 +342,10 @@ export default function PostLicenseApplicationForms() {
           ['success', 'paid', 'completed'].includes(String(payment?.status || '').toLowerCase()),
         );
 
-        setPaymentReady(totalDue <= 0 || hasSuccessfulPayment);
+        const submissionEligible = stateRes?.data?.ok === true && stateRes.data.submission_eligible === true;
+
+        setPaymentReady(totalDue <= 0 || hasSuccessfulPayment || submissionEligible);
+        setPaymentMade(hasSuccessfulPayment || paymentAlreadyMade(stateRes?.data));
       } finally {
         if (!cancelled) setPaymentChecking(false);
       }
@@ -375,16 +391,41 @@ export default function PostLicenseApplicationForms() {
     const updatedVersionIds = versionId
       ? { ...existingVersionIds, [templateId]: versionId }
       : existingVersionIds;
+    // Answers changed after the declaration was accepted: ask for it once more.
+    const reviewPatch = reviewAcknowledged && answersChanged(existingFormsData[templateId], data)
+      ? reviewClearedPatch()
+      : {};
+    if ('review_reconfirm_required' in reviewPatch) setReviewAckSession(false);
     await applicationDraftSave({
       applicationId,
-      data: { ...appJson, forms_data: updatedFormsData, form_version_ids: updatedVersionIds } as any,
+      data: { ...appJson, forms_data: updatedFormsData, form_version_ids: updatedVersionIds, ...reviewPatch } as any,
     });
     await markApplicationInProgressIfDraft(applicationId);
     setAppData((prev: any) => ({
       ...prev,
       status: prev?.status === 'draft' ? 'in_progress' : prev?.status,
-      data: { ...appJson, forms_data: updatedFormsData, form_version_ids: updatedVersionIds },
+      data: { ...appJson, forms_data: updatedFormsData, form_version_ids: updatedVersionIds, ...reviewPatch },
     }));
+  };
+
+  /** Saves the accepted declaration with the request so it is not asked again. */
+  const confirmReview = async () => {
+    setReviewOpen(false);
+    if (reviewAcknowledged) return;
+    if (!allFormsCompleted) {
+      toast.info('Complete all forms before continuing to payment.');
+      return;
+    }
+    const patch = reviewConfirmedPatch();
+    setReviewAckSession(true);
+    setAppData((prev: any) => (prev ? { ...prev, data: { ...(prev.data || {}), ...patch } } : prev));
+    if (!applicationId) return;
+    try {
+      await applicationDraftSave({ applicationId, data: patch as any });
+    } catch (err) {
+      // The acceptance still holds in this tab; it is asked again only in a new session.
+      console.warn('[PostLicenseApplicationForms] could not save review confirmation', err);
+    }
   };
 
   const handleFormSaveDraft = async (data: Record<string, any>, versionId: string | null) => {
@@ -636,7 +677,7 @@ export default function PostLicenseApplicationForms() {
 
             {!showReview && completedCount > 0 && !allFormsCompleted && (
               <div className="flex justify-end pt-4 border-t">
-                <Button size="lg" variant="outline" onClick={() => { setReviewAcknowledged(false); setShowReview(true); }}>
+                <Button size="lg" variant="outline" onClick={() => { setReviewOpen(false); setShowReview(true); }}>
                   <CheckCircle2 className="h-4 w-4 mr-2" /> Review Entered Data
                 </Button>
               </div>
@@ -646,7 +687,7 @@ export default function PostLicenseApplicationForms() {
               <div className="flex justify-end pt-4 border-t gap-2">
                 <Button data-rbac="application_management.edit"
                   size="lg"
-                  onClick={() => { setReviewAcknowledged(false); setShowReview(true); }}
+                  onClick={() => { setReviewOpen(false); setShowReview(true); }}
                   disabled={submitting}
                 >
                   <CheckCircle2 className="h-4 w-4 mr-2" /> Review Application
@@ -663,7 +704,7 @@ export default function PostLicenseApplicationForms() {
               </div>
             )}
 
-            {(allFormsCompleted || completedCount > 0) && showReview && !reviewAcknowledged && (
+            {(allFormsCompleted || completedCount > 0) && showReview && (!reviewAcknowledged || reviewOpen || !allFormsCompleted) && (
               <div className="space-y-4 pt-4 border-t">
                 <ApplicationReviewBuilder
                   templates={matchedTemplates.map(t => ({ id: t.id, name: t.name }))}
@@ -688,7 +729,10 @@ export default function PostLicenseApplicationForms() {
                   }}
                   title="Review Your Application"
                   description="Please review all entered information. Payment and final submission come next."
-                  onAcknowledge={() => setReviewAcknowledged(true)}
+                  acknowledged={reviewAcknowledged}
+                  acknowledgedAt={(appData as any)?.data?.review_confirmed_at || null}
+                  proceedLabel={reviewAcknowledged ? reviewForwardLabel(paymentReady) : 'Confirm & Proceed'}
+                  onAcknowledge={() => void confirmReview()}
                 />
                 <div className="flex justify-start">
                   <Button variant="outline" onClick={() => setShowReview(false)}>
@@ -699,7 +743,7 @@ export default function PostLicenseApplicationForms() {
             )}
 
             {/* Step 2 of review: payment, then final submission */}
-            {showReview && reviewAcknowledged && allFormsCompleted && (
+            {showReview && reviewAcknowledged && !reviewOpen && allFormsCompleted && (
               <div className="space-y-4 pt-4 border-t">
                 <Card className="border-primary/20 bg-primary/5">
                   <CardContent className="p-4 text-sm text-foreground">
@@ -722,7 +766,7 @@ export default function PostLicenseApplicationForms() {
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Button variant="outline" onClick={() => setReviewAcknowledged(false)}>
+                  <Button variant="outline" onClick={() => setReviewOpen(true)}>
                     <ArrowLeft className="h-4 w-4 mr-2" /> Back to Review
                   </Button>
                   <Button

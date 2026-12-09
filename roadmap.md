@@ -1,5 +1,72 @@
 # Roadmap
 
+## Reset link reported invalid / portal opened without sign-in (2026-12-09, follow-up)
+- [x] Valid reset link no longer shown as invalid when the link is read before the page loads; reset-link sessions never count as a portal sign-in. Unit tests and fixture browser checks passed.
+- [ ] Real emailed-link journey: waits on the user's retest (no real emails may be sent from here).
+
+## Password recovery return to sign-in (2026-12-09)
+- [x] Confirm Isha's Reset Password change is included; make both Forgot Password return buttons end recovery state and target Sign In, using one shared exit that verifies session removal.
+- [x] Twelve focused regressions passed; browser checked expired-link exit, replacement-link exit, both Forgot Password return buttons, login reload, and signed-out dashboard refusal. Controlled retained-session fixture was cleared before /login and remained cleared on reload; no runtime errors. Build OK. No real email, password change, or business record edits. Actual email-link round trip remains unverified; certification totals unchanged.
+
+## PayPal Checkout for application fees (plan approved 2026-12-08)
+Plan: `.lovable/plan/paypal-checkout-for-olras-fees-2026-12-08.md`. Milestones reported separately: QA simulation / real Sandbox verification / Live readiness.
+- [x] Database change 0089 applied: set-up versions, attempt binding (version, order, capture, locked charge and rate), XCD/USD 2.70 peg, confirmation states (received/applied/refused/held for Finance), reversal handling, sandbox-test start, QA-only simulation rule; undo script in `.lovable/reviews/payments/rollback-0089.sql`. Not yet exercised by any rolled-back or browser check.
+- [x] Server functions written (payment-gateway-admin, paypal-create-order, paypal-capture-order, paypal-reconcile-attempt, paypal-webhook, paypal-simulate) with shared PayPal rules and their automated checks. Not yet called from any screen; not yet exercised end to end.
+- [ ] PARKED (owner stopped at credit check-in, 2026-12-08): Payment Settings rewrite (still the display-only mock-up).
+- [ ] PARKED: applicant checkout screens - `LicenseePaymentPanel` and the New Application wizard still call the old "Pay Online" route, which now answers "Online payment is not available" for everyone except registered QA accounts on QA applications. Replace with Pay with PayPal / Simulate PayPal payment.
+- [ ] PARKED: payment detail and Finance views (order, capture, charge, rate, PayPal fee, simulated/test labels).
+- [ ] PARKED: rolled-back database proof of every rule, incl. saved-then-failed webhook applied exactly once and late completion cannot clear a hold.
+- [ ] PARKED: QA browser journey (simulation), both approval orders, single receipt/institution/notice under retry. Note: no application currently belongs to a registered QA account; the three QA-regulator applications belong to team accounts that are not QA identities.
+- [ ] PARKED: offline + Finance regression for post-licence services and penalties.
+- [ ] PARKED: hand-back report under three milestones + sandbox activation checklist; AGENTS.md rules for the gateway.
+- [ ] Real Sandbox capture + signed webhook — waits on PayPal sandbox credentials from the owner.
+- [ ] Live readiness — waits on live credentials and live webhook check.
+
+## Reset link resend (2026-12-08)
+- [x] A second reset request within 60 seconds is refused by the account service, but Forgot Password still said a new link was sent, so the tester reopened the already-used link. Resend now counts down, a refused request shows a wait notice, and the expired-link page explains single use. 4 tests, browser check with sending simulated; live email round trip is QA-pending.
+
+## Approval Send response delay (2026-12-08)
+- [x] Registration and intermediate application/return approvals waited for sequential notice delivery after committing the decision; retain notice work through the server runtime instead. Keep authorization, transitions, audits, recipients, editable wording and retry behavior unchanged.
+- [x] Thirty focused tests passed, including the real registration request handler with simulated slow delivery and refused approvals; all three services deployed to this draft, signed-out calls refused (401), preview build OK. No records changed or email sent.
+- [x] Rule: a saved approval must not wait for email delivery, and must never be reported successful before its decision is saved. Read the shared Send dialog, WorkflowPanel, usePerformAction, all three workflow services and final licence provisioning; dialog/page success still depends on the saved server result. Final application setup remains bounded and synchronous to preserve the returned licence/account details; its final notices use the same retained task. The provisioning worker still invokes that setup and certificate generation; no scheduler or provisioning behavior changed.
+- [ ] QA: on an existing controlled QA case, Approve → Send, confirm the dialog closes and the approved status reads back without waiting for notice delivery; measure final application licence/account setup separately. Do not approve existing business records or send real emails for this check.
+
+## Registration review and SLA date consistency (2026-12-08)
+- [x] Reuse the registration date formatter for SLA started/due/event timestamps and workflow active/terminal/pause history; no stored timestamps or deadline calculations changed.
+- [x] Ten focused date/SLA regressions passed; preview build OK. Code checked: registration list/submission/deadline already use named months; SLA evidence, progress deadline and active/completed/paused workflow history now use the same formatter. Total SLA displays durations only; history reads and SLA calculation hooks retain ISO instants and do not format dates. No records, permissions, settings or scheduled work changed. Signed-in registration review remains QA-pending.
+
+## Admin registration duplicate postcode (2026-12-08)
+- [x] Normalize legacy `postCode` and dynamic `postcode` to one display entry in both address sections; saved records and applicant forms unchanged.
+- [x] Five address regressions passed; preview build OK. Read applicant review/creation, legacy address input, submission service and institution Background Information; the latter also needed display-only postcode normalization. No background job participates in these displays. Signed-in admin read-back remains QA-pending.
+
+## Registration password timing and submit speed (2026-12-08)
+- [x] A password found in public breach lists is refused on Next of the step where it is entered (`knownWeakPassword.ts`, five-character fingerprint prefix only); a refusal at Submit returns the applicant to the password field. Browser check with a simulated list passed; 4 unit tests.
+- [x] `register-pre-licensee` sends the two submission notices after replying instead of before (deployed to this draft). Submit time not measured; no registration was submitted.
+
+## Supporting Documents download (2026-12-08)
+- [x] Supporting Documents saves authorized bytes under the original filename; download errors are shown and repeat clicks disabled while preparing the file.
+- [x] Read-through of registration attachment fields found a URL-only navigation fallback; it now fetches bytes and saves locally. Payment proof Download now saves bytes; its separate Preview still opens the image. No permissions, settings or stored records changed.
+- [x] Other stored-document paths checked in code: FormRenderer shared application/return/licence-action uploads, ApplicationDocumentsPanel, shared AttachmentList, DocumentList, DocumentStore/secureDownload, versioned DocumentGroupList/DocumentVersionHistoryDialog/documentVersioning, licence certificates and decision-document downloads already use local blob downloads. Registration file-access commands return authorized bytes; no server change or background download job is involved.
+- [x] Eight focused tests passed. Browser registration journey with simulated email/upload/access responses saved certificate.png (156 bytes, identical PNG bytes, original filename, no extra tab). Real private-file access and Safari/iOS checks remain unverified.
+
+## Registration verified-email and upload guidance (2026-12-08)
+- [x] Replace the obsolete verification instruction after success in every registration placement using the shared verification block.
+- [x] Supporting Documents security, helper and file picker now follow the selected document type; 111 registration tests passed and the browser verified verified-email wording and consistent PDF/JPG/PNG, 5 MB guidance with simulated email responses. Preview build OK; no upload or registration was submitted.
+
+## Registration duplicate verification and scrollbar (2026-12-08)
+- [x] Skip consecutive duplicate OTP stages; Supporting Documents retains independent fresh-upload verification and inline recovery.
+- [x] Restore the horizontal desktop step tracker with fully wrapping labels and active-step visibility.
+- [x] 19 focused tests passed; browser checked Step 3 → Supporting Documents, back navigation, desktop scrolling and 768/390/320px layouts with simulated email responses. Preview build OK; real email delivery was not tested.
+- [x] Read-through: new/update/legacy registration share the wizard; declaration-only OTP, account creation, form-only/full builder previews and server OTP/upload guards do not introduce consecutive duplicate screens. No records, settings, permissions or server rules changed.
+
+## Governance and Fit & Proper attachment presentation (2026-12-08)
+- [x] Follow-up: replaced Chrome-blocked native PDF iframe with PDF.js page rendering; 31 tests passed; Chrome rendered two pages, navigation and a nonempty PDF download; mobile had no horizontal overflow. Existing applicant read-back remains QA-pending.
+- [x] User-approved draft licence certificate PDF viewer replacement applied; HTML content preview, issuance and downloads unchanged. Controlled component test verifies generator input, viewer URL and download filename; final targeted suite 32/32 passed.
+- [x] Code review: application, post-licence, returns, Fit & Proper, licence-action, submitted-form and form-preview surfaces share FormRenderer. Registration opens a new tab; document lists/history download only (not this embedded-viewer failure). Draft certificate uses a separate native PDF iframe; HTML certificate preview is unaffected. File access checks remain unchanged; no background job or database change required.
+- [x] Share format-aware actions for single/multiple form uploads: preview PDF/images; prepare Office downloads with clear messaging and a direct Download file action.
+- [x] Targeted regressions: 28 passed; stored-version resolution, downloadable filename/authorized URL, refused access without cached-link fallback, PDF previews and form validation checked; preview build OK.
+- [ ] QA: sign in as an existing applicant, open Governance and Fit & Proper, download DOCX/XLSX and open locally; confirm PDF/JPG/PNG previews. Blocker: no authorized QA applicant session supplied; no real application or upload changed.
+
 ## Forced password-change preview failure (2026-12-07)
 - [x] Reproduce browser `Failed to fetch`; preflight returned `Access-Control-Allow-Origin: null` for the dynamic preview origin while production origins were accepted.
 - [x] Retain platform-hosted preview origins alongside the production allowlist; unknown origins remain refused; CORS regression 13/13 and preview build passed.
@@ -511,3 +578,18 @@
 - [ ] Batch 7 One consolidated regression (full suite, typecheck, build, lint baseline).
 - [ ] Tracker + workbook updated per batch (IDs unchanged; PASS only on QA browser evidence).
 - [ ] Remaining modules 09, 10, 12-15, 18 afterwards; module 11 Frozen.
+
+## Payment workflow end to end (approved 2026-12-07 14:10 UTC; plan: .lovable/plan/payment-workflow-end-to-end-2026-12-07.md)
+- [x] P1 Trace remaining paths (post-licence pay step, provisioning queue, notices, penalties).
+- [ ] P2 Gateway configuration: tables, commands, Payment Settings screen, key-saving function.
+- [ ] P3 Payment attempts: mode, gateway stamp, gateway status and Finance status kept separate.
+- [ ] P4 Offline: existing methods + wire transfer, proof before acceptance (application, post-licence, penalty).
+- [ ] P5 Online: provider-neutral start/confirm; unavailable until a provider is configured and tested.
+- [ ] P6 Submission eligibility rule in every entry point (separate from settlement and Finance verification).
+- [ ] P7 Finance review: Payment Details, Verify / Mark as Not Received, discrepancy hold on confirmed payments (no second charge), regulator scope.
+- [ ] P8 Institution creation only on approval + full Finance verification; exactly once.
+- [ ] P9 Notices (email + in-app, no duplicates) and history.
+- [ ] P10 Tests, browser journeys, evidence report, provider dependencies.
+- Status 2026-12-07 (stopped at the owner's credit check-in): database rules applied (0087, 0088) and checked in rolled-back runs, except the Finance decision by a regulator-scoped officer, which was refused in the test (likely the draft application carries no regulator) - investigate first. Offline dialog now submits the declaration after proof. NOT started: Payment Settings screen, key-saving and gateway functions, payer mode step (simulated Pay Online still on screens), verify-and-submit still asks for a completed payment, Finance review screen changes (old dialog still shows Reject), "Approved - Awaiting Payment Verification" label, penalty payments (no institution-facing penalty screen exists), unit tests, browser journeys, catalog.json entry for fee_management.verify_payment, AGENTS.md rule.
+
+- [x] Registration: unchecking "Same as Mailing Address" clears the copied address fields

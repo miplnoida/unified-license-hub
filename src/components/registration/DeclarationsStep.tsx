@@ -38,6 +38,7 @@ interface Props {
   updateMode?: boolean;
   /** Resolved email-verification placement (step id or 'before_submission'). */
   emailVerificationPlacement?: string;
+  onVerificationCodeSentChange?: (sent: boolean) => void;
 
 }
 
@@ -80,6 +81,7 @@ export function DeclarationsStep({
   captchaVisible = true,
   updateMode = false,
   emailVerificationPlacement = BEFORE_SUBMISSION_PLACEMENT,
+  onVerificationCodeSentChange,
 }: Props) {
 
   // Build effective declarations: use config if available, else hardcoded
@@ -135,7 +137,13 @@ export function DeclarationsStep({
     <div className="space-y-6">
       {/* Email OTP Verification — only when the configured placement is this stage */}
       {showEmailVerification && (
-        <EmailVerificationSection form={form} errors={errors} setField={setField} verificationEmail={verificationEmail} />
+        <EmailVerificationSection
+          form={form}
+          errors={errors}
+          setField={setField}
+          verificationEmail={verificationEmail}
+          onCodeSentChange={onVerificationCodeSentChange}
+        />
       )}
 
 

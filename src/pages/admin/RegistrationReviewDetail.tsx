@@ -22,6 +22,7 @@ import { useSectors, useSubSectors, useCategories } from '@/hooks/useMasterConfi
 import type { RegField, RegFormSchema } from '@/types/registrationForm';
 import { CollaborativeReview } from '@/components/collab-review/CollaborativeReview';
 import { formatDateTime } from '@/lib/datetime';
+import { registrationAddressDisplay, registrationAddressKey } from '@/lib/registrationAddressDisplay';
 
 const formatStatusLabel = (s: string) =>
   s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -241,7 +242,7 @@ export default function RegistrationReviewDetail() {
   };
 
   const buildAddress = (prefix: 'mailing' | 'physical') => {
-    const base: Record<string, any> = { ...(prefix === 'mailing' ? reg.mailing_address : reg.physical_address) || {} };
+    const base = registrationAddressDisplay(prefix === 'mailing' ? reg.mailing_address : reg.physical_address);
     const prefixUnderscore = `${prefix}_`;
     Object.entries(entityData).forEach(([k, v]) => {
       if (!k.startsWith(prefixUnderscore)) return;
@@ -249,7 +250,7 @@ export default function RegistrationReviewDetail() {
       const sub = k.slice(prefixUnderscore.length);
       const field = fieldByName.get(k);
       const resolved = field ? resolveReviewValue(field, v) : fallbackResolve(k, v);
-      if (resolved != null && resolved !== '') base[sub] = resolved;
+      if (resolved != null && resolved !== '') base[registrationAddressKey(sub)] = resolved;
     });
     return base;
   };

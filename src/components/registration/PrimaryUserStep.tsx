@@ -12,13 +12,9 @@ interface Props {
   updateMode?: boolean;
 }
 
-const PASSWORD_RULES = [
-  { label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
-  { label: 'Uppercase letter', test: (p: string) => /[A-Z]/.test(p) },
-  { label: 'Lowercase letter', test: (p: string) => /[a-z]/.test(p) },
-  { label: 'Number', test: (p: string) => /\d/.test(p) },
-  { label: 'Special character (!@#$...)', test: (p: string) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(p) },
-];
+import { PASSWORD_RULES } from '@/lib/registrationCredentials';
+import { CountryTelephoneInput } from './CountryTelephoneInput';
+import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 
 export function PrimaryUserStep({ form, errors, setField, updateMode = false }: Props) {
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
@@ -26,7 +22,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
 
   useEffect(() => {
     const v = form.email.trim().toLowerCase();
-    if (updateMode || !v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    if (updateMode || !v || !isValidEmailFormat(v)) {
       setEmailStatus('idle');
       return;
     }
@@ -64,8 +60,8 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
     return () => clearTimeout(timer);
   }, [form.username, updateMode]);
 
-  const emailValid = form.email ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) : null;
-  const phoneValid = form.telephone ? /^[+]?[\d\s\-()]{7,20}$/.test(form.telephone.trim()) : null;
+  const emailValid = form.email ? isValidEmailFormat(form.email) : null;
+  const emailError = errors.email || (emailValid === false ? 'Enter a valid email address, for example name@example.com' : undefined);
   const passwordsMatch = form.confirmPassword ? form.password === form.confirmPassword : null;
 
   const passwordChecks = useMemo(() => {
@@ -86,9 +82,10 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 pt-2">
           <div className="space-y-2">
-            <Label htmlFor="firstName">First Name *</Label>
+            <Label htmlFor="firstName">First Name <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <Input
               id="firstName"
+              maxLength={75}
               value={form.firstName}
               onChange={e => setField('firstName', e.target.value)}
               placeholder="Enter first name"
@@ -97,9 +94,10 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
             {errors.firstName && <p className="text-sm text-destructive">{errors.firstName}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="lastName">Last Name *</Label>
+            <Label htmlFor="lastName">Last Name <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <Input
               id="lastName"
+              maxLength={75}
               value={form.lastName}
               onChange={e => setField('lastName', e.target.value)}
               placeholder="Enter last name"
@@ -109,37 +107,33 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="telephone">Telephone *</Label>
-            <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="telephone"
-                type="tel"
+            <Label htmlFor="telephone">Telephone <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
+              <CountryTelephoneInput
+                label="Telephone"
+                country={form.telephone__phone_country}
+                onCountryChange={code => setField('telephone__phone_country', code)}
                 value={form.telephone}
-                onChange={e => setField('telephone', e.target.value)}
-                placeholder="+1 234 567 8900"
-                className={`pl-10 ${errors.telephone ? 'border-destructive' : ''}`}
+                onChange={value => setField('telephone', value)}
+                onBlur={() => undefined}
+                invalid={!!errors.telephone}
               />
-              {phoneValid !== null && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  {phoneValid ? <CheckCircle2 className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-destructive" />}
-                </div>
-              )}
-            </div>
             {errors.telephone && <p className="text-sm text-destructive">{errors.telephone}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email *</Label>
+            <Label htmlFor="email">Email <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="email"
+                maxLength={100}
                 type="email"
                 value={form.email}
                 onChange={e => setField('email', e.target.value)}
                 placeholder="name@company.com"
-                className={`pl-10 ${errors.email ? 'border-destructive' : ''}`}
+                aria-invalid={!!emailError}
+                aria-describedby={emailError ? 'primary-email-error' : undefined}
+                className={`pl-10 ${emailError ? 'border-destructive' : ''}`}
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
                 {emailStatus === 'checking' && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
@@ -150,11 +144,11 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
                 )}
               </div>
             </div>
-            {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
-            {!errors.email && emailStatus === 'taken' && (
+            {emailError && <p id="primary-email-error" className="text-sm text-destructive">{emailError}</p>}
+            {!emailError && emailStatus === 'taken' && (
               <p className="text-sm text-destructive">This email is already registered</p>
             )}
-            {!errors.email && emailStatus === 'available' && (
+            {!emailError && emailStatus === 'available' && (
               <p className="text-sm text-green-600">Email is available</p>
             )}
           </div>
@@ -171,6 +165,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="username"
+                maxLength={50}
                 value={form.username}
                 onChange={e => setField('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
                 placeholder="Choose a username (optional)"
@@ -189,11 +184,12 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
 
         {!updateMode && <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 pt-4">
           <div className="space-y-2">
-            <Label htmlFor="password">Password *</Label>
+            <Label htmlFor="password">Password <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="password"
+                maxLength={72}
                 type="password"
                 value={form.password}
                 onChange={e => setField('password', e.target.value)}
@@ -226,11 +222,12 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password *</Label>
+            <Label htmlFor="confirmPassword">Confirm Password <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="confirmPassword"
+                maxLength={72}
                 type="password"
                 value={form.confirmPassword}
                 onChange={e => setField('confirmPassword', e.target.value)}

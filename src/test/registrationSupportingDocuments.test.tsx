@@ -1,0 +1,89 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { DocumentsStep } from '@/components/registration/DocumentsStep';
+import { EmailVerificationSection } from '@/components/registration/EmailVerificationSection';
+import type { RegistrationFormData } from '@/hooks/useRegistrationForm';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn(), info: vi.fn() } }));
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    functions: { invoke: vi.fn() },
+    storage: { from: vi.fn() },
+  },
+}));
+
+const emptyDocumentsProps = {
+  documents: [],
+  onAddDocument: vi.fn(),
+  onRemoveDocument: vi.fn(),
+  errors: {},
+};
+
+describe('registration verification and document guidance', () => {
+  it('rejects WebP before uploading even when document configuration allows it', () => {
+    render(<DocumentsStep {...emptyDocumentsProps} documentTypes={[
+      { label: 'Certificate', required: true, allowedTypes: ['.pdf', '.png', '.WEBP', 'image/webp', 'webp'], maxSizeMB: 5 },
+    ]} />);
+    const input = document.querySelector<HTMLInputElement>('#doc-upload');
+    if (!input) throw new Error('Missing upload input');
+    for (const file of [
+      new File(['image'], 'photo.webp', { type: 'image/webp' }),
+      new File(['image'], 'photo.WEBP', { type: '' }),
+      new File(['image'], 'photo.png', { type: 'image/webp' }),
+    ]) fireEvent.change(input, { target: { files: [file] } });
+    expect(toast.error).toHaveBeenCalledWith('Invalid file type. Allowed: .pdf, .png');
+    expect(supabase.storage.from).not.toHaveBeenCalled();
+    expect(emptyDocumentsProps.onAddDocument).not.toHaveBeenCalled();
+  });
+
+  it('replaces the verification instruction after the email is verified', () => {
+    const form = { email: 'person@example.com', emailVerified: true } as RegistrationFormData;
+    render(
+      <EmailVerificationSection
+        form={form}
+        errors={{}}
+        setField={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Your email address has been successfully verified.')).toBeInTheDocument();
+    expect(screen.queryByText('Verify your email address to proceed with registration.')).not.toBeInTheDocument();
+    expect(screen.getByText('Email Verified')).toBeInTheDocument();
+  });
+
+  it('uses the selected document type rules in every message and the file picker', async () => {
+    render(
+      <DocumentsStep
+        {...emptyDocumentsProps}
+        documentTypes={[
+          { label: 'Certificate', required: true, allowedTypes: ['.pdf', '.jpg', '.png'], maxSizeMB: 5, visible: true },
+          { label: 'Financial statements', required: false, allowedTypes: ['.xlsx', '.csv'], maxSizeMB: 20, visible: true },
+        ]}
+      />,
+    );
+
+    const certificateRules = 'Accepted formats: PDF, JPG, PNG • Maximum file size: 5 MB per file.';
+    expect(screen.getAllByText(certificateRules)).toHaveLength(2);
+    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.pdf,.jpg,.png');
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Financial statements' } });
+    const statementRules = 'Accepted formats: XLSX, CSV • Maximum file size: 20 MB per file.';
+    expect(screen.getAllByText(statementRules)).toHaveLength(2);
+    expect(screen.queryByText(certificateRules)).not.toBeInTheDocument();
+    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.xlsx,.csv');
+
+    fireEvent.click(screen.getByRole('button', { name: /Security & file scanning/i }));
+    await waitFor(() => expect(screen.getAllByText(statementRules)).toHaveLength(3));
+  });
+
+  it('keeps the default guidance aligned with the default upload validation', () => {
+    render(<DocumentsStep {...emptyDocumentsProps} />);
+
+    const defaultRules = 'Accepted formats: PDF, JPG, JPEG, PNG • Maximum file size: 5 MB per file.';
+    expect(screen.getAllByText(defaultRules)).toHaveLength(2);
+    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.pdf,.jpg,.jpeg,.png');
+  });
+});

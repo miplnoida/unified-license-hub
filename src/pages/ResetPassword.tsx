@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { nextStepForPasswordLink, type PasswordLinkResult } from '@/lib/passwordLinkOutcome';
+import { RESET_LINK_USED_OR_EXPIRED_MESSAGE } from '@/lib/passwordResetResend';
+import { isEmailedLinkSession, leavePasswordRecovery } from '@/lib/passwordRecoveryExit';
 import { toast } from 'sonner';
 import { Lock, ShieldCheck, AlertTriangle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { LandingNav } from '@/components/landing/LandingNav';
 
 export default function ResetPassword() {
-  const navigate = useNavigate();
   const [recoveryReady, setRecoveryReady] = useState(false);
   const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState('');
@@ -20,10 +20,14 @@ export default function ResetPassword() {
   const [done, setDone] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const linkHasError = Boolean(query.get('error') || hash.get('error') || query.get('error_description') || hash.get('error_description'));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
+      if (!linkHasError && event === 'PASSWORD_RECOVERY' && session) {
         setRecoveryReady(true);
         setChecking(false);
       }
@@ -36,13 +40,11 @@ export default function ResetPassword() {
     // Establish the recovery session explicitly for (2) and (3), and surface
     // provider errors instead of silently showing "invalid link".
     (async () => {
-      const query = new URLSearchParams(window.location.search);
-      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       const errorDescription = query.get('error_description') ?? hash.get('error_description');
       const code = query.get('code');
       const tokenHash = query.get('token_hash') ?? hash.get('token_hash');
 
-      if (errorDescription) {
+      if (linkHasError) {
         console.warn('[ResetPassword] recovery link error:', errorDescription);
         setChecking(false);
         return;
@@ -51,19 +53,33 @@ export default function ResetPassword() {
       if (code) {
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         if (error) console.warn('[ResetPassword] code exchange failed:', error.message);
+        setRecoveryReady(!error);
       } else if (tokenHash) {
         const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
         if (error) console.warn('[ResetPassword] token verification failed:', error.message);
+        setRecoveryReady(!error);
+      } else {
+        // The sign-in client reads the link and clears it from the address as the app starts,
+        // which can happen before this page loads. A stored reset-link session is then the
+        // only sign that a valid link was opened, so do not report it as invalid.
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session && (hash.get('type') === 'recovery' || isEmailedLinkSession(session))) setRecoveryReady(true);
       }
-
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) setRecoveryReady(true);
       setChecking(false);
     })();
 
     return () => subscription.unsubscribe();
   }, []);
 
+  const leaveRecovery = async (destination: '/login' | '/forgot-password') => {
+    setLeaving(true);
+    try {
+      await leavePasswordRecovery(destination);
+    } catch {
+      setLeaving(false);
+      toast.error('Unable to end the password-reset session. Please try again.');
+    }
+  };
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,14 +149,14 @@ export default function ResetPassword() {
                 </div>
                 <CardTitle className="text-2xl font-bold">Invalid or Expired Link</CardTitle>
                 <CardDescription>
-                  This password reset link is no longer valid. Please request a new one.
+                  {RESET_LINK_USED_OR_EXPIRED_MESSAGE}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button className="w-full" onClick={() => navigate('/forgot-password')}>
+                <Button className="w-full" disabled={leaving} onClick={() => void leaveRecovery('/forgot-password')}>
                   Request New Link
                 </Button>
-                <Button variant="ghost" className="w-full" onClick={() => navigate('/')}>
+                <Button variant="ghost" className="w-full" disabled={leaving} onClick={() => void leaveRecovery('/login')}>
                   <ArrowLeft className="mr-2 h-4 w-4" /> Back to Sign In
                 </Button>
               </CardContent>
@@ -214,7 +230,7 @@ export default function ResetPassword() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button className="w-full" onClick={() => navigate('/')}>Sign In</Button>
+                <Button className="w-full" disabled={leaving} onClick={() => void leaveRecovery('/login')}>Sign In</Button>
               </CardContent>
             </>
           )}

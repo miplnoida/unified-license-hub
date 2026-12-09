@@ -5,6 +5,8 @@ export interface ValidationRules {
   maxLength?: number;
   min?: number;
   max?: number;
+  /** Number/decimal fields: explicit choice on negative values (see numberSign.ts for the default). */
+  allowNegative?: boolean;
   pattern?: string;
   patternMessage?: string;
   /** Email fields only: applicant must complete OTP verification of the address. */

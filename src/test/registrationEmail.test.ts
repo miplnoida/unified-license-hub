@@ -6,6 +6,7 @@ import {
   resolveRegistrationLastName,
   resolveRegistrationApplicantName,
   isValidEmail,
+  registrationPasswordProblem,
 } from '@/lib/registrationEmail';
 import type { RegFormSchema } from '@/types/registrationForm';
 
@@ -247,3 +248,39 @@ describe('resolveRegistrationApplicantName', () => {
   });
 });
 
+
+describe('registrationPasswordProblem', () => {
+  const credentials: RegFormSchema = [
+    { id: 'a', title: 'Applicant', rows: [{ id: 'r0', columns: [{ span: 12, field: { id: 'n', type: 'text', label: 'Applicant Name', fieldName: 'applicant_name', required: true } }] }] },
+    {
+      id: 'b',
+      title: 'Principal Point of Contact',
+      rows: [{
+        id: 'r1',
+        columns: [
+          { span: 6, field: { id: 'p', type: 'password', label: 'Password', fieldName: 'password', required: true } },
+          { span: 6, field: { id: 'c', type: 'confirm_password', label: 'Confirm Password', fieldName: 'confirm_password', required: true } },
+        ],
+      }],
+    },
+  ] as RegFormSchema;
+
+  it('accepts a password that equals its confirmation', () => {
+    expect(registrationPasswordProblem({ password: 'Harbour#2026x', confirm_password: 'Harbour#2026x' }, credentials)).toBeNull();
+  });
+
+  it('refuses a password changed after it was confirmed and points at its step', () => {
+    expect(registrationPasswordProblem({ password: 'Harbour#2026y', confirm_password: 'Harbour#2026x' }, credentials))
+      .toEqual({ fieldName: 'confirm_password', stepIndex: 1, message: 'Passwords do not match' });
+  });
+
+  it('refuses a password with no confirmation and treats spaces and case as different', () => {
+    expect(registrationPasswordProblem({ password: 'Harbour#2026x' }, credentials)?.fieldName).toBe('confirm_password');
+    expect(registrationPasswordProblem({ password: 'Harbour#2026x ', confirm_password: 'Harbour#2026x' }, credentials)).not.toBeNull();
+    expect(registrationPasswordProblem({ password: 'harbour#2026x', confirm_password: 'Harbour#2026x' }, credentials)).not.toBeNull();
+  });
+
+  it('has nothing to compare when the form has no confirmation box', () => {
+    expect(registrationPasswordProblem({ password: 'Harbour#2026x' }, [credentials[0]] as RegFormSchema)).toBeNull();
+  });
+});

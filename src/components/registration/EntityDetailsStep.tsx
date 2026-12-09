@@ -89,8 +89,9 @@ export function EntityDetailsStep({
             <Label htmlFor="registrationNumber">Business Registration Number</Label>
             <Input
               id="registrationNumber"
+              maxLength={50}
               value={form.registrationNumber}
-              onChange={e => setField('registrationNumber', e.target.value)}
+              onChange={e => setField('registrationNumber', e.target.value.replace(/^\s*-+/, ''))}
               placeholder="Enter registration number"
               className={errors.registrationNumber ? 'border-destructive' : ''}
             />
@@ -119,6 +120,7 @@ export function EntityDetailsStep({
                 </Label>
                 <Input
                   id={cf.key}
+                  maxLength={100}
                   type={cf.key.includes('date') ? 'date' : 'text'}
                   value={form.entitySpecificData[cf.key] || ''}
                   onChange={e => setEntityField(cf.key, e.target.value)}

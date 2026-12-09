@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
 import { bindingAccepts, bindingHash } from "../_shared/registrationBinding.ts";
+import { validRegistrationEmail } from '../_shared/registrationEmailFormat.ts';
 import { recordSecondFactor, sessionBindingFromClaims, type SessionBinding } from "../_shared/secondFactor.ts";
 markPublicFunction('Public OTP verification for registration flow');
 
@@ -61,6 +62,12 @@ Deno.serve(async (req) => {
     }
 
     const normalizedEmail = binding ? binding.email : String(email).trim().toLowerCase();
+
+    if (!binding && !validRegistrationEmail(email)) {
+      return new Response(JSON.stringify({ error: GENERIC_CODE_ERROR, verified: false }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     if (checkOnly) {
       let verifiedQuery = supabaseAdmin

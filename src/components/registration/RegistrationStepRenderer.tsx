@@ -27,6 +27,11 @@ import { validateFile, ACCEPT_STRING } from '@/lib/secureFileUpload';
 import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/components/registration/AttachmentDisplay';
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
+import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
+import { phoneCountryKey, passwordError } from '@/lib/registrationCredentials';
+import { CountryTelephoneInput } from './CountryTelephoneInput';
+import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
+import { registrationMaxLength, registrationTypingNote, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 
 /** Optional context that enables versioned uploads for `file` fields.
  * When provided, uploaded documents are recorded in `document_groups` /
@@ -93,9 +98,22 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
         }
       }
     }
+    if (!sameAsMailing && previousSameAsMailing.current) {
+      // Unchecked: clear what the option filled in, so a different address can
+      // be typed. A value that no longer matches the mailing address is kept.
+      for (const f of allFields) {
+        const physName = f.fieldName;
+        if (!physName || !physName.startsWith('physical_')) continue;
+        const mailingVal = data[`mailing_${physName.slice('physical_'.length)}`];
+        const physVal = data[physName];
+        if (physVal !== undefined && physVal !== null && physVal !== '' && physVal === mailingVal) {
+          onChange(physName, '');
+        }
+      }
+    }
     previousSameAsMailing.current = sameAsMailing;
     // Intentionally exclude `data` from deps to avoid a copy loop; we only
-    // want to act on the false→true edge of the checkbox.
+    // want to act on the edges of the checkbox.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sameAsMailing, hasSameAsMailingField]);
 
@@ -183,7 +201,8 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
                       variant="ghost"
                       size="sm"
                       className="text-destructive hover:text-destructive"
-                      onClick={() => {
+                      onClick={async () => {
+                        if (!(await confirmRowRemoval(`${step.repeatLabel || step.title} ${i + 1}`))) return;
                         // Drop saved values for this entry, then decrement count.
                         const baseNames = allFields.map(f => f.fieldName);
                         for (const name of baseNames) {
@@ -364,7 +383,9 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     }
   };
 
+  const [leftField, setLeftField] = useState(false);
   const handleBlur = (val: unknown) => {
+    setLeftField(true);
     onBlur?.(field.fieldName, val, field);
   };
 
@@ -427,6 +448,11 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     ? { ...configuredEmailSettings, requireVerification: false }
     : configuredEmailSettings;
 
+  const typingNote = !readOnly && ['text', 'email', 'phone', 'textarea', 'password', 'confirm_password'].includes(effectiveType)
+    ? ((effectiveType === 'password' && leftField ? passwordError(value) : null)
+      ?? registrationTypingNote({ ...field, type: effectiveType }, value, leftField))
+    : null;
+
   switch (effectiveType) {
     case 'email':
       if (!readOnly && (emailSettings.requireVerification || emailSettings.requireUniqueness)) {
@@ -439,7 +465,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
             settings={emailSettings}
             placeholder={field.placeholder}
             disabled={readOnly}
-            invalid={!!error}
+            invalid={!!error || !!typingNote}
             ownEmail={typeof allData?.__ownEmail === 'string' ? allData.__ownEmail : null}
           />
         );
@@ -452,26 +478,30 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <Input
           type={effectiveType === 'email' ? 'email' : (effectiveType === 'password' || effectiveType === 'confirm_password') ? 'password' : 'text'}
+          maxLength={registrationMaxLength({ ...field, type: effectiveType })}
           value={strValue}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}
           placeholder={field.placeholder}
           disabled={readOnly}
           autoComplete={(effectiveType === 'password' || effectiveType === 'confirm_password') ? 'new-password' : undefined}
-          className={error ? 'border-destructive' : ''}
+          aria-invalid={!!error || (effectiveType === 'email' && !!typingNote)}
+          className={error || (effectiveType === 'email' && typingNote) ? 'border-destructive' : ''}
         />
       );
       break;
     case 'phone':
       input = (
-        <Input
-          type="tel"
+        <CountryTelephoneInput
+          label={field.label}
+          maxLength={registrationMaxLength({ ...field, type: 'phone' })}
+          country={allData[phoneCountryKey(field.fieldName)]}
+          onCountryChange={code => onChange(phoneCountryKey(field.fieldName), code)}
           value={strValue}
-          onChange={e => handleChange(e.target.value)}
-          onBlur={e => handleBlur(e.target.value)}
-          placeholder={field.placeholder || '+1 (555) 123-4567'}
+          onChange={handleChange}
+          onBlur={handleBlur}
           disabled={readOnly}
-          className={error ? 'border-destructive' : ''}
+          invalid={!!error}
         />
       );
       break;
@@ -479,9 +509,13 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <Input
           type="number"
+          min={allowsNegativeNumber(field) ? undefined : 0}
+          onKeyDown={allowsNegativeNumber(field) ? undefined : blockMinusKey}
           value={strValue}
           onChange={e => {
             const raw = e.target.value;
+            if (!allowsNegativeNumber(field) && raw.trim().startsWith('-')) return;
+            if (raw.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
             if (raw === '' || raw === '-') handleChange(raw);
             else {
               const num = parseInt(raw, 10);
@@ -510,6 +544,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     case 'textarea':
       input = (
         <Textarea
+          maxLength={registrationMaxLength({ ...field, type: 'textarea' })}
           value={strValue}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}
@@ -609,6 +644,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <div className="flex items-center gap-2">
           <Checkbox
+            aria-label={field.label}
             checked={value === true || value === 'true'}
             onCheckedChange={v => handleChange(v)}
             disabled={readOnly}
@@ -710,6 +746,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       input = (
         <Input
           type="text"
+          maxLength={registrationMaxLength(field)}
           value={strValue}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}
@@ -726,6 +763,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
       {input}
       {field.helpText && <p className="text-xs text-muted-foreground">{field.helpText}</p>}
       {error && <p className="text-xs text-destructive">{error}</p>}
+      {!error && typingNote && <p className="text-xs text-destructive" role="alert">{typingNote}</p>}
     </div>
   );
 }
@@ -869,6 +907,7 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
   };
 
   const handleRemove = async () => {
+    if (!(await confirmFileRemoval(fileData?.name))) return;
     if (fileData?.path) {
       try {
         await supabase.storage.from('secure-documents').remove([fileData.path]);
