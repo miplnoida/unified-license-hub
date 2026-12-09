@@ -968,6 +968,7 @@ export function FormRenderer({
               placeholder={field.placeholder}
               disabled={readOnly}
               invalid={!!error}
+              formError={error}
               ownEmail={(initialData?.[field.fieldName] as string | undefined) ?? null}
             />
           );

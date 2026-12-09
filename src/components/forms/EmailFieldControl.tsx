@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import {
   EMAIL_ALREADY_IN_USE_MESSAGE,
+  emailStatusRepeatsFormError,
   isValidEmailValue,
   type EmailFieldSettings,
 } from '@/lib/emailFieldConfig';
@@ -33,6 +34,8 @@ interface Props {
   placeholder?: string;
   disabled?: boolean;
   invalid?: boolean;
+  /** Error the form itself prints under this field, so the control never repeats it. */
+  formError?: string | null;
   /** Record's own current email in edit mode — excluded from the uniqueness check. */
   ownEmail?: string | null;
 }
@@ -52,6 +55,7 @@ export function EmailFieldControl({
   placeholder,
   disabled,
   invalid,
+  formError,
   ownEmail,
 }: Props) {
   const normalized = (value || '').trim().toLowerCase();
@@ -205,7 +209,7 @@ export function EmailFieldControl({
 
       {!invalid && !!value && !valid && <p className="text-xs text-destructive" role="alert">Enter a valid email address with a recognized domain ending, for example name@example.com</p>}
 
-      {settings.requireUniqueness && valid && !isOwnEmail && (
+      {settings.requireUniqueness && valid && !isOwnEmail && !emailStatusRepeatsFormError(unique, formError) && (
         <p
           className={`text-xs ${unique === 'taken' ? 'text-destructive' : 'text-muted-foreground'}`}
           data-testid="email-uniqueness-status"

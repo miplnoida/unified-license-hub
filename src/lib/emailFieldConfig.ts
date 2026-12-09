@@ -49,6 +49,22 @@ export const EMAIL_ALREADY_IN_USE_MESSAGE =
   'This email address is already in use. Please use a different address.';
 export const EMAIL_UNIQUENESS_CHECKING_MESSAGE = 'Checking email availability…';
 
+/**
+ * True when the form's own error under the field already tells the applicant
+ * what the control's availability line would say. The control then stays
+ * silent, so the same refusal is never printed twice under one email box.
+ */
+export function emailStatusRepeatsFormError(
+  unique: 'idle' | 'checking' | 'available' | 'taken',
+  formError?: string | null,
+): boolean {
+  const shown = (formError || '').trim();
+  if (!shown) return false;
+  if (unique === 'taken') return /already (in use|registered)/i.test(shown);
+  if (unique === 'checking') return shown === EMAIL_UNIQUENESS_CHECKING_MESSAGE;
+  return false;
+}
+
 export const EMAIL_PATTERN = EMAIL_FORMAT;
 
 export function isValidEmailValue(value: unknown): boolean {
