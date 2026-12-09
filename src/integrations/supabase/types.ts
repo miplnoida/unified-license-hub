@@ -60358,6 +60358,7 @@ export type Database = {
       }
       branch_form_version: { Args: { _version_id: string }; Returns: Json }
       build_workflow_snapshot: { Args: { _workflow_id: string }; Returns: Json }
+      business_today: { Args: Record<PropertyKey, never>; Returns: string }
       business_type_set_status: {
         Args: { _id: string; _reason: string; _status: string }
         Returns: undefined
@@ -60380,6 +60381,7 @@ export type Database = {
         }
         Returns: string
       }
+      business_utc_offset: { Args: Record<PropertyKey, never>; Returns: string }
       can_access_review_entity: {
         Args: { _entity_id: string; _entity_type: string; _user_id: string }
         Returns: boolean
@@ -65754,6 +65756,10 @@ export type Database = {
         Returns: Json
       }
       form_schema_contains_field: { Args: { _schema: Json }; Returns: boolean }
+      form_template_awaiting_start: {
+        Args: { _template_id: string }
+        Returns: boolean
+      }
       form_version_sections: { Args: { _version_id: string }; Returns: Json }
       fp_appeal_assign_committee: {
         Args: { _appeal_id: string; _committee_id: string }

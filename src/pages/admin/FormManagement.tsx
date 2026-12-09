@@ -25,6 +25,8 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { authorizedAction } from '@/lib/rbac/authorizedAction';
+import { useSiteSettings } from '@/contexts/SiteSettingsContext';
+import { businessDateStartIso, businessToday, isStartDateRefusal, startDateError, START_DATE_PAST_MESSAGE } from '@/lib/formStartDate';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   published: 'default', draft: 'secondary', archived: 'outline',
@@ -94,6 +96,11 @@ export default function FormManagement() {
     open: boolean; title: string; description: React.ReactNode;
   }>({ open: false, title: '', description: '' });
   const [publishEffectiveFrom, setPublishEffectiveFrom] = useState('');
+  // Refusal returned by the server for the start date; cleared on any edit.
+  const [startDateRefused, setStartDateRefused] = useState(false);
+  const businessTimezone = useSiteSettings().general.timezone;
+  const publishStartDateError =
+    startDateError(publishEffectiveFrom, businessTimezone) ?? (startDateRefused ? START_DATE_PAST_MESSAGE : null);
 
   // Defensive: remove any stale SweetAlert2 backdrop on unmount, route change,
   // or tab change. Prevents click/scroll being blocked if a legacy modal lingers.
@@ -310,6 +317,7 @@ export default function FormManagement() {
   const requestStatusChange = (template: FormTemplate, newStatus: string) => {
     if (newStatus === template.status) return;
     setPublishEffectiveFrom('');
+    setStartDateRefused(false);
     // Defer so the Select dropdown closes/releases its overlay before the
     // AlertDialog mounts — prevents stacked Radix portals/backdrop conflicts.
     requestAnimationFrame(() => {
@@ -320,6 +328,7 @@ export default function FormManagement() {
 
   const confirmStatusChange = async () => {
     const { id, newStatus } = statusDialog;
+    if (newStatus === 'published' && publishStartDateError) return;
     if (newStatus === 'published') {
       try {
         await authorizedAction('form_management', 'publish', { id });
@@ -333,7 +342,7 @@ export default function FormManagement() {
         id,
         status: newStatus,
         effective_from: newStatus === 'published' && publishEffectiveFrom
-          ? new Date(`${publishEffectiveFrom}T00:00:00Z`).toISOString()
+          ? businessDateStartIso(publishEffectiveFrom, businessTimezone)
           : null,
       },
       {
@@ -343,6 +352,12 @@ export default function FormManagement() {
           setStatusDialog((prev) => ({ ...prev, open: false }));
         },
         onError: (err: any) => {
+          // The server's start-date refusal belongs under the field; the
+          // dialog stays open with the admin's entry intact.
+          if (isStartDateRefusal(err)) {
+            setStartDateRefused(true);
+            return;
+          }
           toast.error(err?.message ? `Failed to update status: ${err.message}` : 'Failed to update status.');
         },
       }
@@ -639,8 +654,17 @@ export default function FormManagement() {
                       id="publish-effective-from"
                       type="date"
                       value={publishEffectiveFrom}
-                      onChange={(e) => setPublishEffectiveFrom(e.target.value)}
+                      min={businessToday(businessTimezone)}
+                      aria-invalid={!!publishStartDateError}
+                      aria-describedby={publishStartDateError ? 'publish-effective-from-error' : undefined}
+                      className={publishStartDateError ? 'border-destructive focus-visible:ring-destructive' : undefined}
+                      onChange={(e) => { setPublishEffectiveFrom(e.target.value); setStartDateRefused(false); }}
                     />
+                    {publishStartDateError && (
+                      <p id="publish-effective-from-error" role="alert" className="text-sm text-destructive">
+                        {publishStartDateError}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">Leave empty to start today.</p>
                   </div>
                 )}
@@ -651,7 +675,7 @@ export default function FormManagement() {
             <AlertDialogCancel disabled={updateStatusMutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); confirmStatusChange(); }}
-              disabled={updateStatusMutation.isPending}
+              disabled={updateStatusMutation.isPending || (statusDialog.newStatus === 'published' && !!publishStartDateError)}
             >
               {updateStatusMutation.isPending ? (
                 <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Updating…</>
