@@ -166,8 +166,36 @@ Deno.serve(async (req) => {
     // which computes them in-memory from the same `prudential_ratios`
     // configuration during the authoritative post-submit pass. No ratio value is
     // recalculated, re-derived or persisted here.
-    const suppliedRatios: Array<{ ratio_key: string; value: number | null; null_reason?: string | null }> =
-      Array.isArray(body.ratios) ? body.ratios : [];
+    // RET-14 / SEC-12: ratio values are never taken from the caller. They are read from the stored metric
+    // values of the current-model filing linked to this return (accepted version first, else the latest
+    // submitted one), matched to the ratio configuration by code. Missing values stay empty with a reason.
+    const suppliedRatios: Array<{ ratio_key: string; value: number | null; null_reason?: string | null }> = [];
+    {
+      const { data: linked } = await admin.from("return_filings")
+        .select("id, accepted_version_id").eq("legacy_return_filed_id", return_id).maybeSingle();
+      let versionId: string | null = linked?.accepted_version_id ?? null;
+      if (linked && !versionId) {
+        const { data: v } = await admin.from("return_filing_versions").select("id")
+          .eq("return_filing_id", linked.id).in("status", ["SUBMITTED", "UNDER_REVIEW", "ACCEPTED"])
+          .order("version_number", { ascending: false }).limit(1).maybeSingle();
+        versionId = v?.id ?? null;
+      }
+      if (versionId) {
+        const { data: vals, error: valErr } = await admin.from("return_metric_values")
+          .select("value_numeric, availability, availability_reason, regulatory_metrics(code)")
+          .eq("return_filing_version_id", versionId);
+        if (valErr) return json({ error: `Metric lookup failed: ${valErr.message}` }, 500);
+        for (const v of (vals ?? []) as any[]) {
+          const code = v.regulatory_metrics?.code;
+          if (!code) continue;
+          suppliedRatios.push({
+            ratio_key: String(code).toLowerCase(),
+            value: v.availability === "AVAILABLE" ? Number(v.value_numeric) : null,
+            null_reason: v.availability === "AVAILABLE" ? null : (v.availability_reason ?? "Not available for this period"),
+          });
+        }
+      }
+    }
 
     const [{ data: breachRows = [] }, { data: cfgRatios = [] }] = await Promise.all([
       admin.from("v_prudential_current_breaches").select("*").eq("return_id", return_id).order("detected_at", { ascending: false }),
@@ -177,12 +205,13 @@ Deno.serve(async (req) => {
     // Value per ratio_key, exactly as computed by the canonical evaluator.
     const latestByKey = new Map<string, any>();
     for (const r of suppliedRatios) if (r?.ratio_key && !latestByKey.has(r.ratio_key)) latestByKey.set(r.ratio_key, r);
+    const NO_VALUE = { value: null, null_reason: "No calculated value for this ratio in the submitted return" };
 
     // Assemble ratio inputs merged with config metadata
     const cfgByKey = new Map<string, any>((cfgRatios as any[]).map((c) => [c.ratio_key, c]));
     const ratios: RatioInput[] = [];
     for (const cfg of cfgRatios as any[]) {
-      const latest = latestByKey.get(cfg.ratio_key);
+      const latest = latestByKey.get(String(cfg.ratio_key).toLowerCase()) ?? NO_VALUE;
       ratios.push({
         ratio_key: cfg.ratio_key,
         label: cfg.label,
@@ -307,15 +336,19 @@ Deno.serve(async (req) => {
     }).select("*").single();
     if (insErr) return json({ error: insErr.message }, 500);
 
-    // Audit
-    try {
-      await admin.rpc("log_compliance_audit_as_actor", {
+    // Audit (AUD-01): mandatory. Without an audit record the analysis is removed and the call fails.
+    {
+      const { error: auditErr } = await admin.rpc("log_compliance_audit_as_actor", {
         _actor_id: actor.id, _action_type: "UPDATE", _object_type: "return", _object_id: return_id,
         _before_value: null, _after_value: null, _justification: null, _ai_model_version: null,
         _ip_address: null, _user_agent: null,
         _metadata: { action: "ANALYSIS_GENERATED", analysis_id: inserted.id, health_score, ai_error },
       });
-    } catch (_) { /* audit optional */ }
+      if (auditErr) {
+        await admin.from("return_consolidated_analysis").delete().eq("id", inserted.id);
+        return json({ error: "The analysis could not be audited and was not saved", code: "AUDIT_FAILED" }, 500);
+      }
+    }
 
     // Notifications: analysis_complete always; escalation on red or low health
     const hasRed = heatmap.some((h) => h.risk_level === "red") || (early_warnings.some((w) => w.level === "red"));

@@ -77,21 +77,15 @@ Deno.serve(async (req) => {
     for (const lic of licensees ?? []) {
       const eid = (lic as any).id as string;
 
-      // Prudential breaches: first collect the entity's return ids, then count
-      // unacknowledged breaches against them. This avoids a foreignTable OR
-      // filter combined with head:true, which does not return a reliable count.
-      const { data: entityReturnRows } = await supabase.from('returns_filed')
-        .select('id')
-        .or(`entity_id.eq.${eid},on_behalf_of_licensee_id.eq.${eid}`);
-      const entityReturnIds = (entityReturnRows ?? []).map((r: any) => r.id);
-      let breachCount = 0;
-      if (entityReturnIds.length > 0) {
-        const { count } = await supabase.from('v_prudential_current_breaches')
-          .select('id', { count: 'exact', head: true })
-          .is('acknowledged_at', null)
-          .in('return_id', entityReturnIds);
-        breachCount = count ?? 0;
-      }
+      // PRU-19: canonical breaches carry the entity directly (their legacy return_id is empty), so they
+      // are counted by entity. Only unacknowledged breach-level rows count; warnings do not.
+      const { count: breachRows, error: breachErr } = await supabase.from('v_prudential_current_breaches')
+        .select('id', { count: 'exact', head: true })
+        .eq('entity_id', eid)
+        .eq('level', 'breach')
+        .is('acknowledged_at', null);
+      if (breachErr) throw breachErr;
+      const breachCount = breachRows ?? 0;
 
       // Fetch remaining signal counts in parallel.
       const [complaintsR, overdueR, enforcementR, findingsR, rolesR] = await Promise.all([

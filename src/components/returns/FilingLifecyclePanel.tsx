@@ -50,6 +50,7 @@ const EXT_STATUS_LABELS: Record<string, string> = {
 
 export function FilingLifecyclePanel({
   audience, filingId, versionId, periodId, originalDueDate, effectiveDueDate, requests = [], canAct = true,
+  canPrepare,
 }: {
   audience: 'REGULATOR' | 'ENTITY';
   filingId: string;
@@ -58,8 +59,18 @@ export function FilingLifecyclePanel({
   originalDueDate?: string | null;
   effectiveDueDate?: string | null;
   requests?: LifecycleRequest[];
+  /**
+   * Regulator: whether the staff member may act on this filing at all.
+   * Entity: the membership `submit` capability (extension, amendment, evidence withdrawal).
+   */
   canAct?: boolean;
+  /** Entity only: the `prepare_filing` capability (evidence upload). Defaults to `canAct`. */
+  canPrepare?: boolean;
 }) {
+  // Entity-side actions are decided by the institution membership capabilities passed in
+  // (`canAct` / `canPrepare`), which mirror the server checks; staff actions are guarded by the
+  // exact returns_management permission each server command enforces.
+  const entityCanPrepare = canPrepare ?? canAct;
   const regulator = audience === 'REGULATOR';
   const { data: extensions = [], isLoading: loadingExt } = useFilingExtensions(filingId, periodId);
   const { data: evidence = [], isLoading: loadingEvi } = useFilingEvidence(filingId);
@@ -211,7 +222,7 @@ export function FilingLifecyclePanel({
             </CardDescription>
           </div>
           {regulator && canAct && (
-            <GuardedButton module="returns_management" action="workflow_action" size="sm"
+            <GuardedButton module="returns_management" action="review" size="sm"
               onClick={() => setRfiOpen(true)} disabled={!versionId}>Raise information request</GuardedButton>
           )}
         </CardHeader>
@@ -248,8 +259,8 @@ export function FilingLifecyclePanel({
             </CardDescription>
           </div>
           {!regulator && canAct && (
-            <GuardedButton module="returns_management" action="submit" size="sm"
-              onClick={() => setExtOpen(true)} disabled={!periodId}>Request extension</GuardedButton>
+            <Button size="sm"
+              onClick={() => setExtOpen(true)} disabled={!periodId}>Request extension</Button>
           )}
         </CardHeader>
         <CardContent className="space-y-3">
@@ -281,9 +292,9 @@ export function FilingLifecyclePanel({
                       <TableCell className="space-x-2 whitespace-nowrap text-right">
                         {x.status === 'REQUESTED' && canAct && (
                           <>
-                            <GuardedButton module="returns_management" action="workflow_action" size="sm"
+                            <GuardedButton module="returns_management" action="approve" size="sm"
                               onClick={() => decideExt(x, 'GRANT')}>Grant</GuardedButton>
-                            <GuardedButton module="returns_management" action="workflow_action" size="sm" variant="outline"
+                            <GuardedButton module="returns_management" action="approve" size="sm" variant="outline"
                               onClick={() => decideExt(x, 'REFUSE')}>Refuse</GuardedButton>
                           </>
                         )}
@@ -308,8 +319,8 @@ export function FilingLifecyclePanel({
             </CardDescription>
           </div>
           {!regulator && canAct && (
-            <GuardedButton module="returns_management" action="submit" size="sm" variant="outline"
-              onClick={askAmendment}>Request amendment</GuardedButton>
+            <Button size="sm" variant="outline"
+              onClick={askAmendment}>Request amendment</Button>
           )}
         </CardHeader>
         <CardContent className="space-y-2">
@@ -329,9 +340,9 @@ export function FilingLifecyclePanel({
                 )}
                 {regulator && canAct && r.status !== 'CLOSED' && r.status !== 'RESPONDED' && (
                   <div className="mt-2 space-x-2">
-                    <GuardedButton module="returns_management" action="workflow_action" size="sm"
+                    <GuardedButton module="returns_management" action="approve" size="sm"
                       onClick={() => decideAmend(r, 'APPROVE')}>Approve amendment</GuardedButton>
-                    <GuardedButton module="returns_management" action="workflow_action" size="sm" variant="outline"
+                    <GuardedButton module="returns_management" action="approve" size="sm" variant="outline"
                       onClick={() => decideAmend(r, 'REFUSE')}>Refuse amendment</GuardedButton>
                   </div>
                 )}
@@ -350,15 +361,15 @@ export function FilingLifecyclePanel({
               their own supporting record.
             </CardDescription>
           </div>
-          {!regulator && canAct && (
+          {!regulator && entityCanPrepare && (
             <div>
               <Input ref={fileRef} type="file" className="hidden"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
-              <GuardedButton module="returns_management" action="submit" size="sm" variant="outline"
+              <Button size="sm" variant="outline"
                 disabled={uploading || !versionId} onClick={() => fileRef.current?.click()}>
                 {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileUp className="mr-1 h-4 w-4" />}
                 Upload evidence
-              </GuardedButton>
+              </Button>
             </div>
           )}
         </CardHeader>
@@ -387,8 +398,8 @@ export function FilingLifecyclePanel({
                         <Download className="mr-1 h-4 w-4" />Open
                       </Button>
                       {!regulator && canAct && !e.withdrawn_at && (
-                        <GuardedButton module="returns_management" action="submit" size="sm" variant="outline"
-                          onClick={() => withdrawEvi(e)}>Withdraw</GuardedButton>
+                        <Button size="sm" variant="outline"
+                          onClick={() => withdrawEvi(e)}>Withdraw</Button>
                       )}
                     </TableCell>
                   </TableRow>
@@ -415,7 +426,7 @@ export function FilingLifecyclePanel({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRfiOpen(false)}>Cancel</Button>
-            <GuardedButton module="returns_management" action="workflow_action"
+            <GuardedButton module="returns_management" action="review"
               onClick={submitRfi} disabled={raiseRfi.isPending}>Issue request</GuardedButton>
           </DialogFooter>
         </DialogContent>
@@ -444,8 +455,8 @@ export function FilingLifecyclePanel({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setExtOpen(false)}>Cancel</Button>
-            <GuardedButton module="returns_management" action="submit"
-              onClick={submitExtension} disabled={requestExtension.isPending}>Submit request</GuardedButton>
+            <Button
+              onClick={submitExtension} disabled={requestExtension.isPending}>Submit request</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Save } from 'lucide-react';
 import {
   OBSERVANCE_LEVELS,
@@ -19,6 +20,7 @@ import {
   usePfmiAssessmentPrinciples,
   usePfmiPrinciples,
   useCompletePfmiAssessment,
+  useDecidePfmiAssessment,
   useSavePfmiPrinciple,
 } from '@/hooks/usePaymentSystems';
 
@@ -32,6 +34,8 @@ export default function PfmiAssessmentWizard() {
   const { data: rows = [] } = usePfmiAssessmentPrinciples(assessmentId);
   const savePrinciple = useSavePfmiPrinciple(assessmentId);
   const complete = useCompletePfmiAssessment(assessmentId);
+  const decide = useDecidePfmiAssessment(assessmentId);
+  const [returnReason, setReturnReason] = useState('');
 
   const [index, setIndex] = useState(0);
   const [draft, setDraft] = useState<Record<number, { self?: string; reg?: string; narrative?: string }>>({});
@@ -50,9 +54,11 @@ export default function PfmiAssessmentWizard() {
 
   const rated = applicable.filter(p => {
     const r = saved.get(p.principle_number);
-    return !!(r?.regulatory_score || r?.self_score);
+    return !!r?.regulatory_score; // only the regulator's rating counts (PRU-24)
   }).length;
   const completed = assessment?.status === 'completed';
+  const pending = assessment?.status === 'pending_approval';
+  const locked = completed || pending;
 
   const setField = (field: 'self' | 'reg' | 'narrative', value: string) => {
     if (!current) return;
@@ -159,7 +165,7 @@ export default function PfmiAssessmentWizard() {
                   <div className="grid gap-3 md:grid-cols-2">
                     <div>
                       <Label>Operator self-assessment</Label>
-                      <Select value={value('self') || 'unrated'} disabled={completed}
+                      <Select value={value('self') || 'unrated'} disabled={locked}
                         onValueChange={v => setField('self', v === 'unrated' ? '' : v)}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -170,7 +176,7 @@ export default function PfmiAssessmentWizard() {
                     </div>
                     <div>
                       <Label>Regulatory assessment</Label>
-                      <Select value={value('reg') || 'unrated'} disabled={completed}
+                      <Select value={value('reg') || 'unrated'} disabled={locked}
                         onValueChange={v => setField('reg', v === 'unrated' ? '' : v)}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -182,12 +188,12 @@ export default function PfmiAssessmentWizard() {
                   </div>
                   <div>
                     <Label>Assessment narrative and evidence</Label>
-                    <Textarea rows={5} disabled={completed} value={value('narrative')}
+                    <Textarea rows={5} disabled={locked} value={value('narrative')}
                       onChange={e => setField('narrative', e.target.value)}
                       placeholder="Observations, gaps identified, supporting evidence reviewed…" />
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" disabled={completed || savePrinciple.isPending}
+                    <Button size="sm" disabled={locked || savePrinciple.isPending}
                       data-rbac="prudential_supervision.edit" onClick={saveCurrent}>
                       {savePrinciple.isPending
                         ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Saving…</>
@@ -199,7 +205,7 @@ export default function PfmiAssessmentWizard() {
                     </Button>
                     <Button data-rbac="prudential_supervision.edit" size="sm" variant="outline" disabled={index >= applicable.length - 1}
                       onClick={async () => {
-                        if (!completed) await saveCurrent();
+                        if (!locked) await saveCurrent();
                         setIndex(i => Math.min(applicable.length - 1, i + 1));
                       }}>
                       Save &amp; next<ArrowRight className="h-4 w-4 ml-2" />
@@ -214,8 +220,8 @@ export default function PfmiAssessmentWizard() {
               <CardContent className="space-y-3">
                 <div>
                   <Label>Overall summary</Label>
-                  <Textarea rows={4} disabled={completed}
-                    value={completed ? (assessment.summary ?? '') : summary}
+                  <Textarea rows={4} disabled={locked}
+                    value={locked ? (assessment.summary ?? '') : summary}
                     onChange={e => setSummary(e.target.value)}
                     placeholder="Summarise observance, key gaps and required remediation." />
                 </div>
@@ -225,18 +231,38 @@ export default function PfmiAssessmentWizard() {
                     Completed {assessment.completed_at ? new Date(assessment.completed_at).toLocaleString() : ''} —
                     overall rating {labelOf(OBSERVANCE_LEVELS, assessment.overall_rating)}.
                   </p>
+                ) : pending ? (
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">
+                      Awaiting approval — proposed rating {labelOf(OBSERVANCE_LEVELS, assessment.overall_rating)}.
+                      A different officer must approve it.
+                    </p>
+                    <PermissionGate module="prudential_supervision" action="approve">
+                      <Textarea rows={2} value={returnReason} onChange={e => setReturnReason(e.target.value)}
+                        placeholder="Reason (required to return the assessment)" />
+                      <div className="flex gap-2 mt-2">
+                        <Button size="sm" disabled={decide.isPending}
+                          onClick={() => decide.mutate({ decision: 'approve' })}>Approve</Button>
+                        <Button size="sm" variant="outline" disabled={decide.isPending || returnReason.trim().length < 10}
+                          onClick={() => decide.mutate({ decision: 'return', reason: returnReason.trim() })}>Return to assessor</Button>
+                      </div>
+                    </PermissionGate>
+                  </div>
                 ) : (
                   <Button data-rbac="prudential_supervision.edit"
                     disabled={rated < applicable.length || complete.isPending}
                     onClick={() => complete.mutateAsync(summary || undefined)}>
                     {complete.isPending
-                      ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Completing…</>
-                      : 'Complete assessment'}
+                      ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Submitting…</>
+                      : 'Submit for approval'}
                   </Button>
                 )}
-                {!completed && rated < applicable.length && (
+                {!locked && assessment.returned_reason && (
+                  <p className="text-xs text-amber-700">Returned by the approver: {assessment.returned_reason}</p>
+                )}
+                {!locked && rated < applicable.length && (
                   <p className="text-xs text-muted-foreground">
-                    Rate all {applicable.length} applicable principles before completing the assessment.
+                    Give the regulator's rating for all {applicable.length} applicable principles before submitting.
                   </p>
                 )}
               </CardContent>

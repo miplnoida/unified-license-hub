@@ -175,14 +175,103 @@ export interface ObligationTestResult {
 /* Mutations — every write is a governed RPC                           */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* Form checks (return_form_validation_rules) — the financial checks    */
+/* that returns_validate_filing enforces at submission (RET-07).        */
+/* ------------------------------------------------------------------ */
+
+export interface FormCheck {
+  id: string;
+  form_template_id: string;
+  rule_code: string;
+  label: string;
+  message_template: string;
+  expression: string;
+  lhs_field: string;
+  rhs_fields: string[];
+  tolerance: number;
+  severity: 'ERROR' | 'WARNING';
+  is_blocking: boolean;
+  is_active: boolean;
+  updated_at: string;
+}
+
+export function useFormChecks() {
+  return useQuery({
+    queryKey: [...KEY, 'form-checks'],
+    queryFn: async (): Promise<FormCheck[]> => {
+      const { data, error } = await db().from('return_form_validation_rules')
+        .select('id, form_template_id, rule_code, label, message_template, expression, lhs_field, rhs_fields, tolerance, severity, is_blocking, is_active, updated_at')
+        .order('rule_code');
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as FormCheck[]).map((r) => ({
+        ...r,
+        rhs_fields: Array.isArray(r.rhs_fields) ? r.rhs_fields : [],
+        tolerance: Number(r.tolerance ?? 0),
+      }));
+    },
+  });
+}
+
+/** Catalogued field keys of a form template (empty when the form's fields are not catalogued). */
+export function useFormFieldKeys(templateId?: string | null) {
+  return useQuery({
+    queryKey: [...KEY, 'form-field-keys', templateId],
+    enabled: !!templateId,
+    queryFn: async (): Promise<string[]> => {
+      const { data, error } = await db().from('form_field_definitions')
+        .select('field_key').eq('template_id', templateId).eq('is_active', true).order('field_key');
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as { field_key: string }[]).map((r) => r.field_key);
+    },
+  });
+}
+
+export interface FormCheckInput {
+  id?: string | null;
+  form_template_id: string;
+  rule_code: string;
+  label: string;
+  message_template: string;
+  lhs_field: string;
+  rhs_fields: string[];
+  tolerance: number;
+  severity: 'ERROR' | 'WARNING';
+  is_blocking: boolean;
+  is_active: boolean;
+}
+
 export function useWaveCConfigMutations() {
   const qc = useQueryClient();
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: KEY });
     qc.invalidateQueries({ queryKey: ['wave-c'] });
+    qc.invalidateQueries({ queryKey: ['return-form-validation-rules'] });
   };
 
   return {
+    saveFormCheck: useMutation({
+      mutationFn: (v: FormCheckInput) =>
+        rpc<string>('returns_save_form_check', {
+          _id: v.id ?? null,
+          _form_template_id: v.form_template_id,
+          _rule_code: v.rule_code,
+          _label: v.label,
+          _message_template: v.message_template,
+          _lhs_field: v.lhs_field,
+          _rhs_fields: v.rhs_fields,
+          _tolerance: v.tolerance,
+          _severity: v.severity,
+          _is_blocking: v.is_blocking,
+          _is_active: v.is_active,
+        }),
+      onSuccess: invalidate,
+    }),
+    setFormCheckActive: useMutation({
+      mutationFn: (v: { id: string; isActive: boolean; reason: string }) =>
+        rpc<void>('returns_set_form_check_active', { _id: v.id, _is_active: v.isActive, _reason: v.reason }),
+      onSuccess: invalidate,
+    }),
     setDefinitionStatus: useMutation({
       mutationFn: (v: { definitionId: string; status: 'DRAFT' | 'ACTIVE' | 'SUSPENDED' | 'RETIRED' }) =>
         rpc<{ id: string; status: string }>('returns_set_definition_status', {

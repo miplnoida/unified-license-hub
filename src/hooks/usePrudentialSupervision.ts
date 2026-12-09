@@ -14,7 +14,6 @@ import {
   prudentialTaxonomySave,
   prudentialStressIndicatorSave,
   prudentialStressIndicatorDelete,
-  prudentialStressEventAcknowledge,
   prudentialFeedLogRecord,
 } from '@/lib/prudentialGovernedOps';
 import { worstSeverity, normalizeSeverity } from '@/lib/prudentialSeverity';
@@ -446,7 +445,7 @@ export function useUpsertAssessment() {
         periodEnd: (row as any).period_end,
         returnFilingId: (row as any).return_filing_id ?? (row as any).return_id ?? null,
         returnFilingVersionId: (row as any).return_filing_version_id ?? null,
-        ratings: payload,
+        ratings: (row as { ratings?: Record<string, unknown> }).ratings ?? {},
         rationale: (row as any).override_reason ?? (row as any).rationale ?? null,
         signalSnapshot: (row as any).signal_snapshot ?? {},
         autoSuggestedRating: (row as any).auto_suggested_rating ?? null,
@@ -706,12 +705,7 @@ export function useEvaluateStressForReturn() {
       const newEvents = (data as any)?.new_events ?? [];
       const updatedEvents = (data as any)?.updated_events ?? [];
       await logPrudentialFeed({ source: 'prudential', feed_type: 'stress_evaluation', status: 'success', related_return_id: returnId, row_count: newEvents.length + updatedEvents.length, completed_at: new Date().toISOString(), metadata: { new: newEvents.length, updated: updatedEvents.length } });
-      // Fire notifications per newly triggered event
-      for (const ev of newEvents) {
-        // Governed operation records the acknowledgement/notification flag and
-        // its own audit entry; no client-side audit or direct DML here.
-        try { await prudentialStressEventAcknowledge(ev.event_id); } catch { /* non-blocking */ }
-      }
+      // PRU-23: new stress events stay unacknowledged until a supervisor acknowledges them on screen.
       return { new: newEvents.length, updated: updatedEvents.length };
     },
     onSuccess: (r) => toast.success(`${r.new} new · ${r.updated} updated stress event(s)`),

@@ -22,8 +22,12 @@ import {
 import { formatDateOnly } from '@/lib/datetime';
 import { Loader2, Plus, Search } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { FormChecksPanel } from '@/components/admin/returns-config/FormChecksPanel';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 
 export default function RegulatoryMetricsAdmin() {
+  const { hasPermission } = useUserDynamicPermissions();
+  const canManageConfig = hasPermission('returns_management', 'manage_config');
   const { data: metrics = [], isLoading } = useRegulatoryMetrics();
   const { data: rules = [] } = useMetricCalculationRules();
   const { data: definitions = [] } = useReturnDefinitions();
@@ -80,6 +84,7 @@ export default function RegulatoryMetricsAdmin() {
             <TabsTrigger value="metrics">Metrics ({metrics.length})</TabsTrigger>
             <TabsTrigger value="definitions">Return definitions ({definitions.length})</TabsTrigger>
             <TabsTrigger value="rules">Obligation rules ({obligationRules.length})</TabsTrigger>
+            <TabsTrigger value="form-checks">Form checks</TabsTrigger>
           </TabsList>
 
           <TabsContent value="metrics" className="space-y-3">
@@ -167,6 +172,9 @@ export default function RegulatoryMetricsAdmin() {
                 </TableBody>
               </Table>
             </CardContent></Card>
+          </TabsContent>
+          <TabsContent value="form-checks">
+            <FormChecksPanel canWrite={canManageConfig} />
           </TabsContent>
         </Tabs>
       </div>

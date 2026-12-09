@@ -93,7 +93,8 @@ export function isAssessmentFinal(status: string | null | undefined): boolean {
 
 /** Editable only while drafting or awaiting/after revision. */
 export function isAssessmentEditable(status: string | null | undefined): boolean {
-  return ['draft', 'submitted', 'returned_for_revision'].includes(status ?? '');
+  // PRU-10: a submitted assessment is frozen for review; it is edited again only if returned.
+  return ['draft', 'returned_for_revision'].includes(status ?? '');
 }
 
 export type GroupDataState = 'COMPLETE_GROUP_DATA' | 'PARTIAL_GROUP_DATA' | 'NO_GROUP_DATA';

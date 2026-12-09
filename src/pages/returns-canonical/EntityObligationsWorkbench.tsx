@@ -20,6 +20,7 @@ import {
 import { formatDateOnly } from '@/lib/datetime';
 import { CalendarPlus, Loader2, RefreshCw } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 
 export default function EntityObligationsWorkbench() {
   const [entity, setEntity] = useState<SelectedEntity | null>(null);
@@ -32,7 +33,13 @@ export default function EntityObligationsWorkbench() {
     if (!entity) return;
     try {
       const res = await deriveObligations.mutateAsync(entity.entity_id);
-      toast({ title: 'Obligations derived', description: `${res.created} created, ${res.closed} closed.` });
+      const changed = res.created > 0 || res.closed > 0;
+      toast({
+        title: changed ? 'Obligations updated' : 'No obligations changed',
+        description: changed
+          ? `${res.created} created, ${res.closed} closed.`
+          : res.reason ?? 'All applicable obligations already exist.',
+      });
     } catch (e: any) {
       toast({ title: 'Derivation failed', description: e.message, variant: 'destructive' });
     }
@@ -57,10 +64,12 @@ export default function EntityObligationsWorkbench() {
           title="Reporting Obligations"
           description="Derive an entity's return obligations from the configured rules and manage its reporting periods"
           actions={entity ? (
-            <Button data-rbac="returns_management.edit" onClick={derive} disabled={deriveObligations.isPending}>
-              {deriveObligations.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-              Re-derive obligations
-            </Button>
+            <PermissionGate module="returns_management" action="manage_config">
+              <Button data-rbac="returns_management.manage_config" onClick={derive} disabled={deriveObligations.isPending}>
+                {deriveObligations.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                Re-derive obligations
+              </Button>
+            </PermissionGate>
           ) : undefined}
         />
 
@@ -109,9 +118,11 @@ export default function EntityObligationsWorkbench() {
                             <Button variant="ghost" size="sm" onClick={() => setOpenObligation(openObligation === o.id ? null : o.id)}>
                               {openObligation === o.id ? 'Hide' : 'View'}
                             </Button>
-                            <Button data-rbac="returns_management.edit" variant="outline" size="sm" onClick={() => generate(o.id)} disabled={generatePeriods.isPending}>
-                              <CalendarPlus className="mr-1 h-3.5 w-3.5" />Generate
-                            </Button>
+                            <PermissionGate module="returns_management" action="manage_config">
+                              <Button data-rbac="returns_management.manage_config" variant="outline" size="sm" onClick={() => generate(o.id)} disabled={generatePeriods.isPending}>
+                                <CalendarPlus className="mr-1 h-3.5 w-3.5" />Generate
+                              </Button>
+                            </PermissionGate>
                           </TableCell>
                         </TableRow>
                       ))}

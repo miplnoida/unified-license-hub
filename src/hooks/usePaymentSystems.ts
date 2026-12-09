@@ -122,6 +122,9 @@ export interface PfmiAssessmentRow {
   id: string;
   reference: string;
   operator_id: string;
+  submitted_by?: string | null;
+  submitted_at?: string | null;
+  returned_reason?: string | null;
   assessment_year: number;
   status: string;
   overall_rating: string | null;
@@ -389,16 +392,47 @@ export function useCompletePfmiAssessment(assessmentId?: string) {
         _summary: summary ?? null,
       });
       if (error) throw error;
-      return data as { ok: boolean; overall_rating: string };
+      return data as { ok: boolean; status: string; overall_rating: string };
     },
     onSuccess: (d) => {
       qc.invalidateQueries({ queryKey: ['pfmi-assessment', assessmentId] });
       qc.invalidateQueries({ queryKey: ['pfmi-assessments'] });
       qc.invalidateQueries({ queryKey: ['payment-operators'] });
       qc.invalidateQueries({ queryKey: ['pfmi-observance'] });
-      toast.success(`Assessment completed — ${labelOf(OBSERVANCE_LEVELS, d?.overall_rating)}`);
+      toast.success(`Submitted for approval — proposed rating ${labelOf(OBSERVANCE_LEVELS, d?.overall_rating)}`);
     },
     onError: (e: any) => toast.error(paymentOversightErrorMessage(e)),
+  });
+}
+
+/** Approve or return a PFMI assessment awaiting approval (PRU-24). The server refuses the submitter. */
+export function useDecidePfmiAssessment(assessmentId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: { decision: 'approve' | 'return'; reason?: string }) => {
+      const { data, error } = await sb.rpc('pfmi_decide_assessment', {
+        _assessment_id: assessmentId,
+        _decision: p.decision,
+        _reason: p.reason ?? null,
+      });
+      if (error) throw error;
+      return data as { ok: boolean; status: string; overall_rating?: string; actions_opened?: number;
+        principles_without_linked_entity?: number };
+    },
+    onSuccess: (d) => {
+      qc.invalidateQueries({ queryKey: ['pfmi-assessment', assessmentId] });
+      qc.invalidateQueries({ queryKey: ['pfmi-assessments'] });
+      qc.invalidateQueries({ queryKey: ['payment-operators'] });
+      qc.invalidateQueries({ queryKey: ['pfmi-observance'] });
+      if (d?.status === 'completed') {
+        const unlinked = d.principles_without_linked_entity ?? 0;
+        toast.success(`Assessment approved — ${d.actions_opened ?? 0} follow-up action(s) opened`
+          + (unlinked ? `; ${unlinked} principle(s) need an action raised manually because the operator has no linked institution` : ''));
+      } else {
+        toast.success('Assessment returned to the assessor');
+      }
+    },
+    onError: (e: unknown) => toast.error(paymentOversightErrorMessage(e)),
   });
 }
 

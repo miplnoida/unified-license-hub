@@ -121,7 +121,7 @@ export default function MySupervisoryActions() {
                     )}
                   </div>
                   <div className="flex gap-2">
-                    <Button data-rbac="licensee_management.edit"
+                    <Button
                       size="sm"
                       disabled={narrative.trim().length < 5 || submit.isPending || uploading || (a.evidence_required && evidenceFiles.length === 0)}
                       onClick={() => void submitResponse(a)}
@@ -133,7 +133,7 @@ export default function MySupervisoryActions() {
                   </div>
                 </div>
               ) : (
-                <Button data-rbac="licensee_management.edit" size="sm" variant="outline" onClick={() => { setOpenFor(a.id); setNarrative(''); setEvidenceFiles([]); }}>
+                <Button size="sm" variant="outline" onClick={() => { setOpenFor(a.id); setNarrative(''); setEvidenceFiles([]); }}>
                   Respond
                 </Button>
               )}

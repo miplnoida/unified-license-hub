@@ -163,6 +163,7 @@ function useLifecycleInvalidation() {
   return (actionId?: string) => {
     qc.invalidateQueries({ queryKey: ['prudential_action_monitor'] });
     qc.invalidateQueries({ queryKey: ['prudential_actions'] });
+    qc.invalidateQueries({ queryKey: ['my_supervisory_actions'] });
     if (actionId) {
       qc.invalidateQueries({ queryKey: ['prudential_action_responses', actionId] });
       qc.invalidateQueries({ queryKey: ['prudential_action_events', actionId] });

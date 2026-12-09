@@ -193,6 +193,9 @@ export default function ManageValidations() {
             </Button>
           }
         />
+        <div role="note" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+          These validation rules apply only to legacy returns. For current returns, use Returns Configuration (Return definitions and Form checks).
+        </div>
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[280px]">

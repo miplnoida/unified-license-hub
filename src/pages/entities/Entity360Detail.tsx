@@ -120,7 +120,12 @@ export default function Entity360Detail() {
 
       <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
         {/* Grouped section navigation */}
-        <nav aria-label="Entity profile sections" className="lg:sticky lg:top-4 lg:self-start">
+        {/* Sticky on wide screens and capped to the visible area (below the app header) with its own
+            scrollbar, so every section stays reachable however long the list is. */}
+        <nav
+          aria-label="Entity profile sections"
+          className="lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain"
+        >
           <div className="rounded-lg border bg-card p-2">
             <NavButton
               label="Overview"

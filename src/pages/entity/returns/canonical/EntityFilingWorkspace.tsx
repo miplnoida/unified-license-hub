@@ -249,6 +249,8 @@ export default function EntityFilingWorkspace() {
           periodId={data.period.id}
           originalDueDate={data.period.due_date}
           requests={data.requests}
+          canAct={capabilities.canSubmit}
+          canPrepare={capabilities.canOpenOrEdit}
         />
 
 

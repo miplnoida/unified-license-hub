@@ -28,45 +28,44 @@ Deno.serve(async (req) => {
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: warnings, error } = await (supa.from('v_prudential_early_warnings') as any)
-      .select('*')
-      .in('warning_level', ['critical', 'warning']);
+    // PRU-20: early warnings come from the canonical engine's alert store (prudential_ewi_alerts), not the
+    // retired ratio store. Each critical alert is announced once per detection run (idempotent enqueue), and
+    // only successful enqueues are counted.
+    const since = new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: warnings, error } = await (supa.from('prudential_ewi_alerts') as any)
+      .select('id, entity_id, rule_code, metric_key, severity, period_end, detection_run_id, evidence, updated_at')
+      .eq('detection_source', 'CANONICAL_ENGINE')
+      .gte('updated_at', since);
     if (error) throw error;
 
-    const criticalRows = (warnings ?? []).filter((w: any) => w.warning_level === 'critical');
+    const criticalRows = (warnings ?? []).filter((w: any) => ['critical', 'high'].includes(String(w.severity).toLowerCase()));
     let notified = 0;
+    let failedSends = 0;
 
     for (const w of criticalRows) {
-      // Fire a notification via the standard event config channel; caller can
-      // configure recipients per regulator. We swallow failures so one bad row
-      // doesn't stop the batch.
-      try {
-        await supa.functions.invoke('send-notification', {
-          body: {
-            event_key: 'prudential.early_warning',
-            entity_type: 'licensee',
-            entity_id: w.licensee_id,
-            payload: {
-              licensee_id: w.licensee_id,
-              licensee_name: w.licensee_name,
-              ratio_key: w.ratio_key,
-              current_value: w.current_value,
-              delta_pct: w.delta_pct,
-              breach_count: w.recent_breach_count,
-              regulator_id: w.regulator_id,
-            },
-          },
-        });
-        notified++;
-      } catch (_e) { /* noop */ }
+      const { error: enqErr } = await supa.rpc('notification_enqueue_event', {
+        _event_key: 'prudential.early_warning',
+        _entity_type: 'licensee',
+        _entity_id: w.entity_id,
+        _payload: {
+          licensee_id: w.entity_id,
+          rule_code: w.rule_code,
+          ratio_key: w.metric_key,
+          period_end: w.period_end,
+          evidence: w.evidence,
+        },
+        _idempotency_suffix: 'ewi:' + w.id + ':' + (w.detection_run_id ?? 'none'),
+      });
+      if (enqErr) failedSends++; else notified++;
     }
 
     if (logId) {
       await supa.from('prudential_data_feed_logs').update({
-        status: 'success',
+        status: failedSends > 0 ? 'failed' : 'success',
         row_count: (warnings ?? []).length,
         completed_at: new Date().toISOString(),
-        metadata: { critical: criticalRows.length, notifications_dispatched: notified },
+        metadata: { critical: criticalRows.length, notifications_enqueued: notified, notifications_failed: failedSends },
       }).eq('id', logId);
     }
 
@@ -74,7 +73,8 @@ Deno.serve(async (req) => {
       ok: true,
       total_warnings: (warnings ?? []).length,
       critical: criticalRows.length,
-      notifications_dispatched: notified,
+      notifications_enqueued: notified,
+      notifications_failed: failedSends,
     }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   } catch (e) {
     const message = (e as Error).message;

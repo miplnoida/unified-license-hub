@@ -519,7 +519,8 @@ export function useWaveCMutations() {
     }),
     deriveObligations: useMutation({
       mutationFn: (entityId: string) =>
-        rpc<{ created: number; closed: number }>('returns_derive_entity_obligations', { _entity_id: entityId }),
+        rpc<{ created: number; closed: number; matched_rules?: number; reason?: string | null }>(
+          'returns_derive_entity_obligations', { _entity_id: entityId }),
       onSuccess: invalidate,
     }),
     generatePeriods: useMutation({

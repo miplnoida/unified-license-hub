@@ -13,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { GuardedButton } from '@/components/auth/GuardedButton';
+import { prudentialStressEventAcknowledge } from '@/lib/prudentialGovernedOps';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { History, Download, ChevronLeft } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
@@ -24,6 +26,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { authorizedExport } from '@/lib/rbac/authorizedExport';
 import { useLicenseeGroupMembership } from '@/hooks/useFinancialGroups';
 import { EwiPanel } from '@/components/prudential/EwiPanel';
+import { StressScenarioPanel } from '@/components/prudential/StressScenarioPanel';
 import { readPeerState, RATIO_RESULT_STATE_LABEL, deriveRatioResultState } from '@/lib/prudentialPhase2';
 import { EntityExaminationsTab } from '@/components/prudential/examination/EntityExaminationsTab';
 import { AdvisoryAiPanel } from '@/components/prudential/AdvisoryAiPanel';
@@ -808,7 +811,7 @@ export default function PrudentialEntityProfile() {
 
         <TabsContent value="stress">
           <Card><CardContent className="pt-4">
-            <Table><TableHeader><TableRow><TableHead>Indicator</TableHead><TableHead>Metric</TableHead><TableHead>Observed</TableHead><TableHead>Severity</TableHead><TableHead>Triggered</TableHead><TableHead>Resolved</TableHead></TableRow></TableHeader>
+            <Table><TableHeader><TableRow><TableHead>Indicator</TableHead><TableHead>Metric</TableHead><TableHead>Observed</TableHead><TableHead>Severity</TableHead><TableHead>Triggered</TableHead><TableHead>Resolved</TableHead><TableHead>Acknowledged</TableHead></TableRow></TableHeader>
               <TableBody>
                 {(data.stress_events || []).map((s: any) => {
                   const ind = s.prudential_stress_indicators;
@@ -832,13 +835,22 @@ export default function PrudentialEntityProfile() {
                       </TableCell>
                       <TableCell>{formatDateTime(s.triggered_at)}</TableCell>
                       <TableCell>{formatDateTime(s.resolved_at)}</TableCell>
+                      <TableCell>
+                        {s.acknowledged_at ? formatDateTime(s.acknowledged_at) : (
+                          <GuardedButton module="prudential_supervision" action="edit" size="sm" variant="outline"
+                            onClick={async () => { await prudentialStressEventAcknowledge(s.id); refetch(); }}>
+                            Acknowledge
+                          </GuardedButton>
+                        )}
+                      </TableCell>
                     </TableRow>
                   );
                 })}
 
-                {!(data.stress_events || []).length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-6">No stress events.</TableCell></TableRow>}
+                {!(data.stress_events || []).length && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-6">No stress events.</TableCell></TableRow>}
               </TableBody></Table>
           </CardContent></Card>
+          <StressScenarioPanel entityId={e.id} />
         </TabsContent>
 
         <TabsContent value="peers">

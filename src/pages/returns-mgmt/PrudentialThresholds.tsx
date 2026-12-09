@@ -156,6 +156,9 @@ export default function PrudentialThresholds() {
           description="Configure warning and breach limits per prudential metric."
           actions={<Button data-rbac="prudential_supervision.edit" disabled={!selected} onClick={() => setEditing({ ...empty, return_config_id: selected })}><Plus className="h-4 w-4 mr-2" />Add Threshold</Button>}
         />
+        <div role="note" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+          Changes take effect only when published, and they must be published by a different person from the one who made them. New thresholds stay inactive until published.
+        </div>
         <div className="min-w-[280px]">
           <Label>Return Configuration</Label>
           <Select value={selected ?? 'all'} onValueChange={(v) => setSelected(v === 'all' ? undefined : v)}>

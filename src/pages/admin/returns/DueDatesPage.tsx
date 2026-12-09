@@ -101,6 +101,9 @@ export default function DueDatesPage() {
     <DashboardLayout>
       <div className="space-y-6">
         <PageHeader title="Due Date Management" description="Generate and manage return due dates for all entities" />
+        <div role="note" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+          These due dates apply only to legacy returns. For current returns, use Returns Configuration (Return definitions and Form checks).
+        </div>
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
             <TabsTrigger value="manage">Manage Due Dates</TabsTrigger>

@@ -77,6 +77,9 @@ describe('assessment immutability (PRU-ASS-001 §4.4)', () => {
     expect(isAssessmentEditable('returned_for_revision')).toBe(true);
     expect(isAssessmentFinal('returned_for_revision')).toBe(false);
   });
+  it('freezes a submitted assessment for review (PRU-10)', () => {
+    expect(isAssessmentEditable('submitted')).toBe(false);
+  });
 });
 
 describe('group data coverage (PRU-GRP-001 §5.5)', () => {
