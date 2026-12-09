@@ -25,14 +25,14 @@ import { APPLICATION_STATUS_LABELS, ApplicationStatus, INTERNAL_ROLES } from '@/
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { PlusCircle, Search, Eye, Loader2, FileText, CheckCircle, Clock, AlertTriangle, ChevronLeft, ChevronRight, Download, ChevronDown, ChevronUp, MessageSquare, Pencil, Ban, Layers, GitBranch, GitCompareArrows, X, Shield, Gavel } from 'lucide-react';
 import { RowActionsMenu } from '@/components/common/RowActionsMenu';
-import { LicenseStatusBadge } from '@/lib/licenseStatusBadge';
+import { LicenseStatusBadge, licencePlaceholderLabel } from '@/lib/licenseStatusBadge';
 import { toast } from 'sonner';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { SubmissionCompareDialog } from '@/components/form-builder/SubmissionCompareDialog';
-import { buildCsv } from '@/lib/applicationsExport';
+import { buildCsv, exportNeedsStaffPermission } from '@/lib/applicationsExport';
 import { logExport } from '@/lib/complianceAudit';
 import type { ApplicationQueueSlaBucket, ApplicationQueueStatusGroup } from '@/lib/applicationQueueFilters';
 import { useWorkflowSlaInstances } from '@/hooks/useWorkflowSlaInstances';
@@ -539,7 +539,11 @@ export default function ApplicationsList() {
   const exportFilteredCsv = async () => {
     setExporting(true);
     try {
-      await authorizedExport('application_management', 'export', { source: 'ApplicationsList' });
+      // Staff need the export permission; applicants export only their own
+      // applications, which the list has already returned to them.
+      if (exportNeedsStaffPermission({ loading: portalContext.loading, isInternal })) {
+        await authorizedExport('application_management', 'export', { source: 'ApplicationsList' });
+      }
       const MAX = 5000;
       const PAGE = 200;
       let all: any[] = [];
@@ -584,6 +588,7 @@ export default function ApplicationsList() {
         categoryNameById: categories,
         serviceNameById: services,
         statusLabelById: APPLICATION_STATUS_LABELS as Record<string, string>,
+        statusLabelFor: isInternal ? undefined : (row) => getApplicationDisplayStatus(row as any),
       });
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -602,7 +607,7 @@ export default function ApplicationsList() {
         record_ids: (all as any[]).map(r => r.id).filter(Boolean).slice(0, 500),
       }).catch(() => {});
     } catch (err: any) {
-      toast.error(err?.message || 'Export failed');
+      toast.error(err?.code === '42501' ? 'You do not have permission to export this list.' : (err?.message || 'Export failed'));
     } finally {
       setExporting(false);
     }
@@ -997,7 +1002,9 @@ export default function ApplicationsList() {
                 <LicenseStatusBadge status={licensesByApp[app.id].status} />
               </div>
             ) : (
-              <span className="text-xs text-muted-foreground">—</span>
+              <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground whitespace-nowrap">
+                {licencePlaceholderLabel(app.status)}
+              </Badge>
             )}
           </TableCell>
           <TableCell>

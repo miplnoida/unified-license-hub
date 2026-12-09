@@ -143,3 +143,25 @@ describe('buildCsv', () => {
     expect(CSV_HEADER).not.toContain('Raw Data');
   });
 });
+
+describe('who needs the staff export permission', () => {
+  it('asks staff for the permission', async () => {
+    const { exportNeedsStaffPermission } = await import('@/lib/applicationsExport');
+    expect(exportNeedsStaffPermission({ loading: false, isInternal: true })).toBe(true);
+  });
+  it('lets an applicant export their own list without it', async () => {
+    const { exportNeedsStaffPermission } = await import('@/lib/applicationsExport');
+    expect(exportNeedsStaffPermission({ loading: false, isInternal: false })).toBe(false);
+  });
+  it('keeps the check while the audience is still unknown', async () => {
+    const { exportNeedsStaffPermission } = await import('@/lib/applicationsExport');
+    expect(exportNeedsStaffPermission({ loading: true, isInternal: false })).toBe(true);
+  });
+  it('writes the status the applicant sees on screen', () => {
+    const row = buildCsvRow(
+      { application_number: 'A-1', applicant_id: 'u1', status: 'in_progress', submitted_at: '2026-12-01' },
+      { ...lookups, statusLabelFor: (a) => (a.status === 'in_progress' && a.submitted_at ? 'Under Review' : '') },
+    );
+    expect(row.split(',')).toContain('Under Review');
+  });
+});

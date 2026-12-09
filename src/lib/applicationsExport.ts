@@ -40,6 +40,8 @@ export interface CsvLookups {
   categoryNameById: Record<string, string>;
   serviceNameById: Record<string, string>;
   statusLabelById: Record<string, string>;
+  /** Optional per-row label, so the file shows the same status as the screen. */
+  statusLabelFor?: (app: CsvAppRow) => string;
 }
 
 /** RFC-4180-ish CSV cell escape. */
@@ -95,7 +97,7 @@ export function buildCsvRow(app: CsvAppRow, l: CsvLookups): string {
     escapeCsv(app.payment_amount ?? ''),
     escapeCsv(app.payment_currency || ''),
     escapeCsv(app.payment_paid_at || ''),
-    escapeCsv(l.statusLabelById[app.status] || app.status),
+    escapeCsv(l.statusLabelFor?.(app) || l.statusLabelById[app.status] || app.status),
     escapeCsv(app.submitted_at || ''),
     escapeCsv(app.created_at || ''),
   ].join(',');
@@ -106,4 +108,15 @@ export function buildCsv(apps: CsvAppRow[], l: CsvLookups): string {
   const lines = [CSV_HEADER.join(',')];
   for (const app of apps) lines.push(buildCsvRow(app, l));
   return lines.join('\n');
+}
+
+/**
+ * Whether the export must first pass the staff `application_management.export`
+ * permission. Staff always do. Applicants and institution users export only
+ * the rows the caller-scoped list already returned to them, so they are not
+ * asked for a staff permission they can never hold. While the audience is
+ * still unknown the staff check applies.
+ */
+export function exportNeedsStaffPermission(audience: { loading: boolean; isInternal: boolean }): boolean {
+  return audience.loading || audience.isInternal;
 }
