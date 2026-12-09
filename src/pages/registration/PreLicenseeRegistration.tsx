@@ -1253,7 +1253,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       resetRegistrationFlow();
       toast.success('Registration submitted successfully!');
       navigate('/registration/success', {
-        state: { registrationReference: registrationRef, submittedAt: new Date().toISOString() },
+        state: { registrationReference: registrationRef, submittedAt: new Date().toISOString(), signInEmail: emailVal.trim().toLowerCase() },
         replace: true,
       });
 
