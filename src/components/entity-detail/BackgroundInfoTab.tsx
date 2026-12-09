@@ -12,6 +12,7 @@ import { Building2, MapPin, Save, Loader2, CheckCircle2, XCircle, User, FileText
 import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/components/registration/AttachmentDisplay';
 import { useInternalUsers } from '@/hooks/useInternalUsers';
 import { EmployeeCombobox } from '@/components/entity-detail/EmployeeCombobox';
+import { registrationAddressDisplay } from '@/lib/registrationAddressDisplay';
 
 interface BackgroundInfoTabProps {
   entity: any;
@@ -205,7 +206,7 @@ const formatAddress = (value: any, lookup?: Record<string, string>): string => {
   }
   if (typeof value !== 'object') return String(value);
 
-  const entries = Object.entries(value as Record<string, unknown>);
+  const entries = Object.entries(registrationAddressDisplay(value as Record<string, unknown>));
   if (entries.length === 0) return '';
 
   const normalizedEntries = new Map(entries.map(([key, entryValue]) => [normalizeKey(key), entryValue]));

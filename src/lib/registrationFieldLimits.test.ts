@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat } from './registrationFieldLimits';
+import { parse } from 'tldts';
+import { publicEmailFormat } from '../../supabase/functions/_shared/emailAddressFormat';
 
 describe('registration character limits', () => {
   it('limits a post code to 12 characters and a plain format', () => {
@@ -41,5 +43,30 @@ describe('registration character limits', () => {
     const f = { type: 'text', label: 'Applicant Name' };
     expect(registrationTypingNote(f, 'a'.repeat(100), false)).toBe('Maximum 100 characters reached');
     expect(registrationTypingNote(f, 'Castries Credit Union', false)).toBeNull();
+  });
+  it.each([
+    'person@-example.com', 'person@example-.com', 'person@exam_ple.com',
+    'person@example..com', 'person@example.c', 'person@example.123',
+    'person@example.com.', 'person@.com', '.person@example.com',
+    'articontact@yohghghgmail.comkjkjkjkjkkjkjkj',
+    'person@example.notarealtld',
+    'person.@example.com', 'per..son@example.com',
+    `person@${'a'.repeat(64)}.com`, `${'a'.repeat(65)}@example.com`,
+  ])('rejects malformed email/domain %s', value => {
+    expect(isValidEmailFormat(value)).toBe(false);
+    expect(registrationTypingNote({ type: 'email' }, value, true)).not.toBeNull();
+  });
+  it.each(['person@example.com', 'first.last+tag@sub.example.co.uk', 'person@credit-union.com', ' person@example.com '])('accepts well-formed email %s', value => {
+    expect(isValidEmailFormat(value)).toBe(true);
+    expect(registrationTypingNote({ type: 'email' }, value, true)).toBeNull();
+  });
+  it('rejects the screenshot domain with the server-shared rule', () => {
+    expect(publicEmailFormat('articontact@yohghghgmail.comkjkjkjkjkkjkjkj', parse, true)).toBe(false);
+    expect(publicEmailFormat('person@example.com', parse, true)).toBe(true);
+  });
+  it('preserves only the existing reserved QA domain exception', () => {
+    expect(isValidEmailFormat('qa-e4-maker@qa.olras.invalid')).toBe(true);
+    expect(isValidEmailFormat('person@other.invalid')).toBe(false);
+    expect(publicEmailFormat('qa-e4-maker@qa.olras.invalid', parse)).toBe(false);
   });
 });

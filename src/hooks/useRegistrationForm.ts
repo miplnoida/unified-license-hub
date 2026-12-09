@@ -1,6 +1,8 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { phoneError } from '@/lib/registrationCredentials';
+import { phoneError, resolvePhoneCountry } from '@/lib/registrationCredentials';
+import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 import type { AddressData } from '@/components/registration/AddressSection';
+import { EMAIL_VERIFICATION_REQUIRED_MESSAGE } from '@/lib/registrationEmailVerification';
 
 const STORAGE_KEY = 'pre-licensee-registration-form';
 
@@ -202,7 +204,7 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
     setForm(prev => ({ ...prev, documents: prev.documents.filter(d => d.id !== docId) }));
   }, []);
 
-  const validateStep = useCallback((step: number): boolean => {
+  const validateStep = useCallback((step: number, emailVerificationMessage = EMAIL_VERIFICATION_REQUIRED_MESSAGE): boolean => {
     const errs: Record<string, string> = {};
 
     if (step === 0) {
@@ -225,12 +227,14 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
       if (!form.lastName.trim()) errs.lastName = 'Last name is required';
       if (!form.telephone.trim()) {
         errs.telephone = 'Telephone is required';
-      } else if (phoneError(form.telephone)) {
-        errs.telephone = phoneError(form.telephone) as string;
+      } else {
+        const country = resolvePhoneCountry(form.telephone__phone_country, form.telephone);
+        const issue = country ? phoneError(form.telephone, country) : 'Select the telephone country';
+        if (issue) errs.telephone = issue;
       }
       if (!form.email.trim()) {
         errs.email = 'Email is required';
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      } else if (!isValidEmailFormat(form.email)) {
         errs.email = 'Invalid email address';
       }
       if (!options?.updateMode && !form.password) {
@@ -251,7 +255,7 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
       if (!form.privacyAccepted) errs.privacyAccepted = 'You must accept the Privacy Policy';
       if (!form.dataProtectionAccepted) errs.dataProtectionAccepted = 'You must accept the Data Protection Notice';
       if (!form.captchaVerificationId) errs.captcha = 'Please complete the security verification';
-      if (!options?.updateMode && !form.emailVerified) errs.emailVerified = 'Email verification is required';
+      if (!options?.updateMode && !form.emailVerified) errs.emailVerified = emailVerificationMessage;
     }
 
     setErrors(errs);
@@ -267,6 +271,7 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
     declarationKeys: { fieldKey: string; label: string; required: boolean }[],
     requireOtp: boolean,
     requireCaptcha: boolean,
+    emailVerificationMessage = EMAIL_VERIFICATION_REQUIRED_MESSAGE,
   ): boolean => {
     const errs: Record<string, string> = {};
 
@@ -280,7 +285,7 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
       errs.captcha = 'Please complete the security verification';
     }
     if (!options?.updateMode && requireOtp && !form.emailVerified) {
-      errs.emailVerified = 'Email verification is required';
+      errs.emailVerified = emailVerificationMessage;
     }
 
     setErrors(errs);

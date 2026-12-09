@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { logComplianceAudit, logSecurityEvent } from "../_shared/audit.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { finishWorkflowNotifications } from "../_shared/workflowNotificationTask.ts";
 
 /**
  * Thin authentication wrapper around the atomic perform_workflow_transition RPC.
@@ -376,7 +377,7 @@ export async function handler(req: Request): Promise<Response> {
       delete (provJson as any).web_user_password;
       // Fire template-driven final-approval notifications in the background so
       // they never delay the approval response.
-      const bg = (async () => { try {
+      await finishWorkflowNotifications(async () => { try {
         await admin.functions.invoke("dispatch-notification-event", {
           body: {
             event_key: "application.final_approved",
@@ -439,12 +440,12 @@ export async function handler(req: Request): Promise<Response> {
         }
       } catch (dispatchErr) {
         console.warn("dispatch final approval failed:", dispatchErr);
-      } })();
-      try { (globalThis as any).EdgeRuntime?.waitUntil?.(bg); } catch { /* ignore */ }
+      } });
       return jsonResponse(req, 200, { success: true, ...finalResult, ...provJson });
     }
 
     // Fire template-driven notification for the workflow action. Best-effort.
+    await finishWorkflowNotifications(async () => {
     try {
       const eventForAction =
         raw_action === "reject" ? "application.rejected" :
@@ -560,6 +561,7 @@ export async function handler(req: Request): Promise<Response> {
     } catch (dispatchErr) {
       console.warn("dispatch workflow action failed:", dispatchErr);
     }
+    });
 
     return jsonResponse(req, 200, result);
   } catch (e) {

@@ -4,6 +4,10 @@
  * form designer can set a shorter limit on any field, and any limit on a
  * long-text box; a single-line box never exceeds its ceiling.
  */
+import { z } from 'zod';
+import { parse } from 'tldts';
+import { EMAIL_ADDRESS_PATTERN, publicEmailFormat } from '../../supabase/functions/_shared/emailAddressFormat';
+
 type LimitField = {
   type?: string;
   label?: string;
@@ -66,11 +70,15 @@ export function registrationTextError(field: LimitField, value: unknown): string
   return null;
 }
 
-const EMAIL_FORMAT = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+// Each domain label must start/end with a letter or digit, and cannot
+// exceed DNS's 63-character label limit. A format check is not proof of
+// domain existence or mailbox ownership; OTP verification remains separate.
+export const EMAIL_FORMAT = EMAIL_ADDRESS_PATTERN;
+const emailSchema = z.string().trim().max(REGISTRATION_LIMITS.email).regex(EMAIL_FORMAT)
+  .refine(value => publicEmailFormat(value, domain => parse(domain, { allowPrivateDomains: true }), true));
 
 export function isValidEmailFormat(value: unknown): boolean {
-  const text = String(value ?? '').trim();
-  return EMAIL_FORMAT.test(text) && !text.includes('..');
+  return emailSchema.safeParse(value).success;
 }
 
 /**

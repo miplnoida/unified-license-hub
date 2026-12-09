@@ -1,6 +1,6 @@
 import { negativeNumberError, identifierSignError } from '@/lib/numberSign';
 import { registrationTextError, isValidEmailFormat } from '@/lib/registrationFieldLimits';
-import { phoneError, passwordError } from '@/lib/registrationCredentials';
+import { phoneError, phoneCountryKey, resolvePhoneCountry, passwordError } from '@/lib/registrationCredentials';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { registrationUploadCapabilityForSubmit, setRegistrationJourneyEmail } from '@/lib/registrationFileAccess';
@@ -12,7 +12,6 @@ import { useRegistrationForm } from '@/hooks/useRegistrationForm';
 import { useRegistrationConfig } from '@/hooks/useRegistrationConfig';
 import { SectorSelectionSection } from '@/components/registration/SectorSelectionSection';
 import { DocumentsStep } from '@/components/registration/DocumentsStep';
-import { SecurityScanningNotice } from '@/components/registration/SecurityScanningNotice';
 import { DeclarationsStep } from '@/components/registration/DeclarationsStep';
 import { EmailVerificationSection } from '@/components/registration/EmailVerificationSection';
 import { useEmailVerificationStatus } from '@/hooks/useEmailVerificationStatus';
@@ -25,6 +24,8 @@ import {
   isVerificationStageId,
   withUploadVerificationStage,
   UPLOAD_VERIFICATION_STAGE,
+  EMAIL_VERIFICATION_REQUIRED_MESSAGE,
+  VERIFICATION_CODE_REQUIRED_MESSAGE,
 } from '@/lib/registrationEmailVerification';
 import { visibleRegSteps } from '@/lib/sectionVisibility';
 import { validateEmailFieldSettings } from '@/lib/emailFieldValidation';
@@ -64,6 +65,7 @@ import { useReviewSettings } from '@/hooks/useReviewSettings';
 import { useReviewValueResolver } from '@/components/registration/useReviewValueResolver';
 import { useApplicantNameUniqueness } from '@/components/registration/useApplicantNameUniqueness';
 import { neutraliseRegistrationSubmitError } from '@/lib/registrationDuplicateMessage';
+import { knownWeakPassword, isKnownWeakPasswordRejection, KNOWN_WEAK_PASSWORD_MESSAGE } from '@/lib/knownWeakPassword';
 import { usePrimaryUserEmailUniqueness } from '@/components/registration/usePrimaryUserEmailUniqueness';
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { isPrimaryEmailField, isValidEmail, normalizeEmailValue } from '@/lib/primaryEmailValidation';
@@ -154,6 +156,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
 
 
 
+  const [verificationCodeSent, setVerificationCodeSent] = useState(false);
   const [currentStep, setCurrentStep] = useState<number>(() => {
     const saved = sessionStorage.getItem(STEP_KEY);
     const parsed = saved ? Number(saved) : 0;
@@ -569,7 +572,8 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
 
 
           if (field.type === 'phone' && val) {
-            const phoneIssue = phoneError(val);
+            const country = resolvePhoneCountry(dynamicFormData[phoneCountryKey(effectiveName)], val);
+            const phoneIssue = country ? phoneError(val, country) : 'Select the telephone country';
             if (phoneIssue) errs[effectiveName] = phoneIssue;
           }
           if (isRegistrationPasswordField(field) && val && !isUpdateMode) {
@@ -644,7 +648,9 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     const step = steps[currentStep];
     if (!step) return true;
     if (step.id === UPLOAD_VERIFICATION_STAGE && !uploadVerification.verified) {
-      toast.error('Please verify your email address before uploading documents.');
+      toast.error(verificationCodeSent
+        ? VERIFICATION_CODE_REQUIRED_MESSAGE
+        : 'Please request a verification code and verify your email address before uploading documents.');
       return false;
     }
 
@@ -659,7 +665,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     // cannot advance until the resolved email is verified. The declarations
     // stage keeps its own check inside validateDeclarations.
     if (step.type !== 'declarations' && isVerificationStageId(step.id) && isEmailVerificationStep(currentStep) && !form.emailVerified) {
-      toast.error('Please verify your email address before continuing.');
+      toast.error(verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
       return false;
     }
 
@@ -672,7 +678,12 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
         // A hidden declarations section makes every declaration non-mandatory;
         // only the verification controls still gate the step.
         if (config?.declarationsSectionVisible === false) {
-          return validateDeclarations([], requireOtp, effectiveRequireCaptcha);
+          return validateDeclarations(
+            [],
+            requireOtp,
+            effectiveRequireCaptcha,
+            verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
+          );
         }
         const useDynamic = config?.declarations && config.declarations.length > 0;
         if (useDynamic) {
@@ -680,9 +691,10 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             effectiveDeclarations,
             requireOtp,
             effectiveRequireCaptcha,
+            verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
           );
         }
-        return validateStep(3);
+        return validateStep(3, verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
       }
       case 'documents':
         // Validate required document types
@@ -702,7 +714,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       default:
         return true;
     }
-  }, [currentStep, steps, validateStep, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified]);
+  }, [currentStep, steps, validateStep, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent]);
 
   const validateScope = useCallback((): boolean => {
     const errs: Record<string, string> = {};
@@ -868,6 +880,20 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       if (duplicate) {
         toast.error(DUPLICATE_PRIMARY_EMAIL_SUBMIT_ERROR);
         return;
+      }
+      // Refuse a breached password on the step where it is entered, not at Submit.
+      if (currentDynamicStep && !isUpdateMode) {
+        const passwordFields = currentDynamicStep.rows
+          .flatMap(row => row.columns.map(col => col.field))
+          .filter(field => isRegistrationPasswordField(field));
+        for (const field of passwordFields) {
+          const entered = String(dynamicFormDataRef.current[field.fieldName] ?? '');
+          if (entered && await knownWeakPassword(entered)) {
+            setDynamicErrors(prev => ({ ...prev, [field.fieldName]: KNOWN_WEAK_PASSWORD_MESSAGE }));
+            toast.error(KNOWN_WEAK_PASSWORD_MESSAGE);
+            return;
+          }
+        }
       }
       setCompletedSteps(prev => new Set([...prev, currentStep]));
       setCurrentStep(prev => Math.min(prev + 1, STEP_COUNT - 1));
@@ -1181,6 +1207,19 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
 
       if (data?.error) {
         setField('captchaVerificationId', null);
+        if (isKnownWeakPasswordRejection(data.error)) {
+          // Take the applicant back to the password field instead of leaving them on Review.
+          const passwordField = visibleSchema
+            ?.flatMap((step, stepIndex) => step.rows.flatMap(row => row.columns.map(col => ({ field: col.field, stepIndex }))))
+            .find(({ field }) => isRegistrationPasswordField(field));
+          if (passwordField?.field?.fieldName) {
+            setDynamicErrors(prev => ({ ...prev, [passwordField.field.fieldName]: KNOWN_WEAK_PASSWORD_MESSAGE }));
+            setCurrentStep(passwordField.stepIndex);
+          }
+          toast.error(KNOWN_WEAK_PASSWORD_MESSAGE);
+          setSubmitting(false);
+          return;
+        }
         toast.error(neutraliseRegistrationSubmitError(data.error));
         setSubmitting(false);
         return;
@@ -1228,11 +1267,13 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       <div className="space-y-6">
         {inner}
         <EmailVerificationSection
+          key={step.id}
           form={step.id === UPLOAD_VERIFICATION_STAGE ? { ...form, emailVerified: uploadVerification.verified } : form}
           errors={errors}
           setField={setField}
           verificationEmail={effectiveEmail}
           onVerified={uploadVerification.confirm}
+          onCodeSentChange={setVerificationCodeSent}
         />
       </div>
     );
@@ -1252,7 +1293,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           ));
           return (
             <div className="space-y-6">
-            {hasUploads && <EmailVerificationSection
+            {hasUploads && !uploadVerification.verified && <EmailVerificationSection
               form={{ ...form, emailVerified: uploadVerification.verified }} errors={errors}
               setField={setField} verificationEmail={effectiveEmail} onVerified={uploadVerification.confirm}
             />}
@@ -1277,11 +1318,10 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       case 'documents':
         return (
           <div className="space-y-4">
-            <EmailVerificationSection
+            {!uploadVerification.verified && <EmailVerificationSection
               form={{ ...form, emailVerified: uploadVerification.verified }} errors={errors}
               setField={setField} verificationEmail={effectiveEmail} onVerified={uploadVerification.confirm}
-            />
-            <SecurityScanningNotice />
+            />}
             <DocumentsStep
               documents={form.documents}
               onAddDocument={handleAddDocument}
@@ -1308,6 +1348,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             captchaVisible={captchaVisible}
             updateMode={isUpdateMode}
             emailVerificationPlacement={emailVerificationPlacement}
+            onVerificationCodeSentChange={setVerificationCodeSent}
           />
         );
 

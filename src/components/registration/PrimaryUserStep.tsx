@@ -12,7 +12,9 @@ interface Props {
   updateMode?: boolean;
 }
 
-import { PASSWORD_RULES, sanitizePhoneInput, phoneError } from '@/lib/registrationCredentials';
+import { PASSWORD_RULES } from '@/lib/registrationCredentials';
+import { CountryTelephoneInput } from './CountryTelephoneInput';
+import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 
 export function PrimaryUserStep({ form, errors, setField, updateMode = false }: Props) {
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
@@ -20,7 +22,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
 
   useEffect(() => {
     const v = form.email.trim().toLowerCase();
-    if (updateMode || !v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    if (updateMode || !v || !isValidEmailFormat(v)) {
       setEmailStatus('idle');
       return;
     }
@@ -58,8 +60,8 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
     return () => clearTimeout(timer);
   }, [form.username, updateMode]);
 
-  const emailValid = form.email ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) : null;
-  const phoneValid = form.telephone ? phoneError(form.telephone) === null : null;
+  const emailValid = form.email ? isValidEmailFormat(form.email) : null;
+  const emailError = errors.email || (emailValid === false ? 'Enter a valid email address, for example name@example.com' : undefined);
   const passwordsMatch = form.confirmPassword ? form.password === form.confirmPassword : null;
 
   const passwordChecks = useMemo(() => {
@@ -106,23 +108,15 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
 
           <div className="space-y-2">
             <Label htmlFor="telephone">Telephone <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
-            <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="telephone"
-                maxLength={20}
-                type="tel"
+              <CountryTelephoneInput
+                label="Telephone"
+                country={form.telephone__phone_country}
+                onCountryChange={code => setField('telephone__phone_country', code)}
                 value={form.telephone}
-                onChange={e => setField('telephone', sanitizePhoneInput(e.target.value))}
-                placeholder="+1 234 567 8900"
-                className={`pl-10 ${errors.telephone ? 'border-destructive' : ''}`}
+                onChange={value => setField('telephone', value)}
+                onBlur={() => undefined}
+                invalid={!!errors.telephone}
               />
-              {phoneValid !== null && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  {phoneValid ? <CheckCircle2 className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-destructive" />}
-                </div>
-              )}
-            </div>
             {errors.telephone && <p className="text-sm text-destructive">{errors.telephone}</p>}
           </div>
 
@@ -137,7 +131,9 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
                 value={form.email}
                 onChange={e => setField('email', e.target.value)}
                 placeholder="name@company.com"
-                className={`pl-10 ${errors.email ? 'border-destructive' : ''}`}
+                aria-invalid={!!emailError}
+                aria-describedby={emailError ? 'primary-email-error' : undefined}
+                className={`pl-10 ${emailError ? 'border-destructive' : ''}`}
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
                 {emailStatus === 'checking' && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
@@ -148,11 +144,11 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
                 )}
               </div>
             </div>
-            {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
-            {!errors.email && emailStatus === 'taken' && (
+            {emailError && <p id="primary-email-error" className="text-sm text-destructive">{emailError}</p>}
+            {!emailError && emailStatus === 'taken' && (
               <p className="text-sm text-destructive">This email is already registered</p>
             )}
-            {!errors.email && emailStatus === 'available' && (
+            {!emailError && emailStatus === 'available' && (
               <p className="text-sm text-green-600">Email is available</p>
             )}
           </div>

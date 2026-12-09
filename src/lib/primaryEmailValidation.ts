@@ -1,4 +1,5 @@
 import type { RegField, RegFormSchema } from '@/types/registrationForm';
+import { isValidEmailFormat } from './registrationFieldLimits';
 
 export const PRIMARY_EMAIL_FIELD_NAMES = [
   'email',
@@ -74,5 +75,5 @@ export function normalizeEmailValue(value: unknown): string {
 }
 
 export function isValidEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  return isValidEmailFormat(value);
 }

@@ -12,6 +12,8 @@ export interface EmailFieldRuntimeState {
   /** Normalised email the state refers to. */
   email: string;
   verified: boolean;
+  /** True once a code has been requested, so Next can ask for that code specifically. */
+  codeSent: boolean;
   unique: EmailUniqueState;
 }
 

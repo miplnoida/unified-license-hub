@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 
 interface SecurityScanningNoticeProps {
   className?: string;
+  restrictionText: string;
 }
 
 /**
@@ -13,7 +14,7 @@ interface SecurityScanningNoticeProps {
  * malware. UI only — no backend wiring. Placed above the documents step of
  * the registration wizard.
  */
-export function SecurityScanningNotice({ className }: SecurityScanningNoticeProps) {
+export function SecurityScanningNotice({ className, restrictionText }: SecurityScanningNoticeProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -60,9 +61,7 @@ export function SecurityScanningNotice({ className }: SecurityScanningNoticeProp
               <li className="flex gap-2">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                 <span>
-                  <span className="font-medium">What&apos;s allowed</span> — PDF, Word, Excel,
-                  images (JPG, PNG, WebP), CSV and plain text, up to{' '}
-                  <span className="font-medium">20&nbsp;MB per file</span>.
+                  <span className="font-medium">What&apos;s allowed</span> — <span>{restrictionText}</span>
                 </span>
               </li>
               <li className="flex gap-2">

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchProfileNames } from '@/lib/profileNames';
+import { formatDateTime } from '@/lib/datetime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -643,7 +644,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
       ?? (liveInstance as any).updated_at
       ?? (liveInstance as any).ended_at
       ?? null;
-    const terminalAtLabel = terminalAt ? new Date(terminalAt).toLocaleString() : null;
+    const terminalAtLabel = terminalAt ? formatDateTime(terminalAt) : null;
     return (
       <Card>
         <CardHeader className="pb-3">
@@ -743,7 +744,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
                                 <div key={a.id} className="rounded-md border border-border/60 bg-muted/30 p-2 text-xs space-y-1">
                                   <div className="flex items-center justify-between gap-2 flex-wrap">
                                     <span className="font-medium">{actionLabel(a.action_type)}</span>
-                                    <span className="text-muted-foreground">{new Date(a.created_at).toLocaleString()}</span>
+                                    <span className="text-muted-foreground">{formatDateTime(a.created_at)}</span>
                                   </div>
                                   <div className="flex items-center gap-1 text-muted-foreground">
                                     <UserIcon className="h-3 w-3" />
@@ -1137,7 +1138,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
             <div key={a.id} className="rounded-md border border-border/60 bg-muted/30 p-2 text-xs space-y-1">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-medium">{actionLabel(a.action_type)}</span>
-                <span className="text-muted-foreground">{new Date(a.created_at).toLocaleString()}</span>
+                <span className="text-muted-foreground">{formatDateTime(a.created_at)}</span>
               </div>
               <div className="flex items-center gap-1 text-muted-foreground">
                 <UserIcon className="h-3 w-3" />
@@ -1221,7 +1222,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
                 <p>
                   Last action: <strong>{actionLabel(pauseCauseAction.action_type)}</strong>
                   {' · '}
-                  {new Date(pauseCauseAction.created_at).toLocaleString()}
+                  {formatDateTime(pauseCauseAction.created_at)}
                   {pauseCauseAction.actor_id && actorsMap[pauseCauseAction.actor_id] && (
                     <> · by {actorsMap[pauseCauseAction.actor_id].name}</>
                   )}

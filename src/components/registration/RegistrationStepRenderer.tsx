@@ -28,7 +28,8 @@ import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/co
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
-import { sanitizePhoneInput, phoneError, passwordError } from '@/lib/registrationCredentials';
+import { phoneCountryKey, passwordError } from '@/lib/registrationCredentials';
+import { CountryTelephoneInput } from './CountryTelephoneInput';
 import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
 import { registrationMaxLength, registrationTypingNote, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 
@@ -448,8 +449,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     : configuredEmailSettings;
 
   const typingNote = !readOnly && ['text', 'email', 'phone', 'textarea', 'password', 'confirm_password'].includes(effectiveType)
-    ? ((effectiveType === 'phone' && leftField ? phoneError(value) : null)
-      ?? (effectiveType === 'password' && leftField ? passwordError(value) : null)
+    ? ((effectiveType === 'password' && leftField ? passwordError(value) : null)
       ?? registrationTypingNote({ ...field, type: effectiveType }, value, leftField))
     : null;
 
@@ -465,7 +465,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
             settings={emailSettings}
             placeholder={field.placeholder}
             disabled={readOnly}
-            invalid={!!error}
+            invalid={!!error || !!typingNote}
             ownEmail={typeof allData?.__ownEmail === 'string' ? allData.__ownEmail : null}
           />
         );
@@ -485,22 +485,23 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
           placeholder={field.placeholder}
           disabled={readOnly}
           autoComplete={(effectiveType === 'password' || effectiveType === 'confirm_password') ? 'new-password' : undefined}
-          className={error ? 'border-destructive' : ''}
+          aria-invalid={!!error || (effectiveType === 'email' && !!typingNote)}
+          className={error || (effectiveType === 'email' && typingNote) ? 'border-destructive' : ''}
         />
       );
       break;
     case 'phone':
       input = (
-        <Input
-          type="tel"
-          inputMode="tel"
+        <CountryTelephoneInput
+          label={field.label}
           maxLength={registrationMaxLength({ ...field, type: 'phone' })}
+          country={allData[phoneCountryKey(field.fieldName)]}
+          onCountryChange={code => onChange(phoneCountryKey(field.fieldName), code)}
           value={strValue}
-          onChange={e => handleChange(sanitizePhoneInput(e.target.value))}
-          onBlur={e => handleBlur(e.target.value)}
-          placeholder={field.placeholder || '+1 (555) 123-4567'}
+          onChange={handleChange}
+          onBlur={handleBlur}
           disabled={readOnly}
-          className={error ? 'border-destructive' : ''}
+          invalid={!!error}
         />
       );
       break;

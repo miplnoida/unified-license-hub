@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { dispatchOrEnqueueNotification } from "../_shared/notification-dispatch.ts";
+import { finishWorkflowNotifications } from "../_shared/workflowNotificationTask.ts";
 
 /**
  * Thin authentication wrapper around perform_registration_workflow_transition.
@@ -169,7 +170,8 @@ export async function handler(req: Request): Promise<Response> {
     }
 
 
-    // Best-effort notification dispatch
+    // Approval and audit are committed before notice delivery starts.
+    await finishWorkflowNotifications(async () => {
     try {
       const isFinalApprove = raw_action === "approve" && (result as any).new_status === "approved";
       const isFinalReject = raw_action === "reject";
@@ -301,6 +303,7 @@ export async function handler(req: Request): Promise<Response> {
         dispatchErr,
       );
     }
+    });
 
 
     return jsonResponse(req, 200, result);

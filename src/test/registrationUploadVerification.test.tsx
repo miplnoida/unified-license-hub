@@ -4,7 +4,7 @@ const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
 import { useRegistrationUploadVerification } from '@/hooks/useRegistrationUploadVerification';
 import { getRegistrationCapability, setRegistrationJourneyEmail } from '@/lib/registrationFileAccess';
-import { withUploadVerificationStage, UPLOAD_VERIFICATION_STAGE } from '@/lib/registrationEmailVerification';
+import { withUploadVerificationStage, withVerificationStage, UPLOAD_VERIFICATION_STAGE } from '@/lib/registrationEmailVerification';
 
 describe('fresh registration upload ownership', () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); invoke.mockReset(); setRegistrationJourneyEmail(null); });
@@ -12,6 +12,12 @@ describe('fresh registration upload ownership', () => {
     const steps = [{ id: 'email', type: 'dynamic', stepData: { id: 'email', title: 'Primary user', rows: [{ columns: [{ field: { type: 'email', fieldName: 'email', label: 'Email' } }] }] } }, { id: 'documents', type: 'documents' }];
     const result = withUploadVerificationStage(steps as Parameters<typeof withUploadVerificationStage>[0]);
     expect(result.map(s => s.id)).toEqual(['email', UPLOAD_VERIFICATION_STAGE, 'documents']);
+  });
+  it('advances from email verification directly to documents instead of a duplicate OTP screen', () => {
+    const steps = [{ id: 'email', type: 'dynamic', stepData: { id: 'email', title: 'Primary user', rows: [{ columns: [{ field: { type: 'email', fieldName: 'email', label: 'Email' } }] }] } }, { id: 'documents', type: 'documents' }];
+    const generated = withVerificationStage(steps, 'email', { requireOtp: true });
+    const result = withUploadVerificationStage(generated as Parameters<typeof withUploadVerificationStage>[0]);
+    expect(result.map(s => s.id)).toEqual(['email', 'email::email-verification', 'documents']);
   });
   it('ignores old form/local markers for returning or submission-OTP-disabled applicants', async () => {
     sessionStorage.setItem('registrationEmailVerified:a@example.com', 'true');

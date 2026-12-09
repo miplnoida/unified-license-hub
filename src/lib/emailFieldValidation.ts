@@ -6,6 +6,7 @@ import {
   resolveEmailFieldSettings,
 } from '@/lib/emailFieldConfig';
 import { currentEmailFieldRuntimeState } from '@/lib/emailFieldRuntimeState';
+import { VERIFICATION_CODE_REQUIRED_MESSAGE } from '@/lib/registrationEmailVerification';
 
 interface EmailFieldLike {
   type?: string;
@@ -51,7 +52,7 @@ export function validateEmailFieldSettings({
   }
 
   if (settings.requireVerification && !isOwnEmail && !state?.verified) {
-    return EMAIL_NOT_VERIFIED_MESSAGE;
+    return state?.codeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_NOT_VERIFIED_MESSAGE;
   }
 
   return null;

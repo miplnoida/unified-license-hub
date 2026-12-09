@@ -32,6 +32,7 @@ import {
   normalizeVerificationEmail,
 } from '@/lib/registrationEmailVerified';
 import { readIntentFromSearch, withIntentParam } from '@/lib/applicationIntent';
+import { EMAIL_VERIFICATION_REQUIRED_MESSAGE, VERIFICATION_CODE_REQUIRED_MESSAGE } from '@/lib/registrationEmailVerification';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -119,7 +120,10 @@ export default function UserAccountStep() {
     if (!emailValid) { toast.error('Enter a valid email address'); return; }
     if (!emailVerified) {
       const verifiedOnServer = await checkEmailVerifiedOnServer(resolvedEmail);
-      if (!verifiedOnServer) { toast.error('Please verify your email first'); return; }
+      if (!verifiedOnServer) {
+        toast.error(otpSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
+        return;
+      }
       setEmailVerified(true);
     }
     if (!firstName.trim() || !lastName.trim()) { toast.error('Enter your first and last name'); return; }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { toast } from 'sonner';
 import { Mail, ArrowLeft, MailCheck } from 'lucide-react';
 import { LandingNav } from '@/components/landing/LandingNav';
+import {
+  RESET_LINK_RESEND_WAIT_SECONDS,
+  RESET_LINK_SINGLE_USE_NOTE,
+  resetLinkThrottleSeconds,
+  resetLinkWaitMessage,
+} from '@/lib/passwordResetResend';
 
 type Step = 'email' | 'sent';
 
@@ -16,6 +22,14 @@ export default function ForgotPassword() {
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  // Seconds until another link may be requested; applies to every address alike.
+  const [waitSeconds, setWaitSeconds] = useState(0);
+
+  useEffect(() => {
+    if (waitSeconds <= 0) return;
+    const timer = window.setTimeout(() => setWaitSeconds((s) => Math.max(s - 1, 0)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [waitSeconds]);
 
   const sendResetLink = async (target: string) => {
     return supabase.auth.resetPasswordForEmail(target, {
@@ -33,20 +47,37 @@ export default function ForgotPassword() {
     setLoading(true);
     const { error } = await sendResetLink(target);
     setLoading(false);
+    const throttled = resetLinkThrottleSeconds(error);
+    if (throttled !== null) {
+      // A link was requested moments ago: no new one was sent, so do not say it was.
+      setWaitSeconds(throttled);
+      toast.info(resetLinkWaitMessage(throttled));
+      setStep('sent');
+      return;
+    }
     if (error) {
       // Do not reveal whether email exists; only show generic transport errors.
       console.warn('[ForgotPassword] resetPasswordForEmail error:', error.message);
     }
+    setWaitSeconds(RESET_LINK_RESEND_WAIT_SECONDS);
     toast.success('If the account exists, a reset link has been sent.');
     setStep('sent');
   };
 
   const handleResend = async () => {
     const target = email.trim().toLowerCase();
-    if (!target) return;
+    if (!target || waitSeconds > 0) return;
     setLoading(true);
-    await sendResetLink(target);
+    const { error } = await sendResetLink(target);
     setLoading(false);
+    const throttled = resetLinkThrottleSeconds(error);
+    if (throttled !== null) {
+      setWaitSeconds(throttled);
+      toast.info(resetLinkWaitMessage(throttled));
+      return;
+    }
+    if (error) console.warn('[ForgotPassword] resetPasswordForEmail error:', error.message);
+    setWaitSeconds(RESET_LINK_RESEND_WAIT_SECONDS);
     toast.success('If the account exists, a new reset link has been sent.');
   };
 
@@ -107,8 +138,19 @@ export default function ForgotPassword() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button variant="outline" className="w-full" type="button" disabled={loading} onClick={handleResend}>
-                  {loading ? 'Sending...' : 'Resend Reset Link'}
+                <p className="text-center text-sm text-muted-foreground">{RESET_LINK_SINGLE_USE_NOTE}</p>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  type="button"
+                  disabled={loading || waitSeconds > 0}
+                  onClick={handleResend}
+                >
+                  {loading
+                    ? 'Sending...'
+                    : waitSeconds > 0
+                      ? `Resend Reset Link in ${waitSeconds}s`
+                      : 'Resend Reset Link'}
                 </Button>
                 <Button variant="ghost" className="w-full" type="button" onClick={() => navigate('/')}>
                   <ArrowLeft className="mr-2 h-4 w-4" /> Back to Sign In

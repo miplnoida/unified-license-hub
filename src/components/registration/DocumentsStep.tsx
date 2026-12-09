@@ -5,14 +5,19 @@ import { Upload, FileText, Trash2, AlertCircle, Image, File, Eye, Download, Refr
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { recordRegistrationUpload, registrationUploadFolder, signRegistrationFile } from '@/lib/registrationFileAccess';
+import { saveBlobAs } from '@/lib/accessCheckedFile';
 import type { DocumentMeta } from '@/hooks/useRegistrationForm';
 import Swal from 'sweetalert2';
 import {
   DEFAULT_ALLOWED_EXTENSIONS,
   DEFAULT_ALLOWED_MIME_TYPES,
   isAllowedFile,
+  splitAllowedTypes,
+  getFileExtension,
+  normalizeMime,
 } from '@/lib/fileValidation';
 import { visibleDocumentTypes } from '@/lib/registrationItemVisibility';
+import { SecurityScanningNotice } from '@/components/registration/SecurityScanningNotice';
 
 
 interface DocTypeConfig {
@@ -69,15 +74,28 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
   const labels = effectiveTypes ? effectiveTypes.map(d => d.label) : DEFAULT_DOCUMENT_LABELS;
   const maxSizeMB = effectiveTypes?.[0]?.maxSizeMB ?? DEFAULT_MAX_SIZE_MB;
   const allowedTypes = DEFAULT_ALLOWED_TYPES;
-  const allowedExtensions = DEFAULT_ALLOWED_EXTENSIONS;
 
   const [uploading, setUploading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [selectedLabel, setSelectedLabel] = useState(labels[0]);
   const [replaceMode, setReplaceMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const selectedConfig = effectiveTypes?.find(d => d.label === selectedLabel);
   const selectedKey = documentKey(selectedLabel || labels[0] || 'document');
   const existingDoc = documents.find(d => (d.documentKey || documentKey(d.label)) === selectedKey);
+  const configuredAllowedTypes = selectedConfig?.allowedTypes?.length ? selectedConfig.allowedTypes : allowedTypes;
+  // Supporting Documents excludes WebP even when legacy configuration lists it.
+  const permittedTypes = configuredAllowedTypes.filter(type => !['webp', '.webp', 'image/webp'].includes(type.trim().toLowerCase()));
+  const effectiveAllowedTypes = permittedTypes.length ? permittedTypes : DEFAULT_ALLOWED_TYPES;
+  const effectiveMaxSizeMB = selectedConfig?.maxSizeMB ?? maxSizeMB;
+  const allowedTypeDetails = splitAllowedTypes(effectiveAllowedTypes);
+  const effectiveAllowedExtensions = allowedTypeDetails.extensions.length
+    ? allowedTypeDetails.extensions
+    : DEFAULT_ALLOWED_EXTENSIONS;
+  const acceptedFormats = effectiveAllowedExtensions
+    .map(extension => extension.slice(1).toUpperCase())
+    .join(', ');
+  const restrictionText = `Accepted formats: ${acceptedFormats} • Maximum file size: ${effectiveMaxSizeMB} MB per file.`;
   // An explicitly configured but fully hidden list means the applicant has
   // nothing to upload — render nothing rather than an empty type dropdown.
   const hasNothingToUpload = !!effectiveTypes && effectiveTypes.length === 0;
@@ -91,14 +109,18 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (getFileExtension(file.name) === '.webp' || normalizeMime(file.type) === 'image/webp') {
+      toast.error(`Invalid file type. Allowed: ${effectiveAllowedExtensions.join(', ')}`);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
     if (existingDoc && !replaceMode) {
       toast.warning('Only one active file is allowed for this document type. Use Replace to upload a new file.');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 
-    const effectiveAllowedTypes = selectedConfig?.allowedTypes?.length ? selectedConfig.allowedTypes : allowedTypes;
-    const effectiveMaxSizeMB = selectedConfig?.maxSizeMB ?? maxSizeMB;
     const effectiveMaxSizeBytes = effectiveMaxSizeMB * 1024 * 1024;
 
     const validation = isAllowedFile(file, {
@@ -106,7 +128,7 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
       maxSizeBytes: effectiveMaxSizeBytes,
     });
     if (!validation.valid) {
-      toast.error(validation.error || `Invalid file type. Allowed: ${allowedExtensions.join(', ')}`);
+      toast.error(validation.error || `Invalid file type. Allowed: ${effectiveAllowedExtensions.join(', ')}`);
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -185,29 +207,39 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
   };
 
   const openSignedUrl = async (doc: DocumentMeta, download = false) => {
-    const signedUrl = await signRegistrationFile(doc.path, 300);
-    const data = signedUrl ? { signedUrl } : null;
-    if (!data?.signedUrl) {
-      toast.error('Unable to open document');
-      return;
+    if (download) setDownloading(true);
+    try {
+      const url = await signRegistrationFile(doc.path, 300);
+      if (!url) throw new Error('Document access is unavailable.');
+      if (download) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Document could not be retrieved.');
+        saveBlobAs(await response.blob(), doc.name);
+        return;
+      }
+      const a = window.document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.click();
+    } catch {
+      toast.error(download ? 'Unable to download document. Please try again.' : 'Unable to open document');
+    } finally {
+      if (download) setDownloading(false);
     }
-    const a = window.document.createElement('a');
-    a.href = data.signedUrl;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    if (download) a.download = doc.name;
-    a.click();
   };
 
   if (hasNothingToUpload) return null;
 
   return (
     <div className="space-y-6">
+      <SecurityScanningNotice restrictionText={restrictionText} />
       <div className="form-section">
         <h3 className="text-lg font-semibold text-foreground">Supporting Documents</h3>
         <p className="text-sm text-muted-foreground">
-          Upload supporting documents for your registration. Accepted formats: PDF, JPG, PNG (max 5MB each).
+          Upload supporting documents for your registration.
         </p>
+        <p className="text-sm text-muted-foreground">{restrictionText}</p>
 
         {/* Upload area */}
         <div className="mt-4 space-y-4">
@@ -230,7 +262,7 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
+                  accept={effectiveAllowedExtensions.join(',')}
                   onChange={handleFileSelect}
                   className="hidden"
                   id="doc-upload"
@@ -269,7 +301,7 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <Button type="button" size="sm" variant="outline" onClick={() => openSignedUrl(existingDoc)}><Eye className="h-4 w-4 mr-1" />View</Button>
-                <Button data-rbac="registration_management.view" type="button" size="sm" variant="outline" onClick={() => openSignedUrl(existingDoc, true)}><Download className="h-4 w-4 mr-1" />Download</Button>
+                <Button data-rbac="registration_management.view" type="button" size="sm" variant="outline" disabled={downloading} onClick={() => openSignedUrl(existingDoc, true)}><Download className="h-4 w-4 mr-1" />{downloading ? 'Downloading...' : 'Download'}</Button>
                 <Button type="button" size="sm" variant="outline" onClick={handleReplace}><RefreshCw className="h-4 w-4 mr-1" />Replace</Button>
                 <Button data-rbac="registration_management.edit" type="button" size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => handleRemove(existingDoc)}><Trash2 className="h-4 w-4 mr-1" />Remove</Button>
               </div>
@@ -280,7 +312,7 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
           <div className="flex items-start gap-2 rounded-lg bg-muted/50 border border-border p-3 text-sm text-muted-foreground">
             <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
             <div>
-              <p>Accepted formats: PDF, JPG, PNG • Maximum file size: 5MB</p>
+              <p>{restrictionText}</p>
               <p>Documents are stored securely and encrypted at rest.</p>
             </div>
           </div>

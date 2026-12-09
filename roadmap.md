@@ -14,6 +14,43 @@ Plan: `.lovable/plan/paypal-checkout-for-olras-fees-2026-12-08.md`. Milestones r
 - [ ] Real Sandbox capture + signed webhook — waits on PayPal sandbox credentials from the owner.
 - [ ] Live readiness — waits on live credentials and live webhook check.
 
+## Reset link resend (2026-12-08)
+- [x] A second reset request within 60 seconds is refused by the account service, but Forgot Password still said a new link was sent, so the tester reopened the already-used link. Resend now counts down, a refused request shows a wait notice, and the expired-link page explains single use. 4 tests, browser check with sending simulated; live email round trip is QA-pending.
+
+## Approval Send response delay (2026-12-08)
+- [x] Registration and intermediate application/return approvals waited for sequential notice delivery after committing the decision; retain notice work through the server runtime instead. Keep authorization, transitions, audits, recipients, editable wording and retry behavior unchanged.
+- [x] Thirty focused tests passed, including the real registration request handler with simulated slow delivery and refused approvals; all three services deployed to this draft, signed-out calls refused (401), preview build OK. No records changed or email sent.
+- [x] Rule: a saved approval must not wait for email delivery, and must never be reported successful before its decision is saved. Read the shared Send dialog, WorkflowPanel, usePerformAction, all three workflow services and final licence provisioning; dialog/page success still depends on the saved server result. Final application setup remains bounded and synchronous to preserve the returned licence/account details; its final notices use the same retained task. The provisioning worker still invokes that setup and certificate generation; no scheduler or provisioning behavior changed.
+- [ ] QA: on an existing controlled QA case, Approve → Send, confirm the dialog closes and the approved status reads back without waiting for notice delivery; measure final application licence/account setup separately. Do not approve existing business records or send real emails for this check.
+
+## Registration review and SLA date consistency (2026-12-08)
+- [x] Reuse the registration date formatter for SLA started/due/event timestamps and workflow active/terminal/pause history; no stored timestamps or deadline calculations changed.
+- [x] Ten focused date/SLA regressions passed; preview build OK. Code checked: registration list/submission/deadline already use named months; SLA evidence, progress deadline and active/completed/paused workflow history now use the same formatter. Total SLA displays durations only; history reads and SLA calculation hooks retain ISO instants and do not format dates. No records, permissions, settings or scheduled work changed. Signed-in registration review remains QA-pending.
+
+## Admin registration duplicate postcode (2026-12-08)
+- [x] Normalize legacy `postCode` and dynamic `postcode` to one display entry in both address sections; saved records and applicant forms unchanged.
+- [x] Five address regressions passed; preview build OK. Read applicant review/creation, legacy address input, submission service and institution Background Information; the latter also needed display-only postcode normalization. No background job participates in these displays. Signed-in admin read-back remains QA-pending.
+
+## Registration password timing and submit speed (2026-12-08)
+- [x] A password found in public breach lists is refused on Next of the step where it is entered (`knownWeakPassword.ts`, five-character fingerprint prefix only); a refusal at Submit returns the applicant to the password field. Browser check with a simulated list passed; 4 unit tests.
+- [x] `register-pre-licensee` sends the two submission notices after replying instead of before (deployed to this draft). Submit time not measured; no registration was submitted.
+
+## Supporting Documents download (2026-12-08)
+- [x] Supporting Documents saves authorized bytes under the original filename; download errors are shown and repeat clicks disabled while preparing the file.
+- [x] Read-through of registration attachment fields found a URL-only navigation fallback; it now fetches bytes and saves locally. Payment proof Download now saves bytes; its separate Preview still opens the image. No permissions, settings or stored records changed.
+- [x] Other stored-document paths checked in code: FormRenderer shared application/return/licence-action uploads, ApplicationDocumentsPanel, shared AttachmentList, DocumentList, DocumentStore/secureDownload, versioned DocumentGroupList/DocumentVersionHistoryDialog/documentVersioning, licence certificates and decision-document downloads already use local blob downloads. Registration file-access commands return authorized bytes; no server change or background download job is involved.
+- [x] Eight focused tests passed. Browser registration journey with simulated email/upload/access responses saved certificate.png (156 bytes, identical PNG bytes, original filename, no extra tab). Real private-file access and Safari/iOS checks remain unverified.
+
+## Registration verified-email and upload guidance (2026-12-08)
+- [x] Replace the obsolete verification instruction after success in every registration placement using the shared verification block.
+- [x] Supporting Documents security, helper and file picker now follow the selected document type; 111 registration tests passed and the browser verified verified-email wording and consistent PDF/JPG/PNG, 5 MB guidance with simulated email responses. Preview build OK; no upload or registration was submitted.
+
+## Registration duplicate verification and scrollbar (2026-12-08)
+- [x] Skip consecutive duplicate OTP stages; Supporting Documents retains independent fresh-upload verification and inline recovery.
+- [x] Restore the horizontal desktop step tracker with fully wrapping labels and active-step visibility.
+- [x] 19 focused tests passed; browser checked Step 3 → Supporting Documents, back navigation, desktop scrolling and 768/390/320px layouts with simulated email responses. Preview build OK; real email delivery was not tested.
+- [x] Read-through: new/update/legacy registration share the wizard; declaration-only OTP, account creation, form-only/full builder previews and server OTP/upload guards do not introduce consecutive duplicate screens. No records, settings, permissions or server rules changed.
+
 ## Governance and Fit & Proper attachment presentation (2026-12-08)
 - [x] Follow-up: replaced Chrome-blocked native PDF iframe with PDF.js page rendering; 31 tests passed; Chrome rendered two pages, navigation and a nonempty PDF download; mobile had no horizontal overflow. Existing applicant read-back remains QA-pending.
 - [x] User-approved draft licence certificate PDF viewer replacement applied; HTML content preview, issuance and downloads unchanged. Controlled component test verifies generator input, viewer URL and download filename; final targeted suite 32/32 passed.

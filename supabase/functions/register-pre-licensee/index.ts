@@ -1,4 +1,5 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
+import { validRegistrationEmail } from '../_shared/registrationEmailFormat.ts';
 import { bindingAccepts, bindingHash } from "../_shared/registrationBinding.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
@@ -31,6 +32,12 @@ Deno.serve(async (req) => {
       upload_capability, client_binding,
     } = body;
     const normalizedEmail = String(email || '').trim().toLowerCase();
+
+    if (!validRegistrationEmail(email)) {
+      return new Response(JSON.stringify({ error: 'Enter a valid email address with a recognized domain ending' }), {
+        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
 
     // ── Resolve the registration config that governs this submission ──
@@ -476,7 +483,8 @@ Deno.serve(async (req) => {
       regulator_id: regulatorId,
       sector_name: sectorName,
     };
-    for (const event_key of ["registration.submitted", "registration.received"]) {
+    // Sent after the reply so the applicant is not kept waiting on delivery.
+    const dispatchAll = Promise.all(["registration.submitted", "registration.received"].map(async (event_key) => {
       try {
         await supabaseAdmin.functions.invoke("dispatch-notification-event", {
           body: {
@@ -489,7 +497,11 @@ Deno.serve(async (req) => {
       } catch (dispatchErr) {
         console.warn(`dispatch ${event_key} failed:`, dispatchErr);
       }
-    }
+    }));
+    // deno-lint-ignore no-explicit-any
+    const edgeRuntime = (globalThis as any).EdgeRuntime;
+    if (edgeRuntime?.waitUntil) edgeRuntime.waitUntil(dispatchAll);
+    else await dispatchAll;
 
     return new Response(JSON.stringify({
       user_id: authData.user.id,

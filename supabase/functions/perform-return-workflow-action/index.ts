@@ -3,6 +3,7 @@ import { noticeOverrideMap } from "../_shared/noticeOverride.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { finishWorkflowNotifications } from "../_shared/workflowNotificationTask.ts";
 
 /**
  * Authenticated wrapper around perform_return_workflow_transition.
@@ -149,6 +150,7 @@ Deno.serve(async (req) => {
 
 
     // Best-effort notification dispatch
+    await finishWorkflowNotifications(async () => {
     try {
       const eventKey =
         action_type === "reject" ? "return.rejected" :
@@ -235,6 +237,7 @@ Deno.serve(async (req) => {
         }
       }
     } catch (e) { console.warn("dispatch failed:", e); }
+    });
 
     return jsonResponse(req, 200, result);
   } catch (e) {

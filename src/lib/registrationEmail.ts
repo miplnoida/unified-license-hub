@@ -4,6 +4,7 @@
 
 import type { RegField, RegFormSchema } from '@/types/registrationForm';
 import { isPrimaryEmailField } from '@/lib/primaryEmailValidation';
+import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 
 const COMMON_KEYS = [
   'email',
@@ -115,7 +116,7 @@ export function resolveRegistrationEmail(
 }
 
 export function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return isValidEmailFormat(email);
 }
 
 // Resolves the registration account password. Mirrors resolveRegistrationEmail.

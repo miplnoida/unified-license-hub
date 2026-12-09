@@ -1,17 +1,20 @@
 import { Input } from '@/components/ui/input';
-import { sanitizePhoneInput } from '@/lib/registrationCredentials';
+import { CountryTelephoneInput } from './CountryTelephoneInput';
 import { Label } from '@/components/ui/label';
+import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 
 interface Props {
   firstName: string;
   lastName: string;
   telephone: string;
+  telephoneCountry?: string;
   email: string;
   onChange: (field: string, value: string) => void;
   errors: Record<string, string>;
 }
 
-export function ContactInfoSection({ firstName, lastName, telephone, email, onChange, errors }: Props) {
+export function ContactInfoSection({ firstName, lastName, telephone, telephoneCountry, email, onChange, errors }: Props) {
+  const emailError = errors.email || (email && !isValidEmailFormat(email) ? 'Enter a valid email address, for example name@example.com' : undefined);
   return (
     <div className="form-section">
       <h3 className="text-lg font-semibold text-foreground">Principal Point of Contact Information</h3>
@@ -44,14 +47,14 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
         </div>
         <div className="space-y-2">
           <Label htmlFor="telephone">Telephone <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
-          <Input
-            id="telephone"
-            maxLength={20}
-            type="tel"
+          <CountryTelephoneInput
+            label="Telephone"
+            country={telephoneCountry}
+            onCountryChange={code => onChange('telephone__phone_country', code)}
             value={telephone}
-            onChange={e => onChange('telephone', sanitizePhoneInput(e.target.value))}
-            placeholder="Enter phone number"
-            className={errors.telephone ? 'border-destructive' : ''}
+            onChange={value => onChange('telephone', value)}
+            onBlur={() => undefined}
+            invalid={!!errors.telephone}
           />
           {errors.telephone && <p className="text-sm text-destructive">{errors.telephone}</p>}
         </div>
@@ -64,9 +67,10 @@ export function ContactInfoSection({ firstName, lastName, telephone, email, onCh
             value={email}
             onChange={e => onChange('email', e.target.value)}
             placeholder="Enter email address"
-            className={errors.email ? 'border-destructive' : ''}
+            aria-invalid={!!emailError}
+            className={emailError ? 'border-destructive' : ''}
           />
-          {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
+          {emailError && <p className="text-sm text-destructive">{emailError}</p>}
         </div>
       </div>
     </div>

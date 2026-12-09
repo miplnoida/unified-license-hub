@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { formatDateTime } from '@/lib/datetime';
 import { AlertTriangle, CheckCircle2, Clock, Flame, PauseCircle } from 'lucide-react';
 import { useWorkflowSLA, type UseWorkflowSLAInput, type WorkflowSLAResult } from '@/hooks/useWorkflowSLA';
 
@@ -133,7 +134,7 @@ export function SlaProgressPanel({ input, title = 'SLA', className }: PanelProps
           {input.slaHours ? <> · SLA {input.slaHours}h</> : null}
         </span>
         {sla.deadline ? (
-          <span>Deadline: {new Date(sla.deadline).toLocaleString()}</span>
+          <span>Deadline: {formatDateTime(sla.deadline)}</span>
         ) : null}
       </div>
 

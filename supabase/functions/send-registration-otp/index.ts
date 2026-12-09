@@ -6,6 +6,7 @@ import { loadEmailDeliveryConfig, sendEmailWithFallback } from "../_shared/email
 import { sessionBindingFromClaims } from "../_shared/secondFactor.ts";
 import { bindingHash } from "../_shared/registrationBinding.ts";
 import { resolveEmailOrigin } from "../_shared/qa-suppression.ts";
+import { validRegistrationEmail } from '../_shared/registrationEmailFormat.ts';
 
 markPublicFunction('Public OTP dispatch for registration flow');
 
@@ -73,6 +74,12 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Email is required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (purpose === 'registration' && !validRegistrationEmail(email)) {
+      return new Response(JSON.stringify({ error: 'Enter a valid email address with a recognized domain ending' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 

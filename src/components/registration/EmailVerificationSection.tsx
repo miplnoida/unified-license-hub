@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { RegistrationFormData } from '@/hooks/useRegistrationForm';
 import { markEmailVerifiedLocally } from '@/lib/registrationEmailVerified';
+import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 
 interface Props {
   form: RegistrationFormData;
@@ -15,6 +16,8 @@ interface Props {
   /** Resolved verification email from parent (covers static + dynamic schemas). */
   verificationEmail?: string;
   onVerified?: () => void;
+  /** Lets the enclosing Next/Continue action distinguish a missing code from an unrequested OTP. */
+  onCodeSentChange?: (sent: boolean) => void;
 }
 
 /**
@@ -22,16 +25,21 @@ interface Props {
  * step the admin configured (see `registrationEmailVerification.ts`). This is
  * the only place the registration OTP flow is implemented.
  */
-export function EmailVerificationSection({ form, errors, setField, verificationEmail, onVerified }: Props) {
+export function EmailVerificationSection({ form, errors, setField, verificationEmail, onVerified, onCodeSentChange }: Props) {
   // Resolved email: prefer parent-provided value (covers dynamic schemas), fall back to form.email.
   const resolvedEmail = (verificationEmail || form.email || '').trim().toLowerCase();
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resolvedEmail);
+  const emailValid = isValidEmailFormat(resolvedEmail);
   const [otpSending, setOtpSending] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [sentToEmail, setSentToEmail] = useState<string>('');
   const [otpCode, setOtpCode] = useState('');
   const [otpVerifying, setOtpVerifying] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    onCodeSentChange?.(otpSent);
+    return () => onCodeSentChange?.(false);
+  }, [otpSent, onCodeSentChange]);
 
   // Marker/server restore + email-change reset now live in the page-level hook
   // (`useEmailVerificationStatus`) so the verified flag survives later steps and
@@ -118,7 +126,9 @@ export function EmailVerificationSection({ form, errors, setField, verificationE
     <div className="form-section">
       <h3 className="text-lg font-semibold text-foreground">Email Verification</h3>
       <p className="text-sm text-muted-foreground">
-        Verify your email address to proceed with registration.
+        {form.emailVerified
+          ? 'Your email address has been successfully verified.'
+          : 'Verify your email address to proceed with registration.'}
       </p>
 
       {form.emailVerified ? (

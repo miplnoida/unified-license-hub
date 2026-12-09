@@ -7,6 +7,8 @@
  * suddenly starts demanding verification or uniqueness.
  */
 
+import { EMAIL_FORMAT, isValidEmailFormat } from './registrationFieldLimits';
+
 export interface EmailFieldSettings {
   /** Applicant must complete OTP verification of this address. */
   requireVerification: boolean;
@@ -47,8 +49,8 @@ export const EMAIL_ALREADY_IN_USE_MESSAGE =
   'This email address is already in use. Please use a different address.';
 export const EMAIL_UNIQUENESS_CHECKING_MESSAGE = 'Checking email availability…';
 
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = EMAIL_FORMAT;
 
 export function isValidEmailValue(value: unknown): boolean {
-  return typeof value === 'string' && EMAIL_PATTERN.test(value.trim());
+  return isValidEmailFormat(value);
 }
