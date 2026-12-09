@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
+import { isEmailedLinkSession } from '@/lib/passwordRecoveryExit';
 import { supabase } from '@/integrations/supabase/client';
 import { Session } from '@supabase/supabase-js';
 import { PlatformUser } from '@/types/platform';
@@ -189,7 +190,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // updates session/user in the background. The loading gate is set once on
     // mount and cleared only after the initial getSession() resolves.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, newSession) => {
+      async (_event, incoming) => {
+        // A session opened by an emailed reset link is never a portal sign-in.
+        const newSession = isEmailedLinkSession(incoming) ? null : incoming;
         setSession(newSession);
         if (newSession) {
           // Defer hydration to avoid Supabase client deadlock
@@ -210,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // After this resolves, loading stays false forever; tab switches, token
     // refreshes, and session revalidations all happen silently.
     supabase.auth.getSession().then(({ data: { session: existing } }) => {
-      if (existing) {
+      if (existing && !isEmailedLinkSession(existing)) {
         setSession(existing);
         hydrateUser(existing).finally(() => setLoading(false));
       } else {

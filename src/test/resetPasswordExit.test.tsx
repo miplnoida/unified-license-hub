@@ -65,4 +65,21 @@ describe('leaving a password-recovery link', () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledExactlyOnceWith('/forgot-password'));
     expect(mocks.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
+  it('shows the new-password form when a valid link was already read before this page loaded', async () => {
+    const enc = (o: unknown) => btoa(JSON.stringify(o)).replace(/=+$/, '');
+    const linkSession = { access_token: `${enc({ alg: 'HS256' })}.${enc({ amr: [{ method: 'otp', timestamp: 1 }] })}.sig` };
+    vi.stubGlobal('location', { search: '', hash: '', replace: mocks.replace });
+    mocks.getSession.mockResolvedValue({ data: { session: linkSession }, error: null });
+    render(<ResetPassword />);
+    expect(await screen.findByText('Set New Password')).toBeTruthy();
+    expect(screen.queryByText('Invalid or Expired Link')).toBeNull();
+  });
+  it('does not offer a new password to an ordinary signed-in session with no link', async () => {
+    const enc = (o: unknown) => btoa(JSON.stringify(o)).replace(/=+$/, '');
+    const passwordSession = { access_token: `${enc({ alg: 'HS256' })}.${enc({ amr: [{ method: 'password', timestamp: 1 }] })}.sig` };
+    vi.stubGlobal('location', { search: '', hash: '', replace: mocks.replace });
+    mocks.getSession.mockResolvedValue({ data: { session: passwordSession }, error: null });
+    render(<ResetPassword />);
+    expect(await screen.findByText('Invalid or Expired Link')).toBeTruthy();
+  });
 });

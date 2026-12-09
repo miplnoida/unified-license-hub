@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { nextStepForPasswordLink, type PasswordLinkResult } from '@/lib/passwordLinkOutcome';
 import { RESET_LINK_USED_OR_EXPIRED_MESSAGE } from '@/lib/passwordResetResend';
-import { leavePasswordRecovery } from '@/lib/passwordRecoveryExit';
+import { isEmailedLinkSession, leavePasswordRecovery } from '@/lib/passwordRecoveryExit';
 import { toast } from 'sonner';
 import { Lock, ShieldCheck, AlertTriangle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { LandingNav } from '@/components/landing/LandingNav';
@@ -58,9 +58,12 @@ export default function ResetPassword() {
         const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
         if (error) console.warn('[ResetPassword] token verification failed:', error.message);
         setRecoveryReady(!error);
-      } else if (hash.get('type') === 'recovery') {
+      } else {
+        // The sign-in client reads the link and clears it from the address as the app starts,
+        // which can happen before this page loads. A stored reset-link session is then the
+        // only sign that a valid link was opened, so do not report it as invalid.
         const { data: { session } } = await supabase.auth.getSession();
-        if (session) setRecoveryReady(true);
+        if (session && (hash.get('type') === 'recovery' || isEmailedLinkSession(session))) setRecoveryReady(true);
       }
       setChecking(false);
     })();

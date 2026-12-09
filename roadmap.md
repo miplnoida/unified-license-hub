@@ -1,5 +1,9 @@
 # Roadmap
 
+## Reset link reported invalid / portal opened without sign-in (2026-12-09, follow-up)
+- [x] Valid reset link no longer shown as invalid when the link is read before the page loads; reset-link sessions never count as a portal sign-in. Unit tests and fixture browser checks passed.
+- [ ] Real emailed-link journey: waits on the user's retest (no real emails may be sent from here).
+
 ## Password recovery return to sign-in (2026-12-09)
 - [x] Confirm Isha's Reset Password change is included; make both Forgot Password return buttons end recovery state and target Sign In, using one shared exit that verifies session removal.
 - [x] Twelve focused regressions passed; browser checked expired-link exit, replacement-link exit, both Forgot Password return buttons, login reload, and signed-out dashboard refusal. Controlled retained-session fixture was cleared before /login and remained cleared on reload; no runtime errors. Build OK. No real email, password change, or business record edits. Actual email-link round trip remains unverified; certification totals unchanged.

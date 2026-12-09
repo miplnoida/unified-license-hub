@@ -19,3 +19,10 @@
 
 ## Limitations
 The actual two-email/reused-link journey was not performed: no real email sent and no genuine or QA password changed. Controlled fixture evidence is a regression check, not functional certification PASS. Existing 369-case tracker totals remain unchanged. No publish performed.
+## Follow-up 06:38 UTC report ("still got this")
+- Read-only finding: the reporter's reset link opened at 06:37:18 created a live reset session (method `otp`) that was never ended; the page reported "Invalid or Expired Link" for it.
+- Cause 1: the sign-in client reads and clears the link from the address at app start; the lazily loaded reset page could miss both the address marker and the PASSWORD_RECOVERY announcement and report a valid link as invalid while its session stayed stored.
+- Cause 2: any stored reset-link session counted as a full portal sign-in (Login, Home and route guards).
+- Fix: `isEmailedLinkSession` (token `amr`); `AuthContext` ignores such sessions; `/reset-password` recognises a stored reset-link session as a valid link.
+- Evidence: `/tmp/browser/link-session/check_link_session.py` (fixture, intercepted account service): valid link -> Set New Password; with the reset session still stored, /login shows the form, /dashboard is refused, Home stays public, reset tab stays usable; a password session still reaches /dashboard. Earlier exit checks re-run and passed.
+- Not verified: the real emailed-link journey (no real email may be sent from here). The 06:37:18 session row was left untouched.
