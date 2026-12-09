@@ -1,5 +1,10 @@
 # Roadmap
 
+## Workflow SLA display consistency (2026-12-09)
+- [x] Separate the configured total SLA from elapsed processing time; use persisted stage durations where available and do not show incomplete totals as complete.
+- [x] Eight focused regressions passed, including the 72h budget/64h remainder and a fresh-query reload; preview build OK. These controlled checks are not certification PASS evidence.
+- [ ] Signed-in case read-back: requires an authorized QA workflow session; no business records or configured limits changed.
+
 ## Reset link reported invalid / portal opened without sign-in (2026-12-09, follow-up)
 - [x] Valid reset link no longer shown as invalid when the link is read before the page loads; reset-link sessions never count as a portal sign-in. Unit tests and fixture browser checks passed.
 - [ ] Real emailed-link journey: waits on the user's retest (no real emails may be sent from here).
