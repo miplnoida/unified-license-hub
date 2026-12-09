@@ -21,6 +21,7 @@ import {
 import { fieldTypes } from './FieldPalette';
 import type { FormSection, FormField, FormRow, FieldType } from '@/types/formBuilder';
 import { syncSectionFields, resizeRow, emptyRow } from '@/lib/formRows';
+import { useRowFieldDrag } from './useRowFieldDrag';
 
 interface Props {
   sections: FormSection[];
@@ -52,6 +53,8 @@ export function SectionManager({
   const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
   const sectionDragIdx = useRef<number | null>(null);
   const sectionOverIdx = useRef<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const dnd = useRowFieldDrag({ sections, onSectionsChange, rootRef });
 
   const toggleCollapse = (id: string) => {
     setCollapsedSections(prev => {
@@ -175,7 +178,8 @@ export function SectionManager({
   const totalFields = sections.reduce((acc, s) => acc + s.fields.length, 0);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" ref={rootRef}>
+      {dnd.overlay}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-semibold text-foreground">Form Sections</h3>
@@ -208,7 +212,12 @@ export function SectionManager({
           <Card
             key={section.id}
             draggable
-            onDragStart={() => { sectionDragIdx.current = sIdx; }}
+            onDragStart={(e) => {
+              // A press on a row or field grip is its own drag, not a section drag.
+              if (dnd.pressedRef.current) { e.preventDefault(); return; }
+              sectionDragIdx.current = sIdx;
+            }}
+            data-dnd-section={section.id}
             onDragEnter={() => { sectionOverIdx.current = sIdx; }}
             onDragOver={e => e.preventDefault()}
             onDragEnd={handleSectionDragEnd}
@@ -305,10 +314,32 @@ export function SectionManager({
                 )}
 
                 {/* Rows */}
-                {rows.map((row, rIdx) => (
-                  <div key={row.id} className="rounded-lg border border-border bg-muted/30 p-2 space-y-2">
+                {rows.map((row, rIdx) => {
+                  const rowDragged = dnd.drag?.source.kind === 'row' && dnd.drag.source.rowId === row.id;
+                  const rowLine = dnd.target?.kind === 'row' && dnd.target.sectionId === section.id ? dnd.target.index : -1;
+                  return (
+                  <div
+                    key={row.id}
+                    data-dnd-item
+                    data-dnd-row={row.id}
+                    className={`relative rounded-lg border border-border bg-muted/30 p-2 space-y-2 ${rowDragged ? 'opacity-40' : ''}`}
+                  >
+                    {rowLine === rIdx && (
+                      <div data-testid="row-insertion-line" className="pointer-events-none absolute -top-[5px] left-0 right-0 h-0.5 rounded-full bg-primary" />
+                    )}
+                    {rowLine === rows.length && rIdx === rows.length - 1 && (
+                      <div data-testid="row-insertion-line" className="pointer-events-none absolute -bottom-[5px] left-0 right-0 h-0.5 rounded-full bg-primary" />
+                    )}
                     <div className="flex items-center gap-2">
-                      <GripVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                      <button
+                        type="button"
+                        aria-label={`Move row ${rIdx + 1}`}
+                        data-testid="row-drag-grip"
+                        className="cursor-grab touch-none text-muted-foreground hover:text-foreground"
+                        {...dnd.grip({ kind: 'row', sectionId: section.id, rowId: row.id }, `Row ${rIdx + 1} · ${row.fields.filter(Boolean).length} fields`)}
+                      >
+                        <GripVertical className="h-3.5 w-3.5" />
+                      </button>
                       <Rows3 className="h-3.5 w-3.5 text-muted-foreground" />
                       <span className="text-[11px] font-medium text-muted-foreground">Row {rIdx + 1}</span>
                       <div className="ml-auto flex items-center gap-1">
@@ -334,11 +365,22 @@ export function SectionManager({
                     <div className={`grid gap-2 grid-cols-1 ${COLS_CLASS[row.columns]}`}>
                       {Array.from({ length: row.columns }).map((_, slotIdx) => {
                         const field = row.fields[slotIdx] || null;
+                        const isDropTarget = dnd.target?.kind === 'field' && dnd.target.rowId === row.id && dnd.target.slot === slotIdx;
+                        const isDragged = dnd.drag?.source.kind === 'field' && dnd.drag.source.rowId === row.id && dnd.drag.source.slot === slotIdx;
                         if (!field) {
                           return (
                             <Popover key={`slot-${row.id}-${slotIdx}`}>
                               <PopoverTrigger asChild>
-                                <button className="h-14 rounded-lg border-2 border-dashed border-muted-foreground/20 hover:border-primary/50 hover:bg-primary/5 flex items-center justify-center gap-1 text-muted-foreground hover:text-primary transition-colors text-[11px]">
+                                <button
+                                  data-dnd-slot={slotIdx}
+                                  data-dnd-slot-row={row.id}
+                                  data-drop-target={isDropTarget ? 'true' : undefined}
+                                  className={`h-14 rounded-lg border-2 border-dashed flex items-center justify-center gap-1 transition-colors text-[11px] ${
+                                    isDropTarget
+                                      ? 'border-primary bg-primary/10 text-primary'
+                                      : 'border-muted-foreground/20 hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary'
+                                  }`}
+                                >
                                   <Plus className="h-3 w-3" /> Add Field
                                 </button>
                               </PopoverTrigger>
@@ -360,13 +402,28 @@ export function SectionManager({
                         return (
                           <div
                             key={field.id}
-                            className={`flex items-center gap-2 p-2 rounded-lg border bg-background cursor-pointer transition-all min-w-0 ${
-                              selectedFieldId === field.id
-                                ? 'border-primary bg-primary/5 shadow-sm'
-                                : 'border-border hover:border-primary/50'
-                            }`}
+                            data-dnd-item
+                            data-dnd-slot={slotIdx}
+                            data-dnd-slot-row={row.id}
+                            data-drop-target={isDropTarget ? 'true' : undefined}
+                            className={`flex items-center gap-2 p-2 rounded-lg border bg-background cursor-pointer transition-colors min-w-0 ${
+                              isDropTarget
+                                ? 'border-primary bg-primary/10 ring-2 ring-primary/40'
+                                : selectedFieldId === field.id
+                                  ? 'border-primary bg-primary/5 shadow-sm'
+                                  : 'border-border hover:border-primary/50'
+                            } ${isDragged ? 'opacity-40' : ''}`}
                             onClick={() => onSelectField(field, section.id)}
                           >
+                            <button
+                              type="button"
+                              aria-label={`Move ${field.label}`}
+                              data-testid="field-drag-grip"
+                              className="-ml-1 shrink-0 cursor-grab touch-none text-muted-foreground hover:text-foreground"
+                              {...dnd.grip({ kind: 'field', sectionId: section.id, rowId: row.id, slot: slotIdx }, field.label)}
+                            >
+                              <GripVertical className="h-3.5 w-3.5" />
+                            </button>
                             <div className="flex h-6 w-6 items-center justify-center rounded bg-muted text-muted-foreground shrink-0">
                               {getFieldIcon(field.type)}
                             </div>
@@ -391,7 +448,8 @@ export function SectionManager({
                       })}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
 
                 {/* Add row controls */}
                 <div className="flex items-center gap-2 pt-1">

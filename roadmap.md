@@ -1,5 +1,10 @@
 # Roadmap
 
+## Form Builder drag and drop for rows and fields (2026-12-09)
+- [x] Row grip moves a whole row within its section with an insertion line; each field card has a grip to move into an empty slot or swap with an occupied one; Escape or a drop outside the section cancels; centre panel auto-scrolls.
+- [x] Test-browser run on the real section editor (isolated check page, since removed): empty-slot move, cross-row swap, Escape and outside-drop cancel, auto-scrolling row move, every field once, click still selects. Six layout tests pass.
+- [ ] Signed-in builder read-back (Preview, Save Form, reopen on create and edit): needs an administrator session; not run here.
+
 ## Workflow SLA display consistency (2026-12-09)
 - [x] Separate the configured total SLA from elapsed processing time; use persisted stage durations where available and do not show incomplete totals as complete.
 - [x] Eight focused regressions passed, including the 72h budget/64h remainder and a fresh-query reload; preview build OK. These controlled checks are not certification PASS evidence.
