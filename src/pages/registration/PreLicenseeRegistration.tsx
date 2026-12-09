@@ -52,6 +52,7 @@ import {
   resolveRegistrationEmail,
   resolveRegistrationLoginEmail,
   resolveRegistrationPassword,
+  registrationPasswordProblem,
   resolveRegistrationFirstName,
   resolveRegistrationLastName,
   resolveRegistrationApplicantName,
@@ -1103,6 +1104,17 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
         return;
       }
 
+      // The account is created with the Password box, so it must still equal
+      // Confirm Password now - an earlier step can be reopened and changed.
+      const passwordProblem = registrationPasswordProblem(latestDynamicFormData, visibleSchema);
+      if (passwordProblem) {
+        setDynamicErrors(prev => ({ ...prev, [passwordProblem.fieldName]: passwordProblem.message }));
+        setCurrentStep(passwordProblem.stepIndex);
+        toast.error('Password and Confirm Password do not match. Please enter them again before submitting.');
+        setSubmitting(false);
+        return;
+      }
+
       if (!firstNameVal || !lastNameVal || !applicantNameVal) {
         const identityErrors: Record<string, string> = {};
         let targetStepIndex = -1;
@@ -1578,6 +1590,17 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           onStepClick={(idx) => {
             // Allow jumping to any step the user has already reached
             if (idx <= Math.max(maxVisitedStep, currentStep)) {
+              // Moving forward must not carry a Password that no longer equals
+              // Confirm Password (going back is always allowed).
+              if (idx > currentStep && !isUpdateMode) {
+                const passwordProblem = registrationPasswordProblem(dynamicFormDataRef.current, visibleSchema);
+                if (passwordProblem) {
+                  setDynamicErrors(prev => ({ ...prev, [passwordProblem.fieldName]: passwordProblem.message }));
+                  setCurrentStep(passwordProblem.stepIndex);
+                  toast.error('Password and Confirm Password do not match. Please enter them again.');
+                  return;
+                }
+              }
               setCurrentStep(idx);
             }
           }}
