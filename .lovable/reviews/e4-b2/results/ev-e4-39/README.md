@@ -56,3 +56,14 @@ None. Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 F
 ### Actions required (stated once)
 1. Platform: a workspace admin or owner sends the next run message in this chat, so each QA account can be opened directly without password resets.
 2. OLRAS: a Super Administrator, in Employee Management -> Edit profile, sets Regulator = "QA-B1 Regulator" for qa-e4-officer, qa-e4-approver and qa-s12-employee-2 (and qa-e4-admin if it is to do further QA setup).
+
+---
+
+## Resumption 9 Dec 2026, 08:27 UTC - isolated QA environment started
+
+- Shared preview re-checked read-only: no QA staff account has a regulator placement; reviewer, approver and Finance accounts never signed in. Unchanged.
+- Named QA sign-in as qa-s12-probe-1 attempted once for this run: REFUSED (workspace admins and owners only). Not retried.
+- Owner approved the plan `.lovable/plan/ev-e4-39-resumed-run-the-verification-in-an-isolated-qa-envi-2026-12-09.md`, which approves an isolated draft as a certification environment for cases not dependent on live records.
+- Draft "QA Certification EV-E4-39" created (drft_01m9cyx4x0fm0tcstm2r3ck0fn) from main commit ba70270aa, with its own test database. It was handed the full run: safety gate (stop if database is live), synthetic setup, licensing journey in the requested order, then the 260 open cases in batches. Evidence will be under `.lovable/reviews/e4-b2/results/ev-e4-39-isolated/` in that draft.
+- Shared preview: no QA access change, no record change. Nothing to remove.
+- Cases executed so far in this thread: none. Totals unchanged until the draft reports browser evidence: 85 / 33 / 7 / 220 / 24 (369), journeys 0/26.
