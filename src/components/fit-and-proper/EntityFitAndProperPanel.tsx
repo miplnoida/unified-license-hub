@@ -138,7 +138,7 @@ export function EntityFitAndProperPanel({ entityId }: { entityId: string }) {
                           {a.person_name}
                         </Link>
                       </TableCell>
-                      <TableCell className="capitalize">{a.role_type.replace(/_/g, ' ')}</TableCell>
+                      <TableCell className="capitalize">{(a.role_type ?? '—').replace(/_/g, ' ')}</TableCell>
                       <TableCell className="tabular-nums text-sm text-muted-foreground">
                         {a.effective_from ? formatDateOnly(a.effective_from) : '—'}
                       </TableCell>
