@@ -26,9 +26,10 @@ import { FormBuilderFieldPalette } from '@/components/form-builder/FieldPalette'
 import { SectionManager } from '@/components/form-builder/SectionManager';
 import { FormBuilderFieldProperties } from '@/components/form-builder/FieldProperties';
 import {
-  useFormTemplate, useLatestVersion, useFormVersion, useSaveFormTemplate,
+  useFormTemplate, useLatestVersion, useFormVersion, useFormVersions, useSaveFormTemplate,
   useFormFields, useFieldConditions, fieldRowsToSections,
 } from '@/hooks/useFormTemplates';
+import { displayVersion, summarizeVersions, templateStatusAfterSave, versionChips } from '@/lib/formVersionDraft';
 import { useRegulator } from '@/contexts/RegulatorContext';
 import { fieldTypes } from '@/components/form-builder/FieldPalette';
 import { supabase } from '@/integrations/supabase/client';
@@ -156,6 +157,23 @@ export default function FormBuilder() {
   const { data: selectedVersion, isFetched: selectedVersionFetched } = useFormVersion(
     editId && selectedVersionId ? selectedVersionId : null,
   );
+
+  const { data: allVersions = [] } = useFormVersions(editId);
+  const versionSummary = useMemo(() => summarizeVersions(allVersions as any[]), [allVersions]);
+  const draftInProgress = versionSummary.draft;
+
+  // One draft per form: a link that names an older (published or archived)
+  // version opens the draft in progress instead, so saving can never replace
+  // that draft with the older content.
+  useEffect(() => {
+    if (isViewMode || !editId || !selectedVersionId || !draftInProgress) return;
+    if (!selectedVersionFetched || !selectedVersion) return;
+    if (selectedVersion.status === 'draft' || selectedVersion.id === draftInProgress.id) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('versionId', draftInProgress.id);
+    navigate(`/admin/forms/create?${next.toString()}`, { replace: true });
+    toast.info(`Opened ${displayVersion(draftInProgress.semantic_version, draftInProgress.version)} · Draft — the draft in progress for this form.`);
+  }, [isViewMode, editId, selectedVersionId, selectedVersion, selectedVersionFetched, draftInProgress, searchParams, navigate]);
 
   // Active version: explicit selection wins, otherwise latest.
   const activeVersion = selectedVersionId ? selectedVersion : latestVersion;
@@ -433,6 +451,9 @@ export default function FormBuilder() {
     ? (activeVersion as any).semantic_version || `${activeVersion.version}.0`
     : '1.0';
 
+  // "V2.0 · Published" beside "V3.0 · Draft" — only while the form is live.
+  const builderVersionChips = existingTemplate?.status === 'published' ? versionChips(versionSummary) : [];
+
   // Are we editing a historical (non-draft) version explicitly?
   const isEditingHistoricalVersion = !!selectedVersionId
     && !!activeVersion
@@ -468,7 +489,9 @@ export default function FormBuilder() {
       // Save never bumps the version. Versioning is handled exclusively at
       // Publish time so submissions stay linked to their original published
       // version and version history stays clean.
-      await saveTemplateMutation.mutateAsync({
+      // A form that is live stays live: saving only writes the draft version.
+      const statusAfterSave = templateStatusAfterSave(editId ? existingTemplate?.status : null);
+      const saved = await saveTemplateMutation.mutateAsync({
         template: {
           id: templateId,
           name: formName.trim(),
@@ -486,9 +509,10 @@ export default function FormBuilder() {
           sub_sector_name: subSectorName || null,
           category_name: categoryName || null,
           service_name: serviceName || null,
-          // Editing always reverts the template to draft. Status changes
+          // Saving never unpublishes: the published version keeps serving
+          // applicants while the draft is prepared. Status changes
           // (publish/archive) are performed exclusively from the form list.
-          status: 'draft',
+          status: statusAfterSave,
           regulator_id: formRegulatorId || existingTemplate?.regulator_id || null,
           is_reusable: true,
           created_by: existingTemplate?.created_by || null,
@@ -512,14 +536,20 @@ export default function FormBuilder() {
         service: serviceName,
         sector: sectorName,
         sub_sector: subSectorName,
-        status: 'draft',
+        status: statusAfterSave,
         version: intVersion,
         parent_form_id: null,
         regulator_id: formRegulatorId || existingTemplate?.regulator_id || null,
         rows: JSON.parse(JSON.stringify(sections)),
       } as any);
 
-      toast.success(`Form saved as Draft — publish from the form list to make it live.`);
+      if (statusAfterSave === 'published' && saved?.hasPublishedVersion) {
+        toast.success(
+          `Saved as ${displayVersion(saved.draftLabel)} · Draft. ${displayVersion(saved.liveLabel)} · Published stays live until you publish the draft from the form list.`,
+        );
+      } else {
+        toast.success(`Form saved as Draft — publish from the form list to make it live.`);
+      }
       navigate(`/admin/forms?tab=${formType}`);
     } catch (error: any) {
       console.error('[FormBuilder] save failed:', error);
@@ -671,12 +701,24 @@ export default function FormBuilder() {
           backLabel="Form Management"
           actions={
             <div className="flex items-center gap-2">
-              {editId && activeVersion && (
+              {editId && activeVersion && (builderVersionChips.length > 0 ? (
+                builderVersionChips.map((chip) => (
+                  <Badge
+                    key={chip.key}
+                    variant={chip.key === 'live' ? 'default' : 'secondary'}
+                    className="gap-1"
+                    data-testid={`builder-version-${chip.key}`}
+                  >
+                    <GitBranch className="h-3 w-3" />
+                    {chip.text}
+                  </Badge>
+                ))
+              ) : (
                 <Badge variant={selectedVersionId ? 'default' : 'secondary'} className="gap-1">
                   <GitBranch className="h-3 w-3" />
                   {selectedVersionId ? `Editing v${currentVersionStr}` : `v${currentVersionStr}`}
                 </Badge>
-              )}
+              ))}
               {/* "New Version" button removed — versions are managed automatically on Publish.
                   Structural changes auto-create a new version; cosmetic changes keep the same version. */}
               {editId && (

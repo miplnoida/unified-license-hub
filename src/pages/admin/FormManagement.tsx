@@ -18,7 +18,8 @@ import {
 import { PlusCircle, Eye, Pencil, Trash2, Search, Loader2, Settings2, FileText, FileSpreadsheet, GitBranch } from 'lucide-react';
 import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { VersionHistory } from '@/components/form-builder/VersionHistory';
-import { useFormTemplates, useDeleteFormTemplate, useUpdateTemplateStatus, useLatestVersionsByTemplates, type FormTemplate } from '@/hooks/useFormTemplates';
+import { useFormTemplates, useDeleteFormTemplate, useUpdateTemplateStatus, useLatestVersionsByTemplates, useVersionSummariesByTemplates, type FormTemplate } from '@/hooks/useFormTemplates';
+import { displayVersion, versionChips } from '@/lib/formVersionDraft';
 import { useSectors, useSubSectors, useCategories, useServices } from '@/hooks/useMasterConfig';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { toast } from 'sonner';
@@ -149,6 +150,7 @@ export default function FormManagement() {
 
   const templateIds = useMemo(() => filtered.map(t => t.id), [filtered]);
   const { data: latestVersionsMap = {} } = useLatestVersionsByTemplates(templateIds);
+  const { data: versionSummaries = {} } = useVersionSummariesByTemplates(templateIds);
 
   const allSelected = filtered.length > 0 && filtered.every(t => selectedIds.has(t.id));
   const someSelected = selectedIds.size > 0;
@@ -325,6 +327,16 @@ export default function FormManagement() {
     });
   };
 
+
+  // A live form with a draft in progress: publishing the draft keeps the form
+  // Published and makes the draft the next version from its start date.
+  const requestPublishDraft = (template: FormTemplate, draftLabel: string) => {
+    setPublishEffectiveFrom('');
+    setStartDateRefused(false);
+    requestAnimationFrame(() => {
+      setStatusDialog({ open: true, id: template.id, name: `${template.name} — ${draftLabel}`, currentStatus: 'draft', newStatus: 'published' });
+    });
+  };
 
   const confirmStatusChange = async () => {
     const { id, newStatus } = statusDialog;
@@ -601,13 +613,36 @@ export default function FormManagement() {
                                   formName={tpl.name}
                                   formType={(tpl as any).form_type}
                                   trigger={
-                                    <Badge variant="outline" className="text-[11px] font-mono cursor-pointer hover:bg-accent" title="View version history">
-                                      <GitBranch className="h-3 w-3 mr-1" />
-                                      v{(latestVersionsMap as any)[tpl.id]?.semantic_version
-                                          || ((latestVersionsMap as any)[tpl.id]?.version != null ? `${(latestVersionsMap as any)[tpl.id].version}.0` : null)
-                                          || (tpl as any).semantic_version
-                                          || '1.0'}
-                                    </Badge>
+                                    (() => {
+                                      const chips = tpl.status === 'published' && (versionSummaries as any)[tpl.id]
+                                        ? versionChips((versionSummaries as any)[tpl.id])
+                                        : [];
+                                      if (chips.length === 0) {
+                                        return (
+                                          <Badge variant="outline" className="text-[11px] font-mono cursor-pointer hover:bg-accent" title="View version history">
+                                            <GitBranch className="h-3 w-3 mr-1" />
+                                            v{(latestVersionsMap as any)[tpl.id]?.semantic_version
+                                                || ((latestVersionsMap as any)[tpl.id]?.version != null ? `${(latestVersionsMap as any)[tpl.id].version}.0` : null)
+                                                || (tpl as any).semantic_version
+                                                || '1.0'}
+                                          </Badge>
+                                        );
+                                      }
+                                      return (
+                                        <span className="inline-flex flex-col items-start gap-1 cursor-pointer" title="View version history">
+                                          {chips.map((chip) => (
+                                            <Badge
+                                              key={chip.key}
+                                              variant={chip.key === 'live' ? 'outline' : 'secondary'}
+                                              className="text-[11px] font-mono whitespace-nowrap hover:bg-accent"
+                                            >
+                                              <GitBranch className="h-3 w-3 mr-1" />
+                                              {chip.text}
+                                            </Badge>
+                                          ))}
+                                        </span>
+                                      );
+                                    })()
                                   }
                                 />
                               </TableCell>
@@ -621,6 +656,16 @@ export default function FormManagement() {
                                   } },
                                   { label: 'View', icon: FileText, onClick: () => handleView(tpl.id) },
                                   { label: 'Edit', icon: Pencil, hidden: !canEditForms, onClick: () => navigate(`/admin/forms/create?type=${activeTab}&id=${tpl.id}`) },
+                                  (() => {
+                                    const draft = tpl.status === 'published' ? (versionSummaries as any)[tpl.id]?.draft : null;
+                                    const label = draft ? displayVersion(draft.semantic_version, draft.version) : '';
+                                    return {
+                                      label: `Publish ${label} draft`,
+                                      icon: GitBranch,
+                                      hidden: !canEditForms || !draft,
+                                      onClick: () => requestPublishDraft(tpl, `${label} · Draft`),
+                                    };
+                                  })(),
                                   { label: 'Delete', icon: Trash2, hidden: !canEditForms, destructive: true, separator: true, onClick: () => handleDelete(tpl.id) },
                                 ]} />
                               </TableCell>

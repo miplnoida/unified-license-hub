@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { isVersionEffective, isVersionStarted, pickServedVersion, previousVersionRetireIso } from '@/lib/formStartDate';
+import { nextVersionLabel, summarizeVersions, type VersionSummary } from '@/lib/formVersionDraft';
 import { supabase } from '@/integrations/supabase/client';
 import { configSave } from '@/lib/configWriter';
 import type { FormSection, FormField, ConditionalRule } from '@/types/formBuilder';
@@ -541,6 +542,31 @@ export function useLatestVersionsByTemplates(templateIds: string[]) {
   });
 }
 
+/**
+ * Per form: the published version applicants receive now, a published version
+ * still waiting for its start date, and the draft in progress.
+ */
+export function useVersionSummariesByTemplates(templateIds: string[]) {
+  const key = [...templateIds].sort().join(',');
+  return useQuery({
+    queryKey: ['form_versions', 'summary_map', key],
+    queryFn: async () => {
+      const map: Record<string, VersionSummary<any>> = {};
+      if (templateIds.length === 0) return map;
+      const { data, error } = await supabase
+        .from('form_versions')
+        .select('id, template_id, semantic_version, version, status, effective_from, effective_until')
+        .in('template_id', templateIds);
+      if (error) throw error;
+      const byTemplate: Record<string, any[]> = {};
+      for (const r of (data || []) as any[]) (byTemplate[r.template_id] ||= []).push(r);
+      for (const tid of Object.keys(byTemplate)) map[tid] = summarizeVersions(byTemplate[tid]);
+      return map;
+    },
+    enabled: templateIds.length > 0,
+  });
+}
+
 export function useFormVersion(versionId: string | null) {
   return useQuery({
     queryKey: ['form_versions', 'detail', versionId],
@@ -774,7 +800,8 @@ export function useSaveFormTemplate() {
           .select('*')
           .eq('template_id', template.id)
           .eq('status', 'draft')
-          .eq('branched_from_version_id', sourceRow.id)
+          // One draft in progress per form: a later save continues it, whichever
+          // published version the builder was opened from.
           .order('version', { ascending: false })
           .order('created_at', { ascending: false })
           .limit(1);
@@ -836,6 +863,23 @@ export function useSaveFormTemplate() {
 
       const shouldInheritSourceDates = !!sourceRow && !isHistoricalSource && !createNewDraftFromHistorical;
 
+      // The draft shows the number it will receive when published ("V3.0 ·
+      // Draft" beside "V2.0 · Published"), worked out exactly as Publish does.
+      const { data: publishedForLabel, error: pubLabelErr } = await supabase
+        .from('form_versions')
+        .select('semantic_version, version, schema_snapshot')
+        .eq('template_id', template.id)
+        .eq('status', 'published')
+        .order('version', { ascending: false });
+      if (pubLabelErr) throw pubLabelErr;
+      const lastPublishedForLabel: any = publishedForLabel?.[0] || null;
+      const draftLabel = lastPublishedForLabel
+        ? nextVersionLabel(
+            (publishedForLabel || []).map((r: any) => r.semantic_version),
+            classifySchemaChange(normalizeSchemaSnapshot(lastPublishedForLabel.schema_snapshot), sectionsForDraft),
+          )
+        : baseSemver;
+
       const versionRow: any = {
         id: vid,
         template_id: template.id,
@@ -848,7 +892,7 @@ export function useSaveFormTemplate() {
         published_at: null,
         created_by: template.created_by,
         change_notes: changeNotes ?? workingRow?.change_notes ?? (createNewDraftFromHistorical ? null : sourceRow?.change_notes) ?? null,
-        semantic_version: baseSemver,
+        semantic_version: draftLabel,
         effective_from: workingRow?.effective_from ?? (shouldInheritSourceDates ? sourceRow?.effective_from : null) ?? null,
         effective_until: workingRow?.effective_until ?? (shouldInheritSourceDates ? sourceRow?.effective_until : null) ?? null,
       };
@@ -858,7 +902,14 @@ export function useSaveFormTemplate() {
 
       await replaceVersionFields(vid, sectionsForDraft);
 
-      return { templateId: template.id, versionId: vid, sections: sectionsForDraft };
+      return {
+        templateId: template.id,
+        versionId: vid,
+        sections: sectionsForDraft,
+        draftLabel,
+        liveLabel: (lastPublishedForLabel?.semantic_version as string | null) ?? null,
+        hasPublishedVersion: !!lastPublishedForLabel,
+      };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['form_templates'] });
@@ -1078,39 +1129,17 @@ export function useUpdateTemplateStatus() {
       // all published rows — never from the integer DB `version` column. The
       // integer column auto-increments on every publish, so using it as a
       // fallback caused jumps like v2.1 → v7.0.
-      let baseMaj = 0;
-      let baseMin = 0;
+      let publishedLabels: Array<string | null> = [];
       if (lastPublished) {
         const { data: pubRows } = await supabase
           .from('form_versions')
           .select('semantic_version')
           .eq('template_id', id)
           .eq('status', 'published');
-        const parsed = (pubRows || [])
-          .map((r: any) => {
-            const sv = (r?.semantic_version || '').toString().trim();
-            if (!sv) return null;
-            const [a, b] = sv.split('.').map((n: string) => Number(n));
-            if (!Number.isFinite(a)) return null;
-            return { maj: a, min: Number.isFinite(b) ? b : 0 };
-          })
-          .filter(Boolean) as Array<{ maj: number; min: number }>;
-        if (parsed.length > 0) {
-          parsed.sort((a, b) => (b.maj - a.maj) || (b.min - a.min));
-          baseMaj = parsed[0].maj;
-          baseMin = parsed[0].min;
-        } else {
-          // No semantic_version recorded anywhere → start from 1.0 baseline.
-          baseMaj = 1;
-          baseMin = 0;
-        }
+        publishedLabels = (pubRows || []).map((r: any) => r?.semantic_version ?? null);
+        if (publishedLabels.length === 0) publishedLabels = [lastPublished.semantic_version ?? null];
       }
-
-      const newSemver = !lastPublished
-        ? '1.0'
-        : changeKind === 'major'
-          ? `${baseMaj + 1}.0`
-          : `${baseMaj}.${baseMin + 1}`;
+      const newSemver = nextVersionLabel(publishedLabels, changeKind);
 
       // Compute next integer version (DB unique on template_id+version).
       // Both major and minor publishes create a NEW row so prior published
