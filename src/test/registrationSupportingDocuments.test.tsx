@@ -79,6 +79,43 @@ describe('registration verification and document guidance', () => {
     await waitFor(() => expect(screen.getAllByText(statementRules)).toHaveLength(3));
   });
 
+  it('marks required document fields and shows the missing file error inline', () => {
+    render(
+      <DocumentsStep
+        {...emptyDocumentsProps}
+        errors={{ 'document.certificate': 'Certificate is required' }}
+        documentTypes={[
+          { label: 'Certificate', required: true, allowedTypes: ['.pdf'], maxSizeMB: 5, visible: true },
+        ]}
+      />,
+    );
+
+    const typeLabel = document.querySelector('label[for="document-type"]');
+    const fileLabel = document.querySelector('label[for="doc-upload"]');
+    expect(typeLabel).toHaveTextContent('Document Type *');
+    expect(fileLabel).toHaveTextContent('File *');
+    expect(typeLabel?.querySelector('span')).toHaveClass('text-destructive');
+    expect(fileLabel?.querySelector('span')).toHaveClass('text-destructive');
+    expect(screen.getByRole('alert')).toHaveTextContent('Certificate is required');
+    expect(screen.getByRole('button', { name: 'Choose File' })).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('button', { name: 'Choose File' })).toHaveAttribute('aria-describedby', 'document-certificate-error');
+  });
+
+  it('does not mark an optional configured document file as required', () => {
+    render(
+      <DocumentsStep
+        {...emptyDocumentsProps}
+        documentTypes={[
+          { label: 'Optional certificate', required: false, allowedTypes: ['.pdf'], maxSizeMB: 5, visible: true },
+        ]}
+      />,
+    );
+
+    expect(document.querySelector('label[for="document-type"]')).toHaveTextContent('Document Type *');
+    expect(document.querySelector('label[for="doc-upload"]')).toHaveTextContent('File');
+    expect(document.querySelector('label[for="doc-upload"] span')).not.toBeInTheDocument();
+  });
+
   it('keeps the default guidance aligned with the default upload validation', () => {
     render(<DocumentsStep {...emptyDocumentsProps} />);
 

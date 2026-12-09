@@ -186,19 +186,34 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
     });
   }, []);
 
-  const getDocumentKey = (doc: Pick<DocumentMeta, 'label' | 'name'> & { documentKey?: string }) => (
+  const getDocumentKey = (doc: { label: string; name?: string; documentKey?: string }) => (
     doc.documentKey || doc.label || doc.name || 'document'
   ).trim().toLowerCase().replace(/\s+/g, '_');
 
   const addDocument = useCallback((doc: DocumentMeta) => {
-    setForm(prev => {
-      const nextKey = getDocumentKey(doc);
-      return {
-        ...prev,
-        documents: [...prev.documents.filter(d => getDocumentKey(d) !== nextKey), { ...doc, documentKey: nextKey }],
-      };
+    const nextKey = getDocumentKey(doc);
+    setForm(prev => ({
+      ...prev,
+      documents: [...prev.documents.filter(d => getDocumentKey(d) !== nextKey), { ...doc, documentKey: nextKey }],
+    }));
+    setErrors(prev => {
+      const next = { ...prev };
+      delete next[`document.${nextKey}`];
+      return next;
     });
   }, []);
+
+  const validateDocuments = useCallback((requiredTypes: { label: string }[]): boolean => {
+    const errs: Record<string, string> = {};
+    requiredTypes.forEach(type => {
+      if (!form.documents.some(doc => doc.label === type.label)) {
+        errs[`document.${getDocumentKey(type)}`] = `${type.label} is required`;
+      }
+    });
+    setErrors(errs);
+    lastErrorsRef.current = errs;
+    return Object.keys(errs).length === 0;
+  }, [form.documents]);
 
   const removeDocument = useCallback((docId: string) => {
     setForm(prev => ({ ...prev, documents: prev.documents.filter(d => d.id !== docId) }));
@@ -325,6 +340,7 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
     removeDocument,
     validate,
     validateStep,
+    validateDocuments,
     validateDeclarations,
     hydrate,
     reset,

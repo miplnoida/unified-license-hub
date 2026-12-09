@@ -122,7 +122,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
   const {
     form, errors, lastErrorsRef, setField,
     setSectorId, setSubSectorId, addDocument, removeDocument, validateStep,
-    validateDeclarations, hydrate, reset,
+    validateDocuments, validateDeclarations, hydrate, reset,
   } = useRegistrationForm({ updateMode: isUpdateMode });
   const { session, loading: authLoading } = useAuth();
 
@@ -706,7 +706,8 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           const missingDocs = requiredTypes.filter(
             rt => !form.documents.some(d => d.label === rt.label)
           );
-          if (missingDocs.length > 0) {
+          const documentsValid = validateDocuments(requiredTypes);
+          if (!documentsValid) {
             toast.error(`Required documents missing: ${missingDocs.map(d => d.label).join(', ')}`);
             return false;
           }
@@ -715,7 +716,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       default:
         return true;
     }
-  }, [currentStep, steps, validateStep, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent]);
+  }, [currentStep, steps, validateStep, validateDocuments, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent]);
 
   const validateScope = useCallback((): boolean => {
     const errs: Record<string, string> = {};
