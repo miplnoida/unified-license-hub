@@ -26,3 +26,4 @@ The actual two-email/reused-link journey was not performed: no real email sent a
 - Fix: `isEmailedLinkSession` (token `amr`); `AuthContext` ignores such sessions; `/reset-password` recognises a stored reset-link session as a valid link.
 - Evidence: `/tmp/browser/link-session/check_link_session.py` (fixture, intercepted account service): valid link -> Set New Password; with the reset session still stored, /login shows the form, /dashboard is refused, Home stays public, reset tab stays usable; a password session still reaches /dashboard. Earlier exit checks re-run and passed.
 - Not verified: the real emailed-link journey (no real email may be sent from here). The 06:37:18 session row was left untouched.
+- Also: password links issued without a return page (land on Home) are sent to the password page by AuthContext; browser fixture check 6 passed.
