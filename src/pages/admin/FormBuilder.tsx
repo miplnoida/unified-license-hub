@@ -37,6 +37,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { FormField, FormSection, FieldType, FormRow } from '@/types/formBuilder';
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
 import { migrateSectionsToRows, syncSectionFields, appendFieldToRows } from '@/lib/formRows';
+import { FORM_FIELDS_REQUIRED_MESSAGE, formSectionsHaveField } from '@/lib/formFieldRequirement';
 
 function toFieldName(label: string): string {
   return label.replace(/[^a-z0-9]/gi, '_').toLowerCase();
@@ -188,6 +189,7 @@ export default function FormBuilder() {
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showEmptyFieldError, setShowEmptyFieldError] = useState(false);
   const [formName, setFormName] = useState('');
   const [formDescription, setFormDescription] = useState('');
   const [tabName, setTabName] = useState('');
@@ -313,6 +315,11 @@ export default function FormBuilder() {
   const handleSubSectorChange = (v: string) => { setSelectedSubSector(v); setSelectedCategory(''); setSelectedService(''); };
 
   const allFields = useMemo(() => sections.flatMap(s => s.fields), [sections]);
+  const hasFields = useMemo(() => formSectionsHaveField(sections), [sections]);
+
+  useEffect(() => {
+    if (hasFields) setShowEmptyFieldError(false);
+  }, [hasFields]);
 
   const buildNewField = useCallback((type: FieldType): FormField => {
     const ft = fieldTypes.find(f => f.type === type);
@@ -434,6 +441,10 @@ export default function FormBuilder() {
 
   const handleSave = async () => {
     if (!canSave) return;
+    if (!hasFields) {
+      setShowEmptyFieldError(true);
+      return;
+    }
     if (!formName.trim()) { toast.error('Please enter a form name.'); return; }
     if (formType === 'returns') {
       if (!selectedSector) { toast.error('Sector is required for returns forms.'); return; }
@@ -697,7 +708,11 @@ export default function FormBuilder() {
                 <Eye className="h-4 w-4 mr-2" /> Preview
               </Button>
               {!isViewMode && (
-                <Button onClick={handleSave} disabled={isSaving || !canSave}>
+                <Button
+                  onClick={handleSave}
+                  disabled={isSaving || !canSave}
+                  aria-describedby={showEmptyFieldError && !hasFields ? 'form-fields-required-error' : undefined}
+                >
                   <Save className="h-4 w-4 mr-2" /> {isSaving ? 'Saving...' : 'Save Form'}
                 </Button>
               )}
@@ -826,6 +841,12 @@ export default function FormBuilder() {
           <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-800">
             View-only mode — editing, saving, and structural changes are disabled. Use History to compare or export versions.
           </div>
+        )}
+
+        {showEmptyFieldError && !hasFields && (
+          <p id="form-fields-required-error" role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {FORM_FIELDS_REQUIRED_MESSAGE}
+          </p>
         )}
 
         {/* Builder: 3-column layout */}

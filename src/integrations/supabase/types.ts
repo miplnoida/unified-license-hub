@@ -65753,6 +65753,7 @@ export type Database = {
         }
         Returns: Json
       }
+      form_schema_contains_field: { Args: { _schema: Json }; Returns: boolean }
       form_version_sections: { Args: { _version_id: string }; Returns: Json }
       fp_appeal_assign_committee: {
         Args: { _appeal_id: string; _committee_id: string }
