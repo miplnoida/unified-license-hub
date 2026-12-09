@@ -991,3 +991,11 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - Further prerequisites read (no change made): qa-e4 officer/analyst/supervisor/approver have no regulator placement and have never signed in; no QA Finance verifier identified.
 - Review-page, offline-payment and declaration fixes of 8-9 Dec stay Fixed - Verification Pending. PayPal: QA simulation not run / Sandbox not run (no credentials) / Live not ready.
 - Cases executed 0, passed 0. Totals unchanged: **85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen** (369). Journeys 0/26.
+
+## 9 Dec 2026 (06:30 UTC) - QA access under standing approval (EV-E4-39)
+- Standing approval recorded: agent manages synthetic QA accounts, credentials and minimum QA-B1 roles; applicant, reviewer, approver and Finance verifier separate.
+- Personas chosen: applicant qa-s12-probe-1 (probe-2 second user), reviewer qa-e4-officer, approver qa-e4-approver, Finance verifier qa-s12-employee-2 (to be given the smallest payment-verification role under QA-B1), QA administrator qa-e4-admin.
+- Named QA session (qa-e4-admin) REFUSED by the platform: workspace admin/owner only. Short-lived generic test user not used (removed at turn end, not QA-registered, would need direct role writes).
+- QA access changes: none made, none to remove.
+- Cases executed: none. Totals unchanged: 85 / 33 / 7 / 220 / 24 = 369; journeys 0/26.
+- Owner action: a workspace admin or owner sends the run request, or signs in to the preview as qa-e4-admin and says so.
