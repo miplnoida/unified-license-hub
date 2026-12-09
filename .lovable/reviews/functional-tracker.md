@@ -999,3 +999,8 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - QA access changes: none made, none to remove.
 - Cases executed: none. Totals unchanged: 85 / 33 / 7 / 220 / 24 = 369; journeys 0/26.
 - Owner action: a workspace admin or owner sends the run request, or signs in to the preview as qa-e4-admin and says so.
+
+### 9 Dec 2026, 08:16 UTC - EV-E4-39 resumed with the signed-in QA administrator tab
+- QA administrator tab confirmed visible and usable. On screen it lists only its own account and no web users: it has no regulator placement, so it has no reach over any other QA account (strict scope). Named QA applicant session refused again by the platform.
+- No QA access change made, no case executed, no status changed. Totals: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369). Journeys 0/26. Workbook unchanged (no case run).
+- Required: (1) workspace admin/owner sends the run message; (2) a Super Administrator places qa-e4-officer, qa-e4-approver, qa-s12-employee-2 under QA-B1 Regulator. Evidence: `.lovable/reviews/e4-b2/results/ev-e4-39/README.md`.

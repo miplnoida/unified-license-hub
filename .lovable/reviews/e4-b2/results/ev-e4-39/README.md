@@ -27,3 +27,32 @@ None (every open case needs a signed-in QA persona; unchanged from EV-E4-38).
 
 ## Owner action (platform-enforced)
 A workspace admin or owner sends the run request in this chat (the named QA sign-in is then allowed), or signs in to the preview as qa-e4-admin@qa.olras.invalid and says so.
+
+---
+
+## Resumption 9 Dec 2026, 08:16 UTC - signed-in QA administrator tab
+
+### Session
+- Requester signed in to the preview as qa-e4-admin@qa.olras.invalid. Tab visible and usable: Supervisory Dashboard, account "QA-E4 Administrator". Only page text read; no token or cookie read.
+- Named session as qa-s12-probe-1 requested once more: REFUSED (workspace admins and owners only). Not retried.
+
+### What the QA administrator can do on screen (observed in the tab)
+- Employee Management: 1 record - its own. No other QA account listed.
+- Licensee Web Users: 0 records.
+- Nothing was clicked beyond opening the two pages and typing in/clearing the list search. No reset, role or placement was attempted.
+
+### Why (read-only database checks)
+- qa-e4-admin has no regulator placement and no legacy app role; management reach requires the actor to hold a regulator that covers the target (`sec_can_manage_user` -> `sec_actor_covers_regulators`). No regulator = no reach (owner decision of 2 Dec, strict scope).
+- qa-e4-officer, qa-e4-approver, qa-s12-employee-2 and the qa-s12-probe applicants also have no regulator placement, so no scoped administrator can cover them; only a Super Administrator can.
+- qa-e4-approver holds a protected role: Super Administrator only, by rule.
+- The administrator cannot place itself (privileged profile fields and self-grant guards). These controls were left as they are.
+
+### QA access changes made
+None. No password reset, role, regulator placement, account or record changed. Nothing to remove.
+
+### Cases executed
+None. Totals unchanged: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369). Journeys 0/26.
+
+### Actions required (stated once)
+1. Platform: a workspace admin or owner sends the next run message in this chat, so each QA account can be opened directly without password resets.
+2. OLRAS: a Super Administrator, in Employee Management -> Edit profile, sets Regulator = "QA-B1 Regulator" for qa-e4-officer, qa-e4-approver and qa-s12-employee-2 (and qa-e4-admin if it is to do further QA setup).
