@@ -30,7 +30,8 @@ describe('preparing the next version while the published one stays live', () => 
   it('numbers the first version 1.0 and reads three-part labels', () => {
     expect(nextVersionLabel([], 'major')).toBe('1.0');
     expect(nextVersionLabel(['1.0.0'], 'major')).toBe('2.0');
-    expect(nextVersionLabel(['2.0'], 'minor')).toBe('2.1');
+    expect(nextVersionLabel(['2.0'], 'minor')).toBe('3.0');
+    expect(nextVersionLabel(['1.0'], 'minor')).toBe('2.0');
     expect(displayVersion('1.0.0')).toBe('V1.0');
     expect(displayVersion(null, 3)).toBe('V3.0');
   });
@@ -51,6 +52,14 @@ describe('preparing the next version while the published one stays live', () => 
     const summary = summarizeVersions(rows, NOW);
     expect(summary.live?.id).toBe('v2');
     expect(versionChips(summary).map((c) => c.text)).toEqual(['V2.0 · Published', 'V3.0 · Draft']);
+  });
+
+  it('shows an older draft saved as 1.1 as the next whole number', () => {
+    const rows = [
+      { id: 'v1', version: 2, status: 'published', semantic_version: '1.0', effective_from: '2026-12-10T05:00:00Z', effective_until: null },
+      { id: 'd', version: 3, status: 'draft', semantic_version: '1.1', effective_from: null, effective_until: null },
+    ];
+    expect(versionChips(summarizeVersions(rows, NOW)).map((c) => c.text)).toEqual(['V1.0 · Scheduled', 'V2.0 · Draft']);
   });
 
   it('keeps V2.0 live while a published V3.0 waits for its start date', () => {

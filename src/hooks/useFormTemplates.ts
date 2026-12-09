@@ -555,7 +555,7 @@ export function useVersionSummariesByTemplates(templateIds: string[]) {
       if (templateIds.length === 0) return map;
       const { data, error } = await supabase
         .from('form_versions')
-        .select('id, template_id, semantic_version, version, status, effective_from, effective_until')
+        .select('id, template_id, semantic_version, version, status, effective_from, effective_until, created_at')
         .in('template_id', templateIds);
       if (error) throw error;
       const byTemplate: Record<string, any[]> = {};
@@ -1122,8 +1122,7 @@ export function useUpdateTemplateStatus() {
       }
 
       // Compute new semantic version per spec:
-      //   minor change → bump minor (v1.2 → v1.3)
-      //   major change → bump major, reset minor (v1.2 → v2.0)
+      //   any change → next whole number (v1.0 → v2.0 → v3.0), never v1.1
       //   first publish → 1.0
       // IMPORTANT: derive baseline from the highest *semantic* version across
       // all published rows — never from the integer DB `version` column. The

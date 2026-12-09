@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { Fragment, useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -19,7 +19,7 @@ import { PlusCircle, Eye, Pencil, Trash2, Search, Loader2, Settings2, FileText, 
 import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { VersionHistory } from '@/components/form-builder/VersionHistory';
 import { useFormTemplates, useDeleteFormTemplate, useUpdateTemplateStatus, useLatestVersionsByTemplates, useVersionSummariesByTemplates, type FormTemplate } from '@/hooks/useFormTemplates';
-import { displayVersion, versionChips } from '@/lib/formVersionDraft';
+import { draftDisplayVersion, versionChips } from '@/lib/formVersionDraft';
 import { useSectors, useSubSectors, useCategories, useServices } from '@/hooks/useMasterConfig';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { toast } from 'sonner';
@@ -573,8 +573,13 @@ export default function FormManagement() {
                         <TableBody>
                           {filtered.length === 0 ? (
                             <TableRow><TableCell colSpan={activeTab === 'returns' ? 11 : 10} className="text-center text-muted-foreground py-8">No {ft.label.toLowerCase()} form templates found.</TableCell></TableRow>
-                          ) : filtered.map((tpl) => (
-                            <TableRow key={tpl.id} className={selectedIds.has(tpl.id) ? 'bg-muted/50' : ''}>
+                          ) : filtered.map((tpl) => {
+                            const summary = tpl.status === 'published' ? (versionSummaries as any)[tpl.id] : null;
+                            const draftVersion = summary?.draft ?? null;
+                            const draftVersionLabel = draftVersion ? draftDisplayVersion(summary) : '';
+                            return (
+                            <Fragment key={tpl.id}>
+                            <TableRow className={selectedIds.has(tpl.id) ? 'bg-muted/50' : ''}>
                               <TableCell>
                                 <Checkbox
                                   checked={selectedIds.has(tpl.id)}
@@ -614,9 +619,8 @@ export default function FormManagement() {
                                   formType={(tpl as any).form_type}
                                   trigger={
                                     (() => {
-                                      const chips = tpl.status === 'published' && (versionSummaries as any)[tpl.id]
-                                        ? versionChips((versionSummaries as any)[tpl.id])
-                                        : [];
+                                      // The draft in progress has its own entry below.
+                                      const chips = summary ? versionChips(summary).filter((c) => c.key !== 'draft') : [];
                                       if (chips.length === 0) {
                                         return (
                                           <Badge variant="outline" className="text-[11px] font-mono cursor-pointer hover:bg-accent" title="View version history">
@@ -650,27 +654,72 @@ export default function FormManagement() {
                               <TableCell className="text-right">
                                 <RowActionsMenu actions={[
                                   { label: 'Preview in new tab', icon: Eye, onClick: async () => {
+                                    const shown = summary?.live ?? summary?.scheduled ?? null;
+                                    if (shown?.id) { window.open(`/preview/${shown.id}`, '_blank', 'noopener'); return; }
                                     const { data } = await supabase.from('form_versions').select('id').eq('template_id', tpl.id).order('version', { ascending: false }).limit(1).maybeSingle();
                                     if ((data as any)?.id) window.open(`/preview/${(data as any).id}`, '_blank', 'noopener');
                                     else toast.info('No version exists yet for this form.');
                                   } },
                                   { label: 'View', icon: FileText, onClick: () => handleView(tpl.id) },
                                   { label: 'Edit', icon: Pencil, hidden: !canEditForms, onClick: () => navigate(`/admin/forms/create?type=${activeTab}&id=${tpl.id}`) },
-                                  (() => {
-                                    const draft = tpl.status === 'published' ? (versionSummaries as any)[tpl.id]?.draft : null;
-                                    const label = draft ? displayVersion(draft.semantic_version, draft.version) : '';
-                                    return {
-                                      label: `Publish ${label} draft`,
-                                      icon: GitBranch,
-                                      hidden: !canEditForms || !draft,
-                                      onClick: () => requestPublishDraft(tpl, `${label} · Draft`),
-                                    };
-                                  })(),
                                   { label: 'Delete', icon: Trash2, hidden: !canEditForms, destructive: true, separator: true, onClick: () => handleDelete(tpl.id) },
                                 ]} />
                               </TableCell>
                             </TableRow>
-                          ))}
+                            {draftVersion && (
+                              <TableRow data-testid={`form-draft-entry-${tpl.id}`}>
+                                <TableCell />
+                                <TableCell>{tpl.sector_name || tpl.sector || '—'}</TableCell>
+                                <TableCell>{tpl.sub_sector_name || tpl.sub_sector || '—'}</TableCell>
+                                <TableCell>{tpl.category_name || tpl.category || '—'}</TableCell>
+                                <TableCell className="font-medium">{tpl.name}</TableCell>
+                                <TableCell>{tpl.service_name || tpl.service || '—'}</TableCell>
+                                {activeTab === 'returns' && (
+                                  <TableCell>
+                                    <span className="text-sm">{(tpl as any).return_type_name || '—'}</span>
+                                  </TableCell>
+                                )}
+                                <TableCell>
+                                  <Select
+                                    value="draft"
+                                    disabled={!canEditForms}
+                                    onValueChange={(val) => { if (val === 'published') requestPublishDraft(tpl, `${draftVersionLabel} · Draft`); }}
+                                  >
+                                    <SelectTrigger className="w-[130px] h-8 border-0 bg-transparent p-0 shadow-none focus:ring-0 [&>svg]:ml-1">
+                                      <Badge variant={statusVariant.draft} className="cursor-pointer capitalize">draft</Badge>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="draft">Draft</SelectItem>
+                                      <SelectItem value="published">Published</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </TableCell>
+                                <TableCell>
+                                  <VersionHistory
+                                    templateId={tpl.id}
+                                    formName={tpl.name}
+                                    formType={(tpl as any).form_type}
+                                    trigger={
+                                      <Badge variant="outline" className="text-[11px] font-mono whitespace-nowrap cursor-pointer hover:bg-accent" title="View version history">
+                                        <GitBranch className="h-3 w-3 mr-1" />
+                                        {draftVersionLabel} · Draft
+                                      </Badge>
+                                    }
+                                  />
+                                </TableCell>
+                                <TableCell>{new Date(draftVersion.created_at || tpl.created_at).toLocaleDateString()}</TableCell>
+                                <TableCell className="text-right">
+                                  <RowActionsMenu actions={[
+                                    { label: 'Preview in new tab', icon: Eye, onClick: () => { window.open(`/preview/${draftVersion.id}`, '_blank', 'noopener'); } },
+                                    { label: 'Edit', icon: Pencil, hidden: !canEditForms, onClick: () => navigate(`/admin/forms/create?type=${activeTab}&id=${tpl.id}&versionId=${draftVersion.id}`) },
+                                    { label: `Publish ${draftVersionLabel}`, icon: GitBranch, hidden: !canEditForms, onClick: () => requestPublishDraft(tpl, `${draftVersionLabel} · Draft`) },
+                                  ]} />
+                                </TableCell>
+                              </TableRow>
+                            )}
+                            </Fragment>
+                            );
+                          })}
                         </TableBody>
                       </Table>
                     )}

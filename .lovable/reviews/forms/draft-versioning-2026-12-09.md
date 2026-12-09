@@ -20,3 +20,7 @@
 
 ## Not verified
 - The builder, the form list and an applicant journey in a signed-in browser (no administrator or applicant sign-in available to the agent).
+
+## Follow-up (same day)
+- Form list: the draft in progress is its own entry under the published entry (status Draft, own Edit / Preview / Publish actions).
+- Numbering: every edited version takes the next whole number (`nextVersionLabel`); a draft stored earlier as 1.1 is shown as 2.0 and receives 2.0 on its next save or on publish.
