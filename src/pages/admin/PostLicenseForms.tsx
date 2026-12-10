@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import { useRegulator } from '@/contexts/RegulatorContext';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -31,7 +33,8 @@ const statusOptions = [
 
 export default function PostLicenseForms() {
   const navigate = useNavigate();
-  const { data: templates = [], isLoading } = useFormTemplates('post_license');
+  const { activeRegulatorId } = useRegulator();
+  const { data: templates = [], isLoading } = useFormTemplates('post_license', activeRegulatorId);
   const deleteTemplateMutation = useDeleteFormTemplate();
   const updateStatusMutation = useUpdateTemplateStatus();
 
@@ -122,6 +125,7 @@ export default function PostLicenseForms() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="form_management" />
         <PageHeader
           title="Post-License Forms"
           description="Manage all post-license service form templates."

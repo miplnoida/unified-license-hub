@@ -1,4 +1,6 @@
 import { Fragment, useState, useMemo, useEffect } from 'react';
+import { useRegulator } from '@/contexts/RegulatorContext';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -64,7 +66,10 @@ export default function FormManagement() {
   };
 
 
-  const { data: templates = [], isLoading } = useFormTemplates(activeTab);
+  const { activeRegulatorId } = useRegulator();
+
+
+  const { data: templates = [], isLoading } = useFormTemplates(activeTab, activeRegulatorId);
   const deleteTemplateMutation = useDeleteFormTemplate();
   const updateStatusMutation = useUpdateTemplateStatus();
 
@@ -394,6 +399,7 @@ export default function FormManagement() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="form_management" />
         <PageHeader
           title="Form Management"
           description="Manage all form templates across Pre-License, Post-License, and Returns."

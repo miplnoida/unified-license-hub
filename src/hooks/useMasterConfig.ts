@@ -20,7 +20,7 @@ export function useSectorRegulators() {
 export interface SectorRow { id: string; name: string; status: string; regulator_id: string | null; created_at: string; }
 export interface SubSectorRow { id: string; sector_id: string; name: string; status: string; created_at: string; sector_name?: string; }
 export interface CategoryRow { id: string; sector_id: string; sub_sector_id: string; name: string; status: string; created_at: string; sector_name?: string; sub_sector_name?: string; }
-export interface ServiceRow { id: string; sector_id: string; sub_sector_id: string; name: string; status: string; created_at: string; sector_name?: string; sub_sector_name?: string; }
+export interface ServiceRow { id: string; sector_id: string; sub_sector_id: string; name: string; status: string; created_at: string; lifecycle_stage?: string | null; sector_name?: string; sub_sector_name?: string; }
 
 // Helper to parse unique constraint violation into a user-friendly message
 function parseDuplicateError(error: any, entityType: string): string {
@@ -155,9 +155,12 @@ export function useMasterMutations() {
   });
 
   const upsertService = useMutation({
-    mutationFn: (row: { id?: string; sector_id: string; sub_sector_id: string; name: string; status: string }) =>
+    // `lifecycle_stage` decides whether the server accepts the service for a
+    // post-licence or renewal request; it is sent only when the caller sets it.
+    mutationFn: (row: { id?: string; sector_id: string; sub_sector_id: string; name: string; status: string; lifecycle_stage?: string | null }) =>
       saveVia('services', 'service', {
         sector_id: row.sector_id, sub_sector_id: row.sub_sector_id, name: row.name, status: row.status,
+        ...(row.lifecycle_stage !== undefined ? { lifecycle_stage: row.lifecycle_stage } : {}),
       }, row.id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['services'] }),
   });

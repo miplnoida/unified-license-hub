@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -100,6 +101,7 @@ export default function DueDatesPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="returns_management" />
         <PageHeader title="Due Date Management" description="Generate and manage return due dates for all entities" />
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>

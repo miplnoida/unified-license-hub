@@ -1,5 +1,16 @@
 # Roadmap
 
+## EV-E4-39 isolated run - where it stopped (2026-12-09, credit check-in)
+- [x] Working regulator chooser on configuration screens (screens verified in the browser as Super Administrator and as a one-regulator administrator).
+- [ ] Server refusal of another regulator's configuration save: waits on approval of P5 (D-ISO-19).
+- [x] Services screen "Used for" field; lasting plain-words refusal on the post-licence request page (both verified).
+- [ ] Post-licence request for a Primary User and the post-licence declaration retest: wait on approval of P6 (D-ISO-15). Trace in `licence-ownership-links.md`.
+- [x] J04 rejection and withdrawal run on synthetic applications; evidence in `batch-b-continued.md`. Statuses not yet changed (T04-06-A/B/C); open points D-ISO-21, D-ISO-22.
+- [ ] Batch B: T01-03-B run (proposed Partial, D-ISO-20); resume at T01-05-B. Batches C to G not started.
+- [ ] Workbook, tracker totals and inventory: unchanged since 88/34/7/216/24; update when the statuses above are confirmed.
+- [ ] P1 to P6 prepared with rollbacks, none applied: wait on separate approval.
+
+
 ## Form Builder drag and drop for rows and fields (2026-12-09)
 - [x] Row grip moves a whole row within its section with an insertion line; each field card has a grip to move into an empty slot or swap with an occupied one; Escape or a drop outside the section cancels; centre panel auto-scrolls.
 - [x] Test-browser run on the real section editor (isolated check page, since removed): empty-slot move, cross-row swap, Escape and outside-drop cancel, auto-scrolling row move, every field once, click still selects. Six layout tests pass.
@@ -603,3 +614,12 @@ Plan: `.lovable/plan/paypal-checkout-for-olras-fees-2026-12-08.md`. Milestones r
 - Status 2026-12-07 (stopped at the owner's credit check-in): database rules applied (0087, 0088) and checked in rolled-back runs, except the Finance decision by a regulator-scoped officer, which was refused in the test (likely the draft application carries no regulator) - investigate first. Offline dialog now submits the declaration after proof. NOT started: Payment Settings screen, key-saving and gateway functions, payer mode step (simulated Pay Online still on screens), verify-and-submit still asks for a completed payment, Finance review screen changes (old dialog still shows Reject), "Approved - Awaiting Payment Verification" label, penalty payments (no institution-facing penalty screen exists), unit tests, browser journeys, catalog.json entry for fee_management.verify_payment, AGENTS.md rule.
 
 - [x] Registration: unchecking "Same as Mailing Address" clears the copied address fields
+
+## EV-E4-39 isolated run, Batches B to G (approved 2026-12-09)
+- [x] Review declaration: cause confirmed in the browser (automatic step save overwrote the acceptance), fixed in this draft, verified before and after offline payment and in fresh sign-ins.
+- [ ] Review declaration on post-licence forms: fix applied; browser check waits on D-ISO-13 and D-ISO-15 (no post-licence request can be created by an institution Primary User here).
+- [x] T04-04-C corrected to Partial; T08-02-B receipt refusals evidenced (stays PASS).
+- [x] Proposed database and security changes P1 to P4 prepared with rollbacks; not applied - wait on separate approval.
+- [ ] Batch B: 2 of 41 cases run (T01-01-B PASS, T01-06-B Partial). Next: T01-03-B, T01-05-B, T19-03-A.
+- [ ] J04 rejection and withdrawal: need a new workflow version that allows Reject and a new application.
+- [ ] Batches C to G: not started.

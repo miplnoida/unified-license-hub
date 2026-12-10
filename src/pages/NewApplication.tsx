@@ -39,7 +39,7 @@ import { usePpoc } from '@/contexts/PpocContext';
 import { resolveApplicationFeeBreakdown, resolveApplicationFeeBreakdownMeta } from '@/lib/applicationFeeBreakdown';
 import { ApplicationPaymentStep, useApplicationPaymentStep } from '@/components/applications/ApplicationPaymentStep';
 import {
-  resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch,
+  resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch, wizardStepSave,
   reviewForwardLabel, paymentPageHeading, answersChanged, type ReviewConfirmationRecord,
 } from '@/lib/applicationPaymentStep';
 import { money } from '@/lib/fees/assessmentClient';
@@ -1067,24 +1067,15 @@ function NewApplicationWizard() {
   ) => {
     if (!applicationId) return;
     try {
-      const { data: existing, error } = await supabase
-        .from('applications')
-        .select('data')
-        .eq('id', applicationId)
-        .maybeSingle();
-      if (error) {
-        console.warn('[NewApplication] Failed to load application for wizard step persistence', error);
-        return;
-      }
-      const existingData = ((existing as any)?.data || {}) as Record<string, any>;
-      const updatedData = {
-        ...existingData,
-        wizard_step: step,
-        completed_steps: computeCompletedSteps(step),
-        last_active_form_template_id: step === 'filling' ? activeFormTemplateId : null,
-        wizard_updated_at: new Date().toISOString(),
-        ...(extra || {}),
-      };
+      // Only the step fields are sent: the server keeps everything the save does not
+      // mention. Writing the whole draft back here used to overwrite a declaration
+      // accepted (or cleared) by a save that was still on its way.
+      const updatedData = wizardStepSave({
+        step,
+        completedSteps: computeCompletedSteps(step),
+        lastActiveFormTemplateId: step === 'filling' ? activeFormTemplateId : null,
+        extra,
+      });
       try {
         await applicationDraftSave({ applicationId, data: updatedData as any });
       } catch (updateError) {

@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -193,11 +194,11 @@ export default function FormBuilder() {
   // An existing form is edited within its own regulator's taxonomy. A new form
   // may use any sector the person can read and belongs to that sector's
   // regulator; the remembered regulator is only the last-resort default.
-  const taxonomyRegulatorId = (editId && (existingTemplate as any)?.regulator_id) || undefined;
+  const taxonomyRegulatorId = (editId && (existingTemplate as any)?.regulator_id) || activeRegulatorId || undefined;
   const { data: dbSectors = [] } = useSectors(taxonomyRegulatorId);
   const { data: dbSubSectors = [] } = useSubSectors(taxonomyRegulatorId);
   const { data: dbCategories = [] } = useCategories(taxonomyRegulatorId);
-  const { data: dbServices = [] } = useServices();
+  const { data: dbServices = [] } = useServices(taxonomyRegulatorId);
 
   const activeSectors = dbSectors.filter(s => s.status === 'active');
 
@@ -694,6 +695,7 @@ export default function FormBuilder() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="form_management" />
         <PageHeader
           title={`${formTypeLabel} Form Builder`}
           description={`Design dynamic forms with sections, fields, and conditional logic.`}

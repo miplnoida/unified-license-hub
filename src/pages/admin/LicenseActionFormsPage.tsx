@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -126,6 +127,7 @@ export default function LicenseActionFormsPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="form_management" />
         <PageHeader
           title="License Action Forms"
           description="Map internal forms to license actions (Suspend, Revoke, Cancel, Reinstate)."

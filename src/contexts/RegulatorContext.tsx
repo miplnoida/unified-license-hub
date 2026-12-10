@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { CONFIG_SCOPE_CHECKS, managedRegulators as computeManaged, resolveWorkingRegulator, type RegulatorScopeAnswer } from '@/lib/workingRegulator';
 
 export interface Regulator {
   id: string;
@@ -18,6 +20,12 @@ interface RegulatorContextType {
   activeRegulatorId: string | null;
   activeRegulator: Regulator | null;
   regulators: Regulator[];
+  /** Regulators the signed-in admin may manage; the only ones the chooser offers. */
+  managedRegulators: Regulator[];
+  /** Regulators the admin may manage for one configuration area (settings, fee_management, ...). */
+  managedRegulatorsFor: (module: string) => Regulator[];
+  /** True once the managed list is known for a staff account. */
+  managedReady: boolean;
   isLoading: boolean;
   setActiveRegulator: (id: string) => void;
   clearActiveRegulator: () => void;
@@ -61,11 +69,63 @@ export function RegulatorProvider({ children }: { children: ReactNode }) {
     },
   });
 
+  const { user } = useAuth();
+  const role = String(user?.baseRole ?? user?.role ?? '');
+  const isStaff = !!user && !['applicant', 'licensee', 'licensee_primary', 'licensee_secondary', 'complainant', ''].includes(role) && !user.isPreLicensee;
+  const isSuperAdmin = role === 'super_admin';
+
+  const { data: scopeAnswer, isLoading: scopeLoading } = useQuery({
+    queryKey: ['managed-regulator-scope', user?.id],
+    enabled: isStaff && !isSuperAdmin,
+    queryFn: async () => {
+      const [profileRes, ...scopeRes] = await Promise.all([
+        supabase.from('profiles').select('regulator_id').eq('id', user!.id).maybeSingle() as any,
+        ...CONFIG_SCOPE_CHECKS.map(c => (supabase.rpc as any)('user_regulator_scope_for', { _user_id: user!.id, _module: c.module, _action: c.action })),
+      ]);
+      if (profileRes.error) throw profileRes.error;
+      const scopes: RegulatorScopeAnswer[] = [];
+      for (const r of scopeRes) { if (r.error) throw r.error; scopes.push((r.data ?? {}) as RegulatorScopeAnswer); }
+      return { profileRegulatorId: (profileRes.data?.regulator_id ?? null) as string | null, scopes };
+    },
+  });
+
+  const managedReady = isStaff && !isLoading && (isSuperAdmin || (!scopeLoading && !!scopeAnswer));
+  const managed = useMemo<Regulator[]>(() => {
+    if (!managedReady) return [];
+    return computeManaged({
+      regulators, isSuperAdmin,
+      scopes: scopeAnswer?.scopes ?? [],
+      profileRegulatorId: scopeAnswer?.profileRegulatorId ?? null,
+    }) as Regulator[];
+  }, [managedReady, regulators, isSuperAdmin, scopeAnswer]);
+
+  const managedRegulatorsFor = useCallback((module: string): Regulator[] => {
+    if (!managedReady) return [];
+    const idx = CONFIG_SCOPE_CHECKS.findIndex(c => c.module === module);
+    const scopes = idx >= 0 && scopeAnswer?.scopes[idx] ? [scopeAnswer.scopes[idx]] : (scopeAnswer?.scopes ?? []);
+    return computeManaged({
+      regulators, isSuperAdmin, scopes,
+      profileRegulatorId: scopeAnswer?.profileRegulatorId ?? null,
+    }) as Regulator[];
+  }, [managedReady, regulators, isSuperAdmin, scopeAnswer]);
+
+  // Staff: a remembered regulator that the admin may no longer manage is
+  // replaced by an authorised one.
+  useEffect(() => {
+    if (!managedReady || managed.length === 0) return;
+    const next = resolveWorkingRegulator(activeRegulatorId, managed, scopeAnswer?.profileRegulatorId ?? null);
+    if (next && next !== activeRegulatorId) {
+      setActiveRegulatorId(next);
+      persistRegulatorId(next);
+    }
+  }, [managedReady, managed, activeRegulatorId, scopeAnswer]);
+
   // Auto-select a valid regulator. Custom domains can have their own localStorage,
   // so stale or alphabetically selected contexts must be corrected before scoped
   // admin pages query empty data sets.
   useEffect(() => {
     if (isLoading || regulators.length === 0) return;
+    if (isStaff && (!managedReady || managed.length > 0)) return;
 
     const selected = activeRegulatorId
       ? regulators.find(r => r.id === activeRegulatorId)
@@ -78,7 +138,7 @@ export function RegulatorProvider({ children }: { children: ReactNode }) {
       setActiveRegulatorId(fallback.id);
       persistRegulatorId(fallback.id);
     }
-  }, [regulators, activeRegulatorId, isLoading]);
+  }, [regulators, activeRegulatorId, isLoading, isStaff, managedReady, managed]);
 
   const activeRegulator = useMemo(
     () => regulators.find(r => r.id === activeRegulatorId) || null,
@@ -91,9 +151,10 @@ export function RegulatorProvider({ children }: { children: ReactNode }) {
   // regulator is discarded here as well.
   const setActiveRegulator = useCallback((id: string) => {
     if (!regulators.some(r => r.id === id)) return;
+    if (managed.length > 0 && !managed.some(r => r.id === id)) return;
     setActiveRegulatorId(id);
     persistRegulatorId(id);
-  }, [regulators]);
+  }, [regulators, managed]);
 
   const clearActiveRegulator = useCallback(() => {
     setActiveRegulatorId(null);
@@ -101,7 +162,7 @@ export function RegulatorProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <RegulatorContext.Provider value={{ activeRegulatorId, activeRegulator, regulators, isLoading, setActiveRegulator, clearActiveRegulator }}>
+    <RegulatorContext.Provider value={{ activeRegulatorId, activeRegulator, regulators, managedRegulators: managed, managedRegulatorsFor, managedReady, isLoading, setActiveRegulator, clearActiveRegulator }}>
       {children}
     </RegulatorContext.Provider>
   );

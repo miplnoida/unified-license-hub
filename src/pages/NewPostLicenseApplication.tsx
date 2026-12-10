@@ -11,6 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, ArrowRight, AlertCircle, Loader2, Lock, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import { isPostLicenceRequestable } from '@/lib/serviceStage';
+import { postLicenceRefusal, type PostLicenceRefusal } from '@/lib/postLicenceRefusal';
 import { useServices } from '@/hooks/useMasterConfig';
 import { useFormTemplates } from '@/hooks/useFormTemplates';
 import { useAuth } from '@/contexts/AuthContext';
@@ -44,6 +46,7 @@ export default function NewPostLicenseApplication() {
   const [selectedLicenseId, setSelectedLicenseId] = useState('');
   const [selectedService, setSelectedService] = useState('');
   const [creating, setCreating] = useState(false);
+  const [refusal, setRefusal] = useState<PostLicenceRefusal | null>(null);
 
   const entitlements = useLicenseEntitlements();
   const { data: services = [], isLoading: loadingServices } = useServices();
@@ -78,6 +81,8 @@ export default function NewPostLicenseApplication() {
     if (!selectedLicense) return [];
     return services.filter(s => {
       if (s.status !== 'active') return false;
+      // The server accepts only post-licence and renewal services for a licence.
+      if (!isPostLicenceRequestable((s as any).lifecycle_stage)) return false;
       if (subSectorId) return s.sub_sector_id === subSectorId;
       return s.sector_id === sectorId;
     });
@@ -149,6 +154,7 @@ export default function NewPostLicenseApplication() {
   const handleLicenseChange = (val: string) => {
     setSelectedLicenseId(val);
     setSelectedService('');
+    setRefusal(null);
   };
 
 
@@ -187,6 +193,7 @@ export default function NewPostLicenseApplication() {
     }
 
     setCreating(true);
+    setRefusal(null);
     const serviceObj = services.find(s => s.id === selectedService);
     const licenseType = [
       selectedLicense.sector_name,
@@ -230,7 +237,8 @@ export default function NewPostLicenseApplication() {
         if (duplicateId) navigate(`/applications/${duplicateId}`);
         return;
       }
-      toast.error('Failed to create application: ' + (err.message || 'Unknown error'));
+      // Kept on the page (not only a passing notice) so the user can read and act on it.
+      setRefusal(postLicenceRefusal(err, selectedLicense.license_number));
 
     } finally {
       setCreating(false);
@@ -337,7 +345,7 @@ export default function NewPostLicenseApplication() {
 
               <div className="space-y-2">
                 <Label htmlFor="service">Service *</Label>
-                <Select value={selectedService} onValueChange={setSelectedService} disabled={!selectedLicense}>
+                <Select value={selectedService} onValueChange={(v) => { setSelectedService(v); setRefusal(null); }} disabled={!selectedLicense}>
                   <SelectTrigger id="service">
                     <SelectValue placeholder={!selectedLicense ? 'Select a licence first' : loadingServices ? 'Loading...' : 'Select Service'} />
                   </SelectTrigger>
@@ -389,6 +397,16 @@ export default function NewPostLicenseApplication() {
                     <Button variant="outline" size="sm" onClick={() => navigate(`/applications/${duplicateRequest.id}`)}>
                       Open existing request
                     </Button>
+                  </div>
+                </div>
+              )}
+
+              {refusal && (
+                <div role="alert" data-testid="post-licence-refusal" className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+                  <AlertCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+                  <div className="text-sm space-y-1">
+                    <p className="font-medium text-destructive">{refusal.title}</p>
+                    <p className="text-muted-foreground">{refusal.detail}</p>
                   </div>
                 </div>
               )}
