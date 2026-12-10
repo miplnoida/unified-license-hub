@@ -172,6 +172,9 @@ export function SufficiencyPanel({ applicationId }: Props) {
       await qc.invalidateQueries({ queryKey: ['sufficiency_results'] });
       await qc.invalidateQueries({ queryKey: ['sufficiency_overrides'] });
       qc.invalidateQueries({ queryKey: ['application_rfis'] });
+      // The approval conditions and the case header read the same evaluation.
+      qc.invalidateQueries({ queryKey: ['decision_gate_status', applicationId] });
+      qc.invalidateQueries({ queryKey: ['application-case', applicationId] });
     } catch (e) {
       setRunFailed(true);
       toast.error((e as Error).message || 'The automated checks could not be updated');

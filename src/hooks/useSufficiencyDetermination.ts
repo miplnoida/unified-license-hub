@@ -85,6 +85,8 @@ export function useRecordSufficiencyDetermination(applicationId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['sufficiency_determinations', applicationId] });
       qc.invalidateQueries({ queryKey: ['sufficiency_latest', applicationId] });
+      qc.invalidateQueries({ queryKey: ['decision_gate_status', applicationId] });
+      qc.invalidateQueries({ queryKey: ['application-case', applicationId] });
     },
   });
 }
