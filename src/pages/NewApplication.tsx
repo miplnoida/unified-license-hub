@@ -23,7 +23,6 @@ import { AttachmentList } from '@/components/shared/AttachmentList';
 import { supabase } from '@/integrations/supabase/client';
 import { logAudit } from '@/hooks/useAuditLog';
 import { applicationDraftSave, applicationClassificationUpdate } from '@/lib/applicationGovernedOps';
-import { createAnswerAutosave, type AnswerTarget } from '@/lib/formAnswerAutosave';
 import { toast } from 'sonner';
 import { getApplicationStatusLabel, isApplicationEditable, isUnderRegulatorReview, markApplicationInProgressIfDraft, normalizeApplicationStatus } from '@/lib/applicationStatus';
 import {
@@ -1355,85 +1354,6 @@ function NewApplicationWizard() {
     await goToStep('filling', { last_active_form_template_id: templateId });
   };
 
-  // Answers typed into the open form are kept even when the applicant leaves
-  // without pressing Save Draft: written shortly after typing stops and at once
-  // when the form is left. See src/lib/formAnswerAutosave.ts.
-  const typedAnswersRef = useRef<Record<string, Record<string, any>>>({});
-  const autosaveWriteRef = useRef<(target: AnswerTarget, answers: Record<string, any>) => Promise<void>>(async () => {});
-  autosaveWriteRef.current = async (target, answers) => {
-    const reviewPatch = clearReviewIfAnswersChanged(formProgressMap[target.templateId]?.data, answers);
-    await applicationDraftSave({
-      applicationId: target.applicationId,
-      data: {
-        form_version_ids: target.versionId ? { [target.templateId]: target.versionId } : {},
-        forms_data: { [target.templateId]: answers },
-        ...reviewPatch,
-      } as any,
-    });
-  };
-  const autosaveErrorShownRef = useRef(false);
-  const answerAutosave = useMemo(() => createAnswerAutosave({
-    save: (target, answers) => autosaveWriteRef.current(target, answers),
-    onError: (error) => {
-      console.warn('[NewApplication] answer auto-save failed:', error);
-      if (autosaveErrorShownRef.current) return;
-      autosaveErrorShownRef.current = true;
-      toast.error(friendlyApplicationError(error, 'Your latest answers could not be saved. Press Save Draft to try again.'));
-    },
-  }), []);
-
-  const handleAnswersTyped = useCallback((answers: Record<string, any>) => {
-    const templateId = activeFormTemplateIdRef.current;
-    if (!applicationId || !templateId) return;
-    typedAnswersRef.current[templateId] = answers;
-    answerAutosave.change({ applicationId, templateId, versionId: resolvedVersionId }, answers);
-  }, [applicationId, resolvedVersionId, answerAutosave]);
-
-  // What is already stored for the open form is never written again; a Save
-  // Draft or Save of the same answers cancels the waiting write.
-  const activeStoredAnswers = activeFormTemplateId ? formProgressMap[activeFormTemplateId]?.data : undefined;
-  useEffect(() => {
-    if (!applicationId || !activeFormTemplateId) return;
-    answerAutosave.settled({ applicationId, templateId: activeFormTemplateId }, activeStoredAnswers || {});
-  }, [applicationId, activeFormTemplateId, activeStoredAnswers, answerAutosave]);
-
-  // Leaving the form (another step, another form, another page): write what is
-  // waiting and keep the typed answers on screen for when the form is reopened.
-  useEffect(() => {
-    if (currentStep !== 'filling' || !activeFormTemplateId) return;
-    const templateId = activeFormTemplateId;
-    return () => {
-      const typed = typedAnswersRef.current[templateId];
-      delete typedAnswersRef.current[templateId];
-      void answerAutosave.flush();
-      if (!typed) return;
-      setFormProgressMap((prev) => {
-        const current = prev[templateId];
-        if (!current || current.data === typed) return prev;
-        return {
-          ...prev,
-          [templateId]: {
-            ...current,
-            data: typed,
-            status: current.status === 'not_started' ? 'in_progress' : current.status,
-          },
-        };
-      });
-    };
-  }, [currentStep, activeFormTemplateId, answerAutosave]);
-
-  // Closing the tab or reloading: send what is waiting before the page goes.
-  useEffect(() => {
-    const flushNow = () => { void answerAutosave.flush(); };
-    const onHidden = () => { if (document.visibilityState === 'hidden') flushNow(); };
-    window.addEventListener('pagehide', flushNow);
-    document.addEventListener('visibilitychange', onHidden);
-    return () => {
-      window.removeEventListener('pagehide', flushNow);
-      document.removeEventListener('visibilitychange', onHidden);
-    };
-  }, [answerAutosave]);
-
   const handleFormSaveDraft = async (data: Record<string, any>) => {
     if (!activeFormTemplateId) return;
     const reviewPatch = clearReviewIfAnswersChanged(formProgressMap[activeFormTemplateId]?.data, data);
@@ -2223,7 +2143,6 @@ function NewApplicationWizard() {
                   sections={effectiveSections}
                   initialData={formProgressMap[activeTemplate.id]?.data || {}}
                   onSaveDraft={handleFormSaveDraft}
-                  onChange={handleAnswersTyped}
                   onSubmit={handleFormSubmit}
                   saving={saving}
                   applicationId={applicationId || undefined}

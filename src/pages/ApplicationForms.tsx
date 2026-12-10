@@ -12,7 +12,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { applicationDraftSave } from '@/lib/applicationGovernedOps';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import { useFormAnswerAutosave } from '@/hooks/useFormAnswerAutosave';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
 import { useReviewSettings } from '@/hooks/useReviewSettings';
 import { AttachmentList } from '@/components/shared/AttachmentList';
@@ -41,7 +40,6 @@ function ActiveFormFiller({
   applicationId,
   versionLocked = false,
   stepStorageKey,
-  onChange,
 }: {
   templateId: string;
   initialData: Record<string, any>;
@@ -51,7 +49,6 @@ function ActiveFormFiller({
   applicationId?: string;
   versionLocked?: boolean;
   stepStorageKey?: string;
-  onChange?: (data: Record<string, any>, versionId: string | null) => void;
 }) {
 
   // Backend resolver decides which version to use and pins it on first call.
@@ -98,7 +95,6 @@ function ActiveFormFiller({
         initialData={initialData}
         onSaveDraft={(d) => onSaveDraft(d, resolvedVersionId)}
         onSubmit={(d) => onSubmit(d, resolvedVersionId)}
-        onChange={onChange ? (d) => onChange(d, resolvedVersionId) : undefined}
         saving={saving}
         applicationId={applicationId}
         showFullTabTitles
@@ -300,24 +296,6 @@ export default function ApplicationForms() {
     }));
   };
 
-  // Typed answers are kept even when the form is left without Save Draft.
-  const answerAutosave = useFormAnswerAutosave({
-    applicationId,
-    templateId: activeFormTemplateId,
-    storedAnswers: activeFormTemplateId ? formProgressMap[activeFormTemplateId]?.data : undefined,
-    write: (target, answers) => persistFormsData(target.templateId, answers, false, target.versionId),
-    onLeft: (templateId, answers) => setFormProgressMap(prev => (prev[templateId]
-      ? {
-          ...prev,
-          [templateId]: {
-            ...prev[templateId],
-            data: answers,
-            status: prev[templateId].status === 'not_started' ? 'in_progress' : prev[templateId].status,
-          },
-        }
-      : prev)),
-  });
-
   const handleFormSaveDraft = async (data: Record<string, any>, versionId: string | null) => {
     if (!activeFormTemplateId) return;
     setSaving(true);
@@ -408,7 +386,6 @@ export default function ApplicationForms() {
             saving={saving}
             onSaveDraft={handleFormSaveDraft}
             onSubmit={handleFormSubmit}
-            onChange={answerAutosave.typed}
             applicationId={applicationId}
             versionLocked={formProgressMap[activeTemplate.id]?.status === 'completed'}
             stepStorageKey={`applicationFormStep:${applicationId || 'unknown'}:${activeTemplate.id}`}
