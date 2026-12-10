@@ -15,6 +15,7 @@ import { getApplicationCategory, getApplicationCategoryLabel } from '@/lib/appli
 import { downloadInvoiceForPayment } from '@/lib/invoice';
 import { formatDateTime } from '@/lib/datetime';
 import { applicationPaymentVerify } from '@/lib/applicationLifecycleGovernedOps';
+import type { PaymentIssue } from '@/lib/paymentIssues';
 
 export interface PaymentInfo {
   id?: string;
@@ -48,6 +49,8 @@ interface Props {
   isAdminView?: boolean;
   /** Application data used to derive Pre/Post-Licensee category badge */
   applicationData?: any;
+  /** Review labels worked out by the payments list; shown to staff only, information only. */
+  issues?: PaymentIssue[];
 }
 
 const normalizePaymentStatus = (status?: string | null) => {
@@ -63,7 +66,7 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'o
 };
 
 export function PaymentVerificationDialog({
-  open, onOpenChange, payment, applicantName, applicationNumber, applicantId, onVerified, isAdminView = true, applicationData,
+  open, onOpenChange, payment, applicantName, applicationNumber, applicantId, onVerified, isAdminView = true, applicationData, issues,
 }: Props) {
   const { user } = useAuth();
   const [draftRemark, setDraftRemark] = useState('');
@@ -230,6 +233,16 @@ export function PaymentVerificationDialog({
         </DialogHeader>
 
         <div className="space-y-4">
+          {isAdminView && issues && issues.length > 0 && (
+            <div role="status" className="rounded-lg border border-amber-500/50 bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
+              <p className="font-semibold text-amber-900 dark:text-amber-200">Check before deciding</p>
+              <ul className="mt-1 space-y-1">
+                {issues.map((issue) => (
+                  <li key={issue.code}><span className="font-medium">{issue.label}:</span> {issue.detail}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {/* Payment Summary */}
           <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
             <div className="grid grid-cols-2 gap-3 text-sm">

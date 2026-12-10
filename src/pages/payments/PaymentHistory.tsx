@@ -22,6 +22,8 @@ import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { getApplicationCategory, getApplicationCategoryLabel } from '@/lib/applicationCategory';
 import { loadVisibleApplications } from '@/lib/visibleApplications';
 import { paymentRefundDecide } from '@/lib/applicationLifecycleGovernedOps';
+import { classifyPaymentIssues, parsePaymentListView, paymentAwaitsVerification, type PaymentIssue } from '@/lib/paymentIssues';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface ApplicationLite {
   id: string;
@@ -50,6 +52,9 @@ interface Payment {
   paid_at: string | null;
   created_at: string;
   user_id: string;
+  payment_channel?: string | null;
+  verification_status?: string | null;
+  issues?: PaymentIssue[];
   application?: ApplicationLite | null;
   applicant?: ProfileLite | null;
 }
@@ -174,10 +179,43 @@ export default function PaymentHistory() {
         }
       }
 
+      // Staff only: fee due and proof counts feed the review labels. A failed
+      // read leaves the value unknown, which shows no label rather than a wrong one.
+      const feeByApp: Record<string, { total: number; currency: string | null }> = {};
+      let proofCounts: Record<string, number> | null = null;
+      if (isAdmin && rawPayments.length > 0) {
+        const paymentIds = rawPayments.map(p => p.id);
+        const [feeRes, proofRes] = await Promise.all([
+          appIds.length > 0
+            ? supabase.from('fee_assessments' as any).select('application_id, assessed_total, currency, assessed_at').in('application_id', appIds).is('superseded_at', null).order('assessed_at', { ascending: true })
+            : Promise.resolve({ data: [], error: null } as any),
+          supabase.from('payment_attachments' as any).select('payment_id').in('payment_id', paymentIds),
+        ]);
+        if (!feeRes.error) {
+          (feeRes.data || []).forEach((f: any) => {
+            if (f.application_id && f.assessed_total !== null) feeByApp[f.application_id] = { total: Number(f.assessed_total), currency: f.currency ?? null };
+          });
+        }
+        if (!proofRes.error) {
+          proofCounts = {};
+          (proofRes.data || []).forEach((a: any) => { proofCounts![a.payment_id] = (proofCounts![a.payment_id] || 0) + 1; });
+        }
+      }
+
       const enriched = rawPayments.map(p => {
         const app = p.application_id ? appsMap[p.application_id] : null;
         const applicant = app?.applicant_id ? profilesMap[app.applicant_id] : null;
-        return { ...p, application: app || null, applicant: applicant || null };
+        const fee = p.application_id ? feeByApp[p.application_id] : undefined;
+        const issues = isAdmin
+          ? classifyPaymentIssues(p, {
+              feeDue: fee ? fee.total : null,
+              feeCurrency: fee?.currency,
+              siblings: rawPayments,
+              proofCount: proofCounts ? (proofCounts[p.id] || 0) : null,
+              formatMoney: (amount, currency) => formatRecordMoney(amount, currency || p.currency),
+            })
+          : [];
+        return { ...p, application: app || null, applicant: applicant || null, issues };
       });
       setPayments(enriched as any);
     } catch (err: any) {
@@ -187,7 +225,7 @@ export default function PaymentHistory() {
     }
   };
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   // Status query param drives drill-down from the supervisory dashboard.
   // Accepted values map to underlying payment statuses:
   //   ?status=pending     → pending / awaiting_verification (outstanding fees)
@@ -200,7 +238,16 @@ export default function PaymentHistory() {
     paid: ['paid', 'completed', 'verified', 'success'],
     failed: ['failed', 'rejected'],
   };
+  const listView = isAdmin ? parsePaymentListView(searchParams.get('view')) : 'all';
+  const setListView = (value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === 'all') next.delete('view'); else next.set('view', value);
+    setSearchParams(next, { replace: true });
+  };
+  const attentionCount = payments.filter(p => (p.issues?.length || 0) > 0).length;
   const filtered = payments.filter(p => {
+    if (listView === 'attention' && !(p.issues?.length)) return false;
+    if (listView === 'awaiting' && !paymentAwaitsVerification(p)) return false;
     if (statusParam) {
       const bucket = statusBuckets[statusParam];
       const ok = bucket ? bucket.includes((p.status || '').toLowerCase()) : (p.status || '').toLowerCase() === statusParam.toLowerCase();
@@ -338,9 +385,21 @@ export default function PaymentHistory() {
           <TabsContent value="payments" className="space-y-4">
             <Card>
               <CardContent className="pt-6">
-                <div className="relative max-w-sm">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search by reference, application no, applicant..." className="pl-10" value={search} onChange={e => setSearch(e.target.value)} />
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative w-full max-w-sm">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input placeholder="Search by reference, application no, applicant..." className="pl-10" value={search} onChange={e => setSearch(e.target.value)} />
+                  </div>
+                  {isAdmin && (
+                    <Select value={listView} onValueChange={setListView}>
+                      <SelectTrigger className="w-[230px]" aria-label="Show payments"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All payments</SelectItem>
+                        <SelectItem value="attention">Needs attention ({attentionCount})</SelectItem>
+                        <SelectItem value="awaiting">Awaiting verification</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -388,7 +447,18 @@ export default function PaymentHistory() {
                           <TableCell className="text-sm">{p.application?.license_type || '-'}</TableCell>
                           <TableCell className="text-sm">{getSectorCategory(p)}</TableCell>
                           <TableCell className="font-mono whitespace-nowrap">{formatRecordMoney(p.amount, p.currency)}</TableCell>
-                          <TableCell><Badge variant={statusVariant[p.status] || 'outline'} className="capitalize">{p.status}</Badge></TableCell>
+                          <TableCell>
+                            <Badge variant={statusVariant[p.status] || 'outline'} className="capitalize">{p.status}</Badge>
+                            {isAdmin && (p.issues?.length || 0) > 0 && (
+                              <div className="mt-1 flex flex-wrap gap-1" data-testid="payment-issues">
+                                {p.issues!.map(issue => (
+                                  <Badge key={issue.code} variant={issue.code === 'failed' ? 'destructive' : 'outline'} title={issue.detail} className="whitespace-nowrap border-amber-500/60 text-xs font-normal">
+                                    {issue.label}
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
+                          </TableCell>
                           <TableCell className="text-sm text-muted-foreground capitalize">{p.payment_method?.replace('_', ' ') || '—'}</TableCell>
                           <TableCell className="text-sm font-mono">{p.transaction_ref || '—'}</TableCell>
                           <TableCell className="text-right whitespace-nowrap">
@@ -495,6 +565,8 @@ export default function PaymentHistory() {
         applicationNumber={selectedPayment?.application?.application_number || undefined}
         applicantName={selectedPayment ? getApplicantName(selectedPayment) : undefined}
         applicationData={selectedPayment?.application?.data}
+        issues={selectedPayment?.issues}
+        onVerified={loadAll}
       />
 
 

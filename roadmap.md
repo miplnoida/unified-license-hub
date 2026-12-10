@@ -14,4 +14,6 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Payments visible to verify-payment holders within their regulators (0098, 0099; rollback `.lovable/reviews/payments/rollback-0098-0099.sql`).
 - [ ] Owner: a Super Administrator assigns the role and the regulator to a staff account in Employee Management.
 - [ ] Not verified in a signed-in Finance Officer browser session (needs the assigned account).
-- [ ] Remaining from the uploaded request: Finance menu entry, payment-issue labels.
+- [x] Finance sidebar section with Application Payments (data change; rollback `.lovable/reviews/payments/rollback-finance-menu-2026-12-10.sql`).
+- [x] Payment review labels and list filter (`src/lib/paymentIssues.ts`, 11 tests).
+- [ ] Finance menu, labels and filter not yet seen in a signed-in staff browser session.

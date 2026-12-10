@@ -7930,3 +7930,9 @@ INSERT INTO public.license_fee_bindings ("id","regulator_id","sector_id","sub_se
 ('ea1b7fb6-8b79-4a69-b2c0-78edf9b0cd95',NULL,NULL,NULL,NULL,NULL,NULL,true,true,30,false,NULL,'2026-08-21T16:19:03.936989+00:00','2026-08-21T16:19:03.936989+00:00',1,'2026-08-21',NULL,NULL,'renewal',NULL,'RENEWAL_FEE','Renewal fee','XCD','Reusable disabled template. No authoritative amount configured — configure a fee schedule and activate before use.','TPL_RENEWAL_FEE','TEMPLATE','Renewal Submission','ON_ENTER','renewal_submission','BLOCK_UNTIL_VERIFIED','FLAT'),
 ('f00748aa-48a0-4937-aecc-cc6f6a2ff4c6',NULL,NULL,NULL,NULL,NULL,NULL,true,true,30,false,NULL,'2026-08-21T16:19:03.936989+00:00','2026-08-21T16:19:03.936989+00:00',1,'2026-08-21',NULL,NULL,'renewal',NULL,'ANNUAL_LICENCE_FEE','Annual licence fee','XCD','Reusable disabled template. No authoritative amount configured — configure a fee schedule and activate before use.','TPL_ANNUAL_LICENCE_FEE','TEMPLATE','Term Activation','BEFORE_EXIT','term_activation','BLOCK_UNTIL_VERIFIED','FLAT')
 ON CONFLICT DO NOTHING;
+
+INSERT INTO public.sec_navigation_items (id, parent_id, sort_order, is_active, show_in_sidebar, show_in_search, is_system, admin_only, required_permission_id, key, label, description, item_type, href_override, icon_key, audience, keywords)
+VALUES
+ ('7b1e2c40-5d0a-4f6e-9a11-0c98f0a1d001', NULL, 150, true, true, true, true, false, NULL, 'grp_nav_finance', 'Finance', 'Payment review and verification for Finance staff.', 'group', NULL, 'Banknote', 'internal', '{}'),
+ ('7b1e2c40-5d0a-4f6e-9a11-0c98f0a1d002', '7b1e2c40-5d0a-4f6e-9a11-0c98f0a1d001', 10, true, true, true, true, false, '1d73a904-d7ec-4c7c-a7a1-148b590a68d4', 'nav_finance_application_payments', 'Application Payments', 'Review, verify or refuse payments made for applications.', 'link', '/payments', 'CreditCard', 'internal', ARRAY['finance','payment','verify','receipt','offline payment'])
+ON CONFLICT DO NOTHING;
