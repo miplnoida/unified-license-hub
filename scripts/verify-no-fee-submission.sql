@@ -46,4 +46,22 @@ BEGIN
     RAISE EXCEPTION 'CHECK 4 FAILED: payment_nothing_payable is callable from the browser';
   END IF;
   RAISE NOTICE 'CHECK 4 passed';
+
+  -- 5. Finance verification is skipped only for nothing payable with no payment on record.
+  IF EXISTS (SELECT 1 FROM public.applications a
+              WHERE public.payment_finance_verified_in_full(a.id)
+                AND NOT EXISTS (SELECT 1 FROM public.payments p WHERE p.application_id = a.id
+                                 AND lower(p.status) IN ('success','completed','paid','verified'))
+                AND (NOT public.payment_nothing_payable(a.id)
+                     OR EXISTS (SELECT 1 FROM public.payments p WHERE p.application_id = a.id AND p.status <> 'cancelled'))) THEN
+    RAISE EXCEPTION 'CHECK 5 FAILED: Finance verification skipped for an application with a fee or a declared payment';
+  END IF;
+  -- A declared, unverified payment always keeps the Finance step.
+  IF EXISTS (SELECT 1 FROM public.payments p
+              WHERE p.status = 'pending_verification' AND public.payment_finance_verified_in_full(p.application_id)
+                AND NOT EXISTS (SELECT 1 FROM public.payments q WHERE q.application_id = p.application_id
+                                 AND lower(q.status) IN ('success','completed','paid','verified'))) THEN
+    RAISE EXCEPTION 'CHECK 5 FAILED: a declared payment awaiting Finance counted as verified';
+  END IF;
+  RAISE NOTICE 'CHECK 5 passed';
 END $$;

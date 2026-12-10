@@ -673,6 +673,13 @@
       "when": 1796898093930,
       "tag": "0095_no_fee_application_submission",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1796898263160,
+      "tag": "0096_no_fee_application_skips_finance_verification",
+      "breakpoints": true
     }
   ]
 }
