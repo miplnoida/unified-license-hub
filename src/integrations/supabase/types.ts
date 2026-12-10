@@ -68489,6 +68489,10 @@ export type Database = {
         Args: { _fee_amount: number; _fee_currency: string }
         Returns: Json
       }
+      payment_finance_can_read: {
+        Args: { _payment_id: string; _uid: string }
+        Returns: boolean
+      }
       payment_finance_cutover: {
         Args: Record<PropertyKey, never>
         Returns: string

@@ -8,3 +8,10 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 
 - [x] APP-2026-002027 stuck required form repaired (owner approved); requirement now follows the held form version (0097)
 - [ ] Applicant submits APP-2026-002027 and confirms (waits on the applicant)
+
+## Finance Officer (2026-12-10)
+- [x] Finance Officer role created (view fees, verify payments, view applications, reports); no account holds it.
+- [x] Payments visible to verify-payment holders within their regulators (0098, 0099; rollback `.lovable/reviews/payments/rollback-0098-0099.sql`).
+- [ ] Owner: a Super Administrator assigns the role and the regulator to a staff account in Employee Management.
+- [ ] Not verified in a signed-in Finance Officer browser session (needs the assigned account).
+- [ ] Remaining from the uploaded request: Finance menu entry, payment-issue labels.

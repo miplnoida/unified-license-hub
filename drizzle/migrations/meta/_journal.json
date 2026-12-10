@@ -687,6 +687,20 @@
       "when": 1796900009749,
       "tag": "0097_requirement_follows_held_form_version",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1796903093535,
+      "tag": "0098_finance_officer_payment_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1796903112409,
+      "tag": "0099_finance_officer_payment_read_initplan",
+      "breakpoints": true
     }
   ]
 }
