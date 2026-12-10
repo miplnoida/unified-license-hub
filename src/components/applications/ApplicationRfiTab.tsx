@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,7 +47,14 @@ export function ApplicationRfiTab({
   sectorId,
   formData,
 }: ApplicationRfiTabProps) {
-  const { rfis, loading, reload } = useApplicationRfis(applicationId);
+  const { rfis, loading, reload: reloadRfis } = useApplicationRfis(applicationId);
+  const queryClient = useQueryClient();
+  // An information request opening or closing changes the approval conditions too.
+  const reload = useCallback(() => {
+    void reloadRfis();
+    queryClient.invalidateQueries({ queryKey: ['decision_gate_status', applicationId] });
+    queryClient.invalidateQueries({ queryKey: ['application-case', applicationId] });
+  }, [reloadRfis, queryClient, applicationId]);
   const [closeNotesById, setCloseNotesById] = useState<Record<string, string>>({});
   const [closing, setClosing] = useState<string | null>(null);
 

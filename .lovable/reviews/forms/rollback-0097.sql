@@ -1,0 +1,3 @@
+-- Rollback of 0097_requirement_follows_held_form_version
+DROP TRIGGER IF EXISTS trg_application_form_versions_align_requirement ON public.application_form_versions;
+DROP FUNCTION IF EXISTS public.application_form_requirement_follow_held_version();

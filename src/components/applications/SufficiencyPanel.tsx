@@ -211,6 +211,8 @@ export function SufficiencyPanel({ applicationId }: Props) {
       toast.success('Exception accepted');
       setException({ result: null, reason: '' });
       qc.invalidateQueries({ queryKey: ['sufficiency_overrides', latest?.id] });
+      qc.invalidateQueries({ queryKey: ['decision_gate_status', applicationId] });
+      qc.invalidateQueries({ queryKey: ['application-case', applicationId] });
     } finally {
       setExceptionSubmitting(false);
     }
@@ -755,6 +757,8 @@ export function SufficiencyPanel({ applicationId }: Props) {
           onCreated={() => {
             qc.invalidateQueries({ queryKey: ['application_rfis'] });
             qc.invalidateQueries({ queryKey: ['sufficiency_latest', applicationId] });
+            qc.invalidateQueries({ queryKey: ['decision_gate_status', applicationId] });
+            qc.invalidateQueries({ queryKey: ['application-case', applicationId] });
           }}
         />
       )}
