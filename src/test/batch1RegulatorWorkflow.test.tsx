@@ -117,10 +117,28 @@ describe('Workflow Designer', () => {
     h.workflows = q({ data: undefined, error: new Error('x'), refetch });
     state.perms = [['workflow_management', 'view'], ['workflow_management', 'manage_config']];
     wrap(<WorkflowList />);
-    expect(screen.queryByText(/No workflows for/)).toBeNull();
+    expect(screen.queryByText(/No workflows/)).toBeNull();
     fireEvent.click(screen.getAllByRole('button', { name: 'Retry' })[0]);
     expect(refetch).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /New Workflow/ })).toBeDisabled();
+  });
+  it('lists workflows of every regulator and none, whatever the working regulator is', () => {
+    // The working regulator in this browser is r1; the list must not be narrowed to it.
+    h.workflows = q({ data: [wf, { ...wf, id: 'w2', name: 'Other regulator flow', regulator_id: 'r2' }, { ...wf, id: 'w3', name: 'Unowned flow', regulator_id: null }] });
+    state.perms = [['workflow_management', 'view']];
+    wrap(<WorkflowList />);
+    expect(screen.getByText('Licence approval')).toBeInTheDocument();
+    expect(screen.getByText('Other regulator flow')).toBeInTheDocument();
+    expect(screen.getByText('Unowned flow')).toBeInTheDocument();
+    expect(screen.getByTestId('workflow-count')).toHaveTextContent('3');
+    expect(screen.getByText('No regulator')).toBeInTheDocument();
+  });
+  it('pending workflow read shows loading, not an empty list', () => {
+    h.workflows = q({ data: undefined, isLoading: true });
+    state.perms = [['workflow_management', 'view']];
+    wrap(<WorkflowList />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading workflows');
+    expect(screen.queryByText(/No workflows/)).toBeNull();
   });
   it('failed steps read blocks step editing', () => {
     h.steps = q({ data: undefined, error: new Error('x') });

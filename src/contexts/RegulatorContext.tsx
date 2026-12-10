@@ -27,6 +27,10 @@ interface RegulatorContextType {
   /** True once the managed list is known for a staff account. */
   managedReady: boolean;
   isLoading: boolean;
+  /** Set when the regulator list or the admin's regulator authority could not be read. */
+  loadError: Error | null;
+  /** Re-reads whatever failed. */
+  retryLoad: () => void;
   setActiveRegulator: (id: string) => void;
   clearActiveRegulator: () => void;
 }
@@ -60,7 +64,7 @@ function pickDefaultRegulator(regulators: Regulator[]): Regulator | null {
 export function RegulatorProvider({ children }: { children: ReactNode }) {
   const [activeRegulatorId, setActiveRegulatorId] = useState<string | null>(() => getStoredRegulatorId());
 
-  const { data: regulators = [], isLoading } = useQuery({
+  const { data: regulators = [], isLoading, error: regulatorsError, refetch: refetchRegulators } = useQuery({
     queryKey: ['regulators'],
     queryFn: async () => {
       const { data, error } = await (supabase.from('regulators' as any).select('*').eq('status', 'active').order('name') as any);
@@ -74,7 +78,7 @@ export function RegulatorProvider({ children }: { children: ReactNode }) {
   const isStaff = !!user && !['applicant', 'licensee', 'licensee_primary', 'licensee_secondary', 'complainant', ''].includes(role) && !user.isPreLicensee;
   const isSuperAdmin = role === 'super_admin';
 
-  const { data: scopeAnswer, isLoading: scopeLoading } = useQuery({
+  const { data: scopeAnswer, isLoading: scopeLoading, error: scopeError, refetch: refetchScope } = useQuery({
     queryKey: ['managed-regulator-scope', user?.id],
     enabled: isStaff && !isSuperAdmin,
     queryFn: async () => {
@@ -156,13 +160,19 @@ export function RegulatorProvider({ children }: { children: ReactNode }) {
     persistRegulatorId(id);
   }, [regulators, managed]);
 
+  const loadError = ((regulatorsError ?? scopeError) as Error | null) ?? null;
+  const retryLoad = useCallback(() => {
+    if (regulatorsError) void refetchRegulators();
+    if (scopeError) void refetchScope();
+  }, [regulatorsError, scopeError, refetchRegulators, refetchScope]);
+
   const clearActiveRegulator = useCallback(() => {
     setActiveRegulatorId(null);
     persistRegulatorId(null);
   }, []);
 
   return (
-    <RegulatorContext.Provider value={{ activeRegulatorId, activeRegulator, regulators, managedRegulators: managed, managedRegulatorsFor, managedReady, isLoading, setActiveRegulator, clearActiveRegulator }}>
+    <RegulatorContext.Provider value={{ activeRegulatorId, activeRegulator, regulators, managedRegulators: managed, managedRegulatorsFor, managedReady, isLoading, loadError, retryLoad, setActiveRegulator, clearActiveRegulator }}>
       {children}
     </RegulatorContext.Provider>
   );

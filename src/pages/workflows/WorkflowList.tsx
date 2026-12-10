@@ -51,6 +51,11 @@ import { StepEntryNotificationsEditor } from '@/components/workflows/StepEntryNo
 import { Switch } from '@/components/ui/switch';
 import { useNotificationTemplates } from '@/hooks/useActionNotifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
+import {
+  ALL_REGULATORS, filterWorkflowsByRegulator, normaliseRegulatorFilter,
+  workflowListState, workflowRegulatorLabel, workflowRegulatorOptions,
+} from '@/lib/workflowListScope';
 import Swal from 'sweetalert2';
 import { findDuplicateWorkflow, DUPLICATE_WORKFLOW_MESSAGE } from '@/lib/workflowDuplicateCheck';
 import {
@@ -148,10 +153,27 @@ function resolveDefaultRoleForSector(
 }
 
 export default function WorkflowList() {
-  const { activeRegulatorId, activeRegulator, regulators, isLoading: regulatorLoading, setActiveRegulator } = useRegulator();
-  const regulatorContextReady = !regulatorLoading && (!!activeRegulatorId || regulators.length === 0);
-  const { data: workflows = [], isLoading, error: workflowsError, refetch: retryWorkflows } = useWorkflows(activeRegulatorId, undefined, regulatorContextReady);
-  const { data: allWorkflowsForRecovery = [], isLoading: allWorkflowsLoading, error: recoveryError } = useWorkflows(null, undefined, regulatorContextReady && !!activeRegulatorId);
+  const { activeRegulatorId, regulators, isLoading: regulatorLoading, loadError: regulatorError, retryLoad: retryRegulators } = useRegulator();
+  // The list is every workflow this account may read (the server decides). It
+  // does not depend on the working regulator a browser happens to remember, so
+  // the same account sees the same workflows in every browser.
+  const { data: workflows = [], isLoading, error: workflowsError, refetch: retryWorkflows } = useWorkflows(null);
+  const recoveryError = null;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const regulatorFilter = normaliseRegulatorFilter(searchParams.get('regulator'), workflows);
+  const setRegulatorFilter = (value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === ALL_REGULATORS) next.delete('regulator'); else next.set('regulator', value);
+    setSearchParams(next, { replace: true });
+  };
+  const visibleWorkflows = useMemo(() => filterWorkflowsByRegulator(workflows, regulatorFilter), [workflows, regulatorFilter]);
+  const regulatorOptions = useMemo(() => workflowRegulatorOptions(workflows, regulators), [workflows, regulators]);
+  const listState = workflowListState({
+    loading: regulatorLoading || isLoading,
+    failed: !!workflowsError || !!regulatorError,
+    total: workflows.length,
+    visible: visibleWorkflows.length,
+  });
   // Backend contract: workflow/template writes require can_mutate_approval_config
   // (super admin or workflow_management.manage_config); step writes accept
   // workflow_management edit | manage_config | publish (assert_workflow_config_writer).
@@ -166,10 +188,14 @@ export default function WorkflowList() {
     error: typesErrorObj,
   } = useWorkflowTypeConfigs();
   const { data: dynamicRoles = [], isLoading: rolesLoading, error: rolesError, refetch: retryRoles } = useRoles();
-  const { data: sectors = [], isLoading: sectorsLoading } = useSectors(activeRegulatorId);
-  const { data: subSectors = [] } = useSubSectors(activeRegulatorId);
-  const { data: categories = [] } = useCategories(activeRegulatorId);
-  const { data: services = [] } = useServices(activeRegulatorId);
+  // Taxonomy for every regulator the account may read: rows name their own
+  // sector, and each dialog offers only the sectors of the regulator it works with.
+  const { data: sectors = [], isLoading: sectorsLoading } = useSectors();
+  const { data: subSectors = [] } = useSubSectors();
+  const { data: categories = [] } = useCategories();
+  const { data: services = [] } = useServices();
+  const sectorsForRegulator = (regulatorId: string | null | undefined) =>
+    (sectors as any[]).filter(s => !regulatorId || s.regulator_id === regulatorId);
   const { data: templates = [] } = useTemplates();
   const qc = useQueryClient();
 
@@ -787,7 +813,7 @@ export default function WorkflowList() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <WorkingRegulatorBar module="workflow_management" />
+        <WorkingRegulatorBar module="workflow_management" note="New workflows on this screen belong to this regulator. The list below shows every workflow you may view." />
         <PageHeader
           title="Approval Workflows"
           description="Define who approves what — in plain steps. Anyone with the chosen role can approve."
@@ -831,21 +857,42 @@ export default function WorkflowList() {
                 <CardTitle className="text-base flex items-center gap-2">
                   <GitBranch className="h-4 w-4 text-primary" />
                   <span>Workflows</span>
-                  <Badge variant="secondary" className="ml-auto">{workflows.length}</Badge>
+                  <div className="ml-auto flex items-center gap-2">
+                    {regulatorOptions.length > 0 && (
+                      <Select value={regulatorFilter} onValueChange={setRegulatorFilter}>
+                        <SelectTrigger className="h-8 w-72 font-normal" aria-label="Filter workflows by regulator" data-testid="workflow-regulator-filter">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={ALL_REGULATORS}>All regulators ({workflows.length})</SelectItem>
+                          {regulatorOptions.map(o => (
+                            <SelectItem key={o.value} value={o.value}>{o.label} ({o.count})</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    <Badge variant="secondary" data-testid="workflow-count">{visibleWorkflows.length}</Badge>
+                  </div>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {regulatorLoading || isLoading ? (
-                  <p className="text-muted-foreground text-center py-8 text-sm">Loading...</p>
-                ) : workflowsError ? (
+                {listState === 'loading' ? (
+                  <p role="status" className="text-muted-foreground text-center py-8 text-sm">Loading workflows…</p>
+                ) : listState === 'error' ? (
                   <div role="alert" className="flex items-center justify-between gap-4 rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm">
-                    <span>Unable to load workflows.</span>
-                    <Button variant="outline" size="sm" onClick={() => void retryWorkflows()}>Retry</Button>
+                    <span>{workflowsError ? 'Unable to load workflows.' : 'Unable to load regulators, so the workflow list cannot be shown.'}</span>
+                    <Button variant="outline" size="sm" onClick={() => { if (workflowsError) void retryWorkflows(); if (regulatorError) retryRegulators?.(); }}>Retry</Button>
                   </div>
-                ) : workflows.length === 0 ? (
+                ) : listState === 'filtered-empty' ? (
                   <div className="text-center py-8">
                     <WorkflowIcon className="h-10 w-10 mx-auto text-muted-foreground/40 mb-2" />
-                    <p className="text-sm text-muted-foreground">No workflows for {activeRegulator?.name || 'the selected regulator'}</p>
+                    <p className="text-sm text-muted-foreground">No workflows match the selected regulator.</p>
+                    <Button variant="outline" size="sm" className="mt-3" onClick={() => setRegulatorFilter(ALL_REGULATORS)}>Show all regulators</Button>
+                  </div>
+                ) : listState === 'empty' ? (
+                  <div className="text-center py-8">
+                    <WorkflowIcon className="h-10 w-10 mx-auto text-muted-foreground/40 mb-2" />
+                    <p className="text-sm text-muted-foreground">No workflows are available to your account yet.</p>
                     {!recoveryError && !createDisabled && (
                       <GuardedButton module="workflow_management" action="manage_config" variant="outline" size="sm" className="mt-3" onClick={() => setCreateOpen(true)}>
                         <Plus className="h-3.5 w-3.5 mr-1" /> Create First Workflow
@@ -860,7 +907,7 @@ export default function WorkflowList() {
                     onValueChange={(v) => setSelectedId(v || null)}
                     className="space-y-2"
                   >
-                    {workflows.map(wf => {
+                    {visibleWorkflows.map(wf => {
                       const typeIsKnown = activeTypeKeys.has(wf.entity_type as WorkflowEntityType);
                       const isSelected = selectedId === wf.id;
                       return (
@@ -918,6 +965,9 @@ export default function WorkflowList() {
                                         Legacy type
                                       </Badge>
                                     )}
+                                    <Badge variant="outline" className="text-[10px]" data-testid="workflow-regulator">
+                                      {workflowRegulatorLabel(wf.regulator_id, regulators)}
+                                    </Badge>
                                     {wf.sector_id && (
                                       <span className="text-[10px] text-muted-foreground">
                                         {(sectors as any[]).find(s => s.id === wf.sector_id)?.name}
@@ -1096,7 +1146,7 @@ export default function WorkflowList() {
                 <SelectTrigger><SelectValue placeholder="Select a sector" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">All sectors</SelectItem>
-                  {(sectors as any[]).map(s => (
+                  {sectorsForRegulator(activeRegulatorId).map(s => (
                     <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                   ))}
                 </SelectContent>
@@ -1244,7 +1294,7 @@ export default function WorkflowList() {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">All sectors</SelectItem>
-                  {(sectors as any[]).map(s => (
+                  {sectorsForRegulator(editTarget?.regulator_id).map(s => (
                     <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                   ))}
                 </SelectContent>
