@@ -17,6 +17,22 @@ const migration = readFileSync(
 );
 
 describe('new application isolation', () => {
+  it('fresh applications never fetch registration classifications to prefill selections', () => {
+    expect(wizard).not.toMatch(/\.from\(['"]registrations['"]\)/);
+    for (const name of ['Sector', 'SubSector', 'Category']) {
+      expect(wizard).toContain(`const [selected${name}, setSelected${name}] = useState('');`);
+    }
+  });
+
+  it('restores saved classifications only when an application is explicitly resumed', () => {
+    const hydration = wizard.slice(wizard.indexOf('const targetDraftId ='), wizard.indexOf('const handleSectorChange ='));
+    expect(hydration).toMatch(/if \(!targetDraftId\) \{\s*return;/);
+    expect(hydration).toContain(".eq('id', targetDraftId)");
+    expect(hydration).toContain('if (d.sector_id) setSelectedSector(d.sector_id);');
+    expect(hydration).toContain('if (d.sub_sector_id) setSelectedSubSector(d.sub_sector_id);');
+    expect(hydration).toContain('if (d.category_id) setSelectedCategory(d.category_id);');
+  });
+
   it('the server no longer hands back an open application of the same registration', () => {
     expect(migration).toContain("a.data->>'client_request_id' = v_token");
     expect(migration).toContain('A new application is always a new record');
