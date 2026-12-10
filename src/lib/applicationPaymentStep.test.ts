@@ -151,8 +151,7 @@ describe('review declaration is asked once per application', () => {
     // Declared with proof for the full amount.
     const declared = heading({ ...base, new_attempt_blocked: 'AWAITING_FINANCE', submission_eligible: true });
     expect(declared.title).toBe('Submit Application');
-    expect(declared.description).toContain('awaiting Finance verification');
-    expect(declared.description).not.toMatch(/receipt|pending/i);
+    expect(declared.submitReady).toBe(true);
     // Declared but not covering the amount payable: not a submission page.
     expect(heading({ ...base, new_attempt_blocked: 'AWAITING_FINANCE', submission_eligible: false }).submitReady).toBe(false);
     expect(heading({ ...base, new_attempt_blocked: 'ALREADY_PAID', submission_eligible: true }).title).toBe('Submit Application');

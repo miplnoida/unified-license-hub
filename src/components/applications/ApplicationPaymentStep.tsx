@@ -4,7 +4,7 @@ import { AlertCircle, Banknote, CheckCircle2, Clock, CreditCard, Loader2, Paperc
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
-import { OfflinePaymentDialog, OFFLINE_METHODS } from '@/components/payments/OfflinePaymentDialog';
+import { OfflinePaymentDialog } from '@/components/payments/OfflinePaymentDialog';
 import {
   ensureFeeAssessment, feeErrorMessage, fetchFeeAssessmentPreview, fetchFeeAssessmentState, money,
 } from '@/lib/fees/assessmentClient';
@@ -53,9 +53,6 @@ interface Props {
   /** An offline declaration was accepted; the applicant should move on to submission. */
   onDeclared?: () => void;
 }
-
-const methodLabel = (value?: string | null) =>
-  OFFLINE_METHODS.find((m) => m.value === value)?.label || 'Offline payment';
 
 /**
  * The applicant's choice of how to pay, and what happened to the payment they
@@ -179,17 +176,17 @@ export function ApplicationPaymentStep({
   if (decision.view === 'awaiting_finance') {
     return (
       <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-6 text-center space-y-2">
-        <Clock className="h-8 w-8 text-emerald-600 mx-auto" />
-        <h3 className="font-semibold text-emerald-800">Payment declared - awaiting Finance verification</h3>
-        <p className="text-sm text-emerald-700">
-          {methodLabel(attempt?.offline_method)}{amountText ? ` of ${amountText}` : ''}
-          {attempt?.reference ? `, reference ${attempt.reference}` : ''}.
-        </p>
-        <p className="text-sm text-emerald-700">
-          {decision.canSubmit
-            ? 'You can now submit your application. Finance will verify the payment.'
-            : 'This declaration does not yet cover the full amount payable, so the application cannot be submitted.'}
-        </p>
+        {decision.canSubmit
+          ? <CheckCircle2 className="h-8 w-8 text-emerald-600 mx-auto" />
+          : <Clock className="h-8 w-8 text-emerald-600 mx-auto" />}
+        <h3 className="font-semibold text-emerald-800">
+          {decision.canSubmit ? 'Payment has completed' : 'Payment does not cover the full amount payable'}
+        </h3>
+        {!decision.canSubmit && (
+          <p className="text-sm text-emerald-700">
+            This declaration does not yet cover the full amount payable, so the application cannot be submitted.
+          </p>
+        )}
       </div>
     );
   }

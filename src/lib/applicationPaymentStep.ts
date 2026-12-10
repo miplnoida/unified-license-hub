@@ -175,7 +175,7 @@ export function paymentPageHeading(input: {
     return submit('Payment has been received. You can submit your application now.');
   }
   if (view === 'awaiting_finance' && canSubmit) {
-    return submit('Your payment has been declared and is awaiting Finance verification. You can submit your application now.');
+    return submit('Payment has completed. You can submit your application now.');
   }
   if (view === 'proof_required') return payment('Attach proof of payment to finish your offline payment.');
   if (view === 'unavailable') return payment('Payment status could not be read.');

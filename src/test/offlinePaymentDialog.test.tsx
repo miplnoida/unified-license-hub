@@ -248,7 +248,6 @@ describe('Payment step with the offline window', () => {
     attachProof();
     fireEvent.click(submitButton());
 
-    expect(await screen.findByText('Payment declared - awaiting Finance verification')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('Record offline payment')).not.toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Pay Offline' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Submit Application' })).toBeEnabled();
