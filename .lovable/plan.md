@@ -16,24 +16,27 @@
 
 ## Step 1 - New isolated QA draft from latest main
 
-Create the draft (own test database, no live data). All work below happens there. Nothing is published; main is untouched until you accept the draft.
+Approved by you for the new isolated QA draft only. Create the draft (own test database, no live data). All work below happens there. Nothing is published; main is untouched until you accept the draft.
 
-## Step 2 - Clean startup and full CI
+## Step 2 - P5 and P6 trial in the draft's own database (first)
 
-1. Reproduce the fresh-database failure: start a throwaway local PostgreSQL in the sandbox with the roles, schemas and extensions the platform normally provides, apply every migration in order, and capture the first failing statement. If the failure is in the startup itself (config, seed, extension), read the CI log for the exact error.
-2. Fix the cause with the smallest change. Preference order: correct ordering/guard in a new migration; an idempotent guard in the failing file only if no later migration can repair it. No applied migration is rewritten in meaning.
-3. Proof: full apply from empty to the latest migration with zero errors, then the database test folders the CI runs, logged to `.lovable/reviews/ci/fresh-database-<date>.md`.
-4. Frontend tests: complete the hook stand-in in the form-builder test; trace the sector test to either the screen or the test and fix the real fault; guard the 7 action sites with the permission the server enforces (public pages such as Forgot Password get the existing public disposition, not a weakened floor).
-5. Lint: remove each new `any` with a proper type. The baseline file is not regenerated or enlarged. PayPal files get types only - no behaviour change, PayPal stays parked.
-6. Atomic authorization: confirm `manage-web-user` enforces the permission server-side in the same call; if so, record the documented allowlist entry the check provides for that case; if not, move the check into the server call.
-7. Run the whole CI list (typecheck, lint, build, all frontend tests, every RBAC/rule-engine/write-contract script, database tests). No test, threshold or security check is removed, skipped or loosened.
+See the review and approval request in Step 4; the trial itself runs before anything else so the request is ready early.
 
-## Step 3 - P5 and P6: one approval request
+## Step 3 - Clean startup and full CI (starting from CI run 1820)
+
+1. Read CI run 1820's log for the first failing statement and file. If the log cannot be read from the sandbox, reproduce it with plain PostgreSQL (throwaway local server, platform roles/schemas/extensions, every migration in order) - diagnosis only, not proof.
+2. Fix the failure in the migration where the apply sequence stops, so a fresh install gets past that point. The change is the smallest that makes that statement apply on an empty database (ordering, existence guard, or dependency created earlier); the security restriction that migration sets stays exactly as strict, and the end state on an already-migrated database is unchanged. Repeat for any later stop until the sequence completes.
+3. Frontend tests: complete the hook stand-in in the form-builder test; trace the sector test to the screen or the test and fix the real fault; guard the 7 unguarded action sites with the permission the server enforces.
+4. Lint: replace each new `any` with a proper type; the baseline is not regenerated or enlarged. PayPal files get types only, PayPal stays parked.
+5. Authorization checks: add the missing ripgrep dependency to the CI job that needs it (install step, no check altered); resolve `WebUsersTab.tsx:270` by confirming `manage-web-user` enforces the permission in the same server call and recording the documented allowlist entry, or moving the check server-side if it does not.
+6. Proof: a full Supabase CI run on the draft's branch that is green for startup, migration apply and every check. Local runs are supporting evidence only. Evidence note `.lovable/reviews/ci/fresh-database-<date>.md` with the run number. No test, threshold or security check is removed, skipped or loosened.
+
+## Step 4 - P5, P5b and P6: one approval request for the shared database
 
 Review so far (from the prepared files):
 
 - P5 (D-ISO-19): adds `config_regulator_scope_ok` and one refusal inside `config_save`. A record carrying a regulator is saved only by a Super Administrator, a holder of the table's permission with scope for that regulator, or (permission without explicit scope) for the caller's own regulator. Both the new and the stored regulator are checked, so a record cannot be moved between regulators. Records without a regulator behave as today.
-  - Gap to raise in the request: retire and delete (`config_retire`, `config_delete`) do not yet have the same guard. I will propose it as P5b in the same request.
+  - Gap to raise in the request: retire and delete (`config_retire`, `config_delete`) do not yet have the same guard. If the trial shows the same bypass there, P5b goes into the same request with its own rollback; otherwise it is left out with the reason.
   - To verify before asking: the unscoped-permission fallback, and that the helper is not callable by signed-out visitors.
 - P6 (D-ISO-15): adds `license_institution_id` and uses it in `resolve_post_license_intake_context` and `can_act_on_specific_license`. It reads the institution through the links recorded at issue; it contains no statement that changes a licence row.
   - To verify before asking: every other creation check that still reads the licence holder directly, and that a user of a different institution is still refused.
@@ -45,9 +48,10 @@ In the draft's test database I will apply both, run the retests, apply the rollb
 
 Approval is needed for applying them to the shared database; work in the draft continues meanwhile. P1-P4 stay as they are (not part of this request).
 
-## Step 4 - Verification from T01-05-B through Batch G
+## Step 5 - Verification from T01-05-B through Batch G
 
 - Rebuild synthetic QA fixtures through the screens in the new draft (the previous draft's test data does not carry over): regulator, taxonomy, forms, workflow, staff personas, applicant, institution Primary User. Positive journeys only through the browser; direct calls only for read-only checks and refusal tests.
+- Starts as soon as the draft is usable and runs alongside CI and approvals. Blockers are recorded by test ID and skipped.
 - Order: T01-05-B, T01-05-A/C, T19-03-A, rest of Batch B, then C, D, E, F, G without pausing between batches.
 - PASS only with browser evidence, and for writes a persisted read-back. Otherwise Partial / Blocked / Not tested with the exact dependency.
 - Defects inside the draft's scope are fixed, tested and retested; database or security changes are prepared with rollback and added to the approval request rather than applied to the shared database.
@@ -60,7 +64,8 @@ Synthetic QA records only; outbound email suppressed; no publishing; no live pay
 ## Escalated to you only if needed
 
 - Approval of P5 (+P5b) and P6 for the shared database.
-- Any case that needs the shared environment or a real mailbox.
+- Any other action on the shared environment that needs approval.
+- If the CI run cannot be started or read from the draft, I will say so and name what is needed.
 
 ## Technical details
 
