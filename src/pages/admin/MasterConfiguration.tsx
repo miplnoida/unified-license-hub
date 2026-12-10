@@ -18,7 +18,7 @@ import { useRegulator } from '@/contexts/RegulatorContext';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useCan } from '@/hooks/useCan';
 import {
-  useSectors, useSubSectors, useCategories, useServices, useMasterMutations,
+  useSectors, useSubSectors, useCategories, useServices, useMasterMutations, useSectorRegulators,
   type SectorRow, type SubSectorRow, type CategoryRow, type ServiceRow,
 } from '@/hooks/useMasterConfig';
 import { MasterDataImportDialog, downloadSampleExcel, type ImportEntity, type ParsedRow } from '@/components/admin/MasterDataImportDialog';
@@ -31,7 +31,9 @@ export default function MasterConfiguration() {
   const pathTab = location.pathname.split('/admin/masters/')[1] as EntityType || 'sectors';
   const [activeTab, setActiveTab] = useState<EntityType>(pathTab);
   const { toast } = useToast();
-  const { activeRegulatorId, regulators } = useRegulator();
+  const { activeRegulatorId } = useRegulator();
+  const regulatorsQuery = useSectorRegulators();
+  const regulators = regulatorsQuery.data ?? [];
   const canEdit = useCan('settings', 'edit');
 
   useEffect(() => { setActiveTab(pathTab); }, [pathTab]);
@@ -100,7 +102,7 @@ export default function MasterConfiguration() {
     setEditId(null);
     setFormName('');
     setFormStatus('active');
-    setFormRegulatorId(activeRegulatorId || '');
+    setFormRegulatorId('');
     setFormSectorId('');
     setFormSubSectorId('');
     setDialogOpen(true);
@@ -308,9 +310,9 @@ export default function MasterConfiguration() {
           <div className="space-y-4 py-2">
             {dialogEntity === 'sectors' && (
               <div className="space-y-2">
-                <Label>Regulator *</Label>
-                <Select value={formRegulatorId || 'none'} onValueChange={(v) => setFormRegulatorId(v === 'none' ? '' : v)}>
-                  <SelectTrigger><SelectValue placeholder="Select regulator..." /></SelectTrigger>
+                <Label htmlFor="sector-regulator">Regulator *</Label>
+                <Select value={formRegulatorId || 'none'} onValueChange={(v) => setFormRegulatorId(v === 'none' ? '' : v)} disabled={regulatorsQuery.isLoading || !!regulatorsQuery.error || regulators.length === 0}>
+                  <SelectTrigger id="sector-regulator"><SelectValue placeholder="Select regulator..." /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none" disabled>Select regulator...</SelectItem>
                     {regulators.map(r => (
@@ -318,6 +320,16 @@ export default function MasterConfiguration() {
                     ))}
                   </SelectContent>
                 </Select>
+                {regulatorsQuery.isLoading ? (
+                  <p role="status" className="text-sm text-muted-foreground">Loading regulators…</p>
+                ) : regulatorsQuery.error ? (
+                  <div role="alert" className="text-sm text-destructive">
+                    Unable to load regulators.
+                    <Button variant="link" size="sm" onClick={() => void regulatorsQuery.refetch()}>Retry</Button>
+                  </div>
+                ) : regulators.length === 0 ? (
+                  <p role="status" className="text-sm text-muted-foreground">No active regulators are available to your account.</p>
+                ) : null}
               </div>
             )}
             {needsSector && (

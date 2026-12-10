@@ -1,6 +1,21 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { configRetire, configSave, toConfigWriteError } from '@/lib/configWriter';
+import { useAuth } from '@/contexts/AuthContext';
+
+export function useSectorRegulators() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['sector-regulator-options', user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('regulators')
+        .select('id, name, status').eq('status', 'active').order('name');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
 
 export interface SectorRow { id: string; name: string; status: string; regulator_id: string | null; created_at: string; }
 export interface SubSectorRow { id: string; sector_id: string; name: string; status: string; created_at: string; sector_name?: string; }
