@@ -92,3 +92,14 @@ describe('typed application answers are kept without pressing Save Draft', () =>
     expect(wizard).toMatch(/answerAutosave\.flush\(\)/);
   });
 });
+
+describe('every applicant form page keeps typed answers', () => {
+  it.each([
+    'src/pages/ApplicationForms.tsx',
+    'src/pages/PostLicenseApplicationForms.tsx',
+  ])('%s reports typed answers to the auto-save', (file) => {
+    const page = readFileSync(file, 'utf8');
+    expect(page).toMatch(/useFormAnswerAutosave\(/);
+    expect(page).toMatch(/answerAutosave(Ref\.current\?)?\.typed/);
+  });
+});

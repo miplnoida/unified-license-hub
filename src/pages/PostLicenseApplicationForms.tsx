@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { applicationDraftSave } from '@/lib/applicationGovernedOps';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { useFormAnswerAutosave } from '@/hooks/useFormAnswerAutosave';
 import { isReviewConfirmed, paymentAlreadyMade, reviewConfirmedPatch, reviewClearedPatch, reviewForwardLabel, answersChanged } from '@/lib/applicationPaymentStep';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
 import { markApplicationInProgressIfDraft } from '@/lib/applicationStatus';
@@ -144,14 +145,18 @@ export default function PostLicenseApplicationForms() {
   const [submitting, setSubmitting] = useState(false);
   const liveFormDataRef = useRef<{ data: Record<string, any>; versionId: string | null } | null>(null);
 
+  const answerAutosaveRef = useRef<{ typed: (d: Record<string, any>, v: string | null) => void; forget: () => void } | null>(null);
   const handleLiveChange = (data: Record<string, any>, versionId: string | null) => {
     liveFormDataRef.current = { data, versionId };
+    answerAutosaveRef.current?.typed(data, versionId);
   };
 
   const handleExitActiveForm = async () => {
     const live = liveFormDataRef.current;
     const tid = activeFormTemplateId;
     liveFormDataRef.current = null;
+    // Back saves these answers itself, below.
+    answerAutosaveRef.current?.forget();
     setActiveFormTemplateId(null);
     if (tid && live && Object.keys(live.data || {}).length > 0) {
       try {
@@ -407,6 +412,15 @@ export default function PostLicenseApplicationForms() {
       data: { ...appJson, forms_data: updatedFormsData, form_version_ids: updatedVersionIds, ...reviewPatch },
     }));
   };
+
+  // Typed answers are kept even when the request is left by another route than Back.
+  const answerAutosave = useFormAnswerAutosave({
+    applicationId,
+    templateId: activeFormTemplateId,
+    storedAnswers: activeFormTemplateId ? formProgressMap[activeFormTemplateId]?.data : undefined,
+    write: (target, answers) => persistFormsData(target.templateId, answers, target.versionId),
+  });
+  answerAutosaveRef.current = answerAutosave;
 
   /** Saves the accepted declaration with the request so it is not asked again. */
   const confirmReview = async () => {
