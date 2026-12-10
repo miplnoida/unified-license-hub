@@ -68637,6 +68637,10 @@ export type Database = {
         Args: { _created_at: string; _method: string }
         Returns: boolean
       }
+      payment_nothing_payable: {
+        Args: { _application_id: string }
+        Returns: boolean
+      }
       payment_receipt_issue: { Args: { _payment_id: string }; Returns: Json }
       payment_refund_decide: {
         Args: { _decision: string; _reason: string; _refund_id: string }
