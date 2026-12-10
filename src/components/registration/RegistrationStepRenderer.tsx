@@ -466,6 +466,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
             placeholder={field.placeholder}
             disabled={readOnly}
             invalid={!!error || !!typingNote}
+            formError={error}
             ownEmail={typeof allData?.__ownEmail === 'string' ? allData.__ownEmail : null}
           />
         );

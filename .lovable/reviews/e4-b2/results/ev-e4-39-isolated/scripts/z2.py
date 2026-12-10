@@ -1,0 +1,35 @@
+from lib import *
+import re, subprocess
+def q(sql): return subprocess.check_output(["psql","-Atc",sql]).decode().strip()
+async def main(b):
+    ctx,page=await login(b, 'superadmin')
+    try:
+        await page.goto(BASE+"/workflows", wait_until="domcontentloaded")
+        m=page.locator("main")
+        hb=m.get_by_role("button", name=re.compile("^Co-operative Licence Approval"))
+        await expect(hb).to_be_visible()
+        if await hb.get_attribute("aria-expanded")!="true": await hb.click()
+        await m.get_by_role("button", name="Edit Steps").click()
+        reg=m.get_by_role("region")
+        await expect(reg.get_by_role("textbox", name="Step 2 name")).to_be_visible()
+        await reg.get_by_role("button", name="Add Action").nth(1).click()
+        await expect(reg.get_by_role("textbox", name="Reject")).to_be_visible()
+        await reg.get_by_role("button", name="Save Action").click()
+        await expect(reg.get_by_role("button", name="Save Action")).to_have_count(0)
+        await page.screenshot(path="shots/z2_step2_actions.png")
+        await reg.get_by_role("button", name=re.compile("^Done")).first.click()
+        await reg.get_by_role("button", name="Publish New Version").click()
+        d=page.get_by_role("dialog").or_(page.get_by_role("alertdialog"))
+        print("POP:", " ".join((await d.first.inner_text()).split())[:400])
+        await d.get_by_role("button", name="Publish", exact=True).click()
+        await expect(reg.get_by_text(re.compile("Current: v2"))).to_be_visible()
+        await page.reload(wait_until="domcontentloaded")
+        hb=m.get_by_role("button", name=re.compile("^Co-operative Licence Approval"))
+        await expect(hb).to_be_visible()
+        if await hb.get_attribute("aria-expanded")!="true": await hb.click()
+        await expect(m.get_by_role("region").get_by_text(re.compile("Current: v2"))).to_be_visible()
+        await page.screenshot(path="shots/z2_published_v2.png")
+        print("workflow v2 published and kept after reload")
+    except Exception:
+        print("FAILED at", page.url); await snap(page, 4000); await page.screenshot(path="shots/failure.png"); raise
+asyncio.run(run(main))

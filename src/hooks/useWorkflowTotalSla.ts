@@ -1,9 +1,7 @@
 /**
  * useWorkflowTotalSla
  *
- * Returns "Total SLA" — the sum of actual time spent on every workflow step
- * so far, for a set of entities. This is elapsed wall-clock time (minus pause
- * time), not the sum of configured `sla_hours`.
+ * Returns the configured SLA budget alongside actual elapsed processing time.
  *
  * Step boundaries mirror the decisive-action logic in workflowSlaResolver.ts
  * so the totals stay consistent with per-step SLA displays.
@@ -11,13 +9,16 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { configuredWorkflowSla } from '@/lib/workflowSlaTotal';
 
 export interface WorkflowTotalSlaEntry {
   workflowId: string | null;
   totalHours: number | null;
+  configuredHours?: number | null;
+  configuredStepCount?: number;
   stepCount: number;
   inProgress: boolean;
-  /** Kept for backward compatibility with the badge component. Always false now. */
+  /** True when a complete configured budget cannot be resolved. */
   hasMissingSla: boolean;
 }
 
@@ -49,7 +50,7 @@ export function useWorkflowTotalSla({ entityType, entityIds, enabled = true }: O
   const idsKey = entityIds ? [...entityIds].sort().join(',') : 'all';
 
   const query = useQuery({
-    queryKey: ['workflow-total-sla-elapsed', entityType, idsKey],
+    queryKey: ['workflow-total-sla-budget', entityType, idsKey],
     enabled: enabled && (entityIds == null || entityIds.length > 0),
     staleTime: 60_000,
     queryFn: async () => {
@@ -78,6 +79,17 @@ export function useWorkflowTotalSla({ entityType, entityIds, enabled = true }: O
       const chosenInstances = Array.from(chosen.values());
       const instanceIds = chosenInstances.map(w => w.id).filter(Boolean);
       const entityIdList = chosenInstances.map(w => w.entity_id).filter(Boolean);
+      const workflowIds = [...new Set(chosenInstances.map(w => w.workflow_id).filter(Boolean))];
+      const [stepsRes, stagesRes] = await Promise.all([
+        workflowIds.length
+          ? supabase.from('approval_steps').select('id, workflow_id, sla_hours').in('workflow_id', workflowIds)
+          : Promise.resolve({ data: [], error: null }),
+        instanceIds.length
+          ? supabase.from('sla_stage_instances').select('workflow_instance_id, step_id, sla_hours, started_at').in('workflow_instance_id', instanceIds)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (stepsRes.error) throw stepsRes.error;
+      if (stagesRes.error) throw stagesRes.error;
 
       // Fetch actions by workflow_instance_id, with a fallback via application_id
       // (matches existing SLA hook behaviour for older rows).
@@ -123,6 +135,10 @@ export function useWorkflowTotalSla({ entityType, entityIds, enabled = true }: O
       const result = new Map<string, WorkflowTotalSlaEntry>();
 
       for (const wi of chosenInstances) {
+        const budget = configuredWorkflowSla(
+          (stepsRes.data || []).filter(step => step.workflow_id === wi.workflow_id),
+          (stagesRes.data || []).filter(stage => stage.workflow_instance_id === wi.id),
+        );
         const rawActions =
           actionsByInstance.get(wi.id) ||
           (entityType === 'application' ? actionsByApp.get(wi.entity_id) : null) ||
@@ -145,9 +161,11 @@ export function useWorkflowTotalSla({ entityType, entityIds, enabled = true }: O
           result.set(wi.entity_id, {
             workflowId: wi.workflow_id ?? null,
             totalHours: null,
+            configuredHours: budget.hours,
+            configuredStepCount: budget.stepCount,
             stepCount: 0,
             inProgress: wi.status !== 'completed',
-            hasMissingSla: false,
+            hasMissingSla: budget.hasMissingSla,
           });
           continue;
         }
@@ -186,9 +204,11 @@ export function useWorkflowTotalSla({ entityType, entityIds, enabled = true }: O
         result.set(wi.entity_id, {
           workflowId: wi.workflow_id ?? null,
           totalHours: totalMs / MS_PER_HOUR,
+          configuredHours: budget.hours,
+          configuredStepCount: budget.stepCount,
           stepCount: steps,
           inProgress,
-          hasMissingSla: false,
+          hasMissingSla: budget.hasMissingSla,
         });
       }
       return result;

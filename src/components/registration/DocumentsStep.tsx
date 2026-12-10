@@ -16,7 +16,7 @@ import {
   getFileExtension,
   normalizeMime,
 } from '@/lib/fileValidation';
-import { visibleDocumentTypes } from '@/lib/registrationItemVisibility';
+import { isEffectiveRequired, visibleDocumentTypes } from '@/lib/registrationItemVisibility';
 import { SecurityScanningNotice } from '@/components/registration/SecurityScanningNotice';
 
 
@@ -82,6 +82,8 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
   const fileInputRef = useRef<HTMLInputElement>(null);
   const selectedConfig = effectiveTypes?.find(d => d.label === selectedLabel);
   const selectedKey = documentKey(selectedLabel || labels[0] || 'document');
+  const selectedError = errors[`document.${selectedKey}`];
+  const fileRequired = isEffectiveRequired(selectedConfig);
   const existingDoc = documents.find(d => (d.documentKey || documentKey(d.label)) === selectedKey);
   const configuredAllowedTypes = selectedConfig?.allowedTypes?.length ? selectedConfig.allowedTypes : allowedTypes;
   // Supporting Documents excludes WebP even when legacy configuration lists it.
@@ -245,10 +247,14 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
         <div className="mt-4 space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Document Type</Label>
+              <Label htmlFor="document-type">
+                Document Type <span className="text-destructive ml-0.5" aria-hidden="true">*</span>
+              </Label>
               <select
+                id="document-type"
                 value={selectedLabel}
                 onChange={e => { setSelectedLabel(e.target.value); setReplaceMode(false); }}
+                aria-required="true"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {labels.map(label => (
@@ -257,7 +263,9 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
               </select>
             </div>
             <div className="space-y-2">
-              <Label>File</Label>
+              <Label htmlFor="doc-upload">
+                File {fileRequired && <span className="text-destructive ml-0.5" aria-hidden="true">*</span>}
+              </Label>
               <div className="flex gap-2">
                 <input
                   ref={fileInputRef}
@@ -266,13 +274,18 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
                   onChange={handleFileSelect}
                   className="hidden"
                   id="doc-upload"
+                  aria-required={fileRequired}
+                  aria-invalid={!!selectedError}
+                  aria-describedby={selectedError ? `document-${selectedKey}-error` : undefined}
                 />
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full"
+                  className={`w-full ${selectedError ? 'border-destructive focus-visible:ring-destructive' : ''}`}
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading || (!!existingDoc && !replaceMode)}
+                  aria-invalid={!!selectedError}
+                  aria-describedby={selectedError ? `document-${selectedKey}-error` : undefined}
                 >
                   {uploading ? (
                     <>Uploading...</>
@@ -286,6 +299,11 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
               </div>
               {existingDoc && !replaceMode && (
                 <p className="text-xs text-muted-foreground">A file is already attached for this document type.</p>
+              )}
+              {selectedError && !existingDoc && (
+                <p id={`document-${selectedKey}-error`} role="alert" className="text-sm text-destructive">
+                  {selectedError}
+                </p>
               )}
             </div>
           </div>

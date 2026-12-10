@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Loader2, GitBranch } from 'lucide-react';
 import { toast } from 'sonner';
-import { useFormTemplate, useLatestPublishedVersion, useLatestVersion } from '@/hooks/useFormTemplates';
+import { useFormTemplate, useLatestPublishedVersion } from '@/hooks/useFormTemplates';
 import { useSaveFormResponse } from '@/hooks/useFormTemplates';
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
 import { supabase } from '@/integrations/supabase/client';
@@ -16,8 +16,7 @@ export default function FormDetail() {
   const { formId } = useParams<{ formId: string }>();
   const navigate = useNavigate();
   const { data: template, isLoading: tLoading } = useFormTemplate(formId || null);
-  const { data: publishedVersion } = useLatestPublishedVersion(formId || null);
-  const { data: latestVersion } = useLatestVersion(formId || null);
+  const { data: publishedVersion, isLoading: vLoading } = useLatestPublishedVersion(formId || null);
   const saveResponseMutation = useSaveFormResponse();
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -25,15 +24,16 @@ export default function FormDetail() {
     supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id || null));
   }, []);
 
-  // Use published version if available, else latest
-  const activeVersion = publishedVersion || latestVersion;
+  // Only a published version whose start date has arrived is served here;
+  // drafts and versions still waiting for their start date stay private.
+  const activeVersion = publishedVersion ?? null;
 
   const sections = useMemo(() => {
     if (!activeVersion?.schema_snapshot) return [];
     return activeVersion.schema_snapshot as unknown as FormSection[];
   }, [activeVersion]);
 
-  const isLoading = tLoading;
+  const isLoading = tLoading || vLoading;
 
   if (isLoading) {
     return (
@@ -56,6 +56,24 @@ export default function FormDetail() {
             <div>
               <h1 className="text-2xl font-bold">Form Not Found</h1>
               <p className="text-muted-foreground">This form does not exist.</p>
+            </div>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!activeVersion) {
+    return (
+      <DashboardLayout>
+        <div className="space-y-6 max-w-3xl">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold">Form Not Available</h1>
+              <p className="text-muted-foreground">This form is not available yet.</p>
             </div>
           </div>
         </div>

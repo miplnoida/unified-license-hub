@@ -159,6 +159,9 @@ export const SCOPED_ACTION_CLASSES: Array<{ file: string; kind: ActionClassKind;
   { file: "src/components/notifications/NotificationDetailDrawer.tsx", kind: 'own-record', labels: ["archive", "mark read"] },
   { file: "src/components/registration-builder/FormPreview.tsx", kind: 'own-record', labels: ["verify email"] },
   { file: "src/pages/entity/complaint-rfis/MyComplaintRfis.tsx", kind: 'own-record', labels: ["attach document", "attach document (optional)"] },
+  // Institution's response to a supervisory action issued to it: the server (submit_prudential_action_response)
+  // admits only users of that institution (is_prudential_action_entity_user); no catalogued permission applies.
+  { file: "src/pages/entity/MySupervisoryActions.tsx", kind: 'own-record', labels: ["respond", "submit response"] },
   { file: "src/pages/notifications/NotificationCenter.tsx", kind: 'own-record', labels: ["archive", "dismiss", "export", "export selected", "mark read"] },
   { file: "src/components/admin/operating-structure/AccessStatusNote.tsx", kind: 'non-mutating', labels: ["review access"] },
   { file: "src/components/admin/operating-structure/OverviewTab.tsx", kind: 'non-mutating', labels: ["manage decision bodies"] },

@@ -1,4 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { isVersionEffective, isVersionStarted, pickServedVersion, previousVersionRetireIso } from '@/lib/formStartDate';
+import { nextVersionLabel, summarizeVersions, type VersionSummary } from '@/lib/formVersionDraft';
 import { supabase } from '@/integrations/supabase/client';
 import { configSave } from '@/lib/configWriter';
 import type { FormSection, FormField, ConditionalRule } from '@/types/formBuilder';
@@ -540,6 +542,31 @@ export function useLatestVersionsByTemplates(templateIds: string[]) {
   });
 }
 
+/**
+ * Per form: the published version applicants receive now, a published version
+ * still waiting for its start date, and the draft in progress.
+ */
+export function useVersionSummariesByTemplates(templateIds: string[]) {
+  const key = [...templateIds].sort().join(',');
+  return useQuery({
+    queryKey: ['form_versions', 'summary_map', key],
+    queryFn: async () => {
+      const map: Record<string, VersionSummary<any>> = {};
+      if (templateIds.length === 0) return map;
+      const { data, error } = await supabase
+        .from('form_versions')
+        .select('id, template_id, semantic_version, version, status, effective_from, effective_until, created_at')
+        .in('template_id', templateIds);
+      if (error) throw error;
+      const byTemplate: Record<string, any[]> = {};
+      for (const r of (data || []) as any[]) (byTemplate[r.template_id] ||= []).push(r);
+      for (const tid of Object.keys(byTemplate)) map[tid] = summarizeVersions(byTemplate[tid]);
+      return map;
+    },
+    enabled: templateIds.length > 0,
+  });
+}
+
 export function useFormVersion(versionId: string | null) {
   return useQuery({
     queryKey: ['form_versions', 'detail', versionId],
@@ -583,9 +610,10 @@ export function useLatestVersion(templateId: string | null) {
  * highest version wins. Falls back to the latest published version if none
  * are explicitly scheduled (back-compat for legacy rows).
  */
-export function useLatestPublishedVersion(templateId: string | null) {
+export function useLatestPublishedVersion(templateId: string | null, opts?: { includeScheduled?: boolean }) {
+  const includeScheduled = !!opts?.includeScheduled;
   return useQuery({
-    queryKey: ['form_versions', 'latest-published-effective', templateId],
+    queryKey: ['form_versions', 'latest-published-effective', templateId, includeScheduled],
     queryFn: async () => {
       if (!templateId) return null;
       const nowIso = new Date().toISOString();
@@ -599,9 +627,9 @@ export function useLatestPublishedVersion(templateId: string | null) {
       const rows = (data || []) as unknown as FormVersion[];
       if (rows.length === 0) return null;
 
-      const effective = rows.filter(v => isVersionEffective(v, nowIso));
-      // Prefer effective rows; otherwise fall back to latest published
-      return (effective[0] || rows[0]) ?? null;
+      // A version still waiting for its start date is never served; only
+      // admin screens that review the form itself may ask to see it.
+      return pickServedVersion(rows, nowIso) ?? (includeScheduled ? rows[0] ?? null : null);
     },
     enabled: !!templateId,
   });
@@ -772,7 +800,8 @@ export function useSaveFormTemplate() {
           .select('*')
           .eq('template_id', template.id)
           .eq('status', 'draft')
-          .eq('branched_from_version_id', sourceRow.id)
+          // One draft in progress per form: a later save continues it, whichever
+          // published version the builder was opened from.
           .order('version', { ascending: false })
           .order('created_at', { ascending: false })
           .limit(1);
@@ -834,6 +863,23 @@ export function useSaveFormTemplate() {
 
       const shouldInheritSourceDates = !!sourceRow && !isHistoricalSource && !createNewDraftFromHistorical;
 
+      // The draft shows the number it will receive when published ("V3.0 ·
+      // Draft" beside "V2.0 · Published"), worked out exactly as Publish does.
+      const { data: publishedForLabel, error: pubLabelErr } = await supabase
+        .from('form_versions')
+        .select('semantic_version, version, schema_snapshot')
+        .eq('template_id', template.id)
+        .eq('status', 'published')
+        .order('version', { ascending: false });
+      if (pubLabelErr) throw pubLabelErr;
+      const lastPublishedForLabel: any = publishedForLabel?.[0] || null;
+      const draftLabel = lastPublishedForLabel
+        ? nextVersionLabel(
+            (publishedForLabel || []).map((r: any) => r.semantic_version),
+            classifySchemaChange(normalizeSchemaSnapshot(lastPublishedForLabel.schema_snapshot), sectionsForDraft),
+          )
+        : baseSemver;
+
       const versionRow: any = {
         id: vid,
         template_id: template.id,
@@ -846,7 +892,7 @@ export function useSaveFormTemplate() {
         published_at: null,
         created_by: template.created_by,
         change_notes: changeNotes ?? workingRow?.change_notes ?? (createNewDraftFromHistorical ? null : sourceRow?.change_notes) ?? null,
-        semantic_version: baseSemver,
+        semantic_version: draftLabel,
         effective_from: workingRow?.effective_from ?? (shouldInheritSourceDates ? sourceRow?.effective_from : null) ?? null,
         effective_until: workingRow?.effective_until ?? (shouldInheritSourceDates ? sourceRow?.effective_until : null) ?? null,
       };
@@ -856,7 +902,14 @@ export function useSaveFormTemplate() {
 
       await replaceVersionFields(vid, sectionsForDraft);
 
-      return { templateId: template.id, versionId: vid, sections: sectionsForDraft };
+      return {
+        templateId: template.id,
+        versionId: vid,
+        sections: sectionsForDraft,
+        draftLabel,
+        liveLabel: (lastPublishedForLabel?.semantic_version as string | null) ?? null,
+        hasPublishedVersion: !!lastPublishedForLabel,
+      };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['form_templates'] });
@@ -978,9 +1031,19 @@ export function useUpdateTemplateStatus() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, status, effective_from }: { id: string; status: string; effective_from?: string | null }) => {
+      const { data: before } = await supabase.from('form_templates').select('status').eq('id', id).maybeSingle();
+      const previousStatus: string | null = (before as any)?.status ?? null;
       // Always update the template's status first.
       const { error } = await supabase.from('form_templates').update({ status } as any).eq('id', id);
       if (error) throw error;
+      // A refused publish (for example a past start date) must leave the form
+      // exactly as it was, so the status label is put back before the error
+      // reaches the screen.
+      const restoreStatus = async () => {
+        if (previousStatus && previousStatus !== status) {
+          await supabase.from('form_templates').update({ status: previousStatus } as any).eq('id', id);
+        }
+      };
 
       // For non-publish transitions (draft / archived), just sync the latest
       // version's status — never create new version rows.
@@ -1059,46 +1122,23 @@ export function useUpdateTemplateStatus() {
       }
 
       // Compute new semantic version per spec:
-      //   minor change → bump minor (v1.2 → v1.3)
-      //   major change → bump major, reset minor (v1.2 → v2.0)
+      //   any change → next whole number (v1.0 → v2.0 → v3.0), never v1.1
       //   first publish → 1.0
       // IMPORTANT: derive baseline from the highest *semantic* version across
       // all published rows — never from the integer DB `version` column. The
       // integer column auto-increments on every publish, so using it as a
       // fallback caused jumps like v2.1 → v7.0.
-      let baseMaj = 0;
-      let baseMin = 0;
+      let publishedLabels: Array<string | null> = [];
       if (lastPublished) {
         const { data: pubRows } = await supabase
           .from('form_versions')
           .select('semantic_version')
           .eq('template_id', id)
           .eq('status', 'published');
-        const parsed = (pubRows || [])
-          .map((r: any) => {
-            const sv = (r?.semantic_version || '').toString().trim();
-            if (!sv) return null;
-            const [a, b] = sv.split('.').map((n: string) => Number(n));
-            if (!Number.isFinite(a)) return null;
-            return { maj: a, min: Number.isFinite(b) ? b : 0 };
-          })
-          .filter(Boolean) as Array<{ maj: number; min: number }>;
-        if (parsed.length > 0) {
-          parsed.sort((a, b) => (b.maj - a.maj) || (b.min - a.min));
-          baseMaj = parsed[0].maj;
-          baseMin = parsed[0].min;
-        } else {
-          // No semantic_version recorded anywhere → start from 1.0 baseline.
-          baseMaj = 1;
-          baseMin = 0;
-        }
+        publishedLabels = (pubRows || []).map((r: any) => r?.semantic_version ?? null);
+        if (publishedLabels.length === 0) publishedLabels = [lastPublished.semantic_version ?? null];
       }
-
-      const newSemver = !lastPublished
-        ? '1.0'
-        : changeKind === 'major'
-          ? `${baseMaj + 1}.0`
-          : `${baseMaj}.${baseMin + 1}`;
+      const newSemver = nextVersionLabel(publishedLabels, changeKind);
 
       // Compute next integer version (DB unique on template_id+version).
       // Both major and minor publishes create a NEW row so prior published
@@ -1121,27 +1161,16 @@ export function useUpdateTemplateStatus() {
       const nowIso = nowDate.toISOString();
       const currentMonthEnd = getCurrentMonthEndIso(nowDate);
 
-      const nextEffectiveFrom = latestDraft.effective_from ?? effective_from ?? nowIso;
+      // The date chosen at publish wins; a draft only contributes a date that
+      // is still in the future. Otherwise the version starts now.
+      const draftFutureStart = latestDraft.effective_from && latestDraft.effective_from > nowIso
+        ? latestDraft.effective_from
+        : null;
+      const nextEffectiveFrom = effective_from ?? draftFutureStart ?? nowIso;
       const nextEffectiveUntil = null;
 
-      // Close out old published versions for this template while preserving
-      // their original effective_from values.
-      const { error: closeOpenPublishedErr } = await supabase
-        .from('form_versions')
-        .update({ effective_until: currentMonthEnd } as any)
-        .eq('template_id', id)
-        .eq('status', 'published')
-        .is('effective_until', null);
-      if (closeOpenPublishedErr) throw closeOpenPublishedErr;
-
-      const { error: closeFuturePublishedErr } = await supabase
-        .from('form_versions')
-        .update({ effective_until: currentMonthEnd } as any)
-        .eq('template_id', id)
-        .eq('status', 'published')
-        .gt('effective_until', currentMonthEnd);
-      if (closeFuturePublishedErr) throw closeFuturePublishedErr;
-
+      // Insert first: if the server refuses the version (start date in the
+      // past, no fields), nothing else has been changed.
       const { error: vErr } = await supabase.from('form_versions').insert({
         id: newVid,
         template_id: id,
@@ -1161,7 +1190,31 @@ export function useUpdateTemplateStatus() {
         effective_until: nextEffectiveUntil,
         notified_for_upcoming: false,
       } as any);
-      if (vErr) throw vErr;
+      if (vErr) {
+        await restoreStatus();
+        throw vErr;
+      }
+
+      // Close out earlier published versions while preserving their original
+      // effective_from values. They stay open until the replacement starts.
+      const retireAt = previousVersionRetireIso(currentMonthEnd, nextEffectiveFrom);
+      const { error: closeOpenPublishedErr } = await supabase
+        .from('form_versions')
+        .update({ effective_until: retireAt } as any)
+        .eq('template_id', id)
+        .eq('status', 'published')
+        .neq('id', newVid)
+        .is('effective_until', null);
+      if (closeOpenPublishedErr) throw closeOpenPublishedErr;
+
+      const { error: closeFuturePublishedErr } = await supabase
+        .from('form_versions')
+        .update({ effective_until: retireAt } as any)
+        .eq('template_id', id)
+        .eq('status', 'published')
+        .neq('id', newVid)
+        .gt('effective_until', retireAt);
+      if (closeFuturePublishedErr) throw closeFuturePublishedErr;
 
       await replaceVersionFields(newVid, newSections);
 
@@ -1346,17 +1399,7 @@ export function computeSemanticVersion(
  * effective_from / effective_until window. Effective_until is treated as an
  * inclusive end-of-day to match the admin's date picker semantics.
  */
-export function isVersionEffective(v: { effective_from?: string | null; effective_until?: string | null }, atIso?: string): boolean {
-  const nowIso = atIso || new Date().toISOString();
-  const fromOk = !v.effective_from || v.effective_from <= nowIso;
-  let untilOk = true;
-  if (v.effective_until) {
-    const until = new Date(v.effective_until);
-    until.setUTCHours(23, 59, 59, 999);
-    untilOk = until.toISOString() >= nowIso;
-  }
-  return fromOk && untilOk;
-}
+export { isVersionEffective };
 
 /**
  * Returns ALL currently-active (published + within effective window) versions
@@ -1379,7 +1422,7 @@ export function useActiveVersions(templateId: string | null) {
       const eff = rows.filter(v => isVersionEffective(v));
       // If none are within an effective window, fall back to all published rows
       // so existing legacy templates (no dates configured) keep working.
-      return eff.length > 0 ? eff : rows;
+      return eff.length > 0 ? eff : rows.filter(v => isVersionStarted(v));
     },
     enabled: !!templateId,
   });

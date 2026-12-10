@@ -999,3 +999,58 @@ Defects DEF-E4-39 to DEF-E4-48 logged; all Fixed - Verification Pending except D
 - QA access changes: none made, none to remove.
 - Cases executed: none. Totals unchanged: 85 / 33 / 7 / 220 / 24 = 369; journeys 0/26.
 - Owner action: a workspace admin or owner sends the run request, or signs in to the preview as qa-e4-admin and says so.
+
+### 9 Dec 2026, 08:16 UTC - EV-E4-39 resumed with the signed-in QA administrator tab
+- QA administrator tab confirmed visible and usable. On screen it lists only its own account and no web users: it has no regulator placement, so it has no reach over any other QA account (strict scope). Named QA applicant session refused again by the platform.
+- No QA access change made, no case executed, no status changed. Totals: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369). Journeys 0/26. Workbook unchanged (no case run).
+- Required: (1) workspace admin/owner sends the run message; (2) a Super Administrator places qa-e4-officer, qa-e4-approver, qa-s12-employee-2 under QA-B1 Regulator. Evidence: `.lovable/reviews/e4-b2/results/ev-e4-39/README.md`.
+
+### 9 Dec 2026, 08:32 UTC onward - EV-E4-39 isolated run, Batch 0 (environment and setup)
+- Environment: draft "QA Certification EV-E4-39", its own test database (0 applications, no real users), all 90 database changes applied. Evidence: `.lovable/reviews/e4-b2/results/ev-e4-39-isolated/README.md`.
+- Built through admin screens: QA regulator, sector, sub-sector, category, application form (three-year table + file field), XCD 750 fee, two-step approval workflow (published). Six separate QA accounts; direct statements recorded in the evidence folder.
+- Defects found (not fixed in the draft): D-ISO-02 Save Roles fails on Employee Management; D-ISO-03 "Verify payments" cannot be given to any role; D-ISO-01 no way to choose the working regulator.
+- Journey: stopped at the first step. A new application requires an approved registration; the public registration, its emailed code and a registration workflow for the QA regulator are still to be set up in the draft.
+- Cases executed: none. No status changed. Totals: 85 PASS / 33 Partial / 7 Blocked / 220 Not tested / 24 Frozen (369). Journeys 0/26. Workbook unchanged.
+- Supporting evidence only (isolated environment): F01-04/05 workflow create and publish worked here; F01-03 form save and publish; F08 fee create.
+
+### 9 Dec 2026, 08:55-09:20 UTC - EV-E4-39 isolated run, Batch 1 (licensing journey)
+- Environment: draft "QA Certification EV-E4-39", its own test database. Evidence: `.lovable/reviews/e4-b2/results/ev-e4-39-isolated/batch-1-licensing-journey.md`.
+- Run in the browser end to end with six separate QA people: registration (captured code, no email) -> draft isolation -> three-year projections rule -> review declaration -> offline payment EC$ 750.00 (XCD) -> submission and lock -> RFI raised, answered, closed -> final approval refused before Finance verification -> Finance verification -> final approval -> licence LIC-2026-000001 visible to the applicant.
+- Passed here: draft isolation, projections rule, offline payment (one payment on double-click, dialog closes, XCD amounts, Pay Online unavailable), submission lock and no second submission, RFI, Finance gate, licence issue. Not reliable: review declaration saved only 1 time in 3 (D-ISO-05) - the 8-9 Dec declaration fix stays Fixed - Verification Pending / defect open.
+- New defects (not fixed in the draft): D-ISO-05 declaration not saved; D-ISO-08 no screen for the fee / fit-and-proper declaration that final approval needs; D-ISO-09 Finance officer with only "Verify payments" sees no payments (= DEF-E3-82); D-ISO-06/07 RFI background errors; D-ISO-10 two licence notices fail on missing values; D-ISO-04/11/12 display.
+- Status changes (isolated environment, own test database): **T04-02-B Not tested -> PASS**, **T04-04-C Not tested -> PASS**. Supporting evidence only: T04-01-C, T04-05-A, T08-02-A/B/C, T02-01-C.
+- Totals: **87 PASS / 33 Partial / 7 Blocked / 218 Not tested / 24 Frozen** (369). Journeys 0/26 (J04 stays Partial).
+
+### 9 Dec 2026, 09:25-09:40 UTC - EV-E4-39 isolated run, Batch A (Partial + Blocked)
+- Evidence: `.lovable/reviews/e4-b2/results/ev-e4-39-isolated/batch-a-partial-blocked.md`.
+- **T08-02-B Partial -> PASS** (isolated draft, own test database): every payment change attempt by the wrong person or in the wrong state refused; record unchanged.
+- T03-01-B stays Partial: the refusals that were missing (signed-in non-officer, wrong role, already decided) are now evidenced in the isolated draft.
+- 38 other Partial/Blocked cases not run: they continue records that exist only in the shared environment or wait on unfixed defects (listed in the evidence note).
+- Totals: **88 PASS / 32 Partial / 7 Blocked / 218 Not tested / 24 Frozen** (369). Journeys 0/26. Batches B-G not started.
+
+### 9 Dec 2026, 09:40-09:55 UTC - EV-E4-39 isolated run: declaration fix, T04-04-C and T08-02-B rechecks
+- Evidence: `.lovable/reviews/e4-b2/results/ev-e4-39-isolated/declaration-fix-and-rechecks.md`.
+- Review declaration (D-ISO-05): cause confirmed in the browser before the code change - the automatic step save wrote back an older copy of the draft and overwrote a fresh acceptance (lost 3 of 3 after an answer change). Fixed in the draft (commit `674e23d84`); after the fix remembered 5 of 5 rounds, 3 of 3 after answer changes, in a fresh sign-in, before and after offline payment; a changed answer after payment still requires a fresh declaration. Post-licence forms: same fix applied, browser verification pending (no post-licence fixture yet).
+- **T04-04-C PASS -> Partial**: gate, persistence and audit criteria met, but the run needed two direct database statements, so "no manual DB intervention" is not met (D-ISO-08, D-ISO-09).
+- T08-02-B stays PASS: receipt-specific refusals run and met; evidence added.
+- Proposed database and security changes prepared once with rollbacks, not applied: `.lovable/reviews/e4-b2/results/ev-e4-39-isolated/proposed-changes/` (P1 Save Roles, P2 Verify payments on the role screen, P3 Finance reads payments, P4 licensing prerequisite settings).
+- Totals: **87 PASS / 33 Partial / 7 Blocked / 218 Not tested / 24 Frozen** (369). Journeys 0/26.
+
+### 9 Dec 2026, 09:55-10:25 UTC - EV-E4-39 isolated run, Batch B (partial)
+- Evidence: `.lovable/reviews/e4-b2/results/ev-e4-39-isolated/batch-b.md`. Environment: isolated draft, own test database; no email sent.
+- **T01-01-B Not tested -> PASS** (isolated draft): duplicate and empty taxonomy entries refused on screen and by server rules; wrong actors refused; changes in the configuration change history.
+- **T01-06-B Not tested -> Partial**: fee screen refusals and wrong-actor refusals met; duplicate-fee rule is screen-only (D-ISO-17); calendar not run.
+- Fixtures through the screens: institution Primary User (forced password change on first sign-in), post-licence service and published post-licence form.
+- New defects: D-ISO-13 service created on screen has no lifecycle stage (post-licence request refused); D-ISO-14 that refusal is silent; D-ISO-15 licence is held under the applicant's id, not the institution's, so the Primary User cannot file a post-licence request; D-ISO-16 background refusal on form publish; D-ISO-17; D-ISO-18 applicant listed as "Primary" on Web Users.
+- J04 stays Partial; remaining criteria recorded in the evidence note. Rejection attempted: the QA workflow offers Approve only at Final Decision.
+- Not run: 39 other Batch B cases; Batches C-G not started. T19-06/07/08 need a shared or production-like environment.
+- Totals: **88 PASS / 34 Partial / 7 Blocked / 216 Not tested / 24 Frozen** (369). Journeys 0/26. Next runnable case: T01-03-B.
+
+## EV-E4-39 isolated run - 9 Dec 2026, continued (no status change)
+
+Totals unchanged: 88 PASS / 34 Partial / 7 Blocked / 216 Not tested / 24 Frozen (369), journeys 0/26.
+- Working regulator chooser added to configuration screens and verified in the browser; server refusal outstanding (D-ISO-19, P5). Evidence `results/ev-e4-39-isolated/working-regulator-and-post-licence.md`.
+- Post-licence: D-ISO-13 and D-ISO-14 fixed in the draft and verified; D-ISO-15 traced (`licence-ownership-links.md`), P6 prepared, not applied.
+- T04-06-A/B (rejection, withdrawal) and T01-03-B run as supporting evidence only; new defects D-ISO-20, D-ISO-21, D-ISO-22. Evidence `results/ev-e4-39-isolated/batch-b-continued.md`.
+- Next runnable case: T01-05-B.
+

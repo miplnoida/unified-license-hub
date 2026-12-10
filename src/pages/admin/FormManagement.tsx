@@ -1,4 +1,6 @@
-import { useState, useMemo, useEffect } from 'react';
+import { Fragment, useState, useMemo, useEffect } from 'react';
+import { useRegulator } from '@/contexts/RegulatorContext';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -18,13 +20,16 @@ import {
 import { PlusCircle, Eye, Pencil, Trash2, Search, Loader2, Settings2, FileText, FileSpreadsheet, GitBranch } from 'lucide-react';
 import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { VersionHistory } from '@/components/form-builder/VersionHistory';
-import { useFormTemplates, useDeleteFormTemplate, useUpdateTemplateStatus, useLatestVersionsByTemplates, type FormTemplate } from '@/hooks/useFormTemplates';
+import { useFormTemplates, useDeleteFormTemplate, useUpdateTemplateStatus, useLatestVersionsByTemplates, useVersionSummariesByTemplates, type FormTemplate } from '@/hooks/useFormTemplates';
+import { draftDisplayVersion, versionChips } from '@/lib/formVersionDraft';
 import { useSectors, useSubSectors, useCategories, useServices } from '@/hooks/useMasterConfig';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { authorizedAction } from '@/lib/rbac/authorizedAction';
+import { useSiteSettings } from '@/contexts/SiteSettingsContext';
+import { businessDateStartIso, businessToday, isStartDateRefusal, startDateError, START_DATE_PAST_MESSAGE } from '@/lib/formStartDate';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   published: 'default', draft: 'secondary', archived: 'outline',
@@ -61,7 +66,10 @@ export default function FormManagement() {
   };
 
 
-  const { data: templates = [], isLoading } = useFormTemplates(activeTab);
+  const { activeRegulatorId } = useRegulator();
+
+
+  const { data: templates = [], isLoading } = useFormTemplates(activeTab, activeRegulatorId);
   const deleteTemplateMutation = useDeleteFormTemplate();
   const updateStatusMutation = useUpdateTemplateStatus();
 
@@ -94,6 +102,11 @@ export default function FormManagement() {
     open: boolean; title: string; description: React.ReactNode;
   }>({ open: false, title: '', description: '' });
   const [publishEffectiveFrom, setPublishEffectiveFrom] = useState('');
+  // Refusal returned by the server for the start date; cleared on any edit.
+  const [startDateRefused, setStartDateRefused] = useState(false);
+  const businessTimezone = useSiteSettings().general.timezone;
+  const publishStartDateError =
+    startDateError(publishEffectiveFrom, businessTimezone) ?? (startDateRefused ? START_DATE_PAST_MESSAGE : null);
 
   // Defensive: remove any stale SweetAlert2 backdrop on unmount, route change,
   // or tab change. Prevents click/scroll being blocked if a legacy modal lingers.
@@ -142,6 +155,7 @@ export default function FormManagement() {
 
   const templateIds = useMemo(() => filtered.map(t => t.id), [filtered]);
   const { data: latestVersionsMap = {} } = useLatestVersionsByTemplates(templateIds);
+  const { data: versionSummaries = {} } = useVersionSummariesByTemplates(templateIds);
 
   const allSelected = filtered.length > 0 && filtered.every(t => selectedIds.has(t.id));
   const someSelected = selectedIds.size > 0;
@@ -310,6 +324,7 @@ export default function FormManagement() {
   const requestStatusChange = (template: FormTemplate, newStatus: string) => {
     if (newStatus === template.status) return;
     setPublishEffectiveFrom('');
+    setStartDateRefused(false);
     // Defer so the Select dropdown closes/releases its overlay before the
     // AlertDialog mounts — prevents stacked Radix portals/backdrop conflicts.
     requestAnimationFrame(() => {
@@ -318,8 +333,19 @@ export default function FormManagement() {
   };
 
 
+  // A live form with a draft in progress: publishing the draft keeps the form
+  // Published and makes the draft the next version from its start date.
+  const requestPublishDraft = (template: FormTemplate, draftLabel: string) => {
+    setPublishEffectiveFrom('');
+    setStartDateRefused(false);
+    requestAnimationFrame(() => {
+      setStatusDialog({ open: true, id: template.id, name: `${template.name} — ${draftLabel}`, currentStatus: 'draft', newStatus: 'published' });
+    });
+  };
+
   const confirmStatusChange = async () => {
     const { id, newStatus } = statusDialog;
+    if (newStatus === 'published' && publishStartDateError) return;
     if (newStatus === 'published') {
       try {
         await authorizedAction('form_management', 'publish', { id });
@@ -333,7 +359,7 @@ export default function FormManagement() {
         id,
         status: newStatus,
         effective_from: newStatus === 'published' && publishEffectiveFrom
-          ? new Date(`${publishEffectiveFrom}T00:00:00Z`).toISOString()
+          ? businessDateStartIso(publishEffectiveFrom, businessTimezone)
           : null,
       },
       {
@@ -343,6 +369,12 @@ export default function FormManagement() {
           setStatusDialog((prev) => ({ ...prev, open: false }));
         },
         onError: (err: any) => {
+          // The server's start-date refusal belongs under the field; the
+          // dialog stays open with the admin's entry intact.
+          if (isStartDateRefusal(err)) {
+            setStartDateRefused(true);
+            return;
+          }
           toast.error(err?.message ? `Failed to update status: ${err.message}` : 'Failed to update status.');
         },
       }
@@ -367,6 +399,7 @@ export default function FormManagement() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="form_management" />
         <PageHeader
           title="Form Management"
           description="Manage all form templates across Pre-License, Post-License, and Returns."
@@ -546,8 +579,13 @@ export default function FormManagement() {
                         <TableBody>
                           {filtered.length === 0 ? (
                             <TableRow><TableCell colSpan={activeTab === 'returns' ? 11 : 10} className="text-center text-muted-foreground py-8">No {ft.label.toLowerCase()} form templates found.</TableCell></TableRow>
-                          ) : filtered.map((tpl) => (
-                            <TableRow key={tpl.id} className={selectedIds.has(tpl.id) ? 'bg-muted/50' : ''}>
+                          ) : filtered.map((tpl) => {
+                            const summary = tpl.status === 'published' ? (versionSummaries as any)[tpl.id] : null;
+                            const draftVersion = summary?.draft ?? null;
+                            const draftVersionLabel = draftVersion ? draftDisplayVersion(summary) : '';
+                            return (
+                            <Fragment key={tpl.id}>
+                            <TableRow className={selectedIds.has(tpl.id) ? 'bg-muted/50' : ''}>
                               <TableCell>
                                 <Checkbox
                                   checked={selectedIds.has(tpl.id)}
@@ -586,13 +624,35 @@ export default function FormManagement() {
                                   formName={tpl.name}
                                   formType={(tpl as any).form_type}
                                   trigger={
-                                    <Badge variant="outline" className="text-[11px] font-mono cursor-pointer hover:bg-accent" title="View version history">
-                                      <GitBranch className="h-3 w-3 mr-1" />
-                                      v{(latestVersionsMap as any)[tpl.id]?.semantic_version
-                                          || ((latestVersionsMap as any)[tpl.id]?.version != null ? `${(latestVersionsMap as any)[tpl.id].version}.0` : null)
-                                          || (tpl as any).semantic_version
-                                          || '1.0'}
-                                    </Badge>
+                                    (() => {
+                                      // The draft in progress has its own entry below.
+                                      const chips = summary ? versionChips(summary).filter((c) => c.key !== 'draft') : [];
+                                      if (chips.length === 0) {
+                                        return (
+                                          <Badge variant="outline" className="text-[11px] font-mono cursor-pointer hover:bg-accent" title="View version history">
+                                            <GitBranch className="h-3 w-3 mr-1" />
+                                            v{(latestVersionsMap as any)[tpl.id]?.semantic_version
+                                                || ((latestVersionsMap as any)[tpl.id]?.version != null ? `${(latestVersionsMap as any)[tpl.id].version}.0` : null)
+                                                || (tpl as any).semantic_version
+                                                || '1.0'}
+                                          </Badge>
+                                        );
+                                      }
+                                      return (
+                                        <span className="inline-flex flex-col items-start gap-1 cursor-pointer" title="View version history">
+                                          {chips.map((chip) => (
+                                            <Badge
+                                              key={chip.key}
+                                              variant={chip.key === 'live' ? 'outline' : 'secondary'}
+                                              className="text-[11px] font-mono whitespace-nowrap hover:bg-accent"
+                                            >
+                                              <GitBranch className="h-3 w-3 mr-1" />
+                                              {chip.text}
+                                            </Badge>
+                                          ))}
+                                        </span>
+                                      );
+                                    })()
                                   }
                                 />
                               </TableCell>
@@ -600,6 +660,8 @@ export default function FormManagement() {
                               <TableCell className="text-right">
                                 <RowActionsMenu actions={[
                                   { label: 'Preview in new tab', icon: Eye, onClick: async () => {
+                                    const shown = summary?.live ?? summary?.scheduled ?? null;
+                                    if (shown?.id) { window.open(`/preview/${shown.id}`, '_blank', 'noopener'); return; }
                                     const { data } = await supabase.from('form_versions').select('id').eq('template_id', tpl.id).order('version', { ascending: false }).limit(1).maybeSingle();
                                     if ((data as any)?.id) window.open(`/preview/${(data as any).id}`, '_blank', 'noopener');
                                     else toast.info('No version exists yet for this form.');
@@ -610,7 +672,60 @@ export default function FormManagement() {
                                 ]} />
                               </TableCell>
                             </TableRow>
-                          ))}
+                            {draftVersion && (
+                              <TableRow data-testid={`form-draft-entry-${tpl.id}`}>
+                                <TableCell />
+                                <TableCell>{tpl.sector_name || tpl.sector || '—'}</TableCell>
+                                <TableCell>{tpl.sub_sector_name || tpl.sub_sector || '—'}</TableCell>
+                                <TableCell>{tpl.category_name || tpl.category || '—'}</TableCell>
+                                <TableCell className="font-medium">{tpl.name}</TableCell>
+                                <TableCell>{tpl.service_name || tpl.service || '—'}</TableCell>
+                                {activeTab === 'returns' && (
+                                  <TableCell>
+                                    <span className="text-sm">{(tpl as any).return_type_name || '—'}</span>
+                                  </TableCell>
+                                )}
+                                <TableCell>
+                                  <Select
+                                    value="draft"
+                                    disabled={!canEditForms}
+                                    onValueChange={(val) => { if (val === 'published') requestPublishDraft(tpl, `${draftVersionLabel} · Draft`); }}
+                                  >
+                                    <SelectTrigger className="w-[130px] h-8 border-0 bg-transparent p-0 shadow-none focus:ring-0 [&>svg]:ml-1">
+                                      <Badge variant={statusVariant.draft} className="cursor-pointer capitalize">draft</Badge>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="draft">Draft</SelectItem>
+                                      <SelectItem value="published">Published</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </TableCell>
+                                <TableCell>
+                                  <VersionHistory
+                                    templateId={tpl.id}
+                                    formName={tpl.name}
+                                    formType={(tpl as any).form_type}
+                                    trigger={
+                                      <Badge variant="outline" className="text-[11px] font-mono whitespace-nowrap cursor-pointer hover:bg-accent" title="View version history">
+                                        <GitBranch className="h-3 w-3 mr-1" />
+                                        {draftVersionLabel} · Draft
+                                      </Badge>
+                                    }
+                                  />
+                                </TableCell>
+                                <TableCell>{new Date(draftVersion.created_at || tpl.created_at).toLocaleDateString()}</TableCell>
+                                <TableCell className="text-right">
+                                  <RowActionsMenu actions={[
+                                    { label: 'Preview in new tab', icon: Eye, onClick: () => { window.open(`/preview/${draftVersion.id}`, '_blank', 'noopener'); } },
+                                    { label: 'Edit', icon: Pencil, hidden: !canEditForms, onClick: () => navigate(`/admin/forms/create?type=${activeTab}&id=${tpl.id}&versionId=${draftVersion.id}`) },
+                                    { label: `Publish ${draftVersionLabel}`, icon: GitBranch, hidden: !canEditForms, onClick: () => requestPublishDraft(tpl, `${draftVersionLabel} · Draft`) },
+                                  ]} />
+                                </TableCell>
+                              </TableRow>
+                            )}
+                            </Fragment>
+                            );
+                          })}
                         </TableBody>
                       </Table>
                     )}
@@ -639,8 +754,17 @@ export default function FormManagement() {
                       id="publish-effective-from"
                       type="date"
                       value={publishEffectiveFrom}
-                      onChange={(e) => setPublishEffectiveFrom(e.target.value)}
+                      min={businessToday(businessTimezone)}
+                      aria-invalid={!!publishStartDateError}
+                      aria-describedby={publishStartDateError ? 'publish-effective-from-error' : undefined}
+                      className={publishStartDateError ? 'border-destructive focus-visible:ring-destructive' : undefined}
+                      onChange={(e) => { setPublishEffectiveFrom(e.target.value); setStartDateRefused(false); }}
                     />
+                    {publishStartDateError && (
+                      <p id="publish-effective-from-error" role="alert" className="text-sm text-destructive">
+                        {publishStartDateError}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">Leave empty to start today.</p>
                   </div>
                 )}
@@ -651,7 +775,7 @@ export default function FormManagement() {
             <AlertDialogCancel disabled={updateStatusMutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); confirmStatusChange(); }}
-              disabled={updateStatusMutation.isPending}
+              disabled={updateStatusMutation.isPending || (statusDialog.newStatus === 'published' && !!publishStartDateError)}
             >
               {updateStatusMutation.isPending ? (
                 <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Updating…</>

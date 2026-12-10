@@ -259,7 +259,7 @@ export function FilingLifecyclePanel({
             </CardDescription>
           </div>
           {!regulator && canAct && (
-            <Button size="sm"
+            <Button data-rbac="returns_management.submit" size="sm"
               onClick={() => setExtOpen(true)} disabled={!periodId}>Request extension</Button>
           )}
         </CardHeader>
@@ -319,7 +319,7 @@ export function FilingLifecyclePanel({
             </CardDescription>
           </div>
           {!regulator && canAct && (
-            <Button size="sm" variant="outline"
+            <Button data-rbac="returns_management.submit" size="sm" variant="outline"
               onClick={askAmendment}>Request amendment</Button>
           )}
         </CardHeader>
@@ -365,7 +365,7 @@ export function FilingLifecyclePanel({
             <div>
               <Input ref={fileRef} type="file" className="hidden"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
-              <Button size="sm" variant="outline"
+              <Button data-rbac="returns_management.upload_documents" size="sm" variant="outline"
                 disabled={uploading || !versionId} onClick={() => fileRef.current?.click()}>
                 {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileUp className="mr-1 h-4 w-4" />}
                 Upload evidence
@@ -398,7 +398,7 @@ export function FilingLifecyclePanel({
                         <Download className="mr-1 h-4 w-4" />Open
                       </Button>
                       {!regulator && canAct && !e.withdrawn_at && (
-                        <Button size="sm" variant="outline"
+                        <Button data-rbac="returns_management.upload_documents" size="sm" variant="outline"
                           onClick={() => withdrawEvi(e)}>Withdraw</Button>
                       )}
                     </TableCell>
@@ -455,7 +455,7 @@ export function FilingLifecyclePanel({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setExtOpen(false)}>Cancel</Button>
-            <Button
+            <Button data-rbac="returns_management.submit"
               onClick={submitExtension} disabled={requestExtension.isPending}>Submit request</Button>
           </DialogFooter>
         </DialogContent>

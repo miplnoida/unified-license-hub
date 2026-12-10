@@ -23,16 +23,20 @@ interface Props {
 }
 
 /**
- * Displays "Total SLA" = sum of actual time spent on every workflow step so far.
+ * Displays the configured workflow budget separately from elapsed time.
  */
 export function TotalSlaBadge({ entry, variant = 'inline', className }: Props) {
-  const hasData = !!entry && entry.stepCount > 0 && entry.totalHours != null;
-  const value = hasData ? formatHours(entry!.totalHours!) : '—';
+  const hasData = entry?.configuredHours != null;
+  const value = entry?.configuredHours != null ? formatHours(entry.configuredHours) : '—';
+  const stepCount = entry?.configuredStepCount ?? 0;
   const stepText = hasData
-    ? `${entry!.stepCount} step${entry!.stepCount === 1 ? '' : 's'}`
+    ? `${stepCount} step${stepCount === 1 ? '' : 's'}`
     : '';
+  const elapsed = entry?.totalHours != null ? formatHours(entry.totalHours) : '—';
   const inProgress = !!entry?.inProgress;
-  const title = 'Sum of actual time spent on each approval step so far.';
+  const title = hasData
+    ? `Configured SLA across ${stepText}. Elapsed processing time: ${elapsed}. Remaining time and consumption refer to the current step.`
+    : 'Total SLA unavailable: a complete configured workflow budget could not be resolved.';
 
   if (variant === 'card') {
     return (
@@ -46,6 +50,7 @@ export function TotalSlaBadge({ entry, variant = 'inline', className }: Props) {
         <Timer className="h-3.5 w-3.5 text-muted-foreground" />
         <div className="flex flex-col leading-tight">
           <span className="font-medium">Total SLA: {value}</span>
+          <span className="text-muted-foreground">Elapsed time: {elapsed}</span>
           {hasData && (
             <span className="text-[10px] text-muted-foreground">
               Across {stepText}
@@ -65,6 +70,7 @@ export function TotalSlaBadge({ entry, variant = 'inline', className }: Props) {
     >
       <Timer className="h-3 w-3" />
       Total SLA: {value}
+      <span className="text-muted-foreground">{` · Elapsed: ${elapsed}`}</span>
       {hasData && (
         <span className="text-muted-foreground">
           {` · ${stepText}${inProgress ? ' · in progress' : ''}`}

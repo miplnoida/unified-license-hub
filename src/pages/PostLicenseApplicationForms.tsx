@@ -398,7 +398,13 @@ export default function PostLicenseApplicationForms() {
     if ('review_reconfirm_required' in reviewPatch) setReviewAckSession(false);
     await applicationDraftSave({
       applicationId,
-      data: { ...appJson, forms_data: updatedFormsData, form_version_ids: updatedVersionIds, ...reviewPatch } as any,
+      // Only this form's answers are sent: the server merges them and keeps the rest,
+      // so a save can never write back an older copy of the declaration.
+      data: {
+        forms_data: { [templateId]: data },
+        form_version_ids: versionId ? { [templateId]: versionId } : {},
+        ...reviewPatch,
+      } as any,
     });
     await markApplicationInProgressIfDraft(applicationId);
     setAppData((prev: any) => ({

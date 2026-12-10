@@ -4,7 +4,7 @@
  * Authorized and unauthorized paths, plus failed-read rendering.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -32,9 +32,10 @@ vi.mock('@/contexts/RegulatorContext', () => ({
 }));
 
 const q = (over: any = {}) => ({ data: [], isLoading: false, error: null, isSuccess: true, refetch: vi.fn(), ...over });
-const master = vi.hoisted(() => ({ sectors: null as any, upsertSector: vi.fn() }));
+const master = vi.hoisted(() => ({ sectors: null as any, regulators: null as any, upsertSector: vi.fn() }));
 vi.mock('@/hooks/useMasterConfig', () => ({
   useSectors: () => master.sectors,
+  useSectorRegulators: () => master.regulators,
   useSubSectors: () => q(), useCategories: () => q(), useServices: () => q(),
   useMasterMutations: () => ({
     upsertSector: { mutateAsync: master.upsertSector }, upsertSubSector: { mutateAsync: vi.fn() },
@@ -59,6 +60,7 @@ const wrap = (ui: React.ReactNode, path = '/admin/masters/sectors') => render(
 beforeEach(() => {
   state.perms = []; state.isInternal = true; state.user = { id: 'u1', role: 'licensing_officer' };
   master.sectors = q({ data: [{ id: 's1', name: 'Banking', status: 'active' }] });
+  master.regulators = q({ data: [{ id: 'r1', name: 'FSRA', status: 'active' }] });
   master.upsertSector.mockReset();
 });
 
@@ -85,6 +87,51 @@ describe('SettingsRoute', () => {
 });
 
 describe('Master Configuration', () => {
+  it('saves the regulator selected for a new sector', async () => {
+    // JSDOM has no scrolling API; Radix uses it when focusing a real option.
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    state.perms = [['settings', 'view'], ['settings', 'edit']];
+    wrap(<MasterConfiguration />);
+    fireEvent.click(screen.getByRole('button', { name: /Add Sector/ }));
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Regulator *' }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('option', { name: 'FSRA' }));
+    fireEvent.change(screen.getByPlaceholderText('Enter sector name...'), { target: { value: 'Insurance' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(master.upsertSector).toHaveBeenCalledWith({
+      id: undefined, name: 'Insurance', status: 'active', regulator_id: 'r1',
+    }));
+  });
+
+  it('keeps an existing sector regulator selected when editing', async () => {
+    master.sectors = q({ data: [{ id: 's1', name: 'Banking', status: 'active', regulator_id: 'r1' }] });
+    state.perms = [['settings', 'view'], ['settings', 'edit']];
+    wrap(<MasterConfiguration />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    await waitFor(() => expect(master.upsertSector).toHaveBeenCalledWith({
+      id: 's1', name: 'Banking', status: 'active', regulator_id: 'r1',
+    }));
+  });
+
+  it('new sectors require an explicit regulator instead of the remembered preference', async () => {
+    state.perms = [['settings', 'view'], ['settings', 'edit']];
+    wrap(<MasterConfiguration />);
+    fireEvent.click(screen.getByRole('button', { name: /Add Sector/ }));
+    fireEvent.change(screen.getByPlaceholderText('Enter sector name...'), { target: { value: 'Insurance' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    expect(master.upsertSector).not.toHaveBeenCalled();
+  });
+
+  it('a failed regulator read can be retried rather than appearing as an empty dropdown', () => {
+    const refetch = vi.fn();
+    master.regulators = q({ error: new Error('unavailable'), refetch });
+    state.perms = [['settings', 'view'], ['settings', 'edit']];
+    wrap(<MasterConfiguration />);
+    fireEvent.click(screen.getByRole('button', { name: /Add Sector/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
   it('view-only user sees data but no Add/Import/Edit controls', () => {
     state.perms = [['settings', 'view']];
     wrap(<MasterConfiguration />);

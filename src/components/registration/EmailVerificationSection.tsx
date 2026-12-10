@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import type { RegistrationFormData } from '@/hooks/useRegistrationForm';
 import { markEmailVerifiedLocally } from '@/lib/registrationEmailVerified';
 import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
+import type { VerificationCodeStage } from '@/lib/registrationEmailVerification';
 
 interface Props {
   form: RegistrationFormData;
@@ -17,7 +18,7 @@ interface Props {
   verificationEmail?: string;
   onVerified?: () => void;
   /** Lets the enclosing Next/Continue action distinguish a missing code from an unrequested OTP. */
-  onCodeSentChange?: (sent: boolean) => void;
+  onCodeSentChange?: (sent: boolean, stage?: VerificationCodeStage) => void;
 }
 
 /**
@@ -34,12 +35,15 @@ export function EmailVerificationSection({ form, errors, setField, verificationE
   const [sentToEmail, setSentToEmail] = useState<string>('');
   const [otpCode, setOtpCode] = useState('');
   const [otpVerifying, setOtpVerifying] = useState(false);
+  /** The refusal for the code currently in the box; cleared when the code is edited. */
+  const [codeRefusal, setCodeRefusal] = useState('');
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
-    onCodeSentChange?.(otpSent);
-    return () => onCodeSentChange?.(false);
-  }, [otpSent, onCodeSentChange]);
+    const stage: VerificationCodeStage = !otpSent ? 'none' : codeRefusal ? 'rejected' : otpCode ? 'entered' : 'sent';
+    onCodeSentChange?.(otpSent, stage);
+    return () => onCodeSentChange?.(false, 'none');
+  }, [otpSent, otpCode, codeRefusal, onCodeSentChange]);
 
   // Marker/server restore + email-change reset now live in the page-level hook
   // (`useEmailVerificationStatus`) so the verified flag survives later steps and
@@ -50,6 +54,7 @@ export function EmailVerificationSection({ form, errors, setField, verificationE
     queueMicrotask(() => {
       setOtpSent(false);
       setOtpCode('');
+      setCodeRefusal('');
       setSentToEmail('');
     });
   }
@@ -86,6 +91,7 @@ export function EmailVerificationSection({ form, errors, setField, verificationE
       if (error) { toast.error('Failed to send verification code'); return; }
       if (data?.error) { toast.error(data.error); return; }
       setOtpSent(true);
+      setCodeRefusal('');
       setSentToEmail(resolvedEmail);
       startCooldown();
       toast.success('Verification code sent to ' + resolvedEmail);
@@ -108,8 +114,9 @@ export function EmailVerificationSection({ form, errors, setField, verificationE
         body: { email: resolvedEmail, code: otpCode, channel: 'email', client_binding: registrationBinding() },
       });
       if (error) { toast.error('Verification failed'); return; }
-      if (data?.error) { toast.error(data.error); return; }
+      if (data?.error) { setCodeRefusal(String(data.error)); toast.error(data.error); return; }
       if (data?.verified) {
+        setCodeRefusal('');
         markEmailVerifiedLocally(resolvedEmail);
         setField('emailVerified', true);
         onVerified?.();
@@ -166,14 +173,20 @@ export function EmailVerificationSection({ form, errors, setField, verificationE
                 <Input
                   placeholder="Enter 6-digit code"
                   value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  onChange={(e) => { setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setCodeRefusal(''); }}
                   maxLength={6}
-                  className="font-mono text-center tracking-widest text-lg"
+                  aria-label="Verification code"
+                  aria-invalid={codeRefusal ? true : undefined}
+                  aria-describedby={codeRefusal ? 'verification-code-error' : undefined}
+                  className={`font-mono text-center tracking-widest text-lg${codeRefusal ? ' border-destructive' : ''}`}
                 />
                 <Button type="button" onClick={handleVerifyOtp} disabled={otpVerifying || otpCode.length !== 6}>
                   {otpVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Verify'}
                 </Button>
               </div>
+              {codeRefusal && (
+                <p id="verification-code-error" role="alert" className="text-sm text-destructive">{codeRefusal}</p>
+              )}
               <Button data-rbac="registration_management.create" type="button" variant="ghost" size="sm" onClick={handleSendOtp} disabled={cooldown > 0 || otpSending}>
                 <RefreshCw className="h-3 w-3 mr-1" />
                 {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Code'}

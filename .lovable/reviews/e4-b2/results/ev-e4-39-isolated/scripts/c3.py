@@ -1,0 +1,21 @@
+from lib import *
+import re, subprocess
+def q(sql): return subprocess.run(["psql",os.environ["DATABASE_URL"],"-Atc",sql],capture_output=True,text=True).stdout.strip()
+async def main(b):
+    ctx,page=await login(b, 'superadmin'); page.set_default_timeout(12000); m=page.locator("main")
+    await page.goto(BASE+"/admin/web-users", wait_until="domcontentloaded")
+    await m.get_by_role("button", name="Add Web User").click()
+    d=page.get_by_role("dialog"); await expect(d).to_be_visible()
+    await d.get_by_role("combobox").first.click(); await page.get_by_role("option", name="Castries Cooperative Credit Union Ltd").click()
+    tb=d.get_by_role("textbox")
+    await tb.nth(0).fill("Marguerite Felix"); await tb.nth(1).fill(CREDS['primaryA']['email']); await tb.nth(2).fill(CREDS['primaryA']['password'])
+    await d.get_by_role("combobox").nth(1).click(); await page.wait_for_timeout(500)
+    print("user types:", [o.strip() for o in await page.get_by_role("option").all_inner_texts()])
+    await page.get_by_role("option", name=re.compile("Primary")).click()
+    await tb.nth(2).fill(""); await d.screenshot(path="shots/c3_add_primary_dialog.png"); await tb.nth(2).fill(CREDS['primaryA']['password'])
+    await d.get_by_role("button", name="Create User").click(); await page.wait_for_timeout(5000)
+    print("dialog open:", await d.count()>0, "| messages:", [t.strip().replace("\n"," ")[:200] for t in await page.locator("[role=status], [data-sonner-toast], .swal2-popup").all_inner_texts() if t.strip()][:3])
+    await page.screenshot(path="shots/c3_after_create.png")
+    print("web users now:", q("select string_agg(email||'/'||role||'/'||coalesce(user_type,'-'),'; ') from profiles where email like 'qa-iso-%' and user_type in ('primary','secondary')"))
+    print("registry:", q(f"select count(*) from qa_identity_registry r join profiles p on p.id=r.user_id where p.email='{CREDS['primaryA']['email']}'"), "| dispatch:", q("select string_agg(channel||':'||status||' x'||n,', ') from (select channel,status,count(*) n from notification_dispatch_log group by 1,2) s"))
+asyncio.run(run(main))

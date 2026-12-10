@@ -1,4 +1,6 @@
 import { escapeHtml } from '@/lib/licensing/decisionDocuments';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
+import { SERVICE_STAGE_OPTIONS, serviceStageLabel, serviceStagePayload, serviceStageValue } from '@/lib/serviceStage';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -18,7 +20,7 @@ import { useRegulator } from '@/contexts/RegulatorContext';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useCan } from '@/hooks/useCan';
 import {
-  useSectors, useSubSectors, useCategories, useServices, useMasterMutations,
+  useSectors, useSubSectors, useCategories, useServices, useMasterMutations, useSectorRegulators,
   type SectorRow, type SubSectorRow, type CategoryRow, type ServiceRow,
 } from '@/hooks/useMasterConfig';
 import { MasterDataImportDialog, downloadSampleExcel, type ImportEntity, type ParsedRow } from '@/components/admin/MasterDataImportDialog';
@@ -31,7 +33,10 @@ export default function MasterConfiguration() {
   const pathTab = location.pathname.split('/admin/masters/')[1] as EntityType || 'sectors';
   const [activeTab, setActiveTab] = useState<EntityType>(pathTab);
   const { toast } = useToast();
-  const { activeRegulatorId, regulators } = useRegulator();
+  const { activeRegulatorId, managedRegulatorsFor } = useRegulator();
+  const managedRegulators = managedRegulatorsFor?.('settings') ?? [];
+  const regulatorsQuery = useSectorRegulators();
+  const regulators = regulatorsQuery.data ?? [];
   const canEdit = useCan('settings', 'edit');
 
   useEffect(() => { setActiveTab(pathTab); }, [pathTab]);
@@ -41,12 +46,11 @@ export default function MasterConfiguration() {
     navigate(`/admin/masters/${v}`);
   };
 
-  // Configuration lists show every regulator's records the signed-in person is
-  // allowed to read; the remembered regulator is only the default for new sectors.
-  const sectorsQuery = useSectors();
-  const subSectorsQuery = useSubSectors();
-  const categoriesQuery = useCategories();
-  const servicesQuery = useServices();
+  // Lists follow the working regulator shown at the top of the screen.
+  const sectorsQuery = useSectors(activeRegulatorId);
+  const subSectorsQuery = useSubSectors(activeRegulatorId);
+  const categoriesQuery = useCategories(activeRegulatorId);
+  const servicesQuery = useServices(activeRegulatorId);
   const sectors = sectorsQuery.data ?? [];
   const subSectors = subSectorsQuery.data ?? [];
   const categories = categoriesQuery.data ?? [];
@@ -62,6 +66,7 @@ export default function MasterConfiguration() {
   const [formSectorId, setFormSectorId] = useState('');
   const [formRegulatorId, setFormRegulatorId] = useState('');
   const [formSubSectorId, setFormSubSectorId] = useState('');
+  const [formStage, setFormStage] = useState('none');
 
   // Import dialog state
   const [importOpen, setImportOpen] = useState(false);
@@ -103,6 +108,7 @@ export default function MasterConfiguration() {
     setFormRegulatorId(activeRegulatorId || '');
     setFormSectorId('');
     setFormSubSectorId('');
+    setFormStage('none');
     setDialogOpen(true);
   };
 
@@ -115,6 +121,7 @@ export default function MasterConfiguration() {
     setFormRegulatorId(row.regulator_id || '');
     setFormSectorId(row.sector_id || '');
     setFormSubSectorId(row.sub_sector_id || '');
+    setFormStage(serviceStageValue(row.lifecycle_stage));
     setDialogOpen(true);
   };
 
@@ -188,7 +195,7 @@ export default function MasterConfiguration() {
         await mutations.upsertCategory.mutateAsync({ id: editId || undefined, sector_id: formSectorId, sub_sector_id: formSubSectorId, name: formName.trim(), status: formStatus });
       } else {
         if (!formSectorId || !formSubSectorId) { toast({ title: 'Sector & Sub-Sector are required', variant: 'destructive' }); return; }
-        await mutations.upsertService.mutateAsync({ id: editId || undefined, sector_id: formSectorId, sub_sector_id: formSubSectorId, name: formName.trim(), status: formStatus });
+        await mutations.upsertService.mutateAsync({ id: editId || undefined, sector_id: formSectorId, sub_sector_id: formSubSectorId, name: formName.trim(), status: formStatus, lifecycle_stage: serviceStagePayload(formStage) });
       }
       toast({ title: editId ? 'Updated successfully' : 'Created successfully' });
       setDialogOpen(false);
@@ -243,6 +250,7 @@ export default function MasterConfiguration() {
     { key: 'sector_name', label: 'Sector', render: (r) => <Badge variant="outline">{r.sector_name}</Badge> },
     { key: 'sub_sector_name', label: 'Sub-Sector', render: (r) => <Badge variant="outline">{r.sub_sector_name}</Badge> },
     { key: 'name', label: 'Service Name', render: (r) => <span className="font-medium text-foreground">{r.name}</span> },
+    { key: 'lifecycle_stage', label: 'Used for', render: (r) => <span className="text-muted-foreground">{serviceStageLabel(r.lifecycle_stage)}</span> },
     statusCol,
     actionCol('services'),
   ];
@@ -253,6 +261,7 @@ export default function MasterConfiguration() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="settings" />
         <PageHeader title="Master Configuration" description="Manage sectors, sub-sectors, categories, and services." />
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="animate-slide-up delay-100">
@@ -308,16 +317,26 @@ export default function MasterConfiguration() {
           <div className="space-y-4 py-2">
             {dialogEntity === 'sectors' && (
               <div className="space-y-2">
-                <Label>Regulator *</Label>
-                <Select value={formRegulatorId || 'none'} onValueChange={(v) => setFormRegulatorId(v === 'none' ? '' : v)}>
-                  <SelectTrigger><SelectValue placeholder="Select regulator..." /></SelectTrigger>
+                <Label htmlFor="sector-regulator">Regulator *</Label>
+                <Select value={formRegulatorId || 'none'} onValueChange={(v) => setFormRegulatorId(v === 'none' ? '' : v)} disabled={regulatorsQuery.isLoading || !!regulatorsQuery.error || regulators.length === 0}>
+                  <SelectTrigger id="sector-regulator"><SelectValue placeholder="Select regulator..." /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none" disabled>Select regulator...</SelectItem>
-                    {regulators.map(r => (
+                    {(managedRegulators.length ? managedRegulators : regulators.filter(r => r.id === formRegulatorId)).map(r => (
                       <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {regulatorsQuery.isLoading ? (
+                  <p role="status" className="text-sm text-muted-foreground">Loading regulators…</p>
+                ) : regulatorsQuery.error ? (
+                  <div role="alert" className="text-sm text-destructive">
+                    Unable to load regulators.
+                    <Button variant="link" size="sm" onClick={() => void regulatorsQuery.refetch()}>Retry</Button>
+                  </div>
+                ) : regulators.length === 0 ? (
+                  <p role="status" className="text-sm text-muted-foreground">No active regulators are available to your account.</p>
+                ) : null}
               </div>
             )}
             {needsSector && (
@@ -350,6 +369,22 @@ export default function MasterConfiguration() {
               <Label>{entityLabel[dialogEntity]} Name *</Label>
               <Input value={formName} onChange={e => setFormName(e.target.value)} placeholder={`Enter ${entityLabel[dialogEntity].toLowerCase()} name...`} />
             </div>
+            {dialogEntity === 'services' && (
+              <div className="space-y-2">
+                <Label id="service-used-for-label">Used for</Label>
+                <Select value={formStage} onValueChange={setFormStage}>
+                  <SelectTrigger aria-labelledby="service-used-for-label"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {SERVICE_STAGE_OPTIONS.map(o => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Only services marked Post-licence request or Renewal can be requested by a licensed institution.
+                </p>
+              </div>
+            )}
             <div className="space-y-2">
               <Label>Status</Label>
               <Select value={formStatus} onValueChange={setFormStatus}>

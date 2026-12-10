@@ -1,4 +1,5 @@
 import { escapeHtml } from '@/lib/licensing/decisionDocuments';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { useState, useMemo, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -232,38 +233,7 @@ export default function WorkflowList() {
   // Templates dialog
   const [templatesOpen, setTemplatesOpen] = useState(false);
 
-  useEffect(() => {
-    if (!regulatorContextReady || allWorkflowsLoading || isLoading || workflowsError || recoveryError) return;
-    if (!activeRegulatorId || workflows.length > 0 || allWorkflowsForRecovery.length === 0) return;
-    // A regulator with its own sectors is a real, configured choice that simply
-    // has no workflows yet; keep it so its first workflow can be created.
-    if (sectorsLoading || sectors.length > 0) return;
-
-    const counts = allWorkflowsForRecovery.reduce<Record<string, number>>((acc, workflow) => {
-      if (!workflow.regulator_id) return acc;
-      acc[workflow.regulator_id] = (acc[workflow.regulator_id] || 0) + 1;
-      return acc;
-    }, {});
-
-    const bestRegulatorId = Object.entries(counts)
-      .filter(([id]) => id !== activeRegulatorId && regulators.some(regulator => regulator.id === id))
-      .sort(([, a], [, b]) => b - a)[0]?.[0];
-
-    if (bestRegulatorId) setActiveRegulator(bestRegulatorId);
-  }, [
-    activeRegulatorId,
-    allWorkflowsForRecovery,
-    allWorkflowsLoading,
-    isLoading,
-    recoveryError,
-    regulatorContextReady,
-    regulators,
-    sectors,
-    sectorsLoading,
-    setActiveRegulator,
-    workflows.length,
-    workflowsError,
-  ]);
+  // The working regulator is chosen on screen (WorkingRegulatorBar); it is never switched silently.
 
   // Default the create form's Used For to the first visible type as soon as config loads.
   useEffect(() => {
@@ -817,6 +787,7 @@ export default function WorkflowList() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="workflow_management" />
         <PageHeader
           title="Approval Workflows"
           description="Define who approves what — in plain steps. Anyone with the chosen role can approve."

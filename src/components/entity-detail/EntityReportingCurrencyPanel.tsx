@@ -25,6 +25,7 @@ import { formatDateOnly, formatDateTime } from '@/lib/datetime';
 
 import {
   CURRENCY_APPROVAL_MODE_LABELS, CURRENCY_PROFILE_STATUS_LABELS, CURRENCY_SOURCE_LABELS,
+  currencyUnresolvedNotice, fxDatePolicyLabel,
   useCurrencyMaster, useEntityCurrencyMutations, useEntityCurrencyOverview,
 } from '@/hooks/useEntityCurrency';
 
@@ -65,19 +66,25 @@ export function EntityReportingCurrencyPanel({ entityId, asOf }: { entityId: str
     bodies.find((b) => b.regulator_id === data.regulator_id) ??
     bodies[0] ?? null;
   const scopedRegulatorId = selectedBody?.regulator_id ?? data.regulator_id ?? null;
-  const scopedHistory = selectedBody ? selectedBody.overrides ?? [] : data.history;
+  const scopedHistory = selectedBody ? selectedBody.overrides ?? [] : data.history ?? [];
   const activeProfileId = selectedBody
     ? selectedBody.entity_currency_profile_id ?? null
-    : data.entity_currency_profile_id;
+    : data.entity_currency_profile_id ?? null;
   const activeProfile = scopedHistory.find((p) => p.id === activeProfileId) ?? null;
   const canManage = !!data.can_manage;
   const approvalMode = selectedBody?.approval_mode ?? data.approval_mode ?? 'DIRECT_AUTHORIZED';
   const makerChecker = approvalMode === 'MAKER_CHECKER';
   const pending = (selectedBody ? selectedBody.pending_proposals : data.pending_proposals) ?? [];
   const configurationRequired = !!selectedBody && !selectedBody.monetary_config_present;
-  const resolvedCurrency = selectedBody ? selectedBody.currency ?? null : data.currency;
+  const resolvedCurrency = (selectedBody ? selectedBody.currency : data.currency) ?? null;
   const resolvedSource = (selectedBody ? selectedBody.source : data.source) ?? null;
   const baseCurrency = selectedBody?.base_currency ?? data.regulator_base_currency;
+  const mandatedDefinitions = data.mandated_definitions ?? [];
+  // The backend answers { ok: false, error } with no currency details when it
+  // cannot resolve one; say why instead of reading fields that are not there.
+  const unresolvedNotice = resolvedCurrency
+    ? null
+    : currencyUnresolvedNotice(selectedBody ?? data);
   const consolidatedCurrency = selectedBody?.reporting_currency ?? data.regulator_reporting_currency;
 
   const submitOverride = async () => {
@@ -184,7 +191,7 @@ export function EntityReportingCurrencyPanel({ entityId, asOf }: { entityId: str
               </p>
             ) : null}
           </div>
-          {canManage && (
+          {canManage && !!scopedRegulatorId && (
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <GuardedButton module="licensee_management" action="edit" size="sm" disabled={configurationRequired}>
@@ -247,6 +254,14 @@ export function EntityReportingCurrencyPanel({ entityId, asOf }: { entityId: str
             </div>
           </CardContent>
         )}
+        {unresolvedNotice && !configurationRequired && (
+          <CardContent className="pt-0">
+            <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-medium">Reporting currency not determined</p>
+              <p className="mt-1">{unresolvedNotice}</p>
+            </div>
+          </CardContent>
+        )}
         {data.data_remediation_required && (
           <CardContent className="pt-0">
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
@@ -267,7 +282,7 @@ export function EntityReportingCurrencyPanel({ entityId, asOf }: { entityId: str
               resolvedCurrency ? (
                 <span className="flex items-center gap-2">
                   <span className="font-mono">{resolvedCurrency}</span>
-                  {resolvedSource && <Badge variant="outline">{CURRENCY_SOURCE_LABELS[resolvedSource]}</Badge>}
+                  {resolvedSource && <Badge variant="outline">{CURRENCY_SOURCE_LABELS[resolvedSource] ?? resolvedSource}</Badge>}
                 </span>
               ) : (
                 <span className="text-muted-foreground">Not resolvable — {selectedBody?.error ?? 'configuration required'}</span>
@@ -280,8 +295,8 @@ export function EntityReportingCurrencyPanel({ entityId, asOf }: { entityId: str
           <Field label="Effective to" value={activeProfile?.effective_to ? formatDateOnly(activeProfile.effective_to) : 'Open-ended'} />
           <Field label="Status" value={activeProfile ? activeProfile.status : 'No override — inherited'} />
           <Field label="Last changed" value={activeProfile ? formatDateTime(activeProfile.created_at) : '—'} />
-          <Field label="Returns FX date policy" value={data.returns_fx_date_policy.replace('_', ' ').toLowerCase()} />
-          <Field label="Override approval control" value={CURRENCY_APPROVAL_MODE_LABELS[approvalMode]} />
+          <Field label="Returns FX date policy" value={fxDatePolicyLabel(data.returns_fx_date_policy)} />
+          <Field label="Override approval control" value={CURRENCY_APPROVAL_MODE_LABELS[approvalMode] ?? approvalMode} />
         </CardContent>
 
         {resolvedSource === 'REGULATOR_BASE' && (
@@ -355,7 +370,7 @@ export function EntityReportingCurrencyPanel({ entityId, asOf }: { entityId: str
       )}
 
 
-      {data.mandated_definitions.length > 0 && (
+      {mandatedDefinitions.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Return definitions with a mandated currency</CardTitle>
@@ -367,7 +382,7 @@ export function EntityReportingCurrencyPanel({ entityId, asOf }: { entityId: str
             <Table>
               <TableHeader><TableRow><TableHead>Return</TableHead><TableHead>Mandated currency</TableHead></TableRow></TableHeader>
               <TableBody>
-                {data.mandated_definitions.map((d) => (
+                {mandatedDefinitions.map((d) => (
                   <TableRow key={d.return_definition_id}>
                     <TableCell>{d.code} — {d.name}</TableCell>
                     <TableCell className="font-mono">{d.currency}</TableCell>

@@ -39,7 +39,7 @@ import { usePpoc } from '@/contexts/PpocContext';
 import { resolveApplicationFeeBreakdown, resolveApplicationFeeBreakdownMeta } from '@/lib/applicationFeeBreakdown';
 import { ApplicationPaymentStep, useApplicationPaymentStep } from '@/components/applications/ApplicationPaymentStep';
 import {
-  resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch,
+  resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch, wizardStepSave,
   reviewForwardLabel, paymentPageHeading, answersChanged, type ReviewConfirmationRecord,
 } from '@/lib/applicationPaymentStep';
 import { money } from '@/lib/fees/assessmentClient';
@@ -887,37 +887,8 @@ function NewApplicationWizard() {
     })();
   }, [user?.id, continuedApplicationId, draftIdParam, stepParam, continueIdFromPath, hydrateFormProgress, hydratePaymentState, loadDraftTemplatesByIds, formTemplates, matchedTemplates, navigate, location.pathname]);
 
-  // Pre-fill sector/sub-sector/category from the user's most recent registration
-  // when starting a brand new application (no draft being hydrated and no
-  // selection yet). Restores prior behaviour where registration data flowed
-  // into the new-application wizard automatically.
-  const hasPrefilledFromRegistrationRef = useRef(false);
-  useEffect(() => {
-    if (hasPrefilledFromRegistrationRef.current) return;
-    if (!user) return;
-    if (continuedApplicationId || draftIdParam) return;
-    if (applicationId) return;
-    if (selectedSector || selectedSubSector || selectedCategory) return;
-    hasPrefilledFromRegistrationRef.current = true;
-    (async () => {
-      try {
-        const { data: regs } = await supabase
-          .from('registrations')
-          .select('sector_id, sub_sector_id, category_id, status, created_at')
-          .eq('user_id', user.id)
-          .in('status', ['approved', 'in_progress', 'pending_review'])
-          .order('created_at', { ascending: false })
-          .limit(1);
-        const reg = regs?.[0] as any;
-        if (!reg) return;
-        if (reg.sector_id) setSelectedSector(reg.sector_id);
-        if (reg.sub_sector_id) setSelectedSubSector(reg.sub_sector_id);
-        if (reg.category_id) setSelectedCategory(reg.category_id);
-      } catch (err) {
-        console.warn('[NewApplication] registration prefill failed:', err);
-      }
-    })();
-  }, [user?.id, continuedApplicationId, draftIdParam, applicationId, selectedSector, selectedSubSector, selectedCategory]);
+  // Fresh applications keep classification blank. Only explicitly resumed
+  // drafts restore saved selections in the hydration effect above.
 
   const handleSectorChange = useCallback((val: string) => {
     setSelectedSector(prev => {
@@ -1096,24 +1067,15 @@ function NewApplicationWizard() {
   ) => {
     if (!applicationId) return;
     try {
-      const { data: existing, error } = await supabase
-        .from('applications')
-        .select('data')
-        .eq('id', applicationId)
-        .maybeSingle();
-      if (error) {
-        console.warn('[NewApplication] Failed to load application for wizard step persistence', error);
-        return;
-      }
-      const existingData = ((existing as any)?.data || {}) as Record<string, any>;
-      const updatedData = {
-        ...existingData,
-        wizard_step: step,
-        completed_steps: computeCompletedSteps(step),
-        last_active_form_template_id: step === 'filling' ? activeFormTemplateId : null,
-        wizard_updated_at: new Date().toISOString(),
-        ...(extra || {}),
-      };
+      // Only the step fields are sent: the server keeps everything the save does not
+      // mention. Writing the whole draft back here used to overwrite a declaration
+      // accepted (or cleared) by a save that was still on its way.
+      const updatedData = wizardStepSave({
+        step,
+        completedSteps: computeCompletedSteps(step),
+        lastActiveFormTemplateId: step === 'filling' ? activeFormTemplateId : null,
+        extra,
+      });
       try {
         await applicationDraftSave({ applicationId, data: updatedData as any });
       } catch (updateError) {

@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -26,9 +27,10 @@ import { FormBuilderFieldPalette } from '@/components/form-builder/FieldPalette'
 import { SectionManager } from '@/components/form-builder/SectionManager';
 import { FormBuilderFieldProperties } from '@/components/form-builder/FieldProperties';
 import {
-  useFormTemplate, useLatestVersion, useFormVersion, useSaveFormTemplate,
+  useFormTemplate, useLatestVersion, useFormVersion, useFormVersions, useSaveFormTemplate,
   useFormFields, useFieldConditions, fieldRowsToSections,
 } from '@/hooks/useFormTemplates';
+import { displayVersion, summarizeVersions, templateStatusAfterSave, versionChips } from '@/lib/formVersionDraft';
 import { useRegulator } from '@/contexts/RegulatorContext';
 import { fieldTypes } from '@/components/form-builder/FieldPalette';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,6 +39,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { FormField, FormSection, FieldType, FormRow } from '@/types/formBuilder';
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
 import { migrateSectionsToRows, syncSectionFields, appendFieldToRows } from '@/lib/formRows';
+import { FORM_FIELDS_REQUIRED_MESSAGE, formSectionsHaveField } from '@/lib/formFieldRequirement';
 
 function toFieldName(label: string): string {
   return label.replace(/[^a-z0-9]/gi, '_').toLowerCase();
@@ -156,6 +159,23 @@ export default function FormBuilder() {
     editId && selectedVersionId ? selectedVersionId : null,
   );
 
+  const { data: allVersions = [] } = useFormVersions(editId);
+  const versionSummary = useMemo(() => summarizeVersions(allVersions as any[]), [allVersions]);
+  const draftInProgress = versionSummary.draft;
+
+  // One draft per form: a link that names an older (published or archived)
+  // version opens the draft in progress instead, so saving can never replace
+  // that draft with the older content.
+  useEffect(() => {
+    if (isViewMode || !editId || !selectedVersionId || !draftInProgress) return;
+    if (!selectedVersionFetched || !selectedVersion) return;
+    if (selectedVersion.status === 'draft' || selectedVersion.id === draftInProgress.id) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('versionId', draftInProgress.id);
+    navigate(`/admin/forms/create?${next.toString()}`, { replace: true });
+    toast.info(`Opened ${displayVersion(draftInProgress.semantic_version, draftInProgress.version)} · Draft — the draft in progress for this form.`);
+  }, [isViewMode, editId, selectedVersionId, selectedVersion, selectedVersionFetched, draftInProgress, searchParams, navigate]);
+
   // Active version: explicit selection wins, otherwise latest.
   const activeVersion = selectedVersionId ? selectedVersion : latestVersion;
   const activeVersionFetched = selectedVersionId ? selectedVersionFetched : latestVersionFetched;
@@ -174,11 +194,11 @@ export default function FormBuilder() {
   // An existing form is edited within its own regulator's taxonomy. A new form
   // may use any sector the person can read and belongs to that sector's
   // regulator; the remembered regulator is only the last-resort default.
-  const taxonomyRegulatorId = (editId && (existingTemplate as any)?.regulator_id) || undefined;
+  const taxonomyRegulatorId = (editId && (existingTemplate as any)?.regulator_id) || activeRegulatorId || undefined;
   const { data: dbSectors = [] } = useSectors(taxonomyRegulatorId);
   const { data: dbSubSectors = [] } = useSubSectors(taxonomyRegulatorId);
   const { data: dbCategories = [] } = useCategories(taxonomyRegulatorId);
-  const { data: dbServices = [] } = useServices();
+  const { data: dbServices = [] } = useServices(taxonomyRegulatorId);
 
   const activeSectors = dbSectors.filter(s => s.status === 'active');
 
@@ -188,6 +208,7 @@ export default function FormBuilder() {
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showEmptyFieldError, setShowEmptyFieldError] = useState(false);
   const [formName, setFormName] = useState('');
   const [formDescription, setFormDescription] = useState('');
   const [tabName, setTabName] = useState('');
@@ -313,6 +334,11 @@ export default function FormBuilder() {
   const handleSubSectorChange = (v: string) => { setSelectedSubSector(v); setSelectedCategory(''); setSelectedService(''); };
 
   const allFields = useMemo(() => sections.flatMap(s => s.fields), [sections]);
+  const hasFields = useMemo(() => formSectionsHaveField(sections), [sections]);
+
+  useEffect(() => {
+    if (hasFields) setShowEmptyFieldError(false);
+  }, [hasFields]);
 
   const buildNewField = useCallback((type: FieldType): FormField => {
     const ft = fieldTypes.find(f => f.type === type);
@@ -426,6 +452,9 @@ export default function FormBuilder() {
     ? (activeVersion as any).semantic_version || `${activeVersion.version}.0`
     : '1.0';
 
+  // "V2.0 · Published" beside "V3.0 · Draft" — only while the form is live.
+  const builderVersionChips = existingTemplate?.status === 'published' ? versionChips(versionSummary) : [];
+
   // Are we editing a historical (non-draft) version explicitly?
   const isEditingHistoricalVersion = !!selectedVersionId
     && !!activeVersion
@@ -434,6 +463,10 @@ export default function FormBuilder() {
 
   const handleSave = async () => {
     if (!canSave) return;
+    if (!hasFields) {
+      setShowEmptyFieldError(true);
+      return;
+    }
     if (!formName.trim()) { toast.error('Please enter a form name.'); return; }
     if (formType === 'returns') {
       if (!selectedSector) { toast.error('Sector is required for returns forms.'); return; }
@@ -457,7 +490,9 @@ export default function FormBuilder() {
       // Save never bumps the version. Versioning is handled exclusively at
       // Publish time so submissions stay linked to their original published
       // version and version history stays clean.
-      await saveTemplateMutation.mutateAsync({
+      // A form that is live stays live: saving only writes the draft version.
+      const statusAfterSave = templateStatusAfterSave(editId ? existingTemplate?.status : null);
+      const saved = await saveTemplateMutation.mutateAsync({
         template: {
           id: templateId,
           name: formName.trim(),
@@ -475,9 +510,10 @@ export default function FormBuilder() {
           sub_sector_name: subSectorName || null,
           category_name: categoryName || null,
           service_name: serviceName || null,
-          // Editing always reverts the template to draft. Status changes
+          // Saving never unpublishes: the published version keeps serving
+          // applicants while the draft is prepared. Status changes
           // (publish/archive) are performed exclusively from the form list.
-          status: 'draft',
+          status: statusAfterSave,
           regulator_id: formRegulatorId || existingTemplate?.regulator_id || null,
           is_reusable: true,
           created_by: existingTemplate?.created_by || null,
@@ -501,14 +537,20 @@ export default function FormBuilder() {
         service: serviceName,
         sector: sectorName,
         sub_sector: subSectorName,
-        status: 'draft',
+        status: statusAfterSave,
         version: intVersion,
         parent_form_id: null,
         regulator_id: formRegulatorId || existingTemplate?.regulator_id || null,
         rows: JSON.parse(JSON.stringify(sections)),
       } as any);
 
-      toast.success(`Form saved as Draft — publish from the form list to make it live.`);
+      if (statusAfterSave === 'published' && saved?.hasPublishedVersion) {
+        toast.success(
+          `Saved as ${displayVersion(saved.draftLabel)} · Draft. ${displayVersion(saved.liveLabel)} · Published stays live until you publish the draft from the form list.`,
+        );
+      } else {
+        toast.success(`Form saved as Draft — publish from the form list to make it live.`);
+      }
       navigate(`/admin/forms?tab=${formType}`);
     } catch (error: any) {
       console.error('[FormBuilder] save failed:', error);
@@ -653,6 +695,7 @@ export default function FormBuilder() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="form_management" />
         <PageHeader
           title={`${formTypeLabel} Form Builder`}
           description={`Design dynamic forms with sections, fields, and conditional logic.`}
@@ -660,12 +703,24 @@ export default function FormBuilder() {
           backLabel="Form Management"
           actions={
             <div className="flex items-center gap-2">
-              {editId && activeVersion && (
+              {editId && activeVersion && (builderVersionChips.length > 0 ? (
+                builderVersionChips.map((chip) => (
+                  <Badge
+                    key={chip.key}
+                    variant={chip.key === 'live' ? 'default' : 'secondary'}
+                    className="gap-1"
+                    data-testid={`builder-version-${chip.key}`}
+                  >
+                    <GitBranch className="h-3 w-3" />
+                    {chip.text}
+                  </Badge>
+                ))
+              ) : (
                 <Badge variant={selectedVersionId ? 'default' : 'secondary'} className="gap-1">
                   <GitBranch className="h-3 w-3" />
                   {selectedVersionId ? `Editing v${currentVersionStr}` : `v${currentVersionStr}`}
                 </Badge>
-              )}
+              ))}
               {/* "New Version" button removed — versions are managed automatically on Publish.
                   Structural changes auto-create a new version; cosmetic changes keep the same version. */}
               {editId && (
@@ -697,7 +752,11 @@ export default function FormBuilder() {
                 <Eye className="h-4 w-4 mr-2" /> Preview
               </Button>
               {!isViewMode && (
-                <Button onClick={handleSave} disabled={isSaving || !canSave}>
+                <Button
+                  onClick={handleSave}
+                  disabled={isSaving || !canSave}
+                  aria-describedby={showEmptyFieldError && !hasFields ? 'form-fields-required-error' : undefined}
+                >
                   <Save className="h-4 w-4 mr-2" /> {isSaving ? 'Saving...' : 'Save Form'}
                 </Button>
               )}
@@ -826,6 +885,12 @@ export default function FormBuilder() {
           <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-800">
             View-only mode — editing, saving, and structural changes are disabled. Use History to compare or export versions.
           </div>
+        )}
+
+        {showEmptyFieldError && !hasFields && (
+          <p id="form-fields-required-error" role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {FORM_FIELDS_REQUIRED_MESSAGE}
+          </p>
         )}
 
         {/* Builder: 3-column layout */}

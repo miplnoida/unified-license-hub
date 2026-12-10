@@ -96,25 +96,27 @@ export interface EntityCurrencyRegulatorBody {
 
 export interface EntityCurrencyOverview {
   ok: boolean;
-  entity_id: string;
-  regulator_id: string | null;
-  currency: string;
-  source: CurrencySource;
-  as_of: string;
-  entity_currency_profile_id: string | null;
-  monetary_config_id: string | null;
-  regulator_base_currency: string;
-  regulator_reporting_currency: string;
-  returns_fx_date_policy: 'PERIOD_END' | 'FILING_DATE' | 'ACCEPTANCE_DATE';
+  /** Present when the backend could not work the currency out; the resolve fields are then absent. */
+  error?: string | null;
+  entity_id?: string;
+  regulator_id?: string | null;
+  currency?: string;
+  source?: CurrencySource;
+  as_of?: string;
+  entity_currency_profile_id?: string | null;
+  monetary_config_id?: string | null;
+  regulator_base_currency?: string;
+  regulator_reporting_currency?: string;
+  returns_fx_date_policy?: 'PERIOD_END' | 'FILING_DATE' | 'ACCEPTANCE_DATE';
   can_manage: boolean;
-  approval_mode: CurrencyApprovalMode;
+  approval_mode?: CurrencyApprovalMode;
   current_user_id: string | null;
-  regulator_bodies: EntityCurrencyRegulatorBody[];
+  regulator_bodies?: EntityCurrencyRegulatorBody[];
   multi_regulator: boolean;
   data_remediation_required: boolean;
-  pending_proposals: EntityCurrencyProfile[];
-  history: EntityCurrencyProfile[];
-  mandated_definitions: Array<{ return_definition_id: string; code: string; name: string; currency: string }>;
+  pending_proposals?: EntityCurrencyProfile[];
+  history?: EntityCurrencyProfile[];
+  mandated_definitions?: Array<{ return_definition_id: string; code: string; name: string; currency: string }>;
 }
 
 const KEY = ['entity-currency'];
@@ -247,4 +249,29 @@ export function useCurrencyMaster() {
     },
     staleTime: 300_000,
   });
+}
+
+/**
+ * Plain wording for an overview whose currency could not be resolved, or null
+ * when it resolved. The backend then sends only `{ ok: false, error }` plus the
+ * lists, so screens must never read the resolve fields without this check.
+ */
+export function currencyUnresolvedNotice(
+  o: { ok?: boolean; error?: string | null; currency?: string | null } | null | undefined,
+): string | null {
+  if (!o) return 'Reporting currency could not be determined for this institution.';
+  if (o.ok !== false && o.currency) return null;
+  const code = String(o.error ?? '');
+  if (code.startsWith('REGULATOR_MONETARY_CONFIG_MISSING')) {
+    return 'This institution\u2019s regulator has no currency setup yet. Ask an administrator to complete Monetary Configuration for the regulator.';
+  }
+  if (code.startsWith('ENTITY_REGULATOR_UNRESOLVED')) {
+    return 'No regulator is assigned to this institution, so a reporting currency cannot be determined.';
+  }
+  return 'Reporting currency could not be determined for this institution.';
+}
+
+/** Display text for the returns FX date policy; tolerates a missing value. */
+export function fxDatePolicyLabel(policy?: string | null): string {
+  return policy ? policy.replace(/_/g, ' ').toLowerCase() : 'Not configured';
 }

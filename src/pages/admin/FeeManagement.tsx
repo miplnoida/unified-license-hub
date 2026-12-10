@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -484,6 +485,7 @@ export default function FeeManagement() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="fee_management" />
         <PageHeader
           title="Fee Management"
           description="Configure fees, dynamic calculation rules, exemptions, and discounts."

@@ -122,6 +122,16 @@ export function findPrimaryEmailStepIndex(schema?: RegFormSchema | null): number
 export const UPLOAD_VERIFICATION_STAGE = 'upload::email-verification';
 export const UPLOAD_VERIFICATION_LABEL = 'Document Upload Verification';
 export const VERIFICATION_CODE_REQUIRED_MESSAGE = 'Please enter the verification code before continuing.';
+export const VERIFICATION_CODE_INCORRECT_MESSAGE = 'The verification code is incorrect. Please enter the correct verification code.';
+export const VERIFICATION_CODE_UNCONFIRMED_MESSAGE = 'Please select Verify to check the code you entered before continuing.';
+/** Where the applicant is with the emailed code: nothing typed, typed but not checked, or refused. */
+export type VerificationCodeStage = 'none' | 'sent' | 'entered' | 'rejected';
+/** What Next says while the email is unverified and a code has been requested. */
+export function verificationCodeMessage(stage: VerificationCodeStage): string {
+  if (stage === 'rejected') return VERIFICATION_CODE_INCORRECT_MESSAGE;
+  if (stage === 'entered') return VERIFICATION_CODE_UNCONFIRMED_MESSAGE;
+  return VERIFICATION_CODE_REQUIRED_MESSAGE;
+}
 export const EMAIL_VERIFICATION_REQUIRED_MESSAGE = 'Please request a verification code and verify your email address before continuing.';
 /** Separate from submission OTP: updates and disabled submission OTP still need upload ownership. */
 export function withUploadVerificationStage<T extends PlacementStep & { stepData?: RegFormSchema[number] }>(steps: T[]) {

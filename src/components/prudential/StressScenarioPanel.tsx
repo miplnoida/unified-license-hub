@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PermissionGate } from '@/components/auth/PermissionGate';
+import { GuardedButton } from '@/components/auth/GuardedButton';
 import { formatDateTime } from '@/lib/datetime';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- these tables/RPCs are newer than the generated types
@@ -178,7 +179,8 @@ export function StressScenarioPanel({ entityId }: { entityId: string }) {
                 <span className="text-xs text-muted-foreground">
                   {s.shocks.map((k) => `${k.metric_code} ${k.value > 0 ? '+' : ''}${k.value}${k.type === 'pct' ? '%' : ''}`).join(', ')}
                 </span>
-                <Button size="sm" variant="ghost" disabled={approve.isPending} onClick={() => approve.mutate(s.id)}>Approve</Button>
+                <GuardedButton module="prudential_supervision" action="manage_config" size="sm" variant="ghost"
+                  disabled={approve.isPending} onClick={() => approve.mutate(s.id)}>Approve</GuardedButton>
               </div>
             ))}
           </div>

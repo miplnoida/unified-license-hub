@@ -237,7 +237,7 @@ export default function PfmiAssessmentWizard() {
                       Awaiting approval — proposed rating {labelOf(OBSERVANCE_LEVELS, assessment.overall_rating)}.
                       A different officer must approve it.
                     </p>
-                    <PermissionGate module="prudential_supervision" action="approve">
+                    <PermissionGate module="prudential_supervision" action="manage_payment_oversight">
                       <Textarea rows={2} value={returnReason} onChange={e => setReturnReason(e.target.value)}
                         placeholder="Reason (required to return the assessment)" />
                       <div className="flex gap-2 mt-2">

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -113,6 +114,7 @@ export default function ReturnConfiguration() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="returns_management" />
         <PageHeader
           title="Return Configuration"
           description="Configure compliance return schedules scoped to the active regulator."

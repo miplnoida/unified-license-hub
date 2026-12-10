@@ -38,7 +38,7 @@ interface Props {
   updateMode?: boolean;
   /** Resolved email-verification placement (step id or 'before_submission'). */
   emailVerificationPlacement?: string;
-  onVerificationCodeSentChange?: (sent: boolean) => void;
+  onVerificationCodeSentChange?: (sent: boolean, stage?: import('@/lib/registrationEmailVerification').VerificationCodeStage) => void;
 
 }
 

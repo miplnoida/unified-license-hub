@@ -127,6 +127,28 @@ export function reviewClearedPatch() {
   return { review_confirmed_at: null, review_reconfirm_required: true };
 }
 
+/**
+ * The fields a step change saves with the application. The server keeps every
+ * field a save does not mention, so a step change never carries the declaration
+ * unless the caller hands it in `extra` - an automatic step save can therefore
+ * never undo an acceptance or a required re-acceptance.
+ */
+export function wizardStepSave(input: {
+  step: string;
+  completedSteps: string[];
+  lastActiveFormTemplateId: string | null;
+  extra?: Record<string, unknown> | null;
+  now?: Date;
+}): Record<string, unknown> {
+  return {
+    wizard_step: input.step,
+    completed_steps: input.completedSteps,
+    last_active_form_template_id: input.lastActiveFormTemplateId,
+    wizard_updated_at: (input.now ?? new Date()).toISOString(),
+    ...(input.extra || {}),
+  };
+}
+
 /** Label of the button that leaves the Review page. */
 export function reviewForwardLabel(paymentSettledOrDeclared: boolean): string {
   return paymentSettledOrDeclared ? 'Continue to Submit' : 'Continue to Payment';

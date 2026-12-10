@@ -56,6 +56,7 @@ import { OwnershipTreePanel } from '@/components/entity-detail/OwnershipTreePane
 import { SupervisoryTimelinePanel } from '@/components/entity-detail/SupervisoryTimelinePanel';
 import { EntitySupervisory360Panel } from '@/components/entity-detail/EntitySupervisory360Panel';
 import { SubjectAddressPanel } from '@/components/addresses/SubjectAddressPanel';
+import { Entity360TabBoundary } from '@/components/entity-detail/Entity360TabBoundary';
 import { useEntity360Overview, type E360SectionKey } from '@/hooks/useEntity360';
 
 
@@ -215,6 +216,7 @@ export default function Entity360Detail() {
 
         {/* Active view */}
         <div className="min-w-0">
+          <Entity360TabBoundary tab={String(view)}>
           {view === 'overview' && (
             <div className="space-y-4">
               {/* EPIC 4 / W3: the canonical enterprise supervisory state leads the
@@ -289,6 +291,7 @@ export default function Entity360Detail() {
               )}
             </div>
           )}
+          </Entity360TabBoundary>
         </div>
       </div>
     </div>

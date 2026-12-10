@@ -9,6 +9,7 @@ import {
   UPLOAD_VERIFICATION_LABEL,
   EMAIL_VERIFICATION_REQUIRED_MESSAGE,
   VERIFICATION_CODE_REQUIRED_MESSAGE,
+  verificationCodeMessage,
 } from '@/lib/registrationEmailVerification';
 import { resolveEmailFieldSettings } from '@/lib/emailFieldConfig';
 
@@ -46,6 +47,12 @@ describe('registration email verification — no duplicate OTP', () => {
   it('asks for the code after one was requested, otherwise asks for verification', () => {
     expect(VERIFICATION_CODE_REQUIRED_MESSAGE).toBe('Please enter the verification code before continuing.');
     expect(EMAIL_VERIFICATION_REQUIRED_MESSAGE).toBe('Please request a verification code and verify your email address before continuing.');
+  });
+  it('asks for the correct code once the entered code was refused', () => {
+    expect(verificationCodeMessage('rejected')).toBe('The verification code is incorrect. Please enter the correct verification code.');
+    expect(verificationCodeMessage('entered')).toBe('Please select Verify to check the code you entered before continuing.');
+    expect(verificationCodeMessage('sent')).toBe(VERIFICATION_CODE_REQUIRED_MESSAGE);
+    expect(verificationCodeMessage('none')).toBe(VERIFICATION_CODE_REQUIRED_MESSAGE);
   });
   it('configured placement step does not itself render OTP (Scenario A/B)', () => {
     const placement = resolveEmailVerificationPlacement('step-ppoc', steps);

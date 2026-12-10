@@ -20,6 +20,8 @@ import {
 } from '@/hooks/useFormTemplates';
 
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
+import { useSiteSettings } from '@/contexts/SiteSettingsContext';
+import { businessDateStartIso, businessToday, isStartDateRefusal, startDateError, startDateInputValue, START_DATE_PAST_MESSAGE } from '@/lib/formStartDate';
 import { VersionDiffViewer } from '@/components/form-builder/VersionDiffViewer';
 import type { FormSection } from '@/types/formBuilder';
 import { toast } from 'sonner';
@@ -66,6 +68,15 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
   const [scheduleVersion, setScheduleVersion] = useState<any | null>(null);
   const [scheduleFrom, setScheduleFrom] = useState('');
   const [scheduleUntil, setScheduleUntil] = useState('');
+  const [scheduleFromRefused, setScheduleFromRefused] = useState(false);
+  const businessTimezone = useSiteSettings().general.timezone;
+  // A start date that is left as it was is not re-judged: a version that
+  // started in the past stays available. Only a changed date must be today or later.
+  const scheduleFromOriginal = startDateInputValue(scheduleVersion?.effective_from, businessTimezone);
+  const scheduleFromChanged = scheduleFrom !== scheduleFromOriginal;
+  const scheduleFromError = scheduleFromChanged
+    ? startDateError(scheduleFrom, businessTimezone) ?? (scheduleFromRefused ? START_DATE_PAST_MESSAGE : null)
+    : null;
   const [notifyingId, setNotifyingId] = useState<string | null>(null);
   const { data: versions = [] } = useFormVersions(templateId);
   const { data: usageCounts = {} } = useFormVersionUsageCounts(templateId);
@@ -86,7 +97,8 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
 
   const openSchedule = (v: any) => {
     setScheduleVersion(v);
-    setScheduleFrom(toDateInput(v.effective_from));
+    setScheduleFrom(startDateInputValue(v.effective_from, businessTimezone));
+    setScheduleFromRefused(false);
     setScheduleUntil(toDateInput(v.effective_until));
   };
 
@@ -124,11 +136,13 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
 
 
   const saveSchedule = async () => {
-    if (!scheduleVersion) return;
+    if (!scheduleVersion || scheduleFromError) return;
     try {
       await updateSchedule.mutateAsync({
         versionId: scheduleVersion.id,
-        effective_from: fromDateInput(scheduleFrom),
+        effective_from: scheduleFromChanged
+          ? (scheduleFrom ? businessDateStartIso(scheduleFrom, businessTimezone) : null)
+          : undefined,
         effective_until: fromDateInput(scheduleUntil),
       });
       // Trigger upcoming-version notification (idempotent).
@@ -136,6 +150,10 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
       toast.success('Schedule updated.');
       setScheduleVersion(null);
     } catch (e: any) {
+      if (isStartDateRefusal(e)) {
+        setScheduleFromRefused(true);
+        return;
+      }
       toast.error(e?.message || 'Failed to update schedule.');
     }
   };
@@ -388,7 +406,19 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
           <div className="space-y-3">
             <div className="space-y-1">
               <Label htmlFor="eff-from">Effective from</Label>
-              <Input id="eff-from" type="date" value={scheduleFrom} onChange={(e) => setScheduleFrom(e.target.value)} />
+              <Input
+                id="eff-from"
+                type="date"
+                value={scheduleFrom}
+                min={scheduleFromChanged || !scheduleFromOriginal ? businessToday(businessTimezone) : undefined}
+                aria-invalid={!!scheduleFromError}
+                aria-describedby={scheduleFromError ? 'eff-from-error' : undefined}
+                className={scheduleFromError ? 'border-destructive focus-visible:ring-destructive' : undefined}
+                onChange={(e) => { setScheduleFrom(e.target.value); setScheduleFromRefused(false); }}
+              />
+              {scheduleFromError && (
+                <p id="eff-from-error" role="alert" className="text-sm text-destructive">{scheduleFromError}</p>
+              )}
               <p className="text-xs text-muted-foreground">Leave empty to start immediately.</p>
             </div>
             <div className="space-y-1">
@@ -409,7 +439,7 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
               <Button variant="outline" onClick={() => setScheduleVersion(null)}>Cancel</Button>
               <Button data-rbac="form_management.edit"
                 onClick={saveSchedule}
-                disabled={updateSchedule.isPending || (!!scheduleFrom && !!scheduleUntil && scheduleUntil < scheduleFrom)}
+                disabled={updateSchedule.isPending || !!scheduleFromError || (!!scheduleFrom && !!scheduleUntil && scheduleUntil < scheduleFrom)}
               >
                 {updateSchedule.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
                 Save schedule

@@ -34,7 +34,7 @@ export default function FormTemplateView() {
   const canEdit = hasPermission('form_management', 'edit');
 
   const { data: template, isLoading: tplLoading } = useFormTemplate(templateId || null);
-  const { data: publishedVersion } = useLatestPublishedVersion(templateId || null);
+  const { data: publishedVersion } = useLatestPublishedVersion(templateId || null, { includeScheduled: true });
   const { data: latestVersion } = useLatestVersion(templateId || null);
 
   const activeVersion = publishedVersion || latestVersion || null;

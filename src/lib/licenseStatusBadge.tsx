@@ -56,3 +56,14 @@ export function LicenseStatusBadge({
     </Badge>
   );
 }
+
+/**
+ * Wording for the licence column when an application has no licence to show,
+ * so the cell always says where the licence stands instead of a bare dash.
+ */
+export function licencePlaceholderLabel(applicationStatus?: string | null): string {
+  const s = (applicationStatus || '').toLowerCase();
+  if (s === 'approved') return 'Licence being issued';
+  if (s === 'rejected' || s === 'withdrawn' || s === 'cancelled') return 'No licence';
+  return 'Not yet licensed';
+}

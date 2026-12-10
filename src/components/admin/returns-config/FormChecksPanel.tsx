@@ -106,8 +106,8 @@ export function FormChecksPanel({ canWrite }: Readonly<{ canWrite: boolean }>) {
                   <TableCell><Badge variant="outline">{c.is_active ? 'Active' : 'Off'}</Badge></TableCell>
                   {canWrite && (
                     <TableCell className="space-x-1 whitespace-nowrap text-right">
-                      <Button size="sm" variant="ghost" onClick={() => edit(c)}>Edit</Button>
-                      <Button size="sm" variant="outline" onClick={() => toggle(c)}>{c.is_active ? 'Switch off' : 'Switch on'}</Button>
+                      <Button data-rbac="returns_management.manage_config" size="sm" variant="ghost" onClick={() => edit(c)}>Edit</Button>
+                      <Button data-rbac="returns_management.manage_config" size="sm" variant="outline" onClick={() => toggle(c)}>{c.is_active ? 'Switch off' : 'Switch on'}</Button>
                     </TableCell>
                   )}
                 </TableRow>

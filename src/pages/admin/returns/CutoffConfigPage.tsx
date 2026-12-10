@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -44,6 +45,7 @@ export default function CutoffConfigPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <WorkingRegulatorBar module="returns_management" />
         <PageHeader title="Cutoff Configuration" description="Configure how many days after period end a return is due"
           actions={
             <Dialog open={open} onOpenChange={v => { setOpen(v); if (!v) reset(); }}>

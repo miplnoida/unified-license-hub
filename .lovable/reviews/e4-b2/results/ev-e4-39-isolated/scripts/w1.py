@@ -1,0 +1,51 @@
+from lib import *
+import re
+CSD="Co-operatives Supervision Division"; ACB="Apex Commercial Bank Regulatory Authority"
+async def pick(page, name):
+    bar=page.get_by_test_id("working-regulator-bar")
+    await bar.get_by_role("combobox").click()
+    await page.get_by_role("option", name=name, exact=True).click()
+    await expect(bar.get_by_role("combobox")).to_contain_text(name)
+async def main(b):
+    ctx,page=await login(b, 'superadmin')
+    try:
+        await page.goto(BASE+"/admin/masters/sectors", wait_until="domcontentloaded")
+        bar=page.get_by_test_id("working-regulator-bar")
+        await expect(bar).to_be_visible()
+        await bar.get_by_role("combobox").click()
+        opts=await page.get_by_role("option").all_inner_texts(); print("superadmin options:", opts)
+        await page.keyboard.press("Escape")
+        m=page.locator("main")
+        await pick(page, CSD)
+        await expect(m.get_by_role("cell", name="Co-operative Financial Institutions", exact=True)).to_be_visible()
+        await expect(m.get_by_role("cell", name="Education & Training", exact=True)).to_have_count(0)
+        print("1 ok: sectors list follows CSD")
+        await pick(page, ACB)
+        await expect(m.get_by_role("cell", name="Education & Training", exact=True)).to_be_visible()
+        await expect(m.get_by_role("cell", name="Co-operative Financial Institutions", exact=True)).to_have_count(0)
+        print("2 ok: sectors list follows ACB")
+        await bar.screenshot(path="shots/w1_bar.png")
+        await page.reload(wait_until="domcontentloaded")
+        await expect(page.get_by_test_id("working-regulator-bar").get_by_role("combobox")).to_contain_text(ACB)
+        print("3 ok: choice remembered after reload")
+        await pick(page, CSD)
+        for path in ["/admin/masters/services","/admin/fees","/admin/forms","/workflows","/admin/forms/create?type=pre_license"]:
+            await page.goto(BASE+path, wait_until="domcontentloaded")
+            await expect(page.get_by_test_id("working-regulator-bar").get_by_role("combobox")).to_contain_text(CSD)
+            print("bar on", path)
+        await page.goto(BASE+"/admin/fees", wait_until="domcontentloaded")
+        await expect(m.get_by_text("Co-operative Licence Application Fee").first).to_be_visible()
+        await page.screenshot(path="shots/w1_fees_csd.png")
+        await pick(page, ACB)
+        await expect(m.get_by_text("Co-operative Licence Application Fee")).to_have_count(0)
+        print("4 ok: fee list follows the chooser")
+        await page.goto(BASE+"/workflows", wait_until="domcontentloaded")
+        await expect(page.get_by_test_id("working-regulator-bar").get_by_role("combobox")).to_contain_text(ACB)
+        await page.wait_for_timeout(2500)
+        await expect(page.get_by_test_id("working-regulator-bar").get_by_role("combobox")).to_contain_text(ACB)
+        print("5 ok: Workflows no longer switches regulator by itself")
+        await pick(page, CSD)
+        await ctx.storage_state(path=str(STATE/"superadmin.json"))
+    except Exception:
+        print("FAILED at", page.url); await snap(page, 3000); await page.screenshot(path="shots/failure.png"); raise
+asyncio.run(run(main))

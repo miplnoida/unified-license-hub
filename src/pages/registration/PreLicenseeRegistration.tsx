@@ -25,7 +25,8 @@ import {
   withUploadVerificationStage,
   UPLOAD_VERIFICATION_STAGE,
   EMAIL_VERIFICATION_REQUIRED_MESSAGE,
-  VERIFICATION_CODE_REQUIRED_MESSAGE,
+  verificationCodeMessage,
+  type VerificationCodeStage,
 } from '@/lib/registrationEmailVerification';
 import { visibleRegSteps } from '@/lib/sectionVisibility';
 import { validateEmailFieldSettings } from '@/lib/emailFieldValidation';
@@ -90,14 +91,6 @@ const DYNAMIC_DATA_KEY = 'preLicenseRegistrationDynamicData';
 const DUPLICATE_PRIMARY_EMAIL_ERROR = 'This email is already registered';
 const DUPLICATE_PRIMARY_EMAIL_SUBMIT_ERROR = 'This email is already registered. Please use a different email.';
 
-function loadDynamicData(): Record<string, unknown> {
-  try {
-    const saved = sessionStorage.getItem(DYNAMIC_DATA_KEY);
-    if (saved) return JSON.parse(saved) as Record<string, unknown>;
-  } catch { /* intentionally ignored */ }
-  return {};
-}
-
 /** Converts a declaration label into a stable field key (same logic as DeclarationsStep) */
 function declFieldKey(label: string, idx: number): string {
   const slug = label
@@ -122,7 +115,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
   const {
     form, errors, lastErrorsRef, setField,
     setSectorId, setSubSectorId, addDocument, removeDocument, validateStep,
-    validateDeclarations, hydrate, reset,
+    validateDocuments, validateDeclarations, hydrate, reset,
   } = useRegistrationForm({ updateMode: isUpdateMode });
   const { session, loading: authLoading } = useAuth();
 
@@ -157,18 +150,20 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
 
 
 
-  const [verificationCodeSent, setVerificationCodeSent] = useState(false);
-  const [currentStep, setCurrentStep] = useState<number>(() => {
-    const saved = sessionStorage.getItem(STEP_KEY);
-    const parsed = saved ? Number(saved) : 0;
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-  });
+  const [verificationCodeSent, setVerificationCodeSentFlag] = useState(false);
+  const [verificationCodeStage, setVerificationCodeStage] = useState<VerificationCodeStage>('none');
+  const setVerificationCodeSent = useCallback((sent: boolean, stage?: VerificationCodeStage) => {
+    setVerificationCodeSentFlag(sent);
+    setVerificationCodeStage(stage ?? (sent ? 'sent' : 'none'));
+  }, []);
+  const codeRequiredMessage = verificationCodeMessage(verificationCodeStage);
+  const [currentStep, setCurrentStep] = useState<number>(0);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
   /** Furthest step the user has reached — every step up to it stays navigable. */
   const [maxVisitedStep, setMaxVisitedStep] = useState<number>(0);
   const [submitting, setSubmitting] = useState(false);
   const [isAdvancing, setIsAdvancing] = useState(false);
-  const [dynamicFormData, setDynamicFormData] = useState<Record<string, unknown>>(loadDynamicData);
+  const [dynamicFormData, setDynamicFormData] = useState<Record<string, unknown>>({});
   const [dynamicErrors, setDynamicErrors] = useState<Record<string, string>>({});
   const [updateContext, setUpdateContext] = useState<ResolvedRegistrationUpdate | null>(null);
   const [updateLoading, setUpdateLoading] = useState(isUpdateMode);
@@ -245,18 +240,15 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     reset();
   }, [clearPersistedStep, reset]);
 
-  // Persist current step across page refreshes (cleared on submit/reset).
-  // With no applicant-visible step the stored index is dropped so a later
-  // config change never restores a stale position.
+  // A fresh registration is not an explicitly saved draft. Never restore
+  // automatic browser caches from a previous visit; update mode loads its record.
   useEffect(() => {
     if (isUpdateMode) return;
-    if (visibleSchema.length === 0) {
-      sessionStorage.removeItem(STEP_KEY);
-      return;
-    }
-    sessionStorage.setItem(STEP_KEY, String(currentStep));
-  }, [currentStep, isUpdateMode, visibleSchema.length]);
-
+    clearPersistedStep();
+    try {
+      sessionStorage.removeItem('pre-licensee-registration-form');
+    } catch { /* intentionally ignored */ }
+  }, [isUpdateMode, clearPersistedStep]);
 
   // Remember the furthest step reached so the stepper allows forward jumps back
   // to steps the user already visited (e.g. after going back from Review).
@@ -264,14 +256,11 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     setMaxVisitedStep(prev => (currentStep > prev ? currentStep : prev));
   }, [currentStep]);
 
-  // Persist dynamic step data so going back to previous steps preserves entries
+  // Keep entries while navigating this journey, without persisting an
+  // unsaved registration as a draft for the next visit.
   useEffect(() => {
     dynamicFormDataRef.current = dynamicFormData;
-    if (isUpdateMode) return;
-    try {
-      sessionStorage.setItem(DYNAMIC_DATA_KEY, JSON.stringify(dynamicFormData));
-    } catch { /* intentionally ignored */ }
-  }, [dynamicFormData, isUpdateMode]);
+  }, [dynamicFormData]);
 
   // Resolve the effective verification email across static + dynamic schemas.
   // Single source of truth used by DeclarationsStep / OTP verification UI.
@@ -650,7 +639,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     if (!step) return true;
     if (step.id === UPLOAD_VERIFICATION_STAGE && !uploadVerification.verified) {
       toast.error(verificationCodeSent
-        ? VERIFICATION_CODE_REQUIRED_MESSAGE
+        ? codeRequiredMessage
         : 'Please request a verification code and verify your email address before uploading documents.');
       return false;
     }
@@ -666,7 +655,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     // cannot advance until the resolved email is verified. The declarations
     // stage keeps its own check inside validateDeclarations.
     if (step.type !== 'declarations' && isVerificationStageId(step.id) && isEmailVerificationStep(currentStep) && !form.emailVerified) {
-      toast.error(verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
+      toast.error(verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
       return false;
     }
 
@@ -683,7 +672,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             [],
             requireOtp,
             effectiveRequireCaptcha,
-            verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
+            verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
           );
         }
         const useDynamic = config?.declarations && config.declarations.length > 0;
@@ -692,10 +681,10 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             effectiveDeclarations,
             requireOtp,
             effectiveRequireCaptcha,
-            verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
+            verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
           );
         }
-        return validateStep(3, verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
+        return validateStep(3, verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
       }
       case 'documents':
         // Validate required document types
@@ -706,7 +695,8 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           const missingDocs = requiredTypes.filter(
             rt => !form.documents.some(d => d.label === rt.label)
           );
-          if (missingDocs.length > 0) {
+          const documentsValid = validateDocuments(requiredTypes);
+          if (!documentsValid) {
             toast.error(`Required documents missing: ${missingDocs.map(d => d.label).join(', ')}`);
             return false;
           }
@@ -715,7 +705,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       default:
         return true;
     }
-  }, [currentStep, steps, validateStep, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent]);
+  }, [currentStep, steps, validateStep, validateDocuments, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent, codeRequiredMessage]);
 
   const validateScope = useCallback((): boolean => {
     const errs: Record<string, string> = {};
@@ -1253,7 +1243,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       resetRegistrationFlow();
       toast.success('Registration submitted successfully!');
       navigate('/registration/success', {
-        state: { registrationReference: registrationRef, submittedAt: new Date().toISOString() },
+        state: { registrationReference: registrationRef, submittedAt: new Date().toISOString(), signInEmail: emailVal.trim().toLowerCase() },
         replace: true,
       });
 

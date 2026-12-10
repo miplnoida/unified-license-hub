@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch,
-  reviewForwardLabel, answersChanged, paymentPageHeading, type PaymentStateSummary,
+  reviewForwardLabel, answersChanged, wizardStepSave, paymentPageHeading, type PaymentStateSummary,
 } from './applicationPaymentStep';
 
 const base: PaymentStateSummary = {
@@ -159,5 +159,27 @@ describe('review declaration is asked once per application', () => {
     expect(heading(base, true).title).toBe('Submit Application');
     expect(heading({ ...base, new_attempt_blocked: 'UNDER_RECONCILIATION' }).submitReady).toBe(false);
     expect(heading({ ok: false }).submitReady).toBe(false);
+  });
+});
+
+describe('a step change never overwrites the declaration', () => {
+  const base = { step: 'payment', completedSteps: ['selection', 'forms', 'documents', 'review'], lastActiveFormTemplateId: null };
+
+  it('an automatic step save carries no declaration fields', () => {
+    const saved = wizardStepSave(base);
+    expect('review_confirmed_at' in saved).toBe(false);
+    expect('review_reconfirm_required' in saved).toBe(false);
+    expect(saved.wizard_step).toBe('payment');
+  });
+
+  it('the accepting step change carries the acceptance', () => {
+    const saved = wizardStepSave({ ...base, extra: reviewConfirmedPatch(new Date('2026-12-09T10:00:00Z')) });
+    expect(saved.review_confirmed_at).toBe('2026-12-09T10:00:00.000Z');
+    expect(saved.review_reconfirm_required).toBe(false);
+  });
+
+  it('a recorded payment does not replace a declaration cleared by a changed answer', () => {
+    expect(isReviewConfirmed({ draft: { ...reviewClearedPatch(), completed_steps: ['review'] }, paymentMade: true, sessionFlag: true })).toBe(false);
+    expect(isReviewConfirmed({ draft: reviewConfirmedPatch(), paymentMade: true })).toBe(true);
   });
 });
