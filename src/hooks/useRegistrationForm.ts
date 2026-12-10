@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { phoneError, resolvePhoneCountry } from '@/lib/registrationCredentials';
 import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 import type { AddressData } from '@/components/registration/AddressSection';
@@ -85,37 +85,13 @@ const initialState: RegistrationFormData = {
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
 
-function loadFromStorage(): RegistrationFormData {
-  try {
-    const saved = sessionStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      // `emailVerified` is kept: it is re-validated against the persisted
-      // per-email marker / server lookup by useEmailVerificationStatus, and
-      // resets automatically when the login email changes.
-      return {
-        ...initialState,
-        ...parsed,
-        emailVerified: Boolean(parsed?.emailVerified),
-        captchaVerificationId: null,
-      };
-    }
-  } catch { /* intentionally ignored */ }
-  return { ...initialState };
-}
-
 export function useRegistrationForm(options?: { updateMode?: boolean }) {
-  const [form, setForm] = useState<RegistrationFormData>(() => options?.updateMode ? { ...initialState } : loadFromStorage());
+  const [form, setForm] = useState<RegistrationFormData>(() => ({ ...initialState }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Mirrors the latest validator output synchronously so callers can build a
   // summary toast immediately after validateStep/validateDeclarations runs
   // (the `errors` state update is async and stale on the same tick).
   const lastErrorsRef = useRef<Record<string, string>>({});
-
-  useEffect(() => {
-    if (options?.updateMode) return;
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(form));
-  }, [form, options?.updateMode]);
 
   const setField = useCallback((field: string, value: string | boolean | null) => {
     setForm(prev => ({ ...prev, [field]: value }));

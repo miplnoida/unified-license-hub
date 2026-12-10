@@ -90,14 +90,6 @@ const DYNAMIC_DATA_KEY = 'preLicenseRegistrationDynamicData';
 const DUPLICATE_PRIMARY_EMAIL_ERROR = 'This email is already registered';
 const DUPLICATE_PRIMARY_EMAIL_SUBMIT_ERROR = 'This email is already registered. Please use a different email.';
 
-function loadDynamicData(): Record<string, unknown> {
-  try {
-    const saved = sessionStorage.getItem(DYNAMIC_DATA_KEY);
-    if (saved) return JSON.parse(saved) as Record<string, unknown>;
-  } catch { /* intentionally ignored */ }
-  return {};
-}
-
 /** Converts a declaration label into a stable field key (same logic as DeclarationsStep) */
 function declFieldKey(label: string, idx: number): string {
   const slug = label
@@ -158,17 +150,13 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
 
 
   const [verificationCodeSent, setVerificationCodeSent] = useState(false);
-  const [currentStep, setCurrentStep] = useState<number>(() => {
-    const saved = sessionStorage.getItem(STEP_KEY);
-    const parsed = saved ? Number(saved) : 0;
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-  });
+  const [currentStep, setCurrentStep] = useState<number>(0);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
   /** Furthest step the user has reached — every step up to it stays navigable. */
   const [maxVisitedStep, setMaxVisitedStep] = useState<number>(0);
   const [submitting, setSubmitting] = useState(false);
   const [isAdvancing, setIsAdvancing] = useState(false);
-  const [dynamicFormData, setDynamicFormData] = useState<Record<string, unknown>>(loadDynamicData);
+  const [dynamicFormData, setDynamicFormData] = useState<Record<string, unknown>>({});
   const [dynamicErrors, setDynamicErrors] = useState<Record<string, string>>({});
   const [updateContext, setUpdateContext] = useState<ResolvedRegistrationUpdate | null>(null);
   const [updateLoading, setUpdateLoading] = useState(isUpdateMode);
@@ -245,18 +233,15 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     reset();
   }, [clearPersistedStep, reset]);
 
-  // Persist current step across page refreshes (cleared on submit/reset).
-  // With no applicant-visible step the stored index is dropped so a later
-  // config change never restores a stale position.
+  // A fresh registration is not an explicitly saved draft. Never restore
+  // automatic browser caches from a previous visit; update mode loads its record.
   useEffect(() => {
     if (isUpdateMode) return;
-    if (visibleSchema.length === 0) {
-      sessionStorage.removeItem(STEP_KEY);
-      return;
-    }
-    sessionStorage.setItem(STEP_KEY, String(currentStep));
-  }, [currentStep, isUpdateMode, visibleSchema.length]);
-
+    clearPersistedStep();
+    try {
+      sessionStorage.removeItem('pre-licensee-registration-form');
+    } catch { /* intentionally ignored */ }
+  }, [isUpdateMode, clearPersistedStep]);
 
   // Remember the furthest step reached so the stepper allows forward jumps back
   // to steps the user already visited (e.g. after going back from Review).
@@ -264,14 +249,11 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     setMaxVisitedStep(prev => (currentStep > prev ? currentStep : prev));
   }, [currentStep]);
 
-  // Persist dynamic step data so going back to previous steps preserves entries
+  // Keep entries while navigating this journey, without persisting an
+  // unsaved registration as a draft for the next visit.
   useEffect(() => {
     dynamicFormDataRef.current = dynamicFormData;
-    if (isUpdateMode) return;
-    try {
-      sessionStorage.setItem(DYNAMIC_DATA_KEY, JSON.stringify(dynamicFormData));
-    } catch { /* intentionally ignored */ }
-  }, [dynamicFormData, isUpdateMode]);
+  }, [dynamicFormData]);
 
   // Resolve the effective verification email across static + dynamic schemas.
   // Single source of truth used by DeclarationsStep / OTP verification UI.
