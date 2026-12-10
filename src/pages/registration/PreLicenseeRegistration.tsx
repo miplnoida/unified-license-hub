@@ -25,7 +25,8 @@ import {
   withUploadVerificationStage,
   UPLOAD_VERIFICATION_STAGE,
   EMAIL_VERIFICATION_REQUIRED_MESSAGE,
-  VERIFICATION_CODE_REQUIRED_MESSAGE,
+  verificationCodeMessage,
+  type VerificationCodeStage,
 } from '@/lib/registrationEmailVerification';
 import { visibleRegSteps } from '@/lib/sectionVisibility';
 import { validateEmailFieldSettings } from '@/lib/emailFieldValidation';
@@ -149,7 +150,13 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
 
 
 
-  const [verificationCodeSent, setVerificationCodeSent] = useState(false);
+  const [verificationCodeSent, setVerificationCodeSentFlag] = useState(false);
+  const [verificationCodeStage, setVerificationCodeStage] = useState<VerificationCodeStage>('none');
+  const setVerificationCodeSent = useCallback((sent: boolean, stage?: VerificationCodeStage) => {
+    setVerificationCodeSentFlag(sent);
+    setVerificationCodeStage(stage ?? (sent ? 'sent' : 'none'));
+  }, []);
+  const codeRequiredMessage = verificationCodeMessage(verificationCodeStage);
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
   /** Furthest step the user has reached — every step up to it stays navigable. */
@@ -632,7 +639,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     if (!step) return true;
     if (step.id === UPLOAD_VERIFICATION_STAGE && !uploadVerification.verified) {
       toast.error(verificationCodeSent
-        ? VERIFICATION_CODE_REQUIRED_MESSAGE
+        ? codeRequiredMessage
         : 'Please request a verification code and verify your email address before uploading documents.');
       return false;
     }
@@ -648,7 +655,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     // cannot advance until the resolved email is verified. The declarations
     // stage keeps its own check inside validateDeclarations.
     if (step.type !== 'declarations' && isVerificationStageId(step.id) && isEmailVerificationStep(currentStep) && !form.emailVerified) {
-      toast.error(verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
+      toast.error(verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
       return false;
     }
 
@@ -665,7 +672,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             [],
             requireOtp,
             effectiveRequireCaptcha,
-            verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
+            verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
           );
         }
         const useDynamic = config?.declarations && config.declarations.length > 0;
@@ -674,10 +681,10 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             effectiveDeclarations,
             requireOtp,
             effectiveRequireCaptcha,
-            verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
+            verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
           );
         }
-        return validateStep(3, verificationCodeSent ? VERIFICATION_CODE_REQUIRED_MESSAGE : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
+        return validateStep(3, verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
       }
       case 'documents':
         // Validate required document types
@@ -698,7 +705,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       default:
         return true;
     }
-  }, [currentStep, steps, validateStep, validateDocuments, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent]);
+  }, [currentStep, steps, validateStep, validateDocuments, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent, codeRequiredMessage]);
 
   const validateScope = useCallback((): boolean => {
     const errs: Record<string, string> = {};
