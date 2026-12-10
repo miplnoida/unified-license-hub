@@ -659,6 +659,13 @@
       "when": 1796820662059,
       "tag": "0093_keep_application_on_started_form_version",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1796896743604,
+      "tag": "0094_registration_approved_email_portal_fallback",
+      "breakpoints": true
     }
   ]
 }
