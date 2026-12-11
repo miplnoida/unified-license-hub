@@ -17,7 +17,11 @@ export function ReplaceFileButton({ name, onReplace, disabled = false }: {
     pending.current = true;
     setBusy(true);
     try {
-      if (await refuseSameDocumentReplacement(name, file.name)) return;
+      if (await refuseSameDocumentReplacement(name, file.name, () => {
+        pending.current = false;
+        setBusy(false);
+        input.current?.click();
+      })) return;
       const validation = validateFile(file);
       if (!validation.valid) throw new Error(validation.error);
       const answer = await Swal.fire({
@@ -35,7 +39,7 @@ export function ReplaceFileButton({ name, onReplace, disabled = false }: {
   };
   return <>
     <input ref={input} type="file" className="hidden" accept={ACCEPT_STRING}
-      aria-label={`Replacement file for ${name}`} disabled={disabled || busy}
+      aria-label={`Replacement file for ${name}`} disabled={disabled}
       onChange={event => {
         const file = event.target.files?.[0];
         event.target.value = '';

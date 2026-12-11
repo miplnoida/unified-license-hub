@@ -161,8 +161,8 @@ export default function DocumentStore() {
     const file = e.target.files?.[0];
     if (!file || !replaceTarget || !user) return;
 
-    if (await refuseSameDocumentReplacement(replaceTarget.file_name, file.name)) {
-      e.target.value = '';
+    e.target.value = '';
+    if (await refuseSameDocumentReplacement(replaceTarget.file_name, file.name, () => replaceInputRef.current?.click())) {
       return;
     }
 

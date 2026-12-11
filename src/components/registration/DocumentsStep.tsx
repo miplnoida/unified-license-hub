@@ -112,8 +112,8 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (existingDoc && replaceMode && await refuseSameDocumentReplacement(existingDoc.name, file.name)) {
-      if (fileInputRef.current) fileInputRef.current.value = '';
+    e.target.value = '';
+    if (existingDoc && replaceMode && await refuseSameDocumentReplacement(existingDoc.name, file.name, () => fileInputRef.current?.click())) {
       return;
     }
 

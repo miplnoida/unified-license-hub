@@ -26,6 +26,35 @@ beforeEach(() => {
   mocks.detach.mockReturnValue({ data: [{ id: 'original' }], error: null });
 });
 describe('supporting document replacement', () => {
+  it('opens an enabled picker directly from the warning confirmation and accepts a different file', async () => {
+    const replace = vi.fn().mockResolvedValue(undefined);
+    render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);
+    const chooser = screen.getByLabelText('Replacement file for Original.pdf');
+    const click = vi.spyOn(chooser, 'click');
+    mocks.confirm.mockImplementationOnce(async options => {
+      expect(chooser).toBeEnabled();
+      options.preConfirm();
+      expect(click).toHaveBeenCalledOnce();
+      return { isConfirmed: true };
+    });
+    fireEvent.change(chooser, { target: { files: [new File(['original'], 'Original.pdf', { type: 'application/pdf' })] } });
+    await waitFor(() => expect(click).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Replace Original.pdf' })).toBeEnabled());
+    expect(replace).not.toHaveBeenCalled();
+    fireEvent.change(chooser, { target: { files: [file] } });
+    await waitFor(() => expect(replace).toHaveBeenCalledExactlyOnceWith(file));
+  });
+  it('does not reopen the picker when the warning is dismissed', async () => {
+    mocks.confirm.mockResolvedValueOnce({ isConfirmed: false });
+    const replace = vi.fn();
+    render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);
+    const chooser = screen.getByLabelText('Replacement file for Original.pdf');
+    const click = vi.spyOn(chooser, 'click');
+    fireEvent.change(chooser, { target: { files: [new File(['original'], 'Original.pdf', { type: 'application/pdf' })] } });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Replace Original.pdf' })).toBeEnabled());
+    expect(click).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+  });
   it.each(['Original.pdf', 'ORIGINAL.PDF', ' original.pdf '])('blocks the same replacement filename %s without uploading', async name => {
     const replace = vi.fn();
     render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);

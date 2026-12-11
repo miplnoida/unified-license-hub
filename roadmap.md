@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Same-name supporting-document replacement (2026-12-11)
+- [x] Wire the warning's Choose a different file button directly to an enabled picker across shared replacement, registration and Document Store. 54 replacement/upload/removal tests passed; browser shared-control check confirms warning → native picker → different file → confirmation, Cancel retains the original and confirmed replacement runs once, with no runtime errors. Signed-in application navigation still redirects to Sign In; genuine records unchanged.
 - [x] Refuse a replacement matching the original filename, case-insensitively, with a warning; leave different-name replacement and permissions unchanged.
 - [x] 61 replacement/upload/registration regressions passed; browser checked same-name and uppercase rejection, original retained, Cancel and different-name replacement; preview build OK. Code-read audit covers shared application lists, Registration and Document Store (`.lovable/reviews/files/same-name-replacement-2026-12-11.md`).
 - [ ] Signed-in live replacement remains blocked pending an approved existing synthetic applicant session; do not modify genuine records.
