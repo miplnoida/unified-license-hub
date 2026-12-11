@@ -2,7 +2,7 @@
 
 ## Working Regulator on other admin pages (2026-12-11)
 - [x] Review of 13 pages: `.lovable/reviews/working-regulator-other-pages-2026-12-11.md`.
-- [ ] Removal (waits on owner choice of scope).
+- [x] Owner decision: leave the 13 pages as they are; no removal.
 
 ## Approval Workflows regulator banner (2026-12-11)
 - [x] Remove banner; require an explicit authorised regulator in New Workflow and preserve list scope and existing ownership.
