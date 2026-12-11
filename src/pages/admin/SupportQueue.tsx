@@ -8,6 +8,7 @@
  * assignment and priority change is recorded in `support_ticket_audit` by
  * database triggers.
  */
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useEffect, useMemo, useState } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { GuardedButton } from '@/components/auth/GuardedButton';
@@ -136,10 +137,10 @@ export default function SupportQueue() {
     if (!internalNote) toast.success('Reply sent to the requester.');
   };
 
-  const openAttachment = async (path: string) => {
+  const loadAttachment = async (path: string): Promise<string> => {
     const { data, error } = await accessCheckedFileUrl('support-attachments', path);
-    if (error || !data?.signedUrl) { toast.error('Could not open that file.'); return; }
-    window.open(data.signedUrl, '_blank', 'noopener');
+    if (error || !data?.signedUrl) throw new Error('Could not open that file.');
+    return data.signedUrl;
   };
 
   const staffName = (id: string | null) => {
@@ -311,13 +312,10 @@ export default function SupportQueue() {
                     <div className="space-y-1">
                       <p className="text-xs font-semibold uppercase text-muted-foreground">Attachments</p>
                       {(files[t.id] || []).map((a) => (
-                        <button
-                          key={a.id} type="button"
-                          className="flex items-center gap-2 text-xs text-primary hover:underline"
-                          onClick={() => openAttachment(a.storage_path)}
-                        >
-                          <Paperclip className="h-3 w-3" />{a.file_name}
-                        </button>
+                        <div key={a.id} className="flex items-center gap-2">
+                    <Paperclip className="h-3 w-3 shrink-0 text-muted-foreground" />
+                    <FileReviewActions file={{ name: a.file_name, path: a.storage_path }} load={() => loadAttachment(a.storage_path)} nameClassName="text-xs font-normal" buttonClassName="h-6 w-6" iconClassName="h-3 w-3" className="flex-1" />
+                  </div>
                       ))}
                     </div>
                   )}

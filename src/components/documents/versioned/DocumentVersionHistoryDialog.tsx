@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -48,19 +49,14 @@ export function DocumentVersionHistoryDialog({
       .finally(() => setLoading(false));
   }, [open, groupId]);
 
-  const handleDownload = async (v: DocumentVersionRow) => {
+  const loadVersion = async (v: DocumentVersionRow): Promise<string> => {
     const url = await getVersionSignedUrl(v);
-    if (!url) {
-      toast.error('Unable to generate download link');
-      return;
-    }
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = v.file?.file_name || `version-${v.version}`;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.click();
+    if (!url) throw new Error('This file is not available.');
+    return url;
   };
+  const versionFile = (v: DocumentVersionRow) => ({
+    name: v.file?.file_name || `version-${v.version}`, type: v.file?.mime_type, path: v.file?.file_path,
+  });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -91,9 +87,7 @@ export function DocumentVersionHistoryDialog({
                         <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium truncate">
-                              {v.file?.file_name || `version ${v.version}`}
-                            </span>
+<FileReviewActions parts={['name']} file={versionFile(v)} load={() => loadVersion(v)} className="min-w-0 flex" />
                             <Badge variant={v.id === currentVersionId ? 'default' : 'secondary'}>
                               v{v.version}
                               {v.id === currentVersionId ? ' · current' : ''}
@@ -110,10 +104,7 @@ export function DocumentVersionHistoryDialog({
                           )}
                         </div>
                       </div>
-                      <Button data-rbac="settings.view" variant="outline" size="sm" onClick={() => handleDownload(v)}>
-                        <Download className="h-4 w-4 mr-1" />
-                        Download
-                      </Button>
+                      <FileReviewActions parts={['hint', 'actions']} file={versionFile(v)} load={() => loadVersion(v)} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />
                     </div>
                   ))}
                 </div>

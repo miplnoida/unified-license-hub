@@ -13,6 +13,7 @@
  * minimums, deadline recomputation and audit server-side. Decisions are taken
  * through the governed reason dialog, never a browser prompt.
  */
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useRef, useState } from 'react';
 import { Download, FileUp, Loader2, Paperclip } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -179,10 +180,10 @@ export function FilingLifecyclePanel({
     }
   };
 
-  const download = async (path: string) => {
+  const loadEvidenceFile = async (path: string): Promise<string> => {
     const { url, error } = await getSignedUrl(path);
-    if (!url) { toast.error(error ?? 'The document could not be opened.'); return; }
-    window.open(url, '_blank', 'noopener,noreferrer');
+    if (!url) throw new Error(error ?? 'The document could not be opened.');
+    return url;
   };
 
   const withdrawEvi = (e: { id: string; document_name: string }) => setDecision({
@@ -374,7 +375,7 @@ export function FilingLifecyclePanel({
               <TableBody>
                 {evidence.map((e) => (
                   <TableRow key={e.id}>
-                    <TableCell>{e.document_name}</TableCell>
+                    <TableCell><FileReviewActions parts={['name', 'hint']} file={{ name: e.document_name, type: (e as { file_type?: string | null }).file_type, path: e.storage_path }} load={() => loadEvidenceFile(e.storage_path)} nameClassName="font-normal" /></TableCell>
                     <TableCell className="font-mono text-xs">{e.return_filing_version_id.slice(0, 8)}</TableCell>
                     <TableCell className="whitespace-nowrap">{formatDateTime(e.uploaded_at)}</TableCell>
                     <TableCell>
@@ -383,9 +384,7 @@ export function FilingLifecyclePanel({
                         : <Badge variant="outline">Current</Badge>}
                     </TableCell>
                     <TableCell className="space-x-2 whitespace-nowrap text-right">
-                      <Button size="sm" variant="ghost" onClick={() => download(e.storage_path)}>
-                        <Download className="mr-1 h-4 w-4" />Open
-                      </Button>
+<FileReviewActions parts={['actions']} file={{ name: e.document_name, type: (e as { file_type?: string | null }).file_type, path: e.storage_path }} load={() => loadEvidenceFile(e.storage_path)} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />
                       {!regulator && canAct && !e.withdrawn_at && (
                         <GuardedButton module="returns_management" action="submit" size="sm" variant="outline"
                           onClick={() => withdrawEvi(e)}>Withdraw</GuardedButton>

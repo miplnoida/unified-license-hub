@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,7 +12,7 @@ import { Loader2, PlayCircle, ShieldAlert, ShieldOff, Sparkles, CheckCircle2, He
 import { OverrideReasonDialog } from '@/components/audit/OverrideReasonDialog';
 import { logFpAction } from '@/lib/fpAudit';
 import { fpFindingDisposition, fpFindingSetEvidence, fpFindingSetFalsePositive } from '@/lib/fpGovernedOps';
-import { normalizeFpEvidence, fpEvidenceDisplayName, openFpEvidenceFile, uploadFpEvidence } from '@/lib/fpEvidence';
+import { normalizeFpEvidence, fpEvidenceDisplayName, loadFpEvidenceFile, uploadFpEvidence } from '@/lib/fpEvidence';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 
@@ -330,9 +331,7 @@ export function FpScreeningPanel({ individualId, assessmentId, scopeToAssessment
                         <div className="text-xs font-medium mb-1">Evidence ({evidence.length})</div>
                         {evidence.map((e, i) => (
                           <div key={i} className="text-xs flex items-center gap-2">
-                            <button type="button" className="text-blue-700 underline" onClick={() => openFpEvidenceFile(e.path)}>
-                              {fpEvidenceDisplayName(e)}
-                            </button>
+<FileReviewActions file={{ name: fpEvidenceDisplayName(e), path: e.path }} load={() => loadFpEvidenceFile(e.path)} nameClassName="text-xs font-normal" buttonClassName="h-6 w-6" iconClassName="h-3 w-3" />
                             <span className="text-muted-foreground">{e.uploaded_at ? new Date(e.uploaded_at).toLocaleString() : ''}</span>
                           </div>
                         ))}

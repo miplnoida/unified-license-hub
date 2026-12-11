@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -57,20 +58,16 @@ export function DocumentGroupList({ entityType, entityId, documentTypeOptions, r
     load();
   }, [load]);
 
-  const handleDownloadCurrent = async (g: GroupWithCurrent) => {
-    if (!g.current) return;
-    const url = await getVersionSignedUrl(g.current);
-    if (!url) {
-      toast.error('Unable to generate download link');
-      return;
-    }
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = g.current.file?.file_name || g.display_name || 'document';
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.click();
+  const loadCurrent = async (g: GroupWithCurrent): Promise<string> => {
+    const url = g.current ? await getVersionSignedUrl(g.current) : null;
+    if (!url) throw new Error('This file is not available.');
+    return url;
   };
+  const currentFile = (g: GroupWithCurrent) => ({
+    name: g.current?.file?.file_name || g.display_name || 'document',
+    type: g.current?.file?.mime_type,
+    path: g.current?.file?.file_path,
+  });
 
   return (
     <div className="space-y-4">
@@ -105,9 +102,13 @@ export function DocumentGroupList({ entityType, entityId, documentTypeOptions, r
                 <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium truncate">
-                      {g.display_name || g.current?.file?.file_name || '—'}
-                    </span>
+{g.current ? (
+                      <FileReviewActions parts={['name']} file={currentFile(g)} load={() => loadCurrent(g)} className="min-w-0 flex">
+                        {g.display_name || g.current?.file?.file_name || '—'}
+                      </FileReviewActions>
+                    ) : (
+                      <span className="text-sm font-medium truncate">{g.display_name || '—'}</span>
+                    )}
                     <Badge variant="secondary">{g.document_type}</Badge>
                     {g.current && <Badge>v{g.current.version}</Badge>}
                   </div>
@@ -118,10 +119,7 @@ export function DocumentGroupList({ entityType, entityId, documentTypeOptions, r
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Button data-rbac="settings.view" variant="outline" size="sm" onClick={() => handleDownloadCurrent(g)}>
-                  <Download className="h-4 w-4 mr-1" />
-                  Download
-                </Button>
+                {g.current && <FileReviewActions parts={['hint', 'actions']} file={currentFile(g)} load={() => loadCurrent(g)} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />}
                 <Button variant="outline" size="sm" onClick={() => setHistoryGroup(g)}>
                   <History className="h-4 w-4 mr-1" />
                   History

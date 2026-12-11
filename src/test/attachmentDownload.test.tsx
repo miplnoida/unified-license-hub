@@ -20,7 +20,7 @@ describe('attachment download versus preview', () => {
     const blob = new Blob(['document']);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, blob: async () => blob }));
     render(<AttachmentDisplay value={{ name: 'document.pdf', url: 'https://storage.example.com/document.pdf' }} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Download attachment document.pdf' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download document.pdf' }));
     await waitFor(() => expect(mocks.save).toHaveBeenCalledWith(blob, 'document.pdf'));
   });
 
@@ -29,12 +29,16 @@ describe('attachment download versus preview', () => {
     mocks.access.mockResolvedValue({ data: { signedUrl: 'blob:proof' } });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, blob: async () => blob }));
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:preview'), revokeObjectURL: vi.fn() }));
     render(<PaymentAttachments paymentId="payment-1" readOnly />);
     fireEvent.click(await screen.findByTitle('Download'));
     await waitFor(() => expect(mocks.save).toHaveBeenCalledWith(blob, 'proof.png'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Preview proof.png' }));
+    const image = await screen.findByRole('img', { name: 'proof.png' });
+    expect(image.getAttribute('src')).toBe('blob:preview');
+    expect(mocks.access).toHaveBeenCalledTimes(2);
     expect(open).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTitle('Preview'));
-    await waitFor(() => expect(open).toHaveBeenCalledWith('blob:proof', '_blank'));
     open.mockRestore();
   });
 });

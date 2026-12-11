@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { accessCheckedFileUrl, saveBlobAs } from '@/lib/accessCheckedFile';
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { Button } from '@/components/ui/button';
-import { Eye, Download, FileText, History, Loader2 } from 'lucide-react';
+import { FileText, History } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { signRegistrationFile } from '@/lib/registrationFileAccess';
-import { toast } from 'sonner';
 import { DocumentVersionHistoryDialog } from '@/components/documents/versioned/DocumentVersionHistoryDialog';
 
 export type NormalizedAttachment = {
@@ -116,52 +115,24 @@ async function resolveVersionedFilePath(att: NormalizedAttachment): Promise<stri
   }
 }
 
-async function resolveSignedUrl(att: NormalizedAttachment): Promise<string | null> {
-  let path = att.path || null;
-  if (!path) path = await resolveVersionedFilePath(att);
-  if (path) {
-    for (const bucket of ['secure-documents', 'documents']) {
-      const { data } = await accessCheckedFileUrl(bucket, path);
-      if (data?.signedUrl) return data.signedUrl;
-    }
-    const viaCapability = await signRegistrationFile(path, 300);
-    if (viaCapability) return viaCapability;
-  }
-  if (att.viewUrl) return att.viewUrl;
-  return null;
-}
-
-async function downloadFile(att: NormalizedAttachment): Promise<void> {
+/** Bytes of the stored file, read with the caller's own rights on every open. */
+async function loadAttachmentFile(att: NormalizedAttachment): Promise<Blob | string> {
   let path = att.path || null;
   if (!path) path = await resolveVersionedFilePath(att);
   if (path) {
     for (const bucket of ['secure-documents', 'documents']) {
       const { data } = await supabase.storage.from(bucket).download(path);
-      if (data) {
-        saveBlobAs(data, att.name);
-        return;
-      }
+      if (data) return data;
     }
     const viaCapability = await signRegistrationFile(path, 300);
-    if (viaCapability) {
-      const response = await fetch(viaCapability);
-      if (!response.ok) throw new Error('File not available');
-      saveBlobAs(await response.blob(), att.name);
-      return;
-    }
+    if (viaCapability) return viaCapability;
   }
   const url = att.downloadUrl || att.viewUrl;
-  if (url) {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('File not available');
-    saveBlobAs(await response.blob(), att.name);
-    return;
-  }
-  throw new Error('No download URL');
+  if (url) return url;
+  throw new Error('This file is not available.');
 }
 
 function AttachmentRow({ att }: { att: NormalizedAttachment }) {
-  const [busy, setBusy] = useState<'view' | 'download' | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const canAct = !!(att.path || att.viewUrl || att.downloadUrl || att.groupId || att.versionId);
   const sizeLabel = att.size
@@ -170,37 +141,13 @@ function AttachmentRow({ att }: { att: NormalizedAttachment }) {
       : `${(att.size / (1024 * 1024)).toFixed(1)} MB`
     : null;
 
-  const handleView = async () => {
-    setBusy('view');
-    try {
-      const url = await resolveSignedUrl(att);
-      if (!url) {
-        toast.error('Preview not available');
-        return;
-      }
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch {
-      toast.error('Preview not available');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const handleDownload = async () => {
-    setBusy('download');
-    try {
-      await downloadFile(att);
-    } catch {
-      toast.error('Download not available');
-    } finally {
-      setBusy(null);
-    }
-  };
+  const file = { name: att.name, type: att.type, path: att.path || att.downloadUrl || att.viewUrl };
+  const load = () => loadAttachmentFile(att);
 
   return (
     <div className="flex items-center gap-2 rounded-md border bg-muted/30 px-2 py-1.5">
       <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-      <span className="text-sm truncate flex-1 min-w-0" title={att.name}>{att.name}</span>
+      <FileReviewActions parts={['name', 'hint']} file={file} load={load} disabled={!canAct} className="flex-1" nameClassName="font-normal" />
       {sizeLabel && (
         <span className="text-[10px] text-muted-foreground shrink-0">{sizeLabel}</span>
       )}
@@ -212,30 +159,7 @@ function AttachmentRow({ att }: { att: NormalizedAttachment }) {
           v{att.version}
         </span>
       )}
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="h-7 w-7"
-        disabled={!canAct || busy !== null}
-        onClick={handleView}
-        aria-label={`View attachment ${att.name}`}
-        title={canAct ? 'View' : 'Preview not available'}
-      >
-        {busy === 'view' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="h-7 w-7"
-        disabled={!canAct || busy !== null}
-        onClick={handleDownload}
-        aria-label={`Download attachment ${att.name}`}
-        title={canAct ? 'Download' : 'Download not available'}
-      >
-        {busy === 'download' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-      </Button>
+      <FileReviewActions parts={['actions']} file={file} load={load} disabled={!canAct} />
       {att.groupId && (
         <>
           <Button

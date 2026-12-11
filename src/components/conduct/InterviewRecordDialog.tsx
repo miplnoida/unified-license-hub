@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -388,10 +389,10 @@ function DocumentsSection({ interview, investigationId, entityId }: {
     }
   };
 
-  const view = async (bucket: string | null, path: string | null) => {
+  const loadFile = async (bucket: string | null, path: string | null): Promise<string> => {
     const url = await signedInterviewFileUrl(bucket, path);
-    if (!url) { toast.error('Could not generate download link'); return; }
-    window.open(url, '_blank', 'noopener');
+    if (!url) throw new Error('This file is not available.');
+    return url;
   };
 
   return (
@@ -424,9 +425,7 @@ function DocumentsSection({ interview, investigationId, entityId }: {
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</TableCell>
                 <TableCell className="text-right space-x-1">
-                  <Button size="sm" variant="ghost" onClick={() => view(a.storage_bucket, a.file_url)} disabled={!a.file_url}>
-                    <Eye className="h-3.5 w-3.5" />
-                  </Button>
+{a.file_url && <FileReviewActions parts={['hint', 'actions']} file={{ name: a.file_name || a.title, type: (a as { mime_type?: string | null }).mime_type, path: a.file_url }} load={() => loadFile(a.storage_bucket, a.file_url)} />}
                   {a.evidence_id ? (
                     <Badge variant="outline" className="text-[10px]">In evidence</Badge>
                   ) : (

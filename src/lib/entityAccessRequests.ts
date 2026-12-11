@@ -46,10 +46,17 @@ export async function uploadAccessFile(entityId: string, file: File): Promise<st
   return path;
 }
 
-export async function openAccessFile(path: string) {
+/** In-page address for a request file the caller may read; throws when refused or missing. */
+export async function loadAccessFile(path: string): Promise<string> {
   const { data, error } = await accessCheckedFileUrl(ACCESS_BUCKET, path);
-  if (error) throw new Error(error.message);
-  window.open(data.signedUrl, '_blank', 'noopener');
+  if (error || !data?.signedUrl) throw new Error(error?.message || 'This file is not available.');
+  return data.signedUrl;
+}
+
+/** Original file name kept in a request file's storage path. */
+export function accessFileName(path: string): string {
+  const last = (path || '').split('/').pop() || 'document';
+  return last.replace(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i, '');
 }
 
 export async function listAccessRequests(entityId?: string): Promise<AccessRequest[]> {

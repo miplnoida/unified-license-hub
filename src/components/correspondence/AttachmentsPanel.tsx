@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -38,15 +39,6 @@ export function AttachmentsPanel({
     }
   };
 
-  const download = async (path: string) => {
-    try {
-      const url = await getCorrespondenceFileUrl(path);
-      window.open(url, '_blank', 'noopener');
-    } catch (e: any) {
-      toast.error(e?.message ?? 'Could not open file');
-    }
-  };
-
   return (
     <div className="space-y-3">
       {attachments.length === 0 && <p className="text-sm text-muted-foreground">No attachments on this thread.</p>}
@@ -56,16 +48,14 @@ export function AttachmentsPanel({
             <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-medium truncate">{a.file_name}</span>
+                <FileReviewActions parts={['name']} file={{ name: a.file_name, type: (a as { mime_type?: string | null }).mime_type, path: a.storage_path }} load={() => getCorrespondenceFileUrl(a.storage_path)} className="min-w-0 flex" />
                 <Badge variant="secondary" className="text-[10px]">v{a.version}</Badge>
               </div>
               <div className="text-xs text-muted-foreground">
                 {a.size_kb} KB · uploaded by {a.uploaded_by_name ?? 'Unknown'} · {format(new Date(a.created_at), 'PPp')}
               </div>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => download(a.storage_path)}>
-              <Download className="h-3.5 w-3.5" />
-            </Button>
+            <FileReviewActions parts={['hint', 'actions']} file={{ name: a.file_name, type: (a as { mime_type?: string | null }).mime_type, path: a.storage_path }} load={() => getCorrespondenceFileUrl(a.storage_path)} />
           </li>
         ))}
       </ul>

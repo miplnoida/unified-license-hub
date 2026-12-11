@@ -24,7 +24,7 @@ describe('Supporting Documents download', () => {
     const fetchFile = vi.fn().mockResolvedValue({ ok: true, blob: async () => blob });
     vi.stubGlobal('fetch', fetchFile);
     renderDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download certificate.pdf' }));
     await waitFor(() => expect(mocks.save).toHaveBeenCalledWith(blob, 'certificate.pdf'));
     expect(mocks.sign).toHaveBeenCalledWith('registrations/controlled/certificate.pdf', 300);
     expect(fetchFile).toHaveBeenCalledWith('blob:authorized-file');
@@ -35,7 +35,7 @@ describe('Supporting Documents download', () => {
     const fetchFile = vi.fn();
     vi.stubGlobal('fetch', fetchFile);
     renderDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download certificate.pdf' }));
     await waitFor(() => expect(mocks.error).toHaveBeenCalled());
     expect(fetchFile).not.toHaveBeenCalled();
     expect(mocks.save).not.toHaveBeenCalled();
@@ -45,7 +45,7 @@ describe('Supporting Documents download', () => {
     mocks.sign.mockResolvedValue('blob:authorized-file');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     renderDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download certificate.pdf' }));
     await waitFor(() => expect(mocks.error).toHaveBeenCalled());
     expect(mocks.save).not.toHaveBeenCalled();
   });

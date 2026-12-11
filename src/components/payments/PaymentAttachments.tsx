@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { accessCheckedFileUrl, saveBlobAs } from '@/lib/accessCheckedFile';
+import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
+import { formatDateOnly } from '@/lib/datetime';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -101,23 +103,11 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
     e.target.value = '';
   };
 
-  const handleDownload = async (att: Attachment, preview = false) => {
-    try {
+  /** Access is re-checked by the storage rule on every open. */
+  const loadFile = async (att: Attachment): Promise<string> => {
     const { data, error } = await accessCheckedFileUrl(att.bucket_name, att.file_path);
-    if (error || !data?.signedUrl) {
-      toast.error('Failed to generate download link');
-      return;
-    }
-    if (preview) {
-      window.open(data.signedUrl, '_blank');
-      return;
-    }
-    const response = await fetch(data.signedUrl);
-    if (!response.ok) throw new Error('File not available');
-    saveBlobAs(await response.blob(), att.file_name);
-    } catch {
-      toast.error('Download not available');
-    }
+    if (error || !data?.signedUrl) throw new Error('This file is not available.');
+    return data.signedUrl;
   };
 
   const handleDelete = async (att: Attachment) => {
@@ -168,18 +158,19 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
             <div key={att.id} className="flex items-center gap-3 rounded-md border p-2.5 text-sm">
               <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{att.file_name}</p>
-                <p className="text-xs text-muted-foreground">{formatSize(att.file_size)} · {new Date(att.created_at).toLocaleDateString()}</p>
+                <FileReviewActions
+                  parts={['name', 'hint']}
+                  file={{ name: att.file_name, type: att.mime_type, path: att.file_path }}
+                  load={() => loadFile(att)}
+                />
+                <p className="text-xs text-muted-foreground">{formatSize(att.file_size)} · {formatDateOnly(att.created_at)}</p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDownload(att)} title="Download">
-                  <Download className="h-3.5 w-3.5" />
-                </Button>
-                {att.mime_type.startsWith('image/') && (
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDownload(att, true)} title="Preview">
-                    <Eye className="h-3.5 w-3.5" />
-                  </Button>
-                )}
+                <FileReviewActions
+                  parts={['actions']}
+                  file={{ name: att.file_name, type: att.mime_type, path: att.file_path }}
+                  load={() => loadFile(att)}
+                />
                 {!readOnly && att.uploaded_by === user?.id && (
                   <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleDelete(att)} title="Delete">
                     <Trash2 className="h-3.5 w-3.5" />

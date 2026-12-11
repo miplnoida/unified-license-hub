@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
 
-const access = vi.hoisted(() => ({ path: vi.fn(), refresh: vi.fn(), error: vi.fn(), pdf: vi.fn() }));
+const access = vi.hoisted(() => ({ path: vi.fn(), refresh: vi.fn(), error: vi.fn(), pdf: vi.fn(), save: vi.fn(), fetch: vi.fn() }));
+vi.mock('@/lib/accessCheckedFile', async (original) => ({ ...await original<typeof import('@/lib/accessCheckedFile')>(), saveBlobAs: access.save }));
 vi.mock('@/components/documents/PdfDocumentPreview', () => ({ PdfDocumentPreview: ({ url }: { url: string }) => { access.pdf(url); return null; } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: access.error, success: vi.fn() }) }));
@@ -28,6 +29,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   access.path.mockResolvedValue('officers/current-version');
   access.refresh.mockResolvedValue('blob:http://localhost/authorized-file');
+  access.fetch.mockResolvedValue({ ok: true, blob: async () => new Blob(['stored bytes']) });
+  vi.stubGlobal('fetch', access.fetch);
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:preview'), revokeObjectURL: vi.fn() }));
 });
 
 describe('form attachment access and delivery', () => {
@@ -35,9 +39,10 @@ describe('form attachment access and delivery', () => {
     renderAttachment('xlsx', multiple);
     fireEvent.click(screen.getByRole('button', { name: 'Download officers.xlsx' }));
     await waitFor(() => expect(access.refresh).toHaveBeenCalledWith('officers/current-version'));
-    const link = await screen.findByRole('link');
-    expect(link.getAttribute('href')).toBe('blob:http://localhost/authorized-file');
-    expect(link.getAttribute('download')).toBe('officers.xlsx');
+    await waitFor(() => expect(access.save).toHaveBeenCalledWith(expect.any(Blob), 'officers.xlsx'));
+    expect(access.fetch).toHaveBeenCalledWith('blob:http://localhost/authorized-file');
+    expect(screen.queryByRole('button', { name: 'Preview officers.xlsx' })).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(access.path).toHaveBeenCalledWith(expect.objectContaining({ versionId: 'version-1' }));
   });
   it('does not fall back to a cached URL when the stored file access is refused', async () => {
@@ -46,12 +51,15 @@ describe('form attachment access and delivery', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Download officers.docx' }));
     await waitFor(() => expect(access.error).toHaveBeenCalled());
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByRole('link')).toBeNull();
+    expect(access.save).not.toHaveBeenCalled();
+    expect(access.fetch).not.toHaveBeenCalled();
   });
   it('retains fresh access checks for PDF previews', async () => {
     renderAttachment('pdf', false);
     fireEvent.click(screen.getByRole('button', { name: 'Preview officers.pdf' }));
     await waitFor(() => expect(access.refresh).toHaveBeenCalledWith('officers/current-version'));
-    await waitFor(() => expect(access.pdf).toHaveBeenCalledWith('blob:http://localhost/authorized-file'));
+    await waitFor(() => expect(access.pdf).toHaveBeenCalledWith('blob:preview'));
+    expect(access.fetch).toHaveBeenCalledWith('blob:http://localhost/authorized-file');
+    expect(screen.getByRole('button', { name: 'Download officers.pdf', hidden: true })).toBeTruthy();
   });
 });

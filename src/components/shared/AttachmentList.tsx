@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { File, Download, Loader2, Paperclip, Eye } from 'lucide-react';
-import { toast } from 'sonner';
+import { File, Loader2, Paperclip } from 'lucide-react';
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
+import { formatDateOnly } from '@/lib/datetime';
 
 interface Attachment {
   id: string;
@@ -50,7 +50,6 @@ export function AttachmentList({
 }: AttachmentListProps) {
   const [items, setItems] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,47 +98,14 @@ export function AttachmentList({
     };
   }, [entityType, entityId, includeFormFields]);
 
-  const handleDownload = async (att: Attachment) => {
-    setDownloadingId(att.id);
-    try {
-      const primary = att.source === 'file_uploads' ? 'secure-documents' : 'documents';
-      const fallback = primary === 'secure-documents' ? 'documents' : 'secure-documents';
-      let res = await supabase.storage.from(primary).download(att.file_path);
-      if (res.error || !res.data) {
-        res = await supabase.storage.from(fallback).download(att.file_path);
-      }
-      if (res.error || !res.data) {
-        toast.error('Download failed: ' + (res.error?.message || 'File not found'));
-        return;
-      }
-      const url = URL.createObjectURL(res.data);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = att.file_name;
-      a.click();
-      URL.revokeObjectURL(url);
-    } finally {
-      setDownloadingId(null);
-    }
-  };
-
-  const handleView = async (att: Attachment) => {
-    setDownloadingId(att.id);
-    try {
-      const primary = att.source === 'file_uploads' ? 'secure-documents' : 'documents';
-      const fallback = primary === 'secure-documents' ? 'documents' : 'secure-documents';
-      let signed = await accessCheckedFileUrl(primary, att.file_path);
-      if (signed.error || !signed.data?.signedUrl) {
-        signed = await accessCheckedFileUrl(fallback, att.file_path);
-      }
-      if (signed.error || !signed.data?.signedUrl) {
-        toast.error('Unable to open file: ' + (signed.error?.message || 'File not found'));
-        return;
-      }
-      window.open(signed.data.signedUrl, '_blank', 'noopener,noreferrer');
-    } finally {
-      setDownloadingId(null);
-    }
+  /** Reads the file with the signed-in user's own rights on every click. */
+  const loadFile = async (att: Attachment): Promise<Blob> => {
+    const primary = att.source === 'file_uploads' ? 'secure-documents' : 'documents';
+    const fallback = primary === 'secure-documents' ? 'documents' : 'secure-documents';
+    let res = await supabase.storage.from(primary).download(att.file_path);
+    if (res.error || !res.data) res = await supabase.storage.from(fallback).download(att.file_path);
+    if (res.error || !res.data) throw new Error('Unable to open file: ' + (res.error?.message || 'File not found'));
+    return res.data;
   };
 
   if (loading) {
@@ -171,41 +137,24 @@ export function AttachmentList({
           >
             <File className="h-5 w-5 text-muted-foreground shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{att.file_name}</p>
+              <FileReviewActions
+                parts={['name', 'hint']}
+                file={{ name: att.file_name, type: att.mime_type, path: att.file_path }}
+                load={() => loadFile(att)}
+              />
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span>{formatFileSize(att.file_size)}</span>
                 <span>·</span>
-                <span>{new Date(att.created_at).toLocaleDateString()}</span>
+                <span>{formatDateOnly(att.created_at)}</span>
               </div>
             </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                onClick={() => handleView(att)}
-                disabled={downloadingId === att.id}
-                aria-label={`View ${att.file_name}`}
-                title="View in new tab"
-              >
-                <Eye className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                onClick={() => handleDownload(att)}
-                disabled={downloadingId === att.id}
-                aria-label={`Download ${att.file_name}`}
-                title="Download"
-              >
-                {downloadingId === att.id ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
+            <FileReviewActions
+              parts={['actions']}
+              file={{ name: att.file_name, type: att.mime_type, path: att.file_path }}
+              load={() => loadFile(att)}
+              buttonClassName="h-8 w-8"
+              iconClassName="h-4 w-4"
+            />
           </div>
         ))}
       </div>

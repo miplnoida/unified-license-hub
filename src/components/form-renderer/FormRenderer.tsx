@@ -31,7 +31,6 @@ import { evaluateFormula } from '@/lib/safeEval';
 import { uploadFormFile, deleteFormFile, refreshFormFileUrl, resolveFormFileStoragePath, type FormFileData } from '@/lib/formFileUpload';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { DocumentVersionHistoryDialog } from '@/components/documents/versioned/DocumentVersionHistoryDialog';
-import { PdfDocumentPreview } from '@/components/documents/PdfDocumentPreview';
 import { History } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -43,7 +42,7 @@ import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
 import { seriesColumn, seriesStarterRows, tableAnswerError } from '@/lib/tableAnswers';
 import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
-import { formDocumentKind } from '@/lib/formDocumentPresentation';
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
 
@@ -246,8 +245,6 @@ export function FormRenderer({
     }
   }, [initialData]);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [previewFile, setPreviewFile] = useState<{ name: string; url: string; type: string } | null>(null);
-  const [previewLoadingKey, setPreviewLoadingKey] = useState<string | null>(null);
   const [uploadingFields, setUploadingFields] = useState<Record<string, boolean>>({});
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -837,32 +834,19 @@ export function FormRenderer({
     updateField(fieldName, list);
   };
 
-  // Handle file preview with fresh signed URL. Versioned uploads store an empty
+  // Loads a stored form file with a fresh access check. Versioned uploads store an empty
   // filePath in form data, so the real storage path is resolved from the
-  // document version / group identifiers before signing.
-  const handleFilePreview = async (fileData: FormFileData & { versionId?: string; groupId?: string }) => {
-    const key = (fileData as any).versionId || fileData.uploadId || (fileData as any).groupId || fileData.filePath || fileData.name;
-    setPreviewLoadingKey(key);
-    try {
-      const path = await resolveFormFileStoragePath(fileData as any);
-      if (path) {
-        const freshUrl = await refreshFormFileUrl(path);
-        if (freshUrl) {
-          setPreviewFile({ name: fileData.name, url: freshUrl, type: fileData.type });
-          return;
-        }
-      }
-      if (!path && fileData.url?.startsWith('blob:')) {
-        setPreviewFile({ name: fileData.name, url: fileData.url, type: fileData.type });
-        return;
-      }
-      toast.error('Unable to open this document — the stored file could not be located.');
-    } catch (e: any) {
-      toast.error(e?.message || 'Unable to open this document');
-    } finally {
-      setPreviewLoadingKey(null);
+  // document version / group identifiers first.
+  const loadFormFile = async (fileData: FormFileData & { versionId?: string; groupId?: string }): Promise<string> => {
+    const path = await resolveFormFileStoragePath(fileData as any);
+    if (path) {
+      const freshUrl = await refreshFormFileUrl(path);
+      if (freshUrl) return freshUrl;
     }
+    if (!path && fileData.url?.startsWith('blob:')) return fileData.url;
+    throw new Error('Unable to open this document — the stored file could not be located.');
   };
+  const formFileRef = (f: any) => ({ name: f.name, type: f.type, path: f.filePath });
 
 
   // Repeatable section helpers
@@ -1100,13 +1084,13 @@ export function FormRenderer({
                   {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </div>
               )}
-              {!readOnly && <p className="text-xs text-muted-foreground">PDFs and images can be previewed. Word and Excel files must be downloaded to view.</p>}
+              {!readOnly && <p className="text-xs text-muted-foreground">Word and Excel files are download only. Other files can be previewed or downloaded.</p>}
               {multiList.length > 0 && (
                 <div className="space-y-1.5">
                   {multiList.map((item: any, idx: number) => (
                     <div key={`${item.uploadId || item.groupId || item.name}-${idx}`} className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30">
                       <FileText className="h-4 w-4 text-primary shrink-0" />
-                      <span className="text-sm truncate flex-1">{item.name}</span>
+                      <FileReviewActions parts={['name', 'hint']} file={formFileRef(item)} load={() => loadFormFile(item)} className="flex-1" nameClassName="font-normal" />
                       <span className="text-xs text-muted-foreground shrink-0">
                         {item.size ? `${(item.size / 1024).toFixed(1)} KB` : ''}
                       </span>
@@ -1115,11 +1099,7 @@ export function FormRenderer({
                           v{item.version}
                         </span>
                       )}
-                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={formDocumentKind(item) === 'download' ? 'Download document' : 'Preview document'} aria-label={`${formDocumentKind(item) === 'download' ? 'Download' : 'Preview'} ${item.name}`} onClick={() => handleFilePreview(item)} disabled={previewLoadingKey === (item.versionId || item.uploadId || item.groupId || item.filePath || item.name)}>
-                        {previewLoadingKey === (item.versionId || item.uploadId || item.groupId || item.filePath || item.name)
-                          ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          : formDocumentKind(item) === 'download' ? <Download className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                      </Button>
+                      <FileReviewActions parts={['actions']} file={formFileRef(item)} load={() => loadFormFile(item)} />
 
                       {item.groupId && (
                         <Button
@@ -1167,11 +1147,11 @@ export function FormRenderer({
                 {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
               </div>
             )}
-            {!readOnly && <p className="text-xs text-muted-foreground">PDFs and images can be previewed. Word and Excel files must be downloaded to view.</p>}
+            {!readOnly && <p className="text-xs text-muted-foreground">Word and Excel files are download only. Other files can be previewed or downloaded.</p>}
             {val && typeof val === 'object' && val.name && (
               <div className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30">
                 <FileText className="h-4 w-4 text-primary shrink-0" />
-                <span className="text-sm truncate flex-1">{val.name}</span>
+                <FileReviewActions parts={['name', 'hint']} file={formFileRef(val)} load={() => loadFormFile(val)} className="flex-1" nameClassName="font-normal" />
                 <span className="text-xs text-muted-foreground shrink-0">
                   {val.size ? `${(val.size / 1024).toFixed(1)} KB` : ''}
                 </span>
@@ -1180,11 +1160,7 @@ export function FormRenderer({
                     v{val.version}
                   </span>
                 )}
-                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={formDocumentKind(val) === 'download' ? 'Download document' : 'Preview document'} aria-label={`${formDocumentKind(val) === 'download' ? 'Download' : 'Preview'} ${val.name}`} onClick={() => handleFilePreview(val)} disabled={previewLoadingKey === (val.versionId || val.uploadId || val.groupId || val.filePath || val.name)}>
-                  {previewLoadingKey === (val.versionId || val.uploadId || val.groupId || val.filePath || val.name)
-                    ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    : formDocumentKind(val) === 'download' ? <Download className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                </Button>
+                <FileReviewActions parts={['actions']} file={formFileRef(val)} load={() => loadFormFile(val)} />
 
                 {val.groupId && (
                   <Button
@@ -1805,31 +1781,6 @@ export function FormRenderer({
       </div>
 
 
-      {/* File Preview Dialog */}
-      <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
-        <DialogContent className="max-w-[95vw] sm:max-w-3xl max-h-[85vh]">
-          <DialogHeader>
-            <DialogTitle className="break-all pr-6">{previewFile?.name}</DialogTitle>
-            <DialogDescription className="sr-only">Document preview and download</DialogDescription>
-          </DialogHeader>
-          <div className="overflow-auto">
-            {previewFile && formDocumentKind(previewFile) === 'image' ? (
-              <img src={previewFile.url} alt={previewFile.name} className="w-full rounded-lg object-contain max-h-[65vh]" />
-            ) : previewFile && formDocumentKind(previewFile) === 'pdf' ? (
-              <PdfDocumentPreview url={previewFile.url} />
-            ) : (
-              <p className="text-center py-6 text-muted-foreground">This document cannot be previewed here. Download it, then open it in Word, Excel or another compatible application.</p>
-            )}
-          </div>
-          {previewFile && (
-            <Button asChild className="justify-self-end">
-              <a href={previewFile.url} download={previewFile.name}>
-                <Download className="h-4 w-4 mr-2" /> Download file
-              </a>
-            </Button>
-          )}
-        </DialogContent>
-      </Dialog>
       <DocumentVersionHistoryDialog
         open={!!historyGroup}
         onOpenChange={(o) => { if (!o) setHistoryGroup(null); }}

@@ -6,14 +6,13 @@ import { formatDateOnly } from '@/lib/datetime';
  * explicit loading / empty / error states. Used for both the applicant and the
  * internal (admin) view so both audiences see the same files.
  */
-import { useState } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { File, Download, Eye, Loader2, Paperclip, AlertTriangle, RefreshCw } from 'lucide-react';
-import { toast } from 'sonner';
+import { File, Loader2, Paperclip, AlertTriangle, RefreshCw } from 'lucide-react';
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import {
   useApplicationDocuments,
   type ApplicationDocumentItem,
@@ -51,39 +50,15 @@ export function ApplicationDocumentsPanel({
   title = 'All Application Documents',
 }: Props) {
   const { items, loading, error, reload } = useApplicationDocuments(applicationId, formsData, refreshKey);
-  const [busyKey, setBusyKey] = useState<string | null>(null);
 
-  const handleOpen = async (doc: ApplicationDocumentItem, download: boolean) => {
-    setBusyKey(doc.key);
-    try {
-      const url = await signedUrlFor(doc);
-      if (!url) {
-        toast.error('Unable to access this file. Please try again.');
-        return;
-      }
-      if (download) {
-        // Signed URLs are cross-origin, so `a.download` alone would navigate
-        // instead of downloading. Fetch the bytes and save them as a blob.
-        const res = await fetch(url);
-        if (!res.ok) {
-          toast.error('Download failed. Please try again.');
-          return;
-        }
-        const blob = await res.blob();
-        const objectUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = objectUrl;
-        a.download = doc.fileName;
-        a.click();
-        URL.revokeObjectURL(objectUrl);
-      } else {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      }
-
-    } finally {
-      setBusyKey(null);
-    }
+  const loadFile = async (doc: ApplicationDocumentItem): Promise<string> => {
+    const url = await signedUrlFor(doc);
+    if (!url) throw new Error('Unable to access this file. Please try again.');
+    return url;
   };
+  const reviewFile = (doc: ApplicationDocumentItem) => ({
+    name: doc.fileName, type: (doc as { mimeType?: string | null }).mimeType, path: doc.storagePath,
+  });
 
   if (loading) {
     return (
@@ -127,7 +102,7 @@ export function ApplicationDocumentsPanel({
             <File className="h-5 w-5 text-muted-foreground shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
-                <p className="text-sm font-medium truncate">{doc.fileName}</p>
+                <FileReviewActions parts={['name']} file={reviewFile(doc)} load={() => loadFile(doc)} className="min-w-0 flex" />
                 {doc.documentType && <Badge variant="secondary">{doc.documentType}</Badge>}
                 {doc.version != null && <Badge>v{doc.version}</Badge>}
               </div>
@@ -141,34 +116,13 @@ export function ApplicationDocumentsPanel({
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                disabled={busyKey === doc.key}
-                onClick={() => handleOpen(doc, false)}
-                aria-label={`View ${doc.fileName}`}
-                title="View in new tab"
-              >
-                <Eye className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                disabled={busyKey === doc.key}
-                onClick={() => handleOpen(doc, true)}
-                aria-label={`Download ${doc.fileName}`}
-                title="Download"
-              >
-                {busyKey === doc.key ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
+            <FileReviewActions
+              parts={['hint', 'actions']}
+              file={reviewFile(doc)}
+              load={() => loadFile(doc)}
+              buttonClassName="h-8 w-8"
+              iconClassName="h-4 w-4"
+            />
           </div>
         ))}
       </div>

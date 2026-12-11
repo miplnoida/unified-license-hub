@@ -1,7 +1,8 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useRef } from 'react';
 import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { Button } from '@/components/ui/button';
-import { Printer, X, Eye } from 'lucide-react';
+import { Printer, X } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
@@ -75,12 +76,12 @@ async function resolveFilePath(att: ComplaintAckAttachment): Promise<string | nu
   return (data as any)?.file_path ?? null;
 }
 
-async function previewAttachment(att: ComplaintAckAttachment) {
+async function loadAttachment(att: ComplaintAckAttachment): Promise<string> {
   const path = await resolveFilePath(att);
-  if (!path) { toast.error('Attachment not available'); return; }
+  if (!path) throw new Error('Attachment not available');
   const { url, error } = await getSignedUrl(path, 300);
-  if (!url) { toast.error(error || 'Unable to open attachment'); return; }
-  window.open(url, '_blank', 'noopener');
+  if (!url) throw new Error(error || 'Unable to open attachment');
+  return url;
 }
 
 /**
@@ -196,15 +197,14 @@ export function ComplaintAcknowledgement({ open, onOpenChange, complaint, varian
                         return (
                           <li key={i} style={{ padding: '2px 0' }}>
                             {canPreview ? (
-                              <button
-                                type="button"
-                                onClick={() => previewAttachment(a)}
-                                className="inline-flex items-center gap-1.5 text-primary hover:underline"
-                              >
-                                <Eye className="h-3.5 w-3.5" />
-                                <span>{a.name}</span>
-                                {a.size ? <span className="text-muted-foreground">({formatSize(a.size)})</span> : null}
-                              </button>
+                              <span className="inline-flex items-center gap-1.5 max-w-full">
+                                <FileReviewActions
+                                  file={{ name: a.name, type: (a as { type?: string }).type, path: a.filePath }}
+                                  load={() => loadAttachment(a)}
+                                  nameClassName="font-normal"
+                                />
+                                {a.size ? <span className="text-muted-foreground shrink-0">({formatSize(a.size)})</span> : null}
+                              </span>
                             ) : (
                               <span>
                                 {a.name}

@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { formatDateOnly } from '@/lib/datetime';
 import {
   AccessRequestType, REQUEST_TYPE_LABEL, STATUS_LABEL, listAccessRequests, submitAccessRequest,
-  uploadAccessFile, withdrawAccessRequest, openAccessFile,
+  uploadAccessFile, withdrawAccessRequest, loadAccessFile, accessFileName,
 } from '@/lib/entityAccessRequests';
 
 interface Member { id: string; full_name: string | null; email: string | null; role: string | null; is_primary: boolean | null; status: string }
@@ -66,7 +67,7 @@ export function AccessRequestsPanel({ entityId, members, currentUserEmail }: { e
                   </TableCell>
                   <TableCell>{formatDateOnly(r.submitted_at)}</TableCell>
                   <TableCell className="space-x-1 whitespace-nowrap text-right">
-                    <Button size="sm" variant="ghost" onClick={() => openAccessFile(r.letter_path).catch((e) => toast.error(e.message))}><FileText className="h-4 w-4" /></Button>
+                    <FileReviewActions parts={['actions']} file={{ name: accessFileName(r.letter_path), path: r.letter_path }} load={() => loadAccessFile(r.letter_path)} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />
                     {r.status === 'SUBMITTED' && (
                       <Button data-rbac="licensee_management.edit" size="sm" variant="ghost" onClick={async () => {
                         try { await withdrawAccessRequest(r.id); toast.success('Request withdrawn'); refresh(); } catch (e: any) { toast.error(e.message); }

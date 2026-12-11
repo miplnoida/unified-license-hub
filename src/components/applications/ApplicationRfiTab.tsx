@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { formatDateOnly } from '@/lib/datetime';
 import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -533,8 +534,6 @@ function formatBytes(bytes: number | null): string {
 function RfiAttachmentList({ ids }: { ids: string[] }) {
   const [rows, setRows] = useState<Record<string, AttachmentRow>>({});
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState<{ id: string; mode: 'view' | 'download' } | null>(null);
-
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -552,29 +551,10 @@ function RfiAttachmentList({ ids }: { ids: string[] }) {
     return () => { cancelled = true; };
   }, [ids.join(',')]);
 
-  const view = async (row: AttachmentRow) => {
-    setBusy({ id: row.id, mode: 'view' });
-    try {
-      const { url, error } = await getSignedUrl(row.file_path, 300);
-      if (!url) throw new Error(error || 'Could not generate view link');
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (e: any) {
-      toast.error(e.message || 'Unable to open attachment');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const download = async (row: AttachmentRow) => {
-    setBusy({ id: row.id, mode: 'download' });
-    try {
-      const ok = await secureDownload(row.file_path, row.file_name);
-      if (!ok) throw new Error('Download failed');
-    } catch (e: any) {
-      toast.error(e.message || 'Download failed');
-    } finally {
-      setBusy(null);
-    }
+  const loadFile = async (row: AttachmentRow): Promise<string> => {
+    const { url, error } = await getSignedUrl(row.file_path, 300);
+    if (!url) throw new Error(error || 'Unable to open attachment');
+    return url;
   };
 
   if (loading) {
@@ -600,37 +580,23 @@ function RfiAttachmentList({ ids }: { ids: string[] }) {
           <div key={id} className="flex items-center justify-between gap-2 rounded border bg-background px-2 py-1">
             <div className="flex items-center gap-2 min-w-0">
               <Paperclip className="h-3 w-3 shrink-0" />
-              <span className="truncate text-xs">{row.file_name}</span>
+              <FileReviewActions
+                parts={['name', 'hint']}
+                file={{ name: row.file_name, type: row.mime_type, path: row.file_path }}
+                load={() => loadFile(row)}
+                nameClassName="text-xs font-normal"
+              />
               {row.file_size != null && (
                 <span className="text-[10px] text-muted-foreground shrink-0">{formatBytes(row.file_size)}</span>
               )}
             </div>
-            <div className="flex items-center gap-1">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-6 px-2"
-                onClick={() => view(row)}
-                disabled={busy?.id === row.id}
-                title="View in new tab"
-              >
-                {busy?.id === row.id && busy.mode === 'view'
-                  ? <Loader2 className="h-3 w-3 animate-spin" />
-                  : <Eye className="h-3 w-3" />}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-6 px-2"
-                onClick={() => download(row)}
-                disabled={busy?.id === row.id}
-                title="Download"
-              >
-                {busy?.id === row.id && busy.mode === 'download'
-                  ? <Loader2 className="h-3 w-3 animate-spin" />
-                  : <Download className="h-3 w-3" />}
-              </Button>
-            </div>
+            <FileReviewActions
+              parts={['actions']}
+              file={{ name: row.file_name, type: row.mime_type, path: row.file_path }}
+              load={() => loadFile(row)}
+              buttonClassName="h-6 w-6"
+              iconClassName="h-3 w-3"
+            />
           </div>
         );
       })}

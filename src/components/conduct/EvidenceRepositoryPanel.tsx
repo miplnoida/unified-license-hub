@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useRef, useState } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { useQuery } from '@tanstack/react-query';
@@ -98,27 +99,30 @@ export function EvidenceRepositoryPanel({ entityId, complaintId, investigationId
     }
   };
 
-  const view = async (row: ConductEvidence) => {
-    if (!row.file_url) { toast.error('No file attached to this evidence item'); return; }
+  /** Re-checks access and records the access before handing the file over. */
+  const loadEvidence = async (row: ConductEvidence): Promise<string> => {
+    if (!row.file_url) throw new Error('No file attached to this evidence item');
     // Re-check readability under RLS — if row is restricted and user cannot
     // fetch it via a fresh select, treat as denied access.
     const { data: verify, error } = await (supabase as any)
       .from('conduct_evidence').select('id, file_url').eq('id', row.id).maybeSingle();
     if (error || !verify) {
       await logEvidenceAccessDenied(row.id, 'RLS blocked read on view');
-      toast.error('Access denied — this evidence is restricted.');
-      return;
+      throw new Error('Access denied — this evidence is restricted.');
     }
     await logEvidenceAccess(row.id, 'view', row.restricted ? 'restricted-view' : null);
-    // If it looks like a full URL, open directly; otherwise treat as a storage path.
-    if (/^https?:\/\//i.test(row.file_url)) {
-      window.open(row.file_url, '_blank', 'noopener');
-      return;
-    }
+    // If it looks like a full URL, use it directly; otherwise treat as a storage path.
+    if (/^https?:\/\//i.test(row.file_url)) return row.file_url;
     const { data: signed, error: signErr } = await accessCheckedFileUrl('fp-evidence', row.file_url);
-    if (signErr || !signed?.signedUrl) { toast.error('Could not generate download link'); return; }
-    window.open(signed.signedUrl, '_blank', 'noopener');
+    if (signErr || !signed?.signedUrl) throw new Error('This file is not available.');
+    return signed.signedUrl;
   };
+  /** The title is free text, so the stored file's own name decides the type. */
+  const evidenceFile = (row: ConductEvidence) => ({
+    name: (row.file_url || '').split(/[?#]/)[0].split('/').pop() || row.title,
+    type: (row as { mime_type?: string | null }).mime_type,
+    path: row.file_url,
+  });
 
 
   const toggleRestriction = async (row: ConductEvidence) => {
@@ -169,7 +173,7 @@ export function EvidenceRepositoryPanel({ entityId, complaintId, investigationId
                   <TableCell><Badge variant={row.restricted ? 'destructive' : 'secondary'} className="capitalize">{row.confidentiality_level}</Badge></TableCell>
                   <TableCell className="text-xs text-muted-foreground">{new Date(row.uploaded_at).toLocaleString()}</TableCell>
                   <TableCell className="text-right">
-                    <Button size="sm" variant="ghost" onClick={() => view(row)} disabled={!row.file_url}><Eye className="h-4 w-4" /></Button>
+                    {row.file_url && <FileReviewActions parts={['hint', 'actions']} file={evidenceFile(row)} load={() => loadEvidence(row)} buttonClassName="h-9 w-9" iconClassName="h-4 w-4" />}
                     <Button size="sm" variant="ghost" onClick={() => toggleRestriction(row)}>
                       {row.restricted ? <LockOpen className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                     </Button>

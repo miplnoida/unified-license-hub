@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
 import { useState } from 'react';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -194,11 +195,11 @@ export default function ComplaintDetail() {
   });
   const attachments = attachmentsQ.data ?? [];
 
-  async function openAttachment(filePath?: string) {
-    if (!filePath) return;
+  async function loadAttachment(filePath?: string): Promise<string> {
+    if (!filePath) throw new Error('Unable to open file');
     const { url, error } = await getSignedUrl(filePath, 300);
-    if (error || !url) { toast.error(error || 'Unable to open file'); return; }
-    window.open(url, '_blank', 'noopener,noreferrer');
+    if (error || !url) throw new Error(error || 'Unable to open file');
+    return url;
   }
 
   function formatSize(n?: number | null) {
@@ -740,15 +741,13 @@ export default function ComplaintDetail() {
                       return (
                         <li key={a.id} className="flex items-center justify-between gap-3 py-2">
                           <div className="min-w-0">
-                            <p className="truncate font-medium">{name}</p>
+                            <FileReviewActions parts={['name', 'hint']} file={{ name, type: f.mime_type, path: f.file_path }} load={() => loadAttachment(f.file_path)} disabled={!f.file_path} />
                             <p className="text-xs text-muted-foreground">
                               Added {formatDateTime(a.created_at)}
                               {f.file_size ? ` • ${formatSize(f.file_size)}` : ''}
                             </p>
                           </div>
-                          <Button size="sm" variant="outline" onClick={() => openAttachment(f.file_path)} disabled={!f.file_path}>
-                            <ExternalLink className="h-3.5 w-3.5 mr-1" />View
-                          </Button>
+                          <FileReviewActions parts={['actions']} file={{ name, type: f.mime_type, path: f.file_path }} load={() => loadAttachment(f.file_path)} disabled={!f.file_path} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />
                         </li>
                       );
                     })}

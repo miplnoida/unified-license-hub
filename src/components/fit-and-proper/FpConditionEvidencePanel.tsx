@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useRef, useState } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -102,13 +103,10 @@ export function FpConditionEvidencePanel({ conditionId, individualId }: Props) {
     onError: (e: unknown) => toast.error((e as Error)?.message || 'Failed'),
   });
 
-  const download = async (path: string) => {
+  const loadFile = async (path: string): Promise<string> => {
     const { data, error } = await accessCheckedFileUrl('fp-evidence', path);
-    if (error || !data?.signedUrl) {
-      toast.error('Could not create download link');
-      return;
-    }
-    window.open(data.signedUrl, '_blank', 'noopener');
+    if (error || !data?.signedUrl) throw new Error('This file is not available.');
+    return data.signedUrl;
   };
 
   return (
@@ -123,9 +121,7 @@ export function FpConditionEvidencePanel({ conditionId, individualId }: Props) {
         {(evidence ?? []).map((e) => (
           <div key={e.id} className="border rounded p-2 text-xs space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <button className="underline truncate text-left" onClick={() => download(e.file_path)}>
-                {e.file_name}
-              </button>
+<FileReviewActions file={{ name: e.file_name, path: e.file_path }} load={() => loadFile(e.file_path)} className="min-w-0" nameClassName="font-normal" />
               <Badge variant="outline" className={REVIEW_META[e.review_state] ?? REVIEW_META.pending}>
                 {e.review_state}
               </Badge>

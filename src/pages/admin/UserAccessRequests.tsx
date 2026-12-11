@@ -3,6 +3,7 @@
  * changes. Review (maker) and decision (checker, different officer) are
  * enforced by the database commands.
  */
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -21,7 +22,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDateOnly } from '@/lib/datetime';
 import {
-  AccessRequest, REQUEST_TYPE_LABEL, STATUS_LABEL, listAccessRequests, openAccessFile, reviewAccessRequest, decideAccessRequest,
+  AccessRequest, REQUEST_TYPE_LABEL, STATUS_LABEL, listAccessRequests, loadAccessFile, accessFileName, reviewAccessRequest, decideAccessRequest,
 } from '@/lib/entityAccessRequests';
 
 export default function UserAccessRequests() {
@@ -120,9 +121,13 @@ function DecisionDialog({ req, entityName, userId, onClose, onDone }: {
           {req.review_notes && row(`Review (${req.review_recommendation})`, req.review_notes)}
           {req.decision_notes && row('Decision', req.decision_notes)}
           <div className="flex flex-wrap gap-2 pt-1">
-            <Button data-rbac="license_management.view" size="sm" variant="outline" onClick={() => openAccessFile(req.letter_path).catch((e) => toast.error(e.message))}><FileText className="mr-1 h-4 w-4" />Authorisation letter</Button>
+            <FileReviewActions file={{ name: accessFileName(req.letter_path), path: req.letter_path }} load={() => loadAccessFile(req.letter_path)} className="w-full">
+              Authorisation letter — {accessFileName(req.letter_path)}
+            </FileReviewActions>
             {req.supporting_paths.map((p, i) => (
-              <Button data-rbac="license_management.view" key={p} size="sm" variant="ghost" onClick={() => openAccessFile(p).catch((e) => toast.error(e.message))}>Document {i + 1}</Button>
+              <FileReviewActions key={p} file={{ name: accessFileName(p), path: p }} load={() => loadAccessFile(p)} className="w-full">
+                Document {i + 1} — {accessFileName(p)}
+              </FileReviewActions>
             ))}
           </div>
           {req.status === 'UNDER_REVIEW' && req.reviewed_by === userId && (

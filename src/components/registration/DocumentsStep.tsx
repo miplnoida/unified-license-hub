@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useEffect, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -5,7 +6,6 @@ import { Upload, FileText, Trash2, AlertCircle, Image, File, Eye, Download, Refr
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { recordRegistrationUpload, registrationUploadFolder, signRegistrationFile } from '@/lib/registrationFileAccess';
-import { saveBlobAs } from '@/lib/accessCheckedFile';
 import type { DocumentMeta } from '@/hooks/useRegistrationForm';
 import Swal from 'sweetalert2';
 import {
@@ -76,7 +76,6 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
   const allowedTypes = DEFAULT_ALLOWED_TYPES;
 
   const [uploading, setUploading] = useState(false);
-  const [downloading, setDownloading] = useState(false);
   const [selectedLabel, setSelectedLabel] = useState(labels[0]);
   const [replaceMode, setReplaceMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -208,27 +207,10 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
     setTimeout(() => fileInputRef.current?.click(), 0);
   };
 
-  const openSignedUrl = async (doc: DocumentMeta, download = false) => {
-    if (download) setDownloading(true);
-    try {
-      const url = await signRegistrationFile(doc.path, 300);
-      if (!url) throw new Error('Document access is unavailable.');
-      if (download) {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('Document could not be retrieved.');
-        saveBlobAs(await response.blob(), doc.name);
-        return;
-      }
-      const a = window.document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.click();
-    } catch {
-      toast.error(download ? 'Unable to download document. Please try again.' : 'Unable to open document');
-    } finally {
-      if (download) setDownloading(false);
-    }
+  const loadDocument = async (doc: DocumentMeta): Promise<string> => {
+    const url = await signRegistrationFile(doc.path, 300);
+    if (!url) throw new Error('Document access is unavailable.');
+    return url;
   };
 
   if (hasNothingToUpload) return null;
@@ -313,13 +295,12 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
               <div className="flex items-center gap-3 min-w-0">
                 {getFileIcon(existingDoc.type)}
                 <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{existingDoc.name}</p>
+                  <FileReviewActions parts={['name', 'hint']} file={{ name: existingDoc.name, type: existingDoc.type, path: existingDoc.path }} load={() => loadDocument(existingDoc)} />
                   <p className="text-xs text-muted-foreground">{existingDoc.label} • {formatSize(existingDoc.size)}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <Button type="button" size="sm" variant="outline" onClick={() => openSignedUrl(existingDoc)}><Eye className="h-4 w-4 mr-1" />View</Button>
-                <Button data-rbac="registration_management.view" type="button" size="sm" variant="outline" disabled={downloading} onClick={() => openSignedUrl(existingDoc, true)}><Download className="h-4 w-4 mr-1" />{downloading ? 'Downloading...' : 'Download'}</Button>
+                <FileReviewActions parts={['actions']} file={{ name: existingDoc.name, type: existingDoc.type, path: existingDoc.path }} load={() => loadDocument(existingDoc)} buttonClassName="h-9 w-9 border" iconClassName="h-4 w-4" />
                 <Button type="button" size="sm" variant="outline" onClick={handleReplace}><RefreshCw className="h-4 w-4 mr-1" />Replace</Button>
                 <Button data-rbac="registration_management.edit" type="button" size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => handleRemove(existingDoc)}><Trash2 className="h-4 w-4 mr-1" />Remove</Button>
               </div>

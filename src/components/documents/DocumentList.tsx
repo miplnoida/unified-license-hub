@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { File, Download, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { File, Loader2 } from 'lucide-react';
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
+import { formatDateOnly } from '@/lib/datetime';
 
 interface Doc {
   id: string;
@@ -56,24 +56,14 @@ export function DocumentList({ entityType, entityId }: DocumentListProps) {
     loadDocs();
   }, [entityType, entityId]);
 
-  const handleDownload = async (doc: Doc) => {
+  const loadFile = async (doc: Doc): Promise<Blob> => {
     // Try secure-documents first, then documents bucket
     let result = await supabase.storage.from('secure-documents').download(doc.file_path);
     if (result.error || !result.data) {
       result = await supabase.storage.from('documents').download(doc.file_path);
     }
-
-    if (result.error || !result.data) {
-      toast.error('Download failed: ' + (result.error?.message || 'File not found'));
-      return;
-    }
-
-    const url = URL.createObjectURL(result.data);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = doc.file_name;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (result.error || !result.data) throw new Error('Download failed: ' + (result.error?.message || 'File not found'));
+    return result.data;
   };
 
   if (loading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading documents...</div>;
@@ -86,16 +76,24 @@ export function DocumentList({ entityType, entityId }: DocumentListProps) {
         <div key={doc.id} className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
           <File className="h-5 w-5 text-muted-foreground shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{doc.file_name}</p>
+            <FileReviewActions
+              parts={['name', 'hint']}
+              file={{ name: doc.file_name, type: doc.mime_type, path: doc.file_path }}
+              load={() => loadFile(doc)}
+            />
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span>{formatFileSize(doc.file_size)}</span>
               <span>·</span>
-              <span>{new Date(doc.created_at).toLocaleDateString()}</span>
+              <span>{formatDateOnly(doc.created_at)}</span>
             </div>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => handleDownload(doc)}>
-            <Download className="h-4 w-4" />
-          </Button>
+          <FileReviewActions
+            parts={['actions']}
+            file={{ name: doc.file_name, type: doc.mime_type, path: doc.file_path }}
+            load={() => loadFile(doc)}
+            buttonClassName="h-8 w-8"
+            iconClassName="h-4 w-4"
+          />
         </div>
       ))}
     </div>

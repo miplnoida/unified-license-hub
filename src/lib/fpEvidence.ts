@@ -65,18 +65,13 @@ export async function uploadFpEvidence(
 // Old data may reference a path that only ever existed in the legacy bucket
 // (or, per the RLS gap above, may not exist anywhere) — try the canonical
 // bucket first, then fall back once, rather than assuming one or the other.
-export async function openFpEvidenceFile(path: string): Promise<void> {
+/** In-page address for an evidence file the caller may read; throws when it is refused or missing. */
+export async function loadFpEvidenceFile(path: string): Promise<string> {
   const { data, error } = await accessCheckedFileUrl(CANONICAL_BUCKET, path);
-  if (data?.signedUrl) {
-    window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
-    return;
-  }
+  if (data?.signedUrl) return data.signedUrl;
   const fallback = await accessCheckedFileUrl(LEGACY_BUCKET, path);
-  if (fallback.data?.signedUrl) {
-    window.open(fallback.data.signedUrl, '_blank', 'noopener,noreferrer');
-    return;
-  }
-  toast.error(fallback.error?.message || error?.message || 'Failed to open file');
+  if (fallback.data?.signedUrl) return fallback.data.signedUrl;
+  throw new Error(fallback.error?.message || error?.message || 'Failed to open file');
 }
 
 export async function removeFpEvidenceFile(path: string): Promise<void> {

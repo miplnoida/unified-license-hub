@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState, useEffect, useRef, type ChangeEvent } from 'react';
 import { fetchProfileNames } from '@/lib/profileNames';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -118,37 +119,18 @@ export default function DocumentStore() {
 
   useEffect(() => { loadFiles(); }, []);
 
-  const handleDownload = async (file: FileUpload) => {
-    if (file.bucket_name === 'secure-documents') {
-      const ok = await secureDownload(file.file_path, file.file_name);
-      if (!ok) toast.error('Download failed');
-      else toast.success('Downloaded securely via signed URL');
-    } else {
-      // Legacy: direct download from public-ish bucket
-      const { data, error } = await supabase.storage.from(file.bucket_name).download(file.file_path);
-      if (error || !data) { toast.error('Download failed'); return; }
-      const url = URL.createObjectURL(data);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.file_name;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-  };
-
-  const handlePreview = async (file: FileUpload) => {
+  /** Reads the stored file with the signed-in user's own rights on every open. */
+  const loadFile = async (file: FileUpload): Promise<Blob | string> => {
     if (file.bucket_name === 'secure-documents') {
       const { url, error } = await getSignedUrl(file.file_path, 300);
-      if (url) {
-        window.open(url, '_blank');
-      } else {
-        toast.error('Cannot generate preview URL');
-      }
-    } else {
-      const { data } = supabase.storage.from(file.bucket_name).getPublicUrl(file.file_path);
-      if (data?.publicUrl) window.open(data.publicUrl, '_blank');
+      if (!url) throw new Error(error || 'This file is not available.');
+      return url;
     }
+    const { data, error } = await supabase.storage.from(file.bucket_name).download(file.file_path);
+    if (error || !data) throw new Error('This file is not available.');
+    return data;
   };
+  const reviewFile = (file: FileUpload) => ({ name: file.file_name, type: file.mime_type, path: file.file_path });
 
   const handleDelete = async (file: FileUpload) => {
     if (file.bucket_name === 'secure-documents') {
@@ -313,7 +295,7 @@ export default function DocumentStore() {
                     <TableRow key={`${file.bucket_name}-${file.id}`}>
                       <TableCell>
                         <div>
-                          <p className="font-medium text-foreground">{file.file_name}</p>
+                          <FileReviewActions parts={['name', 'hint']} file={reviewFile(file)} load={() => loadFile(file)} />
                           <p className="text-xs text-muted-foreground">{file.mime_type}</p>
                         </div>
                       </TableCell>
@@ -326,10 +308,9 @@ export default function DocumentStore() {
                       </TableCell>
                       <TableCell className="text-sm">{file.uploader_email}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{new Date(file.created_at).toLocaleDateString()}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right whitespace-nowrap">
+                        <FileReviewActions parts={['actions']} file={reviewFile(file)} load={() => loadFile(file)} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />
                         <RowActionsMenu actions={[
-                          { label: 'Preview', icon: Eye, onClick: () => handlePreview(file) },
-                          { label: 'Download', icon: Download, onClick: () => handleDownload(file) },
                           { label: 'Replace', icon: RefreshCcw, onClick: () => handleReplaceClick(file), hidden: !(file.bucket_name === 'secure-documents' && (isAdmin || file.uploaded_by === user?.id)) },
                           { label: 'Verify', icon: CheckCircle2, onClick: () => handleReviewAction(file, 'verified'), hidden: !(file.bucket_name === 'secure-documents' && isAdmin) },
                           { label: 'Reject', icon: XCircle, onClick: () => handleReviewAction(file, 'rejected'), destructive: true, hidden: !(file.bucket_name === 'secure-documents' && isAdmin) },

@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { fetchProfileNames } from '@/lib/profileNames';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -333,11 +334,11 @@ export default function ComplaintsList() {
   }, [detailDialog?.id]);
 
 
-  const openDetailAttachment = async (filePath?: string) => {
-    if (!filePath) return;
+  const loadDetailAttachment = async (filePath?: string): Promise<string> => {
+    if (!filePath) throw new Error('Unable to open file');
     const { url, error } = await getSignedUrl(filePath, 300);
-    if (error || !url) { toast.error(error || 'Unable to open file'); return; }
-    window.open(url, '_blank', 'noopener,noreferrer');
+    if (error || !url) throw new Error(error || 'Unable to open file');
+    return url;
   };
 
 
@@ -1024,12 +1025,10 @@ export default function ComplaintsList() {
                     {detailAttachments.map(a => (
                       <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">{a.name}</p>
+                          <FileReviewActions parts={['name', 'hint']} file={{ name: a.name, type: (a as { type?: string | null }).type, path: a.filePath }} load={() => loadDetailAttachment(a.filePath)} disabled={!a.filePath} />
                           {a.size ? <p className="text-xs text-muted-foreground">{a.size < 1024 ? `${a.size} B` : a.size < 1024 * 1024 ? `${(a.size / 1024).toFixed(1)} KB` : `${(a.size / (1024 * 1024)).toFixed(1)} MB`}</p> : null}
                         </div>
-                        <Button size="sm" variant="outline" onClick={() => openDetailAttachment(a.filePath)} disabled={!a.filePath}>
-                          <ExternalLink className="h-3.5 w-3.5 mr-1" />View
-                        </Button>
+                        <FileReviewActions parts={['actions']} file={{ name: a.name, type: (a as { type?: string | null }).type, path: a.filePath }} load={() => loadDetailAttachment(a.filePath)} disabled={!a.filePath} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />
                       </li>
                     ))}
                   </ul>

@@ -1,3 +1,4 @@
+import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -43,7 +44,7 @@ import {
   Trash2,
   Gavel,
 } from 'lucide-react';
-import { normalizeFpEvidence, fpEvidenceDisplayName, openFpEvidenceFile } from '@/lib/fpEvidence';
+import { normalizeFpEvidence, fpEvidenceDisplayName, loadFpEvidenceFile } from '@/lib/fpEvidence';
 import { AssignCommitteeCard } from '@/components/fit-and-proper/AssignCommitteeCard';
 import { canTransitionFp, fpStatusLabel } from '@/lib/fpStatus';
 
@@ -350,7 +351,6 @@ export default function FpaManualTaskDetail() {
 
   // Evidence paths are opaque storage keys, not public URLs — mint a
   // short-lived signed URL each time a file is opened.
-  const openEvidenceFile = openFpEvidenceFile;
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -616,14 +616,7 @@ export default function FpaManualTaskDetail() {
                     <ul className="space-y-1.5">
                       {evidenceItems.map((item, i) => (
                         <li key={i} className="flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEvidenceFile(item.path)}
-                            className="text-sm text-blue-600 hover:underline break-all inline-flex items-center gap-1 text-left"
-                          >
-                            <ExternalLink className="h-3 w-3 flex-shrink-0" />
-                            {fpEvidenceDisplayName(item)}
-                          </button>
+                          <FileReviewActions file={{ name: fpEvidenceDisplayName(item), path: item.path }} load={() => loadFpEvidenceFile(item.path)} nameClassName="font-normal" />
                           <Button
                             type="button"
                             size="icon"
@@ -725,14 +718,7 @@ export default function FpaManualTaskDetail() {
                     <ul className="space-y-1.5">
                       {evidenceItems.map((item, i) => (
                         <li key={i} className="flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEvidenceFile(item.path)}
-                            className="text-sm text-blue-600 hover:underline break-all inline-flex items-center gap-1 text-left"
-                          >
-                            <ExternalLink className="h-3 w-3 flex-shrink-0" />
-                            {fpEvidenceDisplayName(item)}
-                          </button>
+                          <FileReviewActions file={{ name: fpEvidenceDisplayName(item), path: item.path }} load={() => loadFpEvidenceFile(item.path)} nameClassName="font-normal" />
                           <Button
                             type="button"
                             size="icon"
