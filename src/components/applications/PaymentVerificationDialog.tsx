@@ -16,6 +16,7 @@ import { downloadInvoiceForPayment } from '@/lib/invoice';
 import { formatDateTime } from '@/lib/datetime';
 import { applicationPaymentVerify } from '@/lib/applicationLifecycleGovernedOps';
 import type { PaymentIssue } from '@/lib/paymentIssues';
+import { confirmPaymentApproval } from '@/lib/confirmPaymentApproval';
 
 export interface PaymentInfo {
   id?: string;
@@ -85,17 +86,19 @@ export function PaymentVerificationDialog({
   }, [open, payment?.application_id]);
 
   const reviewOffline = async (approve: boolean) => {
-    if (!payment?.id) return;
+    if (!payment?.id || offlineBusy) return;
     if (!approve && draftRemark.trim().length < 10) {
       toast.error('Enter a rejection reason of at least 10 characters.');
       return;
     }
     setOfflineBusy(true);
     try {
+      const comment = approve ? await confirmPaymentApproval(draftRemark) : draftRemark.trim();
+      if (comment === null) return;
       const { data, error } = await supabase.rpc('verify_offline_payment', {
         _payment_id: payment.id,
         _approve: approve,
-        _remarks: draftRemark.trim() || null,
+        _remarks: comment || null,
         _fee_breakdown: feeComponents.length
           ? feeComponents.map((fc) => ({ label: fc.name, amount: Number(fc.amount) }))
           : null,
@@ -132,12 +135,11 @@ export function PaymentVerificationDialog({
   const formattedAmount = formatRecordMoney(payment.amount, payment.currency);
 
   const handleVerify = async () => {
-    if (!draftRemark.trim()) {
-      toast.error('Please enter a remark before verifying.');
-      return;
-    }
+    if (loading) return;
     setLoading(true);
     try {
+      const comment = await confirmPaymentApproval(draftRemark, true);
+      if (comment === null) return;
       // 1. Insert the remark as a new entry in the thread
       if (payment.id && user) {
         const { error: remarkErr } = await supabase.from('payment_remarks' as any).insert({
@@ -145,7 +147,7 @@ export function PaymentVerificationDialog({
           author_id: user.id,
           author_name: user.fullName || user.email || 'Admin',
           author_role: user.role || null,
-          remark: draftRemark.trim(),
+          remark: comment,
         } as any);
         if (remarkErr) throw remarkErr;
       }
@@ -155,7 +157,7 @@ export function PaymentVerificationDialog({
       await applicationPaymentVerify({
         payment_id: payment.application_id ? null : payment.id,
         application_id: payment.application_id ?? null,
-        note: draftRemark.trim(),
+        note: comment,
       });
 
       // Entity provisioning (if applicable)
@@ -186,7 +188,7 @@ export function PaymentVerificationDialog({
             amount: String(payment.amount),
             currency: payment.currency,
             application_number: applicationNumber || '',
-            comments: draftRemark.trim(),
+            comments: comment,
             applicant_id: applicantId,
             application_id: payment.application_id,
           },
