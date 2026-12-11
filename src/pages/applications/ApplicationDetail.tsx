@@ -764,7 +764,7 @@ export default function ApplicationDetail() {
   }
   // Request Edit only applies once the application has been submitted for review.
   // 'in_progress' means the user has merely saved a form — they can still edit freely.
-  const EDIT_REQUEST_ALLOWED_STATUSES = ['submitted', 'under_review', 'review', 'pending_review'];
+  const EDIT_REQUEST_ALLOWED_STATUSES = ['submitted', 'under_review', 'review', 'pending_review', ...(app.submitted_at ? ['in_progress'] : [])];
   const hasPendingEditRequest =
     EDIT_REQUEST_ALLOWED_STATUSES.includes(app.status) &&
     !!_lastReqAt && (!_lastResAt || _lastResAt < _lastReqAt);

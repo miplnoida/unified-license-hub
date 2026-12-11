@@ -1,4 +1,6 @@
-import { isApplicantEditable, getApplicationDisplayStatus, isAwaitingApplicantCorrection } from '@/lib/applicationStatus';
+import { getApplicationDisplayStatus } from '@/lib/applicationStatus';
+import { applicantApplicationActions } from '@/lib/applicantApplicationActions';
+import Swal from 'sweetalert2';
 import { formatRecordMoney } from '@/lib/money';
 import { useState, useEffect, useMemo, Fragment } from 'react';
 import { isPostLicenseApplicationRow } from '@/lib/applicationCategory';
@@ -238,6 +240,7 @@ export default function ApplicationsList() {
   const [totalCount, setTotalCount] = useState(0);
   const [statCounts, setStatCounts] = useState({ total: 0, approved: 0, pending: 0, rejected: 0 });
   const [exporting, setExporting] = useState(false);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [groupByOrder, setGroupByOrder] = useState<GroupByField[]>(['license_type', 'sector', 'sub_sector']);
   const [groupingEnabled, setGroupingEnabled] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
@@ -824,6 +827,7 @@ export default function ApplicationsList() {
     const versionEntries = getAppVersionEntries(app);
     const isSelectedForCompare = selectedForCompare.includes(app.id);
     const isPostLicenseApplication = isPostLicenseApplicationRow(app as any);
+    const applicantActions = applicantApplicationActions(app, user?.id);
     const editHref = isPostLicenseApplication
       ? `/post-licensee/applications/${app.id}/forms`
       : `/applications/${app.id}/continue?draft=${app.id}&mode=continue`;
@@ -1062,12 +1066,17 @@ export default function ApplicationsList() {
             )}
           </TableCell>
           <TableCell className="text-right" onClick={e => e.stopPropagation()}>
-            <RowActionsMenu actions={[
+            <RowActionsMenu disabled={cancellingId === app.id} actions={[
               { label: 'View', icon: Eye, onClick: () => navigate(`/applications/${app.id}`) },
               {
                 label: 'Edit', icon: Pencil,
                 onClick: () => navigate(editHref),
-                hidden: !(!isInternal && (['draft', 'in_progress'].includes(app.status) || isAwaitingApplicantCorrection(app.status)) && isApplicantEditable(app as any)),
+                hidden: !applicantActions.edit,
+              },
+              {
+                label: 'Request Edit', icon: Pencil,
+                onClick: () => navigate(`/applications/${app.id}?tab=request-edit`),
+                hidden: !applicantActions.requestEdit,
               },
               {
                 label: 'Lodge an appeal', icon: Gavel, separator: true,
@@ -1076,18 +1085,35 @@ export default function ApplicationsList() {
               },
               {
                 label: 'Cancel Application', icon: Ban, destructive: true, separator: true,
-                hidden: !(!isInternal && ['draft', 'in_progress'].includes(app.status) && isApplicantEditable(app as any)),
+                hidden: !applicantActions.cancel,
                 onClick: async () => {
-                  if (!window.confirm('Are you sure you want to cancel this application? This action cannot be undone.')) return;
-                  const { data, error } = await supabase.rpc('cancel_application' as any, {
-                    _application_id: app.id,
-                    _reason: 'Application cancelled by applicant',
+                  const confirmation = await Swal.fire({
+                    title: 'Cancel application?',
+                    text: `${app.application_number} will be cancelled. This action cannot be undone.`,
+                    icon: 'warning', showCancelButton: true,
+                    confirmButtonText: 'Yes, cancel application', cancelButtonText: 'Keep application',
+                    focusCancel: true, reverseButtons: true,
                   });
-
-                  if (error) { toast.error(error.message); return; }
-                  if ((data as any)?.error) { toast.error((data as any).error); return; }
-                  toast.success('Application cancelled');
-                  setApplications(prev => prev.map(a => a.id === app.id ? { ...a, status: 'cancelled' as ApplicationStatus } : a));
+                  if (!confirmation.isConfirmed) return;
+                  setCancellingId(app.id);
+                  try {
+                    const { data, error } = await supabase.rpc('cancel_application' as any, {
+                      _application_id: app.id,
+                      _reason: 'Application cancelled by applicant',
+                    });
+                    if (error) throw error;
+                    const result = data as { success?: boolean; error?: string } | null;
+                    if (result?.error) throw new Error(result.error);
+                    if (result?.success !== true) throw new Error('Cancellation could not be confirmed. Please refresh and try again.');
+                    toast.success('Application cancelled');
+                    setApplications(prev => prev.map(a => a.id === app.id ? { ...a, status: 'cancelled' as ApplicationStatus } : a));
+                    setActionsByApp(prev => { const next = { ...prev }; delete next[app.id]; return next; });
+                    setRefreshKey(key => key + 1);
+                  } catch (error) {
+                    toast.error(error instanceof Error ? error.message : (error as { message?: string })?.message || 'Unable to cancel application. Please try again.');
+                  } finally {
+                    setCancellingId(null);
+                  }
                 },
               },
             ]} />

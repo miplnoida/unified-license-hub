@@ -1,5 +1,10 @@
 # Roadmap
 
+## Applicant Edit and Cancel actions (2026-12-11)
+- [x] Restore owner actions matching existing server status rules; submitted records use Request Edit, cancellation asks first and refreshes server results.
+- [x] Run action regression tests: 27 passed; preview build OK, no runtime errors on navigation.
+- [ ] Signed-in Edit/Request Edit/Cancel journey (blocked: browser redirects to sign-in; no existing authorised synthetic applicant session available). No real application cancelled.
+
 ## Working Regulator on other admin pages (2026-12-11)
 - [x] Review of 13 pages: `.lovable/reviews/working-regulator-other-pages-2026-12-11.md`.
 - [x] Owner decision: leave the 13 pages as they are; no removal.
