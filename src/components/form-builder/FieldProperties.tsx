@@ -179,6 +179,17 @@ export function FormBuilderFieldProperties({ selectedField, allFields, onUpdateF
           </Select>
         </div>
 
+        {isFile && (
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor={`required-${f.id}`} className="text-xs">Required</Label>
+            <Switch
+              id={`required-${f.id}`}
+              checked={f.required}
+              onCheckedChange={required => onUpdateField(f.id, { required })}
+            />
+          </div>
+        )}
+
         {/* Row Layout: width + new row */}
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1.5">
@@ -500,7 +511,7 @@ export function FormBuilderFieldProperties({ selectedField, allFields, onUpdateF
         )}
 
         {/* Required */}
-        {!isParagraph && (
+        {!isParagraph && !isFile && (
           <div className="flex items-center justify-between">
             <Label className="text-xs">Required</Label>
             <Switch checked={f.required} onCheckedChange={val => onUpdateField(f.id, { required: val })} />

@@ -96,6 +96,26 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     expect(toastError.mock.calls[0][1].description).toBe('Entity Name is required');
   });
 
+  it('blocks completion without a mandatory photograph', () => {
+    const { onSubmit, submit } = renderForm([f('photo', 'photograph', 'Photograph', 'file', { required: true })]);
+    submit();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(toastError.mock.calls[0][1].description).toBe('Photograph is required');
+  });
+
+  it('allows completion without an optional photograph', () => {
+    const { onSubmit, submit } = renderForm([f('photo', 'photograph', 'Photograph', 'file', { required: false })]);
+    submit();
+    expect(onSubmit).toHaveBeenCalled();
+  });
+
+  it('allows completion with a saved mandatory photograph', () => {
+    const photograph = { name: 'photograph.png', filePath: 'application-documents/photograph.png' };
+    const { onSubmit, submit } = renderForm([f('photo', 'photograph', 'Photograph', 'file', { required: true })], { photograph });
+    submit();
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ photograph }));
+  });
+
   it('submits once the required field is filled', () => {
     const { onSubmit, submit } = renderForm([f('a', 'entity_name', 'Entity Name', 'text', { required: true })], { entity_name: 'Harbour Ltd' });
     submit();
