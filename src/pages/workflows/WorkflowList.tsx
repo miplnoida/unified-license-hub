@@ -1,5 +1,4 @@
 import { escapeHtml } from '@/lib/licensing/decisionDocuments';
-import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { useState, useMemo, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -68,6 +67,7 @@ import {
 import { WorkflowVersionPanel } from '@/components/workflows/WorkflowVersionPanel';
 import { useCan } from '@/hooks/useCan';
 import { GuardedButton } from '@/components/auth/GuardedButton';
+import { workflowCreationRegulatorError, workflowCreationScope } from '@/lib/workflowCreationScope';
 
 // Legacy ALL_ACTIONS list removed — UI action selection is now restricted to
 // ALLOWED_UI_ACTION_TYPES (approve / reject / send_back) in
@@ -153,7 +153,8 @@ function resolveDefaultRoleForSector(
 }
 
 export default function WorkflowList() {
-  const { activeRegulatorId, regulators, isLoading: regulatorLoading, loadError: regulatorError, retryLoad: retryRegulators } = useRegulator();
+  const { regulators, managedRegulatorsFor, managedReady, loadError: regulatorError, retryLoad: retryRegulators } = useRegulator();
+  const creationRegulators = managedReady && managedRegulatorsFor ? managedRegulatorsFor('workflow_management') : [];
   // The list is every workflow this account may read (the server decides). It
   // does not depend on the working regulator a browser happens to remember, so
   // the same account sees the same workflows in every browser.
@@ -169,8 +170,8 @@ export default function WorkflowList() {
   const visibleWorkflows = useMemo(() => filterWorkflowsByRegulator(workflows, regulatorFilter), [workflows, regulatorFilter]);
   const regulatorOptions = useMemo(() => workflowRegulatorOptions(workflows, regulators), [workflows, regulators]);
   const listState = workflowListState({
-    loading: regulatorLoading || isLoading,
-    failed: !!workflowsError || !!regulatorError,
+    loading: isLoading,
+    failed: !!workflowsError,
     total: workflows.length,
     visible: visibleWorkflows.length,
   });
@@ -236,6 +237,8 @@ export default function WorkflowList() {
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
+  const [newRegulatorId, setNewRegulatorId] = useState('none');
+  const [regulatorSelectionError, setRegulatorSelectionError] = useState<string | null>(null);
   
   const [newEntityType, setNewEntityType] = useState<WorkflowEntityType | ''>('');
   const [newSectorId, setNewSectorId] = useState<string>('none');
@@ -259,7 +262,19 @@ export default function WorkflowList() {
   // Templates dialog
   const [templatesOpen, setTemplatesOpen] = useState(false);
 
-  // The working regulator is chosen on screen (WorkingRegulatorBar); it is never switched silently.
+  const changeCreationRegulator = (value: string) => {
+    const scope = workflowCreationScope(value);
+    setNewRegulatorId(scope.regulatorId);
+    setNewSectorId(scope.sectorId);
+    setNewSubSectorId(scope.subSectorId);
+    setNewCategoryId(scope.categoryId);
+    setNewServiceId(scope.serviceId);
+    setRegulatorSelectionError(null);
+  };
+  const creationRegulatorError = workflowCreationRegulatorError({
+    regulatorId: newRegulatorId, regulators: creationRegulators,
+    ready: !!managedReady, failed: !!regulatorError,
+  });
 
   // Default the create form's Used For to the first visible type as soon as config loads.
   useEffect(() => {
@@ -310,6 +325,10 @@ export default function WorkflowList() {
 
   const handleCreate = async () => {
     if (createDisabled) return;
+    if (creationRegulatorError) {
+      setRegulatorSelectionError(creationRegulatorError);
+      return;
+    }
     if (!newName.trim()) {
       toast.error('Please give the workflow a name');
       return;
@@ -344,7 +363,7 @@ export default function WorkflowList() {
 
     // Duplicate guard — Scope + Used For must be unique per regulator.
     const dup = findDuplicateWorkflow(workflows, {
-      regulator_id: activeRegulatorId ?? null,
+      regulator_id: newRegulatorId,
       sector_id: sectorId,
       sub_sector_id: subSectorId,
       category_id: categoryId,
@@ -412,7 +431,7 @@ export default function WorkflowList() {
           description: newDesc.trim() || undefined,
           license_type: 'general',
           entity_type: newEntityType as WorkflowEntityType,
-          regulator_id: activeRegulatorId,
+          regulator_id: newRegulatorId,
           sector_id: sectorId,
           sub_sector_id: subSectorId,
           category_id: categoryId,
@@ -435,7 +454,7 @@ export default function WorkflowList() {
             description: newDesc.trim() || undefined,
             license_type: 'general',
             entity_type: newEntityType as WorkflowEntityType,
-            regulator_id: activeRegulatorId,
+            regulator_id: newRegulatorId,
             sector_id: sectorId,
             sub_sector_id: subSectorId,
             category_id: categoryId,
@@ -456,6 +475,7 @@ export default function WorkflowList() {
       setSelectedId(workflowId);
       setCreateOpen(false);
       setNewName(''); setNewDesc('');
+      changeCreationRegulator('none');
       setNewEntityType(visibleWorkflowTypes[0]?.key ?? '');
       setNewSectorId('none'); setNewSubSectorId('none'); setNewCategoryId('none'); setNewServiceId('none');
       setSeedFromTemplateId('blank');
@@ -813,7 +833,6 @@ export default function WorkflowList() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <WorkingRegulatorBar module="workflow_management" note="New workflows on this screen belong to this regulator. The list below shows every workflow you may view." />
         <PageHeader
           title="Approval Workflows"
           description="Define who approves what — in plain steps. Anyone with the chosen role can approve."
@@ -823,7 +842,7 @@ export default function WorkflowList() {
                 <FileStack className="h-4 w-4 mr-2" /> Templates
               </Button>
               <GuardedButton module="workflow_management" action="manage_config"
-                onClick={() => setCreateOpen(true)}
+                onClick={() => { changeCreationRegulator('none'); setCreateOpen(true); }}
                 disabled={createDisabled}
                 title={createDisabledReason || undefined}
               >
@@ -894,7 +913,7 @@ export default function WorkflowList() {
                     <WorkflowIcon className="h-10 w-10 mx-auto text-muted-foreground/40 mb-2" />
                     <p className="text-sm text-muted-foreground">No workflows are available to your account yet.</p>
                     {!recoveryError && !createDisabled && (
-                      <GuardedButton module="workflow_management" action="manage_config" variant="outline" size="sm" className="mt-3" onClick={() => setCreateOpen(true)}>
+                      <GuardedButton module="workflow_management" action="manage_config" variant="outline" size="sm" className="mt-3" onClick={() => { changeCreationRegulator('none'); setCreateOpen(true); }}>
                         <Plus className="h-3.5 w-3.5 mr-1" /> Create First Workflow
                       </GuardedButton>
                     )}
@@ -1112,6 +1131,32 @@ export default function WorkflowList() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
+              <Label htmlFor="new-workflow-regulator">Regulator <span className="text-destructive">*</span></Label>
+              <Select value={newRegulatorId} onValueChange={changeCreationRegulator}
+                disabled={!managedReady || !!regulatorError || creationRegulators.length === 0}>
+                <SelectTrigger id="new-workflow-regulator" aria-invalid={!!regulatorSelectionError}
+                  aria-describedby={regulatorSelectionError ? 'new-workflow-regulator-error' : undefined}>
+                  <SelectValue placeholder="Select regulator" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Select regulator</SelectItem>
+                  {creationRegulators.map(r => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {regulatorError ? (
+                <div role="alert" className="mt-2 flex items-center justify-between gap-2 text-sm text-destructive">
+                  <span>Unable to load regulator choices.</span>
+                  <Button variant="outline" size="sm" onClick={() => retryRegulators?.()}>Retry</Button>
+                </div>
+              ) : !managedReady ? (
+                <p role="status" className="mt-2 text-sm text-muted-foreground">Loading regulator choices…</p>
+              ) : creationRegulators.length === 0 ? (
+                <p role="alert" className="mt-2 text-sm text-destructive">You are not authorised to create workflows for any regulator.</p>
+              ) : regulatorSelectionError ? (
+                <p id="new-workflow-regulator-error" role="alert" className="mt-2 text-sm text-destructive">{regulatorSelectionError}</p>
+              ) : null}
+            </div>
+            <div>
               <Label>Workflow Name <span className="text-destructive">*</span></Label>
               <Input value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g., New License Approval" />
             </div>
@@ -1146,7 +1191,7 @@ export default function WorkflowList() {
                 <SelectTrigger><SelectValue placeholder="Select a sector" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">All sectors</SelectItem>
-                  {sectorsForRegulator(activeRegulatorId).map(s => (
+                  {sectorsForRegulator(newRegulatorId).map(s => (
                     <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                   ))}
                 </SelectContent>
@@ -1241,8 +1286,8 @@ export default function WorkflowList() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreate} disabled={createWorkflow.isPending || createDisabled}>
-              {createWorkflow.isPending ? 'Creating...' : 'Create Workflow'}
+            <Button onClick={handleCreate} disabled={createWorkflow.isPending || createWorkflowWithSteps.isPending || createDisabled || !managedReady || !!regulatorError || creationRegulators.length === 0}>
+              {createWorkflow.isPending || createWorkflowWithSteps.isPending ? 'Creating...' : 'Create Workflow'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Approval Workflows regulator banner (2026-12-11)
+- [x] Remove banner; require an explicit authorised regulator in New Workflow and preserve list scope and existing ownership.
+- [x] Run regression tests: 39 passed, including blank/legacy/V2 creation; build OK. Cross-page audit saved in `.lovable/reviews/workflow-regulator-banner-2026-12-11.md`.
+- [ ] Signed-in workflow page verification (blocked: browser reaches sign-in, no approved existing synthetic QA session available).
+
 ## Admin Control Panel navigation (2026-12-11)
 - [x] Correct index selection and separate repeat-click suppression from highlighting.
 - [x] Run sidebar regression tests: 27 tests passed; preview build OK.
