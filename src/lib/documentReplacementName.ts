@@ -6,7 +6,7 @@ export async function refuseSameDocumentReplacement(originalName: string, replac
   if (documentNameKey(originalName) !== documentNameKey(replacementName)) return false;
   await Swal.fire({
     title: 'Same document name',
-    text: 'You are replacing your document with the same document. Please choose a different one.',
+    text: 'You are replacing your document with the same document. No need to replace it if this is the same document. Please choose a different one.',
     icon: 'warning', confirmButtonText: 'Choose a different file',
   });
   return true;
