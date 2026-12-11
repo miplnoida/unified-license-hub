@@ -1,5 +1,9 @@
 # Roadmap
 
+## Working Regulator on other admin pages (2026-12-11)
+- [x] Review of 13 pages: `.lovable/reviews/working-regulator-other-pages-2026-12-11.md`.
+- [ ] Removal (waits on owner choice of scope).
+
 ## Approval Workflows regulator banner (2026-12-11)
 - [x] Remove banner; require an explicit authorised regulator in New Workflow and preserve list scope and existing ownership.
 - [x] Run regression tests: 39 passed, including blank/legacy/V2 creation; build OK. Cross-page audit saved in `.lovable/reviews/workflow-regulator-banner-2026-12-11.md`.
