@@ -21,6 +21,7 @@ interface Props {
   sourceReference?: string | null;
   licenseeId?: string | null;
   title?: string;
+  readOnly?: boolean;
 }
 
 function Row({ t, onOpen }: { t: FeedThread; onOpen: () => void }) {
@@ -62,7 +63,7 @@ function Row({ t, onOpen }: { t: FeedThread; onOpen: () => void }) {
  * Case-screen embed of the Communication Thread Manager. Shows only the threads
  * linked to this case that the signed-in user is authorised to see.
  */
-export function CaseThreadsPanel({ sourceType, sourceId, sourceReference, licenseeId, title }: Props) {
+export function CaseThreadsPanel({ sourceType, sourceId, sourceReference, licenseeId, title, readOnly = false }: Props) {
   const isInternal = useIsInternal();
   const [openId, setOpenId] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = useThreadFeed(
@@ -83,7 +84,7 @@ export function CaseThreadsPanel({ sourceType, sourceId, sourceReference, licens
           <Button asChild size="sm" variant="ghost" className="text-xs">
             <Link to="/correspondence">Open manager<ExternalLink className="h-3 w-3 ml-1" /></Link>
           </Button>
-          {isInternal && (
+          {isInternal && !readOnly && (
             <IntakeForm
               caseContext={{ sourceType, sourceId, sourceReference, licenseeId }}
               triggerLabel="New thread"
@@ -118,7 +119,7 @@ export function CaseThreadsPanel({ sourceType, sourceId, sourceReference, licens
                 Back to list
               </Button>
             </div>
-            <ThreadDetail threadId={openId} embedded />
+            <ThreadDetail threadId={openId} embedded readOnly={readOnly} />
           </div>
         )}
       </CardContent>

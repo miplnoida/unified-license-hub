@@ -1,0 +1,2 @@
+# Application pages
+- Applicant detail links default to read-only through `applicationIsReadOnly`; explicit Edit journeys retain server-governed eligibility, and nested withdrawal/correspondence controls receive read-only state — so View never offers record mutations while staff review stays unchanged.

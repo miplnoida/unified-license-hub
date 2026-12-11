@@ -33,7 +33,7 @@ import {
 } from '@/hooks/useCorrespondence';
 import { exportThreadToPdf } from '@/lib/correspondence/exportThread';
 
-export function ThreadDetail({ threadId, embedded }: { threadId?: string; embedded?: boolean }) {
+export function ThreadDetail({ threadId, embedded, readOnly = false }: { threadId?: string; embedded?: boolean; readOnly?: boolean }) {
   const { data, isLoading, error } = useCorrespondenceThread(threadId);
   const setState = useSetThreadState(threadId);
   const markPending = useMarkPendingResponse(threadId);
@@ -141,19 +141,19 @@ export function ThreadDetail({ threadId, embedded }: { threadId?: string; embedd
             <Button size="sm" variant="outline" onClick={doExport} disabled={exporting}>
               <Download className="h-4 w-4 mr-1" />{exporting ? 'Preparing…' : 'Export PDF'}
             </Button>
-            {isInternalUser && !closed && t.thread_state !== 'pending_response' && (
+            {!readOnly && isInternalUser && !closed && t.thread_state !== 'pending_response' && (
               <Button data-rbac="notification_management.dispatch" size="sm" variant="outline" onClick={setPending} disabled={markPending.isPending}>
                 <Clock className="h-4 w-4 mr-1" />Await response
               </Button>
             )}
             {closed ? (
-              isInternalUser && (
+              !readOnly && isInternalUser && (
                 <GuardedButton module="notification_management" action="dispatch" data-rbac="notification_management.dispatch" size="sm" variant="outline" onClick={() => setReopenOpen(true)}>
                   <RotateCcw className="h-4 w-4 mr-1" />Reopen
                 </GuardedButton>
               )
             ) : (
-              isInternalUser && (
+              !readOnly && isInternalUser && (
                 <GuardedButton module="notification_management" action="dispatch" data-rbac="notification_management.dispatch" size="sm" onClick={() => setCloseOpen(true)}><CheckCircle2 className="h-4 w-4 mr-1" />Close thread</GuardedButton>
               )
             )}
@@ -197,7 +197,7 @@ export function ThreadDetail({ threadId, embedded }: { threadId?: string; embedd
                 : <span className="text-[10px]">unread</span>}
             </span>
           ))}
-          {isInternalUser && (
+          {!readOnly && isInternalUser && (
             <Button data-rbac="notification_management.dispatch" size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setAddOpen(true)}>
               <UserPlus className="h-3 w-3 mr-1" />Add colleague
             </Button>
@@ -210,14 +210,14 @@ export function ThreadDetail({ threadId, embedded }: { threadId?: string; embedd
           threadId={t.id}
           messages={messages}
           allowInternalNotes={isInternalUser}
-          canReply={!closed}
+          canReply={!readOnly && !closed}
           forceInternal={!t.is_entity_facing}
           sourceType={t.source_type}
           sourceId={t.source_id}
           replyLabel={t.is_entity_facing ? 'Post a message or internal note' : 'Post an internal note'}
         />
 
-        {isInternalUser && !embedded && (
+        {!readOnly && isInternalUser && !embedded && (
           <Tabs defaultValue="classify">
             <TabsList>
               <TabsTrigger value="classify">Classify</TabsTrigger>
@@ -240,7 +240,7 @@ export function ThreadDetail({ threadId, embedded }: { threadId?: string; embedd
         {(!isInternalUser || embedded) && (
           <Card>
             <CardHeader><CardTitle className="text-base">Attachments</CardTitle></CardHeader>
-            <CardContent><AttachmentsPanel threadId={t.id} attachments={attachments} /></CardContent>
+            <CardContent><AttachmentsPanel threadId={t.id} attachments={attachments} canUpload={!readOnly} /></CardContent>
           </Card>
         )}
       </div>

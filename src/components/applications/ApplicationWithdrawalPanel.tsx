@@ -59,6 +59,7 @@ interface Props {
   /** Server-persisted withdrawal metadata (applications.data). */
   applicationData?: Record<string, unknown> | null;
   onWithdrawn?: () => void;
+  readOnly?: boolean;
 }
 
 export function ApplicationWithdrawalPanel({
@@ -69,6 +70,7 @@ export function ApplicationWithdrawalPanel({
   entityId,
   applicationData,
   onWithdrawn,
+  readOnly = false,
 }: Props) {
   const { user } = useAuth();
   const [isEntityMember, setIsEntityMember] = useState(false);
@@ -135,11 +137,12 @@ export function ApplicationWithdrawalPanel({
     );
   }
 
-  if (!isAuthorized || !isWithdrawalEligibleStatus(normalizedStatus)) return null;
+  if (readOnly || !isAuthorized || !isWithdrawalEligibleStatus(normalizedStatus)) return null;
 
   const reasonValid = reason.trim().length >= MIN_REASON_LENGTH;
 
   const handleWithdraw = async () => {
+    if (readOnly) return;
     if (!reasonValid) {
       toast.error(`Please provide a withdrawal reason (at least ${MIN_REASON_LENGTH} characters).`);
       return;

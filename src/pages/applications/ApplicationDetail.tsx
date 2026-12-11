@@ -1,4 +1,5 @@
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
+import { applicationIsReadOnly } from '@/lib/applicationViewMode';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -114,7 +115,6 @@ interface TimelineEvent {
 export default function ApplicationDetail() {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
-  const forceReadOnlyView = searchParams.get('view') === 'submitted';
   const initialTabParam = searchParams.get('tab');
   const focusFormParam = searchParams.get('form');
   const focusSectionParam = searchParams.get('section');
@@ -189,6 +189,7 @@ export default function ApplicationDetail() {
   const isInternal = !!user && !portalContext.loading && (portalContext.isInternal || (enforceDynamic ? hasModuleAccess('application_management') : INTERNAL_ROLES.includes(user.role)));
   const isPreLicensee = useIsPreLicensee();
   const isOwner = user && app?.applicant_id === user.id;
+  const forceReadOnlyView = applicationIsReadOnly(searchParams, isInternal);
   const licenseGate = useLicenseStatusGate();
   const accessGuard = useLicenseeAccessGuard();
   const { resolvedLicenseeId } = usePpoc();
@@ -858,7 +859,7 @@ export default function ApplicationDetail() {
               <Badge variant={statusVariant[app.status] || 'outline'} className="text-sm px-3 py-1">
                 {getApplicationDisplayStatus(app as any)}
               </Badge>
-              {isOwner && (isAwaitingApplicantCorrection(app.status)) && (
+              {!forceReadOnlyView && isOwner && (isAwaitingApplicantCorrection(app.status)) && (
                 <Button onClick={handleResubmit} disabled={processing || licenseGate.isBlocked} size="sm">
                   <Send className="h-4 w-4 mr-2" />
                   {processing ? 'Resubmitting...' : 'Resubmit Application'}
@@ -898,7 +899,7 @@ export default function ApplicationDetail() {
             applicationNumber={app.application_number}
             rejectedAt={(app as any).rejected_at || (app as any).updated_at}
             regulatorId={(app as any).regulator_id ?? null}
-            canLodge={isOwner}
+            canLodge={!forceReadOnlyView && isOwner}
           />
         )}
 
@@ -912,6 +913,7 @@ export default function ApplicationDetail() {
           applicantId={app.applicant_id}
           entityId={(app as any).entity_id ?? null}
           applicationData={appData as Record<string, unknown>}
+          readOnly={forceReadOnlyView}
           onWithdrawn={() => loadData()}
         />
 
@@ -960,7 +962,7 @@ export default function ApplicationDetail() {
                 {isInternal && app.status !== 'draft' && <TabsTrigger value="decision" className={TAB_TRIGGER_CLASS}>Decision</TabsTrigger>}
                 {isInternal && <TabsTrigger value="consolidated" className={TAB_TRIGGER_CLASS}>Consolidated Case</TabsTrigger>}
                 {app.status === 'approved' && <TabsTrigger value="conditions" className={TAB_TRIGGER_CLASS}>Conditions</TabsTrigger>}
-                {showRequestEditTab && <TabsTrigger value="request-edit" className={TAB_TRIGGER_CLASS}>Request Edit</TabsTrigger>}
+                {showRequestEditTab && <TabsTrigger value="request-edit" className={TAB_TRIGGER_CLASS}>Edit</TabsTrigger>}
 
 
               </TabsList>
@@ -1194,7 +1196,7 @@ export default function ApplicationDetail() {
               <TabsContent value="documents" className="mt-4">
                 {activeTab === 'documents' && (
                   <Card>
-                    {isOwner && app.status !== 'approved' && app.status !== 'rejected' && app.status !== 'cancelled' && (
+                    {!forceReadOnlyView && isOwner && app.status !== 'approved' && app.status !== 'rejected' && app.status !== 'cancelled' && (
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
                           Upload Supporting Documents
@@ -1260,7 +1262,7 @@ export default function ApplicationDetail() {
                           ) : (
                             <>
                               <Edit className="h-4 w-4 text-primary" />
-                              Request to Edit Application
+                              Edit Application
                             </>
                           )}
                         </CardTitle>
@@ -1298,7 +1300,7 @@ export default function ApplicationDetail() {
                                 disabled={processing}
                                 className="w-full sm:w-auto"
                               >
-                                <Edit className="h-4 w-4 mr-2" />Request Edit
+                                <Edit className="h-4 w-4 mr-2" />Edit
                               </Button>
                             </div>
                           </>
@@ -1341,8 +1343,8 @@ export default function ApplicationDetail() {
                   <ApplicationRfiTab
                     applicationId={app.id}
                     currentUserId={user.id}
-                    isInternal={isInternal}
-                    isApplicant={user.id === app.applicant_id}
+                    isInternal={!forceReadOnlyView && isInternal}
+                    isApplicant={!forceReadOnlyView && user.id === app.applicant_id}
                     workflowTypeKey={(app as any).license_type ?? null}
                     sectorId={(app as any).sector_id ?? null}
                     formData={(app as any).data ?? null}
@@ -1360,6 +1362,7 @@ export default function ApplicationDetail() {
                     sourceReference={(app as any).application_number ?? null}
                     licenseeId={(app as any).licensee_id ?? null}
                     title="Case communications"
+                    readOnly={forceReadOnlyView}
                   />
                 )}
               </TabsContent>
@@ -1580,7 +1583,7 @@ export default function ApplicationDetail() {
             )}
 
             {/* Applicant submit action */}
-            {isOwner && (app.status === 'draft' || app.status === 'in_progress') && isApplicantEditable(app as any) && (() => {
+            {!forceReadOnlyView && isOwner && (app.status === 'draft' || app.status === 'in_progress') && isApplicantEditable(app as any) && (() => {
               const taxonomyComplete = !!(appData?.sector_id && appData?.sub_sector_id && appData?.category_id);
               const allFormsCompleted = formTemplateIds.length > 0 && formTemplateIds.every(tid => {
                 const fd = formsData[tid];

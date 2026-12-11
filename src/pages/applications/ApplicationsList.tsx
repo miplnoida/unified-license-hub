@@ -1067,14 +1067,14 @@ export default function ApplicationsList() {
           </TableCell>
           <TableCell className="text-right" onClick={e => e.stopPropagation()}>
             <RowActionsMenu disabled={cancellingId === app.id} actions={[
-              { label: 'View', icon: Eye, onClick: () => navigate(`/applications/${app.id}`) },
+              { label: 'View', icon: Eye, onClick: () => navigate(`/applications/${app.id}${isInternal ? '' : '?view=readonly'}`) },
               {
                 label: 'Edit', icon: Pencil,
                 onClick: () => navigate(editHref),
                 hidden: !applicantActions.edit,
               },
               {
-                label: 'Request Edit', icon: Pencil,
+                label: 'Edit', icon: Pencil,
                 onClick: () => navigate(`/applications/${app.id}?tab=request-edit`),
                 hidden: !applicantActions.requestEdit,
               },

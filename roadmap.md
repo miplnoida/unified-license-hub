@@ -1,5 +1,11 @@
 # Roadmap
 
+## Application View mode (2026-12-11)
+- [x] Rename applicant action to Edit; keep submitted-edit approval unchanged.
+- [x] Make applicant detail/View read-only, including withdrawal, uploads, payment, RFI responses, correspondence and submission.
+- [x] Run regressions: 45 passed; preview build OK and no runtime errors on navigation.
+- [ ] Signed-in View/Edit journey (blocked: browser redirects to sign-in; no existing authorised synthetic applicant session available). No application records changed.
+
 ## Applicant Edit and Cancel actions (2026-12-11)
 - [x] Restore owner actions matching existing server status rules; submitted records use Request Edit, cancellation asks first and refreshes server results.
 - [x] Run action regression tests: 27 passed; preview build OK, no runtime errors on navigation.

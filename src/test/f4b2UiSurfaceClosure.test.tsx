@@ -109,6 +109,20 @@ describe('F4-B2 withdrawal control behaviour', () => {
     expect(screen.getByTestId('application-withdrawal-panel')).toBeTruthy();
   });
 
+  it('View mode prevents an owner from entering or submitting a withdrawal reason', () => {
+    render(<ApplicationWithdrawalPanel {...baseProps} status="submitted" readOnly />);
+    expect(screen.queryByTestId('withdrawal-reason')).toBeNull();
+    expect(screen.queryByTestId('withdraw-application-button')).toBeNull();
+    expect(mockWithdraw).not.toHaveBeenCalled();
+  });
+
+  it('View mode still displays the saved withdrawal reason', () => {
+    render(<ApplicationWithdrawalPanel {...baseProps} status="withdrawn" readOnly applicationData={{ withdrawal_reason: 'Business plan changed' }} />);
+    expect(screen.getByText('Business plan changed')).toBeTruthy();
+    expect(screen.queryByTestId('withdrawal-reason')).toBeNull();
+    expect(mockWithdraw).not.toHaveBeenCalled();
+  });
+
   it('a different signed-in user never sees the control', () => {
     mockAuth.user = { id: 'someone-else' };
     render(<ApplicationWithdrawalPanel {...baseProps} status="submitted" />);
