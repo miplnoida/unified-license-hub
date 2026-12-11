@@ -21,6 +21,7 @@ import { LICENSEE_ROLES, PRE_LICENSEE_ROLES, INTERNAL_ROLES } from '@/types/plat
 import { prefetchRoute } from '@/lib/routePrefetch';
 import { useSubscriptionPackage } from '@/hooks/useSubscriptionPackage';
 import { canDiscoverSupervisoryNavigation, isSupervisoryNavigationPath } from '@/lib/supervisoryNavigation';
+import { isSidebarPathActive as isPathActive, isSidebarRepeatClick } from '@/lib/sidebarRouteMatch';
 
 
 const COLLAPSED_KEY = 'sidebar-collapsed';
@@ -44,13 +45,6 @@ function usePersistedState<T>(key: string, initial: T): [T, (val: T | ((prev: T)
  * (e.g. `/admin/roles/123` keeps "Role Management" highlighted), but `/` and
  * other index links never swallow the whole app.
  */
-function isPathActive(href: string | undefined, pathname: string): boolean {
-  if (!href) return false;
-  if (pathname === href) return true;
-  if (href === '/' || href.length < 2) return false;
-  return pathname.startsWith(href.endsWith('/') ? href : `${href}/`);
-}
-
 function hasActiveDescendant(item: NavItem, pathname: string): boolean {
   return (item.children ?? []).some(
     (c) => isPathActive(c.href, pathname) || hasActiveDescendant(c, pathname),
@@ -153,6 +147,7 @@ function CollapsibleNavItem({ item, collapsed, expandedGroups, toggleGroup, path
 
 /** A navigable destination row at any depth. */
 function NavLeaf({ item, pathname, depth, collapsed = false }: { item: NavItem; pathname: string; depth: number; collapsed?: boolean }) {
+  const location = useLocation();
   const isActive = isPathActive(item.href, pathname);
   const locked = !!(item as NavItem & { locked?: boolean }).locked;
   const lockedReason = (item as NavItem & { lockedReason?: string }).lockedReason
@@ -189,7 +184,7 @@ function NavLeaf({ item, pathname, depth, collapsed = false }: { item: NavItem; 
       onClick={(e) => {
         // Reject accidental repeat clicks on the destination we are already on
         // so the page does not re-issue its business queries.
-        if (isActive) e.preventDefault();
+        if (isSidebarRepeatClick(item.href, location, e)) e.preventDefault();
       }}
       className={cn(
         'relative flex min-w-0 items-start gap-2.5 transition-colors',

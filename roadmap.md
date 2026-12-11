@@ -1,5 +1,10 @@
 # Roadmap
 
+## Admin Control Panel navigation (2026-12-11)
+- [x] Correct index selection and separate repeat-click suppression from highlighting.
+- [x] Run sidebar regression tests: 27 tests passed; preview build OK.
+- [ ] Verify signed-in desktop/mobile navigation and collapse/reopen in an authorised existing QA session (blocked: browser opens sign-in; no approved QA session supplied for this request).
+
 Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_01m9f90kv7fs1952dw4cfzwgar), not in the main project.
 
 - [ ] P5 / P5b / P6 trial with rollbacks in the draft database; one approval request for the shared database (waits on owner approval to apply)
