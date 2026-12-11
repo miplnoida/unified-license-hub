@@ -135,6 +135,9 @@ export function ReviewAcknowledgement({
   const renderTableDiff = (field: ReviewField, key: number) => {
     const cols = field.tableColumns || [];
     const pairs = field.tablePairs || [];
+    // The change marker is not a question column: it appears only while a row
+    // actually differs from the earlier answers, so the headers otherwise match
+    // the columns configured for the question, in their configured order.
     const anyChange = pairs.some((p) => p.status !== 'unchanged');
     return (
       <div key={key} className={anyChange ? 'rounded-md border border-yellow-400 bg-yellow-50/40 dark:bg-yellow-950/20 p-2' : 'rounded-md border p-2'}>
@@ -146,7 +149,7 @@ export function ReviewAcknowledgement({
           <table className="w-full text-xs border">
             <thead>
               <tr className="bg-muted">
-                <th className="p-1 border-b text-left w-24">Status</th>
+                {anyChange && <th className="p-1 border-b text-left w-24">Change</th>}
                 {cols.map((c) => (
                   <th key={c.id} className="p-1 border-b text-left">{c.label}</th>
                 ))}
@@ -162,7 +165,7 @@ export function ReviewAcknowledgement({
                   : 'bg-yellow-50/40 dark:bg-yellow-950/20';
                 return (
                   <tr key={i} className={`border-b ${rowBg}`}>
-                    <td className="p-1 align-top">{statusBadge(p.status) || <span className="text-muted-foreground">—</span>}</td>
+                    {anyChange && <td className="p-1 align-top">{statusBadge(p.status)}</td>}
                     {cols.map((c) => {
                       const cv = cur ? cur[c.id] : undefined;
                       const ov = orig ? orig[c.id] : undefined;
