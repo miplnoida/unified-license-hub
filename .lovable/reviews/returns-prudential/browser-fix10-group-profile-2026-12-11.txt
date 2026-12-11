@@ -1,0 +1,32 @@
+Fix 10 - browser journeys on the group profile, 2026-12-11, isolated draft, example records from fix-10-fixtures.sql.
+Three separate sign-ins (synthetic QA accounts). No emails sent. Group: QA-F10 Group, period "2026 Q4" (ends 2026-12-31).
+
+1. qa-f1-prudential (prudential edit + workflow action)
+   - Recompute button visible and enabled; clicked twice. Each click stored a new run and the Consolidated position tab
+     showed the new run number.
+   - Consolidated amounts:
+       Total Regulatory Capital  XCD 150 | eliminated XCD 0 | XCD 150 | A, B (60%), QA-F4      (100 + 50*60% + 20)
+       Gross Loans and Advances  Not available: members report in different currencies: A (XCD), B (XCD), QA-F4 (USD)
+       Staff Count               20 | - | 20                                                   (10 + 5*60% + 7)
+     A's submitted v3 (capital 999) and A's older accepted v1 (capital 90) were not used.
+   - Ratios:
+       Capital Adequacy Ratio    Not available: the inputs were not reported by the same members: Risk Weighted Assets
+                                 not reported by QA-F4 Institution
+       Non-Performing Loan Ratio Not available: members report in different currencies: A (XCD), B (XCD), QA-F4 (USD)
+   - Warning shown: "This amount is marked for elimination but lists no exposure types, so nothing was taken off.
+     Measurement: TOTAL_CAPITAL."
+   - History tab: one row per run, newest first, the latest marked "Shown", with date and the officer's name; the 2026 Q3
+     snapshot listed as "Earlier method".
+   - Period 2026 Q3: "Calculated with the earlier method (averages of member ratios). Recompute the period to replace it
+     with amounts summed from accepted returns."
+   - After a page reload the latest run was still shown.
+
+2. qa-f1-officer (workflow action only, no edit)
+   - Recompute button visible and enabled; one click stored run 5 under this officer's name.
+
+3. qa-f1-viewonly (no prudential rights)
+   - No Recompute button; the group profile is not shown.
+
+Not exercised in the browser: a published ratio on this group (both example ratios are withheld by design - published
+ratios are covered by the server checks C2, D2, E3, E4), the methodology editor's new per-amount exposure types, the
+Create Group wizard, the heatmap with component ratings and the breaches list with rows (no such example records).

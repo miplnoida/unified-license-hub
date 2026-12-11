@@ -6,6 +6,7 @@
  * through RLS-protected tables or SECURITY DEFINER RPCs that re-check
  * `can_act_on_prudential` / `can_read_prudential_entity` server-side.
  */
+import { assessmentRefusalMessage } from '@/lib/prudentialAssessmentRules';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -189,8 +190,6 @@ export function useUpsertComponentRating() {
         narrative: (row as any).narrative ?? null,
         componentId: (row as any).component_id ?? null,
         evidence: (row as any).evidence ?? [],
-        autoSuggestedRating: (row as any).auto_suggested_rating ?? null,
-        suggestionSource: (row as any).suggestion_source ?? null,
         overrideJustification: (row as any).override_justification ?? null,
       });
       return saved as ComponentRating;
@@ -199,7 +198,7 @@ export function useUpsertComponentRating() {
       qc.invalidateQueries({ queryKey: ['prudential_assessment_component_ratings'] });
       toast.success('Component rating saved');
     },
-    onError: (e: any) => toast.error(e.message || 'Failed to save component rating'),
+    onError: (e: any) => toast.error(assessmentRefusalMessage(e) || 'Failed to save component rating'),
   });
 }
 

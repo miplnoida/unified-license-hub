@@ -13,6 +13,8 @@
  * `returns_review_filing` / `returns_validate_filing` / `returns_assign_filing`,
  * which remain the authority regardless of what this UI shows.
  */
+import { useAuth } from '@/contexts/AuthContext';
+import { isRespondableRequest } from '@/lib/returnRequestRespond';
 import { useMemo, useState } from 'react';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Link, useParams } from 'react-router-dom';
@@ -65,6 +67,8 @@ export default function FilingDetail() {
   const { data, isLoading } = useFilingDetail(filingId);
   const { data: workflow, isLoading: loadingWorkflow } = useFilingWorkflowState(filingId);
   const { validateFiling, reviewFiling, respondToRequest } = useWaveCMutations();
+  const { user } = useAuth();
+  const isSuperAdmin = user?.role === 'super_admin';
   const assignFiling = useAssignFiling();
   const { data: internalUsers = [] } = useInternalUsers();
   const [reason, setReason] = useState('');
@@ -442,6 +446,7 @@ export default function FilingDetail() {
                 <RequestCard
                   key={r.id}
                   request={r}
+                  canRespond={isSuperAdmin && isRespondableRequest(r)}
                   onRespond={async (text) => {
                     try {
                       await respondToRequest.mutateAsync({ requestId: r.id, response: text });
@@ -466,9 +471,12 @@ export default function FilingDetail() {
 
 function RequestCard({
   request,
+  canRespond,
   onRespond,
 }: {
   request: { id: string; request_kind: string; message: string; status: string; response_text: string | null; created_at: string; responded_at: string | null };
+  /** Only the institution answers its requests; staff see the status (Super Administrator excepted). */
+  canRespond: boolean;
   onRespond: (text: string) => Promise<void>;
 }) {
   const [text, setText] = useState('');
@@ -485,12 +493,14 @@ function RequestCard({
           <p className="text-xs text-muted-foreground">Response — {formatDateTime(request.responded_at)}</p>
           <p>{request.response_text}</p>
         </div>
-      ) : (
+      ) : canRespond ? (
         <div className="mt-2 space-y-2">
           <Textarea rows={2} placeholder="Respond to this request…" value={text} onChange={(e) => setText(e.target.value)} />
           <Button data-rbac="returns_management.submit" size="sm" disabled={text.trim().length < 10} onClick={() => onRespond(text.trim())}>Submit response</Button>
         </div>
-      )}
+      ) : isRespondableRequest(request) ? (
+        <p className="mt-2 text-xs text-muted-foreground">Awaiting the institution's response.</p>
+      ) : null}
     </div>
   );
 }

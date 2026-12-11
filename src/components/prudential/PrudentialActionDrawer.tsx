@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
@@ -101,15 +102,17 @@ export function PrudentialActionDrawer({ action, onOpenChange }: Props) {
               <Label>Review notes <span className="text-destructive">*</span></Label>
               <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
               <div className="flex gap-2">
-                <Button
-                  data-rbac="prudential_supervision.workflow_action"
+                {/* Accepting completes the action: same permission the server closure rule checks. */}
+                <GuardedButton
+                  module="prudential_supervision"
+                  action="manage_remediation"
                   size="sm"
                   disabled={notes.trim().length < 5 || review.isPending}
                   onClick={() => review.mutate({ action_id: action.id, decision: 'accepted', notes })}
                 >
                   {review.isPending ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-1" />}
                   Accept
-                </Button>
+                </GuardedButton>
                 <Button
                   data-rbac="prudential_supervision.workflow_action"
                   size="sm"
@@ -136,8 +139,9 @@ export function PrudentialActionDrawer({ action, onOpenChange }: Props) {
                 <>
                   <Label>Reason <span className="text-destructive">*</span></Label>
                   <Textarea rows={3} value={closeReason} onChange={(e) => setCloseReason(e.target.value)} />
-                  <Button
-                    data-rbac="prudential_supervision.edit"
+                  <GuardedButton
+                    module="prudential_supervision"
+                    action="manage_remediation"
                     size="sm"
                     disabled={closeReason.trim().length < 5 || close.isPending}
                     onClick={() =>
@@ -148,7 +152,7 @@ export function PrudentialActionDrawer({ action, onOpenChange }: Props) {
                     }
                   >
                     {close.isPending ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null}Confirm
-                  </Button>
+                  </GuardedButton>
                 </>
               )}
             </div>

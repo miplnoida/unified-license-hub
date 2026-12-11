@@ -1,0 +1,68 @@
+         staff_account          | permission | institutions_out_of_scope | filings_affected |             example_institutions              
+--------------------------------+------------+---------------------------+------------------+-----------------------------------------------
+ qa-f1-officer@qa.olras.invalid | review     |                         2 |                4 | {"QA-F1 Institution A","QA-F1 Institution B"}
+(1 row)
+
+ n  |                                         step                                         |                                                  result                                                  
+----+--------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------
+  1 | 0 fixture check: preparer capabilities on the institution                            | prepare=t submit=f respond=t entitlement=t can_prepare_obligation=t can_file_obligation=f
+  2 | A1 Viewer opens a return                                                             | 42501 You are not authorised to prepare returns for this entity
+  3 | A2 Preparer opens a return                                                           | opened, version created
+  4 | A3 Preparer attaches evidence                                                        | attached
+  5 | A4 Viewer attaches evidence                                                          | 42501 You are not authorised to attach evidence to this return
+  6 | A5 Viewer withdraws evidence                                                         | 42501 You are not authorised to withdraw this document
+  7 | A6 Preparer withdraws ANOTHER user's upload                                          | 42501 You can withdraw only documents you uploaded yourself
+  8 | A7 Preparer withdraws OWN upload                                                     | withdrawn | record kept=t withdrawn_by=preparer:t audit entries=1
+  9 | A8 Preparer submits                                                                  | 42501 You are not authorised to submit returns for this entity
+ 10 | A9 Preparer requests an extension                                                    | 42501 You are not authorised to request an extension for this entity
+ 11 | A10 Submitter withdraws another user's upload on the open return                     | withdrawn
+ 12 | A11 Submitter requests an extension                                                  | requested
+ 13 | A12 Submitter submits version 1                                                      | submitted by the normal command
+ 14 | A13 withdraw after submission: Preparer (own upload)                                 | P0001 Submitted evidence is durable regulatory record and cannot be withdrawn
+ 15 | A13 withdraw after submission: Submitter                                             | P0001 Submitted evidence is durable regulatory record and cannot be withdrawn
+ 16 | A13 withdraw after submission: Super Administrator                                   | P0001 Submitted evidence is durable regulatory record and cannot be withdrawn
+ 17 | A13 withdraw after submission: returns staff with upload-documents permission (true) | P0001 Submitted evidence is durable regulatory record and cannot be withdrawn
+ 18 | C1 metric series, version 1 submitted (not yet accepted)                             | rows=1 values=10
+ 19 | D1 returns staff (create permission=true) responds                                   | 42501 You are not authorised to respond to requests for this institution
+ 20 | D2 Viewer (no respond capability) responds                                           | 42501 You are not authorised to respond to requests for this institution
+ 21 | D3 response shorter than 10 characters                                               | P0001 Please provide a response of at least 10 characters
+ 22 | D4 request that does not exist                                                       | P0001 Request not found
+ 23 | D5 institution user with the respond capability answers an open information request  | accepted | status=RESPONDED responded_by=preparer:t audit entries=1
+ 24 | D6 the same request again (no longer open)                                           | P0001 This request is no longer open and cannot be answered
+ 25 | D7 Super Administrator responds                                                      | accepted
+ 26 | D8 response to an open COMMENT request                                               | P0001 This kind of request cannot be answered here | request left OPEN, response empty=t
+ 27 | D8 response to an open AMENDMENT request                                             | P0001 This kind of request cannot be answered here | request left OPEN, response empty=t
+ 28 | D8 response to an open EXTENSION request                                             | P0001 This kind of request cannot be answered here | request left OPEN, response empty=t
+ 29 | B0 scope rule for the synthetic institution                                          | officer review=f | prudential supervisor approve=t
+ 30 | B1 officer with review permission, institution NOT assigned: start review            | 42501 This return is outside your regulatory scope
+ 31 | B2 same officer after the institution is assigned to them                            | review started
+ 32 | B3 approver out of scope: accept                                                     | 42501 This return is outside your regulatory scope
+ 33 | B4 approver out of scope: reject                                                     | 42501 This return is outside your regulatory scope
+ 34 | B5 approver out of scope: extension decision                                         | 42501 This return is outside your regulatory scope
+ 35 | B6 approver in scope: extension decision                                             | {"decision": "GRANT", "granted_due_date": "2027-01-20"}
+ 36 | B7 approver in scope: accept version 1                                               | accepted
+ 37 | B8 Super Administrator passes the scope rule                                         | true
+ 38 | C2 Preparer requests an amendment                                                    | 42501 You are not authorised to request an amendment for this entity
+ 39 | C3 Submitter requests an amendment                                                   | requested
+ 40 | B9 approver out of scope: amendment decision                                         | 42501 This return is outside your regulatory scope
+ 41 | B10 approver in scope: amendment decision                                            | approved, version 2 created
+ 42 | C4 amendment in preparation                                                          | filing status=CORRECTION_REQUESTED, accepted version kept=t, due 60 days ago
+ 43 | C5 overdue check run                                                                 | {"as_of": "2026-12-11", "notices": 0, "baseline": 3, "recorded": 3, "first_run": true, "escalations": 0}
+ 44 | C5 overdue stages recorded                                                           | amended period P1=0 (expected 0) | control period P3 never accepted=3 (expected more than 0)
+ 45 | C6 escalations for the amended period                                                | 0
+ 46 | C7 filing queue flag                                                                 | P1 amended is_overdue=f | P3 control is_overdue=t
+ 47 | C8 institution calendar                                                              | QA-F4 P1 overdue=false | QA-F4 P2 overdue=false | QA-F4 P3 overdue=true
+ 48 | C9 legacy filing queue                                                               | QA-F4 P1 overdue=false | QA-F4 P3 overdue=true
+ 49 | C10 institution summary overdue count (P3 only expected)                             | 1
+ 50 | C11 same number everywhere (all institutions)                                        | filing queue overdue=5 | supervisory dashboard counter=5
+ 51 | C12 same number everywhere (this institution)                                        | filing queue overdue=1 | institution supervisory panel counter=1
+ 52 | C13 Submitter submits version 2                                                      | submitted by the normal command
+ 53 | C14 metric series while version 2 is under review                                    | rows=1 values=10 (version 1 accepted=10, version 2 submitted=20)
+ 54 | C15 approver accepts version 2                                                       | accepted
+ 55 | C16 versions after acceptance                                                        | v1=SUPERSEDED | v2=ACCEPTED | ACCEPTED count=1 | filing points at v2=t | v1 acceptance record kept=t
+ 56 | C17 audit entry names the superseded version                                         | true
+ 57 | C18 metric series after version 2 is accepted                                        | rows=1 values=20
+ 58 | D9 response to an open CORRECTION request                                            | accepted
+ 59 | E1 scope helper not callable from the browser                                        | authenticated=f anon=f service_role=t
+(59 rows)
+

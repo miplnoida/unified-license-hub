@@ -78,14 +78,20 @@ export const observanceTone = (v?: string | null) => {
 
 export function paymentOversightErrorMessage(err: any): string {
   const raw = String(err?.message ?? err ?? '');
-  if (raw.includes('assessment_already_in_progress')) return 'This operator already has an assessment in progress.';
+  if (raw.includes('SAME_PERSON')) return 'You started, rated or submitted this assessment, so another officer must approve or return it.';
+  if (raw.includes('return_reason_required')) return 'Give the reason for returning the assessment (at least 10 characters).';
+  if (raw.includes('assessment_not_pending_approval')) return 'This assessment is not waiting for approval.';
+  if (raw.includes('assessment_already_submitted')) return 'This assessment has already been submitted for approval.';
+  if (raw.includes('pfmi_assessment_via_routine_only')) return 'PFMI assessments can only be changed through the assessment screen.';
+  if (raw.includes('pfmi_operator_level_via_approval_only')) return 'The PFMI compliance level is set only when an assessment is approved.';
+  if (raw.includes('assessment_already_in_progress')) return 'This operator already has an assessment in progress or pending approval.';
   if (raw.includes('principles_not_assessed')) {
     const n = raw.match(/principles_not_assessed:\s*(\d+)/)?.[1];
     return n
-      ? `${n} applicable principle${n === '1' ? '' : 's'} still need a regulatory score before completion.`
-      : 'Every applicable principle needs a regulatory score before completion.';
+      ? `${n} applicable principle${n === '1' ? '' : 's'} still need a regulatory score before submission.`
+      : 'Every applicable principle needs a regulatory score before submission.';
   }
-  if (raw.includes('assessment_not_editable')) return 'A completed assessment cannot be edited.';
+  if (raw.includes('assessment_not_editable')) return 'This assessment can be edited only while it is in progress.';
   if (raw.includes('assessment_already_completed')) return 'This assessment is already completed.';
   if (raw.includes('incident_already_resolved')) return 'This incident is already resolved.';
   if (raw.includes('invalid_regulatory_score')) return 'That regulatory score is not valid.';
@@ -128,6 +134,15 @@ export interface PfmiAssessmentRow {
   summary: string | null;
   started_at: string;
   completed_at: string | null;
+  started_by?: string | null;
+  submitted_by?: string | null;
+  submitted_at?: string | null;
+  approved_by?: string | null;
+  approved_at?: string | null;
+  returned_by?: string | null;
+  returned_at?: string | null;
+  return_reason?: string | null;
+  followup_summary?: { linked_institution?: boolean; opened?: number; not_opened?: number } | null;
 }
 
 export interface PfmiPrincipleRow {
@@ -139,6 +154,8 @@ export interface PfmiPrincipleRow {
   narrative: string | null;
   evidence: any[];
   assessed_at: string | null;
+  followup_action_id?: string | null;
+  followup_note?: string | null;
 }
 
 export interface IncidentRow {
@@ -389,14 +406,66 @@ export function useCompletePfmiAssessment(assessmentId?: string) {
         _summary: summary ?? null,
       });
       if (error) throw error;
-      return data as { ok: boolean; overall_rating: string };
+      return data as { ok: boolean; status: string; overall_rating: string };
     },
-    onSuccess: (d) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['pfmi-assessment', assessmentId] });
       qc.invalidateQueries({ queryKey: ['pfmi-assessments'] });
-      qc.invalidateQueries({ queryKey: ['payment-operators'] });
-      qc.invalidateQueries({ queryKey: ['pfmi-observance'] });
-      toast.success(`Assessment completed — ${labelOf(OBSERVANCE_LEVELS, d?.overall_rating)}`);
+      toast.success('Submitted for approval');
+    },
+    onError: (e: any) => toast.error(paymentOversightErrorMessage(e)),
+  });
+}
+
+/** Everything an approval or a return can change on screen. */
+function invalidatePfmiDecision(qc: ReturnType<typeof useQueryClient>, assessmentId?: string) {
+  qc.invalidateQueries({ queryKey: ['pfmi-assessment', assessmentId] });
+  qc.invalidateQueries({ queryKey: ['pfmi-assessment-principles', assessmentId] });
+  qc.invalidateQueries({ queryKey: ['pfmi-assessments'] });
+  qc.invalidateQueries({ queryKey: ['payment-operators'] });
+  qc.invalidateQueries({ queryKey: ['payment-operator'] });
+  qc.invalidateQueries({ queryKey: ['pfmi-observance'] });
+  qc.invalidateQueries({ queryKey: ['prudential_actions'] });
+  qc.invalidateQueries({ queryKey: ['prudential_action_monitor'] });
+}
+
+export function useApprovePfmiAssessment(assessmentId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await sb.rpc('pfmi_approve_assessment', { _assessment_id: assessmentId });
+      if (error) throw error;
+      return data as {
+        ok: boolean; overall_rating: string; linked_institution: boolean;
+        followups_opened: number; followups_not_opened: number;
+      };
+    },
+    onSuccess: (d) => {
+      invalidatePfmiDecision(qc, assessmentId);
+      const opened = d?.followups_opened ?? 0;
+      const notOpened = d?.followups_not_opened ?? 0;
+      const tail = opened
+        ? ` ${opened} supervisory action${opened === 1 ? '' : 's'} opened.`
+        : notOpened ? ' No supervisory action could be opened.' : '';
+      toast.success(`Assessment approved — ${labelOf(OBSERVANCE_LEVELS, d?.overall_rating)}.${tail}`);
+    },
+    onError: (e: any) => toast.error(paymentOversightErrorMessage(e)),
+  });
+}
+
+export function useReturnPfmiAssessment(assessmentId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (reason: string) => {
+      const { data, error } = await sb.rpc('pfmi_return_assessment', {
+        _assessment_id: assessmentId, _reason: reason,
+      });
+      if (error) throw error;
+      return data as { ok: boolean };
+    },
+    onSuccess: () => {
+      invalidatePfmiDecision(qc, assessmentId);
+      toast.success('Assessment returned to the assessor');
     },
     onError: (e: any) => toast.error(paymentOversightErrorMessage(e)),
   });

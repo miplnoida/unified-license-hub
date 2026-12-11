@@ -1,0 +1,54 @@
+BEGIN
+CREATE TABLE
+DO
+ n  |                                        step                                         |                                                             result                                                              
+----+-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------
+  1 | 3a attach answers of another part                                                   | 22023 These answers do not belong to this part of the return
+  2 | 2x delete of an unattached draft answer set (unsealed)                              | allowed
+  3 | 3b attach answers of another form                                                   | 22023 These answers were entered on a different form or form version than this part of the return requires
+  4 | 3c attach answers of another form version                                           | 22023 These answers were entered on a different form or form version than this part of the return requires
+  5 | 3d attach answers not created for a return part                                     | 22023 These answers do not belong to this part of the return
+  6 | 3e attach the correct answers                                                       | accepted
+  7 | 2a update while the version is a draft                                              | allowed
+  8 | 1a submit                                                                           | {"submitted": true, "validation": {"errors": 0, "sealed": false, "warnings": 0, "can_submit": true, "results_on_record": true}}
+  9 | 1b version status                                                                   | SUBMITTED
+ 10 | 1c metric CAPITAL_ADEQUACY_RATIO                                                    | 12 CALCULATED AVAILABLE resolved=((1200) / (10000)) * 100
+ 11 | 1c metric RWA                                                                       | 10000 REPORTED AVAILABLE from-answers
+ 12 | 1c metric TOTAL_CAPITAL                                                             | 1200 REPORTED AVAILABLE from-answers
+ 13 | 1d metric rows on the version (expect 3)                                            | 3
+ 14 | 2b author updates answers after submission                                          | 42501 RETURN_LOCKED: This return has been submitted and its answers can no longer be changed.
+ 15 | 2c author deletes answers after submission                                          | 42501 RETURN_LOCKED: This return has been submitted and its answers can no longer be changed.
+ 16 | 2d author re-points answers to another part                                         | 42501 RETURN_LOCKED: This return has been submitted and its answers can no longer be changed.
+ 17 | 2e author relabels answers as non-return                                            | 42501 RETURN_LOCKED: This return has been submitted and its answers can no longer be changed.
+ 18 | 2f new answer set for a sealed part                                                 | 42501 RETURN_LOCKED: This return has been submitted and its answers can no longer be changed.
+ 19 | 2g Super Administrator updates sealed answers                                       | 42501 RETURN_LOCKED: This return has been submitted and its answers can no longer be changed.
+ 20 | 2h stored answers after refusals                                                    | {"qa_f2_rwa": 10000, "qa_f2_total_capital": "1200"}
+ 21 | 2i reviewer requests a correction                                                   | {"action": "REQUEST_CORRECTION", "new_version_id": "a45878d5-cf67-4559-a463-f49549f62997"}
+ 22 | 2j answers on the new correction version                                            | accepted on version DRAFT
+ 23 | 2k answers of the superseded version                                                | 42501 RETURN_LOCKED: This return has been submitted and its answers can no longer be changed.
+ 24 | 4 priority CAPITAL_ADEQUACY_RATIO                                                   | 50 CALCULATED
+ 25 | 4 priority RWA                                                                      | 10000 REPORTED
+ 26 | 4 priority TOTAL_CAPITAL                                                            | 5000 REPORTED
+ 27 | 4b without submission values (answer "1,200.00") CAPITAL_ADEQUACY_RATIO             | 12 CALCULATED
+ 28 | 4b without submission values (answer "1,200.00") RWA                                | 10000 REPORTED
+ 29 | 4b without submission values (answer "1,200.00") TOTAL_CAPITAL                      | 1200 REPORTED
+ 30 | 5 rules CAPITAL_ADEQUACY_RATIO                                                      | 120.0000 CALCULATED AVAILABLE rule v2
+ 31 | 5 rules QA_F2_CHAIN                                                                 | 60.0000 CALCULATED AVAILABLE rule v1
+ 32 | 5 rules QA_F2_CYC_A                                                                 | null CALCULATED ERROR rule v1 (The calculation rule for this measurement depends on itself (circular rule))
+ 33 | 5 rules QA_F2_CYC_B                                                                 | null CALCULATED ERROR rule v1 (The calculation rule for this measurement depends on itself (circular rule))
+ 34 | 5 rules QA_F2_THIRD                                                                 | 3333.3333 CALCULATED AVAILABLE rule v1
+ 35 | 5 rules RWA                                                                         | 10000.0000 REPORTED AVAILABLE
+ 36 | 5 rules TOTAL_CAPITAL                                                               | 1200.0000 REPORTED AVAILABLE
+ 37 | 5b not calculated (expect all four ratios with outside inputs, FUTURE and ENDED)    | COST_INCOME_RATIO, LIQUIDITY_RATIO, LOSS_RATIO, NPL_RATIO, QA_F2_ENDED, QA_F2_FUTURE
+ 38 | 6a application lock definition md5 (function|trigger)                               | 9e53a0df82ff937f597f1a23fd15f6b0|b8d276bbb28aebde199a21240339da9c
+ 39 | 6b editable application: applicant (no application edit permission) changes answers | allowed
+ 40 | 6c submitted application: applicant changes answers                                 | 42501 APPLICATION_LOCKED: This application has been submitted and its forms can no longer be changed.
+ 41 | 6d submitted application: Super Administrator changes answers                       | allowed
+(41 rows)
+
+   step    |     1200/10000*100      |        7/2         |        unary        |     precedence      
+-----------+-------------------------+--------------------+---------------------+---------------------
+ evaluator | 12.00000000000000000000 | 3.5000000000000000 | -1.5000000000000000 | 11.5000000000000000
+(1 row)
+
+ROLLBACK

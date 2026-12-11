@@ -14,7 +14,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { bandTone, formatAmount, ROLE_LABEL, TREATMENT_LABEL, type GroupMember } from '@/lib/groupConsolidation';
+import {
+  bandTone, formatAmount, isLegacySnapshot, LEGACY_SNAPSHOT_LABEL, ROLE_LABEL, TREATMENT_LABEL,
+  type GroupMember,
+} from '@/lib/groupConsolidation';
 import { GroupStructureTree } from '@/components/prudential/GroupStructureTree';
 import { GroupMemberMetricsPanel } from '@/components/prudential/GroupMemberMetricsPanel';
 import { ConsolidatedRatiosPanel } from '@/components/prudential/ConsolidatedRatiosPanel';
@@ -23,6 +26,8 @@ import { SubsidiaryRiskHeatmap } from '@/components/prudential/SubsidiaryRiskHea
 import { GroupEwiPanel, GroupBreachesPanel } from '@/components/prudential/GroupEwiPanel';
 import { GroupContagionPanel } from '@/components/prudential/GroupContagionPanel';
 import { useCan } from '@/hooks/useCan';
+import { PermissionGate } from '@/components/auth/PermissionGate';
+import { formatDateTime } from '@/lib/datetime';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import {
   useGroupConsolidated, useGroupPeriods, useGroupExposures, useGroupSnapshots,
@@ -109,6 +114,23 @@ export default function FinancialGroupProfile() {
     [members],
   );
 
+  const run = data?.run ?? null;
+  const runs: any[] = data?.runs ?? [];
+  // Earlier-method snapshots that no run stands behind stay listed in the history.
+  const legacySnapshots = (snapshots as any[]).filter((sn) => isLegacySnapshot(sn));
+
+  const recomputeButton = (action: 'edit' | 'workflow_action') => (
+    <GuardedButton
+      module="prudential_supervision" action={action} data-rbac={`prudential_supervision.${action}`}
+      variant="outline"
+      onClick={() => activePeriod && recompute.mutate(activePeriod)}
+      disabled={!activePeriod || recompute.isPending}
+    >
+      <RefreshCw className={cn('mr-2 h-4 w-4', recompute.isPending && 'animate-spin')} />
+      Recompute
+    </GuardedButton>
+  );
+
   if (isLoading) return <div className="p-6 text-sm text-muted-foreground">Loading consolidated profile…</div>;
   if (!data) return <div className="p-6 text-sm text-muted-foreground">Group not found or not accessible.</div>;
 
@@ -140,16 +162,10 @@ export default function FinancialGroupProfile() {
               </SelectContent>
             </Select>
           </div>
-          {canEdit && (
-            <Button data-rbac="prudential_supervision.edit"
-              variant="outline"
-              onClick={() => activePeriod && recompute.mutate(activePeriod)}
-              disabled={!activePeriod || recompute.isPending}
-            >
-              <RefreshCw className={cn('mr-2 h-4 w-4', recompute.isPending && 'animate-spin')} />
-              Recompute
-            </Button>
-          )}
+          {/* PRU-21: the server accepts prudential edit OR workflow action (can_manage_financial_group). */}
+          <PermissionGate module="prudential_supervision" action="edit" fallback={recomputeButton('workflow_action')}>
+            {recomputeButton('edit')}
+          </PermissionGate>
           {canEdit && (
             <Button data-rbac="prudential_supervision.edit" variant="outline"
               onClick={() => setEditGroup({
@@ -261,15 +277,15 @@ export default function FinancialGroupProfile() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-base">Consolidated ratio roll-up</CardTitle>
+                <CardTitle className="text-base">Consolidated position</CardTitle>
                 <p className="text-xs text-muted-foreground">
-                  Period {activePeriod || '—'} · {snapshot?.member_count ?? 0} contributing member(s)
+                  Period {activePeriod || '—'} · {snapshot?.member_count ?? 0} summed member(s)
                 </p>
               </div>
               {canEdit && <Button size="sm" variant="outline" onClick={() => setMethodOpen(true)}>Methodology</Button>}
             </CardHeader>
             <CardContent>
-              <ConsolidatedRatiosPanel ratios={snapshot?.ratios ?? []} />
+              <ConsolidatedRatiosPanel snapshot={snapshot} run={run} />
             </CardContent>
           </Card>
           <Card>
@@ -387,31 +403,60 @@ export default function FinancialGroupProfile() {
           <Card>
             <CardHeader><CardTitle className="text-base">Consolidation history</CardTitle></CardHeader>
             <CardContent>
-              {!snapshots.length ? (
+              {!runs.length && !legacySnapshots.length ? (
                 <p className="text-sm text-muted-foreground">No consolidation runs recorded yet.</p>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead>Run</TableHead>
                       <TableHead>Period</TableHead>
-                      <TableHead className="text-right">Members</TableHead>
-                      <TableHead className="text-right">Metrics</TableHead>
+                      <TableHead className="text-right">Members summed</TableHead>
+                      <TableHead className="text-right">Amounts</TableHead>
+                      <TableHead className="text-right">Ratios</TableHead>
+                      <TableHead className="text-right">Warnings</TableHead>
                       <TableHead>Methodology</TableHead>
                       <TableHead>Computed</TableHead>
+                      <TableHead>By</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {snapshots.map((s: any) => (
-                      <TableRow key={s.id}>
-                        <TableCell className="font-mono text-xs">{s.period_key}</TableCell>
-                        <TableCell className="text-right font-mono text-xs">{s.member_count}</TableCell>
-                        <TableCell className="text-right font-mono text-xs">{(s.ratios ?? []).length}</TableCell>
-                        <TableCell className="font-mono text-xs">v{s.methodology_version ?? '—'}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{new Date(s.computed_at).toLocaleString()}</TableCell>
+                    {runs.map((r: any) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="font-mono text-xs">
+                          {r.method_basis === 'legacy_member_ratio_average' ? 'Earlier method' : `Run ${r.run_number}`}
+                          {snapshot?.latest_run_id === r.id && <Badge variant="outline" className="ml-2 text-[11px]">Shown</Badge>}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">{r.period_key}</TableCell>
+                        <TableCell className="text-right font-mono text-xs">{r.member_count}</TableCell>
+                        <TableCell className="text-right font-mono text-xs">{r.amount_lines}</TableCell>
+                        <TableCell className="text-right font-mono text-xs">{r.ratio_lines}</TableCell>
+                        <TableCell className="text-right font-mono text-xs">{r.warning_count}</TableCell>
+                        <TableCell className="font-mono text-xs">v{r.methodology_version ?? '—'}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{formatDateTime(r.computed_at)}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{r.computed_by_name || '—'}</TableCell>
+                      </TableRow>
+                    ))}
+                    {legacySnapshots.map((sn: any) => (
+                      <TableRow key={sn.id}>
+                        <TableCell className="text-xs" title={LEGACY_SNAPSHOT_LABEL}>Earlier method</TableCell>
+                        <TableCell className="font-mono text-xs">{sn.period_key}</TableCell>
+                        <TableCell className="text-right font-mono text-xs">{sn.member_count}</TableCell>
+                        <TableCell className="text-right font-mono text-xs">—</TableCell>
+                        <TableCell className="text-right font-mono text-xs">{(sn.ratios ?? []).length}</TableCell>
+                        <TableCell className="text-right font-mono text-xs">—</TableCell>
+                        <TableCell className="font-mono text-xs">v{sn.methodology_version ?? '—'}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{formatDateTime(sn.computed_at)}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">—</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
+              )}
+              {legacySnapshots.length > 0 && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  &quot;Earlier method&quot;: {LEGACY_SNAPSHOT_LABEL.toLowerCase()}. It is kept until the period is recomputed, and stays in this list afterwards.
+                </p>
               )}
             </CardContent>
           </Card>

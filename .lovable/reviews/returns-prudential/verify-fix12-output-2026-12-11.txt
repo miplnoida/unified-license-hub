@@ -1,0 +1,75 @@
+verify-fix12.sql Section 1, run in this draft on 2026-12-11 (one transaction, rolled back)
+BEGIN
+CREATE TABLE
+DO
+1 | P0 personas | A manage_config=t edit=t | B manage_config=t edit=f | view-only manage_config=f edit=f | regulator today=2026-12-11 | institution regulators={8dd8ac87-4e11-4a6b-8991-bf88cb03d7c3}
+2 | A1 officer A drafts a scenario | status=draft version=1 shocks=NON_PERFORMING_LOANS absolute 50, TOTAL_CAPITAL percent -30
+3 | A2 shock on a calculated ratio | P0001 SHOCK_ON_CALCULATED: "CAPITAL_ADEQUACY_RATIO" is a calculated ratio; shock the reported amounts it is calculated from
+4 | A3 percent change below -100 | P0001 SHOCK_PERCENT_RANGE: a percent change cannot be below -100
+5 | A4 unknown measurement | P0001 SHOCK_METRIC_UNKNOWN: "NO_SUCH_CODE" is not an active measurement
+6 | A5 same measurement twice | P0001 SHOCK_DUPLICATE: "RWA" is listed more than once
+7 | A6 no regulator given | P0001 REGULATOR_REQUIRED: choose the regulator this scenario belongs to
+8 | A7 view-only officer drafts | 42501 permission denied: prudential_supervision.manage_config
+9 | A8 nobody signed in drafts | 42501 authentication required for prudential_supervision.manage_config
+10 | A9 run a draft scenario | P0001 SCENARIO_NOT_APPROVED: only an approved scenario can be run
+11 | A10 submit with no shocks | P0001 NO_SHOCKS: add at least one shock before submitting
+12 | A11 officer A submits | status=pending_approval submitted_by=qa-f1-prudential@qa.olras.invalid
+13 | A12 change while pending approval | P0001 SCENARIO_LOCKED: a scenario that is pending approval cannot be changed
+14 | A13 run a scenario pending approval | P0001 SCENARIO_NOT_APPROVED: only an approved scenario can be run
+15 | B1 officer A approves their own scenario | P0001 SAME_PERSON: you created, changed or submitted this scenario, so another officer must approve or return it
+16 | B2 officer A returns their own scenario | P0001 SAME_PERSON: you created, changed or submitted this scenario, so another officer must approve or return it
+17 | B3 Super Administrator approves a scenario they drafted (no exemption) | P0001 SAME_PERSON: you created, changed or submitted this scenario, so another officer must approve or return it
+18 | B4 officer B, who only edited the draft, approves | P0001 SAME_PERSON: you created, changed or submitted this scenario, so another officer must approve or return it
+19 | B5 a third person approves it | status=approved approved_by=demo@example.com
+20 | B6 view-only officer approves | 42501 permission denied: prudential_supervision.manage_config
+21 | B7 return with a short reason | P0001 RETURN_REASON_REQUIRED: give a reason of at least 10 characters
+22 | B8 officer B returns with a reason | status=returned reason=QA-F12 add the description of the credit shock
+23 | B9 officer A corrects the returned scenario | status=draft shocks kept=2
+24 | B10 officer B approves | status=approved approved_by=qa-f1-officer@qa.olras.invalid
+25 | B11 approve an already approved scenario | P0001 SCENARIO_NOT_PENDING: only a scenario pending approval can be approved or returned
+26 | C1 officer B (manage_config, no edit) runs | 42501 permission denied: prudential_supervision.edit
+27 | C2 view-only officer runs | 42501 permission denied: prudential_supervision.edit
+28 | C3 run without choosing a return type (institution files three) | P0001 RETURN_TYPE_REQUIRED: this institution files more than one type of return; choose one
+29 | C4 run on the staffing return (reports nothing the scenario shocks) | P0001 NO_SHOCKED_MEASUREMENT_REPORTED: that return reports none of the measurements this scenario shocks
+30 | C5 run on a return type with no accepted filing | P0001 NO_ACCEPTED_RETURN: this institution has no accepted return of that type
+31 | C6 return types offered for this scenario | QA-F12 Capital Return (1 shocked), QA-F4 Quarterly Return (2 shocked)
+32 | C7 run on an institution of another regulator | P0001 REGULATOR_MISMATCH: this scenario belongs to a different regulator from the institution
+33 | C8 officer A runs on the quarterly return | run 1 | return=QA-F12-Q-2027Q1 v1 period end=2027-03-31 | thresholds as of 2026-12-11 changed=false
+34 | C9 amounts: reported -> shocked | GROSS_LOANS 500 -> 500 | LIQUID_ASSETS 300 -> 300 | NON_PERFORMING_LOANS 25 -> 75 (absolute 50) | RWA 1000 -> 1000 | SHORT_TERM_LIABILITIES 200 -> 200 | TOTAL_CAPITAL 120 -> 84.00000000000000000000 (percent -30)
+35 | C10 ratios: baseline -> shocked, outcome | CAPITAL_ADEQUACY_RATIO 12.0000 -> 8.4000 [within -> warn] | LIQUIDITY_RATIO 150.0000 -> 150.0000 [no threshold -> no threshold] | NPL_RATIO 5.0000 -> 15.0000 [no threshold -> no threshold]
+36 | C11 threshold stored with the run | CAPITAL_ADEQUACY_RATIO: threshold_id set=t version=1 version_id set=t comparator=>= warn=10 breach=8
+37 | C12 baseline equals the ratios stored on the return | ratios compared=3 differing=0
+38 | C13 return figures unchanged by the run | unchanged
+39 | C14 no breach, alert, stress event, action, notification, rating or filing version created | unchanged: breaches=1 alerts=1 stress events=2 actions=1 notifications=32 risk of record=1
+40 | C15 second run, capital return | run 2 | CAPITAL_ADEQUACY_RATIO 8.5000 -> 5.9500 [warn -> breach]
+41 | C16 shock on a measurement the return does not report | NON_PERFORMING_LOANS: not_reported
+42 | C17 change a stored run (even with owner rights) | 42501 STRESS_RUN_IMMUTABLE: a stored scenario run cannot be changed or deleted
+43 | C18 delete a stored run (even with owner rights) | 42501 STRESS_RUN_IMMUTABLE: a stored scenario run cannot be changed or deleted
+44 | C19 check reproduction of run 1 | matches=true
+45 | D1 a different threshold version is put in force for today only (period end keeps the earlier one) | today: v99 warn=13 breach=9 | at period end: v1 warn=10 breach=8
+46 | D2 a new run judges against today's thresholds and carries the note | run 3 | thresholds_changed=true | judged v99 warn=13 | stored for reference at period end v1 warn=10 | CAR 12.0000 -> 8.4000 [warn -> breach]
+47 | D3 after the formula is changed a new run uses the new formula | run 4 | CAR baseline 24.0000 (formula (TOTAL_CAPITAL / RWA) * 200)
+48 | D4 earlier runs still reproduce from their stored inputs | run 1 matches=true | run 2 matches=true | run 3 matches=true
+49 | D5 run 1 kept its own threshold and no note | thresholds_changed=f judged v1 warn=10
+50 | E1 a ratio whose input was not reported | NPL_RATIO baseline=NOT_AVAILABLE (A required input measurement was not reported for this period, missing GROSS_LOANS) shocked=NOT_AVAILABLE outcome=no threshold
+51 | E2 run a scenario made for another sector | P0001 SECTOR_MISMATCH: this scenario is for a different sector from the institution
+52 | E3 scenarios offered for the institution | QA-F12 Capital and credit shock, QA-F12 liquidity shock
+53 | E4 scenario for a sector that is not the regulator's | P0001 SECTOR_NOT_OF_REGULATOR: that sector does not belong to the scenario's regulator
+54 | E5 changing an approved scenario creates a new draft version | new version=2 status=draft | version 1 status=approved shocks unchanged=NON_PERFORMING_LOANS 50, TOTAL_CAPITAL -30
+55 | E6 a second unapproved version of the same scenario | P0001 OPEN_VERSION_EXISTS: this scenario already has an unapproved version; change that one
+56 | E7 version 1 still runs while version 2 is unapproved | run 6 scenario version=1
+57 | E8 version 2 approved by officer B | v1 retired (Replaced by version 2) | v2 approved
+58 | E9 run the replaced version 1 | P0001 SCENARIO_NOT_APPROVED: only an approved scenario can be run
+59 | E10 run 1 (made with version 1) still reproduces | true
+60 | E11 retire with a short reason | P0001 RETIRE_REASON_REQUIRED: give a reason of at least 10 characters
+61 | E12 run a retired scenario | P0001 SCENARIO_NOT_APPROVED: only an approved scenario can be run
+62 | F1 officer A narrowed to another institution (this transaction only) | edit permission=t scoped edit on QA-F4=f
+63 | F2 officer with edit but not scoped to the institution runs | 42501 OUT_OF_SCOPE: this institution is outside your supervisory scope
+64 | F3 institution user lists scenarios | 42501 permission denied: stress scenarios
+65 | F4 member of the institution lists its runs | 42501 permission denied: stress scenario runs
+66 | F5 member of the institution opens a run | 42501 permission denied: stress scenario runs
+67 | F6 member of the institution checks a run | 42501 permission denied: stress scenario runs
+68 | F7 member of the institution lists scenarios for it | 42501 permission denied: stress scenario runs
+69 | F8 read rule for institution users | scenario reader: institution user=f member=f | run reader: institution user=f member=f | view-only officer on scenarios=f
+70 | F9 audit entries written | prudential_stress_scenario_approved=4, prudential_stress_scenario_retired=1, prudential_stress_scenario_returned=1, prudential_stress_scenario_run=6, prudential_stress_scenario_saved=8, prudential_stress_scenario_submitted=6
+ROLLBACK

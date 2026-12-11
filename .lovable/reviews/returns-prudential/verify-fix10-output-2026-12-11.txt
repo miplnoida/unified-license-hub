@@ -1,0 +1,55 @@
+Fix 10 - verify-fix10.sql run on the isolated draft, 2026-12-11. Section 0 first (read-only, this draft's example records), then Section 1 (rolled back).
+
+1 :: 2 :: 1 :: 1 :: 1 :: 1
+QA-F10 Group :: 2026 Q3 :: 2026-09-12 12:27:47.054791+00 :: 2 :: 
+QA-F10 Group :: 2026 Q4 :: 2026-12-11 12:29:01.597384+00 :: 3 :: 
+QA-F10 Group :: 1 :: GROSS_LOANS :: amount - types listed
+QA-F10 Group :: 1 :: TOTAL_CAPITAL :: amount - NO types listed: nothing taken off until types are chosen
+QA-F10 Group :: 2026-12-31 :: QA-F1 Institution A (XCD), QA-F1 Institution B (XCD), QA-F4 Institution (USD), QA-F4 Institution (XCD)
+QA-F10 Group :: 2026-06-30 :: QA-F4 Institution
+Demo Administrator :: demo@example.com
+QA-F1 officer :: qa-f1-officer@qa.olras.invalid
+QA-F1 prudential :: qa-f1-prudential@qa.olras.invalid
+group_member_breaches :: _group_id uuid, _period_key text :: TABLE(licensee_id uuid, entity_name text, metric_key text, label text, display_format text, value numeric, threshold_value numeric, comparator text, risk_level text, level text, period_label text, period_end date, detected_at timestamp with time zone)
+group_member_camels :: _group_id uuid :: TABLE(licensee_id uuid, name text, ratings jsonb, overall_rating text)
+BEGIN
+CREATE TABLE
+DO
+1 :: P0 personas :: edit+workflow=t/t | workflow only=f/t | view only=f/f (edit/workflow_action)
+2 :: A1 A has accepted v1 (capital 90), accepted v2 (100), submitted v3 (999); B only submitted (50); QA-F4 has no period ending 2027-03-31 :: period_end=2027-03-31 | Total capital=100 from 1 member(s) | data_state=PARTIAL_GROUP_DATA | members: QA-F1 Institution A=summed; QA-F1 Institution B=no_accepted_return; QA-F4 Institution=no_reporting_period_for_end_date
+3 :: A2 warnings name the skipped members and the reason :: MEMBER_NO_ACCEPTED_RETURN [QA-F1 Institution B] Member skipped: no accepted return for the period ending 2027-03-31. || MEMBER_NO_PERIOD_FOR_END_DATE [QA-F4 Institution] Member skipped: no reporting period ending 2027-03-31.
+4 :: A3 member ratios panel routine shows accepted figures only :: QA-F1 Institution A CAPITAL_ADEQUACY_RATIO=10.0000; QA-F1 Institution A NPL_RATIO=5.0000
+5 :: B1 single full member: group CAPITAL_ADEQUACY_RATIO against the member's own stored ratio :: group=10.00000000000000000000 (AVAILABLE) | own=10.00000000000000000000 | identical=t
+6 :: B1 single full member: group NPL_RATIO against the member's own stored ratio :: group=5.00000000000000000000 (AVAILABLE) | own=5.00000000000000000000 | identical=t
+7 :: C1 A full + B proportional 60%: expected capital 100+30=130, RWA 1000+240=1240, loans 500+120=620, NPL 25+12=37, staff 10+3=13 :: GROSS_LOANS=620.00000000000000000000; NON_PERFORMING_LOANS=37.00000000000000000000; RWA=1240.00000000000000000000; STAFF_COUNT=13.00000000000000000000; TOTAL_CAPITAL=130.00000000000000000000
+8 :: C2 ratios recalculated from consolidated amounts: expected CAR 130/1240*100=10.4839, NPL 37/620*100=5.9677 (averages would be 11.0 and 7.5) :: CAPITAL_ADEQUACY_RATIO=10.4839 [AVAILABLE] (TOTAL_CAPITAL / RWA) * 100; NPL_RATIO=5.9677 [AVAILABLE] (NON_PERFORMING_LOANS / GROSS_LOANS) * 100
+9 :: D1 loan 50 XCD A->B at B's 60% = 30 off Gross loans only; deposit not listed; JMD loan not taken off; capital marked without types; RWA not marked :: GROSS_LOANS gross=620.00000000000000000000 eliminated=30.00000000000000000000 value=590.00000000000000000000; RWA gross=1240.00000000000000000000 eliminated=0 value=1240.00000000000000000000; TOTAL_CAPITAL gross=130.00000000000000000000 eliminated=0 value=130.00000000000000000000
+10 :: D2 NPL ratio uses the amount after elimination: expected 37/590*100=6.2712; CAR unchanged 10.4839 :: CAPITAL_ADEQUACY_RATIO=10.4839; NPL_RATIO=6.2712
+11 :: D3 elimination warnings (no types listed; rule on a ratio ignored; exposure in another currency) :: ELIMINATION_NO_EXPOSURE_TYPES [TOTAL_CAPITAL]; ELIMINATION_RULE_IGNORED [NPL_RATIO]; EXPOSURE_CURRENCY_DIFFERS [GROSS_LOANS]
+12 :: D4 methodology rule with an unknown exposure type :: 22023 METHODOLOGY_EXPOSURE_TYPE_INVALID: derivative is not a supported exposure type
+13 :: E1 QA-F4 period is labelled "QA-F4 P4" but ends 2027-03-31: counted by end date. Expected capital 130+20=150 from 3 members :: Total capital=150.00000000000000000000 from 3 members | data_state=COMPLETE_GROUP_DATA
+14 :: E2 capital from three members, RWA from two: CAR withheld, members named :: status=NOT_AVAILABLE value=(none) | Not available: the inputs were not reported by the same members | missing: RWA <- ["QA-F4 Institution"]
+15 :: E3 the NPL ratio (same two members for both inputs) is still published :: status=AVAILABLE value=6.2712
+16 :: E4 QA-F4 switched to equity method: not summed, not counted as missing, CAR published again :: QA-F4 status=equity_not_consolidated | capital=130.00000000000000000000 | CAR=10.4839 | data_state=COMPLETE_GROUP_DATA | summed members=2
+17 :: F1 QA-F4 reports loans in USD, A and B in XCD: amount not summed, members named :: GROSS_LOANS status=NOT_AVAILABLE value=(none) | Not available: members report in different currencies | [{"name": "QA-F1 Institution A", "currency": "XCD"}, {"name": "QA-F1 Institution B", "currency": "XCD"}, {"name": "QA-F4 Institution", "currency": "USD"}]
+18 :: F2 every ratio using that amount carries the same reason; nothing eliminated from it :: NPL ratio status=NOT_AVAILABLE value=(none) | Not available: members report in different currencies | [{"name": "QA-F1 Institution A", "currency": "XCD"}, {"name": "QA-F1 Institution B", "currency": "XCD"}, {"name": "QA-F4 Institution", "currency": "USD"}] | elimination lines for loans=0
+19 :: F3 counts are not currency amounts and are still summed: staff 10 + 3 + 7 = 20 :: STAFF_COUNT=20.00000000000000000000 (AVAILABLE)
+20 :: G1 member reported the ratio directly, with no inputs :: CAPITAL_ADEQUACY_RATIO status=NOT_CONSOLIDATED value=(none) | Reported directly by members; there is no formula to recalculate it from consolidated amounts.
+21 :: H1 recompute by a view-only officer :: P0001 not authorised to recompute group consolidation
+22 :: H2 recompute by an officer holding workflow action only :: ok=true run_number=1
+23 :: H3 second recompute by an officer holding edit :: ok=true run_number=2
+24 :: H4 runs stored for the period (run 0 = the earlier-method snapshot, kept before it was replaced) :: run 0 legacy_member_ratio_average by (none) ratios=1 | run 1 consolidated_amounts_v1 by qa-f1-officer@qa.olras.invalid ratios=2 | run 2 consolidated_amounts_v1 by qa-f1-prudential@qa.olras.invalid ratios=2
+25 :: H5 run 0 keeps the earlier figures exactly :: [{"value": 11.0, "method": "weighted_avg", "ratio_key": "CAPITAL_ADEQUACY_RATIO"}] {"total": 160}
+26 :: H6 snapshot points to the latest run :: latest run number=2 | method_basis=consolidated_amounts_v1 | snapshot rows for the period=1
+27 :: H7 the other period's earlier snapshot is untouched :: latest_run_id=(none) method_basis=(none) ratios=[{"value": 9.5, "method": "weighted_avg", "ratio_key": "CAPITAL_ADEQUACY_RATIO"}]
+28 :: H8 changing a stored run :: 42501 GROUP_RUN_IMMUTABLE: a consolidation run cannot be changed
+29 :: H9 the run records members, versions and currency :: QA-F1 Institution A summed weight=1 returns=v2 XCD | QA-F1 Institution B summed weight=0.60000000000000000000 returns=v2 XCD | QA-F4 Institution summed weight=1 returns=v1 USD,v1 XCD
+30 :: H10 audit rows written by the recomputes :: 2 rows; latest carries run_number=2
+31 :: H11 group score still stored per period (one row, unchanged method) :: rows=1 score=20.00 band=low; run 2 carries score=20.00
+32 :: H12 the group profile payload carries the latest run and the run list :: run number=2 | runs listed=3 | first listed by=QA-F1 prudential
+33 :: J1 member ratings come from the current risk of record only (A has an approved rating in this draft or none) :: QA-F1 Institution A overall=2 - Satisfactory components={} | QA-F1 Institution B overall=(none) components=(none) | QA-F4 Institution overall=(none) components=(none)
+34 :: J2 member breaches for the period (none stored for these example returns) :: 0 row(s)
+35 :: J3 a signed-in person with no prudential rights gets no ratings from the routine :: QA-F1 Institution A overall=(none) | QA-F1 Institution B overall=(none) | QA-F4 Institution overall=(none)
+36 :: I1 internal routines not executable by signed-in users :: group_consolidation_compute=false; group_member_accepted_values=false; group_member_breaches=false; group_member_camels=false; group_member_currency_fallback=false; group_period_end=false
+37 :: I2 signed-in users: table rights and write rules on results :: group_consolidated_snapshots insert=t update=t delete=t write-rules=0 | group_consolidation_runs insert=t update=t delete=t write-rules=0 | group_risk_scores insert=t update=t delete=t write-rules=0
+ROLLBACK

@@ -7,6 +7,7 @@
  * SLA state, stage, blockers, next action — is supplied by the server; the
  * client only formats it.
  */
+import type { RiskOfRecordEntry } from '@/lib/prudentialAssessmentRules';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -122,7 +123,13 @@ export interface PrudentialEntityState {
   entity_id: string;
   generated_at: string;
   allowed: boolean;
+  /** The current risk-of-record rating; never an unapproved assessment's rating. */
   overall_rating: string | null;
+  risk_of_record?: {
+    id: string; version_number: number; assessment_id: string; overall_rating: string | null;
+    period_start: string | null; period_end: string | null; approved_at: string | null;
+    published_at: string | null; source: string;
+  } | null;
   latest_accepted_period: { period_label: string | null; period_end: string | null; filing_id: string | null; reference: string | null } | null;
   signals: { breaches: number; unacknowledged_breaches: number; ewis: number; stress_events: number };
   actions: { open: number; overdue: number; awaiting_review: number };
@@ -145,6 +152,8 @@ export interface CaseAction {
   requires_reason?: boolean;
   permission?: string;
   enabled?: boolean;
+  /** Why the signed-in person may not use this action (author, reviewer or filing rule). */
+  disabled_reason?: string | null;
 }
 
 export interface PrudentialAssessmentCase {
@@ -182,7 +191,17 @@ export interface PrudentialAssessmentCase {
     message: string;
     detail: string | null;
   };
-  evidence?: { return_filing_id: string | null; return_filing_version_id: string | null; available: boolean };
+  evidence?: {
+    return_filing_id: string | null; return_filing_version_id: string | null; available: boolean;
+    no_filing_relied_on?: boolean; no_filing_reason?: string | null;
+    bound_version_is_accepted?: boolean;
+    snapshot_built_at?: string | null; snapshot_built_by?: string | null;
+  };
+  actor?: { is_author: boolean; is_reviewer: boolean };
+  risk_of_record?: {
+    id: string; version_number: number; is_current: boolean; published_at: string | null;
+    changed_since_submission: string | null;
+  } | null;
   completed_steps?: Array<{ label: string; at: string | null }>;
   available_actions?: CaseAction[];
   next_action?: { code: string; label: string };
@@ -228,6 +247,16 @@ export function usePrudentialEntityState(entityId?: string) {
     queryFn: () => rpc<PrudentialEntityState>('prudential_entity_state', { _entity_id: entityId }),
     enabled: !!entityId,
     staleTime: 30_000,
+  });
+}
+
+export function usePrudentialRiskOfRecordHistory(entityId?: string) {
+  return useQuery({
+    queryKey: ['prudential_risk_of_record_history', entityId],
+    queryFn: () => rpc<RiskOfRecordEntry[]>('prudential_risk_of_record_history', { _entity_id: entityId }),
+    enabled: !!entityId,
+    staleTime: 30_000,
+    retry: false,
   });
 }
 

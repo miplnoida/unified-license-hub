@@ -1,0 +1,50 @@
+BEGIN
+CREATE TABLE
+DO
+1 | A1 defaults (no setting stored) | due_soon_days=7 zone=America/Jamaica local_today=2026-12-11 jamaica_date=2026-12-11 utc_date=2026-12-11
+2 | A2 zone setting changed to Pacific/Pago_Pago | local_today=2026-12-10 expected=2026-12-10
+3 | A3 invalid zone falls back | America/Jamaica
+4 | B1 re-derive, institution without licence | {"closed": 0, "reason": "the institution has no active licence and no active rule applies without one", "created": 0}
+5 | B2 licence L1 (sector one) created | inserted as active
+6 | B2 obligation after L1 | QA-F3-A start=2026-12-01 (L1 valid-from=2026-12-01) periods=1 already-overdue=0
+7 | B2 obligation after L1 | QA-F3-Q start=2026-12-01 (L1 valid-from=2026-12-01) periods=1 already-overdue=0
+8 | B2 sector-two rule not derived from a sector-one licence | correct: 0
+9 | B3 L2 pending -> approved | obligations before=2 after=3
+10 | B3 start dates | QA-F3-A start=2026-12-01  (L1=2026-12-01, L2=2025-11-06)
+11 | B3 start dates | QA-F3-M start=2025-11-06  (L1=2026-12-01, L2=2025-11-06)
+12 | B3 start dates | QA-F3-Q start=2026-12-01  (L1=2026-12-01, L2=2025-11-06)
+13 | B4 re-derive, nothing to do | {"closed": 0, "reason": "every applicable obligation already exists", "created": 0}
+14 | B4 re-derive after rule R3 switched off | {"closed": 1, "reason": null, "created": 0}
+15 | B4 re-derive again | {"closed": 0, "reason": "every applicable obligation already exists", "created": 0}
+16 | B5 re-derive by a view-only staff user | 42501 Not authorised for returns manage_config
+17 | B6 licence attached to institution D | obligations before=0 after=1, start=2026-12-08 (valid-from=2026-12-08)
+18 | C1 first staged run | {"as_of": "2026-12-11", "notices": 0, "baseline": 41, "recorded": 41, "first_run": true, "escalations": 0}
+19 | C1 first-run summary stored | started_on=2026-12-11 late_30_plus_count=15 contains QA 45 late=t contains back-filled=t
+20 | C1 QA 45 late stages | ESCALATED:baseline, FOLLOW_UP:baseline, LATE:baseline
+21 | C1 submitted return has no stage | 0
+22 | C1 notices / escalations created on first run for these periods | notices=0 escalations=0
+23 | C2 second run (stages reached today) | {"as_of": "2026-12-11", "notices": 3, "baseline": 3, "recorded": 6, "first_run": false, "escalations": 1}
+24 | C2 stages | QA day 1 -> LATE:acted
+25 | C2 stages | QA day 30 -> LATE:baseline, FOLLOW_UP:baseline, ESCALATED:acted
+26 | C2 stages | QA day 7 -> LATE:baseline, FOLLOW_UP:acted
+27 | C2 stages | QA extension -> none (paused)
+28 | C2 notices queued | day1=1 day7=1 day30=1 (filing-based) extension=0
+29 | C2 prudential escalation | related_type=reporting_period period_match=t type=late_return status=open priority=high creator=system hub_entry=t filing_in_evidence=t linked_from_event=t reason=Return "QA-F3 Quarterly Return" for period QA day 30 is 30 days late (due 11 Nov 2026) and has not been filed.
+30 | C2 escalation hub entry | ESC-2026-000002 status=open module=prudential_supervision
+31 | C3 re-run same day | {"as_of": "2026-12-11", "notices": 0, "baseline": 0, "recorded": 0, "first_run": false, "escalations": 0} | events before=12 after=12 | notices before=3 after=3 | escalations=1
+32 | C4 return filed afterwards | escalation status=open
+33 | C4 after the escalation is resolved | escalations for the period=1 sweep={"as_of": "2026-12-11", "notices": 0, "baseline": 0, "recorded": 0, "first_run": false, "escalations": 0}
+34 | C5 run asked for a future date | {"as_of": "2026-12-11", "notices": 0, "baseline": 0, "recorded": 0, "first_run": false, "escalations": 0}
+35 | C5 sweep by a view-only staff user | 42501 Not authorised for returns workflow_action
+36 | D1 extension refused: counted from the original due date | {"as_of": "2026-12-11", "notices": 2, "baseline": 0, "recorded": 2, "first_run": false, "escalations": 0} | stages=FOLLOW_UP:acted, LATE:acted | notices=2
+37 | D2 extension granted: counted from the new due date | events before=3 after=3 (no stage repeated, none while the new date is not passed)
+38 | E1 daily run | {"local_date": "2026-12-11", "overdue_sweep": {"as_of": "2026-12-11", "notices": 0, "baseline": 0, "recorded": 0, "first_run": false, "escalations": 0}, "periods_opened": 1, "periods_generated": 8, "due_soon_reminders": 3}
+39 | E1 ended scheduled period | OPEN opened_at set=true
+40 | E1 due-soon reminders | due in 5: reminded=t queued=1 | due in 10: reminded=f queued=0 | event used=compliance.return_due
+41 | E1 reminder payload | {"route": "/entity/returns", "module": "returns_management", "cta_url": "/entity/returns", "due_date": "2026-12-16", "cta_label": "Open returns", "entity_id": "f3000000-0000-4000-8000-00000000000e", "period_id": "f3000000-0000-4000-8000-0000000000b9", "entity_name": "QA-F3 Institution E", "licensee_id": "f3000000-0000-4000-8000-00000000000e", "return_code": "QA-F3-Q", "return_name": "QA-F3 Quarterly Return", "period_label": "QA due in 5", "days_before_due": 5}
+42 | E2 daily run again same day | {"local_date": "2026-12-11", "overdue_sweep": {"as_of": "2026-12-11", "notices": 0, "baseline": 0, "recorded": 0, "first_run": false, "escalations": 0}, "periods_opened": 0, "periods_generated": 0, "due_soon_reminders": 0} | periods before=39 after=39 | reminders for due in 5=1
+43 | E3 setting changed to 14 days | days=14 | due in 10: reminded=t queued=1
+44 | E4 periods after the job | QA-F1-RET first=2026-04-01 last=2027-01-01 count=4
+45 | E4 periods after the job | QA-F3-Q first=2025-01-01 last=2027-02-01 count=11
+46 | E5 daily job called by a signed-in Super Administrator | 42501 Not authorised to run the returns daily job
+ROLLBACK

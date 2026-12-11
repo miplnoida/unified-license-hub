@@ -184,3 +184,132 @@ export function deriveContagionChannels(
       is_large: !!c.is_large,
     }));
 }
+
+/* ------------------------------------------------------------------ */
+/* PRU-21 — consolidation runs (amounts summed, ratios recalculated)   */
+/* ------------------------------------------------------------------ */
+
+export interface RunContributor {
+  licensee_id: string;
+  name: string | null;
+  value: number;
+  weight: number;
+  currency: string | null;
+}
+
+export interface RunReasonMember { name: string | null; currency?: string | null }
+
+export interface RunAmountLine {
+  code: string;
+  label: string | null;
+  data_type: string | null;
+  status: 'AVAILABLE' | 'NOT_AVAILABLE';
+  gross: number | null;
+  eliminated: number | null;
+  value: number | null;
+  currency: string | null;
+  eliminate: boolean;
+  exposure_types?: string[];
+  contributors: RunContributor[];
+  reason?: string | null;
+  reason_members?: RunReasonMember[] | null;
+}
+
+export interface RunRatioLine {
+  ratio_key: string;
+  label: string | null;
+  display_format: string | null;
+  status: 'AVAILABLE' | 'NOT_AVAILABLE' | 'NOT_CONSOLIDATED' | 'ERROR';
+  value: number | null;
+  reason?: string | null;
+  reason_members?: RunReasonMember[] | null;
+  missing?: Array<{ input: string; label?: string | null; members: string[] }> | null;
+  expression?: string | null;
+  inputs?: Array<{ code: string; label?: string | null; value: number | null }> | null;
+  contributors?: string[] | null;
+}
+
+export interface RunWarning {
+  code: string;
+  message: string;
+  measurement?: string | null;
+  members?: Array<string | null> | null;
+}
+
+export interface RunMember {
+  licensee_id: string;
+  name: string | null;
+  treatment: string;
+  weight: number;
+  status: string;
+}
+
+export interface ConsolidationRun {
+  id: string;
+  period_key: string;
+  period_end: string | null;
+  run_number: number;
+  method_basis: string;
+  methodology_version: number | null;
+  members: RunMember[];
+  amounts: RunAmountLine[];
+  ratios: RunRatioLine[];
+  warnings: RunWarning[];
+  computed_at: string;
+}
+
+export const LEGACY_SNAPSHOT_LABEL = 'Calculated with the earlier method (averages of member ratios)';
+
+/** A snapshot that no run stands behind was produced by the earlier averaging method. */
+export function isLegacySnapshot(snapshot?: { latest_run_id?: string | null } | null): boolean {
+  return !!snapshot && !snapshot.latest_run_id;
+}
+
+export const RUN_MEMBER_STATUS_LABEL: Record<string, string> = {
+  summed: 'Summed',
+  equity_not_consolidated: 'Equity method — not consolidated line by line',
+  excluded: 'Excluded from consolidation',
+  membership_ended: 'Membership ended',
+  no_accepted_return: 'Skipped — no accepted return for the period',
+  no_reporting_period_for_end_date: 'Skipped — no reporting period ending on the group period end date',
+};
+
+export function runMemberStatusLabel(status?: string | null): string {
+  return RUN_MEMBER_STATUS_LABEL[String(status ?? '')] ?? humanizeKey(String(status ?? 'unknown'));
+}
+
+/**
+ * Why a consolidated amount or ratio shows no figure, with the members concerned.
+ * Returns null when the line carries a figure.
+ */
+export function unavailableDetail(
+  line: Pick<RunRatioLine, 'status' | 'reason' | 'reason_members' | 'missing'> | Pick<RunAmountLine, 'status' | 'reason' | 'reason_members'>,
+): string | null {
+  if (line.status === 'AVAILABLE') return null;
+  const reason = (line.reason ?? '').trim() || 'Not available';
+  const named = (line.reason_members ?? [])
+    .map((m) => (m.currency ? `${m.name ?? 'Unknown member'} (${m.currency})` : `${m.name ?? 'Unknown member'}`));
+  if (named.length) return `${reason}: ${named.join(', ')}`;
+  const missing = ((line as RunRatioLine).missing ?? [])
+    .filter((m) => (m.members ?? []).length > 0)
+    .map((m) => `${m.label || m.input} not reported by ${m.members.join(', ')}`);
+  if (missing.length) return `${reason}: ${missing.join('; ')}`;
+  return reason;
+}
+
+/** One-line wording of a run warning for the screen. */
+export function runWarningText(w: RunWarning): string {
+  const parts = [w.message];
+  if (w.measurement) parts.push(`Measurement: ${w.measurement}.`);
+  const members = (w.members ?? []).filter((m): m is string => !!m);
+  if (members.length) parts.push(`Member${members.length === 1 ? '' : 's'}: ${members.join(', ')}.`);
+  return parts.join(' ');
+}
+
+/** Amount with its currency, or a dash when there is no figure. */
+export function formatRunAmount(value: number | null | undefined, currency?: string | null): string {
+  const n = Number(value);
+  if (value == null || !Number.isFinite(n)) return '—';
+  const text = n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return currency ? `${currency} ${text}` : text;
+}

@@ -701,6 +701,104 @@
       "when": 1796903112409,
       "tag": "0099_finance_officer_payment_read_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1796973244047,
+      "tag": "0100_returns_prudential_security_hotfixes",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1796974569894,
+      "tag": "0101_returns_data_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1796977250203,
+      "tag": "0102_returns_obligations_and_deadlines",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1796978458294,
+      "tag": "0103_returns_filing_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1796981030797,
+      "tag": "0104_returns_form_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1796982567419,
+      "tag": "0105_prudential_detection",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1796984819931,
+      "tag": "0106_prudential_actions_plans_stress",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1796987315927,
+      "tag": "0107_prudential_assessments_risk_of_record",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1796987454182,
+      "tag": "0108_prudential_risk_of_record_read_models",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1796989070067,
+      "tag": "0109_prudential_assessment_actor_role_fix",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1796991612665,
+      "tag": "0110_group_consolidation_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1796992006105,
+      "tag": "0111_group_profile_member_ratings_and_breaches",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1796994816858,
+      "tag": "0112_pfmi_assessment_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1796996789459,
+      "tag": "0113_prudential_stress_scenarios",
+      "breakpoints": true
     }
   ]
 }

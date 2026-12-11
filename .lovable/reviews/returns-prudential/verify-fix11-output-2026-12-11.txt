@@ -1,0 +1,49 @@
+BEGIN
+CREATE TABLE
+DO
+1 | P0 personas | assessor edit=t approve-rule=t | second officer approve-rule=t | view-only approve-rule=f edit-rule=f | regulator today=2026-12-11
+2 | A1 assessor starts an assessment for the linked operator | PFMI-2026-0001 | principles=4
+3 | A2 submit with unrated principles | principles_not_assessed: 4
+4 | A3 everyone involved (starter, raters incl. audit-only rater) | qa-f1-prudential@qa.olras.invalid, qa-f1-officer@qa.olras.invalid
+5 | A4 "Complete" submits for approval | returned status=pending_approval proposed=not_observed | stored status=pending_approval overall_rating=(none) submitted_by=qa-f1-prudential@qa.olras.invalid | operator level=(none) last date=(none)
+6 | A5 rating changed while pending approval | assessment_not_editable
+7 | A6 submitted a second time | assessment_already_submitted
+8 | A7 second assessment started while one is pending | assessment_already_in_progress
+9 | B1 assessor (starter, rater, submitter) approves | 42501 SAME_PERSON: an officer who started, rated or submitted this assessment cannot approve it
+10 | B2 assessor returns own work | 42501 SAME_PERSON: an officer who started, rated or submitted this assessment cannot return it
+11 | B3 officer whose rating was later overwritten (audit-only rater) approves | 42501 SAME_PERSON: an officer who started, rated or submitted this assessment cannot approve it
+12 | B4 view-only officer approves | 42501 not_authorised_for_payment_oversight
+13 | B5 view-only officer returns | 42501 not_authorised_for_payment_oversight
+14 | B6 nobody signed in approves | 42501 not_authorised_for_payment_oversight
+15 | B7 return with a short reason | 22023 return_reason_required
+16 | B8 return with no reason | 22023 return_reason_required
+17 | B9 another officer returns with a reason | status=in_progress returned_by=demo@example.com reason=QA-F11 principle 3 needs a narrative before approval | operator level=(none) | actions opened=0
+18 | B10 assessor corrects and resubmits | pending_approval
+19 | C1 another officer approves | status=completed overall=not_observed approved_by=demo@example.com completed_by same=t | operator level=not_observed last date is regulator today=t | opened=2 not opened=0
+20 | C2 follow-up action | PFMI Principle 2 — Governance: Partly observed | remediation_plan | severity=medium | due in 90 days | institution is A=t | issued by=demo@example.com | status=open | evidence required=t | reference set=t | linked from principle=Supervisory action PA-2026-000086 opened, due 2027-03-11 | description=PFMI assessment PFMI-2026-0001 (2026) of QA-F11 Remittance Services: Principle 2 — Governance was rated Partly observed at approval. Assessor's narrative: QA-F11 board oversight of risk is incomplete
+21 | C2 follow-up action | PFMI Principle 3 — Framework for the comprehensive management of risks: Not observed | remediation_plan | severity=high | due in 30 days | institution is A=t | issued by=demo@example.com | status=open | evidence required=t | reference set=t | linked from principle=Supervisory action PA-2026-000087 opened, due 2027-01-10 | description=PFMI assessment PFMI-2026-0001 (2026) of QA-F11 Remittance Services: Principle 3 — Framework for the comprehensive management of risks was rated Not observed at approval. Assessor's narrative: QA-F11 no risk framework is documented
+22 | C3 principles without a follow-up (observed / broadly observed) | 2 principle(s), with an action=0
+23 | C4 same issue steps: audit, created event, history | issue audit entries=2 | action "created" events=2 | assessment events=PFMI_ASSESSMENT_APPROVED > PFMI_ASSESSMENT_RETURNED > PFMI_ASSESSMENT_SUBMITTED > PFMI_ASSESSMENT_INITIATED > PFMI_ASSESSMENT_SUBMITTED > PFMI_ASSESSMENT_COMPLETED > PFMI_FOLLOWUP_OPENED > PFMI_FOLLOWUP_OPENED
+24 | C5 approved a second time | assessment_not_pending_approval
+25 | C6 returned after approval | assessment_not_pending_approval
+26 | C7 rating changed after approval | assessment_not_editable
+27 | C8 completed assessment submitted again | assessment_already_completed
+28 | C9 PFMI follow-up issued by hand | 42501 PFMI follow-up actions are opened only when a PFMI assessment is approved
+29 | C10 ordinary action issue unchanged | status=open source=manual reference set=t issued by assessor=t audit=1
+30 | C11 ordinary issue with a short description (existing rule) | 22023 a action description of at least 10 characters is required
+31 | D1 Super Administrator who started the assessment approves (no exemption) | 42501 SAME_PERSON: an officer who started, rated or submitted this assessment cannot approve it
+32 | D2 another officer approves the unlinked operator's assessment | status=completed overall=partly_observed | linked=false opened=0 not opened=1 | principle 2 note=No action could be opened: operator not linked to a licensed institution | actions for it=0 | operator level=partly_observed | events=PFMI_ASSESSMENT_INITIATED > PFMI_ASSESSMENT_APPROVED > PFMI_ASSESSMENT_SUBMITTED > PFMI_ASSESSMENT_COMPLETED > PFMI_FOLLOWUP_NOT_OPENED
+33 | E1 patch repeating the stored due date, no reason | accepted | due in 90 days progress=10
+34 | E2 due date changed with no reason | 22023 a reason for changing the due date of at least 10 characters is required
+35 | E3 due date changed with a short reason | 22023 a reason for changing the due date of at least 10 characters is required
+36 | E4 due date changed to a past date | 22023 the new due date cannot be in the past
+37 | E5 due date changed to today with a reason | accepted | due in 0 days
+38 | E6 due date changed to a later date with a reason | accepted | due in 120 days | audit reason=QA-F11 extension agreed with the operator
+39 | E7 status-only patch on an overdue action, no reason | accepted | status=in_progress due 5 days ago
+40 | E8 overdue action patched with its unchanged past due date, no reason | accepted | progress=50
+41 | E9 closing an overdue action while sending its unchanged due date | accepted | status=completed due date unchanged=t closed_by is another officer=t
+42 | F1 write rules left on the two PFMI tables | assessments: none | principle ratings: none
+43 | F2 write guards in place | pfmi_assessments: trg_pfmi_assessments_client_write_guard | pfmi_assessment_principles: trg_pfmi_ap_client_write_guard | payment_system_operators: trg_pso_pfmi_fields_guard
+44 | F3 internal routines callable by a signed-in user | issue_internal=f involved=f overall=f | approve=t return=t (anon approve=f)
+45 | F4 one action per principle (unique rule) | CREATE UNIQUE INDEX prudential_actions_pfmi_source_uq ON public.prudential_actions USING btree (source_type, source_id) WHERE ((source_type = 'pfmi_assessment'::text) AND (source_id IS NOT NULL))
+ROLLBACK

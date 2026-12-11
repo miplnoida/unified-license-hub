@@ -4,14 +4,16 @@
  *
  * Components come from `prudential_assessment_components` (seeded with the six
  * CAMELS components, sector variants supported) — they are not hardcoded here.
- * Automated indicators are advisory only: an adjusted rating requires a
- * justification, and the original suggestion is preserved.
+ * No suggestion is stored for new ratings (the rating is a human decision).
+ * A suggestion already stored on an older rating is still shown and still
+ * asks for a justification when the rating differs.
+ * Ratings are frozen from submission until the assessment is returned.
  */
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, Lock } from 'lucide-react';
@@ -20,7 +22,7 @@ import {
   useComponentRatings,
   useUpsertComponentRating,
 } from '@/hooks/usePrudentialPhase2';
-import { isAssessmentFinal } from '@/lib/prudentialPhase2';
+import { isAssessmentEditable, isAssessmentFinal } from '@/lib/prudentialPhase2';
 
 export const COMPONENT_RATINGS = [
   '1 - Strong',
@@ -34,15 +36,15 @@ interface Props {
   assessmentId: string;
   sectorId?: string | null;
   status?: string | null;
-  /** Advisory rating per component code, derived from breaches/ratios. */
-  suggestions?: Record<string, { rating: string; source: Record<string, any> }>;
 }
 
-export function CamelsComponentsPanel({ assessmentId, sectorId, status, suggestions = {} }: Props) {
+export function CamelsComponentsPanel({ assessmentId, sectorId, status }: Props) {
   const { data: components = [], isLoading } = useAssessmentComponents(sectorId ?? null);
   const { data: ratings = [] } = useComponentRatings(assessmentId);
   const upsert = useUpsertComponentRating();
-  const locked = isAssessmentFinal(status);
+  const final = isAssessmentFinal(status);
+  // Read-only from submission until returned, and after approval.
+  const locked = !isAssessmentEditable(status);
 
   const [draft, setDraft] = useState<Record<string, { rating: string; narrative: string; justification: string }>>({});
 
@@ -79,17 +81,21 @@ export function CamelsComponentsPanel({ assessmentId, sectorId, status, suggesti
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           CAMELS component ratings
-          {locked && <Badge variant="outline" className="gap-1"><Lock className="h-3 w-3" />Finalised — immutable</Badge>}
+          {locked && (
+            <Badge variant="outline" className="gap-1">
+              <Lock className="h-3 w-3" />{final ? 'Finalised — immutable' : 'Frozen since submission'}
+            </Badge>
+          )}
         </CardTitle>
         <CardDescription>
-          Automated indicators are advisory. The supervisor owns each component rating; adjusting an
-          advisory rating requires a justification and the original suggestion is retained.
+          The supervisor owns each component rating. Ratings are frozen when the assessment is
+          submitted and open again only if it is returned for revision.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         {components.map((c) => {
           const saved = byCode[c.code];
-          const suggestion = suggestions[c.code]?.rating ?? saved?.auto_suggested_rating ?? null;
+          const suggestion = saved?.auto_suggested_rating ?? null;
           const value = draft[c.code] ?? { rating: '', narrative: '', justification: '' };
           const isOverride = !!suggestion && !!value.rating && value.rating !== suggestion;
           const needsJustification = isOverride && !value.justification.trim();
@@ -149,8 +155,9 @@ export function CamelsComponentsPanel({ assessmentId, sectorId, status, suggesti
               )}
 
               <div className="flex items-center gap-3">
-                <Button
-                  data-rbac="prudential_supervision.edit"
+                <GuardedButton
+                  module="prudential_supervision"
+                  action="record_camels_assessment"
                   size="sm"
                   variant="outline"
                   disabled={locked || needsJustification || upsert.isPending}
@@ -161,14 +168,12 @@ export function CamelsComponentsPanel({ assessmentId, sectorId, status, suggesti
                     rating: value.rating || null,
                     narrative: value.narrative || null,
                     override_justification: isOverride ? value.justification : null,
-                    auto_suggested_rating: suggestion,
-                    suggestion_source: suggestions[c.code]?.source ?? saved?.suggestion_source ?? {},
                   })}
                 >
                   {upsert.isPending
                     ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Saving…</>
                     : 'Save component'}
-                </Button>
+                </GuardedButton>
                 {saved?.updated_at && (
                   <span className="text-xs text-muted-foreground">
                     Last saved {new Date(saved.updated_at).toLocaleString()}

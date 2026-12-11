@@ -73,25 +73,24 @@ Deno.serve(async (req) => {
     if (licErr) throw licErr;
 
     const results: any[] = [];
+    const failures: Array<{ entity_id: string; error: string }> = [];
 
     for (const lic of licensees ?? []) {
       const eid = (lic as any).id as string;
 
-      // Prudential breaches: first collect the entity's return ids, then count
-      // unacknowledged breaches against them. This avoids a foreignTable OR
-      // filter combined with head:true, which does not return a reliable count.
-      const { data: entityReturnRows } = await supabase.from('returns_filed')
-        .select('id')
-        .or(`entity_id.eq.${eid},on_behalf_of_licensee_id.eq.${eid}`);
-      const entityReturnIds = (entityReturnRows ?? []).map((r: any) => r.id);
-      let breachCount = 0;
-      if (entityReturnIds.length > 0) {
-        const { count } = await supabase.from('v_prudential_current_breaches')
-          .select('id', { count: 'exact', head: true })
-          .is('acknowledged_at', null)
-          .in('return_id', entityReturnIds);
-        breachCount = count ?? 0;
+      // Prudential breaches: canonical breaches carry the institution directly
+      // (their legacy return id is empty), so count them by institution. Only
+      // current, unacknowledged, breach-level rows count — warnings do not.
+      const breachR = await supabase.from('v_prudential_current_breaches')
+        .select('id', { count: 'exact', head: true })
+        .eq('entity_id', eid)
+        .eq('level', 'breach')
+        .is('acknowledged_at', null);
+      if (breachR.error) {
+        failures.push({ entity_id: eid, error: `breach count: ${breachR.error.message}` });
+        continue;
       }
+      const breachCount = breachR.count ?? 0;
 
       // Fetch remaining signal counts in parallel.
       const [complaintsR, overdueR, enforcementR, findingsR, rolesR] = await Promise.all([
@@ -151,12 +150,19 @@ Deno.serve(async (req) => {
           entity_id: eid, period_key: pKey, score, band: b,
           components, weights, is_current: true, computed_at: new Date().toISOString(),
         }, { onConflict: 'entity_id,period_key' });
-      if (upErr) console.error('upsert error', eid, upErr.message);
+      if (upErr) {
+        console.error('upsert error', eid, upErr.message);
+        failures.push({ entity_id: eid, error: `save: ${upErr.message}` });
+        continue;
+      }
 
       results.push({ entity_id: eid, score, band: b, components });
     }
 
-    return new Response(JSON.stringify({ ok: true, count: results.length, period_key: pKey, results }), {
+    return new Response(JSON.stringify({
+      ok: failures.length === 0, count: results.length, failed: failures.length,
+      errors: failures.slice(0, 100), period_key: pKey, results,
+    }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (e: any) {

@@ -1,0 +1,13 @@
+returns_auto_derive_for_license|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+returns_daily_run|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+returns_derive_entity_obligations|t|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres,app_certification_runner=X/postgres}
+returns_derive_entity_obligations_internal|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+returns_due_soon_days|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+returns_entity_active_licences|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+returns_generate_periods|t|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres,app_certification_runner=X/postgres}
+returns_generate_periods_internal|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+returns_local_time_zone|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+returns_local_today|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+returns_overdue_sweep|t|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres,app_certification_runner=X/postgres}
+tg_entity_licenses_derive_reporting_obligations|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}
+tg_licenses_derive_reporting_obligations|t|{postgres=X/postgres,service_role=X/postgres,app_certification_runner=X/postgres,sandbox_exec_sndfttzqmbkmkcnrvpfn=X/postgres}

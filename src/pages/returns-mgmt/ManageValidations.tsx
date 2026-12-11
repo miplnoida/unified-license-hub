@@ -18,6 +18,7 @@ import type { ValidationRule } from '@/lib/returnsValidation';
 import { useFormulaLabels } from '@/hooks/useFormulaLabels';
 import { FormulaText } from '@/components/prudential/FormulaText';
 import Swal from 'sweetalert2';
+import { LegacyReturnsConfigNote } from '@/components/returns/LegacyReturnsConfigNote';
 import { useUserDisplayNames, actorLabel } from '@/hooks/useUserDisplayNames';
 import { formatDateTime } from '@/lib/datetime';
 import { Loader2 } from 'lucide-react';
@@ -193,6 +194,8 @@ export default function ManageValidations() {
             </Button>
           }
         />
+
+        <LegacyReturnsConfigNote />
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[280px]">

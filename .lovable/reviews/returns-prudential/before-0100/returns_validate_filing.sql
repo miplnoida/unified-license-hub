@@ -1,0 +1,73 @@
+CREATE OR REPLACE FUNCTION public.returns_validate_filing(_version_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE v record; v_errors int; v_warnings int;
+BEGIN
+  SELECT v2.id, v2.return_filing_id, f.entity_id INTO v
+    FROM public.return_filing_versions v2
+    JOIN public.return_filings f ON f.id = v2.return_filing_id
+   WHERE v2.id = _version_id;
+  IF v.id IS NULL THEN RAISE EXCEPTION 'Filing version not found'; END IF;
+
+  DELETE FROM public.return_filing_validation_results WHERE return_filing_version_id = _version_id;
+
+  INSERT INTO public.return_filing_validation_results(
+    return_filing_id, return_filing_version_id, severity, rule_code, scope,
+    form_template_id, message, is_blocking)
+  SELECT v.return_filing_id, _version_id, 'ERROR', 'REQUIRED_FORM_INCOMPLETE', 'FORM',
+         r.form_template_id,
+         'A required part of this return has not been completed: ' || COALESCE(t.name, 'form'), true
+    FROM public.return_filing_form_requirements r
+    LEFT JOIN public.form_templates t ON t.id = r.form_template_id
+   WHERE r.return_filing_version_id = _version_id
+     AND r.is_required AND (r.form_response_id IS NULL OR r.completion_status <> 'COMPLETED');
+
+  -- Configured financial rules (e.g. balance sheet accounting equation)
+  INSERT INTO public.return_filing_validation_results(
+    return_filing_id, return_filing_version_id, severity, rule_code, scope,
+    form_template_id, message, is_blocking)
+  SELECT v.return_filing_id, _version_id, e.severity, e.rule_code, 'FORM',
+         e.form_template_id,
+         replace(replace(replace(e.message_template,
+           '{lhs}', to_char(e.lhs, 'FM999,999,999,999,990.00')),
+           '{rhs}', to_char(e.rhs, 'FM999,999,999,999,990.00')),
+           '{diff}', to_char(abs(e.lhs - e.rhs), 'FM999,999,999,999,990.00')),
+         e.is_blocking
+    FROM (
+      SELECT rule.rule_code, rule.severity, rule.is_blocking, rule.message_template,
+             r.form_template_id,
+             COALESCE(public.returns_parse_numeric(resp.response_data->>rule.lhs_field), 0) AS lhs,
+             COALESCE((
+               SELECT sum(COALESCE(public.returns_parse_numeric(resp.response_data->>fk), 0))
+                 FROM unnest(rule.rhs_fields) AS fk
+             ), 0) AS rhs,
+             rule.tolerance
+        FROM public.return_filing_form_requirements r
+        JOIN public.return_form_validation_rules rule
+          ON rule.form_template_id = r.form_template_id AND rule.is_active
+        JOIN public.form_responses resp ON resp.id = r.form_response_id
+       WHERE r.return_filing_version_id = _version_id
+    ) e
+   WHERE abs(e.lhs - e.rhs) > e.tolerance;
+
+  INSERT INTO public.return_filing_validation_results(
+    return_filing_id, return_filing_version_id, severity, rule_code, scope,
+    regulatory_metric_id, message, is_blocking)
+  SELECT v.return_filing_id, _version_id, 'WARNING', 'METRIC_NOT_AVAILABLE', 'METRIC',
+         mv.regulatory_metric_id,
+         'A measurement could not be determined for this period: ' || m.name, false
+    FROM public.return_metric_values mv
+    JOIN public.regulatory_metrics m ON m.id = mv.regulatory_metric_id
+   WHERE mv.return_filing_version_id = _version_id AND mv.availability <> 'AVAILABLE';
+
+  SELECT count(*) FILTER (WHERE severity = 'ERROR'), count(*) FILTER (WHERE severity = 'WARNING')
+    INTO v_errors, v_warnings
+    FROM public.return_filing_validation_results WHERE return_filing_version_id = _version_id;
+
+  RETURN jsonb_build_object('errors', v_errors, 'warnings', v_warnings,
+                            'can_submit', v_errors = 0);
+END $function$
+;

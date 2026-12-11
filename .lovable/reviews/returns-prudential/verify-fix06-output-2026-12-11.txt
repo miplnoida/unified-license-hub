@@ -1,0 +1,64 @@
+f1000000-0000-4000-8000-00000000000a | QA-F1 Institution A | 1
+f1000000-0000-4000-8000-00000000000b | QA-F1 Institution B | 1
+f4000000-0000-4000-8000-00000000000e | QA-F4 Institution | 0
+prudential_escalations_breach_uq
+prudential_actions_open_source_uq
+BEGIN
+CREATE TABLE
+DO
+1 | A comparator: >= 8, value 6 | breach (expected breach) OK
+2 | A comparator: >= warn 10, value 9 | warn (expected warn) OK
+3 | A comparator: >= 8, value 12 | none (expected none) OK
+4 | A comparator: <= 10, value 12 | breach (expected breach) OK
+5 | A comparator: <= warn 5, value 7 | warn (expected warn) OK
+6 | A comparator: >  8, value 8 | breach (expected breach) OK
+7 | A comparator: <  8, value 8 | breach (expected breach) OK
+8 | A comparator: =  8, value 9 | breach (expected breach) OK
+9 | A comparator: =  8, value 8 | none (expected none) OK
+10 | A comparator: between 20-60, value 75 | breach (expected breach) OK
+11 | A comparator: between 20-60, value 10 | breach (expected breach) OK
+12 | A comparator: between 20-60, value 40 | none (expected none) OK
+13 | A comparator: between 20-60 warn 30, value 25 | warn (expected warn) OK
+14 | A comparator: between, no upper value | not_evaluated_missing_upper (expected not_evaluated_missing_upper) OK
+15 | A comparator: outside 20-60, value 40 | breach (expected breach) OK
+16 | A comparator: outside 20-60, value 75 | none (expected none) OK
+17 | A comparator: outside, no upper value | not_evaluated_missing_upper (expected not_evaluated_missing_upper) OK
+18 | A comparator: unknown comparator | none (expected none) OK
+19 | B1 start review (normal command) | review started
+20 | B2 accept the return (normal command) | accepted
+21 | B3 detection run recorded by the acceptance itself (expected 1 completed run: 2 breaches, 1 warning, 1 not evaluated) | filing_accepted/COMPLETED new_breaches=2 new_warnings=1 carried=0 not_evaluated=1 engine=a2.canonical.v2
+22 | B4 breach records (expected CAR breach, LIQUIDITY breach via between, NPL warn) | CAPITAL_ADEQUACY_RATIO breach value=6 | LIQUIDITY_RATIO breach value=75 | NPL_RATIO warn value=7
+23 | B5 evaluations (COST_INCOME not evaluated: missing upper value; LOSS within tolerance) | CAPITAL_ADEQUACY_RATIO: breach | COST_INCOME_RATIO: not evaluated: threshold missing upper value | LIQUIDITY_RATIO: breach | LOSS_RATIO: within_tolerance | NPL_RATIO: warn
+24 | B6 after acceptance: breaches / links / breach escalations / current list | 3 / 3 / 2 / 3 (expected 3 / 3 / 2 / 3)
+25 | B7 notices queued (expected breach notice x3; early-warning notice x1 for the warn level - PRU-28) | prudential_breach_detected x3 | prudential.early_warning_triggered x1
+26 | B8 escalation opened for the capital breach | status=open priority=high linked_to=breach hub_entry=t reason=Capital Adequacy Ratio for 2026 Q2 is 6 against a required >= 8 (filing QA-F1-A-Q2, period 2026 Q2). A supervisory decision is required.
+27 | B9 escalation audit entries (expected 2) | 2
+28 | C1 second run result (expected 0 new, 3 carried forward) | new_breaches=0 new_warnings=0 carried_forward=3 not_evaluated=1
+29 | C2 third run result (expected 0 new, 3 carried forward) | new_breaches=0 new_warnings=0 carried_forward=3
+30 | C3 after three runs: breaches / links / breach escalations / current list / new notices | 3 / 9 / 2 / 3 / 0 (expected 3 / 9 / 2 / 3 / 0)
+31 | C4 REQUESTED TEST: capital ratio below threshold, detection run three times | breach records=1, escalations=1 (expected exactly 1 and 1)
+32 | C5 the breach keeps its first run ("first detected in") | true
+33 | C6 breach record still locked against any update | 42501 Audit tables are append-only: UPDATE on return_threshold_breaches is not permitted
+34 | C7 risk score count: current, unacknowledged, breach level, by institution (PRU-19) | 2 (expected 2; the warning is not counted)
+35 | D1 run after the capital threshold changed (expected 1 new, 2 carried forward) | new_breaches=1 carried_forward=2
+36 | D2 capital breach records / current capital breaches / open capital escalations | 2 / 1 / 1 (expected 2 / 1 / 1: no second escalation while one is open for the same period and metric)
+37 | E1 submitted version of a filing with NO accepted version (manual detection, as before) | evaluated, new_breaches=1
+38 | E2 newer unaccepted version of a filing that has an accepted version | 22023 A2: this filing has an accepted version; only the accepted version is evaluated
+39 | E3 nothing recorded for the refused version | runs=0 breaches=0
+40 | F1 work list: every institution, accepted version only | QA-F1 Institution A -> accepted version 1 | QA-F1 Institution B -> skip (no accepted filing) | QA-F4 Institution -> skip (no accepted filing)
+41 | F2 paging with a page size of 1 | 3 pages, 3 institutions (table holds 3)
+42 | F3 single-institution filter | 1 row(s)
+43 | G1 first action for the breach | issued true
+44 | G2 second open action for the same breach | 23505 An open supervisory action (PA-…) already exists for this record. Complete, waive or cancel it before issuing another.
+45 | G3 new action after the first was cancelled | issued
+46 | G4 first action for an early-warning alert | issued
+47 | G5 second open action for the same alert | 23505 An open supervisory action (PA-…) already exists for this record. Complete, waive or cancel it before issuing another.
+48 | G6 two open actions from another source (escalation): today's behaviour kept | issued issued 
+49 | G7 uniqueness index refuses a duplicate that bypasses the routine | 23505 duplicate key value violates unique constraint "prudential_actions_open_source_uq"
+50 | H1 internal routines not callable from the browser (authenticated / anon / service_role) | threshold rule f/f/t | sweep work list f/f/t | engine f/f/t
+51 | H2 link list: signed-in users read only; no client writes | authenticated select=t insert=f update=f delete=f | anon select=f | row security=t | read rule=(EXISTS ( SELECT 1
+   FROM return_threshold_breaches b
+  WHERE (b.id = prudential_breach_run_links.breach_id)))
+52 | H3 guarded indexes present in this draft | prudential_actions_open_source_uq, prudential_escalations_breach_uq
+53 | H4 breach lock trigger untouched | tg_rtb_no_update
+ROLLBACK

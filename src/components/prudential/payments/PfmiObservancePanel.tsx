@@ -1,3 +1,4 @@
+import { pfmiRegulatorScore } from '@/lib/prudentialAssessmentRules';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,7 +28,7 @@ export function PfmiObservancePanel() {
   const summary = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const p of data?.principles ?? []) {
-      const s = p.regulatory_score ?? p.self_score;
+      const s = pfmiRegulatorScore(p);
       if (s) counts[s] = (counts[s] ?? 0) + 1;
     }
     return counts;
@@ -41,7 +42,7 @@ export function PfmiObservancePanel() {
   const byAssessment = new Map<string, Map<number, string | null>>();
   for (const p of data?.principles ?? []) {
     if (!byAssessment.has(p.assessment_id)) byAssessment.set(p.assessment_id, new Map());
-    byAssessment.get(p.assessment_id)!.set(p.principle_number, p.regulatory_score ?? p.self_score);
+    byAssessment.get(p.assessment_id)!.set(p.principle_number, pfmiRegulatorScore(p));
   }
 
   return (

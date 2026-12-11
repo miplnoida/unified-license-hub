@@ -26,6 +26,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import { ReasonDialog, type ReasonDialogRequest } from '@/components/governance/ReasonDialog';
 import { formatDateOnly, formatDateTime } from '@/lib/datetime';
 import { getSignedUrl, secureUpload } from '@/lib/secureFileUpload';
@@ -51,6 +52,7 @@ const EXT_STATUS_LABELS: Record<string, string> = {
 
 export function FilingLifecyclePanel({
   audience, filingId, versionId, periodId, originalDueDate, effectiveDueDate, requests = [], canAct = true,
+  canSubmit = false, canPrepare = false, versionOpen = false,
 }: {
   audience: 'REGULATOR' | 'ENTITY';
   filingId: string;
@@ -60,8 +62,20 @@ export function FilingLifecyclePanel({
   effectiveDueDate?: string | null;
   requests?: LifecycleRequest[];
   canAct?: boolean;
+  /** Institution membership capabilities (ENTITY audience). The server enforces the same rules. */
+  canSubmit?: boolean;
+  canPrepare?: boolean;
+  /** The current version is still open for filing (draft or correction requested). */
+  versionOpen?: boolean;
 }) {
   const regulator = audience === 'REGULATOR';
+  const { user } = useAuth();
+  const entityCanSubmit = !regulator && canAct && canSubmit;
+  const entityCanAttach = !regulator && canAct && versionOpen && (canSubmit || canPrepare);
+  // Submit capability: any evidence on the open return. Prepare capability: own uploads only.
+  const entityCanWithdraw = (e: { return_filing_version_id: string; uploaded_by: string | null; withdrawn_at: string | null }) =>
+    !regulator && canAct && versionOpen && !e.withdrawn_at && e.return_filing_version_id === versionId
+    && (canSubmit || (canPrepare && !!user?.id && e.uploaded_by === user.id));
   const { data: extensions = [], isLoading: loadingExt } = useFilingExtensions(filingId, periodId);
   const { data: evidence = [], isLoading: loadingEvi } = useFilingEvidence(filingId);
   const {
@@ -248,9 +262,9 @@ export function FilingLifecyclePanel({
               deadline used for late and overdue assessment.
             </CardDescription>
           </div>
-          {!regulator && canAct && (
-            <GuardedButton module="returns_management" action="submit" size="sm"
-              onClick={() => setExtOpen(true)} disabled={!periodId}>Request extension</GuardedButton>
+          {entityCanSubmit && (
+            <Button data-rbac="returns_management.submit" size="sm"
+              onClick={() => setExtOpen(true)} disabled={!periodId}>Request extension</Button>
           )}
         </CardHeader>
         <CardContent className="space-y-3">
@@ -308,9 +322,9 @@ export function FilingLifecyclePanel({
               leave the earlier accepted version intact.
             </CardDescription>
           </div>
-          {!regulator && canAct && (
-            <GuardedButton module="returns_management" action="submit" size="sm" variant="outline"
-              onClick={askAmendment}>Request amendment</GuardedButton>
+          {entityCanSubmit && (
+            <Button data-rbac="returns_management.submit" size="sm" variant="outline"
+              onClick={askAmendment}>Request amendment</Button>
           )}
         </CardHeader>
         <CardContent className="space-y-2">
@@ -351,15 +365,15 @@ export function FilingLifecyclePanel({
               their own supporting record.
             </CardDescription>
           </div>
-          {!regulator && canAct && (
+          {entityCanAttach && (
             <div>
               <Input ref={fileRef} type="file" className="hidden"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
-              <GuardedButton module="returns_management" action="submit" size="sm" variant="outline"
+              <Button data-rbac="returns_management.upload_documents" size="sm" variant="outline"
                 disabled={uploading || !versionId} onClick={() => fileRef.current?.click()}>
                 {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileUp className="mr-1 h-4 w-4" />}
                 Upload evidence
-              </GuardedButton>
+              </Button>
             </div>
           )}
         </CardHeader>
@@ -385,9 +399,9 @@ export function FilingLifecyclePanel({
                     </TableCell>
                     <TableCell className="space-x-2 whitespace-nowrap text-right">
 <FileReviewActions parts={['actions']} file={{ name: e.document_name, type: (e as { file_type?: string | null }).file_type, path: e.storage_path }} load={() => loadEvidenceFile(e.storage_path)} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />
-                      {!regulator && canAct && !e.withdrawn_at && (
-                        <GuardedButton module="returns_management" action="submit" size="sm" variant="outline"
-                          onClick={() => withdrawEvi(e)}>Withdraw</GuardedButton>
+                      {entityCanWithdraw(e) && (
+                        <Button data-rbac="returns_management.upload_documents" size="sm" variant="outline"
+                          onClick={() => withdrawEvi(e)}>Withdraw</Button>
                       )}
                     </TableCell>
                   </TableRow>
@@ -443,8 +457,8 @@ export function FilingLifecyclePanel({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setExtOpen(false)}>Cancel</Button>
-            <GuardedButton module="returns_management" action="submit"
-              onClick={submitExtension} disabled={requestExtension.isPending}>Submit request</GuardedButton>
+            <Button data-rbac="returns_management.submit"
+              onClick={submitExtension} disabled={requestExtension.isPending}>Submit request</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

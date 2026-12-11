@@ -42,12 +42,13 @@ function EngineRun({
       if (payload?.skipped) {
         toast.info('A run is already in progress. Wait for it to finish.');
       } else {
-        toast.success(`${title} completed.`, {
-          description: Object.entries(payload ?? {})
-            .filter(([, v]) => typeof v === 'number' || typeof v === 'string')
-            .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`)
-            .join('\n') || 'No counts reported.',
-        });
+        const counts = Object.entries(payload ?? {})
+          .filter(([, v]) => typeof v === 'number' || typeof v === 'string')
+          .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`)
+          .join('\n') || 'No counts reported.';
+        // A run that reports failures is never shown as completed.
+        if (payload?.ok === false) toast.error(`${title} finished with failures.`, { description: counts });
+        else toast.success(`${title} completed.`, { description: counts });
       }
       setReason('');
       qc.invalidateQueries({ queryKey: ['prudential_data_feed_logs'] });

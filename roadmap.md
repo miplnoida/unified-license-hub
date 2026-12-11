@@ -79,3 +79,20 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [ ] File-review rule (Word/Excel download only; others Preview + Download): built and checked with real files in the browser on the shared control and submitted-answers rows; signed-in upload → submit → staff review and an older submission still to be walked through with approved QA sessions (`.lovable/reviews/files/file-review-rule-2026-12-11.md`).
 
 - [ ] Unfinished-application warning on New Application: built as a screen check with tests; signed-in check on the live screen and optional server-side refusal (needs database change approval) still open.
+
+## Returns & prudential fixes (12)
+- [x] Fix 1 — security hotfixes RET-09, RET-10, PRU-09, PRU-26 (migration 0100; note `.lovable/reviews/returns-prudential/fix-01-security-hotfixes.md`).
+- [ ] Fix 1 — owner: run the mixed-role staff query against the app before accepting the draft.
+- [ ] Fix 1 — institution submitter positive case needs a licensed synthetic institution.
+- [ ] Fix 7 — reminders for the daily prudential action job (status marking already ships in Fix 1).
+- [x] Fix 2 — returns data foundation RET-01, RET-02, PRU-32, RET-15/PRU-16 (migration 0101; note `.lovable/reviews/returns-prudential/fix-02-data-foundation.md`).
+- [ ] Fix 2 — owner: decide the ratio metrics' effective dates (1 draft filing and 194 open periods end before 20 Aug 2026).
+- [ ] Fix 2 — filing screen not checked in a browser (needs a licensed synthetic institution).
+- [x] Fix 8 — prudential assessments and risk of record (migrations 0107–0109; note `.lovable/reviews/returns-prudential/fix-08-assessments-risk-of-record.md`).
+- [ ] Fix 8 — owner: run Section 0 of `verify-fix08.sql` against the app before accepting.
+- [ ] Fix 9 — prudential thresholds PRU-14, PRU-29: plan approved; migration drafted but NOT applied; see `.lovable/reviews/returns-prudential/fix-09-handover.md` for what remains.
+- [ ] Fix 4 — review note still unwritten.
+- [ ] Fixes 10–12 — waiting for the user's instructions.
+
+- [x] Fix 10 — group consolidation PRU-21: built and verified in the draft (0110, 0111); review note `.lovable/reviews/returns-prudential/fix-10-group-consolidation.md`. Owner to run Section 0 of `verify-fix10.sql` against the app before accepting.
+- [ ] Fix 11 — PFMI assessments PRU-24: server change 0112 applied and server-checked in the draft; screen built; browser check and paperwork NOT finished — see `.lovable/reviews/returns-prudential/fix-11-handover.md`.

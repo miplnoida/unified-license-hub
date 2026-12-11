@@ -1,0 +1,54 @@
+ user_id | full_name | email | has_workflow_action | has_edit 
+---------+-----------+-------+---------------------+----------
+(0 rows)
+
+ auto_marked_without_supervisor_record 
+---------------------------------------
+                                     0
+(1 row)
+
+ reminder_stage | actions 
+----------------+---------
+(0 rows)
+
+ kind | value | records 
+------+-------+---------
+(0 rows)
+
+ reference | domain_code | open_examinations | open_assessments 
+-----------+-------------+-------------------+------------------
+(0 rows)
+
+   role_with_prudential_view    
+--------------------------------
+ AML/CFT Supervision Officer
+ AML/CFT Supervision Supervisor
+ Auditor
+ Executive Supervisor
+ Legacy Admin
+ Licensing Officer
+ Operational Resilience Officer
+ Payment Systems Supervisor
+ Prudential Analyst
+ Prudential Supervisor
+ Regulatory Analyst
+ Super Admin
+ System Administrator
+(13 rows)
+
+        table_name        | can_insert | can_update | can_delete 
+--------------------------+------------+------------+------------
+ prudential_actions       | f          | f          | f
+ prudential_stress_events | f          | f          | f
+(2 rows)
+
+psql:verify-fix07.sql:86: ERROR:  permission denied for schema cron
+LINE 1: select jobname, schedule, active, command from cron.job wher...
+                                                       ^
+BEGIN
+CREATE TABLE
+psql:verify-fix07.sql:437: ERROR:  duplicate key value violates unique constraint "prudential_stress_indicators_unique_rule"
+DETAIL:  Key (metric_key, direction, threshold_value)=(CAPITAL_ADEQUACY_RATIO, lt, 8) already exists.
+CONTEXT:  SQL statement "insert into prudential_stress_indicators(metric_key,label,threshold_value,direction,severity)
+  values ('CAPITAL_ADEQUACY_RATIO','QA-F7 capital stress',8,'lt','high') returning id"
+PL/pgSQL function inline_code_block line 256 at SQL statement

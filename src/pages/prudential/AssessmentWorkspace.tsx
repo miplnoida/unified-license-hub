@@ -13,7 +13,11 @@
  *    the server's `rating_guidance` says (today: NO AUTOMATED RATING SUGGESTION);
  *  - no raw return-filing-id editing. Evidence is the canonical EPR-01 filing
  *    resolved server-side;
- *  - stress/engine re-evaluation lives at /admin/prudential/operations only.
+ *  - stress/engine re-evaluation lives at /admin/prudential/operations only;
+ *  - Fix 8: read-only from submission until returned; stage buttons carry the
+ *    server's permission and its reason when the signed-in person may not act
+ *    (author, reviewer or filing rule); "No filing relied on" is recorded by
+ *    the author with a reason and shown to the reviewer and approver.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -31,6 +35,8 @@ import { CaseHeader } from '@/components/cases/CaseHeader';
 import { CamelsComponentsPanel } from '@/components/prudential/CamelsComponentsPanel';
 import { CreatePrudentialActionDialog } from '@/components/prudential/CreatePrudentialActionDialog';
 import { PermissionGate } from '@/components/auth/PermissionGate';
+import { GuardedButton } from '@/components/auth/GuardedButton';
+import { Switch } from '@/components/ui/switch';
 import {
   useAssessment,
   useAssessmentPrefill,
@@ -76,8 +82,14 @@ export default function AssessmentWorkspace() {
   const [reason, setReason] = useState('');
   const [pendingAction, setPendingAction] = useState<CaseAction | null>(null);
   const [createAction, setCreateAction] = useState<any>(null);
+  const [noFiling, setNoFiling] = useState(false);
+  const [noFilingReason, setNoFilingReason] = useState('');
 
   useEffect(() => { if (assessment) setForm(assessment); }, [assessment]);
+  useEffect(() => {
+    setNoFiling(!!kase?.evidence?.no_filing_relied_on);
+    setNoFilingReason(kase?.evidence?.no_filing_reason ?? '');
+  }, [kase?.evidence?.no_filing_relied_on, kase?.evidence?.no_filing_reason]);
 
   const canEdit = isAssessmentEditable(header?.status ?? assessment?.status);
 
@@ -104,9 +116,19 @@ export default function AssessmentWorkspace() {
         conclusion: form.conclusion || null,
         recommended_response: form.recommended_response || null,
         status: form.status,
-        // Evidence stays canonical: it is never re-keyed from the browser.
-        return_filing_id: form.return_filing_id ?? null,
-        return_filing_version_id: form.return_filing_version_id ?? null,
+        // Evidence stays canonical: the server picks the filing version and builds the snapshot.
+      } as any);
+      await caseQuery.refetch();
+    } catch { /* toast raised by the hook */ }
+  };
+
+  const saveNoFiling = async () => {
+    if (busy || !id) return;
+    try {
+      await upsert.mutateAsync({
+        id,
+        no_filing_relied_on: noFiling,
+        no_filing_reason: noFiling ? noFilingReason.trim() : null,
       } as any);
       await caseQuery.refetch();
     } catch { /* toast raised by the hook */ }
@@ -237,25 +259,39 @@ export default function AssessmentWorkspace() {
                     ) : null}
                     <div className="flex flex-wrap gap-2">
                       {actions.map((a) => (
-                        <PermissionGate key={a.code}
+                        <GuardedButton key={a.code}
                           module={(a.permission ?? 'prudential_supervision.workflow_action').split('.')[0]}
-                          action={(a.permission ?? 'prudential_supervision.workflow_action').split('.')[1]}>
-                          <Button
-                            variant={a.code === 'return' ? 'outline' : 'default'}
-                            disabled={busy || a.enabled === false || (a.requires_reason && !reason.trim())}
-                            onClick={() => runAction(a)}
-                          >
-                            {busy && pendingAction?.code === a.code
-                              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Working…</>
-                              : a.label}
-                          </Button>
-                        </PermissionGate>
+                          action={(a.permission ?? 'prudential_supervision.workflow_action').split('.')[1]}
+                          variant={a.code === 'return' ? 'outline' : 'default'}
+                          disabled={busy || a.enabled === false || (a.requires_reason && !reason.trim())}
+                          title={a.enabled === false ? (a.disabled_reason ?? undefined) : undefined}
+                          onClick={() => { setPendingAction(a); runAction(a); }}
+                        >
+                          {busy && pendingAction?.code === a.code
+                            ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Working…</>
+                            : a.label}
+                        </GuardedButton>
                       ))}
                     </div>
+                    {actions.filter((a) => a.enabled === false && a.disabled_reason).map((a) => (
+                      <p key={a.code} className="text-sm text-muted-foreground">
+                        <span className="font-medium">{a.label}:</span> {a.disabled_reason}
+                      </p>
+                    ))}
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">This case is closed. No stage action is available.</p>
                 )}
+                {kase.risk_of_record ? (
+                  <div className="rounded-md border bg-muted/40 p-3 text-sm">
+                    <div className="font-medium">
+                      Published as risk of record v{kase.risk_of_record.version_number}
+                      {kase.risk_of_record.is_current ? ' (current rating of the institution)' : ' (kept in the history; a later period is current)'}
+                    </div>
+                    {kase.risk_of_record.changed_since_submission
+                      ? <div className="text-muted-foreground">{kase.risk_of_record.changed_since_submission}</div> : null}
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
 
@@ -360,8 +396,59 @@ export default function AssessmentWorkspace() {
                     No canonical filing is linked to this assessment, so no metric evidence can be shown.
                   </p>
                 )}
+                {filing && kase.evidence?.bound_version_is_accepted === false ? (
+                  <p className="text-amber-700 dark:text-amber-400">
+                    The linked version is not the institution's accepted version, so this assessment cannot be approved yet.
+                  </p>
+                ) : null}
+                {kase.evidence?.snapshot_built_by === 'server' && kase.evidence?.snapshot_built_at ? (
+                  <p className="text-xs text-muted-foreground">
+                    Evidence snapshot built by the system {formatDateTime(kase.evidence.snapshot_built_at)}
+                    {canEdit ? '; it is rebuilt and frozen on submission.' : ' and frozen on submission.'}
+                  </p>
+                ) : null}
               </CardContent>
             </Card>
+
+            {!filing ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">No filing relied on</CardTitle>
+                  <CardDescription>
+                    Approval needs an accepted filing of the institution. If this assessment does not rely on one
+                    (for example it is based on an on-site examination, or the institution has no accepted return yet),
+                    record that here with the reason. It is frozen on submission and kept with the risk of record.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                  <div className="flex items-center gap-2">
+                    <Switch id="no-filing" checked={noFiling} disabled={!canEdit} onCheckedChange={setNoFiling} />
+                    <Label htmlFor="no-filing">No filing relied on</Label>
+                  </div>
+                  {noFiling || kase.evidence?.no_filing_reason ? (
+                    <div>
+                      <Label htmlFor="no-filing-reason">Reason <span className="text-destructive">*</span></Label>
+                      <Textarea id="no-filing-reason" rows={2} disabled={!canEdit || !noFiling} value={noFilingReason}
+                        onChange={(e) => setNoFilingReason(e.target.value)}
+                        placeholder="Why no filing was relied on (at least 10 characters)." />
+                    </div>
+                  ) : null}
+                  {canEdit ? (
+                    <GuardedButton module="prudential_supervision" action="record_camels_assessment" size="sm"
+                      disabled={busy || (noFiling && noFilingReason.trim().length < 10)
+                        || (noFiling === !!kase.evidence?.no_filing_relied_on
+                            && noFilingReason.trim() === (kase.evidence?.no_filing_reason ?? ''))}
+                      onClick={saveNoFiling}>
+                      Save evidence basis
+                    </GuardedButton>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      {kase.evidence?.no_filing_relied_on ? 'Recorded by the author. Read-only at this stage.' : 'Not recorded. Read-only at this stage.'}
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            ) : null}
 
             <div className="grid gap-4 md:grid-cols-2">
               <Card>

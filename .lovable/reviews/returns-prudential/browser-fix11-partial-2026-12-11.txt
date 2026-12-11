@@ -1,0 +1,91 @@
+Fix 11 - browser journeys so far, 2026-12-11, isolated draft, separate signed-in people (normal screens only). INCOMPLETE: the approve journey stopped at its first check.
+
+== out-assessor2
+Sandbox sign-in: restored the session from `lovable auth-session` for qa-f1-prudential@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-12 13:18:52 UTC).
+   PATCH payment_system_operators -> 200 
+1b ok: operator edited in the browser: contact=Marcia Henry level=(none)
+   POST rpc/pfmi_start_assessment -> 200 
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_complete_assessment -> 200 
+2 ok (QA-F11 Remittance Services): four principles rated, Submit for approval clicked: status=pending_approval overall=(none) submitted_by=qa-f1-prudential@qa.olras.invalid returned_by= approved_by= | operator level=(none) last=(none)
+3a ok (QA-F11 Remittance Services): no warning; screen says approval opens 2 supervisory actions
+3b (QA-F11 Remittance Services) conclusion text: Submitted for approval by QA-F1 prudential · 11 Dec 2026, 01:19 pm. Proposed overall rating: Not observed.
+   POST rpc/pfmi_approve_assessment -> 403 {"code":"42501","details":null,"hint":null,"message":"SAME_PERSON: an officer who started, rated or submitted this assessment cannot approve it"}
+   POST rpc/pfmi_approve_assessment -> 403 {"code":"42501","details":null,"hint":null,"message":"SAME_PERSON: an officer who started, rated or submitted this assessment cannot approve it"}
+3c ok (QA-F11 Remittance Services): the assessor's own Approve is refused with the plain message: status=pending_approval overall=(none) submitted_by=qa-f1-prudential@qa.olras.invalid returned_by= approved_by= | operator level=(none) last=(none)
+   POST rpc/pfmi_start_assessment -> 200 
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_complete_assessment -> 200 
+2 ok (QA-F11 Card Switch): four principles rated, Submit for approval clicked: status=pending_approval overall=(none) submitted_by=qa-f1-prudential@qa.olras.invalid returned_by= approved_by= | operator level=(none) last=(none)
+3a ok (QA-F11 Card Switch): warning shown before approval
+3b (QA-F11 Card Switch) conclusion text: Submitted for approval by QA-F1 prudential · 11 Dec 2026, 01:20 pm. Proposed overall rating: Partly observed.
+   POST rpc/pfmi_approve_assessment -> 403 {"code":"42501","details":null,"hint":null,"message":"SAME_PERSON: an officer who started, rated or submitted this assessment cannot approve it"}
+   POST rpc/pfmi_approve_assessment -> 403 {"code":"42501","details":null,"hint":null,"message":"SAME_PERSON: an officer who started, rated or submitted this assessment cannot approve it"}
+3c ok (QA-F11 Card Switch): the assessor's own Approve is refused with the plain message: status=pending_approval overall=(none) submitted_by=qa-f1-prudential@qa.olras.invalid returned_by= approved_by= | operator level=(none) last=(none)
+
+== out-officer-return
+Sandbox sign-in: restored the session from `lovable auth-session` for qa-f1-officer@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-12 13:20:22 UTC).
+4 ok: second officer sees the pending assessment read-only with Approve and Return
+5 ok: Return opens a reason box; Return to assessor stays disabled without a reason of 10 characters
+   POST rpc/pfmi_return_assessment -> 200 
+6 ok: returned with a reason: status=in_progress overall=(none) submitted_by=qa-f1-prudential@qa.olras.invalid returned_by=qa-f1-officer@qa.olras.invalid approved_by= | operator level=(none) last=(none) | reason stored: Principle 3 is rated not observed without a narrative; add the evidence reviewed.
+
+== out-assessor-resubmit
+Sandbox sign-in: restored the session from `lovable auth-session` for qa-f1-prudential@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-12 13:20:43 UTC).
+7 ok: assessor sees the return: Returned by Unknown user · 11 Dec 2026, 01:20 pm
+   POST rpc/pfmi_save_principle -> 200 
+   POST rpc/pfmi_complete_assessment -> 200 
+8 ok: editable again after the return; narrative added and resubmitted: status=pending_approval overall=(none) submitted_by=qa-f1-prudential@qa.olras.invalid returned_by=qa-f1-officer@qa.olras.invalid approved_by= | operator level=(none) last=(none)
+
+== out-officer-approve
+Sandbox sign-in: restored the session from `lovable auth-session` for qa-f1-officer@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-12 13:21:43 UTC).
+FAILED at http://localhost:8080/prudential/pfmi-assessments/aa1a148a-73d9-467b-aaec-35cf75647562
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - button "Entities & Registry":
+      - img
+      - text: Entities & Registry
+      - img
+    - link "Regulated Entities":
+      - /url: /entities
+      - img
+      - text: Regulated Entities
+    - button "Supervision":
+      - img
+      - text: Supervision
+      - img
+    - link "Detection & Trigger Governance":
+      - /url: /supervision/detection
+      - img

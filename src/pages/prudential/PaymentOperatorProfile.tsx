@@ -1,3 +1,4 @@
+import { pfmiStatusLabel } from '@/lib/prudentialAssessmentRules';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -143,7 +144,7 @@ export default function PaymentOperatorProfile() {
                       <TableRow key={a.id}>
                         <TableCell className="font-mono text-xs">{a.reference}</TableCell>
                         <TableCell>{a.assessment_year}</TableCell>
-                        <TableCell><Badge variant="outline">{a.status}</Badge></TableCell>
+                        <TableCell><Badge variant="outline">{pfmiStatusLabel(a.status)}</Badge></TableCell>
                         <TableCell>
                           {a.overall_rating
                             ? <Badge variant="outline" className={observanceTone(a.overall_rating)}>

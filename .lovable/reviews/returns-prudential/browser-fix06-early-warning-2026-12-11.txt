@@ -1,0 +1,4 @@
+Sandbox sign-in: restored the session from `lovable auth-session` for demo@example.com on http://localhost:8080 (valid until 2026-12-12 09:55:02 UTC).
+0 before: queued_notices_for_alert=0 marker= log=
+1 toast: Warnings recomputed | queued_notices_for_alert=1 marker=at:2026-12-11T09:56:17.043887+00:00 log=success  {"critical": 1, "total_warnings": 1, "already_announced": 0, "notifications_failed": 0, "notifications_dispatched": 1} errors=[]
+2 toast: Warnings recomputed | queued_notices_for_alert=1 marker=at:2026-12-11T09:56:17.043887+00:00 log=success  {"critical": 1, "total_warnings": 1, "already_announced": 1, "notifications_failed": 0, "notifications_dispatched": 0} errors=[]

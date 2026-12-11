@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, RefreshCw, Loader2, AlertTriangle, ExternalLink, Search } from 'lucide-react';
+import { Plus, Loader2, ExternalLink, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
 import { formatDateOnly } from '@/lib/datetime';
@@ -18,20 +18,16 @@ import {
 import { CreatePrudentialActionDialog } from '@/components/prudential/CreatePrudentialActionDialog';
 import { PrudentialActionDrawer } from '@/components/prudential/PrudentialActionDrawer';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { useMarkOverdue } from '@/hooks/usePrudentialSupervision';
 import {
   ACTION_BUCKETS,
   sourceLink,
   useActionMonitor,
-  useSweepBreachedActions,
   type ActionBucket,
   type MonitoredAction,
 } from '@/hooks/usePrudentialActionLifecycle';
 
 export default function ActionsList() {
   const { data, isLoading } = useActionMonitor();
-  const overdue = useMarkOverdue();
-  const breachSweep = useSweepBreachedActions();
   const [createOpen, setCreateOpen] = useState(false);
   const [bucket, setBucket] = useState<ActionBucket>('open');
   const [selected, setSelected] = useState<MonitoredAction | null>(null);
@@ -59,15 +55,10 @@ export default function ActionsList() {
               Supervisory action monitoring — every row drills through to the action and its source finding.
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button data-rbac="prudential_supervision.edit" variant="outline" size="sm" disabled={overdue.isPending} onClick={() => overdue.mutate()}>
-              {overdue.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
-              Sweep overdue
-            </Button>
-            <Button data-rbac="prudential_supervision.edit" variant="outline" size="sm" disabled={breachSweep.isPending} onClick={() => breachSweep.mutate()}>
-              {breachSweep.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <AlertTriangle className="h-4 w-4 mr-2" />}
-              Sweep breaches
-            </Button>
+          <div className="flex items-center gap-3">
+            <p className="text-xs text-muted-foreground">
+              Overdue and breach status is updated automatically every day.
+            </p>
             <Button data-rbac="prudential_supervision.create" size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />New action
             </Button>

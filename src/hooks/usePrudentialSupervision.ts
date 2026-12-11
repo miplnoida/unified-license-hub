@@ -1,3 +1,4 @@
+import { assessmentRefusalMessage } from '@/lib/prudentialAssessmentRules';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -105,7 +106,8 @@ const ASSESSMENT_WRITE_COLUMNS = new Set([
   'recommended_response',
   'status',
   'override_reason',
-  'auto_suggested_rating',
+  'no_filing_relied_on',
+  'no_filing_reason',
   'created_by',
   'reviewed_by',
   'approved_by',
@@ -114,7 +116,6 @@ const ASSESSMENT_WRITE_COLUMNS = new Set([
   'approved_at',
   'closed_at',
   'review_notes',
-  'signal_snapshot',
 ]);
 
 function sanitizeAssessmentWritePayload(row: Record<string, any>) {
@@ -131,7 +132,7 @@ export interface PrudentialAction {
   created_at: string; updated_at: string;
 }
 export interface PrudentialEscalation {
-  id: string; entity_id: string; related_type: 'entity'|'return'|'assessment'|'action'; related_id: string | null;
+  id: string; entity_id: string; related_type: 'entity'|'return'|'assessment'|'action'|'reporting_period'; related_id: string | null;
   escalation_type: string; reason: string | null; evidence: any[];
   status: 'open'|'under_review'|'resolved'|'withdrawn'; decision: string | null; outcome: string | null;
   decision_by: string | null; decided_at: string | null; created_by: string | null;
@@ -145,7 +146,7 @@ export interface StressIndicator {
   is_active: boolean; notify_roles: string[]; escalate: boolean;
   created_at: string; updated_at: string;
 }
-export interface StressEvent { id: string; indicator_id: string; entity_id: string | null; return_id: string | null; observed_value: number | null; triggered_at: string; resolved_at: string | null; notified: boolean; }
+export interface StressEvent { id: string; indicator_id: string; entity_id: string | null; return_id: string | null; observed_value: number | null; triggered_at: string; resolved_at: string | null; notified: boolean; acknowledged_at?: string | null; acknowledged_by?: string | null; acknowledged_by_name?: string | null; }
 export interface FeedLog { id: string; source: string; feed_type: string; status: 'started'|'success'|'failed'|'retried'; row_count: number | null; error: string | null; started_at: string; completed_at: string | null; related_return_id: string | null; triggered_by: string | null; metadata: any; }
 
 // ---------- Taxonomy ----------
@@ -318,14 +319,18 @@ export function useEntityHistoricalProfile(entityId?: string | null) {
     queryKey: ['entity_prudential_profile', entityId],
     enabled: !!entityId,
     queryFn: async () => {
-      const [entityRes, returnsProfile, assessRes, actionsRes, escRes, stressRes] = await Promise.all([
+      const [entityRes, returnsProfile, assessRes, actionsRes, escRes, stressRes, ackRes] = await Promise.all([
         sb.from('licensees').select('*').eq('id', entityId).maybeSingle(),
         sb.rpc('prudential_entity_returns_profile', { _entity_id: entityId }),
         sb.from('prudential_assessments').select('*').eq('entity_id', entityId).order('created_at', { ascending: false }),
         sb.from('prudential_actions').select('*').eq('entity_id', entityId).order('created_at', { ascending: false }),
         sb.from('prudential_escalations').select('*').eq('entity_id', entityId).order('created_at', { ascending: false }),
         sb.from('prudential_stress_events').select('*, prudential_stress_indicators(label, severity, metric_key)').eq('entity_id', entityId).order('triggered_at', { ascending: false }),
+        sb.rpc('prudential_stress_event_acknowledgers', { _entity_id: entityId }),
       ]);
+      const ackNames = new Map<string, string>(
+        ((ackRes.data ?? []) as any[]).map((r: any) => [r.event_id, r.acknowledged_by_name]),
+      );
       if (returnsProfile.error) throw returnsProfile.error;
       const profile = (returnsProfile.data ?? {}) as {
         filings?: CanonicalPrudentialFiling[];
@@ -397,7 +402,7 @@ export function useEntityHistoricalProfile(entityId?: string | null) {
         assessments: assessRes.data ?? [],
         actions: actionsRes.data ?? [],
         escalations: escRes.data ?? [],
-        stress_events: stressRes.data ?? [],
+        stress_events: ((stressRes.data ?? []) as any[]).map((s: any) => ({ ...s, acknowledged_by_name: ackNames.get(s.id) ?? null })),
       };
     },
   });
@@ -445,16 +450,13 @@ export function useUpsertAssessment() {
         periodStart: (row as any).period_start,
         periodEnd: (row as any).period_end,
         returnFilingId: (row as any).return_filing_id ?? (row as any).return_id ?? null,
-        returnFilingVersionId: (row as any).return_filing_version_id ?? null,
         ratings: payload,
         rationale: (row as any).override_reason ?? (row as any).rationale ?? null,
-        signalSnapshot: (row as any).signal_snapshot ?? {},
-        autoSuggestedRating: (row as any).auto_suggested_rating ?? null,
       });
     },
 
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['prudential_assessments'] }); qc.invalidateQueries({ queryKey: ['prudential_assessment'] }); toast.success('Assessment saved'); },
-    onError: (e: any) => toast.error(e.message || 'Failed'),
+    onError: (e: any) => toast.error(assessmentRefusalMessage(e) || 'Failed'),
   });
 }
 export function useTransitionAssessment() {
@@ -463,8 +465,15 @@ export function useTransitionAssessment() {
     mutationFn: async ({ id, to, reason }: { id: string; to: 'submitted'|'reviewed'|'returned_for_revision'|'approved'|'closed'; reason?: string }) => {
       await prudentialAssessmentTransition(id, to, reason ?? null);
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['prudential_assessments'] }); qc.invalidateQueries({ queryKey: ['prudential_assessment'] }); toast.success('Status updated'); },
-    onError: (e: any) => toast.error(e.message || 'Failed'),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['prudential_assessments'] });
+      qc.invalidateQueries({ queryKey: ['prudential_assessment'] });
+      // Approval publishes the risk of record, which the institution views read.
+      qc.invalidateQueries({ queryKey: ['prudential_entity_state'] });
+      qc.invalidateQueries({ queryKey: ['prudential_risk_of_record_history'] });
+      toast.success('Status updated');
+    },
+    onError: (e: any) => toast.error(assessmentRefusalMessage(e) || 'Failed'),
   });
 }
 
@@ -581,26 +590,6 @@ export function useUpdateAction() {
     onError: (e: any) => toast.error(e.message || 'Failed'),
   });
 }
-export function useMarkOverdue() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async () => {
-      // Snapshot open/in-progress actions that will flip so we can audit + notify each
-      const { data: candidates } = await sb.from('prudential_actions')
-        .select('id, title, entity_id, assigned_to, licensees(name)')
-        .in('status', ['open','in_progress'])
-        .lt('due_date', new Date().toISOString().slice(0,10));
-      const { data: n, error } = await sb.rpc('mark_prudential_actions_overdue');
-      if (error) throw error;
-      for (const a of (candidates ?? [])) {
-        await audit('UPDATE', 'prudential_action', a.id, { status: 'open_or_in_progress' }, { status: 'overdue' }, 'Automated overdue sweep');
-      }
-      return n as number;
-    },
-    onSuccess: (n) => { qc.invalidateQueries({ queryKey: ['prudential_actions'] }); toast.success(`${n} action(s) marked overdue`); },
-  });
-}
-
 // ---------- Escalations ----------
 export function useEscalations(filters?: { entity_id?: string; status?: string }) {
   return useQuery({
@@ -706,16 +695,30 @@ export function useEvaluateStressForReturn() {
       const newEvents = (data as any)?.new_events ?? [];
       const updatedEvents = (data as any)?.updated_events ?? [];
       await logPrudentialFeed({ source: 'prudential', feed_type: 'stress_evaluation', status: 'success', related_return_id: returnId, row_count: newEvents.length + updatedEvents.length, completed_at: new Date().toISOString(), metadata: { new: newEvents.length, updated: updatedEvents.length } });
-      // Fire notifications per newly triggered event
-      for (const ev of newEvents) {
-        // Governed operation records the acknowledgement/notification flag and
-        // its own audit entry; no client-side audit or direct DML here.
-        try { await prudentialStressEventAcknowledge(ev.event_id); } catch { /* non-blocking */ }
-      }
+      // New events stay unacknowledged: only a supervisor's Acknowledge on the
+      // Stress tab (`useAcknowledgeStressEvent`) records an acknowledgement.
       return { new: newEvents.length, updated: updatedEvents.length };
     },
     onSuccess: (r) => toast.success(`${r.new} new · ${r.updated} updated stress event(s)`),
     onError: (e: any) => toast.error(e.message || 'Failed'),
+  });
+}
+
+/** Supervisor acknowledgement of a stress event (`prudential_supervision.edit`, recorded with who and when). */
+export function useAcknowledgeStressEvent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (eventId: string) => { await prudentialStressEventAcknowledge(eventId); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['entity_prudential_profile'] });
+      qc.invalidateQueries({ queryKey: ['prudential_stress_events'] });
+      toast.success('Stress event acknowledged');
+    },
+    onError: (e: any) => toast.error(
+      /permission denied|42501/i.test(e?.message ?? '')
+        ? 'You do not have permission to acknowledge stress events for this institution.'
+        : e?.message || 'The stress event could not be acknowledged',
+    ),
   });
 }
 

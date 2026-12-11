@@ -1,0 +1,11 @@
+R1 direct update of an action (Super Administrator, signed-in role): 403 42501 permission denied for table prudential_actions
+R2 direct insert of an action: 403 42501 permission denied for table prudential_actions
+R3 direct delete of an action: 403 42501 permission denied for table prudential_actions
+R4 direct update of a stress event: 403 42501 permission denied for table prudential_stress_events
+R5 internal closure check routine: 403 42501 permission denied for function prudential_action_close_check
+R6 reminder routine: 403 42501 permission denied for function notify_overdue_prudential_actions
+R7 reminder list read: 403 42501 permission denied for table prudential_action_reminders
+R db: action status = open | event notified = f
+Sandbox sign-in: restored the session from `lovable auth-session` for demo@example.com on http://localhost:8080 (valid until 2026-12-12 10:32:51 UTC).
+5 ok: completion refused on screen: This action requires evidence that has been reviewed and accepted before it can be completed
+5 db: open

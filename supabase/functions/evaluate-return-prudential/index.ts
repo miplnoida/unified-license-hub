@@ -480,9 +480,7 @@ Deno.serve(async (req) => {
                 payload: { ...ev, entity_name: entityName },
               },
             });
-            await admin.from("prudential_stress_events")
-              .update({ notified: true })
-              .eq("id", ev.event_id);
+            // PRU-23: the event stays unacknowledged until a supervisor acknowledges it.
             await admin.rpc("log_compliance_audit_as_actor", {
               _actor_id: actor.id, _action_type: "CREATE",
               _object_type: "prudential_stress_event", _object_id: ev.event_id,

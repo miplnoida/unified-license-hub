@@ -38,7 +38,8 @@ export function CountryTelephoneInput({ value, country, onChange, onCountryChang
           onBlur={e => onBlur(e.target.value)} placeholder={phonePlaceholder(selected)} disabled={disabled}
           className={invalid || issue ? 'border-destructive' : ''} />
       </div>
-      {issue && <p className="text-sm text-destructive" role="alert">{issue}</p>}
+      {/* Parent forms render their validation error once Next has been attempted. */}
+      {!invalid && issue && <p className="text-sm text-destructive" role="alert">{issue}</p>}
     </div>
   );
 }

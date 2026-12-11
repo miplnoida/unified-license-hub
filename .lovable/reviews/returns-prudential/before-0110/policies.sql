@@ -1,0 +1,2 @@
+CREATE POLICY prudential_thresholds_write ON public.prudential_thresholds TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_threshold_versions_write ON public.prudential_threshold_versions TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));

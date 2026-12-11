@@ -52,6 +52,11 @@ export function EntityPrudentialStatePanel({ entityId }: { entityId: string }) {
           <div>
             <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Overall supervisory rating</div>
             <div className="text-sm font-medium">{data.overall_rating ? humanize(data.overall_rating) : 'Not rated'}</div>
+            <div className="text-xs text-muted-foreground">
+              {data.risk_of_record
+                ? `Risk of record v${data.risk_of_record.version_number}${data.risk_of_record.approved_at ? ` · approved ${formatDate(data.risk_of_record.approved_at)}` : ''}`
+                : 'No approved assessment on record'}
+            </div>
           </div>
           <div>
             <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Latest accepted reporting period</div>

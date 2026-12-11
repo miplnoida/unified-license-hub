@@ -10,6 +10,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { FilingLifecyclePanel } from '@/components/returns/FilingLifecyclePanel';
+import { isRespondableRequest } from '@/lib/returnRequestRespond';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -249,6 +250,9 @@ export default function EntityFilingWorkspace() {
           periodId={data.period.id}
           originalDueDate={data.period.due_date}
           requests={data.requests}
+          canSubmit={capabilities.canSubmit}
+          canPrepare={capabilities.canOpenOrEdit}
+          versionOpen={isEditableVersion}
         />
 
 
@@ -526,7 +530,7 @@ export default function EntityFilingWorkspace() {
                 <RequestRow
                   key={r.id}
                   request={r}
-                  canRespond={capabilities.canRespondToRequest}
+                  canRespond={capabilities.canRespondToRequest && isRespondableRequest(r)}
                   onRespond={async (text) => {
                     try {
                       await respondToRequest.mutateAsync({ requestId: r.id, response: text });
@@ -580,9 +584,9 @@ function RequestRow({
           <Textarea rows={2} placeholder="Respond to this request…" value={text} onChange={(e) => setText(e.target.value)} />
           <Button data-rbac="returns_management.submit" size="sm" disabled={text.trim().length < 10} onClick={() => onRespond(text.trim())}>Submit response</Button>
         </div>
-      ) : (
+      ) : isRespondableRequest(request) ? (
         <p className="mt-2 text-xs text-muted-foreground">Awaiting a response.</p>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -35,11 +35,8 @@ export interface PrudentialAssessmentCreateInput {
   periodStart: string;
   periodEnd: string;
   returnFilingId?: string | null;
-  returnFilingVersionId?: string | null;
   ratings?: Record<string, unknown> | null;
   rationale?: string | null;
-  signalSnapshot?: Record<string, unknown> | null;
-  autoSuggestedRating?: string | null;
 }
 
 export const prudentialAssessmentCreate = (i: PrudentialAssessmentCreateInput) =>
@@ -47,12 +44,10 @@ export const prudentialAssessmentCreate = (i: PrudentialAssessmentCreateInput) =
     _entity_id: i.entityId,
     _period_start: i.periodStart,
     _period_end: i.periodEnd,
+    // The server picks the filing version, builds the evidence snapshot and stores no suggestion.
     _return_filing_id: i.returnFilingId ?? null,
-    _return_filing_version_id: i.returnFilingVersionId ?? null,
     _ratings: i.ratings ?? {},
     _rationale: i.rationale ?? null,
-    _signal_snapshot: i.signalSnapshot ?? {},
-    _auto_suggested_rating: i.autoSuggestedRating ?? null,
   });
 
 export const prudentialAssessmentSaveDraft = (
@@ -85,8 +80,6 @@ export interface PrudentialComponentRatingInput {
   narrative?: string | null;
   componentId?: string | null;
   evidence?: unknown[] | null;
-  autoSuggestedRating?: string | null;
-  suggestionSource?: Record<string, unknown> | null;
   overrideJustification?: string | null;
 }
 
@@ -98,8 +91,6 @@ export const prudentialComponentRatingSave = (i: PrudentialComponentRatingInput)
     _narrative: i.narrative ?? null,
     _component_id: i.componentId ?? null,
     _evidence: i.evidence ?? [],
-    _auto_suggested_rating: i.autoSuggestedRating ?? null,
-    _suggestion_source: i.suggestionSource ?? null,
     _override_justification: i.overrideJustification ?? null,
   });
 

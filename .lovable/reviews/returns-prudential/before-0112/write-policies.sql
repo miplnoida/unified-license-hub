@@ -1,0 +1,2 @@
+CREATE POLICY pfmi_ap_write ON public.pfmi_assessment_principles FOR ALL TO authenticated USING (can_act_on_payment_oversight(auth.uid(), 'edit'::text)) WITH CHECK (can_act_on_payment_oversight(auth.uid(), 'edit'::text));
+CREATE POLICY pfmi_assess_write ON public.pfmi_assessments FOR ALL TO authenticated USING (can_act_on_payment_oversight(auth.uid(), 'edit'::text)) WITH CHECK (can_act_on_payment_oversight(auth.uid(), 'edit'::text));

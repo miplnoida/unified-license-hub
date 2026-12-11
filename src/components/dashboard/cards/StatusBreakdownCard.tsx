@@ -5,6 +5,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 export interface StatusBreakdownItem {
   label: string;
   value: number;
+  /** The count could not be loaded: shown as "Unavailable" and left out of the total. */
+  unavailable?: boolean;
   tone?: 'default' | 'primary' | 'success' | 'warning' | 'destructive';
   /** Optional drill-down link. When set, the item becomes clickable. */
   to?: string;
@@ -62,8 +64,8 @@ export function StatusBreakdownCard({
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground capitalize">{it.label}</span>
                     <span className="tabular-nums font-medium">
-                      {it.value.toLocaleString()}
-                      <span className="text-muted-foreground font-normal ml-1">({pct(it.value)}%)</span>
+                      {it.unavailable ? 'Unavailable' : it.value.toLocaleString()}
+                      {!it.unavailable && <span className="text-muted-foreground font-normal ml-1">({pct(it.value)}%)</span>}
                     </span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">

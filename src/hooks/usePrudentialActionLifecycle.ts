@@ -163,6 +163,8 @@ function useLifecycleInvalidation() {
   return (actionId?: string) => {
     qc.invalidateQueries({ queryKey: ['prudential_action_monitor'] });
     qc.invalidateQueries({ queryKey: ['prudential_actions'] });
+    // The institution's own list, so a submitted response shows without a reload.
+    qc.invalidateQueries({ queryKey: ['my_supervisory_actions'] });
     if (actionId) {
       qc.invalidateQueries({ queryKey: ['prudential_action_responses', actionId] });
       qc.invalidateQueries({ queryKey: ['prudential_action_events', actionId] });
@@ -227,22 +229,6 @@ export function useCloseActionGated() {
       toast.success('Action closed');
     },
     onError: (e: any) => toast.error(e.message || 'Closure refused'),
-  });
-}
-
-export function useSweepBreachedActions() {
-  const invalidate = useLifecycleInvalidation();
-  return useMutation({
-    mutationFn: async () => {
-      const { data, error } = await sb.rpc('mark_prudential_actions_breached');
-      if (error) throw new Error(error.message);
-      return (data as number) ?? 0;
-    },
-    onSuccess: (n) => {
-      invalidate();
-      toast.success(`${n} action(s) marked breached`);
-    },
-    onError: (e: any) => toast.error(e.message || 'Sweep failed'),
   });
 }
 

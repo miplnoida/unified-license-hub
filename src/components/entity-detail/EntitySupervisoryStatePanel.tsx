@@ -74,9 +74,9 @@ export function EntitySupervisoryStatePanel({ entityId }: { entityId: string }) 
               />
               <KpiTile
                 label="Overdue filings"
-                value={formatCount(r.filings_overdue)}
+                value={r.filings_overdue == null ? 'Unavailable' : formatCount(r.filings_overdue)}
                 hint={r.next_due ? `Next due ${formatDate(r.next_due.due_date)} (${r.next_due.period_label})` : 'No future period scheduled'}
-                tone={r.filings_overdue > 0 ? 'critical' : 'positive'}
+                tone={r.filings_overdue == null ? 'neutral' : r.filings_overdue > 0 ? 'critical' : 'positive'}
                 icon={AlertTriangle}
                 to="/returns/queue?overdue=1"
               />

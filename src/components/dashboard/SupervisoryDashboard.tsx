@@ -11,6 +11,7 @@ import { useSectors } from '@/hooks/useMasterConfig';
 import { buildInsights } from '@/lib/dashboardInsights';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { MetricCard } from './cards/MetricCard';
+import { countOrUnavailable } from '@/lib/returnRequestRespond';
 import { InsightCard } from './cards/InsightCard';
 import { StatusBreakdownCard } from './cards/StatusBreakdownCard';
 import { PriorityListCard } from './cards/PriorityListCard';
@@ -41,6 +42,8 @@ export function SupervisoryDashboard() {
   // conduct and licensing) comes from the governed `sup_dashboard_summary`
   // read model, so this dashboard and Entity 360 can never disagree.
   const { data: supSummary, isLoading: loadingSup } = useSupDashboardSummary();
+  // Same server overdue rule as the filing queue. Not loaded means unavailable, never zero.
+  const returnsOverdue = countOrUnavailable(supSummary?.returns?.overdue);
 
   const insights = useMemo(() => (data ? buildInsights(data) : []), [data]);
 
@@ -124,7 +127,7 @@ export function SupervisoryDashboard() {
           </>
         )}
         {can.returns && (
-          <MetricCard title="Overdue Return Filings" value={supSummary?.returns?.overdue ?? 0} icon={ClipboardList} tone="warning" loading={loadingSup} to="/returns/queue?overdue=1" />
+          <MetricCard title="Overdue Return Filings" value={returnsOverdue ?? 'Unavailable'} icon={ClipboardList} tone="warning" loading={loadingSup} to="/returns/queue?overdue=1" />
         )}
         {can.risk && (
           <MetricCard title="High-Risk Entities" value={data?.risk.high ?? 0} icon={ShieldAlert} tone="destructive" loading={isLoading} to="/supervision/risk?risk=high" />
@@ -224,7 +227,7 @@ export function SupervisoryDashboard() {
             loading={loadingSup}
             items={[
               { label: 'Due next 30 days', value: supSummary?.returns?.due_next_30_days ?? 0, tone: 'warning', to: '/returns/queue' },
-              { label: 'Overdue', value: supSummary?.returns?.overdue ?? 0, tone: 'destructive', to: '/returns/queue?overdue=1' },
+              { label: 'Overdue', value: returnsOverdue ?? 0, unavailable: returnsOverdue === null, tone: 'destructive', to: '/returns/queue?overdue=1' },
               { label: 'Awaiting review', value: supSummary?.returns?.awaiting_review ?? 0, tone: 'primary', to: '/returns/queue?status=SUBMITTED' },
               { label: 'Accepted (30 days)', value: supSummary?.returns?.accepted_last_30_days ?? 0, tone: 'success', to: '/returns/queue?status=ACCEPTED' },
             ]}

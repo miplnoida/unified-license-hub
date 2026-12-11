@@ -2,7 +2,9 @@ import { formatBaseMoney } from '@/lib/money';
 import { csvSafeText } from '@/lib/csvSafe';
 import { useParams, Link } from 'react-router-dom';
 import { objectRoute } from '@/lib/routes/objectRoutes';
-import { useEntityHistoricalProfile, useEvaluateStressForReturn, useEntityAuditHistory } from '@/hooks/usePrudentialSupervision';
+import { useEntityHistoricalProfile, useEvaluateStressForReturn, useEntityAuditHistory, useAcknowledgeStressEvent } from '@/hooks/usePrudentialSupervision';
+import { GuardedButton } from '@/components/auth/GuardedButton';
+import { LEGACY_AUTO_MARKED_NOTE, stressAcknowledgementState } from '@/lib/stressEventAcknowledgement';
 import { usePeerSnapshot } from '@/hooks/usePrudentialConfig';
 import { usePeerMinPeers } from '@/hooks/usePeerSettings';
 
@@ -34,6 +36,8 @@ import { RiskScoreTab } from '@/components/prudential/RiskScoreTab';
 
 import { severityLabel, severityTone, worstSeverity, isEscalatable } from '@/lib/prudentialSeverity';
 import { formatDateOnly, formatDateTime } from '@/lib/datetime';
+import { usePrudentialRiskOfRecordHistory } from '@/hooks/usePrudentialProcess';
+import { institutionRating } from '@/lib/prudentialAssessmentRules';
 import { useUserDisplayNames, actorLabel } from '@/hooks/useUserDisplayNames';
 import {
   isOpenPrudentialAction,
@@ -47,7 +51,6 @@ import {
 
   returnStatusLabel,
   isSubmittedReturnStatus,
-  isRatedAssessmentStatus,
   assessmentStatusLabel,
   actionTypeLabel,
   actionStatusLabel,
@@ -104,6 +107,9 @@ export default function PrudentialEntityProfile() {
   const { id } = useParams();
   const { data, isLoading, refetch } = useEntityHistoricalProfile(id);
   const evalStress = useEvaluateStressForReturn();
+  const acknowledgeStress = useAcknowledgeStressEvent();
+  // PRU-05: the institution's rating is the prudential risk of record only.
+  const riskHistory = usePrudentialRiskOfRecordHistory(id);
   const audit = useEntityAuditHistory(id);
   const auditActorNames = useUserDisplayNames(
     ((audit.data as any[]) || []).map((a: any) => a.user_id),
@@ -182,7 +188,11 @@ export default function PrudentialEntityProfile() {
   const latestDraftReturn = (data.returns || []).find((r: any) =>
     !isSubmittedReturnStatus(r.workflow_status || r.status),
   );
-  const latestRatedAssess = (data.assessments || []).find((a: any) => isRatedAssessmentStatus(a.status));
+  const riskEntries = riskHistory.data || [];
+  const currentRisk = riskEntries.find((r) => r.is_current) ?? null;
+  const assessmentInProgress = (data.assessments || []).find(
+    (a: any) => !['approved', 'closed'].includes(String(a.status)),
+  );
 
   // DCI-01: shared canonical predicates — identical definition to the
   // prudential work queue and the executive dashboard.
@@ -212,7 +222,7 @@ export default function PrudentialEntityProfile() {
   const overviewFacts = {
     entity_sector_id: e.sector_id ?? null,
     latest_submitted_return_period: latestSubmittedReturn?.period_end_date ?? null,
-    latest_rating: latestRatedAssess?.overall_rating ?? null,
+    latest_rating: institutionRating(currentRisk),
     worst_breach_severity: worstBreachSev ? severityLabel(worstBreachSev) : null,
     // DCI-01: both figures named explicitly so "breach count" can never be
     // read as the dashboard's open (unacknowledged) breach KPI.
@@ -440,15 +450,23 @@ export default function PrudentialEntityProfile() {
               </CardContent></Card>
             <Card><CardHeader className="pb-1"><CardTitle className="text-xs text-muted-foreground">Latest rating</CardTitle></CardHeader>
               <CardContent className="text-sm">
-                {latestRatedAssess ? (
+                {currentRisk ? (
                   <>
-                    {latestRatedAssess.overall_rating || 'Not rated'}<br />
-                    <span className="text-xs text-muted-foreground">{assessmentStatusLabel(latestRatedAssess.status)}</span>
+                    {institutionRating(currentRisk) || 'Not rated'}<br />
+                    <span className="text-xs text-muted-foreground">
+                      Risk of record v{currentRisk.version_number}
+                      {currentRisk.approved_at ? ` · approved ${formatDateOnly(currentRisk.approved_at)}` : ''}
+                    </span>
                   </>
                 ) : (
                   <span className="text-muted-foreground">
-                    {latestAssess ? `Draft assessment in progress` : 'No assessment'}
+                    {riskHistory.isError ? 'Not available' : 'Not rated'}
                   </span>
+                )}
+                {assessmentInProgress && (
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Assessment in progress: {assessmentStatusLabel(assessmentInProgress.status)}
+                  </div>
                 )}
               </CardContent></Card>
             <Card><CardHeader className="pb-1"><CardTitle className="text-xs text-muted-foreground">Worst breach</CardTitle></CardHeader>
@@ -747,6 +765,48 @@ export default function PrudentialEntityProfile() {
         </TabsContent>
 
         <TabsContent value="assessments">
+          <Card className="mb-4">
+            <CardHeader>
+              <CardTitle>Risk of record history</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead>Entry</TableHead><TableHead>Period</TableHead><TableHead>Rating</TableHead>
+                  <TableHead>Approved</TableHead><TableHead>Approver</TableHead><TableHead>Evidence</TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {riskEntries.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell>
+                        v{r.version_number}{' '}
+                        {r.is_current
+                          ? <Badge>Current</Badge>
+                          : <Badge variant="outline">History</Badge>}
+                      </TableCell>
+                      <TableCell>{formatDateOnly(r.period_start)} → {formatDateOnly(r.period_end)}</TableCell>
+                      <TableCell><Badge variant="outline">{r.overall_rating || 'Not rated'}</Badge></TableCell>
+                      <TableCell>{r.approved_at ? formatDateTime(r.approved_at) : '—'}</TableCell>
+                      <TableCell>{r.approved_by_name || '—'}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {r.filing_reference ? `Filing ${r.filing_reference}` : (r.no_filing_relied_on || '—')}
+                        {r.changed_since_submission ? <div>{r.changed_since_submission}</div> : null}
+                        {r.source === 'backfill' ? <div>Created from an assessment approved before the risk of record existed.</div> : null}
+                        <div><Link className="text-primary underline" to={`/prudential/assessments/${r.assessment_id}`}>Open assessment</Link></div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {!riskEntries.length && (
+                    <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-6">
+                      {riskHistory.isError
+                        ? 'The risk of record is not available to you.'
+                        : 'No approved assessment on record yet.'}
+                    </TableCell></TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
           <Card><CardHeader className="flex flex-row items-center justify-between"><CardTitle>Assessments</CardTitle>
             <Link className="text-primary text-sm underline" to={`/prudential/assessments?entity=${e.id}`}>New assessment</Link>
           </CardHeader><CardContent>
@@ -808,9 +868,10 @@ export default function PrudentialEntityProfile() {
 
         <TabsContent value="stress">
           <Card><CardContent className="pt-4">
-            <Table><TableHeader><TableRow><TableHead>Indicator</TableHead><TableHead>Metric</TableHead><TableHead>Observed</TableHead><TableHead>Severity</TableHead><TableHead>Triggered</TableHead><TableHead>Resolved</TableHead></TableRow></TableHeader>
+            <Table><TableHeader><TableRow><TableHead>Indicator</TableHead><TableHead>Metric</TableHead><TableHead>Observed</TableHead><TableHead>Severity</TableHead><TableHead>Triggered</TableHead><TableHead>Resolved</TableHead><TableHead>Acknowledged</TableHead></TableRow></TableHeader>
               <TableBody>
                 {(data.stress_events || []).map((s: any) => {
+                  const ack = stressAcknowledgementState(s);
                   const ind = s.prudential_stress_indicators;
                   const metricKey = ind?.metric_key || s.metric_key;
                   const metricMeta = metricKey ? ratioLabels[metricKey] : undefined;
@@ -832,11 +893,36 @@ export default function PrudentialEntityProfile() {
                       </TableCell>
                       <TableCell>{formatDateTime(s.triggered_at)}</TableCell>
                       <TableCell>{formatDateTime(s.resolved_at)}</TableCell>
+                      <TableCell>
+                        {ack.kind === 'acknowledged' ? (
+                          <div className="text-sm">
+                            <div>{formatDateTime(ack.at)}</div>
+                            <div className="text-xs text-muted-foreground">by {ack.by}</div>
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <div className="text-sm text-muted-foreground">Not acknowledged</div>
+                            {ack.kind === 'legacy_auto_marked' && (
+                              <div className="text-xs text-muted-foreground max-w-[16rem]">{LEGACY_AUTO_MARKED_NOTE}</div>
+                            )}
+                            <GuardedButton
+                              module="prudential_supervision"
+                              action="edit"
+                              size="sm"
+                              variant="outline"
+                              disabled={acknowledgeStress.isPending}
+                              onClick={() => acknowledgeStress.mutate(s.id)}
+                            >
+                              Acknowledge
+                            </GuardedButton>
+                          </div>
+                        )}
+                      </TableCell>
                     </TableRow>
                   );
                 })}
 
-                {!(data.stress_events || []).length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-6">No stress events.</TableCell></TableRow>}
+                {!(data.stress_events || []).length && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-6">No stress events.</TableCell></TableRow>}
               </TableBody></Table>
           </CardContent></Card>
         </TabsContent>

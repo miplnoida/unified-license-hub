@@ -1,0 +1,20 @@
+Fix 10 - access tests through the data API, 2026-12-11, isolated draft (negative tests and one read-only check).
+Signed in as qa-f1-officer (workflow action; may recompute and view the group).
+
+R1 direct insert of a consolidation run: 403 42501 GROUP_RESULT_DIRECT_WRITE_REFUSED: consolidation results are written only by the recompute routine
+R2 direct change of a stored run: 200 [] (no row changed)
+R3 direct delete of stored runs: 200 [] (no row deleted)
+R4 direct insert of a snapshot: 403 42501 GROUP_RESULT_DIRECT_WRITE_REFUSED: consolidation results are written only by the recompute routine
+R5 direct change of a snapshot: 200 [] (no row changed)
+R6 direct delete of snapshots: 200 [] (no row deleted)
+R7 direct insert of a group score: 403 42501 GROUP_RESULT_DIRECT_WRITE_REFUSED: consolidation results are written only by the recompute routine
+R8 direct change of a group score: 200 [] (no row changed)
+R9 internal consolidation routine: 403 42501 permission denied for function group_consolidation_compute
+R10 internal member figures routine: 403 42501 permission denied for function group_member_accepted_values
+R11 internal member ratings routine: 403 42501 permission denied for function group_member_camels
+R12 internal member breaches routine: 403 42501 permission denied for function group_member_breaches
+R13 reading the runs (allowed for staff who may view the group): 200, runs 1 to 5 listed
+
+After the tests: runs=5, snapshots 2026 Q3 (2 members) and 2026 Q4 (3 members) unchanged, one group score for 2026 Q4.
+Changes and deletes answer "200 []" because, with the write rules removed, no row is visible to a signed-in user for
+writing; the guard itself was seen firing on the three inserts.

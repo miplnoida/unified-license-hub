@@ -1,0 +1,131 @@
+                     form                     |       rule_code        | is_active |  field_name  |            problem            
+----------------------------------------------+------------------------+-----------+--------------+-------------------------------
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Balance Sheet                                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Credit Unions - Balance Sheet                | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Credit Unions - Balance Sheet                | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Credit Unions - Balance Sheet                | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Domestic Insurance & Pension - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Domestic Insurance & Pension - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Domestic Insurance & Pension - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ International Banks - Balance Sheet          | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ International Banks - Balance Sheet          | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ International Banks - Balance Sheet          | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ International Insurance - Balance Sheet      | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ International Insurance - Balance Sheet      | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ International Insurance - Balance Sheet      | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ International Mutual Funds - Balance Sheet   | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ International Mutual Funds - Balance Sheet   | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ International Mutual Funds - Balance Sheet   | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Money Services Business - Balance Sheet      | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Money Services Business - Balance Sheet      | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Money Services Business - Balance Sheet      | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Registered Agents & Trustees - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Registered Agents & Trustees - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Registered Agents & Trustees - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Saint Lucia Development Bank - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Saint Lucia Development Bank - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Saint Lucia Development Bank - Balance Sheet | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+ Virtual Asset Business - Balance Sheet       | BALANCE_SHEET_EQUATION | t         | line_1_col_1 | form has no published version
+ Virtual Asset Business - Balance Sheet       | BALANCE_SHEET_EQUATION | t         | line_2_col_1 | form has no published version
+ Virtual Asset Business - Balance Sheet       | BALANCE_SHEET_EQUATION | t         | line_3_col_1 | form has no published version
+(57 rows)
+
+BEGIN
+CREATE TABLE
+DO
+ n  |                                 step                                  |                                                                                                                                              result                                                                                                                                               
+----+-----------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  1 | 0 fixture: scoped officer holds manage_config, scope regulator A only | permission=t scope_A=t scope_B=f | other officer permission=f
+  2 | A1 not signed in: create                                              | 42501 Authentication required
+  3 | A2 staff without manage_config: create                                | 42501 Not authorised for returns manage_config
+  4 | A3 scoped officer creates a check on a regulator-A form               | created | code=QA_F5_BALANCE active=t severity=WARNING blocking=f expression="qa_f5_total_assets = qa_f5_total_liabilities + qa_f5_total_capital" audit=1
+  5 | A4 scoped officer creates on a regulator-B form                       | 42501 This form belongs to a regulator outside your scope | rows on form B=0 new audit=0
+  6 | A5 scoped officer creates on a form with no regulator                 | 42501 This form has no regulator recorded; only a Super Administrator can manage its checks
+  7 | A6 scoped officer reads field options of a regulator-B form           | 42501 This form belongs to a regulator outside your scope
+  8 | A7 Super Administrator creates on a regulator-B form                  | created
+  9 | A8 Super Administrator creates on a form with no regulator            | created
+ 10 | A9 scoped officer edits a regulator-B check                           | 42501 This form belongs to a regulator outside your scope
+ 11 | A10 scoped officer deactivates a regulator-B check                    | 42501 This form belongs to a regulator outside your scope | still active=t label unchanged=t new audit=0
+ 12 | A11 scoped officer deactivates a check on the form with no regulator  | 42501 This form has no regulator recorded; only a Super Administrator can manage its checks
+ 13 | A12 regulator-A scope but permission removed: deactivate              | 42501 Not authorised for returns manage_config
+ 14 | B1 duplicate code on the same form                                    | 23505 A check with code QA_F5_BALANCE already exists on this form
+ 15 | B2 malformed code                                                     | 22023 Code must be 3 to 64 characters: capital letters, digits and underscores, starting with a letter
+ 16 | B3 field not on the published version                                 | 22023 Field 'qa_f5_missing' is not on the published version of this form
+ 17 | B4 text field as an added field                                       | 22023 Field 'qa_f5_auditor_name' is not a number field
+ 18 | B5 field only on a DRAFT version                                      | 22023 Field 'qa_f5_draft_only' is not on the published version of this form
+ 19 | B6 field only on a SCHEDULED version                                  | 22023 Field 'qa_f5_scheduled_only' is not on the published version of this form
+ 20 | B7 total field repeated among added fields                            | 22023 The total field 'qa_f5_total_assets' cannot also be one of the fields added up
+ 21 | B8 same field added twice                                             | 22023 A field can be added up only once
+ 22 | B9 no added fields                                                    | 22023 At least one field to add up is required
+ 23 | B10 negative tolerance                                                | 22023 Tolerance must be zero or more
+ 24 | B11 tolerance not a number                                            | 22023 Tolerance must be a number
+ 25 | B12 severity not allowed                                              | 22023 Severity must be ERROR or WARNING
+ 26 | B13 name too short                                                    | 22023 Name must be between 3 and 200 characters
+ 27 | B14 message too short                                                 | 22023 Message must be between 10 and 1000 characters
+ 28 | B15 form with no published version                                    | 22023 This form has no published version
+ 29 | B16 form that is not a return form                                    | 22023 Form checks can only be added to return forms
+ 30 | B17 unknown check id                                                  | P0002 This form check was not found
+ 31 | B18 rows on form A after all refusals                                 | 1
+ 32 | B19 field options offered for form A                                  | has_published_version=true fields=qa_f5_total_assets:number, qa_f5_total_capital:calculated, qa_f5_total_liabilities:decimal
+ 33 | B20 field options for the unpublished form                            | {"fields": [], "has_published_version": false}
+ 34 | C1 edit that changes nothing                                          | 22023 Nothing was changed | update audits=0
+ 35 | C2 edit tries to change the code                                      | 22023 The code of an existing check cannot be changed
+ 36 | C3 edit tries to move the check to another form                       | 22023 The form of an existing check cannot be changed
+ 37 | C4 edit severity, tolerance and added fields                          | updated | severity=ERROR blocking=t tolerance=0.01 expression="qa_f5_total_assets = qa_f5_total_liabilities" still active=t | audit before.severity=WARNING after.severity=ERROR before.rhs=["qa_f5_total_liabilities", "qa_f5_total_capital"] after.rhs=["qa_f5_total_liabilities"] by officer=t
+ 38 | C5 edit to a text field                                               | 22023 Field 'qa_f5_auditor_name' is not a number field
+ 39 | D1 deactivate with no reason                                          | 22023 A reason of at least 10 characters is required to deactivate a form check | still active=t
+ 40 | D2 deactivate with spaces only                                        | 22023 A reason of at least 10 characters is required to deactivate a form check | still active=t
+ 41 | D3 deactivate with 9 characters                                       | 22023 A reason of at least 10 characters is required to deactivate a form check | still active=t
+ 42 | D4 activate a check that is already active                            | 22023 This form check is already active
+ 43 | D5 deactivate with a 10-character reason                              | deactivated | active=f audit reason="superseded" by officer=t at=t
+ 44 | D6 deactivate a check that is already inactive                        | 22023 This form check is already inactive
+ 45 | D7 activate without a reason                                          | activated | active=t audit=1
+ 46 | D8 unknown check id                                                   | P0002 This form check was not found
+ 47 | D9 deactivate a check whose form lost its published version           | deactivated
+ 48 | F1 before any check on the form: results for QA_F5_CAPITAL            | 0 | can_submit=true
+ 49 | F2 check added and active: applied at validation                      | results=1 severity=ERROR blocking=t message="Capital 1,200.00 differs from risk-weighted assets 1,000.00 by 200.00." | can_submit=false
+ 50 | F3 check deactivated: no longer applied                               | 0 | can_submit=true
+ 51 | F4 check re-activated: applied again                                  | 1 | can_submit=false
+ 52 | F5 sealed (submitted) version keeps its recorded results              | unchanged=t sealed=true
+ 53 | E1 the pre-existing checks are unchanged                              | same fingerprint=t (20 rows)
+(53 rows)
+
+             proname              | anon | authenticated | service_role 
+----------------------------------+------+---------------+--------------
+ returns_config_scope_require     | f    | f             | t
+ returns_form_check_field_options | f    | t             | t
+ returns_form_check_fields        | f    | f             | t
+ returns_save_form_check          | f    | t             | t
+ returns_set_form_check_active    | f    | t             | t
+(5 rows)
+
+ROLLBACK

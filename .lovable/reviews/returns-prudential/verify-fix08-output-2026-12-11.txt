@@ -1,0 +1,108 @@
+Fix 8 - Section 1 of verify-fix08.sql, run 2026-12-11 in the isolated draft database, rolled back.
+
+1. P0 personas
+     -> author camels=t wf=t | reviewer wf=t | approver wf=t | institution user view=t can_read_prudential_entity=t
+2. A1 create with a browser suggestion, snapshot and another institution's version
+     -> suggestion=(none) | snapshot built_by=server fake breach kept=f | version is A's accepted version=t
+3. A2 save draft with a browser suggestion, snapshot and version
+     -> rating=3 | suggestion=(none) | snapshot built_by=server | version unchanged=t
+4. A3 component rating with a browser suggestion
+     -> rating=3 | suggestion=(none) | source={}
+5. A4 snapshot contents built from the bound filing
+     -> filing=QA-F1-A-Q2 version=1 metrics=1 breaches=1 stress=0
+6. B1 create linked to another institution's filing
+     -> 42501 FILING_NOT_OWNED: the filing belongs to another institution
+7. B2 save draft re-linking to another institution's filing
+     -> 42501 FILING_NOT_OWNED: the filing belongs to another institution
+8. B3 "no filing relied on" while a filing is linked
+     -> 22023 FILING_LINKED: a filing is linked, so "no filing relied on" cannot be recorded
+9. C1 author submits
+     -> status=submitted snapshot built_by=server frozen_at set=t
+10. C2 component rating changed after submission (routine)
+     -> 55000 COMPONENT_RATINGS_FROZEN: component ratings cannot change once the assessment is submitted
+11. C3 component rating changed after submission (table write)
+     -> 55000 COMPONENT_RATINGS_FROZEN: component ratings are frozen from submission until the assessment is returned
+12. C4 draft content changed after submission
+     -> 55000 assessment 5c42bb6e-3837-4d09-ad88-5b306d3e7ece is not editable in status submitted
+13. C5 author reviews own assessment
+     -> 42501 REVIEWER_IS_AUTHOR: a person who prepared this assessment cannot review or return it
+14. C6 author returns own assessment
+     -> 42501 REVIEWER_IS_AUTHOR: a person who prepared this assessment cannot review or return it
+15. C7 approval straight from submitted
+     -> 55000 APPROVAL_REQUIRES_REVIEW: the assessment must be reviewed before approval (current submitted)
+16. C8 another officer reviews
+     -> status=reviewed reviewed_by is reviewer=t
+17. C9 reviewer approves
+     -> 42501 APPROVER_IS_REVIEWER: approval must come from someone other than the reviewer
+18. C10 author approves
+     -> 42501 APPROVER_IS_AUTHOR: a person who prepared this assessment cannot approve it
+19. C11 what the screen is told about each person
+     -> author {"is_author": true, "is_reviewer": false} | reviewer {"is_author": false, "is_reviewer": true}
+20. D1 third officer approves: risk of record published
+     -> status=approved | version=1 current=t rating=3 source=approval reviewed_by reviewer=t approved_by approver=t components=[{"rating": "3", "narrative": "QA-F8 capital narrative text", "component_code": "CAPITAL"}]
+21. D2 evidence stored with the entry
+     -> filing=QA-F1-A-Q2 v1 | snapshot built_by=server frozen_at=t | note=changed since submission: new breaches: QA_F8_METRIC (breach); breaches no longer current: CAPITAL_ADEQUACY_RATIO (breach) | submitted snapshot kept (no QA_F8_METRIC breach in it)=t
+22. D3 entry changed afterwards (trusted backend)
+     -> 42501 prudential_risk_of_record_entry_is_immutable
+23. D4 publication audit record
+     -> 1 row(s)
+24. D5 institution state while a newer draft says 5
+     -> state keys with a rating: overall_rating=3, risk_of_record={"id": "95ca416e-dc38-470f-ad23-9572bd5df8d1", "source": "approval", "period_end": "2026-06-30", "approved_at": "2026-12-11T11:38:11.388749+00:00", "period_start": "2026-04-01", "published_at": "2026-12-11T11:38:11.388749+00:00", "assessment_id": "5c42bb6e-3837-4d09-ad88-5b306d3e7ece", "overall_rating": "3", "version_number": 1}
+25. D6 current risk of record (reader the screens use)
+     -> {"id": "95ca416e-dc38-470f-ad23-9572bd5df8d1", "source": "approval", "period_end": "2026-06-30", "approved_at": "2026-12-11T11:38:11.388749+00:00", "period_start": "2026-04-01", "published_at": "2026-12-11T11:38:11.388749+00:00", "assessment_id": "5c42bb6e-3837-4d09-ad88-5b306d3e7ece", "overall_rating": "3", "version_number": 1}
+26. D7 "no filing relied on" with a reason under 10 characters
+     -> 22023 NO_FILING_REASON_REQUIRED: give the reason no filing was relied on (at least 10 characters)
+27. D8 approval with no filing and no recorded reason
+     -> 55000 FILING_REQUIRED: link an accepted filing of the institution, or return the assessment so the author can record why no filing was relied on
+28. D9 approver returns it at the decision stage
+     -> status=returned_for_revision
+29. D10 author records "no filing relied on" after the return
+     -> mark=t reason=QA-F8 based on the on-site examination of September
+30. D11 reason changed after submission (routine)
+     -> 55000 assessment f87caa16-a61e-48d1-a7c9-ca2868623d30 is not editable in status submitted
+31. D12 later period approved: becomes current, earlier one kept
+     -> v1 2026-04-01..2026-06-30 rating=3 current=f superseded=t | v2 2026-07-01..2026-09-30 rating=5 current=t superseded=f
+32. D13 evidence of the no-filing entry
+     -> no filing relied on: QA-F8 based on the on-site examination of September
+33. D14 older period approved later: history only
+     -> v1 end=2026-06-30 rating=3 current=f | v2 end=2026-09-30 rating=5 current=t | v3 end=2026-03-31 rating=4 current=f
+34. D15 same period approved again: the re-assessment is current
+     -> v1 end=2026-06-30 rating=3 current=f | v2 end=2026-09-30 rating=5 current=f | v3 end=2026-03-31 rating=4 current=f | v4 end=2026-09-30 rating=2 current=t
+35. D16 exactly one current entry
+     -> 1
+36. D17 history (number, period, rating, approved, approver)
+     -> #4 2026-07-01..2026-09-30 rating=2 approved=t by=QA-F1 viewonly current=true | #3 2026-01-01..2026-03-31 rating=4 approved=t by=QA-F1 viewonly current=false | #2 2026-07-01..2026-09-30 rating=5 approved=t by=QA-F1 viewonly current=false | #1 2026-04-01..2026-06-30 rating=3 approved=t by=QA-F1 viewonly current=false
+37. D18 institution state now
+     -> overall_rating=2, risk_of_record={"id": "f769ed17-a430-43d6-bce4-41bafa3187b4", "source": "approval", "period_end": "2026-09-30", "approved_at": "2026-12-11T11:38:11.388749+00:00", "period_start": "2026-07-01", "published_at": "2026-12-11T11:38:11.388749+00:00", "assessment_id": "8d0286e9-916e-488f-9349-189115ba7650", "overall_rating": "2", "version_number": 4}
+38. E1 officer who saved the draft reviews
+     -> 42501 REVIEWER_IS_AUTHOR: a person who prepared this assessment cannot review or return it
+39. E2 officer who saved a component rating reviews
+     -> 42501 REVIEWER_IS_AUTHOR: a person who prepared this assessment cannot review or return it
+40. E3 contributors recorded
+     -> 3 people
+41. E4 Super Administrator reviews, then tries to approve the same assessment
+     -> reviewed=reviewed | approve: 42501 APPROVER_IS_REVIEWER: approval must come from someone other than the reviewer
+42. E5 draft linked to a filing not yet accepted (allowed while drafting)
+     -> version bound=true
+43. E6 approval while the linked filing is not accepted
+     -> 55000 FILING_VERSION_NOT_ACCEPTED: the linked filing version is not the accepted version; return the assessment so the link can be refreshed
+44. F1 read rule per person
+     -> Super Administrator=t | author (staff, scope all)=f | institution user with prudential view and a current link=f | signed-out=f
+45. F2 institution user asks for the history
+     -> 42501 FORBIDDEN: the prudential risk of record is not available to you
+46. F3 My Institution profile carries no rating
+     -> no rating or risk key | text contains "risk_of_record"=false
+47. G1 starting entry for an institution with two approved assessments and a newer submitted one
+     -> 1 row(s): period end=2026-06-30 rating=4 - Marginal source=backfill current=t
+48. G2 institutions list reads the risk of record (B has a newer submitted 5)
+     -> QA-F1 Institution A: rating=2 status=approved | QA-F1 Institution B: rating=4 - Marginal status=approved
+49. G3 sector figure counts adverse ratings from the risk of record
+     -> QA-F4 Sector: institutions=2 adverse=1
+50. H1 internal routines: signed-in / signed-out / service role
+     -> publish f/f/t | snapshot build f | bind check f | is_author f | contributor record f
+51. H2 readers: signed-in / signed-out
+     -> current t/f | history t/f | actor role t/f
+52. H3 tables: signed-in rights
+     -> risk of record select=t insert=f update=f delete=f anon select=f row security=t | contributors select=f insert=f row security=t rules=0
+
+ROLLBACK

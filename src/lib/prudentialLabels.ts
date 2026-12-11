@@ -123,6 +123,7 @@ export function actionStatusLabel(value?: string | null): string {
 
 export const ESCALATION_TYPE_LABEL: Record<string, string> = {
   senior_supervisor_review: 'Senior supervisor review',
+  late_return: 'Late return (30+ days)',
   immediate_risk: 'Immediate risk',
   committee_referral: 'Committee referral',
   enforcement_referral: 'Enforcement referral',

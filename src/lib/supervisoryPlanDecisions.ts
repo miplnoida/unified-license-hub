@@ -37,6 +37,10 @@ export function describePlanDecisionRefusal(raw?: string | null): string {
   if (/forbidden|not[_ ]authori[sz]ed|permission|insufficient|42501/i.test(message)) {
     return 'You do not have permission to take this step on the plan.';
   }
+  const openWork = message.match(/plan_has_open_work:\s*(.+)$/i);
+  if (openWork) {
+    return `This plan cannot be completed yet: ${openWork[1].trim()}. Close or cancel the examinations and finish the assessments first.`;
+  }
   if (/objective_required/i.test(message)) return 'The supervisory objective must be recorded before this step.';
   if (/scope|out[_ ]of[_ ]/i.test(message)) return 'This plan is outside your supervisory responsibilities.';
   if (/transition_not_permitted|invalid[_ ]transition|not allowed from|illegal|cannot move|unsupported/i.test(message)) {

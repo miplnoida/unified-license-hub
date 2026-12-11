@@ -28,7 +28,8 @@ export interface SupDashboardSummary {
   domains: Partial<Record<'prudential' | 'conduct' | 'licensing', boolean>>;
   returns?: {
     awaiting_review: number;
-    overdue: number;
+    /** Null when the server could not read the count: show as unavailable, never zero. */
+    overdue: number | null;
     accepted_last_30_days: number;
     due_next_30_days: number;
   };
@@ -77,7 +78,8 @@ export interface SupEntitySupervisoryState {
     obligations_active: number;
     filings_total: number;
     filings_awaiting_review: number;
-    filings_overdue: number;
+    /** Null when the server could not read the count: show as unavailable, never zero. */
+    filings_overdue: number | null;
     next_due: { period_label: string; due_date: string } | null;
     latest_accepted_filing: { id: string; reference: string | null; accepted_at: string; version: number | null } | null;
   };

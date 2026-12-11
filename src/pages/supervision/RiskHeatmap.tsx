@@ -74,6 +74,9 @@ export default function RiskHeatmap() {
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke('risk-score-recompute', { body: {} });
       if (error) throw error;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const d = data as any;
+      if (d?.ok === false) throw new Error(d?.error ?? `${d?.failed ?? 0} institution(s) could not be recomputed`);
       return data;
     },
     onSuccess: (d: any) => {

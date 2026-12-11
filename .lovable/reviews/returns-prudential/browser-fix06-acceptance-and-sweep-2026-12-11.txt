@@ -1,0 +1,14 @@
+Sandbox sign-in: restored the session from `lovable auth-session` for demo@example.com on http://localhost:8080 (valid until 2026-12-12 09:55:02 UTC).
+0 before: breaches=0 escalations=0 links=0 current=0 runs= breach_notices=0
+1 review started on screen
+2 filing accepted on screen; version status: ACCEPTED
+3 after acceptance (no sweep yet): breaches=1 escalations=1 links=1 current=1 runs=filing_accepted/COMPLETED/new=1/carried=0 breach_notices=1
+4.1 toast: Monitoring sweep completed.
+4.1 counts: entities scanned: 3 canonical versions evaluated: 1 returns evaluated: 1 skipped no accepted: 2 breaches new: 0 warnings new: 0 carried forward: 1 not evaluated: 0 failed: 0 recompute failed: 0
+4.1 state: breaches=1 escalations=1 links=2 current=1 runs=filing_accepted/COMPLETED/new=1/carried=0, manual_sweep/COMPLETED/new=0/carried=1 breach_notices=1
+4.1 feed log: success  {"failed": 0, "trigger": "manual", "breaches_new": 0, "warnings_new": 0, "not_evaluated": 0, "carried_forward": 1, "entities_scanned": 3, "recompute_failed": 0, "returns_evaluated": 1, "skipped_no_accepted": 2, "canonical_versions_evaluated": 1} errors=[]
+4.2 toast: Monitoring sweep completed.
+4.2 counts: entities scanned: 3 canonical versions evaluated: 1 returns evaluated: 1 skipped no accepted: 2 breaches new: 0 warnings new: 0 carried forward: 1 not evaluated: 0 failed: 0 recompute failed: 0
+4.2 state: breaches=1 escalations=1 links=3 current=1 runs=filing_accepted/COMPLETED/new=1/carried=0, manual_sweep/COMPLETED/new=0/carried=1, manual_sweep/COMPLETED/new=0/carried=1 breach_notices=1
+4.2 feed log: success  {"failed": 0, "trigger": "manual", "breaches_new": 0, "warnings_new": 0, "not_evaluated": 0, "carried_forward": 1, "entities_scanned": 3, "recompute_failed": 0, "returns_evaluated": 1, "skipped_no_accepted": 2, "canonical_versions_evaluated": 1} errors=[]
+5 risk score: low 5 1

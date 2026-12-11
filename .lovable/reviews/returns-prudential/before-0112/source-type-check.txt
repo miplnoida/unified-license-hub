@@ -1,0 +1,1 @@
+prudential_actions_source_type_check: CHECK ((source_type = ANY (ARRAY['return_breach'::text, 'assessment'::text, 'manual'::text, 'escalation'::text, 'stress_indicator'::text, 'examination_finding'::text, 'ewi_alert'::text, 'group_risk'::text])))

@@ -1,0 +1,18 @@
+Fix 8 - access tests through the data API, 2026-12-11, isolated draft (negative tests and read-only checks only).
+
+R1 institution user reads the risk-of-record table: 200 []
+R2 institution user asks for the history: 403 42501 FORBIDDEN: the prudential risk of record is not available to you
+R3 institution user asks for the current entry: 200 null
+R4 institution user reads the institution state: 200 {"actions": {"open": 0, "overdue": 0, "awaiting_review": 0}, "allowed": false, "signals":  ... fields: [('allowed', 'false'), ('overall_rating', 'null'), ('risk_of_record', 'null')]
+R4b institution user opens My Institution data: 200 {"entity": {"id": "f1000000-0000-4000-8000-00000000000a", "name": "QA-F1 Institution A", "
+R5 institution user reads the contributors list: 403 42501 permission denied for table prudential_assessment_contributors
+R6 direct insert of a risk-of-record entry (Super Administrator, signed-in role): 403 42501 permission denied for table prudential_risk_of_record
+R7 direct update of the entry: 403 42501 permission denied for table prudential_risk_of_record
+R8 direct delete of the entry: 403 42501 permission denied for table prudential_risk_of_record
+R9 internal publish routine: 403 42501 permission denied for function prudential_risk_of_record_publish
+R10 internal snapshot routine: 403 42501 permission denied for function prudential_assessment_signal_snapshot_build
+R11 contributors list read: 403 42501 permission denied for table prudential_assessment_contributors
+R12 direct change of an approved assessment's rating: 403 42501 permission denied for table prudential_assessments
+R13 Super Administrator reads the history (allowed): 200 [{"id": "c0076e87-b71f-4715-92a0-a4c12a2c5794", "source": "approval", "is_current": true,  ... fields: [('overall_rating', '"2 - Satisfactory"')]
+
+After the tests the entry is unchanged: v1 rating=2 - Satisfactory current=true

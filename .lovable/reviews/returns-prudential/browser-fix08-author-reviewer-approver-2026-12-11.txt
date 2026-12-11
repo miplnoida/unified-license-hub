@@ -1,0 +1,72 @@
+Fix 8 - browser journey, 2026-12-11, isolated draft, three separate signed-in people (normal screens only).
+Author: qa-f1-prudential (Prudential Supervisor). Reviewer: qa-f1-officer. Approver: the draft's invented Super Administrator.
+
+Sandbox sign-in: restored the session from `lovable auth-session` for qa-f1-prudential@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-12 11:38:56 UTC).
+0 before: status=draft rating=2 no_filing=t reason=Based on the on-site examination completed in June 2026 snapshot_by= reviewed_by= approved_by=
+1b ok: after a fresh load the recorded basis is shown and still editable while draft
+2 ok: author saved rating and rationale: status=draft rating=2 - Satisfactory no_filing=t reason=Based on the on-site examination completed in June 2026 snapshot_by= reviewed_by= approved_by=
+3 current step (draft):
+ - tabpanel "Current step":
+  - heading "Data review" [level=3]
+  - paragraph: Complete and submit the assessment · Assessment period 01 Apr 2026 → 30 Jun 2026
+  - button "Submit for review"
+  - heading "Progress" [level=3]
+  - img
+  - text: Assessment opened 11 Dec 2026, 07:11 am
+  - img
+  - text: Complete and submit the assessment
+
+Sandbox sign-in: restored the session from `lovable auth-session` for qa-f1-prudential@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-12 11:38:56 UTC).
+4 ok: author submitted (Submit for review clicked in the previous run; replies 200/200): status=submitted rating=2 - Satisfactory no_filing=t snapshot_by=server reviewed_by= approved_by=
+5 author after submission: read-only ok - rating, rationale and evidence basis locked; reason shown; no Save button
+6 current step as the author:
+ - tabpanel "Current step":
+  - heading "Supervisory review" [level=3]
+  - paragraph: Review the assessment · Assessment period 01 Apr 2026 → 30 Jun 2026
+  - text: Decision rationale *
+  - textbox "Record the supervisory reasoning for this decision."
+  - button "Mark reviewed" [disabled]
+  - button "Return for revision" [disabled]
+  - paragraph: "Mark reviewed: You prepared this assessment, so another officer must review it."
+  - paragraph: "Return for revision: You prepared this assessment, so another officer must review it."
+  - heading "Progress" [level=3]
+  - img
+  - text: Assessment opened 11 Dec 2026, 07:11 am
+  - img
+  - text: Submitted for review 11 Dec 2026, 11:41 am
+  - img
+  - text: Review the assessment
+
+Sandbox sign-in: restored the session from `lovable auth-session` for qa-f1-officer@qa.olras.invalid on http://localhost:8080 (valid until 2026-12-12 11:41:55 UTC).
+7 reviewer: read-only ok - rating, rationale and evidence basis locked; reason shown; no Save button
+   rpc prudential_assessment_transition -> 200 
+8 ok: reviewer marked reviewed: status=reviewed rating=2 - Satisfactory no_filing=t snapshot_by=server reviewed_by=qa-f1-officer@qa.olras.invalid approved_by=
+9 current step as the reviewer:
+ - tabpanel "Current step":
+  - heading "Decision" [level=3]
+  - paragraph: Take the approval decision · Assessment period 01 Apr 2026 → 30 Jun 2026
+  - text: Decision rationale *
+  - textbox "Record the supervisory reasoning for this decision."
+  - button "Approve assessment" [disabled]
+  - button "Return for revision" [disabled]
+  - paragraph: "Approve assessment: You reviewed this assessment, so another officer must approve it."
+  - heading "Progress" [level=3]
+  - img
+  - text: Assessment opened 11 Dec 2026, 07:11 am
+  - img
+  - text: Submitted for review 11 Dec 2026, 11:41 am
+  - img
+  - text: Supervisory review recorded 11 Dec 2026, 11:42 am
+  - img
+  - text: Take the approval decision
+
+Sandbox sign-in: restored the session from `lovable auth-session` for demo@example.com on http://localhost:8080 (valid until 2026-12-12 11:42:59 UTC).
+10 ok: before approval the institution page shows: Latest rating | Not rated | Assessment in progress: Reviewed
+11 approver: read-only ok - rating, rationale and evidence basis locked; reason shown; no Save button
+   rpc prudential_assessment_transition -> 200 
+12 ok: approved: status=approved rating=2 - Satisfactory no_filing=t snapshot_by=server reviewed_by=qa-f1-officer@qa.olras.invalid approved_by=demo@example.com
+13 banner: Published as risk of record v1 (current rating of the institution)
+13 db: v1 current=t rating=2 - Satisfactory source=approval evidence no_filing=no filing relied on: Based on the on-site examination completed in June 2026 reviewed_by=qa-f1-officer@qa.olras.invalid approved_by=demo@example.com
+14 ok: institution page now shows: Latest rating | 2 - Satisfactory | Risk of record v1 · approved 11 Dec 2026
+15 ok: history row: v1 Current | 01 Apr 2026 → 30 Jun 2026 | 2 - Satisfactory | 11 Dec 2026, 11:44 am | Demo Administrator | no filing relied on: Based on the on-site examination completed in June 2026Open assessment
+

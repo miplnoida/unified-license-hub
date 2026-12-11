@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LegacyReturnsConfigNote } from '@/components/returns/LegacyReturnsConfigNote';
 import { WorkingRegulatorBar } from '@/components/layout/WorkingRegulatorBar';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -103,6 +104,7 @@ export default function DueDatesPage() {
       <div className="space-y-6">
         <WorkingRegulatorBar module="returns_management" />
         <PageHeader title="Due Date Management" description="Generate and manage return due dates for all entities" />
+        <LegacyReturnsConfigNote />
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
             <TabsTrigger value="manage">Manage Due Dates</TabsTrigger>

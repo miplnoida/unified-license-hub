@@ -91,9 +91,9 @@ export function isAssessmentFinal(status: string | null | undefined): boolean {
   return !!status && (FINAL_ASSESSMENT_STATUSES as readonly string[]).includes(status);
 }
 
-/** Editable only while drafting or awaiting/after revision. */
+/** Editable only while drafting or after a return: a submitted assessment is read-only until returned. */
 export function isAssessmentEditable(status: string | null | undefined): boolean {
-  return ['draft', 'submitted', 'returned_for_revision'].includes(status ?? '');
+  return ['draft', 'returned_for_revision'].includes(status ?? '');
 }
 
 export type GroupDataState = 'COMPLETE_GROUP_DATA' | 'PARTIAL_GROUP_DATA' | 'NO_GROUP_DATA';

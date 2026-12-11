@@ -131,7 +131,8 @@ export function useEntityCapabilities(entityId?: string | null): EntityCapabilit
       canOpenOrEdit,
       canValidate: canOpenOrEdit,
       canSubmit,
-      canRespondToRequest: canOpenOrEdit || has('respond_rfi'),
+      // Mirrors returns_respond_to_request: the respond capability, nothing else.
+      canRespondToRequest: has('respond_rfi'),
       isViewer: !!membership && !canOpenOrEdit && !has('respond_rfi'),
     };
   }, [memberships, entityId]);

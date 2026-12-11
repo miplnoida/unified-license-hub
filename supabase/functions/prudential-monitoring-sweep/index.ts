@@ -1,27 +1,19 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Scheduled prudential monitoring sweep (canonical — PRU-CANON-001).
 //
-// Iterates supervised licensees, selects each entity's latest eligible canonical
-// filing version (`return_filings` -> `return_filing_versions` ordered by the
-// reporting period), and runs the canonical detector
-// `_prudential_canonical_detect_run(version_id, trigger_kind, actor)`, which
-// owns metric evaluation, threshold warnings/breaches and EWI signals.
+// Pages through every supervised institution with the server work list
+// `prudential_sweep_targets` (fixed order, no ceiling). For each institution it
+// evaluates the ACCEPTED version of its latest accepted reporting with the
+// canonical detector `_prudential_canonical_detect_run`. Institutions with no
+// accepted filing are counted as scanned and skipped. Acceptance itself already
+// runs detection (`trg_prudential_detect_on_acceptance`); this sweep is the backstop.
 //
-// No legacy Returns truth (`returns_filed`) and no legacy `prudential_ewi_evaluate`
-// call participate in this path; those remain only for historical compatibility
-// elsewhere.
+// Idempotent: a re-run carries an identical breach forward (link row only) —
+// no new breach, notice or escalation. Writes one `prudential_data_feed_logs`
+// row (`feed_type = 'scheduled_sweep'`) per run.
 //
-// Idempotent: the detector dedupes on its natural keys and records one
-// `prudential_detection_runs` row per version evaluated. Writes one
-// `prudential_data_feed_logs` row (`feed_type = 'scheduled_sweep'`) per run.
-//
-// Invocation:
-//   - pg_cron POST from an installed cron job (daily), or
-//   - "Run sweep now" button on /prudential/dashboard (authenticated).
-//
-// Failures per-entity never abort the whole batch; they are counted and the
-// final log row records `status = 'success'` with a `failed` count in metadata,
-// or `status = 'failed'` if the whole run crashes.
+// Outcome: `status = 'failed'` when any institution or any risk recompute
+// failed (counts and errors in `metadata`), `success` only when none did.
 
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -96,104 +88,102 @@ Deno.serve(async (req) => {
 
   const summary = {
     entities_scanned: 0,
-    // Canonical terminology: one canonical filing version evaluated per entity.
+    // Canonical terminology: one accepted filing version evaluated per entity.
     canonical_versions_evaluated: 0,
     // Retained for existing dashboard readers (same count as above).
     returns_evaluated: 0,
+    skipped_no_accepted: 0,
+    breaches_new: 0,
+    warnings_new: 0,
+    carried_forward: 0,
+    not_evaluated: 0,
     detection_runs: [] as string[],
     failed: 0,
-    errors: [] as Array<{ entity_id: string; error: string }>,
+    recompute_failed: 0,
+    errors: [] as Array<{ entity_id: string; stage: 'detection' | 'risk_recompute'; error: string }>,
+  };
+  const PAGE_SIZE = 500;
+  const MAX_LOGGED_ERRORS = 200;
+  const pushError = (entity_id: string, stage: 'detection' | 'risk_recompute', error: string) => {
+    if (summary.errors.length < MAX_LOGGED_ERRORS) summary.errors.push({ entity_id, stage, error });
   };
 
   try {
     const body = await req.json().catch(() => ({} as any));
     const entityIdFilter: string | undefined = body?.entity_id;
 
-    // Load supervised entities (all active licensees). Restrict to a single
-    // entity when the caller passes `entity_id` — used by "Run sweep now"
-    // for a single tenant on the dashboard.
-    let q = admin.from("licensees").select("id, sector_id").limit(2000);
-    if (entityIdFilter) q = q.eq("id", entityIdFilter);
-    const { data: licensees, error: licErr } = await q;
-    if (licErr) throw licErr;
+    const touchedEntities: string[] = [];
+    let cursor: string | null = null;
 
-    const touchedEntities = new Set<string>();
+    // Page through every supervised institution in a fixed order. A single
+    // institution can be targeted with `entity_id` ("Run sweep now" for one tenant).
+    for (;;) {
+      const { data: page, error: pageErr } = await admin.rpc("prudential_sweep_targets", {
+        _after: cursor, _limit: PAGE_SIZE, _entity_id: entityIdFilter ?? null,
+      });
+      if (pageErr) throw pageErr;
+      const rows = (page as Array<{ entity_id: string; return_filing_version_id: string | null }>) ?? [];
+      if (!rows.length) break;
 
-    for (const l of (licensees as any[]) ?? []) {
-      summary.entities_scanned += 1;
-      try {
-        // Latest eligible canonical filing version for this entity. Eligibility
-        // follows the canonical detector's own rule set (ACCEPTED, SUBMITTED,
-        // UNDER_REVIEW); ordering is by reporting period, then version.
-        const { data: filings, error: fErr } = await admin
-          .from("return_filings")
-          .select("id, reporting_period_id, reporting_periods(period_end)")
-          .eq("entity_id", l.id)
-          .limit(500);
-        if (fErr) throw fErr;
-        const filingRows = (filings as any[]) ?? [];
-        if (!filingRows.length) continue;
-        const periodEndByFiling = new Map<string, string | null>(
-          filingRows.map((f) => [f.id as string, f.reporting_periods?.period_end ?? null]),
-        );
+      for (const t of rows) {
+        summary.entities_scanned += 1;
+        if (!t.return_filing_version_id) { summary.skipped_no_accepted += 1; continue; }
+        try {
+          const { data: run, error: detErr } = await admin.rpc("_prudential_canonical_detect_run", {
+            _return_filing_version_id: t.return_filing_version_id,
+            _trigger_kind: trigger === "scheduled" ? "scheduled_sweep" : "manual_sweep",
+            _actor: actorId,
+          });
+          if (detErr) throw detErr;
 
-        const { data: versions, error: vErr } = await admin
-          .from("return_filing_versions")
-          .select("id, return_filing_id, version_number, status, created_at")
-          .in("return_filing_id", filingRows.map((f) => f.id))
-          .in("status", ["ACCEPTED", "SUBMITTED", "UNDER_REVIEW"])
-          .limit(500);
-        if (vErr) throw vErr;
-
-        const rows = ((versions as any[]) ?? []).map((v) => ({
-          id: v.id as string,
-          version_number: v.version_number as number,
-          period_end: periodEndByFiling.get(v.return_filing_id as string) ?? null,
-          created_at: v.created_at as string,
-        }));
-        rows.sort((a, b) => {
-          const pa = a.period_end ?? "";
-          const pb = b.period_end ?? "";
-          if (pa !== pb) return pa < pb ? 1 : -1;
-          if (a.version_number !== b.version_number) return b.version_number - a.version_number;
-          return a.created_at < b.created_at ? 1 : -1;
-        });
-        const latest = rows[0];
-        if (!latest) continue;
-
-
-        const { data: run, error: detErr } = await admin.rpc("_prudential_canonical_detect_run", {
-          _return_filing_version_id: latest.id,
-          _trigger_kind: trigger === "scheduled" ? "scheduled_sweep" : "manual_sweep",
-          _actor: actorId,
-        });
-        if (detErr) throw detErr;
-
-        summary.canonical_versions_evaluated += 1;
-        summary.returns_evaluated += 1;
-        const runId = (run as any)?.detection_run_id ?? (run as any)?.run_id ?? null;
-        if (runId) summary.detection_runs.push(runId);
-        touchedEntities.add(l.id);
-      } catch (e) {
-        summary.failed += 1;
-        const msg = e instanceof Error ? e.message : (e as any)?.message ?? JSON.stringify(e);
-        summary.errors.push({ entity_id: l.id, error: msg });
+          summary.canonical_versions_evaluated += 1;
+          summary.returns_evaluated += 1;
+          summary.breaches_new += Number((run as any)?.breaches_created ?? 0);
+          summary.warnings_new += Number((run as any)?.warnings_created ?? 0);
+          summary.carried_forward += Number((run as any)?.carried_forward ?? 0);
+          summary.not_evaluated += Number((run as any)?.not_evaluated ?? 0);
+          const runId = (run as any)?.detection_run_id ?? (run as any)?.run_id ?? null;
+          if (runId && summary.detection_runs.length < 1000) summary.detection_runs.push(runId);
+          touchedEntities.push(t.entity_id);
+        } catch (e) {
+          summary.failed += 1;
+          const msg = e instanceof Error ? e.message : (e as any)?.message ?? JSON.stringify(e);
+          pushError(t.entity_id, 'detection', msg);
+        }
       }
+
+      cursor = rows[rows.length - 1].entity_id;
+      if (rows.length < PAGE_SIZE) break;
     }
 
     // Recompute composite risk scores for entities whose filings we evaluated.
+    // A failed recompute is a failure of the run, never swallowed.
     for (const entityId of touchedEntities) {
       try {
-        await admin.functions.invoke("risk-score-recompute", { body: { entity_id: entityId } });
-      } catch { /* best effort */ }
+        const { data: rr, error: rrErr } = await admin.functions.invoke("risk-score-recompute", { body: { entity_id: entityId } });
+        if (rrErr) throw rrErr;
+        if (!rr || (rr as any).ok !== true || Number((rr as any).failed ?? 0) > 0) {
+          const first = (rr as any)?.errors?.[0]?.error;
+          throw new Error((rr as any)?.error ?? first ?? 'risk score recompute did not complete');
+        }
+      } catch (e) {
+        summary.recompute_failed += 1;
+        const msg = e instanceof Error ? e.message : (e as any)?.message ?? JSON.stringify(e);
+        pushError(entityId, 'risk_recompute', msg);
+      }
     }
 
+    const anyFailure = summary.failed + summary.recompute_failed > 0;
+    const failureMessage = anyFailure
+      ? `${summary.failed} institution(s) failed detection, ${summary.recompute_failed} risk recompute(s) failed`
+      : null;
 
     if (logId) {
       await admin
         .from("prudential_data_feed_logs")
         .update({
-          status: "success",
+          status: anyFailure ? "failed" : "success",
+          error: failureMessage,
           row_count: summary.returns_evaluated,
           completed_at: new Date().toISOString(),
           metadata: { trigger, ...summary },
@@ -201,7 +191,7 @@ Deno.serve(async (req) => {
         .eq("id", logId);
     }
 
-    return new Response(JSON.stringify({ ok: true, ...summary }), {
+    return new Response(JSON.stringify({ ok: !anyFailure, error: failureMessage ?? undefined, ...summary }), {
       headers: { ...cors, "Content-Type": "application/json" }, status: 200,
     });
   } catch (e) {

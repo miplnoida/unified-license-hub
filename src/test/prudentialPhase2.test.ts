@@ -75,6 +75,7 @@ describe('assessment immutability (PRU-ASS-001 §4.4)', () => {
   it('allows editing while drafting or after a return for revision', () => {
     expect(isAssessmentEditable('draft')).toBe(true);
     expect(isAssessmentEditable('returned_for_revision')).toBe(true);
+    expect(isAssessmentEditable('submitted')).toBe(false);
     expect(isAssessmentFinal('returned_for_revision')).toBe(false);
   });
 });
