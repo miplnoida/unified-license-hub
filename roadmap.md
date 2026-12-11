@@ -1,5 +1,9 @@
 # Roadmap
 
+## Independent file-action feedback (2026-12-11)
+- [x] Isolate loading and repeat-click prevention to the clicked filename, Preview or Download control in the shared file actions; retain external access disabling.
+- [x] 50 file-action/access regressions passed; preview build OK. Browser checks on the real shared control confirm only the clicked icon/filename fades, Download works while Preview is loading, and sample text previews/downloads correctly (no runtime errors or stored-record changes). Signed-in application screens were not exercised.
+
 ## Consistent application dates (2026-12-11)
 - [x] Standardize date entry, table dates and application review/display to yyyy-mm-dd without changing saved values.
 - [x] 35 date/form/review regressions passed; preview build OK. Browser component checks show matching entry/review dates in US/UK locales and Los Angeles/Kolkata timezones, with no runtime errors.

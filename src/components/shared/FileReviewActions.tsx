@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Download, Eye, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -69,6 +69,7 @@ export async function downloadReviewedFile(file: ReviewableFile, load: FileRevie
 interface PreviewState { url: string; blob: Blob; text?: string; truncated?: boolean }
 
 type Part = 'name' | 'hint' | 'actions';
+type FileAction = 'name' | 'preview' | 'download';
 
 export interface FileReviewActionsProps {
   file: ReviewableFile;
@@ -96,7 +97,8 @@ export function FileReviewActions({
   file, load, parts = ['name', 'hint', 'actions'], disabled = false, nameClassName, buttonClassName,
   iconClassName = 'h-3.5 w-3.5', className, children, unavailableMessage = 'This file is not available.',
 }: FileReviewActionsProps) {
-  const [busy, setBusy] = useState<'preview' | 'download' | null>(null);
+  const [busy, setBusy] = useState<Partial<Record<FileAction, boolean>>>({});
+  const pendingActions = useRef(new Set<FileAction>());
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const office = isOfficeDownloadOnly(file);
   const previewable = canPreviewFile(file);
@@ -105,23 +107,32 @@ export function FileReviewActions({
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
 
-  const download = async () => {
-    if (busy) return;
-    setBusy('download');
+  const beginAction = (action: FileAction) => {
+    if (disabled || pendingActions.current.has(action)) return false;
+    pendingActions.current.add(action);
+    setBusy(current => ({ ...current, [action]: true }));
+    return true;
+  };
+  const finishAction = (action: FileAction) => {
+    pendingActions.current.delete(action);
+    setBusy(current => ({ ...current, [action]: false }));
+  };
+
+  const download = async (action: FileAction = 'download') => {
+    if (!beginAction(action)) return;
     try {
       const ok = await downloadReviewedFile(file, load);
       if (!ok) toast.error(unavailableMessage);
     } catch (error) {
       toast.error((error as Error)?.message || unavailableMessage);
     } finally {
-      setBusy(null);
+      finishAction(action);
     }
   };
 
-  const openPreview = async () => {
-    if (busy) return;
-    if (!previewable) { await download(); return; }
-    setBusy('preview');
+  const openPreview = async (action: FileAction = 'preview') => {
+    if (!previewable) { await download(action); return; }
+    if (!beginAction(action)) return;
     try {
       const blob = await toBlob(await load());
       if (!blob) { toast.error(unavailableMessage); return; }
@@ -136,7 +147,7 @@ export function FileReviewActions({
     } catch (error) {
       toast.error((error as Error)?.message || unavailableMessage);
     } finally {
-      setBusy(null);
+      finishAction(action);
     }
   };
 
@@ -147,8 +158,9 @@ export function FileReviewActions({
   const nameLink = showName && (
     <button
       type="button"
-      disabled={disabled || busy !== null}
-      onClick={previewable ? openPreview : download}
+      disabled={disabled || !!busy.name}
+      aria-busy={!!busy.name}
+      onClick={() => previewable ? openPreview('name') : download('name')}
       title={previewable ? `Preview ${label}` : `Download ${label}`}
       aria-label={`${previewable ? 'Open preview of' : 'Download file'} ${label}`}
       className={cn(
@@ -167,18 +179,20 @@ export function FileReviewActions({
       {previewable && (
         <Button
           type="button" variant="ghost" size="icon" className={cn('h-7 w-7', buttonClassName)}
-          disabled={disabled || busy !== null} onClick={openPreview}
+          disabled={disabled || !!busy.preview} onClick={() => openPreview()}
+          aria-busy={!!busy.preview}
           aria-label={`Preview ${label}`} title="Preview"
         >
-          {busy === 'preview' ? <Loader2 className={cn(iconClassName, 'animate-spin')} /> : <Eye className={iconClassName} />}
+          {busy.preview ? <Loader2 className={cn(iconClassName, 'animate-spin')} /> : <Eye className={iconClassName} />}
         </Button>
       )}
       <Button
         type="button" variant="ghost" size="icon" className={cn('h-7 w-7', buttonClassName)}
-        disabled={disabled || busy !== null} onClick={download}
+        disabled={disabled || !!busy.download} onClick={() => download()}
+        aria-busy={!!busy.download}
         aria-label={`Download ${label}`} title={office ? OFFICE_DOWNLOAD_HINT : 'Download'}
       >
-        {busy === 'download' ? <Loader2 className={cn(iconClassName, 'animate-spin')} /> : <Download className={iconClassName} />}
+        {busy.download ? <Loader2 className={cn(iconClassName, 'animate-spin')} /> : <Download className={iconClassName} />}
       </Button>
     </span>
   );

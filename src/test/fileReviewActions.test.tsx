@@ -15,6 +15,59 @@ beforeEach(() => {
 });
 
 describe('file review actions', () => {
+  it('keeps Download actionable during Preview and tracks both requests independently', async () => {
+    let finishPreview: ((value: Blob) => void) | undefined;
+    let finishDownload: ((value: Blob) => void) | undefined;
+    const load = vi.fn()
+      .mockImplementationOnce(() => new Promise<Blob>(resolve => { finishPreview = resolve; }))
+      .mockImplementationOnce(() => new Promise<Blob>(resolve => { finishDownload = resolve; }));
+    render(<FileReviewActions file={{ name: 'licence.pdf' }} load={load} />);
+    const preview = screen.getByRole('button', { name: 'Preview licence.pdf' }) as HTMLButtonElement;
+    const download = screen.getByRole('button', { name: 'Download licence.pdf' }) as HTMLButtonElement;
+    const name = screen.getByRole('button', { name: 'Open preview of licence.pdf' }) as HTMLButtonElement;
+    fireEvent.click(preview);
+    expect(preview.disabled).toBe(true);
+    expect(download.disabled).toBe(false);
+    expect(name.disabled).toBe(false);
+    fireEvent.click(download);
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(download.disabled).toBe(true);
+    finishDownload?.(bytes);
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledWith(bytes, 'licence.pdf'));
+    expect(download.disabled).toBe(false);
+    expect(preview.disabled).toBe(true);
+    finishPreview?.(bytes);
+    await screen.findByRole('dialog');
+  });
+
+  it.each(['Preview', 'Download', 'Open preview of'])('only disables the clicked %s entry point and resets after failure', async (action) => {
+    let refuse: ((reason: Error) => void) | undefined;
+    const load = vi.fn(() => new Promise<Blob>((_, reject) => { refuse = reject; }));
+    render(<FileReviewActions file={{ name: 'scan.png' }} load={load} />);
+    const controls = ['Preview', 'Download', 'Open preview of'].map(prefix =>
+      screen.getByRole('button', { name: `${prefix} scan.png` }) as HTMLButtonElement);
+    const selected = screen.getByRole('button', { name: `${action} scan.png` }) as HTMLButtonElement;
+    fireEvent.click(selected);
+    for (const control of controls) expect(control.disabled).toBe(control === selected);
+    fireEvent.click(selected);
+    expect(load).toHaveBeenCalledTimes(1);
+    refuse?.(new Error('Access denied'));
+    await waitFor(() => expect(selected.disabled).toBe(false));
+    expect(mocks.error).toHaveBeenCalledWith('Access denied');
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
+
+  it('preserves externally disabled file access for every entry point', () => {
+    const load = vi.fn();
+    render(<FileReviewActions file={{ name: 'scan.png' }} load={load} disabled />);
+    for (const prefix of ['Preview', 'Download', 'Open preview of']) {
+      const control = screen.getByRole('button', { name: `${prefix} scan.png` }) as HTMLButtonElement;
+      expect(control.disabled).toBe(true);
+      fireEvent.click(control);
+    }
+    expect(load).not.toHaveBeenCalled();
+  });
+
   it.each(['minutes.docx', 'MINUTES.DOC', 'budget.xlsx', 'BUDGET.XLSB', 'model.xlsm', 'memo.docm', 'old.xls'])(
     'Word and Excel (%s): no preview action, a note, and the name downloads the original', async (name) => {
       const load = vi.fn().mockResolvedValue(bytes);
