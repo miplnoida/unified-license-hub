@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ACCEPT_STRING, validateFile } from '@/lib/secureFileUpload';
+import { refuseSameDocumentReplacement } from '@/lib/documentReplacementName';
 
 export function ReplaceFileButton({ name, onReplace, disabled = false }: {
   name: string; onReplace: (file: File) => Promise<void>; disabled?: boolean;
@@ -16,6 +17,7 @@ export function ReplaceFileButton({ name, onReplace, disabled = false }: {
     pending.current = true;
     setBusy(true);
     try {
+      if (await refuseSameDocumentReplacement(name, file.name)) return;
       const validation = validateFile(file);
       if (!validation.valid) throw new Error(validation.error);
       const answer = await Swal.fire({

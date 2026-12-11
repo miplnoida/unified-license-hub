@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { recordRegistrationUpload, registrationUploadFolder, signRegistrationFile } from '@/lib/registrationFileAccess';
 import type { DocumentMeta } from '@/hooks/useRegistrationForm';
 import Swal from 'sweetalert2';
+import { refuseSameDocumentReplacement } from '@/lib/documentReplacementName';
 import {
   DEFAULT_ALLOWED_EXTENSIONS,
   DEFAULT_ALLOWED_MIME_TYPES,
@@ -110,6 +111,11 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (existingDoc && replaceMode && await refuseSameDocumentReplacement(existingDoc.name, file.name)) {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
 
     if (getFileExtension(file.name) === '.webp' || normalizeMime(file.type) === 'image/webp') {
       toast.error(`Invalid file type. Allowed: ${effectiveAllowedExtensions.join(', ')}`);

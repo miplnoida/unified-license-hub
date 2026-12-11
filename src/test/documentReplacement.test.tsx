@@ -26,6 +26,27 @@ beforeEach(() => {
   mocks.detach.mockReturnValue({ data: [{ id: 'original' }], error: null });
 });
 describe('supporting document replacement', () => {
+  it.each(['Original.pdf', 'ORIGINAL.PDF', ' original.pdf '])('blocks the same replacement filename %s without uploading', async name => {
+    const replace = vi.fn();
+    render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);
+    fireEvent.change(screen.getByLabelText('Replacement file for Original.pdf'), {
+      target: { files: [new File(['different bytes'], name, { type: 'application/pdf' })] },
+    });
+    await waitFor(() => expect(mocks.confirm).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Replace Original.pdf' })).toBeEnabled());
+    expect(replace).not.toHaveBeenCalled();
+    expect(mocks.upload).not.toHaveBeenCalled();
+    expect(mocks.detach).not.toHaveBeenCalled();
+  });
+  it('allows a different filename after refusing the same filename', async () => {
+    const replace = vi.fn().mockResolvedValue(undefined);
+    render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);
+    const chooser = screen.getByLabelText('Replacement file for Original.pdf');
+    fireEvent.change(chooser, { target: { files: [new File(['original'], 'Original.pdf', { type: 'application/pdf' })] } });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Replace Original.pdf' })).toBeEnabled());
+    fireEvent.change(chooser, { target: { files: [file] } });
+    await waitFor(() => expect(replace).toHaveBeenCalledExactlyOnceWith(file));
+  });
   it.each(['documents', 'file_uploads'] as const)('uploads before detaching the exact own %s row', async source => {
     await replaceSupportingDocument(file, { ...attachment, source }, scope);
     expect(mocks.upload).toHaveBeenCalledWith(file, 'owner', 'application', 'application-1');

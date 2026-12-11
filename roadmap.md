@@ -1,5 +1,10 @@
 # Roadmap
 
+## Same-name supporting-document replacement (2026-12-11)
+- [x] Refuse a replacement matching the original filename, case-insensitively, with a warning; leave different-name replacement and permissions unchanged.
+- [x] 61 replacement/upload/registration regressions passed; browser checked same-name and uppercase rejection, original retained, Cancel and different-name replacement; preview build OK. Code-read audit covers shared application lists, Registration and Document Store (`.lovable/reviews/files/same-name-replacement-2026-12-11.md`).
+- [ ] Signed-in live replacement remains blocked pending an approved existing synthetic applicant session; do not modify genuine records.
+
 ## Duplicate supporting-document uploads (2026-12-11)
 - [x] Add one filename-based duplicate check to both supporting-document queues, checking caller-readable legacy, secure, form-field and current-version attachments on selection and immediately before upload; keep Replace separate and retain failed uploads for retry.
 - [x] 67 tests passed; browser checked existing PDF/DOCX rejection, unique staging, uppercase queue repeats and a mocked unique batch upload, with accessible desktop/mobile warnings and no runtime errors; preview build OK. Cross-app source audit: `.lovable/reviews/files/duplicate-supporting-documents-2026-12-11.md`.

@@ -16,6 +16,7 @@ import { secureDownload, secureDelete, getSignedUrl, replaceSecureUpload, valida
 import { useAuth } from '@/contexts/AuthContext';
 import { isUuid, uuidList } from '@/lib/idFilters';
 import { confirmFileRemoval } from '@/lib/confirmRowRemoval';
+import { refuseSameDocumentReplacement } from '@/lib/documentReplacementName';
 
 interface FileUpload {
   id: string;
@@ -159,6 +160,11 @@ export default function DocumentStore() {
   const handleReplaceSelected = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !replaceTarget || !user) return;
+
+    if (await refuseSameDocumentReplacement(replaceTarget.file_name, file.name)) {
+      e.target.value = '';
+      return;
+    }
 
     const validation = validateFile(file);
     if (!validation.valid) {
