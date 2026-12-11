@@ -7,6 +7,8 @@ import { formatDateOnly } from '@/lib/datetime';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
+import { ReplaceFileButton } from '@/components/shared/ReplaceFileButton';
+import { replaceSupportingDocument } from '@/lib/replaceSupportingDocument';
 
 interface Attachment {
   id: string;
@@ -59,6 +61,7 @@ export function AttachmentList({
   const { user } = useAuth();
   const [items, setItems] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,7 +108,7 @@ export function AttachmentList({
     return () => {
       cancelled = true;
     };
-  }, [entityType, entityId, includeFormFields]);
+  }, [entityType, entityId, includeFormFields, refresh]);
 
   /** Reads the file with the signed-in user's own rights on every click. */
   const loadFile = async (att: Attachment): Promise<Blob> => {
@@ -130,6 +133,16 @@ export function AttachmentList({
     if (!data?.length) throw new Error('The document could not be removed. Refresh and check your access.');
     setItems(current => current.filter(item => !(item.id === att.id && item.source === att.source)));
     toast.success('Document removed from this application.');
+  };
+
+  const replaceAttachment = async (att: Attachment, file: File) => {
+    if (!canRemove || !user) throw new Error('This application is not editable.');
+    try {
+      await replaceSupportingDocument(file, att, { userId: user.id, entityType, entityId });
+      toast.success('Document replaced. The new file is queued for security scanning.');
+    } finally {
+      setRefresh(value => value + 1);
+    }
   };
 
   if (loading) {
@@ -157,7 +170,7 @@ export function AttachmentList({
         {items.map(att => (
           <div
             key={`${att.source}-${att.id}`}
-            className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors"
+            className="flex flex-wrap items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors"
           >
             <File className="h-5 w-5 text-muted-foreground shrink-0" />
             <div className="flex-1 min-w-0">
@@ -180,7 +193,10 @@ export function AttachmentList({
               iconClassName="h-4 w-4"
             />
             {canRemove && user && att.uploaded_by === user.id && att.entity_type === entityType && (
-              <RemoveFileButton name={att.file_name} onRemove={() => removeAttachment(att)} />
+              <div className="flex shrink-0 items-center gap-1">
+                <ReplaceFileButton name={att.file_name} onReplace={file => replaceAttachment(att, file)} />
+                <RemoveFileButton name={att.file_name} onRemove={() => removeAttachment(att)} />
+              </div>
             )}
           </div>
         ))}

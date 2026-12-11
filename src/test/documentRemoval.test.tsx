@@ -96,6 +96,7 @@ describe('confirmation-backed document removal', () => {
     render(<AttachmentList entityType="application" entityId="app-1" />);
     await screen.findByRole('button', { name: 'Download Board minutes.DOCX' });
     expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Replace / })).toBeNull();
     expect(mocks.deleted).not.toHaveBeenCalled();
   });
 
@@ -104,6 +105,7 @@ describe('confirmation-backed document removal', () => {
     render(<AttachmentList entityType="application" entityId="app-1" canRemove />);
     await screen.findByRole('button', { name: 'Download Board minutes.DOCX' });
     expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Replace / })).toBeNull();
     expect(mocks.deleted).not.toHaveBeenCalled();
   });
 
@@ -112,6 +114,7 @@ describe('confirmation-backed document removal', () => {
     render(<AttachmentList entityType="application" entityId="app-1" canRemove includeFormFields />);
     await screen.findByRole('button', { name: 'Download Board minutes.DOCX' });
     expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Replace / })).toBeNull();
     expect(mocks.deleted).not.toHaveBeenCalled();
   });
 

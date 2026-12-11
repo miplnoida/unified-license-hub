@@ -1,5 +1,10 @@
 # Roadmap
 
+## Supporting-document replacement (2026-12-11)
+- [x] Add visible, confirmation-backed Replace to editable own supporting-document rows using the existing upload validation, scan queue and row permissions; preserve stored original bytes and read-only lists.
+- [x] 45 replacement/removal/file-action tests passed; browser control check confirms chooser, Cancel retains, confirmation updates once and no runtime errors; preview build OK. Shared list covers New Application Documents and review, Application Forms and Post-Licence Forms wherever existing workflow editability permits.
+- [ ] Signed-in replace → reload → review check blocked pending an approved existing synthetic applicant session; do not modify genuine application records.
+
 ## Confirmed document removal (2026-12-11)
 - [x] Add a shared confirmation-backed Remove action to editable supporting-document lists, form uploads, registration documents, payment proof and batch queues; preserve read-only/submitted screens and stored version history. Document Store deletion also asks first.
 - [x] 60 focused tests passed; browser checks of real shared controls and staged uploads passed on desktop/mobile (Cancel retains, confirmation removes, Office download preserved, no runtime errors); preview build OK.

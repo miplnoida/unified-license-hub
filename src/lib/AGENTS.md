@@ -1,5 +1,7 @@
 # src/lib
 
+- Supporting-document replacement uses `replaceSupportingDocument`: upload through the existing scan-queued transport before detaching the exact own attachment; never overwrite/delete stored bytes, and retain both rows on detachment refusal — so upload failure cannot lose the original or erase historical references.
+
 - Institution Web Users tab: `loadEntityWebUsers`/`webUserCreateOffer`; failed read ≠ empty list.
 - Correspondence drafts show only to their author (`readableMessages`/`ownDrafts`).
 - Stored rich text shown to another user renders only through `sanitizeMessageHtml` (allow-list); regex filtering is never the boundary.
