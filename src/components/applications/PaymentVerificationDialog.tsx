@@ -13,7 +13,7 @@ import { PaymentRemarksThread } from '@/components/payments/PaymentRemarksThread
 import { resolveApplicationFeeBreakdown, type ApplicationFeeLine } from '@/lib/applicationFeeBreakdown';
 import { getApplicationCategory, getApplicationCategoryLabel } from '@/lib/applicationCategory';
 import { downloadInvoiceForPayment } from '@/lib/invoice';
-import { formatDateTime } from '@/lib/datetime';
+import { formatDateTime, formatDateOnly } from '@/lib/datetime';
 import { applicationPaymentVerify } from '@/lib/applicationLifecycleGovernedOps';
 import type { PaymentIssue } from '@/lib/paymentIssues';
 import { confirmPaymentApproval } from '@/lib/confirmPaymentApproval';
@@ -289,13 +289,13 @@ export function PaymentVerificationDialog({
               {payment.created_at && (
                 <div>
                   <p className="text-muted-foreground text-xs">Payment Date</p>
-                  <p className="text-sm">{new Date(payment.created_at).toLocaleDateString()}</p>
+                  <p className="text-sm">{formatDateOnly(payment.created_at)}</p>
                 </div>
               )}
               {payment.paid_at && (
                 <div>
                   <p className="text-muted-foreground text-xs">Paid At</p>
-                  <p className="text-sm">{new Date(payment.paid_at).toLocaleString()}</p>
+                  <p className="text-sm">{formatDateTime(payment.paid_at)}</p>
                 </div>
               )}
             </div>

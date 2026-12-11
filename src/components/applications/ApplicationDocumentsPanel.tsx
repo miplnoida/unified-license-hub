@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 /**
  * Canonical application documents list.
  *
@@ -135,7 +136,7 @@ export function ApplicationDocumentsPanel({
                 {doc.createdAt && (
                   <>
                     <span>·</span>
-                    <span>{new Date(doc.createdAt).toLocaleDateString()}</span>
+                    <span>{formatDateOnly(doc.createdAt)}</span>
                   </>
                 )}
               </div>

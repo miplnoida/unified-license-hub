@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/datetime';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchProfileName } from '@/lib/profileNames';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -384,7 +385,7 @@ export function DecisionReadySummary({
                     )}
                     {assessment.generated_at && (
                       <p className="text-[11px] text-muted-foreground">
-                        Generated: {new Date(assessment.generated_at).toLocaleString()}
+                        Generated: {formatDateTime(assessment.generated_at)}
                       </p>
                     )}
                   </div>

@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 /**
  * Decision Letter & License Certificate Preview
  *
@@ -74,7 +75,7 @@ const OUTCOMES: Array<{ value: string; label: string; templateCode: string; cert
 ];
 
 const fmtDate = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : '—';
+  formatDateOnly(iso);
 
 export function DecisionDocumentPreview({
   applicationId,

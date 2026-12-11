@@ -1,5 +1,10 @@
 # Roadmap
 
+## Consistent application dates (2026-12-11)
+- [x] Standardize date entry, table dates and application review/display to yyyy-mm-dd without changing saved values.
+- [x] 35 date/form/review regressions passed; preview build OK. Browser component checks show matching entry/review dates in US/UK locales and Los Angeles/Kolkata timezones, with no runtime errors.
+- [ ] Signed-in applicant journey blocked: browser redirects to sign-in; no existing authorised synthetic applicant session available. No saved records changed.
+
 ## Application View mode (2026-12-11)
 - [x] Rename applicant action to Edit; keep submitted-edit approval unchanged.
 - [x] Make applicant detail/View read-only, including withdrawal, uploads, payment, RFI responses, correspondence and submission.

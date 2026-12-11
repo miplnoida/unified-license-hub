@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 import { useState } from 'react';
 import {
   Dialog,
@@ -227,7 +228,7 @@ export function RaiseRfiDialog({
             _entity_type: 'application',
             _entity_id: applicationId,
             _title: 'Information requested on your application',
-            _message: `${items.length} question${items.length === 1 ? '' : 's'} raised${appNumber ? ` on ${appNumber}` : ''}${dueAtIso ? ` — due ${new Date(dueAtIso).toLocaleDateString()}` : ''}.${summary.trim() ? ` ${summary.trim()}` : ''}`,
+            _message: `${items.length} question${items.length === 1 ? '' : 's'} raised${appNumber ? ` on ${appNumber}` : ''}${dueAtIso ? ` — due ${formatDateOnly(dueAtIso)}` : ''}.${summary.trim() ? ` ${summary.trim()}` : ''}`,
             _type: 'rfi',
             _route: deepLink,
           });

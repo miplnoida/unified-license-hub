@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 /**
  * Shared render helpers for issued decision documents (LIC-DEC-002).
  *
@@ -32,9 +33,7 @@ export const escapeHtml = (s: string) =>
     .replace(/"/g, '&quot;');
 
 export const formatCertificateDate = (value?: string | null) =>
-  value
-    ? new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-    : '—';
+  formatDateOnly(value);
 
 /**
  * Certificate-specific rendered content. Deterministic for a given input so

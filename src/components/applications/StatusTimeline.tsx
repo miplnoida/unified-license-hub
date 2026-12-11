@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/datetime';
 import { APPLICATION_STATUS_LABELS, APPLICATION_STATUS_FLOW, ApplicationStatus } from '@/types/platform';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -87,7 +88,7 @@ export function StatusTimeline({ currentStatus, events, showActivityLog = true }
                         {event.action.replace(/_/g, ' ')}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {new Date(event.created_at).toLocaleString()}
+                        {formatDateTime(event.created_at)}
                       </span>
                     </div>
                     {event.actor_email && (

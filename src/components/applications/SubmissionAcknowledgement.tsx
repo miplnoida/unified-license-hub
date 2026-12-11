@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/datetime';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,8 +45,8 @@ export function SubmissionAcknowledgement({
 
   const submittedLabel =
     submittedAt
-      ? new Date(submittedAt).toLocaleString()
-      : new Date().toLocaleString();
+      ? formatDateTime(submittedAt)
+      : formatDateTime(new Date());
 
   const handleDownload = () => {
     if (onDownload) onDownload();

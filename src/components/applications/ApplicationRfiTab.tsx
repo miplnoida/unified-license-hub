@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
@@ -247,7 +248,7 @@ function RfiCard({
                 <Badge className={statusBadge[rfi.status] || ''}>{rfi.status}</Badge>
                 {rfi.due_at && (
                   <span className="text-xs text-muted-foreground">
-                    Due {new Date(rfi.due_at).toLocaleDateString()}
+                    Due {formatDateOnly(rfi.due_at)}
                   </span>
                 )}
                 <span className="text-xs text-muted-foreground ml-auto">
@@ -438,7 +439,7 @@ function RfiItemRow({
             </Badge>
             {item.item_due_at && (
               <span className="text-xs text-muted-foreground">
-                Due {new Date(item.item_due_at).toLocaleDateString()}
+                Due {formatDateOnly(item.item_due_at)}
               </span>
             )}
           </div>

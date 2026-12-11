@@ -10,20 +10,15 @@
 
 export const DATE_TIME_PLACEHOLDER = '—';
 
-const DATE_TIME_FMT = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
+const TIME_FMT = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
   minute: '2-digit',
   hour12: true,
 });
 
-const DATE_FMT = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-});
+function localDateLabel(d: Date): string {
+  return `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function toDate(value: string | number | Date | null | undefined): Date | null {
   if (value === null || value === undefined || value === '') return null;
@@ -31,7 +26,7 @@ function toDate(value: string | number | Date | null | undefined): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** `08 Aug 2026, 12:34 pm` — event timestamps. Falls back to `—`. */
+/** `2026-08-08, 12:34 pm` — event timestamps, in the viewer's timezone. */
 export function formatDateTime(
   value: string | number | Date | null | undefined,
   placeholder: string = DATE_TIME_PLACEHOLDER,
@@ -39,21 +34,25 @@ export function formatDateTime(
   const d = toDate(value);
   if (!d) return placeholder;
   try {
-    return DATE_TIME_FMT.format(d);
+    return `${localDateLabel(d)}, ${TIME_FMT.format(d)}`;
   } catch {
     return placeholder;
   }
 }
 
-/** `08 Aug 2026` — date-only business values. Falls back to `—`. */
+/** `2026-08-08` — calendar dates never shift with the viewer's timezone. */
 export function formatDateOnly(
   value: string | number | Date | null | undefined,
   placeholder: string = DATE_TIME_PLACEHOLDER,
 ): string {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const d = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value ? value : placeholder;
+  }
   const d = toDate(value);
   if (!d) return placeholder;
   try {
-    return DATE_FMT.format(d);
+    return localDateLabel(d);
   } catch {
     return placeholder;
   }

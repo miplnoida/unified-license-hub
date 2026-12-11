@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 import { formatBaseMoney } from '@/lib/money';
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -180,7 +181,7 @@ export function ConsolidatedCaseTab({ applicationId, applicantId, hiddenSections
                 <div className="flex-1 text-sm">{formatTaxonomyLabel(a.license_type)}</div>
                 <Badge variant="outline" className="text-xs">{a.status}</Badge>
                 <span className="text-xs text-muted-foreground">
-                  {new Date(a.created_at).toLocaleDateString()}
+                  {formatDateOnly(a.created_at)}
                 </span>
               </RowLink>
             ))}
@@ -201,7 +202,7 @@ export function ConsolidatedCaseTab({ applicationId, applicantId, hiddenSections
                 <div className="flex-1 text-sm">{formatTaxonomyLabel(l.license_type)}</div>
                 <Badge variant="outline" className="text-xs">{l.status}</Badge>
                 <span className="text-xs text-muted-foreground">
-                  {l.valid_until ? `until ${new Date(l.valid_until).toLocaleDateString()}` : '—'}
+                  {l.valid_until ? `until ${formatDateOnly(l.valid_until)}` : '—'}
                 </span>
               </RowLink>
             ))}
@@ -271,7 +272,7 @@ export function ConsolidatedCaseTab({ applicationId, applicantId, hiddenSections
                 </div>
                 <Badge variant="outline" className="text-xs">{r.status_label ?? r.status}</Badge>
                 <span className="text-xs text-muted-foreground">
-                  {r.due_date ? `due ${new Date(r.due_date).toLocaleDateString()}` : '—'}
+                  {r.due_date ? `due ${formatDateOnly(r.due_date)}` : '—'}
                 </span>
               </Link>
             ))}

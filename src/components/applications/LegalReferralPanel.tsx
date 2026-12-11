@@ -1,3 +1,4 @@
+import { formatDateOnly, formatDateTime } from '@/lib/datetime';
 /**
  * Legal / specialist referral lifecycle panel (FRD 6.3).
  *
@@ -192,7 +193,7 @@ export function LegalReferralPanel({
                     </Badge>
                   )}
                   <span className="text-xs text-muted-foreground ml-auto">
-                    Raised {new Date(r.requested_at).toLocaleString()} by {staffName(r.referred_by)}
+                    Raised {formatDateTime(r.requested_at)} by {staffName(r.referred_by)}
                   </span>
                 </div>
 
@@ -202,14 +203,14 @@ export function LegalReferralPanel({
                   <span>Assigned to: {staffName(r.referred_to)}</span>
                   <span className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    Due: {r.due_at ? new Date(r.due_at).toLocaleDateString() : 'Not set'}
+                    Due: {r.due_at ? formatDateOnly(r.due_at) : 'Not set'}
                   </span>
                   <span>Opinions recorded: {opinions.length}</span>
                 </div>
 
                 {r.returned_at && (
                   <p className="text-xs text-muted-foreground">
-                    Returned {new Date(r.returned_at).toLocaleString()} by {staffName(r.returned_by)}
+                    Returned {formatDateTime(r.returned_at)} by {staffName(r.returned_by)}
                   </p>
                 )}
                 {r.completion_notes && (

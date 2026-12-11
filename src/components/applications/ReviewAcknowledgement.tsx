@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -76,7 +77,7 @@ export function ReviewAcknowledgement({
   const [ticked, setAcknowledged] = useState(false);
   const acknowledged = alreadyAcknowledged || ticked;
   const acceptedOn = alreadyAcknowledged && acknowledgedAt && !Number.isNaN(Date.parse(acknowledgedAt))
-    ? new Date(acknowledgedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+    ? formatDateOnly(acknowledgedAt)
     : null;
 
   const isDisplayOnlyReviewField = (field: ReviewField) => {

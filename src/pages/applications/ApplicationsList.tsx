@@ -1138,7 +1138,7 @@ export default function ApplicationsList() {
                           {evt.action.replace(/_/g, ' ')}
                         </Badge>
                         <span className="text-[10px] text-muted-foreground">
-                          {new Date(evt.created_at).toLocaleString()}
+                          {formatDateTime(evt.created_at)}
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5">by {evt.actor_name || evt.actor_email}</p>

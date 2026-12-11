@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/datetime';
 import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -147,7 +148,7 @@ export function TwinPeaksPanel({ applicationId }: Props) {
                 ) : null}
                 {c?.recorded_at && (
                   <div className="text-xs text-muted-foreground">
-                    Recorded {new Date(c.recorded_at).toLocaleString()}
+                    Recorded {formatDateTime(c.recorded_at)}
                   </div>
                 )}
                 <Button
@@ -216,7 +217,7 @@ export function TwinPeaksPanel({ applicationId }: Props) {
               <div className="flex items-center gap-2">
                 <Badge variant={d.status === 'open' ? 'destructive' : 'secondary'}>{d.status}</Badge>
                 <span className="text-xs text-muted-foreground">
-                  Raised {new Date(d.raised_at).toLocaleString()}
+                  Raised {formatDateTime(d.raised_at)}
                 </span>
               </div>
               <div className="text-sm">{d.description}</div>

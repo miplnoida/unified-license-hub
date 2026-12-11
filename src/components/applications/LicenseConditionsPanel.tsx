@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -185,7 +186,7 @@ export function LicenseConditionsPanel({ licenseId, applicationId, isInternal }:
                       <Badge className={`text-xs ${STATUS_COLORS[c.status] || ''}`}>{c.status.replace('_', ' ')}</Badge>
                       {c.due_date && (
                         <span className="text-xs text-muted-foreground">
-                          Due {new Date(c.due_date).toLocaleDateString()}
+                          Due {formatDateOnly(c.due_date)}
                         </span>
                       )}
                       {c.monitoring_owner && (

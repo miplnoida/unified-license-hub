@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/datetime';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -231,7 +232,7 @@ export function LegalComplianceNotesSection({
                     Concern{n.concern_severity ? ` · ${SEVERITY_LABELS[n.concern_severity]}` : ''}
                   </Badge>
                 )}
-                <span className="text-muted-foreground ml-auto">{new Date(n.created_at).toLocaleString()}</span>
+                <span className="text-muted-foreground ml-auto">{formatDateTime(n.created_at)}</span>
               </div>
               <p className="whitespace-pre-wrap">{n.note_text}</p>
               {n.recommended_conditions && (
