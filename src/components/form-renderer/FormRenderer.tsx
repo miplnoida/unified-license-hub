@@ -45,7 +45,7 @@ import { seriesColumn, seriesStarterRows, tableAnswerError } from '@/lib/tableAn
 import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
 import { formDocumentKind } from '@/lib/formDocumentPresentation';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
-import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockMinusKey } from '@/lib/numberSign';
+import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
   licensing: 'can_submit',
@@ -988,7 +988,8 @@ export function FormRenderer({
             type="number"
             step={field.type === 'decimal' ? '0.01' : '1'}
             min={allowsNegativeNumber(field) ? field.validation?.min : Math.max(0, field.validation?.min ?? 0)}
-            onKeyDown={allowsNegativeNumber(field) ? undefined : blockMinusKey}
+            onKeyDown={blockSignKeys(allowsNegativeNumber(field))}
+            onPaste={blockSignPaste(allowsNegativeNumber(field))}
             value={val}
             onChange={e => {
               const raw = e.target.value;
@@ -1386,7 +1387,8 @@ export function FormRenderer({
                             placeholder={col.type === 'number' ? 'Number' : undefined}
                             aria-label={`${col.label} (row ${rowIdx + 1})`}
                             min={col.type === 'number' ? (allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? col.validation?.min : Math.max(0, col.validation?.min ?? 0)) : undefined}
-                            onKeyDown={col.type === 'number' && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? blockMinusKey : undefined}
+                            onKeyDown={col.type === 'number' ? blockSignKeys(allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) : undefined}
+                            onPaste={col.type === 'number' ? blockSignPaste(allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) : undefined}
                             max={col.type === 'number' ? col.validation?.max : undefined}
                             minLength={col.type === 'text' ? col.validation?.minLength : undefined}
                             maxLength={col.type === 'text' ? registrationMaxLength({ type: 'text', label: col.label, validation: col.validation }) : undefined}

@@ -27,7 +27,7 @@ import { validateFile, ACCEPT_STRING } from '@/lib/secureFileUpload';
 import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/components/registration/AttachmentDisplay';
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
-import { allowsNegativeNumber, blockMinusKey } from '@/lib/numberSign';
+import { allowsNegativeNumber, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
 import { phoneCountryKey, passwordError } from '@/lib/registrationCredentials';
 import { CountryTelephoneInput } from './CountryTelephoneInput';
 import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
@@ -511,7 +511,8 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
         <Input
           type="number"
           min={allowsNegativeNumber(field) ? undefined : 0}
-          onKeyDown={allowsNegativeNumber(field) ? undefined : blockMinusKey}
+          onKeyDown={blockSignKeys(allowsNegativeNumber(field))}
+          onPaste={blockSignPaste(allowsNegativeNumber(field))}
           value={strValue}
           onChange={e => {
             const raw = e.target.value;

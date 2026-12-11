@@ -57,3 +57,27 @@ export function stripLeadingMinus(text: string): string {
 export function blockMinusKey(e: { key: string; preventDefault: () => void }) {
   if (e.key === '-' || e.key === 'Subtract') e.preventDefault();
 }
+
+/**
+ * Key handler for number inputs: the plus sign is never accepted, and the
+ * minus sign only where the field accepts negative values.
+ */
+export function blockSignKeys(allowNegative: boolean) {
+  return (e: { key: string; preventDefault: () => void }) => {
+    if (e.key === '+' || e.key === 'Add') { e.preventDefault(); return; }
+    if (!allowNegative) blockMinusKey(e);
+  };
+}
+
+/** True when pasted text carries a sign the number input refuses. */
+export function pastedSignRefused(text: string, allowNegative: boolean): boolean {
+  if (text.includes('+')) return true;
+  return !allowNegative && text.includes('-');
+}
+
+/** Paste handler matching `blockSignKeys`. */
+export function blockSignPaste(allowNegative: boolean) {
+  return (e: { clipboardData: { getData: (t: string) => string }; preventDefault: () => void }) => {
+    if (pastedSignRefused(e.clipboardData.getData('text'), allowNegative)) e.preventDefault();
+  };
+}
