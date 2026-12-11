@@ -49,3 +49,5 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [ ] Finance menu, labels and filter not yet seen in a signed-in staff browser session.
 
 - [ ] File-review rule (Word/Excel download only; others Preview + Download): built and checked with real files in the browser on the shared control and submitted-answers rows; signed-in upload → submit → staff review and an older submission still to be walked through with approved QA sessions (`.lovable/reviews/files/file-review-rule-2026-12-11.md`).
+
+- [ ] Unfinished-application warning on New Application: built as a screen check with tests; signed-in check on the live screen and optional server-side refusal (needs database change approval) still open.

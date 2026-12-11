@@ -24,6 +24,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { logAudit } from '@/hooks/useAuditLog';
 import { applicationDraftSave, applicationClassificationUpdate } from '@/lib/applicationGovernedOps';
 import { toast } from 'sonner';
+import Swal from 'sweetalert2';
+import {
+  applicationStartDecision, findUnfinishedApplication, EXISTING_APPLICATION_MESSAGE, EXISTING_APPLICATION_TITLE,
+  UNFINISHED_APPLICATION_STATUSES, type OwnApplicationSummary,
+} from '@/lib/applicationStartGuard';
 import { getApplicationStatusLabel, isApplicationEditable, isUnderRegulatorReview, markApplicationInProgressIfDraft, normalizeApplicationStatus } from '@/lib/applicationStatus';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, FileText, Upload, Loader2,
@@ -1233,6 +1238,25 @@ function NewApplicationWizard() {
   // This prevents network round-trips and re-renders that caused the page to flicker
   // while the user was still picking their category.
 
+  // Tells the applicant an unfinished application already exists for the selection; a second
+  // one is never created. They may open the existing application from the alert.
+  const warnExistingApplication = async (existingId: string) => {
+    const choice = await Swal.fire({
+      title: EXISTING_APPLICATION_TITLE,
+      text: EXISTING_APPLICATION_MESSAGE,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Open existing application',
+      cancelButtonText: 'Close',
+      reverseButtons: true,
+    });
+    if (choice.isConfirmed) {
+      hasHydratedRef.current = false;
+      hasUserInteractedRef.current = false;
+      navigate(`/applications/${existingId}/continue?draft=${existingId}&mode=continue`, { replace: true });
+    }
+  };
+
   const handleProceedToForms = async () => {
     if (!selectedCategory) {
       toast.error('Please select all fields');
@@ -1275,33 +1299,58 @@ function NewApplicationWizard() {
 
       // If we got a structured business response, use it even if an
       // accompanying error was reported (defensive).
-      if (!guard.action && guardErr) {
+      const startDecision = applicationStartDecision(guard, applicationId, !!guardErr);
+
+      if (startDecision === 'check_failed') {
         // Genuine technical failure — log raw error for developers.
-         
         console.error('[apply_application_guard] technical error:', guardErr);
         toast.error('Could not verify existing applications. Please try again.');
         return;
       }
 
-      if (guard.action === 'continue_draft' && guard.application_id && guard.application_id !== applicationId) {
-        toast.info(guard.message || 'Continuing your existing draft for this selection.');
-        hasHydratedRef.current = false;
-        hasUserInteractedRef.current = false;
-        navigate(`/applications/${guard.application_id}/continue?draft=${guard.application_id}&mode=continue`, { replace: true });
+      if (startDecision === 'existing_in_progress') {
+        // An unfinished application already exists for this selection: never create a second
+        // one. The applicant is told, and may open the existing application from here.
+        await warnExistingApplication(guard.application_id!);
         return;
       }
-      if (guard.action === 'redirect_payment' && guard.application_id) {
+      if (startDecision === 'pending_payment') {
         toast.error(guard.message || 'Please complete payment for your existing application first.');
         navigate(`/applications/${guard.application_id}`);
         return;
       }
-      if (guard.action === 'block') {
+      if (startDecision === 'blocked') {
         const msg = guard.message || 'You already have an active application for this sector, sub-sector, and category. You cannot start a new application until the existing application is finalized.';
         setReappBlocked(true);
         setSectorBlockMessage(msg);
         setBlockedCode(guard.code || null);
         setBlockedExistingAppId(guard.application_id || null);
         toast.error(msg);
+        return;
+      }
+    }
+
+    // An unfinished application of the applicant's own for exactly this sector, sub-sector and
+    // category stops a second one from being created (the applicant's own rows only). Skipped
+    // while continuing an application that is already open, so resuming is never blocked.
+    if (user && !applicationId) {
+      const { data: ownRows, error: ownErr } = await (supabase as any)
+        .from('applications')
+        .select('id, status, sector_id:data->>sector_id, sub_sector_id:data->>sub_sector_id, category_id:data->>category_id, service_id:data->>service_id')
+        .eq('applicant_id', user.id)
+        .in('status', [...UNFINISHED_APPLICATION_STATUSES]);
+      if (ownErr) {
+        console.error('[new application] own applications check failed:', ownErr);
+        toast.error('Could not verify existing applications. Please try again.');
+        return;
+      }
+      const unfinished = findUnfinishedApplication(
+        (ownRows || []) as OwnApplicationSummary[],
+        { sectorId: selectedSector, subSectorId: selectedSubSector || null, categoryId: selectedCategory || null },
+        applicationId,
+      );
+      if (unfinished) {
+        await warnExistingApplication(unfinished.id);
         return;
       }
     }
