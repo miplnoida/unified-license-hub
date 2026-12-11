@@ -1,5 +1,10 @@
 # Roadmap
 
+## Duplicate supporting-document uploads (2026-12-11)
+- [x] Add one filename-based duplicate check to both supporting-document queues, checking caller-readable legacy, secure, form-field and current-version attachments on selection and immediately before upload; keep Replace separate and retain failed uploads for retry.
+- [x] 67 tests passed; browser checked existing PDF/DOCX rejection, unique staging, uppercase queue repeats and a mocked unique batch upload, with accessible desktop/mobile warnings and no runtime errors; preview build OK. Cross-app source audit: `.lovable/reviews/files/duplicate-supporting-documents-2026-12-11.md`.
+- [ ] Signed-in live application verification needs an approved existing synthetic applicant session; do not modify genuine records.
+
 ## Supporting-document replacement (2026-12-11)
 - [x] Add visible, confirmation-backed Replace to editable own supporting-document rows using the existing upload validation, scan queue and row permissions; preserve stored original bytes and read-only lists.
 - [x] 45 replacement/removal/file-action tests passed; browser control check confirms chooser, Cancel retains, confirmation updates once and no runtime errors; preview build OK. Shared list covers New Application Documents and review, Application Forms and Post-Licence Forms wherever existing workflow editability permits.

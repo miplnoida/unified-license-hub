@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { validateFile, ACCEPT_STRING } from '@/lib/secureFileUpload';
 import { toast } from 'sonner';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
+import { checkSupportingDocumentDuplicates, duplicateDocumentWarning } from '@/lib/supportingDocumentDuplicates';
 
 export type BatchDocumentType = {
   value: string;
@@ -73,11 +74,22 @@ export function BatchDocumentUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const [staged, setStaged] = useState<StagedFile[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const selecting = useRef(false);
+  const [warning, setWarning] = useState('');
 
-  const addFiles = (files: FileList | null) => {
-    if (!files) return;
+  const addFiles = async (files: FileList | null) => {
+    if (!files || selecting.current || uploading) return;
+    const selected = Array.from(files);
+    if (inputRef.current) inputRef.current.value = '';
+    selecting.current = true;
+    setChecking(true);
+    setWarning('');
+    try {
+    const { accepted, duplicates } = await checkSupportingDocumentDuplicates(selected, entityType, entityId, staged.map(item => item.file.name));
+    if (duplicates.length) setWarning(duplicateDocumentWarning(duplicates));
     const next: StagedFile[] = [];
-    Array.from(files).forEach((file) => {
+    accepted.forEach((file) => {
       const v = validateFile(file);
       next.push({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -89,7 +101,11 @@ export function BatchDocumentUpload({
       });
     });
     setStaged((prev) => [...prev, ...next]);
-    if (inputRef.current) inputRef.current.value = '';
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to check existing documents.';
+      setWarning(message);
+      toast.error(message);
+    } finally { selecting.current = false; setChecking(false); }
   };
 
   const patch = (id: string, changes: Partial<StagedFile>) =>
@@ -100,11 +116,15 @@ export function BatchDocumentUpload({
   const canUpload = staged.length > 0 && staged.every((s) => !s.error && s.docType);
 
   const uploadAll = async () => {
-    if (!canUpload || uploading) return;
+    if (!canUpload || uploading || selecting.current) return;
     setUploading(true);
     const results: BatchUploadResult[] = [];
     try {
-      for (const item of staged) {
+      const { accepted, duplicates } = await checkSupportingDocumentDuplicates(staged.map(item => item.file), entityType, entityId);
+      if (duplicates.length) setWarning(duplicateDocumentWarning(duplicates));
+      const allowed = new Set(accepted);
+      setStaged(previous => previous.filter(item => allowed.has(item.file)));
+      for (const item of staged.filter(item => allowed.has(item.file))) {
         const ext = '.' + item.file.name.split('.').pop()?.toLowerCase();
         const sanitized = item.file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const filePath = `${userId}/${entityType}/${entityId || 'general'}/${Date.now()}-${sanitized}`;
@@ -153,12 +173,17 @@ export function BatchDocumentUpload({
           confidential: item.confidential,
         });
       }
-      toast.success(`Uploaded ${results.length} document${results.length === 1 ? '' : 's'}`);
-      setStaged([]);
-      onUploaded?.(results);
-    } catch (e: any) {
-      toast.error(e.message || 'Batch upload failed');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Batch upload failed';
+      setWarning(message);
+      toast.error(message);
     } finally {
+      if (results.length) {
+        const completed = new Set(results.map(result => result.fileName));
+        setStaged(previous => previous.filter(item => !completed.has(item.file.name)));
+        toast.success(`Uploaded ${results.length} document${results.length === 1 ? '' : 's'}`);
+        onUploaded?.(results);
+      }
       setUploading(false);
     }
   };
@@ -177,17 +202,18 @@ export function BatchDocumentUpload({
             multiple
             accept={ACCEPT_STRING}
             className="hidden"
-            onChange={(e) => addFiles(e.target.files)}
+            aria-label="Select batch supporting documents"
+            onChange={(e) => void addFiles(e.target.files)}
           />
           <Button data-rbac="settings.edit"
             variant="outline"
             type="button"
             onClick={() => inputRef.current?.click()}
-            disabled={uploading}
+            disabled={uploading || checking}
           >
             <Plus className="mr-2 h-4 w-4" /> Add files
           </Button>
-          <Button data-rbac="settings.edit" type="button" onClick={uploadAll} disabled={!canUpload || uploading}>
+          <Button data-rbac="settings.edit" type="button" onClick={uploadAll} disabled={!canUpload || uploading || checking}>
             {uploading ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
@@ -197,6 +223,8 @@ export function BatchDocumentUpload({
           </Button>
         </div>
       </div>
+
+      {warning && <p role="alert" className="text-sm text-destructive">{warning}</p>}
 
       {staged.length === 0 ? (
         <div className="text-sm text-muted-foreground border border-dashed rounded-md p-6 text-center">
@@ -233,6 +261,7 @@ export function BatchDocumentUpload({
                       value={s.docType}
                       onValueChange={(v) => patch(s.id, { docType: v })}
                       disabled={uploading}
+                      aria-label={`Document type for ${s.file.name}`}
                     >
                       <SelectTrigger className="h-9">
                         <SelectValue />
@@ -253,6 +282,7 @@ export function BatchDocumentUpload({
                       placeholder="Optional description"
                       disabled={uploading}
                       className="h-9"
+                      aria-label={`Description for ${s.file.name}`}
                     />
                   </TableCell>
                   <TableCell className="text-center">
@@ -260,6 +290,7 @@ export function BatchDocumentUpload({
                       checked={s.confidential}
                       onCheckedChange={(c) => patch(s.id, { confidential: !!c })}
                       disabled={uploading}
+                      aria-label={`Confidential ${s.file.name}`}
                     />
                   </TableCell>
                   <TableCell>

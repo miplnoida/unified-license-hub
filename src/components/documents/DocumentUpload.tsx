@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Upload, Loader2, ShieldCheck, Plus, FileText } from 'lucide-react';
 import { secureUpload, validateFile, ACCEPT_STRING, MAX_FILE_SIZE } from '@/lib/secureFileUpload';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
+import { checkSupportingDocumentDuplicates, duplicateDocumentWarning } from '@/lib/supportingDocumentDuplicates';
 
 interface DocumentUploadProps {
   entityType: string;
@@ -17,13 +18,23 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const selecting = useRef(false);
+  const [checking, setChecking] = useState(false);
+  const [warning, setWarning] = useState('');
 
-  const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    if (!files.length) return;
+    e.target.value = '';
+    if (!files.length || selecting.current || uploading) return;
+    selecting.current = true;
+    setChecking(true);
+    setWarning('');
+    try {
+    const { accepted, duplicates } = await checkSupportingDocumentDuplicates(files, entityType, entityId, stagedFiles.map(file => file.name));
+    if (duplicates.length) setWarning(duplicateDocumentWarning(duplicates));
 
     const validFiles: File[] = [];
-    for (const file of files) {
+    for (const file of accepted) {
       const validation = validateFile(file);
       if (!validation.valid) {
         toast.error(`${file.name}: ${validation.error}`);
@@ -33,7 +44,10 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
     }
 
     setStagedFiles(prev => [...prev, ...validFiles]);
-    if (fileRef.current) fileRef.current.value = '';
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to check existing documents.';
+      setWarning(message); toast.error(message);
+    } finally { selecting.current = false; setChecking(false); }
   };
 
   const removeFile = (index: number) => {
@@ -41,26 +55,35 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
   };
 
   const handleUploadAll = async () => {
-    if (!user || stagedFiles.length === 0) return;
+    if (!user || stagedFiles.length === 0 || uploading || selecting.current) return;
     setUploading(true);
 
     let successCount = 0;
-    for (const file of stagedFiles) {
+    try {
+    const { accepted, duplicates } = await checkSupportingDocumentDuplicates(stagedFiles, entityType, entityId);
+    if (duplicates.length) setWarning(duplicateDocumentWarning(duplicates));
+    setStagedFiles(accepted);
+    for (const file of accepted) {
       const result = await secureUpload(file, user.id, entityType, entityId);
       if (result.success) {
         successCount++;
+        setStagedFiles(previous => previous.filter(item => item !== file));
       } else {
         toast.error(`Failed to upload ${file.name}: ${result.error}`);
       }
     }
 
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to check existing documents.';
+      setWarning(message); toast.error(message);
+    } finally {
     if (successCount > 0) {
       toast.success(`${successCount} document${successCount > 1 ? 's' : ''} uploaded securely`);
       onUploaded();
     }
 
-    setStagedFiles([]);
     setUploading(false);
+    }
   };
 
   const formatSize = (bytes: number) => {
@@ -75,10 +98,13 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
         ref={fileRef}
         type="file"
         className="hidden"
-        onChange={handleFilesSelected}
+        onChange={event => void handleFilesSelected(event)}
+        aria-label="Select supporting documents"
         accept={ACCEPT_STRING}
         multiple
       />
+
+      {warning && <p role="alert" className="text-sm text-destructive">{warning}</p>}
 
       {/* Staged files list */}
       {stagedFiles.length > 0 && (
@@ -101,14 +127,14 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
           variant="outline"
           size="sm"
           onClick={() => fileRef.current?.click()}
-          disabled={uploading}
+          disabled={uploading || checking}
         >
           <Plus className="h-4 w-4 mr-1" />
           {stagedFiles.length > 0 ? 'Add More' : 'Add Document'}
         </Button>
 
         {stagedFiles.length > 0 && (
-          <Button data-rbac="settings.edit" size="sm" onClick={handleUploadAll} disabled={uploading}>
+          <Button data-rbac="settings.edit" size="sm" onClick={handleUploadAll} disabled={uploading || checking}>
             {uploading ? (
               <><Loader2 className="h-4 w-4 mr-1 animate-spin" />Uploading {stagedFiles.length} file{stagedFiles.length > 1 ? 's' : ''}...</>
             ) : (
