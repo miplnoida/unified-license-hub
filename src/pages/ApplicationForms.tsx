@@ -16,7 +16,7 @@ import { ApplicationReviewBuilder } from '@/components/applications/ApplicationR
 import { useReviewSettings } from '@/hooks/useReviewSettings';
 import { AttachmentList } from '@/components/shared/AttachmentList';
 import { ApplicantFormRequirementsPanel } from '@/components/applications/ApplicantFormRequirementsPanel';
-import { markApplicationInProgressIfDraft, isUnderRegulatorReview } from '@/lib/applicationStatus';
+import { markApplicationInProgressIfDraft, isUnderRegulatorReview, isApplicationEditable } from '@/lib/applicationStatus';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, FileText, Loader2,
   ClipboardList, Clock, PlayCircle, Send,
@@ -453,6 +453,7 @@ export default function ApplicationForms() {
                 entityType="application"
                 entityId={applicationId}
                 includeFormFields
+                canRemove={!!user && appData?.applicant_id === user.id && isApplicationEditable(appData?.status) && !isUnderRegulatorReview(appData)}
                 emptyText="No documents uploaded yet. Documents you attach inside form fields will appear here."
               />
             </CardContent>

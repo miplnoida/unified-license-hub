@@ -6,10 +6,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { FileUp, Loader2, Plus, Trash2 } from 'lucide-react';
+import { FileUp, Loader2, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { validateFile, ACCEPT_STRING } from '@/lib/secureFileUpload';
 import { toast } from 'sonner';
+import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 
 export type BatchDocumentType = {
   value: string;
@@ -262,15 +263,7 @@ export function BatchDocumentUpload({
                     />
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      type="button"
-                      onClick={() => remove(s.id)}
-                      disabled={uploading}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <RemoveFileButton name={s.file.name} onRemove={() => remove(s.id)} disabled={uploading} />
                   </TableCell>
                 </TableRow>
               ))}

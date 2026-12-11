@@ -1,8 +1,9 @@
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
+import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 import { useEffect, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Upload, FileText, Trash2, AlertCircle, Image, File, Eye, Download, RefreshCw } from 'lucide-react';
+import { Upload, FileText, AlertCircle, Image, File, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { recordRegistrationUpload, registrationUploadFolder, signRegistrationFile } from '@/lib/registrationFileAccess';
@@ -176,18 +177,6 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
   };
 
   const handleRemove = async (doc: DocumentMeta) => {
-    const result = await Swal.fire({
-      title: 'Remove this document?',
-      text: doc.name,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Remove',
-      confirmButtonColor: '#dc2626',
-    });
-    if (!result.isConfirmed) return;
-    try {
-      await supabase.storage.from('secure-documents').remove([doc.path]);
-    } catch { /* intentionally ignored */ }
     onRemoveDocument(doc.id);
     setReplaceMode(false);
     toast.info(`${doc.name} removed`);
@@ -302,7 +291,7 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
               <div className="flex items-center gap-2 flex-wrap">
                 <FileReviewActions parts={['actions']} file={{ name: existingDoc.name, type: existingDoc.type, path: existingDoc.path }} load={() => loadDocument(existingDoc)} buttonClassName="h-9 w-9 border" iconClassName="h-4 w-4" />
                 <Button type="button" size="sm" variant="outline" onClick={handleReplace}><RefreshCw className="h-4 w-4 mr-1" />Replace</Button>
-                <Button data-rbac="registration_management.edit" type="button" size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => handleRemove(existingDoc)}><Trash2 className="h-4 w-4 mr-1" />Remove</Button>
+                <RemoveFileButton name={existingDoc.name} onRemove={() => handleRemove(existingDoc)} disabled={uploading} />
               </div>
             </div>
           )}
@@ -333,15 +322,7 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
                       </p>
                     </div>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleRemove(doc)}
-                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <RemoveFileButton name={doc.name} onRemove={() => handleRemove(doc)} disabled={uploading} />
                 </div>
               ))}
             </div>

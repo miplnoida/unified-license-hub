@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button';
 import { File, Loader2, Paperclip } from 'lucide-react';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { formatDateOnly } from '@/lib/datetime';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
+import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 
 interface Attachment {
   id: string;
@@ -13,6 +16,8 @@ interface Attachment {
   mime_type: string | null;
   created_at: string;
   source: 'documents' | 'file_uploads';
+  entity_type: string;
+  uploaded_by: string | null;
 }
 
 interface AttachmentListProps {
@@ -25,6 +30,8 @@ interface AttachmentListProps {
   /** Also include file_uploads rows where entity_type='form_field' and entity_id=this entityId.
    *  Useful for applications/returns to surface files uploaded inside form fields. */
   includeFormFields?: boolean;
+  /** Opt-in only from an editable upload screen. Form answers are removed in their field. */
+  canRemove?: boolean;
 }
 
 function formatFileSize(bytes: number): string {
@@ -47,7 +54,9 @@ export function AttachmentList({
   showHeader = false,
   title = 'Attachments',
   includeFormFields = false,
+  canRemove = false,
 }: AttachmentListProps) {
+  const { user } = useAuth();
   const [items, setItems] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -59,14 +68,14 @@ export function AttachmentList({
         Promise.resolve(
           supabase
             .from('documents')
-            .select('id, file_name, file_path, file_size, mime_type, created_at')
+            .select('id, file_name, file_path, file_size, mime_type, created_at, uploaded_by, entity_type')
             .eq('entity_type', entityType)
             .eq('entity_id', entityId),
         ),
         Promise.resolve(
           supabase
             .from('file_uploads')
-            .select('id, file_name, file_path, file_size, mime_type, created_at')
+            .select('id, file_name, file_path, file_size, mime_type, created_at, uploaded_by, entity_type')
             .eq('entity_type', entityType)
             .eq('entity_id', entityId),
         ),
@@ -76,7 +85,7 @@ export function AttachmentList({
           Promise.resolve(
             supabase
               .from('file_uploads')
-              .select('id, file_name, file_path, file_size, mime_type, created_at')
+              .select('id, file_name, file_path, file_size, mime_type, created_at, uploaded_by, entity_type')
               .eq('entity_type', 'form_field')
               .eq('entity_id', entityId),
           ),
@@ -106,6 +115,21 @@ export function AttachmentList({
     if (res.error || !res.data) res = await supabase.storage.from(fallback).download(att.file_path);
     if (res.error || !res.data) throw new Error('Unable to open file: ' + (res.error?.message || 'File not found'));
     return res.data;
+  };
+
+  const removeAttachment = async (att: Attachment) => {
+    if (!canRemove || !user || att.uploaded_by !== user.id || att.entity_type !== entityType) {
+      throw new Error('This document cannot be removed from this screen.');
+    }
+    // Detach this exact upload, not its stored bytes: a file may also be referenced
+    // by saved answers or historical versions. Existing row policies decide the write.
+    const { data, error } = await supabase.from(att.source).delete()
+      .eq('id', att.id).eq('entity_type', entityType).eq('entity_id', entityId)
+      .eq('uploaded_by', user.id).select('id');
+    if (error) throw new Error(error.message);
+    if (!data?.length) throw new Error('The document could not be removed. Refresh and check your access.');
+    setItems(current => current.filter(item => !(item.id === att.id && item.source === att.source)));
+    toast.success('Document removed from this application.');
   };
 
   if (loading) {
@@ -155,6 +179,9 @@ export function AttachmentList({
               buttonClassName="h-8 w-8"
               iconClassName="h-4 w-4"
             />
+            {canRemove && user && att.uploaded_by === user.id && att.entity_type === entityType && (
+              <RemoveFileButton name={att.file_name} onRemove={() => removeAttachment(att)} />
+            )}
           </div>
         ))}
       </div>

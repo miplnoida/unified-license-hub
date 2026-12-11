@@ -15,7 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { isReviewConfirmed, paymentAlreadyMade, reviewConfirmedPatch, reviewClearedPatch, reviewForwardLabel, answersChanged } from '@/lib/applicationPaymentStep';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
-import { markApplicationInProgressIfDraft } from '@/lib/applicationStatus';
+import { markApplicationInProgressIfDraft, isApplicationEditable, isUnderRegulatorReview } from '@/lib/applicationStatus';
 import { useReviewSettings } from '@/hooks/useReviewSettings';
 import { AttachmentList } from '@/components/shared/AttachmentList';
 import { ApplicantFormRequirementsPanel } from '@/components/applications/ApplicantFormRequirementsPanel';
@@ -616,6 +616,7 @@ export default function PostLicenseApplicationForms() {
                 entityType="application"
                 entityId={applicationId}
                 includeFormFields
+                canRemove={!!user && appData?.applicant_id === user.id && isApplicationEditable(appData?.status) && !isUnderRegulatorReview(appData)}
                 emptyText="No documents uploaded yet. Documents you attach inside form fields will appear here."
               />
             </CardContent>

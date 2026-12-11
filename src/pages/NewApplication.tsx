@@ -2276,7 +2276,7 @@ function NewApplicationWizard() {
                 />
               )}
               <div key={docRefresh}>
-                <AttachmentList entityType="application" entityId={applicationId} />
+                <AttachmentList entityType="application" entityId={applicationId} canRemove />
               </div>
 
               <div className="flex justify-between pt-4 border-t">
@@ -2460,7 +2460,7 @@ function NewApplicationWizard() {
                       <span className="text-xs font-medium text-muted-foreground">Documents</span>
                     </div>
                     <div className="mt-2">
-                      <AttachmentList entityType="application" entityId={applicationId} />
+                      <AttachmentList entityType="application" entityId={applicationId} canRemove />
                     </div>
                   </div>
                 )}

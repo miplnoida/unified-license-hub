@@ -14,7 +14,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import {
   ArrowLeft, ArrowRight, Save, CheckCircle2, Plus, Trash2,
-  FileText, Eye, Download, Upload, Loader2, X,
+  FileText, Eye, Download, Upload, Loader2,
 } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
@@ -28,7 +28,7 @@ import { validateEmailFieldSettings } from '@/lib/emailFieldValidation';
 
 import { isFieldChanged, deepEqualField, isFileFieldChanged, diffRepeatable, type DiffPair, type DiffStatus } from '@/lib/formDiff';
 import { evaluateFormula } from '@/lib/safeEval';
-import { uploadFormFile, deleteFormFile, refreshFormFileUrl, resolveFormFileStoragePath, type FormFileData } from '@/lib/formFileUpload';
+import { uploadFormFile, refreshFormFileUrl, resolveFormFileStoragePath, type FormFileData } from '@/lib/formFileUpload';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { DocumentVersionHistoryDialog } from '@/components/documents/versioned/DocumentVersionHistoryDialog';
 import { History } from 'lucide-react';
@@ -41,8 +41,9 @@ import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
 import { seriesColumn, seriesStarterRows, tableAnswerError } from '@/lib/tableAnswers';
-import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
+import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
+import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
 
@@ -766,10 +767,7 @@ export function FormRenderer({
 
   // Handle file removal
   const handleFileRemove = async (fieldName: string) => {
-    const fileData = formData[fieldName] as FormFileData | undefined;
-    if (fileData?.filePath) {
-      await deleteFormFile(fileData.filePath, fileData.uploadId);
-    }
+    // Remove the working answer only; saved versions may still refer to this file.
     updateField(fieldName, '');
   };
 
@@ -1113,9 +1111,7 @@ export function FormRenderer({
                         </Button>
                       )}
                       {!readOnly && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Remove ${item.name}`} onClick={async () => { if (await confirmFileRemoval(item.name)) handleMultiFileRemoveAt(field.fieldName, idx); }}>
-                          <X className="h-3.5 w-3.5" />
-                        </Button>
+                        <RemoveFileButton name={item.name} className="h-7 w-7" disabled={isUploading || !capUploadAllowed} onRemove={() => handleMultiFileRemoveAt(field.fieldName, idx)} />
                       )}
                     </div>
                   ))}
@@ -1174,9 +1170,7 @@ export function FormRenderer({
                   </Button>
                 )}
                 {!readOnly && (
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Remove ${val.name}`} onClick={async () => { if (await confirmFileRemoval(val.name)) handleFileRemove(field.fieldName); }}>
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
+                  <RemoveFileButton name={val.name} className="h-7 w-7" disabled={isUploading || !capUploadAllowed} onRemove={() => handleFileRemove(field.fieldName)} />
                 )}
               </div>
             )}
@@ -1304,23 +1298,14 @@ export function FormRenderer({
                                   <>
                                     <span className="text-xs truncate max-w-[140px]" title={cellVal.name}>{cellVal.name}</span>
                                     {!readOnly && (
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-6 w-6 text-destructive"
-                                        onClick={async () => {
-                                          if (!(await confirmFileRemoval(cellVal.name))) return;
-                                          if (cellVal.filePath) {
-                                            await deleteFormFile(cellVal.filePath, cellVal.uploadId);
-                                          }
+                                      <RemoveFileButton name={cellVal.name} className="h-6 w-6"
+                                        disabled={uploading || !capUploadAllowed}
+                                        onRemove={() => {
                                           const newData = [...tableData];
                                           newData[rowIdx] = { ...newData[rowIdx], [col.id]: '' };
                                           onChange(field.fieldName, newData);
                                         }}
-                                      >
-                                        <X className="h-3 w-3" />
-                                      </Button>
+                                      />
                                     )}
                                   </>
                                 ) : (

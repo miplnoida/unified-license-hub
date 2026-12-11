@@ -2,8 +2,9 @@ import { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { Upload, Loader2, ShieldCheck, Plus, X, FileText } from 'lucide-react';
+import { Upload, Loader2, ShieldCheck, Plus, FileText } from 'lucide-react';
 import { secureUpload, validateFile, ACCEPT_STRING, MAX_FILE_SIZE } from '@/lib/secureFileUpload';
+import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 
 interface DocumentUploadProps {
   entityType: string;
@@ -89,9 +90,7 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
                 <span className="truncate">{file.name}</span>
                 <span className="text-xs text-muted-foreground shrink-0">({formatSize(file.size)})</span>
               </div>
-              <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => removeFile(idx)} disabled={uploading}>
-                <X className="h-3 w-3" />
-              </Button>
+              <RemoveFileButton name={file.name} className="h-6 w-6" onRemove={() => removeFile(idx)} disabled={uploading} />
             </div>
           ))}
         </div>

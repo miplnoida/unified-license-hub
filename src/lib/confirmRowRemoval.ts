@@ -16,11 +16,11 @@ export async function confirmRowRemoval(what: string): Promise<boolean> {
   return result.isConfirmed === true;
 }
 
-/** Asks before an uploaded file is removed from a form answer. */
+/** Asks before an uploaded file is removed from an attachment list or form answer. */
 export async function confirmFileRemoval(fileName?: string): Promise<boolean> {
   const result = await Swal.fire({
     title: 'Remove this file?',
-    text: fileName ? `"${fileName}" will be removed from this form.` : 'The uploaded file will be removed from this form.',
+    text: fileName ? `"${fileName}" will be removed. You can upload the correct file afterwards.` : 'The uploaded file will be removed. You can upload the correct file afterwards.',
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Yes, remove',

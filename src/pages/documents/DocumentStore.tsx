@@ -15,6 +15,7 @@ import Swal from 'sweetalert2';
 import { secureDownload, secureDelete, getSignedUrl, replaceSecureUpload, validateFile, ACCEPT_STRING } from '@/lib/secureFileUpload';
 import { useAuth } from '@/contexts/AuthContext';
 import { isUuid, uuidList } from '@/lib/idFilters';
+import { confirmFileRemoval } from '@/lib/confirmRowRemoval';
 
 interface FileUpload {
   id: string;
@@ -133,6 +134,7 @@ export default function DocumentStore() {
   const reviewFile = (file: FileUpload) => ({ name: file.file_name, type: file.mime_type, path: file.file_path });
 
   const handleDelete = async (file: FileUpload) => {
+    if (!(await confirmFileRemoval(file.file_name))) return;
     if (file.bucket_name === 'secure-documents') {
       const ok = await secureDelete(file.id, file.file_path);
       if (ok) { toast.success('File deleted'); loadFiles(); }

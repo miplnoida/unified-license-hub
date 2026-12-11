@@ -30,7 +30,8 @@ import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import { allowsNegativeNumber, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
 import { phoneCountryKey, passwordError } from '@/lib/registrationCredentials';
 import { CountryTelephoneInput } from './CountryTelephoneInput';
-import { confirmRowRemoval, confirmFileRemoval } from '@/lib/confirmRowRemoval';
+import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
+import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 import { registrationMaxLength, registrationTypingNote, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 
 /** Optional context that enables versioned uploads for `file` fields.
@@ -909,12 +910,6 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
   };
 
   const handleRemove = async () => {
-    if (!(await confirmFileRemoval(fileData?.name))) return;
-    if (fileData?.path) {
-      try {
-        await supabase.storage.from('secure-documents').remove([fileData.path]);
-      } catch { /* intentionally ignored */ }
-    }
     onChange('');
   };
 
@@ -934,9 +929,7 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
           <AttachmentDisplay value={value} />
         )}
         {!readOnly && (
-          <Button data-rbac="registration_management.edit" type="button" variant="ghost" size="sm" onClick={handleRemove} className="h-7 text-xs text-destructive hover:text-destructive">
-            <X className="h-3 w-3 mr-1" /> Remove
-          </Button>
+          <RemoveFileButton name={fileData?.name || 'uploaded file'} onRemove={handleRemove} disabled={uploading} />
         )}
       </div>
     );

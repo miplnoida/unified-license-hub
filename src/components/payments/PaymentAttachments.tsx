@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
+import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 import { formatDateOnly } from '@/lib/datetime';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { Upload, FileText, Download, Trash2, Loader2, Eye } from 'lucide-react';
+import { Upload, FileText, Loader2 } from 'lucide-react';
 
 interface Attachment {
   id: string;
@@ -111,9 +112,11 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
   };
 
   const handleDelete = async (att: Attachment) => {
-    await supabase.storage.from(att.bucket_name).remove([att.file_path]);
-    const { error } = await supabase.from('payment_attachments' as any).delete().eq('id', att.id);
-    if (error) { toast.error(error.message); return; }
+    if (readOnly || !user || att.uploaded_by !== user.id) throw new Error('This attachment cannot be removed.');
+    const { data, error } = await supabase.from('payment_attachments' as any).delete().eq('id', att.id)
+      .eq('payment_id', paymentId).eq('uploaded_by', user.id).select('id');
+    if (error) throw new Error(error.message);
+    if (!data?.length) throw new Error('The attachment could not be removed. Refresh and check your access.');
     toast.success('Attachment removed');
     loadAttachments();
   };
@@ -172,9 +175,7 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
                   load={() => loadFile(att)}
                 />
                 {!readOnly && att.uploaded_by === user?.id && (
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleDelete(att)} title="Delete">
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  <RemoveFileButton name={att.file_name} onRemove={() => handleDelete(att)} disabled={uploading} className="h-7 w-7" />
                 )}
               </div>
             </div>

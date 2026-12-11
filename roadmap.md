@@ -1,5 +1,10 @@
 # Roadmap
 
+## Confirmed document removal (2026-12-11)
+- [x] Add a shared confirmation-backed Remove action to editable supporting-document lists, form uploads, registration documents, payment proof and batch queues; preserve read-only/submitted screens and stored version history. Document Store deletion also asks first.
+- [x] 60 focused tests passed; browser checks of real shared controls and staged uploads passed on desktop/mobile (Cancel retains, confirmation removes, Office download preserved, no runtime errors); preview build OK.
+- [ ] Signed-in removal and reload verification blocked: requested application redirects to Sign In; no existing approved synthetic applicant session available. No existing application/file records changed. Evidence: `.lovable/reviews/files/document-removal-2026-12-11.md`.
+
 ## Independent file-action feedback (2026-12-11)
 - [x] Isolate loading and repeat-click prevention to the clicked filename, Preview or Download control in the shared file actions; retain external access disabling.
 - [x] 50 file-action/access regressions passed; preview build OK. Browser checks on the real shared control confirm only the clicked icon/filename fades, Download works while Preview is loading, and sample text previews/downloads correctly (no runtime errors or stored-record changes). Signed-in application screens were not exercised.
