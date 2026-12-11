@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 /**
  * Applicant / licensee technical support centre (/support).
  *
@@ -364,7 +365,7 @@ export default function SupportCenter() {
                   <ul className="space-y-1">
                     {files.map((f, i) => (
                       <li key={`${f.name}-${i}`} className="flex items-center justify-between rounded border px-2 py-1 text-xs">
-                        <span className="truncate">{f.name} · {(f.size / 1024).toFixed(0)} KB</span>
+                        <span className="truncate">{f.name} · {formatFileSize(f.size)}</span>
                         <Button
                           type="button" variant="ghost" size="icon" className="h-6 w-6"
                           onClick={() => setFiles((list) => list.filter((_, idx) => idx !== i))}

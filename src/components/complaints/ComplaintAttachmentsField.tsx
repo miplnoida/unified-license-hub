@@ -1,3 +1,4 @@
+import { formatFileSize as fmt } from '@/lib/fileSize';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -44,11 +45,6 @@ export function ComplaintAttachmentsField({
 
   const remove = (idx: number) => onChange(files.filter((_, i) => i !== idx));
 
-  const fmt = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
 
   return (
     <div className="space-y-2">

@@ -1,3 +1,4 @@
+import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -36,11 +37,6 @@ interface Props {
   onUploaded?: (results: BatchUploadResult[]) => void;
 }
 
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export function VersionedDocumentUploader({
   entityType,

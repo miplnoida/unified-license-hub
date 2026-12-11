@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { fetchProfileNames } from '@/lib/profileNames';
@@ -1026,7 +1027,7 @@ export default function ComplaintsList() {
                       <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2">
                         <div className="min-w-0">
                           <FileReviewActions parts={['name', 'hint']} file={{ name: a.name, type: (a as { type?: string | null }).type, path: a.filePath }} load={() => loadDetailAttachment(a.filePath)} disabled={!a.filePath} />
-                          {a.size ? <p className="text-xs text-muted-foreground">{a.size < 1024 ? `${a.size} B` : a.size < 1024 * 1024 ? `${(a.size / 1024).toFixed(1)} KB` : `${(a.size / (1024 * 1024)).toFixed(1)} MB`}</p> : null}
+                          {a.size ? <p className="text-xs text-muted-foreground">{formatFileSize(a.size)}</p> : null}
                         </div>
                         <FileReviewActions parts={['actions']} file={{ name: a.name, type: (a as { type?: string | null }).type, path: a.filePath }} load={() => loadDetailAttachment(a.filePath)} disabled={!a.filePath} buttonClassName="h-8 w-8" iconClassName="h-4 w-4" />
                       </li>

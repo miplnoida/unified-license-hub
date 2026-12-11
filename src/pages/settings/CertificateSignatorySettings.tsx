@@ -1,3 +1,4 @@
+import { formatFileSize as fmtBytes } from '@/lib/fileSize';
 import { useEffect, useRef, useState } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -36,9 +37,6 @@ const EMPTY: SignatoryValue = {
   is_active: true,
 };
 
-function fmtBytes(n: number) {
-  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 export default function CertificateSignatorySettings() {
   const navigate = useNavigate();

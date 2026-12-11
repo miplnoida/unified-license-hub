@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 /**
  * ApplicationUploadPanel (UI-only)
  *
@@ -196,7 +197,7 @@ function ApplicationUploadPanelInner({ formName, sections, disabled }: Props) {
                   <div className="min-w-0">
                     <p className="font-medium truncate">{pickedFile.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {(pickedFile.size / 1024).toFixed(1)} KB · {pickedFile.type || 'unknown type'}
+                      {formatFileSize(pickedFile.size)} · {pickedFile.type || 'unknown type'}
                     </p>
                   </div>
                   <Button data-rbac="application_management.edit" variant="ghost" size="sm" onClick={() => setPickedFile(null)}>

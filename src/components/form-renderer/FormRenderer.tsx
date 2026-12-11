@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1090,7 +1091,7 @@ export function FormRenderer({
                       <FileText className="h-4 w-4 text-primary shrink-0" />
                       <FileReviewActions parts={['name', 'hint']} file={formFileRef(item)} load={() => loadFormFile(item)} className="flex-1" nameClassName="font-normal" />
                       <span className="text-xs text-muted-foreground shrink-0">
-                        {item.size ? `${(item.size / 1024).toFixed(1)} KB` : ''}
+                        {item.size ? formatFileSize(item.size) : ''}
                       </span>
                       {item.version && (
                         <span className="text-[10px] uppercase tracking-wide font-medium text-muted-foreground border rounded px-1.5 py-0.5 shrink-0">
@@ -1149,7 +1150,7 @@ export function FormRenderer({
                 <FileText className="h-4 w-4 text-primary shrink-0" />
                 <FileReviewActions parts={['name', 'hint']} file={formFileRef(val)} load={() => loadFormFile(val)} className="flex-1" nameClassName="font-normal" />
                 <span className="text-xs text-muted-foreground shrink-0">
-                  {val.size ? `${(val.size / 1024).toFixed(1)} KB` : ''}
+                  {val.size ? formatFileSize(val.size) : ''}
                 </span>
                 {val.version && (
                   <span className="text-[10px] uppercase tracking-wide font-medium text-muted-foreground border rounded px-1.5 py-0.5 shrink-0">

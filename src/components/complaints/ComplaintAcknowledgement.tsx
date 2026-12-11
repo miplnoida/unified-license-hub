@@ -1,3 +1,4 @@
+import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useRef } from 'react';
 import { escapeHtml } from '@/lib/licensing/decisionDocuments';
@@ -57,13 +58,6 @@ function channelLabel(code: string) {
   return map[code] ?? code.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 }
 
-function formatSize(size?: number) {
-
-  if (!size) return '';
-  return size < 1024 * 1024
-    ? `${(size / 1024).toFixed(1)} KB`
-    : `${(size / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 async function resolveFilePath(att: ComplaintAckAttachment): Promise<string | null> {
   if (att.filePath) return att.filePath;

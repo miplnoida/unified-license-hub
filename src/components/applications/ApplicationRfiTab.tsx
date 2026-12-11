@@ -1,3 +1,4 @@
+import { formatFileSize as formatBytes } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { formatDateOnly } from '@/lib/datetime';
 import { useCallback, useEffect, useState } from 'react';
@@ -524,12 +525,6 @@ interface AttachmentRow {
   mime_type: string | null;
 }
 
-function formatBytes(bytes: number | null): string {
-  if (!bytes && bytes !== 0) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function RfiAttachmentList({ ids }: { ids: string[] }) {
   const [rows, setRows] = useState<Record<string, AttachmentRow>>({});

@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 /**
  * MC-01 public complaint intake — pure wizard logic.
  *
@@ -390,10 +391,7 @@ export function validateClientFile(
   return null;
 }
 
-export function formatBytes(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${Math.round(bytes / (1024 * 1024))}MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))}KB`;
-}
+export const formatBytes = formatFileSize;
 
 const orNull = (v: string) => (trimmed(v) ? trimmed(v) : null);
 const triState = (v: 'yes' | 'no' | 'unsure' | '') => (v === 'yes' ? true : v === 'no' ? false : null);

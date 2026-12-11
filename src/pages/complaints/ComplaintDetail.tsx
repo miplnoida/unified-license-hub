@@ -1,3 +1,4 @@
+import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
 import { useState } from 'react';
@@ -202,12 +203,6 @@ export default function ComplaintDetail() {
     return url;
   }
 
-  function formatSize(n?: number | null) {
-    if (!n) return '';
-    if (n < 1024) return `${n} B`;
-    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-    return `${(n / (1024 * 1024)).toFixed(1)} MB`;
-  }
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ['complaint', id] });
 

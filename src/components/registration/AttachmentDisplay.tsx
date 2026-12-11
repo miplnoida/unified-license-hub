@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 import { useState } from 'react';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { Button } from '@/components/ui/button';
@@ -135,11 +136,7 @@ async function loadAttachmentFile(att: NormalizedAttachment): Promise<Blob | str
 function AttachmentRow({ att }: { att: NormalizedAttachment }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const canAct = !!(att.path || att.viewUrl || att.downloadUrl || att.groupId || att.versionId);
-  const sizeLabel = att.size
-    ? att.size < 1024 * 1024
-      ? `${(att.size / 1024).toFixed(1)} KB`
-      : `${(att.size / (1024 * 1024)).toFixed(1)} MB`
-    : null;
+  const sizeLabel = att.size ? formatFileSize(att.size) : null;
 
   const file = { name: att.name, type: att.type, path: att.path || att.downloadUrl || att.viewUrl };
   const load = () => loadAttachmentFile(att);

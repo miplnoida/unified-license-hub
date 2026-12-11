@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 import { FileText, Download, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +20,7 @@ export function VersionHistoryList({ items }: { items: CorrespondenceAttachment[
               <Badge variant="secondary" className="text-[10px]">v{a.version}</Badge>
             </div>
             <div className="text-xs text-muted-foreground">
-              {a.sizeKb} KB · uploaded by {a.uploadedBy} · {format(new Date(a.uploadedAt), 'PP')}
+              {formatFileSize(a.sizeKb == null ? null : a.sizeKb * 1024)} · uploaded by {a.uploadedBy} · {format(new Date(a.uploadedAt), 'PP')}
             </div>
           </div>
           <Button variant="ghost" size="sm"><Eye className="h-3.5 w-3.5" /></Button>

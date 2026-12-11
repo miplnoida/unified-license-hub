@@ -1,3 +1,4 @@
+import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { useState, useEffect, useCallback } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
@@ -121,11 +122,6 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
     loadAttachments();
   };
 
-  const formatSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
 
   if (loading) return <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading attachments...</div>;
 

@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -52,7 +53,7 @@ export function AttachmentsPanel({
                 <Badge variant="secondary" className="text-[10px]">v{a.version}</Badge>
               </div>
               <div className="text-xs text-muted-foreground">
-                {a.size_kb} KB · uploaded by {a.uploaded_by_name ?? 'Unknown'} · {format(new Date(a.created_at), 'PPp')}
+                {formatFileSize(a.size_kb == null ? null : a.size_kb * 1024)} · uploaded by {a.uploaded_by_name ?? 'Unknown'} · {format(new Date(a.created_at), 'PPp')}
               </div>
             </div>
             <FileReviewActions parts={['hint', 'actions']} file={{ name: a.file_name, type: (a as { mime_type?: string | null }).mime_type, path: a.storage_path }} load={() => getCorrespondenceFileUrl(a.storage_path)} />

@@ -1,5 +1,8 @@
 # Roadmap
 
+## Uploaded-file size labels (2026-12-11)
+- [x] Share one byte-based formatter across upload queues, form files and attachment lists: sizes at or above 1 MB display in MB with two decimals; smaller sizes retain KB/B. Both supplied examples and the 1 MB boundary verified; 121 targeted tests passed, preview build OK. Browser checks of real complaint upload rows and submitted attachment rows show 5.25 MB / 4.67 MB / 1.00 MB / 500.0 KB on desktop/mobile without runtime errors. Stored metadata and upload limits unchanged; signed-in application journey not exercised. Code-read audit: `.lovable/reviews/files/file-size-labels-2026-12-11.md`.
+
 ## Same-name supporting-document replacement (2026-12-11)
 - [x] Wire the warning's Choose a different file button directly to an enabled picker across shared replacement, registration and Document Store. 54 replacement/upload/removal tests passed; browser shared-control check confirms warning → native picker → different file → confirmation, Cancel retains the original and confirmed replacement runs once, with no runtime errors. Signed-in application navigation still redirects to Sign In; genuine records unchanged.
 - [x] Refuse a replacement matching the original filename, case-insensitively, with a warning; leave different-name replacement and permissions unchanged.

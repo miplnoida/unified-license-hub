@@ -1,15 +1,10 @@
+import { formatFileSize as fmt } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { FileText } from 'lucide-react';
 import { getSignedUrl } from '@/lib/secureFileUpload';
 import { useRfiFileMeta } from '@/hooks/useComplaintRfis';
 
-const fmt = (bytes: number) => {
-  if (!bytes) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-};
 
 export function RfiAttachmentList({
   fileIds,

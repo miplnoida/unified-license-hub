@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -250,7 +251,7 @@ export function BatchDocumentUpload({
                       {s.file.name}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {(s.file.size / 1024).toFixed(1)} KB
+                      {formatFileSize(s.file.size)}
                     </div>
                     {s.error && (
                       <div className="text-xs text-destructive mt-1">{s.error}</div>

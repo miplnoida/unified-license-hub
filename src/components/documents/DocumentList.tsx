@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
@@ -19,11 +20,6 @@ interface DocumentListProps {
   entityId: string;
 }
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-}
 
 export function DocumentList({ entityType, entityId }: DocumentListProps) {
   const [docs, setDocs] = useState<Doc[]>([]);

@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GuardedButton } from '@/components/auth/GuardedButton';
@@ -415,7 +416,7 @@ function DocumentsSection({ interview, investigationId, entityId }: {
               <TableRow key={a.id}>
                 <TableCell className="font-medium">
                   <div className="flex items-center gap-2"><FileText className="h-3.5 w-3.5 text-muted-foreground" />{a.title}</div>
-                  <div className="text-xs text-muted-foreground">{a.file_name} {a.size_bytes ? `· ${(a.size_bytes / 1024).toFixed(1)} KB` : ''}</div>
+                  <div className="text-xs text-muted-foreground">{a.file_name} {a.size_bytes ? `· ${formatFileSize(a.size_bytes)}` : ''}</div>
                 </TableCell>
                 <TableCell>{a.exhibit_reference || '—'}</TableCell>
                 <TableCell>
@@ -457,7 +458,7 @@ function DocumentsSection({ interview, investigationId, entityId }: {
             <div className="flex items-center gap-2 min-w-0">
               <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
               <span className="truncate">{file.name}</span>
-              <span className="text-xs text-muted-foreground shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
+              <span className="text-xs text-muted-foreground shrink-0">({formatFileSize(file.size)})</span>
             </div>
             <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setFile(null)} type="button"><X className="h-3 w-3" /></Button>
           </div>

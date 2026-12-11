@@ -1,3 +1,4 @@
+import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -86,11 +87,6 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
     }
   };
 
-  const formatSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
 
   return (
     <div className="space-y-3">

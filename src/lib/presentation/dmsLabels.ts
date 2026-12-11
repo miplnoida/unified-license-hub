@@ -1,3 +1,4 @@
+import { formatFileSize } from '@/lib/fileSize';
 /**
  * Business-language presentation for Document Management codes.
  *
@@ -105,12 +106,7 @@ export const CONFIDENTIALITY_OPTIONS = Object.entries(CONFIDENTIALITY).map(([val
 export const PUBLICATION_OPTIONS = Object.entries(PUBLICATION).map(([value, p]) => ({ value, label: p.label }));
 export const DOCUMENT_STATUS_OPTIONS = Object.entries(DOCUMENT_STATUS).map(([value, p]) => ({ value, label: p.label }));
 
-export function formatDocumentSize(bytes?: number | null): string {
-  if (bytes == null) return '—';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+export const formatDocumentSize = formatFileSize;
 
 /** Whether an action the server would refuse should be blocked in the UI. */
 export function isDisposalBlocked(legalHoldStatus?: string | null): boolean {

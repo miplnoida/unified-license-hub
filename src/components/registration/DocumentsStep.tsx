@@ -1,3 +1,4 @@
+import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 import { useEffect, useState, useRef } from 'react';
@@ -53,11 +54,6 @@ const DEFAULT_DOCUMENT_LABELS = [
   'Other Supporting Document',
 ];
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function getFileIcon(type: string) {
   if (type === 'application/pdf') return <FileText className="h-5 w-5 text-red-500" />;
