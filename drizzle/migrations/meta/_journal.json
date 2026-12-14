@@ -799,6 +799,20 @@
       "when": 1796996789459,
       "tag": "0113_prudential_stress_scenarios",
       "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1797233145520,
+      "tag": "0114_restrict_submitted_paid_application_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1797233440691,
+      "tag": "0115_preserve_application_submission_bookkeeping",
+      "breakpoints": true
     }
   ]
 }

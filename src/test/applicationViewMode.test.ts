@@ -8,7 +8,7 @@ describe('application View mode', () => {
   it.each(['view=readonly', 'view=submitted', 'view=readonly&mode=edit', 'view=submitted&tab=request-edit'])('keeps an explicit View read-only: %s', query => {
     expect(applicationIsReadOnly(new URLSearchParams(query), false)).toBe(true);
   });
-  it.each(['mode=edit', 'tab=request-edit'])('allows an explicit edit journey without changing server permissions: %s', query => {
+  it.each(['mode=edit', 'mode=complete', 'tab=request-edit'])('allows an explicit journey without changing server permissions: %s', query => {
     expect(applicationIsReadOnly(new URLSearchParams(query), false)).toBe(false);
   });
   it('preserves the staff review workspace', () => {

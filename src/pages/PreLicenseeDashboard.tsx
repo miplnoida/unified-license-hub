@@ -1,4 +1,5 @@
-import { isApplicantEditable, isUnderRegulatorReview } from '@/lib/applicationStatus';
+import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
+import { isUnderRegulatorReview } from '@/lib/applicationStatus';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -65,6 +66,8 @@ export default function PreLicenseeDashboard() {
     },
     enabled: !!user?.id,
   });
+
+  const actionStates = useApplicationActionStates(applications.map((app: any) => app.id));
 
   const deleteMutation = useMutation({
     mutationFn: async (appId: string) => {
@@ -206,7 +209,7 @@ export default function PreLicenseeDashboard() {
                                 </TooltipTrigger>
                                 <TooltipContent>View</TooltipContent>
                               </Tooltip>
-                              {app.status === 'draft' && (
+                              {app.status === 'draft' && actionStates.data?.[app.id]?.can_cancel === true && (
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteMutation.mutate(app.id)}>
@@ -216,7 +219,7 @@ export default function PreLicenseeDashboard() {
                                   <TooltipContent>Delete</TooltipContent>
                                 </Tooltip>
                               )}
-                              {(app.status === 'draft' || app.status === 'in_progress') && isApplicantEditable(app) && (
+                              {actionStates.data?.[app.id]?.can_edit === true && (
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <Button

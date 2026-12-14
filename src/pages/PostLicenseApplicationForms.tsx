@@ -12,6 +12,7 @@ import { GitBranch } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { applicationDraftSave } from '@/lib/applicationGovernedOps';
 import { useAuth } from '@/contexts/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isReviewConfirmed, paymentAlreadyMade, reviewConfirmedPatch, reviewClearedPatch, reviewForwardLabel, answersChanged } from '@/lib/applicationPaymentStep';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
@@ -127,6 +128,7 @@ export default function PostLicenseApplicationForms() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { data: allTemplates = [], isLoading: templatesLoading } = useFormTemplates();
   const postLicenseStepStorageKey = buildPostLicenseViewStateKey(applicationId);
 
@@ -678,7 +680,7 @@ export default function PostLicenseApplicationForms() {
               <LicenseePaymentPanel
                 applicationId={applicationId}
                 canPay={['draft', 'in_progress'].includes((appData?.status || '').toLowerCase())}
-                onPaid={() => setPaymentReady(true)}
+                onPaid={() => { setPaymentReady(true); void queryClient.invalidateQueries({ queryKey: ['application-action-states'] }); }}
               />
             )}
 
@@ -762,7 +764,7 @@ export default function PostLicenseApplicationForms() {
                   <LicenseePaymentPanel
                     applicationId={applicationId}
                     canPay={['draft', 'in_progress'].includes((appData?.status || '').toLowerCase())}
-                    onPaid={() => setPaymentReady(true)}
+                    onPaid={() => { setPaymentReady(true); void queryClient.invalidateQueries({ queryKey: ['application-action-states'] }); }}
                   />
                 )}
 

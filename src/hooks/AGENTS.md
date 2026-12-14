@@ -2,3 +2,5 @@
 
 - Correspondence delivery-evidence wording is decided only by `deliveryEvidenceView` (`useCorrespondenceQueue.ts`); an item with `direction = 'inbound'` is never described with outbound delivery states — so a received message cannot be shown as sent or unconfirmed.
 - Every correspondence mutation invalidates the keys from `correspondenceMutationKeys` (`useCorrespondence.ts`) — so the conversation, case header, delivery evidence and staff queue never disagree after a reply or dispatch; a new correspondence query key is added there.
+
+- Applicant action state is fetched in batches by `useApplicationActionStates`, refreshed on focus and invalidated after payment/submission; commands revalidate transactionally — so a cached action never authorises a stale-tab write.

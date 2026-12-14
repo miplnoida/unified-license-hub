@@ -1,4 +1,4 @@
-import { isApplicantEditable, normalizeApplicationStatus } from '@/lib/applicationStatus';
+import { type ApplicationActionState } from '@/lib/applicationActionPolicy';
 
 type ApplicationActionRecord = {
   applicant_id: string;
@@ -7,16 +7,11 @@ type ApplicationActionRecord = {
 };
 
 /** Presentation mirrors existing owner-only commands; the server remains authoritative. */
-export function applicantApplicationActions(app: ApplicationActionRecord, userId?: string) {
+export function applicantApplicationActions(app: ApplicationActionRecord, userId?: string, state?: ApplicationActionState) {
   const ownsApplication = !!userId && app.applicant_id === userId;
-  const status = normalizeApplicationStatus(app.status);
-  const edit = ownsApplication && isApplicantEditable(app);
   return {
-    edit,
-    requestEdit: ownsApplication && !edit && (
-      ['submitted', 'under_review', 'review', 'pending_review'].includes(status)
-      || (status === 'in_progress' && !!app.submitted_at)
-    ),
-    cancel: ownsApplication && ['draft', 'in_progress', 'resubmission_requested', 'query_raised', 'submitted'].includes(status),
+    edit: ownsApplication && state?.can_edit === true,
+    requestEdit: false,
+    cancel: ownsApplication && state?.can_cancel === true,
   };
 }

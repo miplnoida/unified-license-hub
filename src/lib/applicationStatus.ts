@@ -19,6 +19,8 @@ export const APPLICATION_STATUS_LABELS: Record<string, string> = {
   resubmission_required: 'Resubmission Required',
   returned_for_correction: 'Returned for Correction',
   info_requested: 'Information Requested',
+  returned: 'Returned for Correction',
+  pending_payment: 'Payment Pending',
   approved: 'Approved',
   rejected: 'Rejected',
   cancelled: 'Cancelled',
@@ -28,6 +30,8 @@ export const APPLICATION_STATUS_LABELS: Record<string, string> = {
 export const EDITABLE_APPLICATION_STATUSES = [
   'draft',
   'in_progress',
+  'pending_payment',
+  'returned',
   'resubmission_requested',
   'resubmission_required',
   'query_raised',
@@ -37,6 +41,7 @@ export const EDITABLE_APPLICATION_STATUSES = [
 
 /** Returned to the applicant for correction; mirrors the server's resubmission gate (verify-and-submit). */
 export const APPLICANT_CORRECTION_STATUSES = [
+  'returned',
   'resubmission_requested',
   'resubmission_required',
   'query_raised',
@@ -45,7 +50,7 @@ export const APPLICANT_CORRECTION_STATUSES = [
 ];
 
 export function isAwaitingApplicantCorrection(status: string | null | undefined) {
-  return APPLICANT_CORRECTION_STATUSES.includes(String(status ?? ''));
+  return APPLICANT_CORRECTION_STATUSES.includes(normalizeApplicationStatus(status));
 }
 
 export const SUBMITTED_APPLICATION_STATUSES = [

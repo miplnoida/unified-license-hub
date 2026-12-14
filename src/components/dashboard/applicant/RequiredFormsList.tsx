@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { FileText, PlusCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getApplicationStatusLabel } from '@/lib/applicationStatus';
+import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
+import type { ApplicationActionState } from '@/lib/applicationActionPolicy';
 
 export interface RequiredFormRow {
   id: string;
@@ -28,6 +30,7 @@ interface Props {
 }
 
 const ACTION_REQUIRED_STATUSES = [
+  'returned',
   'query_raised',
   'info_requested',
   'resubmission_requested',
@@ -35,14 +38,15 @@ const ACTION_REQUIRED_STATUSES = [
   'returned_for_correction',
 ];
 
-type Cta = 'Continue' | 'Resume' | 'View Application';
+type Cta = 'Continue' | 'Resume' | 'View Application' | 'Complete payment / Submit';
 
 /**
  * CTA is derived from the canonical application state, not from data presence.
  * A submitted application (even one whose status still reads `in_progress`
  * because the workflow advanced it) must never offer a draft-editing CTA.
  */
-function ctaFor(row: RequiredFormRow): Cta {
+function ctaFor(row: RequiredFormRow, state?: ApplicationActionState): Cta {
+  if (state?.can_edit !== true) return state?.can_complete === true ? 'Complete payment / Submit' : 'View Application';
   const s = (row.status || '').toLowerCase();
   if (ACTION_REQUIRED_STATUSES.includes(s)) return 'Resume';
   if (row.submitted_at) return 'View Application';
@@ -50,12 +54,14 @@ function ctaFor(row: RequiredFormRow): Cta {
   return 'View Application';
 }
 
-function hrefFor(row: RequiredFormRow): string {
-  if (ctaFor(row) === 'View Application') return `/applications/${row.id}`;
+function hrefFor(row: RequiredFormRow, state?: ApplicationActionState): string {
+  if (ctaFor(row, state) === 'Complete payment / Submit') return `/applications/${row.id}?mode=complete&tab=fees`;
+  if (ctaFor(row, state) === 'View Application') return `/applications/${row.id}`;
   return `/applications/${row.id}/continue?draft=${row.id}&mode=continue`;
 }
 
 export function RequiredFormsList({ rows, newApplicationPath = '/applications/new', emptyHint }: Props) {
+  const actionStates = useApplicationActionStates(rows.map(row => row.id));
   return (
     <Card>
       <CardContent className="pt-5">
@@ -78,7 +84,7 @@ export function RequiredFormsList({ rows, newApplicationPath = '/applications/ne
         ) : (
           <div className="grid grid-cols-1 gap-2">
             {rows.map((r) => {
-              const label = ctaFor(r);
+              const label = ctaFor(r, actionStates.data?.[r.id]);
               const statusLabel =
                 r.submitted_at && ['draft', 'in_progress'].includes((r.status || '').toLowerCase())
                   ? ((r.status || '').toLowerCase() === 'in_progress' ? 'Under Review' : 'Submitted')
@@ -107,7 +113,7 @@ export function RequiredFormsList({ rows, newApplicationPath = '/applications/ne
                     </p>
                   </div>
                   <Button asChild size="sm" variant={label === 'View Application' ? 'outline' : 'default'}>
-                    <Link to={hrefFor(r)}>{label}</Link>
+                    <Link to={hrefFor(r, actionStates.data?.[r.id])}>{label}</Link>
                   </Button>
                 </div>
               );

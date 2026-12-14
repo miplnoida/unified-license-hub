@@ -81,6 +81,8 @@ import { ApplicationWithdrawalPanel } from '@/components/applications/Applicatio
 import { ApplicationFitAndProperPanel } from '@/components/applications/ApplicationFitAndProperPanel';
 import { ApplicationCurrentStepSummary } from '@/components/applications/ApplicationCurrentStepSummary';
 import { useApplicationCase } from '@/hooks/useApplicationCaseModels';
+import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
+import { APPLICATION_LOCKED_MESSAGE, requireApplicationAction } from '@/lib/applicationActionPolicy';
 
 
 
@@ -190,6 +192,8 @@ export default function ApplicationDetail() {
   const isPreLicensee = useIsPreLicensee();
   const isOwner = user && app?.applicant_id === user.id;
   const forceReadOnlyView = applicationIsReadOnly(searchParams, isInternal);
+  const applicantStates = useApplicationActionStates(id ? [id] : [], !portalContext.loading && !isInternal);
+  const applicantActionState = id ? applicantStates.data?.[id] : undefined;
   const licenseGate = useLicenseStatusGate();
   const accessGuard = useLicenseeAccessGuard();
   const { resolvedLicenseeId } = usePpoc();
@@ -223,7 +227,7 @@ export default function ApplicationDetail() {
   const hasSubmittedForms = formTemplateIds.length > 0;
 
   // Same rule as before, named so the read-only view can share it.
-  const formsEditable = !!app && !forceReadOnlyView && !!isOwner && (app.status === 'draft' || app.status === 'in_progress' || isAwaitingApplicantCorrection(app.status)) && isApplicantEditable(app as any);
+  const formsEditable = !!app && !forceReadOnlyView && !!isOwner && applicantActionState?.can_edit === true;
 
   // Read-only view: where the working copy holds nothing for a listed form, show the
   // applicant's submitted record as confirmed by the server. Editing is untouched.
@@ -248,7 +252,7 @@ export default function ApplicationDetail() {
     && !forceReadOnlyView
     && !isInternal
     && (['draft', 'in_progress'].includes(normalizeApplicationStatus(app.status)))
-    && isApplicantEditable(app as any);
+    && applicantActionState?.can_edit === true;
 
   // Sync local dropdown state with the loaded application record.
   useEffect(() => {
@@ -393,7 +397,9 @@ export default function ApplicationDetail() {
       .select('id, status')
       .eq('application_id', id)
       .in('status', ['completed', 'success', 'paid']);
-    setPaymentComplete(!!(pays && pays.length > 0));
+    const { data: paymentState } = await (supabase.rpc as any)('payment_state', { _application_id: id });
+    setPaymentComplete(isInternal ? !!(pays && pays.length > 0) : paymentState?.ok === true && paymentState.submission_eligible === true);
+    void queryClient.invalidateQueries({ queryKey: ['application-action-states'] });
 
     setLoading(false);
   };
@@ -610,6 +616,8 @@ export default function ApplicationDetail() {
 
   const handleCancel = async () => {
     if (!app || !user) return;
+    try { await requireApplicationAction(app.id, 'can_cancel'); }
+    catch (error) { toast.error(error instanceof Error ? error.message : APPLICATION_LOCKED_MESSAGE); return; }
     if (!window.confirm('Are you sure you want to cancel this application? This action cannot be undone.')) return;
     setProcessing(true);
 
@@ -788,8 +796,7 @@ export default function ApplicationDetail() {
 
   // Applicant-only "Request Edit" tab. Same eligibility rules as before —
   // owner, submitted-for-review status, and not a read-only view.
-  const showRequestEditTab =
-    isOwner && !forceReadOnlyView && EDIT_REQUEST_ALLOWED_STATUSES.includes(app.status);
+  const showRequestEditTab = false;
 
 
 
@@ -878,6 +885,9 @@ export default function ApplicationDetail() {
         />
 
         {isOwner && <LicenseStatusBanner />}
+        {!isInternal && !forceReadOnlyView && applicantActionState && !applicantActionState.can_edit && (
+          <p role="alert" className="rounded-md border bg-muted p-4 text-sm">{APPLICATION_LOCKED_MESSAGE}</p>
+        )}
         {isOwner && !isInternal && !['approved', 'rejected', 'cancelled', 'withdrawn'].includes(app.status) && (
           <ApplicantFormRequirementsPanel applicationId={app.id} linkableTemplateIds={formTemplateIds} />
         )}
@@ -1196,7 +1206,7 @@ export default function ApplicationDetail() {
               <TabsContent value="documents" className="mt-4">
                 {activeTab === 'documents' && (
                   <Card>
-                    {!forceReadOnlyView && isOwner && app.status !== 'approved' && app.status !== 'rejected' && app.status !== 'cancelled' && (
+                    {formsEditable && (
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
                           Upload Supporting Documents
@@ -1204,7 +1214,7 @@ export default function ApplicationDetail() {
                       </CardHeader>
                     )}
                     <CardContent className="pt-6 space-y-6">
-                      {!forceReadOnlyView && isOwner && app.status !== 'approved' && app.status !== 'rejected' && app.status !== 'cancelled' && (
+                      {formsEditable && (
                         <>
                           <DocumentUpload
                             entityType="application"
@@ -1328,7 +1338,7 @@ export default function ApplicationDetail() {
                 ) : (
                   <LicenseePaymentPanel
                     applicationId={app.id}
-                    canPay={!forceReadOnlyView && isOwner && (app.status === 'draft' || app.status === 'in_progress' || isAwaitingApplicantCorrection(app.status))}
+                    canPay={!forceReadOnlyView && isOwner && !['cancelled', 'withdrawn', 'rejected'].includes(app.status)}
                     onPaid={loadData}
                   />
                 ))}
@@ -1344,7 +1354,7 @@ export default function ApplicationDetail() {
                     applicationId={app.id}
                     currentUserId={user.id}
                     isInternal={!forceReadOnlyView && isInternal}
-                    isApplicant={!forceReadOnlyView && user.id === app.applicant_id}
+                    isApplicant={!forceReadOnlyView && user.id === app.applicant_id && applicantActionState?.can_edit === true}
                     workflowTypeKey={(app as any).license_type ?? null}
                     sectorId={(app as any).sector_id ?? null}
                     formData={(app as any).data ?? null}
@@ -1583,7 +1593,7 @@ export default function ApplicationDetail() {
             )}
 
             {/* Applicant submit action */}
-            {!forceReadOnlyView && isOwner && (app.status === 'draft' || app.status === 'in_progress') && isApplicantEditable(app as any) && (() => {
+            {!forceReadOnlyView && isOwner && applicantActionState?.can_complete === true && (() => {
               const taxonomyComplete = !!(appData?.sector_id && appData?.sub_sector_id && appData?.category_id);
               const allFormsCompleted = formTemplateIds.length > 0 && formTemplateIds.every(tid => {
                 const fd = formsData[tid];
@@ -1626,9 +1636,9 @@ export default function ApplicationDetail() {
                                   : 'Review & Submit'}
                     </Button>
 
-                    <Button variant="destructive" onClick={handleCancel} disabled={processing}>
+                    {applicantActionState?.can_cancel === true && <Button variant="destructive" onClick={handleCancel} disabled={processing}>
                       <Ban className="h-4 w-4 mr-2" />Cancel
-                    </Button>
+                    </Button>}
                   </div>
 
                   <Dialog open={showReview} onOpenChange={setShowReview}>

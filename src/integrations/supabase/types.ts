@@ -60556,6 +60556,22 @@ export type Database = {
         Args: { _appeal_id: string; _user_id: string }
         Returns: Json
       }
+      application_applicant_action_policy: {
+        Args: {
+          _payment_locked: boolean
+          _status: string
+          _submitted_at: string
+        }
+        Returns: Json
+      }
+      application_applicant_action_state_internal: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
+      application_applicant_action_states: {
+        Args: { _application_ids: string[] }
+        Returns: Json
+      }
       application_applicant_can_edit: {
         Args: { _application_id: string }
         Returns: boolean

@@ -2,5 +2,5 @@
 export function applicationIsReadOnly(params: URLSearchParams, isInternal: boolean): boolean {
   if (['submitted', 'readonly'].includes(params.get('view') ?? '')) return true;
   if (isInternal) return false;
-  return params.get('mode') !== 'edit' && params.get('tab') !== 'request-edit';
+  return !['edit', 'complete'].includes(params.get('mode') ?? '') && params.get('tab') !== 'request-edit';
 }

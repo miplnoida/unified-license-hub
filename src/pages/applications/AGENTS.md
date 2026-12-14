@@ -1,2 +1,3 @@
 # Application pages
 - Applicant detail links default to read-only through `applicationIsReadOnly`; explicit Edit journeys retain server-governed eligibility, and nested withdrawal/correspondence controls receive read-only state — so View never offers record mutations while staff review stays unchanged.
+- Paid or submitted applicants never get direct Edit/Cancel or the old edit-request tab; completion and official withdrawal use explicit separate journeys. Form/document edit controls require the server action state, while View remains immutable — so outstanding payment and withdrawal do not reopen submitted answers.

@@ -5,7 +5,7 @@
 - Institution Web Users tab: `loadEntityWebUsers`/`webUserCreateOffer`; failed read ≠ empty list.
 - Correspondence drafts show only to their author (`readableMessages`/`ownDrafts`).
 - Stored rich text shown to another user renders only through `sanitizeMessageHtml` (allow-list); regex filtering is never the boundary.
-- Applicant editability: `isApplicantEditable` mirrors the server rule; licensing prerequisites shown to staff come only from `application_licensing_readiness_view` (`licensingReadiness.ts`).
+- Applicant mutation eligibility comes from `application_applicant_action_states` (`applicationActionPolicy.ts`); `isApplicantEditable` is only a status classifier, never a payment-aware authority; licensing prerequisites shown to staff come only from `application_licensing_readiness_view` (`licensingReadiness.ts`).
 - Per-form diagnosis and missing mandatory items shown on any screen come only from the server (`application_licensing_readiness_view` for staff, `application_requirements_status_view` for the applicant); the browser labels them and never derives its own list - so regulator and applicant always read the same reason.
 - The form's show/hide/require rules live only in `formFieldRules.ts`; a rule change must also change the server routine `form_missing_required_items` and the shared samples in `src/test/fixtures/formMissingItemsParity.json` - so the server never lists an item the form would not ask for.
 - Read-only form answers on Application Detail come from `submittedFormAnswers.ts`: the working copy wins, and an empty one is filled only from the server routine `application_submitted_form_answers`; the browser never reads other users' `form_responses` - so a damaged working copy can never show a blank submission, for any staff role.

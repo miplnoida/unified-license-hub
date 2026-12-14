@@ -2376,6 +2376,7 @@ function NewApplicationWizard() {
                       void hydratePaymentState(applicationId).catch(() => {});
                     }}
                     onDeclared={() => {
+                      void queryClient.invalidateQueries({ queryKey: ['application-action-states'] });
                       // Payment is the last step: the next action is submitting the application.
                       requestAnimationFrame(() => {
                         submitButtonRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });

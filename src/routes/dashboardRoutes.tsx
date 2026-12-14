@@ -9,6 +9,7 @@ import { APPLICATIONS_STAFF_MODULES, PAYMENTS_STAFF_MODULES } from '@/lib/staffS
 import type { PermissionModule } from '@/lib/permissionModules';
 import { ExaminationDomainRoute } from '@/routes/ExaminationDomainRoute';
 import { FindingDomainRoute } from '@/routes/FindingDomainRoute';
+import { ApplicationEditGate } from '@/components/auth/ApplicationEditGate';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { INTERNAL_ROLES } from '@/types/platform';
@@ -268,15 +269,15 @@ export const dashboardRoutes = (
     <Route path="/help/user-manual" element={<P><UserManual /></P>} />
 
     <Route path="/applications" element={<EP area="licensing" capability="can_view_status" staffModules={APPLICATIONS_STAFF_MODULES}><ApplicationsList /></EP>} />
-    <Route path="/applications/new" element={<EP area="licensing" capability="can_submit"><NewApplication /></EP>} />
-    <Route path="/applications/:id/continue" element={<EP area="licensing" capability={["can_submit", "can_respond_rfi"]}><NewApplication /></EP>} />
+    <Route path="/applications/new" element={<EP area="licensing" capability="can_submit"><ApplicationEditGate><NewApplication /></ApplicationEditGate></EP>} />
+    <Route path="/applications/:id/continue" element={<EP area="licensing" capability={["can_submit", "can_respond_rfi"]}><ApplicationEditGate><NewApplication /></ApplicationEditGate></EP>} />
     <Route path="/applications/queue" element={<M module="application_management"><ApplicationQueue /></M>} />
     <Route path="/applications/:id" element={<EP area="licensing" capability={["can_view_status", "can_respond_rfi"]}><ApplicationDetail /></EP>} />
-    <Route path="/applications/:applicationId/forms" element={<EP area="licensing" capability={["can_submit", "can_respond_rfi"]}><ApplicationForms /></EP>} />
+    <Route path="/applications/:applicationId/forms" element={<EP area="licensing" capability={["can_submit", "can_respond_rfi"]}><ApplicationEditGate><ApplicationForms /></ApplicationEditGate></EP>} />
 
-    <Route path="/pre-license/new" element={<EP area="licensing" capability="can_submit"><NewApplication /></EP>} />
+    <Route path="/pre-license/new" element={<EP area="licensing" capability="can_submit"><ApplicationEditGate><NewApplication /></ApplicationEditGate></EP>} />
     <Route path="/post-license/new" element={<EP area="licensing" capability="can_submit"><NewPostLicenseApplication /></EP>} />
-    <Route path="/post-licensee/applications/:applicationId/forms" element={<EP area="licensing" capability={["can_submit", "can_respond_rfi"]}><PostLicenseApplicationForms /></EP>} />
+    <Route path="/post-licensee/applications/:applicationId/forms" element={<EP area="licensing" capability={["can_submit", "can_respond_rfi"]}><ApplicationEditGate><PostLicenseApplicationForms /></ApplicationEditGate></EP>} />
 
     <Route path="/appeals" element={<EP area="licensing" capability="can_view_status"><MyAppeals /></EP>} />
     <Route path="/admin/user-access-requests" element={<M module="license_management"><UserAccessRequests /></M>} />

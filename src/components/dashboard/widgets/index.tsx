@@ -25,6 +25,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import type { DashboardUserContext, DashboardWidgetDef } from '@/lib/dashboardRegistry';
 import { isPostLicenseApplicationRow } from '@/lib/applicationCategory';
+import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
 
 interface RendererProps {
   widget: DashboardWidgetDef;
@@ -350,6 +351,8 @@ function DraftApplications({ widget, context }: RendererProps) {
     return () => { alive = false; };
   }, [context.activeLicenseeId, context.isLicensee, context.licenseeId, context.userId]);
 
+  const actionStates = useApplicationActionStates(drafts.map(d => d.id));
+
   return (
     <Card className="md:col-span-2 lg:col-span-3 border-amber-200 dark:border-amber-800">
       <CardHeader>
@@ -375,7 +378,10 @@ function DraftApplications({ widget, context }: RendererProps) {
           <div className="space-y-2">
             {drafts.map(d => {
               const isPostLicenseDraft = isPostLicenseApplicationRow(d as any);
-              const continueHref = isPostLicenseDraft
+              const actionState = actionStates.data?.[d.id];
+              const continueHref = actionState?.can_edit !== true
+                ? `/applications/${d.id}${actionState?.can_complete ? '?mode=complete&tab=fees' : '?view=readonly'}`
+                : isPostLicenseDraft
                 ? `/post-licensee/applications/${d.id}/forms`
                 : `/applications/${d.id}/continue?draft=${d.id}&mode=continue`;
               return (
@@ -391,7 +397,7 @@ function DraftApplications({ widget, context }: RendererProps) {
                     </p>
                   </div>
                   <Button size="sm" variant="outline" className="gap-1 pointer-events-none">
-                    <Edit className="h-3 w-3" /> Continue
+                    <Edit className="h-3 w-3" /> {actionState?.can_edit ? 'Continue' : actionState?.can_complete ? 'Complete payment / Submit' : 'View'}
                   </Button>
                 </Link>
               );

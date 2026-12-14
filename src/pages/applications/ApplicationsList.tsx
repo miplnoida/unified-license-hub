@@ -1,5 +1,8 @@
 import { getApplicationDisplayStatus } from '@/lib/applicationStatus';
 import { applicantApplicationActions } from '@/lib/applicantApplicationActions';
+import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
+import { requireApplicationAction } from '@/lib/applicationActionPolicy';
+import { isWithdrawalEligibleStatus } from '@/components/applications/ApplicationWithdrawalPanel';
 import Swal from 'sweetalert2';
 import { formatRecordMoney } from '@/lib/money';
 import { useState, useEffect, useMemo, Fragment } from 'react';
@@ -25,7 +28,7 @@ import { useActiveSector } from '@/contexts/ActiveSectorContext';
 import { useEffectivePortalContext } from '@/hooks/useEffectivePortalContext';
 import { APPLICATION_STATUS_LABELS, ApplicationStatus, INTERNAL_ROLES } from '@/types/platform';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
-import { PlusCircle, Search, Eye, Loader2, FileText, CheckCircle, Clock, AlertTriangle, ChevronLeft, ChevronRight, Download, ChevronDown, ChevronUp, MessageSquare, Pencil, Ban, Layers, GitBranch, GitCompareArrows, X, Shield, Gavel } from 'lucide-react';
+import { PlusCircle, Search, Eye, ArrowRight, Loader2, FileText, CheckCircle, Clock, AlertTriangle, ChevronLeft, ChevronRight, Download, ChevronDown, ChevronUp, MessageSquare, Pencil, Ban, Layers, GitBranch, GitCompareArrows, X, Shield, Gavel } from 'lucide-react';
 import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { LicenseStatusBadge, licencePlaceholderLabel } from '@/lib/licenseStatusBadge';
 import { toast } from 'sonner';
@@ -260,6 +263,7 @@ export default function ApplicationsList() {
     right: { id: string; label: string; versionId: string | null; data: Record<string, any> };
   } | null>(null);
   const isInternal = !!user && !portalContext.loading && (portalContext.isInternal || (enforceDynamic ? hasModuleAccess('application_management') : INTERNAL_ROLES.includes(user.role)));
+  const applicantStates = useApplicationActionStates(applications.map(app => app.id), !portalContext.loading && !isInternal);
   const newApplicationPath = typeFilter === 'post' ? '/post-license/new' : '/pre-license/new';
   const showApplicationTypeChooser = !isInternal && !portalContext.loading && portalContext.isLicensee && !typeFilter;
   const validActiveSectorId = activeSectorId && availableSectors.some((sector) => sector.id === activeSectorId)
@@ -827,7 +831,8 @@ export default function ApplicationsList() {
     const versionEntries = getAppVersionEntries(app);
     const isSelectedForCompare = selectedForCompare.includes(app.id);
     const isPostLicenseApplication = isPostLicenseApplicationRow(app as any);
-    const applicantActions = applicantApplicationActions(app, user?.id);
+    const actionState = applicantStates.data?.[app.id];
+    const applicantActions = applicantApplicationActions(app, user?.id, actionState);
     const editHref = isPostLicenseApplication
       ? `/post-licensee/applications/${app.id}/forms`
       : `/applications/${app.id}/continue?draft=${app.id}&mode=continue`;
@@ -1074,14 +1079,19 @@ export default function ApplicationsList() {
                 hidden: !applicantActions.edit,
               },
               {
-                label: 'Edit', icon: Pencil,
-                onClick: () => navigate(`/applications/${app.id}?tab=request-edit`),
-                hidden: !applicantActions.requestEdit,
+                label: actionState?.can_complete ? 'Complete payment / Submit' : 'Payment / receipts', icon: ArrowRight,
+                onClick: () => navigate(`/applications/${app.id}?mode=complete&tab=fees`),
+                hidden: isInternal || app.applicant_id !== user?.id || !actionState || ['cancelled', 'withdrawn', 'rejected'].includes(app.status) || applicantActions.edit,
               },
               {
                 label: 'Lodge an appeal', icon: Gavel, separator: true,
                 hidden: !(!isInternal && app.status === 'rejected'),
                 onClick: () => navigate(`/applications/${app.id}#appeal`),
+              },
+              {
+                label: 'Withdraw Application', icon: Ban,
+                hidden: isInternal || app.applicant_id !== user?.id || !isWithdrawalEligibleStatus(app.status),
+                onClick: () => navigate(`/applications/${app.id}?mode=complete&tab=details`),
               },
               {
                 label: 'Cancel Application', icon: Ban, destructive: true, separator: true,
@@ -1097,6 +1107,7 @@ export default function ApplicationsList() {
                   if (!confirmation.isConfirmed) return;
                   setCancellingId(app.id);
                   try {
+                    await requireApplicationAction(app.id, 'can_cancel');
                     const { data, error } = await supabase.rpc('cancel_application' as any, {
                       _application_id: app.id,
                       _reason: 'Application cancelled by applicant',

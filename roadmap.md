@@ -135,3 +135,10 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] 42 related tests passed; build OK. Browser verifies only the last two empty cells have invalid borders/backgrounds, complete cells are unmarked, Next/Submit focus the missing Deposits cell, and correcting it clears only its highlight. Screenshot inspected; no records written. Exact signed-in applicant form remains unverified.
 
 - Exact-cell code-read caller audit: `.lovable/reviews/forms/exact-cell-highlighting-2026-12-14.md`; separate read-only review/registration paths checked, no other projection input renderer found.
+
+## Submitted or paid application restrictions (2026-12-14)
+- [x] Centralised applicant Edit/Cancel eligibility across lists, details, dashboards and direct form URLs; preserve corrections, outstanding payments and final submission.
+- [x] Server restrictions applied in 0114/0115 to governed saves, cancellation, draft deletion and application-linked form/document writes. No business records changed; payment and trusted submission/approval bookkeeping preserved.
+- [x] 144 targeted tests passed; build OK. Browser verifies all five edit entry points, paid completion link, draft and correction gate states using isolated mocked responses; three unauthenticated live RPCs refused. No positive live write performed. Evidence: `.lovable/reviews/applications/submitted-paid-restrictions-2026-12-14.md`.
+- [ ] Signed-in live draft/cancel/submit/offline verification/correction/receipt/withdrawal regression journeys need an approved existing synthetic applicant/officer session. Do not use genuine records, create replacement accounts, publish or send emails.
+- [x] Owner confirmed official withdrawal stays available separately from direct Edit/Cancel (2026-12-14).
