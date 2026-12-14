@@ -43,7 +43,7 @@ import { evaluateCondition, isFieldRequired, isFieldVisible } from '@/lib/formFi
 import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
-import { seriesColumn, seriesStarterRows, tableAnswerError } from '@/lib/tableAnswers';
+import { seriesColumn, seriesStarterRows, tableAnswerIssues } from '@/lib/tableAnswers';
 import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
@@ -402,9 +402,12 @@ export function FormRenderer({
     setErrors(prev => {
       const n = { ...prev };
       const field = allFields.find(f => f.fieldName === fieldName);
-      if (prev[fieldName] && field?.type === 'table') {
-        const error = tableAnswerError(field.label, value, field.tableColumns || [], isFieldRequired(field, { ...formData, [fieldName]: value }, allFields));
-        if (error) { n[fieldName] = error; return n; }
+      if (field?.type === 'table' && Object.keys(prev).some(key => key === fieldName || key.startsWith(`${fieldName}__`))) {
+        for (const key of Object.keys(n)) if (key === fieldName || key.startsWith(`${fieldName}__`)) delete n[key];
+        for (const issue of tableAnswerIssues(field.label, value, field.tableColumns || [], isFieldRequired(field, { ...formData, [fieldName]: value }, allFields))) {
+          n[issue.row === null ? fieldName : `${fieldName}__${issue.row}__${issue.columnId}`] = issue.message;
+        }
+        return n;
       }
       delete n[fieldName];
       return n;
@@ -484,8 +487,11 @@ export function FormRenderer({
       const required = isFieldRequired(field, formData, allFields);
 
       if (field.type === 'table') {
-        const tableErr = tableAnswerError(field.label, val, field.tableColumns || [], required);
-        if (tableErr) { pushErr(field, tableErr); continue; }
+        const issues = tableAnswerIssues(field.label, val, field.tableColumns || [], required);
+        if (issues.length) {
+          for (const issue of issues) pushErr({ ...field, fieldName: issue.row === null ? field.fieldName : `${field.fieldName}__${issue.row}__${issue.columnId}`, label: issue.label }, issue.message);
+          continue;
+        }
       }
       if (required && (val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0))) {
         pushErr(field, `${field.label} is required`);
@@ -582,7 +588,7 @@ export function FormRenderer({
     const names = entries.map(e => e.label).join(', ');
     toast.error(
       `Please fix ${entries.length} field${entries.length > 1 ? 's' : ''}: ${names}`,
-      { description: entries[0]?.message }
+      { description: entries.map(e => e.message).join('\n') }
     );
     // Scroll to + focus first invalid field after errors paint
     const first = entries[0];
@@ -660,11 +666,12 @@ export function FormRenderer({
       if (section === currentSection || section.isRepeatable) continue;
       for (const field of section.fields) {
         if (field.type !== 'table' || !seriesColumn(field.tableColumns || []) || !isFieldVisible(field, formData, allFields)) continue;
-        const message = tableAnswerError(field.label, formData[field.fieldName], field.tableColumns || [], isFieldRequired(field, formData, allFields));
-        if (!message) continue;
+        const issues = tableAnswerIssues(field.label, formData[field.fieldName], field.tableColumns || [], isFieldRequired(field, formData, allFields));
+        if (!issues.length) continue;
         if (!sectionGroups) setCurrentStep(visibleSections.indexOf(section));
-        setErrors({ [field.fieldName]: message });
-        reportValidationFailure([{ fieldName: field.fieldName, label: `${field.label} (${section.title})`, message }]);
+        const entries = issues.map(issue => ({ fieldName: issue.row === null ? field.fieldName : `${field.fieldName}__${issue.row}__${issue.columnId}`, label: issue.label, message: issue.message }));
+        setErrors(Object.fromEntries(entries.map(e => [e.fieldName, e.message])));
+        reportValidationFailure(entries);
         return;
       }
     }
@@ -1228,7 +1235,7 @@ export function FormRenderer({
                   return (
                   <tr key={rowIdx} className={rowBg}>
                     {(field.tableColumns || []).map((col, colIdx) => (
-                      <td key={col.id} className="p-1 align-top">
+                      <td key={col.id} className="p-1 align-top" data-field-name={`${field.fieldName}__${rowIdx}__${col.id}`}>
                         {rowChanged && colIdx === 0 && badgeLabel && (
                           <Badge variant="outline" className="mb-1 text-[10px] text-yellow-800 border-yellow-500 bg-yellow-100/70 dark:text-yellow-200">{badgeLabel}</Badge>
                         )}
@@ -1360,9 +1367,11 @@ export function FormRenderer({
                         ) : (
                           <Input
                             type={col.type === 'number' ? 'number' : col.type === 'date' ? 'date' : 'text'}
-                            value={row[col.id] || ''}
+                            value={row[col.id] ?? ''}
                             placeholder={col.type === 'number' ? 'Number' : undefined}
                             aria-label={`${col.label} (row ${rowIdx + 1})`}
+                            aria-invalid={!!errors[`${field.fieldName}__${rowIdx}__${col.id}`]}
+                            aria-describedby={errors[`${field.fieldName}__${rowIdx}__${col.id}`] ? `${field.fieldName}__${rowIdx}__${col.id}__error` : undefined}
                             min={col.type === 'number' ? (allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }) ? col.validation?.min : Math.max(0, col.validation?.min ?? 0)) : undefined}
                             onKeyDown={col.type === 'number' ? blockSignKeys(allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) : undefined}
                             onPaste={col.type === 'number' ? blockSignPaste(allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) : undefined}
@@ -1391,7 +1400,7 @@ export function FormRenderer({
                             className="h-8 text-xs"
                           />
                         )}
-
+                        {errors[`${field.fieldName}__${rowIdx}__${col.id}`] && <p id={`${field.fieldName}__${rowIdx}__${col.id}__error`} role="alert" className="text-xs text-destructive mt-1">{errors[`${field.fieldName}__${rowIdx}__${col.id}`]}</p>}
                       </td>
                     ))}
                     {!readOnly && (

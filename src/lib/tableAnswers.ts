@@ -83,3 +83,21 @@ export function tableAnswerError(label: string, value: unknown, columns: SeriesT
   }
   return required ? requiredTableError(label, value, columns.map((c) => c.id)) : null;
 }
+
+/** Keep structural table errors, but identify every missing period-series cell separately. */
+export function tableAnswerIssues(label: string, value: unknown, columns: SeriesTableColumn[], required: boolean): Array<{ row: number | null; columnId: string | null; label: string; message: string }> {
+  const error = tableAnswerError(label, value, columns, required);
+  if (!error) return [];
+  const period = seriesColumn(columns);
+  const rows = Array.isArray(value) ? value : [];
+  // Missing/duplicate periods and untouched tables retain their existing guidance.
+  if (period && period.options!.every(o => rows.filter(r => r?.[period.id] === o).length === 1)
+    && rows.every(r => !cellIsBlank(r?.[period.id]))
+    && rows.some(r => columns.some(c => c.id !== period.id && !cellIsBlank(r?.[c.id])))) {
+    const issues = rows.flatMap((row, index) => columns
+      .filter(c => c.id !== period.id && cellIsBlank(row?.[c.id]))
+      .map(c => ({ row: index, columnId: c.id, label: `${label} → ${c.label} (${row[period.id]}, row ${index + 1})`, message: `${c.label} is required for ${row[period.id]} (row ${index + 1})` })));
+    if (issues.length) return issues;
+  }
+  return [{ row: null, columnId: null, label, message: error }];
+}

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Required table-cell messages (2026-12-14)
+- [x] Identify each missing projection cell by its configured column, period and row; show individual messages beside cells and count them separately on Next/Submit. Preserve structural table checks and saved answers.
+- [x] 25 targeted tests passed; build OK. Browser shared-renderer check verifies both missing cells, first-cell focus, Next/Submit blocking, skipped-section checks, independent correction and zero values. No records written. Evidence: `.lovable/reviews/forms/table-cell-validation-2026-12-14.md`.
+- [ ] Signed-in applicant verification needs an approved existing synthetic session; do not modify genuine records.
+
 ## Number-input plus-sign safeguard (2026-12-14)
 - [x] Add plus refusal to the shared number control for keyboard, mobile insertion, paste and drag, preserving existing renderer negative rules and telephone/text inputs.
 - [x] 20 regressions passed; browser shared-control checks refuse repeated plus, paste/drop and native insertion while preserving digits, deletion, stepping, negatives where allowed and telephone plus. Build OK. Code-read cross-screen inventory: `.lovable/reviews/forms/number-plus-safeguard-2026-12-14.md`. Signed-in applicant verification remains unexercised; no backend or saved-record changes.
