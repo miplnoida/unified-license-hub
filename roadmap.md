@@ -111,3 +111,8 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 
 - [x] Upload format rule across all upload fields (screen checks only by owner decision; note `.lovable/reviews/files/upload-format-rule-2026-12-14.md`).
 - [ ] Upload format rule — signed-in check of the listed screens, including save-and-reopen of a draft.
+
+## Offline payment reference validation (2026-12-14)
+- [x] Method-based Reference / cheque number checks on Record offline payment (screen), duplicate message under the field.
+- [ ] Same format rules on the server — waits on the owner's approval of a database change.
+- [ ] Signed-in check: declare with a valid reference and confirm Pending Finance verification; duplicate refusal — waits on a synthetic applicant session.

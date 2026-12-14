@@ -150,8 +150,33 @@ describe('Record offline payment window', () => {
     await fillDetails();
     await attachProof();
     fireEvent.click(submitButton());
-    expect(await screen.findByRole('alert')).toHaveTextContent('That payment reference has already been recorded.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This payment reference has already been submitted. Please verify your payment details.',
+    );
     expect(h.upload).not.toHaveBeenCalled();
+    // The refused reference cannot be sent again; a different one can.
+    expect(submitButton()).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(/Reference \/ cheque number/), { target: { value: 'RB-778813' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(submitButton()).toBeEnabled();
+  });
+
+  it('shows the method message under the field and keeps Submit payment disabled', async () => {
+    render(<Window />);
+    await fillDetails();
+    await attachProof();
+    const field = screen.getByLabelText(/Reference \/ cheque number/);
+    for (const bad of ['ASDFGHJKL', '@#$%^&', '   ', 'A1'.repeat(20)]) {
+      fireEvent.change(field, { target: { value: bad } });
+      expect(screen.getByRole('alert')).toHaveTextContent('Please enter a valid bank transaction reference number.');
+      expect(submitButton()).toBeDisabled();
+    }
+    fireEvent.change(field, { target: { value: 'FT26348/00912' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(submitButton()).toBeEnabled();
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(calls('offline_payment_declare')).toBe(1));
+    expect(calls('submit_offline_payment')).toBe(1);
   });
 
   it('after a failed proof upload the details are not asked for or saved again', async () => {

@@ -18,6 +18,9 @@ import { AlertCircle, Banknote, FileText, Loader2, X } from 'lucide-react';
 import {
   fetchFeeAssessmentState, feeErrorMessage, money, num,
 } from '@/lib/fees/assessmentClient';
+import {
+  DUPLICATE_REFERENCE_MESSAGE, normaliseOfflineReference, offlineReferenceError, offlineReferenceHint,
+} from '@/lib/offlinePaymentReference';
 
 export const OFFLINE_METHODS = [
   { value: 'bank_transfer', label: 'Bank transfer' },
@@ -63,6 +66,10 @@ export function OfflinePaymentDialog({
   const [method, setMethod] = useState<string>('bank_transfer');
   const [paymentDate, setPaymentDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [reference, setReference] = useState('');
+  // The message appears once the applicant has typed, pasted or left the field.
+  const [referenceTouched, setReferenceTouched] = useState(false);
+  // A reference the server refused as already used stays refused until it is changed.
+  const [duplicateReference, setDuplicateReference] = useState<string | null>(null);
   const [bankName, setBankName] = useState('');
   const [remarks, setRemarks] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -80,6 +87,8 @@ export function OfflinePaymentDialog({
     setSavedPaymentId(null);
     setSavedProofs(0);
     setReference('');
+    setReferenceTouched(false);
+    setDuplicateReference(null);
     setBankName('');
     setRemarks('');
     setFiles([]);
@@ -145,9 +154,15 @@ export function OfflinePaymentDialog({
 
   const detailsSaved = !!savedPaymentId;
   const needsBank = method !== 'cash';
+  // Judged again on every entry, paste and change of payment method.
+  const referenceIsDuplicate = !!duplicateReference
+    && normaliseOfflineReference(reference) === duplicateReference;
+  const referenceError = offlineReferenceError(method, reference)
+    ?? (referenceIsDuplicate ? DUPLICATE_REFERENCE_MESSAGE : null);
+  const showReferenceError = !!referenceError && (referenceTouched || reference.length > 0);
   const detailsReady = detailsSaved || (
     outstanding !== null && outstanding > 0 && !!paymentDate
-    && (method === 'cash' || reference.trim().length >= 3)
+    && !referenceError
     && (!needsBank || bankName.trim().length >= 2)
   );
   const proofReady = files.length > 0 || savedProofs > 0;
@@ -171,6 +186,12 @@ export function OfflinePaymentDialog({
           _bank_name: bankName.trim() || null,
           _remarks: remarks.trim() || null,
         });
+        if (rpcError && /DUPLICATE_PAYMENT_REFERENCE/i.test(rpcError.message || '')) {
+          // Shown under the field; nothing was saved, so the entries stay for correction.
+          setDuplicateReference(normaliseOfflineReference(reference));
+          setReferenceTouched(true);
+          return;
+        }
         if (rpcError) throw new Error(rpcError.message || 'The payment could not be recorded.');
         const result = data as { ok?: boolean; message?: string; payment_id?: string; resumed?: boolean } | null;
         if (!result?.ok || !result.payment_id) throw new Error(result?.message || 'Could not record the payment.');
@@ -331,15 +352,27 @@ export function OfflinePaymentDialog({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="offline-reference">
-                    Reference / cheque number {method !== 'cash' && <span className="text-destructive">*</span>}
+                    Reference / cheque number <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     id="offline-reference"
                     value={reference}
                     disabled={busy}
-                    onChange={(e) => setReference(e.target.value)}
-                    className="font-mono"
+                    onChange={(e) => { setReference(e.target.value); setReferenceTouched(true); }}
+                    onBlur={() => setReferenceTouched(true)}
+                    aria-invalid={showReferenceError}
+                    aria-describedby="offline-reference-note"
+                    className={`font-mono ${showReferenceError ? 'border-destructive focus-visible:ring-destructive' : ''}`}
                   />
+                  {showReferenceError ? (
+                    <p id="offline-reference-note" role="alert" className="text-xs text-destructive">
+                      {referenceError}
+                    </p>
+                  ) : (
+                    <p id="offline-reference-note" className="text-xs text-muted-foreground">
+                      {offlineReferenceHint(method)}
+                    </p>
+                  )}
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
