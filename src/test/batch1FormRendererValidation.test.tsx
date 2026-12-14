@@ -135,6 +135,17 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     expect(toastError).not.toHaveBeenCalled();
   });
 
+  it('refuses label-like text in an authorised officer name on Submit and accepts a real name', () => {
+    const { submit, onSubmit } = renderForm([f('o', 'officer_name', 'Name of authorised officer', 'text', { required: true })], { officer_name: 'Art name: ---Name of authorised officer' });
+    expect(screen.queryByText(/Enter the person’s name only/)).toBeNull();
+    submit();
+    expect(screen.getByText(/Enter the person’s name only/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByDisplayValue('Art name: ---Name of authorised officer'), { target: { value: 'Arti Sharma' } });
+    submit();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it('blocks submission when a required field is empty', () => {
     const { onSubmit, submit } = renderForm([f('a', 'entity_name', 'Entity Name', 'text', { required: true })]);
     submit();

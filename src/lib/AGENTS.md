@@ -40,3 +40,4 @@
 
 - Table validation messages omit row numbers while retaining configured column and period labels; internal row keys remain unchanged to target each cell correctly.
 - The Payment Details popup reads the stored payment by id (`PaymentVerificationDialog`) and words its status through `paymentStatusDisplay.ts`; a list-row summary is never the basis for which verify controls appear - so staff get the offline Verify/Not received controls from any screen and the payer only ever sees a waiting notice.
+- Which text answers are a person's name and what such a name may contain is decided only by `personName.ts` (role words in the label; company-type names excluded; checked on Next/Submit, screen check only) - so label text or punctuation typed into an officer-name box is refused in one place and never mistaken for server enforcement.
