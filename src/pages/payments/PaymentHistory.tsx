@@ -1,3 +1,4 @@
+import { paymentStatusText } from '@/lib/paymentStatusDisplay';
 import { formatBaseMoney, formatRecordMoney } from '@/lib/money';
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -448,7 +449,7 @@ export default function PaymentHistory() {
                           <TableCell className="text-sm">{getSectorCategory(p)}</TableCell>
                           <TableCell className="font-mono whitespace-nowrap">{formatRecordMoney(p.amount, p.currency)}</TableCell>
                           <TableCell>
-                            <Badge variant={statusVariant[p.status] || 'outline'} className="capitalize">{p.status}</Badge>
+                            <Badge variant={statusVariant[p.status] || 'outline'} className="whitespace-nowrap">{paymentStatusText(p.status)}</Badge>
                             {isAdmin && (p.issues?.length || 0) > 0 && (
                               <div className="mt-1 flex flex-wrap gap-1" data-testid="payment-issues">
                                 {p.issues!.map(issue => (

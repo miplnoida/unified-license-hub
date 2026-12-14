@@ -1,3 +1,4 @@
+import { paymentStatusText } from '@/lib/paymentStatusDisplay';
 import { formatRecordMoney } from '@/lib/money';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -127,8 +128,8 @@ export default function PaymentDetail() {
                 <InfoRow icon={<DollarSign className="h-3.5 w-3.5" />} label="Amount" value={formattedAmount} bold />
                 <div>
                   <p className="text-muted-foreground text-xs mb-1">Status</p>
-                  <Badge variant={statusVariant[payment.status] || 'outline'} className="capitalize">
-                    {payment.status === 'success' ? 'Paid' : payment.status}
+                  <Badge variant={statusVariant[payment.status] || 'outline'}>
+                    {paymentStatusText(payment.status)}
                   </Badge>
                 </div>
                 <InfoRow icon={<CreditCard className="h-3.5 w-3.5" />} label="Payment Method" value={payment.payment_method?.replace('_', ' ') || '—'} />

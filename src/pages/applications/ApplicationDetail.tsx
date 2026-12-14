@@ -1326,7 +1326,7 @@ export default function ApplicationDetail() {
               <TabsContent value="fees" className="mt-4 space-y-4">
                 {activeTab === 'fees' && (isInternal ? (
                   <>
-                    <ViewPaymentButton applicationId={app.id} />
+                    <ViewPaymentButton applicationId={app.id} applicationNumber={app.application_number} />
                     <FeeComponentsPanel
                       applicationId={app.id}
                       // Staff itemise fees; the Add Fee button is gated on fee_management.edit
@@ -1677,12 +1677,13 @@ export default function ApplicationDetail() {
   );
 }
 
-function ViewPaymentButton({ applicationId }: { applicationId: string }) {
+function ViewPaymentButton({ applicationId, applicationNumber }: { applicationId: string; applicationNumber?: string }) {
   const { user } = useAuth();
   const portalContext = useEffectivePortalContext();
   const isInternal = !!user && !portalContext.loading && portalContext.isInternal;
   const [payment, setPayment] = useState<any>(null);
   const [open, setOpen] = useState(false);
+  const [reload, setReload] = useState(0);
   useEffect(() => {
     (async () => {
       const { data } = await supabase
@@ -1694,7 +1695,7 @@ function ViewPaymentButton({ applicationId }: { applicationId: string }) {
         .maybeSingle();
       setPayment(data || null);
     })();
-  }, [applicationId]);
+  }, [applicationId, reload]);
   if (!payment) return null;
   return (
     <div className="flex justify-end">
@@ -1705,9 +1706,9 @@ function ViewPaymentButton({ applicationId }: { applicationId: string }) {
         open={open}
         onOpenChange={setOpen}
         payment={payment}
-        applicationNumber={payment.application_id}
+        applicationNumber={applicationNumber}
         isAdminView={isInternal}
-        onVerified={() => setOpen(false)}
+        onVerified={() => { setOpen(false); setReload((n) => n + 1); }}
       />
     </div>
   );
