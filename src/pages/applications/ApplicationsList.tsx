@@ -20,6 +20,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { PaymentVerificationDialog } from '@/components/applications/PaymentVerificationDialog';
+import { paymentStatusText } from '@/lib/paymentStatusDisplay';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { canUsePostLicenceServices } from '@/lib/postLicenceAccess';
@@ -78,6 +79,8 @@ const paymentBadgeVariant = (s: string) => {
     case 'processing':
     case 'initiated':
       return 'pending';
+    case 'pending_verification':
+      return 'pending';
     case 'failed':
       return 'rejected';
     default:
@@ -95,10 +98,12 @@ const paymentStatusLabel = (s: string) => {
     case 'processing':
     case 'initiated':
       return 'Pending';
+    case 'pending_verification':
+      return 'Awaiting verification';
     case 'failed':
       return 'Failed';
     default:
-      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—';
+      return s ? paymentStatusText(s) : '—';
   }
 };
 

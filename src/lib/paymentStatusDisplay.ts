@@ -31,3 +31,8 @@ export function paymentStatusText(status?: string | null): string {
 export const PAYMENT_AWAITING_FINANCE_NOTICE =
   'Your payment has been recorded and is waiting for the Finance team to verify it. ' +
   'You do not need to do anything further; you will be notified once it has been verified.';
+
+/** Shown to staff: saving a remark does not decide the payment. */
+export const PAYMENT_STAFF_VERIFY_NOTICE =
+  'This payment is still waiting for verification. Adding a remark does not verify it: ' +
+  'use the Verify button at the bottom of this window, and the applicant will then see it as Paid.';

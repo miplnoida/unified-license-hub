@@ -17,11 +17,11 @@ import { formatDateTime, formatDateOnly } from '@/lib/datetime';
 import { applicationPaymentVerify } from '@/lib/applicationLifecycleGovernedOps';
 import type { PaymentIssue } from '@/lib/paymentIssues';
 import { confirmPaymentApproval } from '@/lib/confirmPaymentApproval';
-import { PAYMENT_AWAITING_FINANCE_NOTICE, paymentAwaitingFinance, paymentStatusText } from '@/lib/paymentStatusDisplay';
+import { PAYMENT_AWAITING_FINANCE_NOTICE, PAYMENT_STAFF_VERIFY_NOTICE, paymentAwaitingFinance, paymentStatusText } from '@/lib/paymentStatusDisplay';
 
 /** The fields this popup shows; a list row may carry only a few of them. */
 const PAYMENT_DETAIL_COLUMNS =
-  'id, application_id, amount, status, currency, payment_method, transaction_ref, receipt_number, created_at, paid_at, payment_channel, offline_method, verification_status, verification_remarks, payment_date, bank_name';
+  'id, application_id, amount, status, currency, payment_method, transaction_ref, receipt_number, created_at, paid_at, payment_channel, offline_method, verification_status, verification_remarks, payment_date, bank_name, finance_status, finance_decided_at';
 
 export interface PaymentInfo {
   id?: string;
@@ -40,6 +40,8 @@ export interface PaymentInfo {
   verification_remarks?: string | null;
   payment_date?: string | null;
   bank_name?: string | null;
+  finance_status?: string | null;
+  finance_decided_at?: string | null;
 }
 
 
@@ -267,6 +269,11 @@ export function PaymentVerificationDialog({
               {PAYMENT_AWAITING_FINANCE_NOTICE}
             </div>
           )}
+          {isAdminView && awaitingFinance && (
+            <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+              {PAYMENT_STAFF_VERIFY_NOTICE}
+            </div>
+          )}
           {isAdminView && issues && issues.length > 0 && (
             <div role="status" className="rounded-lg border border-amber-500/50 bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
               <p className="font-semibold text-amber-900 dark:text-amber-200">Check before deciding</p>
@@ -320,6 +327,14 @@ export function PaymentVerificationDialog({
                 <div>
                   <p className="text-muted-foreground text-xs">Payment Date</p>
                   <p className="text-sm">{formatDateOnly(payment.created_at)}</p>
+                </div>
+              )}
+              {payment.finance_status === 'verified' && (
+                <div>
+                  <p className="text-muted-foreground text-xs">Finance verification</p>
+                  <p className="text-sm">
+                    Verified{payment.finance_decided_at ? ` on ${formatDateOnly(payment.finance_decided_at)}` : ''}
+                  </p>
                 </div>
               )}
               {payment.paid_at && (
