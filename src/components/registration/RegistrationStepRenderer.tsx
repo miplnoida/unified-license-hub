@@ -141,44 +141,48 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
 
 
   const renderRows = (entryIndex: number) => (
-    <div className="grid gap-4 grid-cols-1 md:grid-cols-12">
-      {step.rows.flatMap(row =>
-        row.columns.map((col, colIdx) => {
-          const baseField = col.field;
-          
-          const effectiveName = baseField
-            ? (entryIndex === 0 ? baseField.fieldName : `${baseField.fieldName}__${entryIndex}`)
-            : '';
-          const effectiveField: RegField | null = baseField
-            ? { ...baseField, fieldName: effectiveName }
-            : null;
-          return (
-            <div
-              key={`${row.id}-${colIdx}`}
-              className="col-span-1"
-              style={{ gridColumn: `span ${col.span}` } as React.CSSProperties}
-            >
-              {effectiveField ? (
-                <InteractiveField
-                  field={effectiveField}
-                  value={data[effectiveName] ?? effectiveField.defaultValue ?? ''}
-                  error={errors[effectiveName]}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  readOnly={readOnly}
-                  allData={data}
-                  allFields={allFields}
-                  uploadCtx={uploadCtx}
-                  suppressEmailVerification={suppressEmailVerification}
-                />
-
-              ) : (
-                <div className="h-10" />
-              )}
-            </div>
-          );
-        })
-      )}
+    <div className="space-y-4">
+      {step.rows.map(row => (
+        <div
+          key={row.id}
+          data-registration-row={row.id}
+          className="grid gap-4 grid-cols-1 md:grid-cols-12"
+        >
+          {row.columns.map((col, colIdx) => {
+            const baseField = col.field;
+            const effectiveName = baseField
+              ? (entryIndex === 0 ? baseField.fieldName : `${baseField.fieldName}__${entryIndex}`)
+              : '';
+            const effectiveField: RegField | null = baseField
+              ? { ...baseField, fieldName: effectiveName }
+              : null;
+            return (
+              <div
+                key={`${row.id}-${colIdx}`}
+                className="col-span-1"
+                style={{ gridColumn: `span ${col.span}` } as React.CSSProperties}
+              >
+                {effectiveField ? (
+                  <InteractiveField
+                    field={effectiveField}
+                    value={data[effectiveName] ?? effectiveField.defaultValue ?? ''}
+                    error={errors[effectiveName]}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    readOnly={readOnly}
+                    allData={data}
+                    allFields={allFields}
+                    uploadCtx={uploadCtx}
+                    suppressEmailVerification={suppressEmailVerification}
+                  />
+                ) : (
+                  <div className="h-10" />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 

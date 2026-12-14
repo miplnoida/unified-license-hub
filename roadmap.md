@@ -1,5 +1,11 @@
 # Roadmap
 
+## Form row and field-width consistency (2026-12-14)
+- [x] Make Field Properties Width follow the selected field's row Columns; one column is Full, and preserve existing saved schemas and answers.
+- [x] Keep configured rows separate in repeatable registration entries; audit application builders, previews, applicant/review screens and persistence.
+- [x] 19 focused tests passed; isolated real-module browser check and screenshot passed with no page errors; build OK. Evidence: `.lovable/reviews/forms/row-width-consistency-2026-12-14.md`.
+- [ ] Exact signed-in administrator save/reopen and public repeatable-registration journeys need approved existing synthetic sessions; no genuine records used.
+
 ## Table validation timing (2026-12-14)
 - [x] Keep typing from expanding earlier table errors into new red cell messages; corrections clear existing highlights independently. Preserve Next/Submit checks and saved answers.
 - [x] 37 focused tests and browser shared-form timing checks passed; build OK. Cross-screen audit: `.lovable/reviews/forms/table-validation-timing-2026-12-14.md`.

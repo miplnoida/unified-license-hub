@@ -334,6 +334,14 @@ export default function FormBuilder() {
   const handleSubSectorChange = (v: string) => { setSelectedSubSector(v); setSelectedCategory(''); setSelectedService(''); };
 
   const allFields = useMemo(() => sections.flatMap(s => s.fields), [sections]);
+  const selectedFieldRowColumns = useMemo<1 | 2 | 3 | 4>(() => {
+    if (!selectedField) return 1;
+    for (const section of sections) {
+      const row = section.rows?.find(r => r.fields.some(f => f?.id === selectedField.id));
+      if (row) return row.columns;
+    }
+    return 1;
+  }, [sections, selectedField?.id]);
   const hasFields = useMemo(() => formSectionsHaveField(sections), [sections]);
 
   useEffect(() => {
@@ -932,6 +940,7 @@ export default function FormBuilder() {
                 <FormBuilderFieldProperties
                   selectedField={selectedField}
                   allFields={allFields}
+                  rowColumns={selectedFieldRowColumns}
                   onUpdateField={handleUpdateField}
                   onDeleteField={selectedField && selectedSectionId ? () => {
                     handleDeleteField(selectedSectionId, selectedField.id);

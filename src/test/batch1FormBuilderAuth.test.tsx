@@ -28,6 +28,7 @@ vi.mock('@/hooks/useFormTemplates', () => ({
     schema_snapshot: [{ id: 'section-1', title: 'Details', sortOrder: 0, isRepeatable: false, fields: [{ id: 'field-1', type: 'text', label: 'Applicant name', fieldName: 'applicant_name', required: false }] }],
   } : null, isFetched: true }),
   useFormVersion: () => ({ data: null, isFetched: true }),
+  useFormVersions: () => ({ data: [] }),
   useFormFields: () => ({ data: [], isFetched: true }),
   useFieldConditions: () => ({ data: [], isFetched: true }),
   useSaveFormTemplate: () => ({ mutateAsync: state.save }),

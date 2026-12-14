@@ -32,11 +32,12 @@ const COMMON_FILE_TYPES = [
 interface Props {
   selectedField: FormField | null;
   allFields: FormField[];
+  rowColumns: 1 | 2 | 3 | 4;
   onUpdateField: (id: string, updates: Partial<FormField>) => void;
   onDeleteField?: () => void;
 }
 
-export function FormBuilderFieldProperties({ selectedField, allFields, onUpdateField, onDeleteField }: Props) {
+export function FormBuilderFieldProperties({ selectedField, allFields, rowColumns, onUpdateField, onDeleteField }: Props) {
   const { data: masterDataTypes = [] } = useMasterDataTypes();
   if (!selectedField) {
     return (
@@ -190,22 +191,17 @@ export function FormBuilderFieldProperties({ selectedField, allFields, onUpdateF
           </div>
         )}
 
-        {/* Row Layout: width + new row */}
+        {/* Row Layout: rows own field width; colSpan is retained only for old saved schemas. */}
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1.5">
-            <Label className="text-xs">Width</Label>
-            <Select
-              value={String(f.colSpan ?? (['paragraph','heading','table','calculated'].includes(f.type) ? 4 : 2))}
-              onValueChange={v => onUpdateField(f.id, { colSpan: Number(v) as 1|2|3|4 })}
-            >
-              <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="1">1/4 (4 per row)</SelectItem>
-                <SelectItem value="2">1/2 (2 per row)</SelectItem>
-                <SelectItem value="3">3/4</SelectItem>
-                <SelectItem value="4">Full (1 per row)</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label htmlFor={`field-width-${f.id}`} className="text-xs">Width</Label>
+            <Input
+              id={`field-width-${f.id}`}
+              value={rowColumns === 1 ? 'Full (1 per row)' : `1/${rowColumns} (${rowColumns} per row)`}
+              readOnly
+              className="h-8 text-sm bg-muted/30"
+            />
+            <p className="text-[10px] text-muted-foreground">Set by Columns on this field's row.</p>
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">Start New Row</Label>

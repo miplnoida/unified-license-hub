@@ -15,7 +15,7 @@ describe('photograph upload requirement', () => {
     };
     function Editor() {
       const [field, setField] = useState(photograph);
-      return <FormBuilderFieldProperties selectedField={field} allFields={[field]} onUpdateField={(id, updates) => {
+      return <FormBuilderFieldProperties selectedField={field} allFields={[field]} rowColumns={1} onUpdateField={(id, updates) => {
         onUpdate(id, updates);
         setField(previous => ({ ...previous, ...updates }));
       }} />;
