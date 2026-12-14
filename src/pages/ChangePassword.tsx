@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -26,8 +27,10 @@ export default function ChangePassword() {
     e.preventDefault();
     const nextErrors: typeof errors = {};
     if (!newPassword) nextErrors.new = 'New Password is required.';
+    else if (passwordWhitespaceError(newPassword)) nextErrors.new = passwordWhitespaceError(newPassword);
     else if (newPassword.length < 8) nextErrors.new = 'Password must be at least 8 characters';
     if (!confirmPassword) nextErrors.confirm = 'Confirm Password is required.';
+    else if (passwordWhitespaceError(confirmPassword)) nextErrors.confirm = passwordWhitespaceError(confirmPassword);
     else if (newPassword && newPassword !== confirmPassword) nextErrors.confirm = 'Passwords do not match';
     setErrors(nextErrors);
     if (nextErrors.new || nextErrors.confirm) {

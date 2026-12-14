@@ -32,6 +32,18 @@ describe('reset-password field validation', () => {
     mocks.exchange.mockResolvedValue({ error: null });
   });
 
+  it.each(['        ', '                ', '\u00a0\u2003\u3000'])('rejects matching whitespace-only passwords before any reset call', async spaces => {
+    render(<ResetPassword />);
+    await screen.findByRole('button', { name: 'Update Password' });
+    fireEvent.change(screen.getByLabelText('New Password', { exact: true }), { target: { value: spaces } });
+    fireEvent.change(screen.getByLabelText('Confirm Password', { exact: true }), { target: { value: spaces } });
+    fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
+    expect(screen.getAllByText('Password cannot contain only spaces. Enter a password with non-space characters.')).toHaveLength(2);
+    expect(screen.getByLabelText('New Password', { exact: true })).toHaveFocus();
+    expect(screen.getByLabelText('Confirm Password', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+
   it('reports both blank required fields inline, focuses the first, and never sends a reset', async () => {
     render(<ResetPassword />);
     fireEvent.click(await screen.findByRole('button', { name: 'Update Password' }));

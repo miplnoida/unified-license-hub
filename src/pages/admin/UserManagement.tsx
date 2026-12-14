@@ -1,4 +1,5 @@
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
 import { acceptUploadFiles, reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 import { useState, useEffect, useMemo } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -435,6 +436,8 @@ export default function UserManagement() {
   };
 
   const handleResetPassword = async () => {
+    const whitespaceError = passwordWhitespaceError(newPassword);
+    if (whitespaceError) { toast.error(whitespaceError); return; }
     setSaving(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();

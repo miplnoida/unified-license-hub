@@ -45,6 +45,10 @@ describe('registration telephone', () => {
 });
 
 describe('registration password', () => {
+  it('already refuses whitespace-only passwords even when they are long enough', () => {
+    expect(passwordError('        ')).not.toBeNull();
+    expect(passwordError('                ')).not.toBeNull();
+  });
   it('refuses a single character', () => {
     expect(passwordError('a')).not.toBeNull();
   });

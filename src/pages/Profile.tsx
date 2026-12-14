@@ -1,4 +1,5 @@
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
 import { reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 import { useEffect, useRef, useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -149,8 +150,10 @@ export default function Profile() {
     const nextErrors: typeof passwordErrors = {};
     if (!currentPassword) nextErrors.current = 'Current Password is required.';
     if (!newPassword) nextErrors.new = 'New Password is required.';
+    else if (passwordWhitespaceError(newPassword)) nextErrors.new = passwordWhitespaceError(newPassword);
     else if (newPassword.length < 8) nextErrors.new = 'New password must be at least 8 characters.';
     if (!confirmPassword) nextErrors.confirm = 'Confirm Password is required.';
+    else if (passwordWhitespaceError(confirmPassword)) nextErrors.confirm = passwordWhitespaceError(confirmPassword);
     else if (newPassword && newPassword !== confirmPassword) nextErrors.confirm = 'New passwords do not match.';
     setPasswordErrors(nextErrors);
     const firstError = (['current', 'new', 'confirm'] as const).find(key => nextErrors[key]);

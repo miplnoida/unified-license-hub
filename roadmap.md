@@ -1,5 +1,10 @@
 # Roadmap
 
+## Whitespace-only new passwords (2026-12-14)
+- [x] Reject whitespace-only passwords before reset/change/profile saves and manually entered account-creation/temporary-reset commands; preserve meaningful password spaces and existing credentials.
+- [x] 47 focused tests passed; running Reset Password checks reject 8/16 matching spaces with inline messages and no save request. Build OK. Inventory: `.lovable/reviews/auth/password-whitespace-2026-12-14.md`.
+- [ ] Real recovery and signed-in staff/creation journeys require approved existing synthetic sessions. Server-level whitespace enforcement remains unverified and backend changes are outside standing approval.
+
 ## Password-update field validation (2026-12-14)
 - [x] Replace generic blank-password feedback with individual inline errors, red highlights and first-invalid focus on Reset Password, Change Password and Profile; preserve security and password-save paths.
 - [x] 28 focused tests passed; running Reset Password browser check with mocked recovery verification passed. Code-read cross-screen inventory: `.lovable/reviews/auth/password-field-validation-2026-12-14.md`.

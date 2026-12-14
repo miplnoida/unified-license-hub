@@ -6,3 +6,5 @@
 - Applicant Edit/Cancel uses caller-scoped `application_applicant_action_states` through `useApplicationActionStates`; `ApplicationEditGate` wraps every edit/draft URL, and save/cancel/form/document commands revalidate the shared server policy. Paid-but-unsubmitted completion uses `mode=complete`, never reopens answers; officer-returned corrections permit edit only, and official withdrawal stays separate — so UI and stale-tab/API actions cannot disagree.
 
 - Password-update screens keep local validation beside the affected input with aria-invalid/aria-describedby and first-invalid focus; recovery and password-save commands stay unchanged so presentation never bypasses account security.
+
+- New-password whitespace-only refusal uses `passwordWhitespaceError` before user-entered password commands; inspect without trimming submitted values or touching sign-in/current-password handling so existing credentials and meaningful spaces remain intact.

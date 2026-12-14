@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -88,8 +89,10 @@ export default function ResetPassword() {
     e.preventDefault();
     const nextErrors: typeof errors = {};
     if (!password) nextErrors.password = 'New Password is required.';
+    else if (passwordWhitespaceError(password)) nextErrors.password = passwordWhitespaceError(password);
     else if (password.length < 8) nextErrors.password = 'Password must be at least 8 characters';
     if (!confirm) nextErrors.confirm = 'Confirm Password is required.';
+    else if (passwordWhitespaceError(confirm)) nextErrors.confirm = passwordWhitespaceError(confirm);
     else if (password && password !== confirm) nextErrors.confirm = 'Passwords do not match';
     setErrors(nextErrors);
     if (nextErrors.password || nextErrors.confirm) {

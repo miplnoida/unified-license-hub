@@ -13,6 +13,7 @@
  * auth mechanism is introduced.
  */
 import { useState } from 'react';
+import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
 import { registrationBinding } from '@/lib/registrationBinding';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { LandingNav } from '@/components/landing/LandingNav';
@@ -127,6 +128,8 @@ export default function UserAccountStep() {
       setEmailVerified(true);
     }
     if (!firstName.trim() || !lastName.trim()) { toast.error('Enter your first and last name'); return; }
+    const whitespaceError = passwordWhitespaceError(password) || passwordWhitespaceError(confirmPassword);
+    if (whitespaceError) { toast.error(whitespaceError); return; }
     if (password.length < 8) { toast.error('Password must be at least 8 characters'); return; }
     if (password !== confirmPassword) { toast.error('Passwords do not match'); return; }
 

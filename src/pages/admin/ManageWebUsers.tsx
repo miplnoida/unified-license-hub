@@ -1,4 +1,5 @@
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTableShell, Column } from '@/components/shared/DataTableShell';
 import { Badge } from '@/components/ui/badge';
@@ -109,6 +110,8 @@ export default function ManageWebUsers() {
   };
 
   const handleSave = async () => {
+    const whitespaceError = passwordWhitespaceError(form.password);
+    if (whitespaceError) { toast.error(whitespaceError); return; }
     if (!form.full_name || !form.email || !form.password) {
       toast.error('Name, Email, and Password are required');
       return;
