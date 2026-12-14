@@ -24,6 +24,50 @@ function renderForm(fields: Array<Record<string, unknown>>, initialData: Record<
 beforeEach(() => toastError.mockReset());
 
 describe('FormRenderer validation (Batch 1 Form Builder)', () => {
+  it('does not display table errors while filling cells before Submit', () => {
+    renderForm([f('p', 'projections', 'Projections', 'table', { required: true, tableColumns: [
+      { id: 'year', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] },
+      { id: 'members', label: 'Members', type: 'number' },
+      { id: 'deposits', label: 'Deposits', type: 'number' },
+    ] })]);
+    fireEvent.change(screen.getByLabelText('Members (row 1)'), { target: { value: '6' } });
+    fireEvent.blur(screen.getByLabelText('Members (row 1)'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.querySelector('[aria-invalid="true"]')).toBeNull();
+  });
+
+  it('does not expand an earlier untouched-table error into every cell when typing', () => {
+    const { submit, onSubmit } = renderForm([f('p', 'projections', 'Projections', 'table', { required: true, tableColumns: [
+      { id: 'year', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] },
+      { id: 'members', label: 'Members', type: 'number' },
+      { id: 'deposits', label: 'Deposits', type: 'number' },
+    ] })]);
+    submit();
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Members (row 1)'), { target: { value: '6' } });
+    expect(screen.queryByText('Deposits is required for Year 1')).toBeNull();
+    expect(screen.getByLabelText('Deposits (row 1)')).toHaveAttribute('aria-invalid', 'false');
+    submit();
+    expect(screen.getByText('Deposits is required for Year 1')).toBeVisible();
+    expect(screen.getByLabelText('Deposits (row 1)')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('clears corrected cells without marking newly emptied cells until Submit', () => {
+    const { submit } = renderForm([f('p', 'projections', 'Projections', 'table', { required: true, tableColumns: [
+      { id: 'year', label: 'Year', type: 'select', options: ['Year 1', 'Year 2', 'Year 3'] },
+      { id: 'members', label: 'Members', type: 'number' },
+      { id: 'deposits', label: 'Deposits', type: 'number' },
+    ] })], { projections: ['Year 1', 'Year 2', 'Year 3'].map(year => ({ year, members: '6', deposits: year === 'Year 1' ? '' : '100' })) });
+    submit();
+    expect(screen.getByLabelText('Deposits (row 1)')).toHaveAttribute('aria-invalid', 'true');
+    fireEvent.change(screen.getByLabelText('Members (row 1)'), { target: { value: '' } });
+    expect(screen.getByLabelText('Members (row 1)')).toHaveAttribute('aria-invalid', 'false');
+    fireEvent.change(screen.getByLabelText('Deposits (row 1)'), { target: { value: '100' } });
+    expect(screen.getByLabelText('Deposits (row 1)')).toHaveAttribute('aria-invalid', 'false');
+    submit();
+    expect(screen.getByLabelText('Members (row 1)')).toHaveAttribute('aria-invalid', 'true');
+  });
+
   it.each(['Board of directors', 'Senior management'])('blocks Next for mandatory %s and keeps the error until a row is filled', (label) => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const sections = [

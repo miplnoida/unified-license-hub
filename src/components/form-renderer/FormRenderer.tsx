@@ -404,9 +404,16 @@ export function FormRenderer({
       const n = { ...prev };
       const field = allFields.find(f => f.fieldName === fieldName);
       if (field?.type === 'table' && Object.keys(prev).some(key => key === fieldName || key.startsWith(`${fieldName}__`))) {
-        for (const key of Object.keys(n)) if (key === fieldName || key.startsWith(`${fieldName}__`)) delete n[key];
-        for (const issue of tableAnswerIssues(field.label, value, field.tableColumns || [], isFieldRequired(field, { ...formData, [fieldName]: value }, allFields))) {
-          n[issue.row === null ? fieldName : `${fieldName}__${issue.row}__${issue.columnId}`] = issue.message;
+        const issues = tableAnswerIssues(field.label, value, field.tableColumns || [], isFieldRequired(field, { ...formData, [fieldName]: value }, allFields));
+        const remaining = new Set(issues.map(issue => issue.row === null ? fieldName : `${fieldName}__${issue.row}__${issue.columnId}`));
+        // Typing only clears previously reported errors. New errors belong to
+        // an explicit Next/Submit attempt, not an edit elsewhere in the table.
+        for (const key of Object.keys(n)) {
+          if (key === fieldName) {
+            if (issues.length === 0) delete n[key];
+          } else if (key.startsWith(`${fieldName}__`) && !remaining.has(key)) {
+            delete n[key];
+          }
         }
         return n;
       }

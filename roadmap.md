@@ -1,5 +1,10 @@
 # Roadmap
 
+## Table validation timing (2026-12-14)
+- [x] Keep typing from expanding earlier table errors into new red cell messages; corrections clear existing highlights independently. Preserve Next/Submit checks and saved answers.
+- [x] 37 focused tests and browser shared-form timing checks passed; build OK. Cross-screen audit: `.lovable/reviews/forms/table-validation-timing-2026-12-14.md`.
+- [ ] Exact signed-in applicant verification requires an approved existing synthetic session; no genuine account or records used.
+
 ## Required table-cell messages (2026-12-14)
 - [x] Identify each missing projection cell by its configured column and period; show individual messages beside cells and count them separately on Next/Submit. Preserve structural table checks and saved answers.
 - [x] 25 targeted tests passed; build OK. Browser shared-renderer check verifies both missing cells, first-cell focus, Next/Submit blocking, skipped-section checks, independent correction and zero values. No records written. Evidence: `.lovable/reviews/forms/table-cell-validation-2026-12-14.md`.
