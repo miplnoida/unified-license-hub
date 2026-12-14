@@ -129,3 +129,7 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 ## Common Next validation notice (2026-12-14)
 - [x] Owner clarification: blocked Next shows one short common popup, no detailed field list; preserve inline cell messages and focus. Submit unchanged.
 - [x] 28 tests passed; build OK. Browser check confirms one common Next popup (repeated clicks do not stack), inline cell warnings, focus, corrections and unchanged Submit. Exact signed-in applicant form remains unverified; no records changed.
+
+## Exact-cell validation highlighting (2026-12-14)
+- [x] Add visible invalid-cell backgrounds and borders using each cell error, including select controls; preserve cell messages, focus and common Next notice.
+- [x] 28 tests passed; build OK. Browser verifies only the last two empty cells have invalid borders/backgrounds, complete cells are unmarked, Next/Submit focus the missing Deposits cell, and correcting it clears only its highlight. Screenshot inspected; no records written. Exact signed-in applicant form remains unverified.

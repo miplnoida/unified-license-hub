@@ -1,4 +1,5 @@
 import { formatFileSize } from '@/lib/fileSize';
+import { cn } from '@/lib/utils';
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { isUploadFormatMessage, rememberUploadField, reportUploadError, uploadAccept, uploadFileError, uploadRule } from '@/lib/uploadRules';
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
@@ -1235,7 +1236,7 @@ export function FormRenderer({
                   return (
                   <tr key={rowIdx} className={rowBg}>
                     {(field.tableColumns || []).map((col, colIdx) => (
-                      <td key={col.id} className="p-1 align-top" data-field-name={`${field.fieldName}__${rowIdx}__${col.id}`}>
+                      <td key={col.id} className={cn("p-1 align-top", errors[`${field.fieldName}__${rowIdx}__${col.id}`] && "bg-destructive/10")} data-field-name={`${field.fieldName}__${rowIdx}__${col.id}`}>
                         {rowChanged && colIdx === 0 && badgeLabel && (
                           <Badge variant="outline" className="mb-1 text-[10px] text-yellow-800 border-yellow-500 bg-yellow-100/70 dark:text-yellow-200">{badgeLabel}</Badge>
                         )}
@@ -1357,7 +1358,12 @@ export function FormRenderer({
                             }}
                             disabled={readOnly}
                           >
-                            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Select..." /></SelectTrigger>
+                            <SelectTrigger
+                            aria-label={`${col.label} (row ${rowIdx + 1})`}
+                            aria-invalid={!!errors[`${field.fieldName}__${rowIdx}__${col.id}`]}
+                            aria-describedby={errors[`${field.fieldName}__${rowIdx}__${col.id}`] ? `${field.fieldName}__${rowIdx}__${col.id}__error` : undefined}
+                            className={cn("h-8 text-xs", errors[`${field.fieldName}__${rowIdx}__${col.id}`] && "border-destructive focus:ring-destructive")}
+                          ><SelectValue placeholder="Select..." /></SelectTrigger>
                             <SelectContent>
                               {(col.options || []).map((opt, i) => (
                                 <SelectItem key={i} value={opt}>{opt}</SelectItem>
@@ -1397,7 +1403,7 @@ export function FormRenderer({
                               onChange(field.fieldName, newData);
                             }}
                             disabled={readOnly}
-                            className="h-8 text-xs"
+                            className={cn("h-8 text-xs", errors[`${field.fieldName}__${rowIdx}__${col.id}`] && "border-destructive focus-visible:ring-destructive")}
                           />
                         )}
                         {errors[`${field.fieldName}__${rowIdx}__${col.id}`] && <p id={`${field.fieldName}__${rowIdx}__${col.id}__error`} role="alert" className="text-xs text-destructive mt-1">{errors[`${field.fieldName}__${rowIdx}__${col.id}`]}</p>}

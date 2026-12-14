@@ -51,6 +51,14 @@ describe('required projection cells', () => {
     expect(screen.getByText('Deposits is required for Year 3')).toBeVisible();
     expect(screen.getByText('Net surplus is required for Year 3')).toBeVisible();
     expect(screen.getByLabelText('Deposits (row 3)')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Net surplus (row 3)')).toHaveAttribute('aria-invalid', 'true');
+    for (const name of ['Members', 'Total assets', 'Loans', 'Deposits', 'Net surplus']) {
+      expect(screen.getByLabelText(`${name} (row 1)`)).toHaveAttribute('aria-invalid', 'false');
+      expect(screen.getByLabelText(`${name} (row 2)`)).toHaveAttribute('aria-invalid', 'false');
+    }
+    for (const name of ['Members', 'Total assets', 'Loans']) {
+      expect(screen.getByLabelText(`${name} (row 3)`)).toHaveAttribute('aria-invalid', 'false');
+    }
     if (action === 'Next') {
       expect(toastError).toHaveBeenCalledExactlyOnceWith('Please complete or correct the highlighted fields before continuing.', { id: 'form-next-validation' });
     } else {
@@ -62,6 +70,8 @@ describe('required projection cells', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Submit$/ }));
     fireEvent.change(screen.getByLabelText('Deposits (row 3)'), { target: { value: '0' } });
     expect(screen.queryByText('Deposits is required for Year 3')).toBeNull();
+    expect(screen.getByLabelText('Deposits (row 3)')).toHaveAttribute('aria-invalid', 'false');
+    expect(screen.getByLabelText('Net surplus (row 3)')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText('Net surplus is required for Year 3')).toBeVisible();
     fireEvent.change(screen.getByLabelText('Net surplus (row 3)'), { target: { value: '10000' } });
     fireEvent.click(screen.getByRole('button', { name: /^Submit$/ }));
