@@ -7,8 +7,8 @@ describe('mandatory table rows', () => {
     expect(requiredTableError('Branch / service point details', [{}], cols)).toMatch(/is required/);
     expect(requiredTableError('Branch / service point details', [{ name: '  ', address: '' }], cols)).toMatch(/is required/);
   });
-  it('names a blank row left among filled rows', () => {
-    expect(requiredTableError('Branches', [{ name: 'Castries' }, {}], cols)).toBe('Branches: row 2 is blank — fill it in or remove it');
+  it('guides completion of blank rows without row numbers', () => {
+    expect(requiredTableError('Branches', [{ name: 'Castries' }, {}], cols)).toBe('Branches: complete or remove any blank rows');
   });
   it('accepts rows that hold a value', () => {
     expect(requiredTableError('Branches', [{ name: 'Castries', address: '' }], cols)).toBeNull();

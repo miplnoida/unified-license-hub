@@ -132,4 +132,6 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 
 ## Exact-cell validation highlighting (2026-12-14)
 - [x] Add visible invalid-cell backgrounds and borders using each cell error, including select controls; preserve cell messages, focus and common Next notice.
-- [x] 28 tests passed; build OK. Browser verifies only the last two empty cells have invalid borders/backgrounds, complete cells are unmarked, Next/Submit focus the missing Deposits cell, and correcting it clears only its highlight. Screenshot inspected; no records written. Exact signed-in applicant form remains unverified.
+- [x] 42 related tests passed; build OK. Browser verifies only the last two empty cells have invalid borders/backgrounds, complete cells are unmarked, Next/Submit focus the missing Deposits cell, and correcting it clears only its highlight. Screenshot inspected; no records written. Exact signed-in applicant form remains unverified.
+
+- Exact-cell code-read caller audit: `.lovable/reviews/forms/exact-cell-highlighting-2026-12-14.md`; separate read-only review/registration paths checked, no other projection input renderer found.
