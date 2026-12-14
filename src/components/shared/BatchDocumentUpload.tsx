@@ -200,7 +200,7 @@ export function BatchDocumentUpload({
         <div>
           <Label className="text-base">Batch document upload</Label>
           {helperText && <p className="text-sm text-muted-foreground mt-1">{helperText}</p>}
-          <UploadRuleNote field="batch-documents" />
+          <UploadRuleNote field="batch-documents" maxSizeMB={20} />
         </div>
         <div className="flex gap-2">
           <Input

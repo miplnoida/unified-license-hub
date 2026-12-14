@@ -16,3 +16,15 @@ describe('UploadRuleNote', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
 });
+
+describe('upload size hint', () => {
+  it('shows the size limit next to the formats and never above the 20 MB transport limit', async () => {
+    const { uploadMaxSizeMB, uploadSizeHint } = await import('@/lib/uploadRules');
+    render(<UploadRuleNote field="size-test" maxSizeMB={uploadMaxSizeMB(5)} />);
+    expect(screen.getByText('Maximum file size: 5 MB')).toBeInTheDocument();
+    expect(uploadMaxSizeMB(undefined)).toBe(20);
+    expect(uploadMaxSizeMB(50)).toBe(20);
+    expect(uploadSizeHint(0.5)).toBe('Maximum file size: 512 KB');
+    expect(uploadSizeHint(null)).toBe('');
+  });
+});

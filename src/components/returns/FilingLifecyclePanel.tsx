@@ -376,7 +376,7 @@ export function FilingLifecyclePanel({
                 {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileUp className="mr-1 h-4 w-4" />}
                 Upload evidence
               </Button>
-              <UploadRuleNote field={`return-evidence-${filingId}`} className="max-w-[220px]" />
+              <UploadRuleNote field={`return-evidence-${filingId}`} maxSizeMB={20} className="max-w-[220px]" />
             </div>
           )}
         </CardHeader>

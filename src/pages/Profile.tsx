@@ -286,7 +286,7 @@ export default function Profile() {
                       {uploadingAvatar ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
                       Change Photo
                     </Button>
-                    <UploadRuleNote field="profile-photo" rule="image" />
+                    <UploadRuleNote field="profile-photo" rule="image" maxSizeMB={5} />
                   </div>
                 </div>
                 <div className="grid md:grid-cols-2 gap-6">

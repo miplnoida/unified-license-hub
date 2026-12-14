@@ -506,7 +506,7 @@ function RfiItemRow({
               }}
               disabled={saving}
             />
-            <UploadRuleNote field={`rfi-item-${item.id}`} />
+            <UploadRuleNote field={`rfi-item-${item.id}`} maxSizeMB={20} />
           </>)}
           <div className="flex justify-end">
             <Button data-rbac="application_management.edit" size="sm" onClick={submit} disabled={saving}>

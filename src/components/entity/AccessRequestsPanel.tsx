@@ -205,7 +205,7 @@ function RequestDialog({ mode, entityId, members, onClose, onDone }: {
             <UploadRuleNote field="access-request-letter" /></div>
           <div><Label>Supporting documents (optional{mode === 'primary' ? ', e.g. ID of new Primary User' : ''})</Label>
             <Input type="file" multiple accept={uploadAccept('any')} onChange={(e) => { void acceptPickerFiles(e.currentTarget, 'any', 'access-request-supporting').then(setExtra); }} />
-            <UploadRuleNote field="access-request-supporting" /></div>
+            <UploadRuleNote field="access-request-supporting" maxSizeMB={20} /></div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>

@@ -118,7 +118,7 @@ export default function MySupervisoryActions() {
                       id={`evidence-${a.id}`} type="file" multiple accept={uploadAccept('any')}
                       onChange={(e) => { void acceptPickerFiles(e.currentTarget, 'any', `supervisory-evidence-${a.id}`).then(setEvidenceFiles); }}
                     />
-                    <UploadRuleNote field={`supervisory-evidence-${a.id}`} />
+                    <UploadRuleNote field={`supervisory-evidence-${a.id}`} maxSizeMB={20} />
                     {evidenceFiles.length > 0 && (
                       <p className="text-xs text-muted-foreground">{evidenceFiles.map(f => f.name).join(', ')}</p>
                     )}

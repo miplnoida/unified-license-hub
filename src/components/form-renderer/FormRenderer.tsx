@@ -1,7 +1,7 @@
 import { formatFileSize } from '@/lib/fileSize';
 import { cn } from '@/lib/utils';
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
-import { isUploadFormatMessage, rememberUploadField, reportUploadError, uploadAccept, uploadFileError, uploadRule } from '@/lib/uploadRules';
+import { isUploadFormatMessage, rememberUploadField, reportUploadError, uploadAccept, uploadFileError, uploadMaxSizeMB, uploadRule } from '@/lib/uploadRules';
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1108,7 +1108,7 @@ export function FormRenderer({
                   {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </div>
               )}
-              {!readOnly && <UploadRuleNote field={field.fieldName} rule={fileFieldRule(field.validation)} />}
+              {!readOnly && <UploadRuleNote field={field.fieldName} rule={fileFieldRule(field.validation)} maxSizeMB={uploadMaxSizeMB(field.validation?.maxSizeMB)} />}
               {!readOnly && <p className="text-xs text-muted-foreground">Word and Excel files are download only. Other files can be previewed or downloaded.</p>}
               {multiList.length > 0 && (
                 <div className="space-y-1.5">
@@ -1171,7 +1171,7 @@ export function FormRenderer({
                 {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
               </div>
             )}
-            {!readOnly && <UploadRuleNote field={field.fieldName} rule={fileFieldRule(field.validation)} />}
+            {!readOnly && <UploadRuleNote field={field.fieldName} rule={fileFieldRule(field.validation)} maxSizeMB={uploadMaxSizeMB(field.validation?.maxSizeMB)} />}
               {!readOnly && <p className="text-xs text-muted-foreground">Word and Excel files are download only. Other files can be previewed or downloaded.</p>}
             {val && typeof val === 'object' && val.name && (
               <div className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30">
@@ -1351,7 +1351,7 @@ export function FormRenderer({
                                   </Button>
                                 )}
                               </div>
-                              {!readOnly && <UploadRuleNote field={cellKey} rule={fileFieldRule(col.validation)} className="text-[11px]" />}
+                              {!readOnly && <UploadRuleNote field={cellKey} rule={fileFieldRule(col.validation)} maxSizeMB={uploadMaxSizeMB(col.validation?.maxSizeMB)} className="text-[11px]" />}
                               </div>
                             );
                           })()

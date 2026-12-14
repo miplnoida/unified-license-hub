@@ -685,7 +685,7 @@ function DigitalSignatureBlock({
               </span>
             </div>
           )}
-          <UploadRuleNote field="workflow-step-signature" rule="image" />
+          <UploadRuleNote field="workflow-step-signature" rule="image" maxSizeMB={MAX_SIGNATURE_BYTES / (1024 * 1024)} />
         </div>
       )}
     </div>

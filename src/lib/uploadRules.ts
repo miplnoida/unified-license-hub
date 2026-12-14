@@ -117,6 +117,23 @@ export function uploadFormatHint(rule?: UploadKind | UploadRule | null): string 
   return `Allowed formats: ${uploadFormatList(rule)}`;
 }
 
+/** Largest file the shared upload transports accept, in MB. */
+export const DEFAULT_UPLOAD_MAX_MB = 20;
+
+/** A form field's own limit when the designer set one, never above the transport limit. */
+export function uploadMaxSizeMB(configured?: number | null): number {
+  const own = Number(configured);
+  return Number.isFinite(own) && own > 0 ? Math.min(own, DEFAULT_UPLOAD_MAX_MB) : DEFAULT_UPLOAD_MAX_MB;
+}
+
+/** "Maximum file size: 20 MB" (or KB below 1 MB); '' when the screen gives no limit. */
+export function uploadSizeHint(maxSizeMB?: number | null): string {
+  const mb = Number(maxSizeMB);
+  if (!Number.isFinite(mb) || mb <= 0) return '';
+  const text = mb < 1 ? `${Math.round(mb * 1024)} KB` : `${Number(mb.toFixed(2))} MB`;
+  return `Maximum file size: ${text}`;
+}
+
 export function uploadFormatMessage(rule?: UploadKind | UploadRule | null): string {
   return UPLOAD_FORMAT_MESSAGES[asRule(rule).kind];
 }

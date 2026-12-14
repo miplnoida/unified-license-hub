@@ -960,10 +960,7 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
           <><Upload className="h-4 w-4 mr-2" />{imageOnly ? 'Upload Signature Image' : 'Choose File'}</>
         )}
       </Button>
-      <UploadRuleNote field={uploadFieldKey} rule={uploadFieldRule} />
-      {imageOnly && (
-        <p className="text-[11px] text-muted-foreground mt-1">Max 5MB.</p>
-      )}
+      <UploadRuleNote field={uploadFieldKey} rule={uploadFieldRule} maxSizeMB={imageOnly ? 5 : 20} />
     </div>
   );
 }
