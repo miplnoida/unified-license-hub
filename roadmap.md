@@ -114,5 +114,5 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 
 ## Offline payment reference validation (2026-12-14)
 - [x] Method-based Reference / cheque number checks on Record offline payment (screen), duplicate message under the field.
-- [ ] Same format rules on the server — waits on the owner's approval of a database change.
+- [x] Server format rules: not added — user chose screen check only (2026-12-14).
 - [ ] Signed-in check: declare with a valid reference and confirm Pending Finance verification; duplicate refusal — waits on a synthetic applicant session.
