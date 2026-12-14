@@ -1,3 +1,4 @@
+import { uploadAccept, uploadFileError, uploadFormatHint } from '@/lib/uploadRules';
 import { formatFileSize as fmtBytes } from '@/lib/fileSize';
 import { useEffect, useRef, useState } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
@@ -92,8 +93,9 @@ export default function CertificateSignatorySettings() {
     const setErr = kind === 'signature' ? setSigError : setSealError;
     setErr(null);
 
-    if (!ALLOWED.includes(file.type)) {
-      setErr(`Unsupported file type. Please upload a PNG or JPG image.`);
+    const formatError = await uploadFileError(file, 'image');
+    if (formatError) {
+      setErr(formatError);
       return null;
     }
     if (file.size > MAX_BYTES) {
@@ -259,7 +261,7 @@ export default function CertificateSignatorySettings() {
 
             <ImageBlock
               label="Signature Image"
-              hint="PNG or JPG, under 2 MB. Recommended 600 × 200 px on transparent background."
+              hint={`${uploadFormatHint('image')}. Under 2 MB. Recommended 600 × 200 px on transparent background.`}
               previewUrl={sigUrl}
               error={sigError}
               uploading={uploadingSig}
@@ -271,7 +273,7 @@ export default function CertificateSignatorySettings() {
 
             <ImageBlock
               label="Seal / Stamp (optional)"
-              hint="PNG or JPG, under 2 MB. Recommended square, ~400 × 400 px."
+              hint={`${uploadFormatHint('image')}. Under 2 MB. Recommended square, ~400 × 400 px.`}
               previewUrl={sealUrl}
               error={sealError}
               uploading={uploadingSeal}
@@ -320,7 +322,7 @@ function ImageBlock(props: {
           <input
             ref={props.inputRef}
             type="file"
-            accept="image/png,image/jpeg"
+            accept={uploadAccept('image')}
             className="hidden"
             onChange={props.onChange}
           />

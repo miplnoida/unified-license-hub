@@ -16,7 +16,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
     return query;
   },
 } }));
-const file = new File(['replacement'], 'Updated.pdf', { type: 'application/pdf' });
+const file = new File(['%PDF-1.7 replacement'], 'Updated.pdf', { type: 'application/pdf' });
 const attachment = { id: 'original', source: 'file_uploads' as const, uploaded_by: 'owner', entity_type: 'application' };
 const scope = { userId: 'owner', entityType: 'application', entityId: 'application-1' };
 beforeEach(() => {
@@ -37,7 +37,7 @@ describe('supporting document replacement', () => {
       expect(click).toHaveBeenCalledOnce();
       return { isConfirmed: true };
     });
-    fireEvent.change(chooser, { target: { files: [new File(['original'], 'Original.pdf', { type: 'application/pdf' })] } });
+    fireEvent.change(chooser, { target: { files: [new File(['%PDF-1.7 original'], 'Original.pdf', { type: 'application/pdf' })] } });
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
     await waitFor(() => expect(screen.getByRole('button', { name: 'Replace Original.pdf' })).toBeEnabled());
     expect(replace).not.toHaveBeenCalled();
@@ -50,7 +50,7 @@ describe('supporting document replacement', () => {
     render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);
     const chooser = screen.getByLabelText('Replacement file for Original.pdf');
     const click = vi.spyOn(chooser, 'click');
-    fireEvent.change(chooser, { target: { files: [new File(['original'], 'Original.pdf', { type: 'application/pdf' })] } });
+    fireEvent.change(chooser, { target: { files: [new File(['%PDF-1.7 original'], 'Original.pdf', { type: 'application/pdf' })] } });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Replace Original.pdf' })).toBeEnabled());
     expect(click).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
@@ -59,7 +59,7 @@ describe('supporting document replacement', () => {
     const replace = vi.fn();
     render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);
     fireEvent.change(screen.getByLabelText('Replacement file for Original.pdf'), {
-      target: { files: [new File(['different bytes'], name, { type: 'application/pdf' })] },
+      target: { files: [new File(['%PDF-1.7 different bytes'], name, { type: 'application/pdf' })] },
     });
     await waitFor(() => expect(mocks.confirm).toHaveBeenCalledOnce());
     await waitFor(() => expect(screen.getByRole('button', { name: 'Replace Original.pdf' })).toBeEnabled());
@@ -71,7 +71,7 @@ describe('supporting document replacement', () => {
     const replace = vi.fn().mockResolvedValue(undefined);
     render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);
     const chooser = screen.getByLabelText('Replacement file for Original.pdf');
-    fireEvent.change(chooser, { target: { files: [new File(['original'], 'Original.pdf', { type: 'application/pdf' })] } });
+    fireEvent.change(chooser, { target: { files: [new File(['%PDF-1.7 original'], 'Original.pdf', { type: 'application/pdf' })] } });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Replace Original.pdf' })).toBeEnabled());
     fireEvent.change(chooser, { target: { files: [file] } });
     await waitFor(() => expect(replace).toHaveBeenCalledExactlyOnceWith(file));
@@ -111,7 +111,7 @@ describe('supporting document replacement', () => {
   it('rejects an invalid file without confirmation or upload', async () => {
     const replace = vi.fn(); render(<ReplaceFileButton name="Original.pdf" onReplace={replace} />);
     fireEvent.change(screen.getByLabelText('Replacement file for Original.pdf'), { target: { files: [new File(['code'], 'file.exe')] } });
-    await waitFor(() => expect(mocks.error).toHaveBeenCalledOnce());
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid file format. Please upload a PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX or PDF file.');
     expect(mocks.confirm).not.toHaveBeenCalled(); expect(replace).not.toHaveBeenCalled();
   });
   it('blocks replacement when externally disabled', () => {

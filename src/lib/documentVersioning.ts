@@ -9,6 +9,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { validateFile, ACCEPT_STRING, MAX_FILE_SIZE } from '@/lib/secureFileUpload';
+import { uploadContentError } from '@/lib/uploadRules';
 import { registerSourceContext, type DmsSourceContextInput } from '@/services/dms';
 import { deriveDmsContext } from '@/lib/dmsContext';
 
@@ -136,6 +137,8 @@ export async function uploadVersionedDocument(args: {
   if (!validation.valid) {
     return { success: false, error: validation.error || 'Invalid file' };
   }
+  const contentError = await uploadContentError(args.file);
+  if (contentError) return { success: false, error: contentError };
 
   // The storage object + every metadata row must be stamped with the live
   // backend session id (auth.uid()), not the caller's profile id. The two

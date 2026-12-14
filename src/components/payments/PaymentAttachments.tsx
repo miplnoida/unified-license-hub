@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { useState, useEffect, useCallback } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
@@ -54,18 +56,19 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
   useEffect(() => { loadAttachments(); }, [loadAttachments]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || !user) return;
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (!files.length || !user) return;
+    const uploadField = `payment-proof-${paymentId}`;
+    let formatProblem: string | null = null;
 
-    for (const file of Array.from(files)) {
+    for (const file of files) {
       if (file.size > MAX_FILE_SIZE) {
         toast.error(`${file.name} exceeds 10MB limit`);
         continue;
       }
-      if (!ALLOWED_TYPES.includes(file.type)) {
-        toast.error(`${file.name}: unsupported file type. Use PDF, JPG, PNG, or DOC.`);
-        continue;
-      }
+      const formatError = await uploadFileError(file, 'any');
+      if (formatError) { formatProblem = formatError; reportUploadError(uploadField, formatError); continue; }
       // Duplicate check
       if (attachments.some(a => a.file_name === file.name)) {
         toast.error(`${file.name} is already uploaded`);
@@ -101,8 +104,8 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
       }
       setUploading(false);
     }
+    if (!formatProblem) reportUploadError(uploadField, null);
     loadAttachments();
-    e.target.value = '';
   };
 
   /** Access is re-checked by the storage rule on every open. */
@@ -135,7 +138,7 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
               type="file"
               className="hidden"
               multiple
-              accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
+              accept={uploadAccept('any')}
               onChange={handleUpload}
               disabled={uploading}
             />
@@ -148,6 +151,7 @@ export function PaymentAttachments({ paymentId, readOnly = false }: Props) {
           </label>
         )}
       </div>
+      {!readOnly && <UploadRuleNote field={`payment-proof-${paymentId}`} />}
 
       {attachments.length === 0 ? (
         <p className="text-xs text-muted-foreground py-2">No documents uploaded yet.</p>

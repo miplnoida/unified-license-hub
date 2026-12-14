@@ -1,3 +1,4 @@
+import { uploadAccept, uploadFileError, uploadFormatHint } from '@/lib/uploadRules';
 /**
  * Email Preview & Edit dialog shown before a workflow action is executed.
  *
@@ -84,7 +85,7 @@ const SIGNATURE_MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
 const SIGNATURE_MAX_WIDTH = 1200;
 const SIGNATURE_MAX_HEIGHT = 400;
 const SIGNATURE_RECOMMENDED = '600 × 200 px';
-const SIGNATURE_HELP_TEXT = `Recommended ${SIGNATURE_RECOMMENDED} (max ${SIGNATURE_MAX_WIDTH} × ${SIGNATURE_MAX_HEIGHT} px), under 2 MB. PNG, JPG, JPEG, or WebP.`;
+const SIGNATURE_HELP_TEXT = `Recommended ${SIGNATURE_RECOMMENDED} (max ${SIGNATURE_MAX_WIDTH} × ${SIGNATURE_MAX_HEIGHT} px), under 2 MB. ${uploadFormatHint('image')}.`;
 const SIGNATURE_ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 /** Minimal `{{token}}` substitution mirroring the dispatch render function. */
@@ -544,7 +545,7 @@ export function WorkflowActionPreviewDialog({
   }, [applyCanvasDefaults, commitCanvasSignature, initSignatureCanvas, open, requireSignature, sigCanvasNode]);
 
 
-  const handleSignatureUpload = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleSignatureUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
     const file = input.files?.[0];
     if (!file) return;
@@ -559,8 +560,11 @@ export function WorkflowActionPreviewDialog({
       resetInput();
     };
 
-    if (!SIGNATURE_ALLOWED_TYPES.has(file.type)) {
-      fail('Unsupported file type. Please upload a PNG, JPG, JPEG, or WebP image.');
+    const formatError = await uploadFileError(file, 'image');
+    if (formatError) {
+      // The signature already provided is kept; only the refused choice is cleared.
+      setSignatureUploadError(formatError);
+      resetInput();
       return;
     }
     if (file.size > SIGNATURE_MAX_FILE_BYTES) {
@@ -778,7 +782,7 @@ export function WorkflowActionPreviewDialog({
                 <input
                   ref={sigFileInputRef}
                   type="file"
-                  accept="image/png,image/jpeg,image/webp"
+                  accept={uploadAccept('image')}
                   className="hidden"
                   onChange={handleSignatureUpload}
                   disabled={processing}

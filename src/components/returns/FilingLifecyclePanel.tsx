@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptUploadFiles, uploadAccept } from '@/lib/uploadRules';
 /**
  * F7-B — canonical returns lifecycle workspace panel.
  *
@@ -367,13 +369,14 @@ export function FilingLifecyclePanel({
           </div>
           {entityCanAttach && (
             <div>
-              <Input ref={fileRef} type="file" className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
+              <Input ref={fileRef} type="file" className="hidden" accept={uploadAccept('any')}
+                onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void acceptUploadFiles([f], 'any', `return-evidence-${filingId}`).then(ok => { if (ok[0]) void upload(ok[0]); }); }} />
               <Button data-rbac="returns_management.upload_documents" size="sm" variant="outline"
                 disabled={uploading || !versionId} onClick={() => fileRef.current?.click()}>
                 {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileUp className="mr-1 h-4 w-4" />}
                 Upload evidence
               </Button>
+              <UploadRuleNote field={`return-evidence-${filingId}`} className="max-w-[220px]" />
             </div>
           )}
         </CardHeader>

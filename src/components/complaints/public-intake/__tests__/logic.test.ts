@@ -247,7 +247,7 @@ describe('attachments — client screening', () => {
     const cfg = config({ max_attachments: 2, max_attachment_bytes: 1024 });
     expect(validateClientFile({ name: 'big.pdf', size: 2048, type: 'application/pdf' }, 0, cfg)).toMatch(/larger/);
     expect(validateClientFile({ name: 'empty.pdf', size: 0, type: 'application/pdf' }, 0, cfg)).toMatch(/empty/);
-    expect(validateClientFile({ name: 'app.exe', size: 100, type: 'application/x-msdownload' }, 0, cfg)).toMatch(/can accept/);
+    expect(validateClientFile({ name: 'app.exe', size: 100, type: 'application/x-msdownload' }, 0, cfg)).toBe('Invalid file format. Please upload a PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX or PDF file.');
     expect(validateClientFile({ name: 'ok.pdf', size: 500, type: 'application/pdf' }, 0, cfg)).toBeNull();
   });
 

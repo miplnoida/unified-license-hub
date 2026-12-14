@@ -25,9 +25,9 @@ const COMMON_FILE_TYPES = [
   { value: '.xls,.xlsx', label: 'Excel' },
   { value: '.jpg,.jpeg', label: 'JPEG' },
   { value: '.png', label: 'PNG' },
-  { value: '.csv', label: 'CSV' },
-  { value: '.zip,.rar', label: 'Archive' },
 ];
+// CSV and archives are no longer offered: the application-wide upload rule
+// (`uploadRules.ts`) refuses them whatever an older form version lists.
 
 interface Props {
   selectedField: FormField | null;

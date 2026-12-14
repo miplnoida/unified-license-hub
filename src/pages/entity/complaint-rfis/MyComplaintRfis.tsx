@@ -1,3 +1,4 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { useMemo, useRef, useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -205,7 +206,7 @@ function RfiItemRow({
     setUploading(true);
     const next = [...fileIds];
     for (const file of Array.from(files)) {
-      const v = validateFile(file);
+      const v = validateFile(file, { field: `complaint-rfi-${item.id}` });
       if (!v.valid) {
         toast.error(`${file.name}: ${v.error}`);
         continue;
@@ -293,6 +294,7 @@ function RfiItemRow({
                   Max {MAX_FILE_SIZE / (1024 * 1024)}MB each · stored in private secure storage
                 </span>
               </div>
+              <UploadRuleNote field={`complaint-rfi-${item.id}`} />
             </div>
           )}
 
@@ -310,6 +312,7 @@ function RfiItemRow({
               <Button type="button" variant="ghost" size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
                 <Paperclip className="h-4 w-4 mr-1" />Attach document (optional)
               </Button>
+              <UploadRuleNote field={`complaint-rfi-${item.id}`} />
             </div>
           )}
 

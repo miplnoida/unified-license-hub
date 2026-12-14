@@ -24,6 +24,7 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { validateFile } from '@/lib/secureFileUpload';
+import { uploadContentError } from '@/lib/uploadRules';
 import { describeDmsError } from '@/services/dms';
 
 export type DmsIngestMode = 'NEW_DOCUMENT' | 'NEW_VERSION';
@@ -168,6 +169,8 @@ async function ingest(args: {
 }): Promise<Outcome<DmsIngestResult>> {
   const validation = validateFile(args.file);
   if (!validation.valid) return { success: false, error: validation.error || 'That file cannot be accepted.' };
+  const contentError = await uploadContentError(args.file);
+  if (contentError) return { success: false, error: contentError };
 
   const begun = await beginDocumentIngest({
     mode: args.mode,

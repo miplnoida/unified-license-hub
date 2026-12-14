@@ -1,3 +1,4 @@
+import { uploadContentError } from '@/lib/uploadRules';
 /**
  * File upload service for form fields.
  * Uploads files to secure-documents bucket and returns persistent metadata.
@@ -30,6 +31,8 @@ export async function uploadFormFile(
   if (file.size === 0) {
     return { success: false, error: 'File is empty' };
   }
+  const formatError = await uploadContentError(file);
+  if (formatError) return { success: false, error: formatError };
 
   const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const ext = '.' + (file.name.split('.').pop()?.toLowerCase() || 'bin');

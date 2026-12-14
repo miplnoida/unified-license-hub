@@ -11,14 +11,8 @@ import { recordRegistrationUpload, registrationUploadFolder, signRegistrationFil
 import type { DocumentMeta } from '@/hooks/useRegistrationForm';
 import Swal from 'sweetalert2';
 import { refuseSameDocumentReplacement } from '@/lib/documentReplacementName';
-import {
-  DEFAULT_ALLOWED_EXTENSIONS,
-  DEFAULT_ALLOWED_MIME_TYPES,
-  isAllowedFile,
-  splitAllowedTypes,
-  getFileExtension,
-  normalizeMime,
-} from '@/lib/fileValidation';
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { reportUploadError, uploadAccept, uploadFileError, uploadFormatList, uploadRule } from '@/lib/uploadRules';
 import { isEffectiveRequired, visibleDocumentTypes } from '@/lib/registrationItemVisibility';
 import { SecurityScanningNotice } from '@/components/registration/SecurityScanningNotice';
 
@@ -41,7 +35,6 @@ interface Props {
 }
 
 
-const DEFAULT_ALLOWED_TYPES = DEFAULT_ALLOWED_MIME_TYPES;
 const DEFAULT_MAX_SIZE_MB = 5;
 
 const DEFAULT_DOCUMENT_LABELS = [
@@ -71,7 +64,6 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
   const effectiveTypes = documentTypes ? visibleDocumentTypes(documentTypes) : undefined;
   const labels = effectiveTypes ? effectiveTypes.map(d => d.label) : DEFAULT_DOCUMENT_LABELS;
   const maxSizeMB = effectiveTypes?.[0]?.maxSizeMB ?? DEFAULT_MAX_SIZE_MB;
-  const allowedTypes = DEFAULT_ALLOWED_TYPES;
 
   const [uploading, setUploading] = useState(false);
   const [selectedLabel, setSelectedLabel] = useState(labels[0]);
@@ -82,19 +74,12 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
   const selectedError = errors[`document.${selectedKey}`];
   const fileRequired = isEffectiveRequired(selectedConfig);
   const existingDoc = documents.find(d => (d.documentKey || documentKey(d.label)) === selectedKey);
-  const configuredAllowedTypes = selectedConfig?.allowedTypes?.length ? selectedConfig.allowedTypes : allowedTypes;
-  // Supporting Documents excludes WebP even when legacy configuration lists it.
-  const permittedTypes = configuredAllowedTypes.filter(type => !['webp', '.webp', 'image/webp'].includes(type.trim().toLowerCase()));
-  const effectiveAllowedTypes = permittedTypes.length ? permittedTypes : DEFAULT_ALLOWED_TYPES;
+  // Formats follow the application-wide upload rule, narrowed by what the
+  // designer listed for this document type (formats no longer accepted drop out).
+  const uploadFieldRule = uploadRule(null, selectedConfig?.allowedTypes);
+  const uploadFieldKey = `registration-document-${selectedKey}`;
   const effectiveMaxSizeMB = selectedConfig?.maxSizeMB ?? maxSizeMB;
-  const allowedTypeDetails = splitAllowedTypes(effectiveAllowedTypes);
-  const effectiveAllowedExtensions = allowedTypeDetails.extensions.length
-    ? allowedTypeDetails.extensions
-    : DEFAULT_ALLOWED_EXTENSIONS;
-  const acceptedFormats = effectiveAllowedExtensions
-    .map(extension => extension.slice(1).toUpperCase())
-    .join(', ');
-  const restrictionText = `Accepted formats: ${acceptedFormats} • Maximum file size: ${effectiveMaxSizeMB} MB per file.`;
+  const restrictionText = `Accepted formats: ${uploadFormatList(uploadFieldRule)} • Maximum file size: ${effectiveMaxSizeMB} MB per file.`;
   // An explicitly configured but fully hidden list means the applicant has
   // nothing to upload — render nothing rather than an empty type dropdown.
   const hasNothingToUpload = !!effectiveTypes && effectiveTypes.length === 0;
@@ -113,12 +98,6 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
       return;
     }
 
-    if (getFileExtension(file.name) === '.webp' || normalizeMime(file.type) === 'image/webp') {
-      toast.error(`Invalid file type. Allowed: ${effectiveAllowedExtensions.join(', ')}`);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
-    }
-
     if (existingDoc && !replaceMode) {
       toast.warning('Only one active file is allowed for this document type. Use Replace to upload a new file.');
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -127,15 +106,15 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
 
     const effectiveMaxSizeBytes = effectiveMaxSizeMB * 1024 * 1024;
 
-    const validation = isAllowedFile(file, {
-      allowedTypes: effectiveAllowedTypes,
-      maxSizeBytes: effectiveMaxSizeBytes,
-    });
-    if (!validation.valid) {
-      toast.error(validation.error || `Invalid file type. Allowed: ${effectiveAllowedExtensions.join(', ')}`);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+    if (file.size > effectiveMaxSizeBytes) {
+      toast.error(`File too large. Maximum size: ${effectiveMaxSizeMB}MB`);
       return;
     }
+    if (file.size === 0) { toast.error('File is empty'); return; }
+    // A refused replacement returns here, so the file already attached is kept.
+    const formatError = await uploadFileError(file, uploadFieldRule);
+    reportUploadError(uploadFieldKey, formatError);
+    if (formatError) return;
 
     setUploading(true);
     try {
@@ -243,7 +222,7 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept={effectiveAllowedExtensions.join(',')}
+                  accept={uploadAccept(uploadFieldRule)}
                   onChange={handleFileSelect}
                   className="hidden"
                   id="doc-upload"
@@ -270,6 +249,7 @@ export function DocumentsStep({ documents, onAddDocument, onRemoveDocument, erro
                   )}
                 </Button>
               </div>
+              <UploadRuleNote field={uploadFieldKey} rule={uploadFieldRule} hideHint />
               {existingDoc && !replaceMode && (
                 <p className="text-xs text-muted-foreground">A file is already attached for this document type.</p>
               )}

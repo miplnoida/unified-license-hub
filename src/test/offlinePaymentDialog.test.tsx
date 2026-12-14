@@ -37,15 +37,18 @@ let declareResult: unknown;
 let saveError: unknown;
 const calls = (name: string) => h.rpc.mock.calls.filter((c) => c[0] === name).length;
 
-const proof = () => new File(['slip'], 'deposit-slip.pdf', { type: 'application/pdf' });
+const proof = () => new File(['%PDF-1.7 slip'], 'deposit-slip.pdf', { type: 'application/pdf' });
 
 const fillDetails = async () => {
   await screen.findByText(/Amount payable/);
   fireEvent.change(screen.getByLabelText(/Bank \/ institution/), { target: { value: 'Republic Bank' } });
   fireEvent.change(screen.getByLabelText(/Reference \/ cheque number/), { target: { value: 'RB-778812' } });
 };
-const attachProof = () =>
+// The proof is listed once its format and content have been checked.
+const attachProof = async () => {
   fireEvent.change(screen.getByLabelText(/Proof of payment/), { target: { files: [proof()] } });
+  await screen.findByText('deposit-slip.pdf');
+};
 const submitButton = () => screen.getByRole('button', { name: 'Submit payment' });
 
 let errorSpy: ReturnType<typeof vi.spyOn>;
@@ -92,7 +95,7 @@ describe('Record offline payment window', () => {
     render(<Window />);
     await fillDetails();
     expect(submitButton()).toBeDisabled();
-    attachProof();
+    await attachProof();
     expect(submitButton()).toBeEnabled();
   });
 
@@ -100,7 +103,7 @@ describe('Record offline payment window', () => {
     const onDeclared = vi.fn();
     render(<Window onDeclared={onDeclared} />);
     await fillDetails();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
     fireEvent.click(submitButton()); // double click
 
@@ -115,7 +118,7 @@ describe('Record offline payment window', () => {
   it('sends the full amount payable and the entered details', async () => {
     render(<Window />);
     await fillDetails();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
     await waitFor(() => expect(calls('offline_payment_declare')).toBe(1));
     const args = h.rpc.mock.calls.find((c) => c[0] === 'submit_offline_payment')?.[1];
@@ -130,7 +133,7 @@ describe('Record offline payment window', () => {
     const onClosed = vi.fn();
     render(<Window onClosed={onClosed} />);
     await fillDetails();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent('already awaiting verification');
@@ -145,7 +148,7 @@ describe('Record offline payment window', () => {
     saveError = { message: 'DUPLICATE_PAYMENT_REFERENCE' };
     render(<Window />);
     await fillDetails();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
     expect(await screen.findByRole('alert')).toHaveTextContent('That payment reference has already been recorded.');
     expect(h.upload).not.toHaveBeenCalled();
@@ -156,7 +159,7 @@ describe('Record offline payment window', () => {
     const onDeclared = vi.fn();
     render(<Window onDeclared={onDeclared} />);
     await fillDetails();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be uploaded');
@@ -176,7 +179,7 @@ describe('Record offline payment window', () => {
     const onDeclared = vi.fn();
     render(<Window onDeclared={onDeclared} />);
     await fillDetails();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
     expect(await screen.findByRole('alert')).toHaveTextContent('amount payable has changed');
     expect(onDeclared).not.toHaveBeenCalled();
@@ -189,7 +192,7 @@ describe('Record offline payment window', () => {
     expect(await screen.findByText('Payment details are saved')).toBeInTheDocument();
     expect(screen.queryByLabelText(/Reference \/ cheque number/)).not.toBeInTheDocument();
     expect(submitButton()).toBeDisabled();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
     await waitFor(() => expect(onDeclared).toHaveBeenCalledTimes(1));
     expect(calls('submit_offline_payment')).toBe(0);
@@ -202,7 +205,7 @@ describe('Record offline payment window', () => {
     fireEvent.change(screen.getByLabelText(/Proof of payment/), {
       target: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] },
     });
-    expect(await screen.findByRole('alert')).toHaveTextContent('notes.txt is not a PDF, JPG, PNG or DOC file.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid file format. Please upload a PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX or PDF file.');
     expect(submitButton()).toBeDisabled();
   });
 });
@@ -245,7 +248,7 @@ describe('Payment step with the offline window', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Pay Offline' }));
     await fillDetails();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
 
     await waitFor(() => expect(screen.queryByText('Record offline payment')).not.toBeInTheDocument());
@@ -260,7 +263,7 @@ describe('Payment step with the offline window', () => {
     render(<Step onDeclared={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Pay Offline' }));
     await fillDetails();
-    attachProof();
+    await attachProof();
     fireEvent.click(submitButton());
     expect(await screen.findByRole('alert')).toHaveTextContent('Enter the bank name.');
     expect(screen.getByLabelText(/Reference \/ cheque number/)).toHaveValue('RB-778812');

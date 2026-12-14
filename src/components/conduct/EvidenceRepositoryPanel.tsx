@@ -1,3 +1,5 @@
+import { uploadContentError } from '@/lib/uploadRules';
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useRef, useState } from 'react';
@@ -62,7 +64,7 @@ export function EvidenceRepositoryPanel({ entityId, complaintId, investigationId
   const pickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    const v = validateFile(f);
+    const v = validateFile(f, { field: 'conduct-evidence' });
     if (!v.valid) { toast.error(v.error || 'Invalid file'); return; }
     setFile(f);
     if (!form.title.trim()) setForm(prev => ({ ...prev, title: f.name.replace(/\.[^.]+$/, '') }));
@@ -72,6 +74,7 @@ export function EvidenceRepositoryPanel({ entityId, complaintId, investigationId
   const submit = async () => {
     if (!form.title.trim()) { toast.error('Title required'); return; }
     if (!file) { toast.error('Please select a file to upload'); return; }
+    if (await uploadContentError(file)) { setFile(null); return; }
     setUploading(true);
     try {
       const scope = entityId ? `entity/${entityId}` :
@@ -207,6 +210,7 @@ export function EvidenceRepositoryPanel({ entityId, complaintId, investigationId
                 accept={ACCEPT_STRING}
                 onChange={pickFile}
               />
+              <UploadRuleNote field="conduct-evidence" />
               {file ? (
                 <div className="flex items-center justify-between gap-2 rounded-md border border-border p-2 text-sm">
                   <div className="flex items-center gap-2 min-w-0">

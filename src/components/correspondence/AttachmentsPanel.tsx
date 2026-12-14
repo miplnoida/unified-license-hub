@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptUploadFiles, uploadAccept } from '@/lib/uploadRules';
 import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState } from 'react';
@@ -27,10 +29,11 @@ export function AttachmentsPanel({
   const qc = useQueryClient();
 
   const upload = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+    const accepted = await acceptUploadFiles(files, 'any', `correspondence-${threadId}`);
+    if (accepted.length === 0) return;
     setBusy(true);
     try {
-      for (const f of Array.from(files)) await uploadCorrespondenceFile(threadId, f);
+      for (const f of accepted) await uploadCorrespondenceFile(threadId, f);
       toast.success('Attachment uploaded');
       qc.invalidateQueries({ queryKey: ['correspondence-thread', threadId] });
     } catch (e: any) {
@@ -63,10 +66,13 @@ export function AttachmentsPanel({
 
       {canUpload && (
         <div className="flex items-center gap-2 border-t pt-3">
-          <Input type="file" multiple className="max-w-sm" onChange={(e) => upload(e.target.files)} disabled={busy} />
+          <Input type="file" multiple accept={uploadAccept('any')} className="max-w-sm" onChange={(e) => { const input = e.currentTarget; void upload(input.files).finally(() => { input.value = ''; }); }} disabled={busy} />
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4 text-muted-foreground" />}
           <span className="text-xs text-muted-foreground">Re-uploading a file with the same name creates a new version.</span>
         </div>
+      )}
+      {canUpload && (
+        <UploadRuleNote field={`correspondence-${threadId}`} />
       )}
     </div>
   );

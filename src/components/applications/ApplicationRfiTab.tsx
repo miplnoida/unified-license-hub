@@ -1,3 +1,5 @@
+import { uploadContentError } from '@/lib/uploadRules';
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize as formatBytes } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { formatDateOnly } from '@/lib/datetime';
@@ -357,11 +359,12 @@ function RfiItemRow({
       return;
     }
     if (file) {
-      const v = validateFile(file);
+      const v = validateFile(file, { field: `rfi-item-${item.id}` });
       if (!v.valid) {
         toast.error(v.error!);
         return;
       }
+      if (await uploadContentError(file)) return;
     }
     setSaving(true);
     try {
@@ -491,14 +494,20 @@ function RfiItemRow({
               disabled={saving}
             />
           )}
-          {(item.question_type === 'document' || item.question_type === 'both') && (
+          {(item.question_type === 'document' || item.question_type === 'both') && (<>
             <Input
               type="file"
               accept={ACCEPT_STRING}
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                const chosen = e.target.files?.[0] || null;
+                // A refused file is cleared from the picker so it cannot be submitted.
+                if (chosen && !validateFile(chosen, { field: `rfi-item-${item.id}` }).valid) { e.target.value = ''; setFile(null); return; }
+                setFile(chosen);
+              }}
               disabled={saving}
             />
-          )}
+            <UploadRuleNote field={`rfi-item-${item.id}`} />
+          </>)}
           <div className="flex justify-end">
             <Button data-rbac="application_management.edit" size="sm" onClick={submit} disabled={saving}>
               {saving && <Loader2 className="mr-2 h-3 w-3 animate-spin" />}

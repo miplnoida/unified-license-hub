@@ -4,20 +4,10 @@
 // `src/services/dmsIngest.ts` (dms_ingest_begin / dms_ingest_finalize).
 import { supabase } from '@/integrations/supabase/client';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
-
-// Allowed MIME types for upload
-const ALLOWED_MIME_TYPES: Record<string, string[]> = {
-  'application/pdf': ['.pdf'],
-  'application/msword': ['.doc'],
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-  'application/vnd.ms-excel': ['.xls'],
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-  'image/jpeg': ['.jpg', '.jpeg'],
-  'image/png': ['.png'],
-  'image/webp': ['.webp'],
-  'text/plain': ['.txt'],
-  'text/csv': ['.csv'],
-};
+import {
+  rememberUploadField, reportUploadError, uploadAccept, uploadContentError, uploadFormatError,
+  type UploadKind, type UploadRule,
+} from '@/lib/uploadRules';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 const SIGNED_URL_EXPIRY = 300; // 5 minutes
@@ -44,11 +34,15 @@ interface ReplaceSecureUploadParams {
 }
 
 /**
- * Validate a file before uploading.
- * Checks MIME type, extension, and size.
+ * Validate a file before uploading: size, then the application-wide format
+ * rule (`uploadRules.ts`), then the file name. Pass `field` to show a format
+ * refusal below that upload field (`UploadRuleNote`), and `rule` when the
+ * field expects images only or documents only.
  */
-export function validateFile(file: File): FileValidationResult {
-  // Size check
+export function validateFile(
+  file: File,
+  options: { rule?: UploadKind | UploadRule; field?: string } = {},
+): FileValidationResult {
   if (file.size > MAX_FILE_SIZE) {
     return { valid: false, error: `File exceeds maximum size of ${MAX_FILE_SIZE / (1024 * 1024)}MB` };
   }
@@ -57,18 +51,10 @@ export function validateFile(file: File): FileValidationResult {
     return { valid: false, error: 'File is empty' };
   }
 
-  // MIME type check
-  if (!ALLOWED_MIME_TYPES[file.type]) {
-    const allowed = Object.values(ALLOWED_MIME_TYPES).flat().join(', ');
-    return { valid: false, error: `File type "${file.type || 'unknown'}" is not allowed. Allowed: ${allowed}` };
-  }
-
-  // Extension check (double-verify against MIME)
-  const ext = '.' + file.name.split('.').pop()?.toLowerCase();
-  const allowedExts = ALLOWED_MIME_TYPES[file.type];
-  if (!allowedExts?.includes(ext)) {
-    return { valid: false, error: `File extension "${ext}" does not match its MIME type "${file.type}"` };
-  }
+  const formatError = uploadFormatError(file, options.rule);
+  reportUploadError(options.field, formatError);
+  if (formatError) return { valid: false, error: formatError };
+  rememberUploadField(file, options.field, options.rule);
 
   // Filename sanitization check
   if (/[<>:"/\\|?*]/.test(file.name)) {
@@ -93,6 +79,8 @@ export async function secureUpload(
   if (!validation.valid) {
     return { success: false, error: validation.error };
   }
+  const contentError = await uploadContentError(file);
+  if (contentError) return { success: false, error: contentError };
 
   const ext = '.' + file.name.split('.').pop()?.toLowerCase();
   const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -248,6 +236,8 @@ export async function replaceSecureUpload(
   if (!validation.valid) {
     return { success: false, error: validation.error };
   }
+  const contentError = await uploadContentError(file);
+  if (contentError) return { success: false, error: contentError };
 
   const ext = '.' + file.name.split('.').pop()?.toLowerCase();
   const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -308,5 +298,6 @@ export async function replaceSecureUpload(
   };
 }
 
-export const ACCEPT_STRING = Object.values(ALLOWED_MIME_TYPES).flat().join(',');
+/** `accept` for a field that takes images and documents; use `uploadAccept(rule)` for a narrower field. */
+export const ACCEPT_STRING = uploadAccept('any');
 export { MAX_FILE_SIZE, SIGNED_URL_EXPIRY };

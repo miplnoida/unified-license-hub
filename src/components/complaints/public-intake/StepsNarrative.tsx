@@ -1,3 +1,4 @@
+import { uploadFormatHint } from '@/lib/uploadRules';
 /**
  * MC-01 wizard — Step 5 (What happened), Step 6 (What you have already done),
  * Step 7 (Outcome, declarations) and the consumer-friendly review summary.
@@ -297,8 +298,8 @@ export function StepPriorSteps({
           }}
         />
         <p className="text-xs text-muted-foreground">
-          Up to {config.max_attachments} files, {formatBytes(config.max_attachment_bytes)} each. PDF,
-          images, text, Word or Excel documents.
+          Up to {config.max_attachments} files, {formatBytes(config.max_attachment_bytes)} each.
+          {' '}{uploadFormatHint('any')}.
         </p>
         <FieldError id="attachments" error={errors.attachments} />
         {s.attachments.length > 0 && (

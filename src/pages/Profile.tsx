@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 import { useEffect, useRef, useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -86,7 +88,9 @@ export default function Profile() {
     e.target.value = '';
     if (!file || !user) return;
     if (file.size > 5 * 1024 * 1024) { toast.error('Image must be under 5MB'); return; }
-    if (!file.type.startsWith('image/')) { toast.error('Please choose an image file'); return; }
+    const formatError = await uploadFileError(file, 'image');
+    reportUploadError('profile-photo', formatError);
+    if (formatError) return;
     setUploadingAvatar(true);
     const ext = file.name.split('.').pop()?.toLowerCase() || 'png';
     const path = `${user.id}/${Date.now()}.${ext}`;
@@ -277,11 +281,12 @@ export default function Profile() {
                   <div>
                     <h3 className="text-lg font-semibold">{user?.fullName}</h3>
                     <Badge variant="secondary" className="capitalize mt-1">{user?.role}</Badge>
-                    <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+                    <input ref={fileInputRef} type="file" accept={uploadAccept('image')} className="hidden" onChange={handleAvatarUpload} />
                     <Button data-rbac="user_management.edit" variant="outline" size="sm" className="ml-3" onClick={handleAvatarPick} disabled={uploadingAvatar}>
                       {uploadingAvatar ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
                       Change Photo
                     </Button>
+                    <UploadRuleNote field="profile-photo" rule="image" />
                   </div>
                 </div>
                 <div className="grid md:grid-cols-2 gap-6">

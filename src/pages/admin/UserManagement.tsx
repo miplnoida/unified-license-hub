@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptUploadFiles, reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 import { useState, useEffect, useMemo } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -88,10 +90,9 @@ async function uploadAvatarFile(file: File, userId: string): Promise<string | nu
     toast.error('Image must be under 5MB');
     return null;
   }
-  if (!file.type.startsWith('image/')) {
-    toast.error('Please choose an image file');
-    return null;
-  }
+  const formatError = await uploadFileError(file, 'image');
+  reportUploadError('user-photo', formatError);
+  if (formatError) return null;
   const ext = file.name.split('.').pop()?.toLowerCase() || 'png';
   const path = `${userId}/${Date.now()}.${ext}`;
   const { error } = await supabase.storage
@@ -642,15 +643,18 @@ export default function UserManagement() {
                     <input
                       id="create-avatar-input"
                       type="file"
-                      accept="image/*"
+                      accept={uploadAccept('image')}
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
+                        e.target.value = '';
                         if (!f) return;
                         if (f.size > 5 * 1024 * 1024) { toast.error('Image must be under 5MB'); return; }
-                        if (!f.type.startsWith('image/')) { toast.error('Please choose an image file'); return; }
-                        setPendingAvatarFile(f);
-                        setPendingAvatarPreview(URL.createObjectURL(f));
+                        void acceptUploadFiles([f], 'image', 'user-photo').then(ok => {
+                          if (!ok[0]) return;
+                          setPendingAvatarFile(ok[0]);
+                          setPendingAvatarPreview(URL.createObjectURL(ok[0]));
+                        });
                       }}
                     />
                     <div className="flex gap-2">
@@ -663,7 +667,8 @@ export default function UserManagement() {
                         </Button>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">Optional. PNG/JPG, up to 5MB.</p>
+                    <p className="text-xs text-muted-foreground">Optional, up to 5MB.</p>
+                    <UploadRuleNote field="user-photo" rule="image" />
                   </div>
                 </div>
               </div>
@@ -858,7 +863,7 @@ export default function UserManagement() {
                   <input
                     id="edit-avatar-input"
                     type="file"
-                    accept="image/*"
+                    accept={uploadAccept('image')}
                     className="hidden"
                     onChange={(e) => {
                       const f = e.target.files?.[0];
@@ -876,7 +881,8 @@ export default function UserManagement() {
                       </Button>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">PNG/JPG, up to 5MB.</p>
+                  <p className="text-xs text-muted-foreground">Up to 5MB.</p>
+                  <UploadRuleNote field="user-photo" rule="image" />
                 </div>
               </div>
 

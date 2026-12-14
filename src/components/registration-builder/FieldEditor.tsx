@@ -463,8 +463,6 @@ export function FieldEditor({ field, onChange, onClose, allFields }: Props) {
                   { value: '.doc,.docx', label: 'Word' },
                   { value: '.xls,.xlsx', label: 'Excel' },
                   { value: '.jpg,.jpeg,.png', label: 'Images' },
-                  { value: '.txt', label: 'Text' },
-                  { value: '.zip', label: 'Zip' },
                 ].map(ft => {
                   const current = field.validation?.allowedTypes || [];
                   return (

@@ -103,3 +103,6 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 
 - [x] Fix 10 — group consolidation PRU-21: built and verified in the draft (0110, 0111); review note `.lovable/reviews/returns-prudential/fix-10-group-consolidation.md`. Owner to run Section 0 of `verify-fix10.sql` against the app before accepting.
 - [ ] Fix 11 — PFMI assessments PRU-24: server change 0112 applied and server-checked in the draft; screen built; browser check and paperwork NOT finished — see `.lovable/reviews/returns-prudential/fix-11-handover.md`.
+
+- [x] Upload format rule across all upload fields (screen checks only by owner decision; note `.lovable/reviews/files/upload-format-rule-2026-12-14.md`).
+- [ ] Upload format rule — signed-in check of the listed screens, including save-and-reopen of a draft.

@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptUploadFiles, uploadAccept } from '@/lib/uploadRules';
 import { formatFileSize } from '@/lib/fileSize';
 /**
  * Applicant / licensee technical support centre (/support).
@@ -102,10 +104,11 @@ export default function SupportCenter() {
     setAttachments((a) => ({ ...a, [ticketId]: (attRes.data || []) as Attachment[] }));
   };
 
-  const addFiles = (list: FileList | null) => {
-    if (!list?.length) return;
+  const addFiles = async (chosen: File[]) => {
+    if (!chosen.length) return;
+    const list = await acceptUploadFiles(chosen, 'any', 'support-attachments');
     const accepted: File[] = [];
-    for (const file of Array.from(list)) {
+    for (const file of list) {
       if (files.length + accepted.length >= MAX_FILES) { toast.error(`Up to ${MAX_FILES} files.`); break; }
       if (file.size > MAX_FILE_BYTES) { toast.error(`${file.name} is larger than 10MB.`); continue; }
       accepted.push(file);
@@ -354,9 +357,10 @@ export default function SupportCenter() {
                       <Paperclip className="h-3.5 w-3.5" /> Screenshots or files (optional)
                     </Label>
                     <Input
-                      id="s-files" type="file" multiple
-                      onChange={(e) => { addFiles(e.target.files); e.currentTarget.value = ''; }}
+                      id="s-files" type="file" multiple accept={uploadAccept('any')}
+                      onChange={(e) => { const chosen = Array.from(e.target.files ?? []); e.currentTarget.value = ''; void addFiles(chosen); }}
                     />
+                    <UploadRuleNote field="support-attachments" />
                     <p className="text-xs text-muted-foreground mt-1">Up to {MAX_FILES} files, 10MB each.</p>
                   </div>
                 </div>

@@ -1,3 +1,4 @@
+import { uploadContentError } from '@/lib/uploadRules';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { readableMessages } from '@/lib/correspondenceDrafts';
@@ -608,6 +609,8 @@ export function useCloseCorrespondence(threadId?: string) {
 }
 
 export async function uploadCorrespondenceFile(threadId: string, file: File, messageId?: string) {
+  const formatError = await uploadContentError(file);
+  if (formatError) throw new Error(formatError);
   const safeName = file.name.replace(/[^\w.-]+/g, '_');
   const path = `${threadId}/${Date.now()}-${safeName}`;
   const { error: upErr } = await supabase.storage.from('correspondence').upload(path, file, { upsert: false });

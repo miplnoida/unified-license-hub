@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptPickerFiles, uploadAccept } from '@/lib/uploadRules';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -199,9 +201,11 @@ function RequestDialog({ mode, entityId, members, onClose, onDone }: {
           <div><Label>Requested effective date (optional)</Label><Input type="date" value={effective} onChange={(e) => setEffective(e.target.value)} /></div>
           <div><Label>Reason</Label><Textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
           <div><Label>{mode === 'primary' ? 'Board resolution / authorisation letter' : 'Authorisation letter'} (required, max 20 MB)</Label>
-            <Input type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" onChange={(e) => setLetter(e.target.files?.[0] ?? null)} /></div>
+            <Input type="file" accept={uploadAccept('any')} onChange={(e) => { void acceptPickerFiles(e.currentTarget, 'any', 'access-request-letter').then(ok => setLetter(ok[0] ?? null)); }} />
+            <UploadRuleNote field="access-request-letter" /></div>
           <div><Label>Supporting documents (optional{mode === 'primary' ? ', e.g. ID of new Primary User' : ''})</Label>
-            <Input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" onChange={(e) => setExtra(Array.from(e.target.files ?? []))} /></div>
+            <Input type="file" multiple accept={uploadAccept('any')} onChange={(e) => { void acceptPickerFiles(e.currentTarget, 'any', 'access-request-supporting').then(setExtra); }} />
+            <UploadRuleNote field="access-request-supporting" /></div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>

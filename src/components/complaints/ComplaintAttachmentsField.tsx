@@ -1,3 +1,4 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize as fmt } from '@/lib/fileSize';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,7 @@ export function ComplaintAttachmentsField({
         toast.error(`Maximum ${MAX_COMPLAINT_ATTACHMENTS} attachments allowed`);
         break;
       }
-      const v = validateFile(f);
+      const v = validateFile(f, { field: 'complaint-attachments' });
       if (!v.valid) {
         toast.error(`${f.name}: ${v.error}`);
         continue;
@@ -90,6 +91,7 @@ export function ComplaintAttachmentsField({
           <span>Max {MAX_COMPLAINT_ATTACHMENTS} files · {MAX_FILE_SIZE / (1024 * 1024)}MB each · Private storage</span>
         </div>
       </div>
+      <UploadRuleNote field="complaint-attachments" />
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { formatFileSize } from '@/lib/fileSize';
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { isUploadFormatMessage, rememberUploadField, reportUploadError, uploadAccept, uploadFileError, uploadRule } from '@/lib/uploadRules';
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -681,38 +683,37 @@ export function FormRenderer({
   // When formId is provided (Form Management context), uses versioned upload:
   // uploading another file for the same field creates a new version of the same
   // logical document group. Otherwise falls back to the legacy uploadFormFile.
-  const validateFileAgainstField = (field: FormField, file: File): string | null => {
+  // Size limits come from the field; the format rule is the application-wide
+  // one (`uploadRules.ts`), narrowed by what the designer ticked for the field.
+  // A format refusal is shown below the field (`UploadRuleNote`), keyed by `key`.
+  const fileFieldRule = (validation?: { allowedTypes?: string[] } | null) => uploadRule(null, validation?.allowedTypes);
+  const validateFileAgainstField = async (field: Pick<FormField, 'validation'>, file: File, key: string): Promise<string | null> => {
     const v = field.validation;
-    if (!v) return null;
-    if (v.maxSizeMB && file.size > v.maxSizeMB * 1024 * 1024) {
+    if (v?.maxSizeMB && file.size > v.maxSizeMB * 1024 * 1024) {
       return `File exceeds maximum size of ${v.maxSizeMB} MB`;
     }
-    if (v.minSizeKB && file.size < v.minSizeKB * 1024) {
+    if (v?.minSizeKB && file.size < v.minSizeKB * 1024) {
       return `File must be at least ${v.minSizeKB} KB`;
     }
-    if (v.allowedTypes && v.allowedTypes.length > 0) {
-      const name = file.name.toLowerCase();
-      const allowedExts = v.allowedTypes
-        .flatMap(t => t.split(','))
-        .map(t => t.trim().toLowerCase())
-        .filter(Boolean);
-      const ok = allowedExts.some(ext => name.endsWith(ext));
-      if (!ok) return `Only ${allowedExts.join(', ')} files are allowed`;
-    }
-    return null;
+    const rule = fileFieldRule(v);
+    const formatError = await uploadFileError(file, rule);
+    reportUploadError(key, formatError);
+    if (!formatError) rememberUploadField(file, key, rule);
+    return formatError;
   };
+  const showFileProblem = (message: string) => { if (!isUploadFormatMessage(message)) toast.error(message); };
 
   const handleFileUpload = async (field: FormField, file: File) => {
     if (previewMode) {
-      const previewError = validateFileAgainstField(field, file);
-      if (previewError) { toast.error(previewError); return; }
+      const previewError = await validateFileAgainstField(field, file, field.fieldName);
+      if (previewError) { showFileProblem(previewError); return; }
       updateField(field.fieldName, { name: file.name, url: '', type: file.type, size: file.size, filePath: '' });
       toast.info('Preview only — the file was checked but not uploaded.');
       return;
     }
     if (!user) { toast.error('You must be logged in to upload files'); return; }
-    const validationError = validateFileAgainstField(field, file);
-    if (validationError) { toast.error(validationError); return; }
+    const validationError = await validateFileAgainstField(field, file, field.fieldName);
+    if (validationError) { showFileProblem(validationError); return; }
     const fieldName = field.fieldName;
     setUploadingFields(prev => ({ ...prev, [fieldName]: true }));
 
@@ -776,8 +777,16 @@ export function FormRenderer({
   // Each file becomes its own document group (no groupId passed), so re-uploading a
   // different file does NOT replace prior rows. To re-version a specific row, that
   // row's group is targeted via the History dialog.
-  const handleMultiFileUpload = async (field: FormField, files: File[]) => {
+  const handleMultiFileUpload = async (field: FormField, chosen: File[]) => {
     if (!user) { toast.error('You must be logged in to upload files'); return; }
+    // Refused files are left out; the files already attached stay as they are.
+    const files: File[] = [];
+    let refusal: string | null = null;
+    for (const file of chosen) {
+      const problem = await validateFileAgainstField(field, file, field.fieldName);
+      if (problem) { refusal = problem; showFileProblem(problem); } else files.push(file);
+    }
+    if (refusal && isUploadFormatMessage(refusal)) reportUploadError(field.fieldName, refusal);
     if (!files.length) return;
     const fieldName = field.fieldName;
     setUploadingFields(prev => ({ ...prev, [fieldName]: true }));
@@ -1070,6 +1079,7 @@ export function FormRenderer({
                   <Input
                     type="file"
                     multiple
+                    accept={uploadAccept(fileFieldRule(field.validation))}
                     ref={el => { fileInputRefs.current[field.fieldName] = el; }}
                     onChange={e => {
                       const files = Array.from(e.target.files || []);
@@ -1083,6 +1093,7 @@ export function FormRenderer({
                   {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </div>
               )}
+              {!readOnly && <UploadRuleNote field={field.fieldName} rule={fileFieldRule(field.validation)} />}
               {!readOnly && <p className="text-xs text-muted-foreground">Word and Excel files are download only. Other files can be previewed or downloaded.</p>}
               {multiList.length > 0 && (
                 <div className="space-y-1.5">
@@ -1128,6 +1139,7 @@ export function FormRenderer({
               <div className="flex items-center gap-2">
                 <Input
                   type="file"
+                  accept={uploadAccept(fileFieldRule(field.validation))}
                   ref={el => { fileInputRefs.current[field.fieldName] = el; }}
                   onChange={e => {
                     const file = e.target.files?.[0];
@@ -1144,7 +1156,8 @@ export function FormRenderer({
                 {isUploading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
               </div>
             )}
-            {!readOnly && <p className="text-xs text-muted-foreground">Word and Excel files are download only. Other files can be previewed or downloaded.</p>}
+            {!readOnly && <UploadRuleNote field={field.fieldName} rule={fileFieldRule(field.validation)} />}
+              {!readOnly && <p className="text-xs text-muted-foreground">Word and Excel files are download only. Other files can be previewed or downloaded.</p>}
             {val && typeof val === 'object' && val.name && (
               <div className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30">
                 <FileText className="h-4 w-4 text-primary shrink-0" />
@@ -1225,21 +1238,21 @@ export function FormRenderer({
                             const cellVal = row[col.id] as (FormFileData | undefined);
                             const uploading = !!uploadingFields[cellKey];
                             return (
+                              <div>
                               <div className="flex items-center gap-1">
                                 <input
                                   id={`file-${cellKey}`}
                                   type="file"
                                   className="hidden"
+                                  accept={uploadAccept(fileFieldRule(col.validation))}
                                   disabled={readOnly || uploading}
                                   onChange={async (e) => {
                                     const file = e.target.files?.[0];
                                     e.target.value = '';
                                     if (!file) return;
                                     if (!user) { toast.error('You must be logged in to upload files'); return; }
-                                    if (col.validation) {
-                                      const colErr = validateFileAgainstField({ validation: col.validation } as any, file);
-                                      if (colErr) { toast.error(colErr); return; }
-                                    }
+                                    const colErr = await validateFileAgainstField({ validation: col.validation } as any, file, cellKey);
+                                    if (colErr) { showFileProblem(colErr); return; }
                                     setUploadingFields(prev => ({ ...prev, [cellKey]: true }));
                                     if (formId) {
                                       const docType = (col as any).documentType || `${field.fieldName}.${col.id}`;
@@ -1322,6 +1335,8 @@ export function FormRenderer({
                                     Upload
                                   </Button>
                                 )}
+                              </div>
+                              {!readOnly && <UploadRuleNote field={cellKey} rule={fileFieldRule(col.validation)} className="text-[11px]" />}
                               </div>
                             );
                           })()

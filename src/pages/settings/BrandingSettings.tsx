@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 import { useEffect, useState, useRef } from 'react';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -40,7 +42,11 @@ export default function BrandingSettingsPage() {
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) { toast.error('Please select an image file'); return; }
+    {
+      const formatError = await uploadFileError(file, 'image');
+      reportUploadError('branding-logo', formatError);
+      if (formatError) { if (logoInputRef.current) logoInputRef.current.value = ''; return; }
+    }
     if (file.size > 5 * 1024 * 1024) { toast.error('File must be under 5MB'); return; }
     setUploadingLogo(true);
     try {
@@ -54,7 +60,11 @@ export default function BrandingSettingsPage() {
   const handleFaviconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) { toast.error('Please select an image file'); return; }
+    {
+      const formatError = await uploadFileError(file, 'image');
+      reportUploadError('branding-favicon', formatError);
+      if (formatError) { if (faviconInputRef.current) faviconInputRef.current.value = ''; return; }
+    }
     if (file.size > 2 * 1024 * 1024) { toast.error('File must be under 2MB'); return; }
     setUploadingFavicon(true);
     try {
@@ -147,7 +157,7 @@ export default function BrandingSettingsPage() {
               {/* Logo Upload */}
               <div className="space-y-3">
                 <Label>Primary Logo</Label>
-                <input type="file" ref={logoInputRef} accept="image/*" className="hidden" onChange={handleLogoUpload} />
+                <input type="file" ref={logoInputRef} accept={uploadAccept('image')} className="hidden" onChange={handleLogoUpload} />
                 {brand.logo_url ? (
                   <div className="relative inline-block">
                     <img src={brand.logo_url} alt="Logo preview" className="h-40 max-w-md rounded-lg border bg-muted/50 object-contain p-2" />
@@ -171,13 +181,14 @@ export default function BrandingSettingsPage() {
                   <Label className="text-xs text-muted-foreground">Or enter URL</Label>
                   <Input placeholder="https://example.com/logo.png" value={brand.logo_url} onChange={e => setBrand({ ...brand, logo_url: e.target.value })} className="text-xs" />
                 </div>
-                <p className="text-xs text-muted-foreground">Recommended: 200×60px, PNG or SVG, max 5MB</p>
+                <p className="text-xs text-muted-foreground">Recommended: 200×60px, max 5MB</p>
+                <UploadRuleNote field="branding-logo" rule="image" />
               </div>
 
               {/* Favicon Upload */}
               <div className="space-y-3">
                 <Label>Favicon</Label>
-                <input type="file" ref={faviconInputRef} accept="image/*" className="hidden" onChange={handleFaviconUpload} />
+                <input type="file" ref={faviconInputRef} accept={uploadAccept('image')} className="hidden" onChange={handleFaviconUpload} />
                 {brand.favicon_url ? (
                   <div className="relative inline-block">
                     <img src={brand.favicon_url} alt="Favicon preview" className="h-24 w-24 rounded-lg border bg-muted/50 object-contain p-2" />
@@ -201,7 +212,8 @@ export default function BrandingSettingsPage() {
                   <Label className="text-xs text-muted-foreground">Or enter URL</Label>
                   <Input placeholder="https://example.com/favicon.ico" value={brand.favicon_url} onChange={e => setBrand({ ...brand, favicon_url: e.target.value })} className="text-xs" />
                 </div>
-                <p className="text-xs text-muted-foreground">Recommended: 32×32px, ICO or PNG, max 2MB</p>
+                <p className="text-xs text-muted-foreground">Recommended: 32×32px, max 2MB</p>
+                <UploadRuleNote field="branding-favicon" rule="image" />
               </div>
             </div>
           </CardContent>

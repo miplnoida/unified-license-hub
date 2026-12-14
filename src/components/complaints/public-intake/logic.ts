@@ -1,3 +1,4 @@
+import { uploadAccept, uploadFormatError } from '@/lib/uploadRules';
 import { formatFileSize } from '@/lib/fileSize';
 /**
  * MC-01 public complaint intake — pure wizard logic.
@@ -97,15 +98,13 @@ export const ACCEPTED_FILE_TYPES = [
   'application/pdf',
   'image/png',
   'image/jpeg',
-  'image/webp',
-  'text/plain',
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'application/vnd.ms-excel',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ];
 
-export const ACCEPTED_FILE_EXTENSIONS = '.pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx,.xls,.xlsx';
+export const ACCEPTED_FILE_EXTENSIONS = uploadAccept('any');
 
 export const DEFAULT_CONFIG: IntakeConfig = {
   captcha: { required: false, misconfigured: false },
@@ -385,9 +384,8 @@ export function validateClientFile(
     return `${file.name} is larger than the ${formatBytes(config.max_attachment_bytes)} limit.`;
   }
   if (file.size === 0) return `${file.name} appears to be empty.`;
-  if (file.type && !ACCEPTED_FILE_TYPES.includes(file.type)) {
-    return `${file.name} is not a file type we can accept.`;
-  }
+  const formatError = uploadFormatError(file, 'any');
+  if (formatError) return formatError;
   return null;
 }
 

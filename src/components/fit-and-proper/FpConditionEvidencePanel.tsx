@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptPickerFiles, uploadAccept } from '@/lib/uploadRules';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useRef, useState } from 'react';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
@@ -175,9 +177,9 @@ export function FpConditionEvidencePanel({ conditionId, individualId }: Props) {
               ref={fileRef}
               type="file"
               className="h-8 text-xs"
+              accept={uploadAccept('any')}
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) upload(f);
+                void acceptPickerFiles(e.currentTarget, 'any', `fp-condition-${conditionId}`).then(ok => { if (ok[0]) upload(ok[0]); });
               }}
             />
             {uploading ? (
@@ -186,6 +188,7 @@ export function FpConditionEvidencePanel({ conditionId, individualId }: Props) {
               <Upload className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
+          <UploadRuleNote field={`fp-condition-${conditionId}`} />
         </div>
       </div>
 

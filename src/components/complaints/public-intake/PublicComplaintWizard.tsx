@@ -1,3 +1,4 @@
+import { uploadContentMatches, uploadFormatMessage } from '@/lib/uploadRules';
 /**
  * MC-01 seven-step public complaint wizard.
  *
@@ -159,7 +160,13 @@ export function PublicComplaintWizard({ endpoint = FN_URL, initialConfig }: Publ
     for (const file of Array.from(list)) {
       const problem = validateClientFile(file, state.attachments.length + accepted.length, config);
       if (problem) {
-        problems.push(problem);
+        if (!problems.includes(problem)) problems.push(problem);
+        continue;
+      }
+      // A renamed file is refused: its content must match its extension.
+      if (!(await uploadContentMatches(file))) {
+        const refusal = uploadFormatMessage('any');
+        if (!problems.includes(refusal)) problems.push(refusal);
         continue;
       }
       fileSeq += 1;

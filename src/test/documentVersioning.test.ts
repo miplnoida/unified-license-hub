@@ -25,8 +25,11 @@ const sb = () => (globalThis as any).__sb as {
 
 import { batchUploadDocuments } from '@/lib/documentVersioning';
 
+// Sample files carry the opening bytes their extension claims, as real files do.
 function makeFile(name: string, type = 'application/pdf', size = 100) {
-  return new File([new Uint8Array(size)], name, { type });
+  const ext = name.split('.').pop();
+  const head = ext === 'pdf' ? '%PDF-1.7 ' : ext === 'docx' ? 'PK\u0003\u0004 word/document.xml ' : ext === 'xlsx' ? 'PK\u0003\u0004 xl/workbook.xml ' : '';
+  return new File([head, new Uint8Array(size)], name, { type });
 }
 
 function chain(value: any) {
@@ -100,7 +103,7 @@ describe('batchUploadDocuments', () => {
     expect(okRow?.success).toBe(true);
     expect(okRow?.version).toBe(1);
     expect(badRow?.success).toBe(false);
-    expect(badRow?.error).toMatch(/not allowed|MIME/i);
+    expect(badRow?.error).toBe('Invalid file format. Please upload a PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX or PDF file.');
   });
 
   it('accepts DOCX and XLSX MIME types', async () => {

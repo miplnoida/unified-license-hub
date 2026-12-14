@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptUploadFiles, uploadAccept } from '@/lib/uploadRules';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -238,13 +240,16 @@ export default function FpaManualTaskDetail() {
 
   const handleEvidenceUpload = async (files: FileList | null) => {
     if (!files || files.length === 0 || !findingId) return;
+    // Chosen and dropped files go through the same format check.
+    const accepted = await acceptUploadFiles(files, 'any', `fp-finding-evidence-${findingId}`);
+    if (accepted.length === 0) return;
 
     setUploadingEvidence(true);
     const uploadedPaths: string[] = [];
     const errors: string[] = [];
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    for (let i = 0; i < accepted.length; i++) {
+      const file = accepted[i];
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${findingId}/${Date.now()}-${i}-${safeName}`;
 
@@ -671,7 +676,7 @@ export default function FpaManualTaskDetail() {
                   ref={fileInputRef}
                   type="file"
                   multiple
-                  accept="image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx"
+                  accept={uploadAccept('any')}
                   className="hidden"
                   onChange={(e) => handleEvidenceUpload(e.target.files)}
                 />
@@ -703,11 +708,12 @@ export default function FpaManualTaskDetail() {
                         Drag and drop evidence files here
                       </p>
                       <p className="text-xs text-muted-foreground max-w-xs">
-                        or click to select files (PDF, images, Word, CSV, Excel)
+                        or click to select files
                       </p>
                     </>
                   )}
                 </div>
+                <UploadRuleNote field={`fp-finding-evidence-${findingId}`} />
 
                 {/* Already-attached evidence */}
                 {evidenceItems.length > 0 && (

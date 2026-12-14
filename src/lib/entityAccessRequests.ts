@@ -1,3 +1,4 @@
+import { uploadContentError } from '@/lib/uploadRules';
 /**
  * Entity portal-user access requests. All rules (who may submit, maker-checker,
  * membership changes) are enforced by the `entity_access_request_*` database
@@ -39,6 +40,8 @@ const sb = supabase as any;
 
 export async function uploadAccessFile(entityId: string, file: File): Promise<string> {
   if (file.size > 20 * 1024 * 1024) throw new Error('File must be 20 MB or smaller');
+  const formatError = await uploadContentError(file);
+  if (formatError) throw new Error(formatError);
   const safe = file.name.replace(/[^\w.-]+/g, '_');
   const path = `${entityId}/${crypto.randomUUID()}-${safe}`;
   const { error } = await supabase.storage.from(ACCESS_BUCKET).upload(path, file, { upsert: false });

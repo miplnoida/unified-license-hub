@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptUploadFiles, uploadAccept } from '@/lib/uploadRules';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -339,13 +341,14 @@ export function FpScreeningPanel({ individualId, assessmentId, scopeToAssessment
                     );
                   })()}
                   <label className="mt-1 inline-flex items-center gap-2 text-xs cursor-pointer text-blue-700 hover:underline">
-                    <input type="file" className="hidden" onChange={(ev) => {
+                    <input type="file" className="hidden" accept={uploadAccept('any')} onChange={(ev) => {
                       const file = ev.target.files?.[0];
-                      if (file) uploadEvidence(f.id, file);
                       ev.target.value = '';
+                      if (file) void acceptUploadFiles([file], 'any', `fp-screening-${f.id}`).then(ok => { if (ok[0]) uploadEvidence(f.id, ok[0]); });
                     }} />
                     + Upload evidence
                   </label>
+                  <UploadRuleNote field={`fp-screening-${f.id}`} />
                 </div>
               </div>
               <div className="flex flex-col gap-1">

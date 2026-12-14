@@ -1,3 +1,4 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 /**
  * Add Document — the standard, reusable "Upload New" experience.
  *
@@ -56,7 +57,7 @@ export function AddDocumentDialog({
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const chosen = e.target.files?.[0];
     if (!chosen) return;
-    const check = validateFile(chosen);
+    const check = validateFile(chosen, { field: 'add-document' });
     if (!check.valid) { toast.error(check.error ?? 'That file cannot be accepted.'); return; }
     setFile(chosen);
     if (!displayName) setDisplayName(chosen.name.replace(/\.[^.]+$/, ''));
@@ -107,6 +108,7 @@ export function AddDocumentDialog({
 
         <div className="space-y-4">
           <input ref={fileRef} type="file" className="hidden" accept={ACCEPT_STRING} onChange={pick} />
+          <UploadRuleNote field="add-document" />
 
           {file ? (
             <div className="flex items-center justify-between gap-2 rounded-md border border-border p-3 text-sm">

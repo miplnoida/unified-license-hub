@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { isUploadFormatMessage, reportUploadError, uploadAccept, uploadFileError, uploadRule } from '@/lib/uploadRules';
 import { Input } from '@/components/ui/input';
 import { EmailFieldControl } from '@/components/forms/EmailFieldControl';
 import { EMAIL_FIELD_SETTINGS_OFF, resolveEmailFieldSettings } from '@/lib/emailFieldConfig';
@@ -785,8 +787,8 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const IMAGE_ACCEPT = 'image/png,image/jpeg,image/jpg,image/webp,.png,.jpg,.jpeg,.webp';
-  const IMAGE_EXT = ['png', 'jpg', 'jpeg', 'webp'];
+  const uploadFieldRule = uploadRule(imageOnly ? 'image' : null, field.validation?.allowedTypes);
+  const uploadFieldKey = `registration-${field.fieldName}`;
 
   // Use the shared attachment detector so any file-shaped value (single object,
   // array, or legacy {fileName,url} shapes) renders View/Download actions.
@@ -812,27 +814,26 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (imageOnly) {
-      const ext = file.name.split('.').pop()?.toLowerCase() || '';
-      const mimeOk = (file.type || '').startsWith('image/');
-      const extOk = IMAGE_EXT.includes(ext);
-      if (!mimeOk || !extOk) {
-        toast.error('Signature must be an image (PNG, JPG, JPEG, or WEBP).');
-        if (inputRef.current) inputRef.current.value = '';
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error('Signature image must be 5MB or smaller.');
-        if (inputRef.current) inputRef.current.value = '';
-        return;
-      }
-    } else {
-      const validation = validateFile(file);
+    // One format rule for every upload (`uploadRules.ts`); a refusal is shown
+    // below the field and the file already attached is kept.
+    if (imageOnly && file.size > 5 * 1024 * 1024) {
+      toast.error('Signature image must be 5MB or smaller.');
+      if (inputRef.current) inputRef.current.value = '';
+      return;
+    }
+    if (!imageOnly) {
+      const validation = validateFile(file, { rule: uploadFieldRule, field: uploadFieldKey });
       if (!validation.valid) {
-        toast.error(validation.error || 'Invalid file');
+        if (!isUploadFormatMessage(validation.error)) toast.error(validation.error || 'Invalid file');
         if (inputRef.current) inputRef.current.value = '';
         return;
       }
+    }
+    const formatError = await uploadFileError(file, uploadFieldRule);
+    reportUploadError(uploadFieldKey, formatError);
+    if (formatError) {
+      if (inputRef.current) inputRef.current.value = '';
+      return;
     }
 
     setUploading(true);
@@ -940,7 +941,7 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
       <input
         ref={inputRef}
         type="file"
-        accept={imageOnly ? IMAGE_ACCEPT : ACCEPT_STRING}
+        accept={uploadAccept(uploadFieldRule)}
         onChange={handleFileSelect}
         className="hidden"
         id={`file-${field.fieldName}`}
@@ -959,8 +960,9 @@ function FileUploadField({ field, value, onChange, readOnly, error, imageOnly, u
           <><Upload className="h-4 w-4 mr-2" />{imageOnly ? 'Upload Signature Image' : 'Choose File'}</>
         )}
       </Button>
+      <UploadRuleNote field={uploadFieldKey} rule={uploadFieldRule} />
       {imageOnly && (
-        <p className="text-[11px] text-muted-foreground mt-1">PNG, JPG, JPEG, or WEBP. Max 5MB.</p>
+        <p className="text-[11px] text-muted-foreground mt-1">Max 5MB.</p>
       )}
     </div>
   );

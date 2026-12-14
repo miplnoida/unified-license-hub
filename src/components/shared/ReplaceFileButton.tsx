@@ -1,9 +1,11 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { useRef, useState } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ACCEPT_STRING, validateFile } from '@/lib/secureFileUpload';
+import { isUploadFormatMessage, uploadContentError } from '@/lib/uploadRules';
 import { refuseSameDocumentReplacement } from '@/lib/documentReplacementName';
 
 export function ReplaceFileButton({ name, onReplace, disabled = false }: {
@@ -12,6 +14,7 @@ export function ReplaceFileButton({ name, onReplace, disabled = false }: {
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
+  const field = `replace-${name}`;
   const replace = async (file: File) => {
     if (disabled || pending.current) return;
     pending.current = true;
@@ -22,8 +25,14 @@ export function ReplaceFileButton({ name, onReplace, disabled = false }: {
         setBusy(false);
         input.current?.click();
       })) return;
-      const validation = validateFile(file);
-      if (!validation.valid) throw new Error(validation.error);
+      const validation = validateFile(file, { field });
+      if (!validation.valid) {
+        // A format refusal is shown below the button; the attached document is untouched.
+        if (isUploadFormatMessage(validation.error)) return;
+        throw new Error(validation.error);
+      }
+      const contentError = await uploadContentError(file);
+      if (contentError) return;
       const answer = await Swal.fire({
         title: 'Replace this document?', text: `Replace "${name}" with "${file.name}"?`,
         icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, replace',
@@ -37,7 +46,7 @@ export function ReplaceFileButton({ name, onReplace, disabled = false }: {
       setBusy(false);
     }
   };
-  return <>
+  return <span className="inline-flex flex-col items-end">
     <input ref={input} type="file" className="hidden" accept={ACCEPT_STRING}
       aria-label={`Replacement file for ${name}`} disabled={disabled}
       onChange={event => {
@@ -50,5 +59,6 @@ export function ReplaceFileButton({ name, onReplace, disabled = false }: {
       className="shrink-0" onClick={() => input.current?.click()}>
       {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1 h-4 w-4" />}Replace
     </Button>
-  </>;
+    <UploadRuleNote field={field} hideHint className="max-w-xs text-right" />
+  </span>;
 }

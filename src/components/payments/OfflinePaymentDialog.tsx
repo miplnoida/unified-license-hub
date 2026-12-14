@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 import { useEffect, useRef, useState } from 'react';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -124,16 +126,19 @@ export function OfflinePaymentDialog({
     reset();
   };
 
-  const addFiles = (list: FileList | null) => {
-    if (!list) return;
+  const addFiles = async (list: File[]) => {
+    if (!list.length) return;
     const next = [...files];
     const problems: string[] = [];
-    for (const file of Array.from(list)) {
-      if (file.size > MAX_PROOF_SIZE) problems.push(`${file.name} is larger than 10 MB.`);
-      else if (!PROOF_TYPES.includes(file.type)) problems.push(`${file.name} is not a PDF, JPG, PNG or DOC file.`);
+    let formatProblem: string | null = null;
+    for (const file of list) {
+      if (file.size > MAX_PROOF_SIZE) { problems.push(`${file.name} is larger than 10 MB.`); continue; }
+      const formatError = await uploadFileError(file, 'any');
+      if (formatError) formatProblem = formatError;
       else if (next.some((f) => f.name === file.name)) problems.push(`${file.name} is already attached.`);
       else next.push(file);
     }
+    reportUploadError('offline-payment-proof', formatProblem);
     setFiles(next);
     setError(problems.length ? problems.join(' ') : null);
   };
@@ -361,13 +366,14 @@ export function OfflinePaymentDialog({
               id="offline-proof"
               type="file"
               multiple
-              accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
+              accept={uploadAccept('any')}
               disabled={busy}
-              onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
+              onChange={(e) => { const chosen = Array.from(e.target.files ?? []); e.target.value = ''; void addFiles(chosen); }}
             />
             <p className="text-xs text-muted-foreground">
-              Deposit slip, cheque image or transfer confirmation. PDF, JPG, PNG or DOC, up to 10 MB each.
+              Deposit slip, cheque image or transfer confirmation, up to 10 MB each.
             </p>
+            <UploadRuleNote field="offline-payment-proof" />
             {savedProofs > 0 && (
               <p className="text-xs text-muted-foreground">{savedProofs} proof file(s) already attached.</p>
             )}

@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptPickerFiles, uploadAccept } from '@/lib/uploadRules';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -276,7 +278,7 @@ export function MessageThreadPanel({
           )}
 
           <div className="flex flex-wrap items-center gap-3">
-            <Input type="file" multiple className="max-w-xs" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+            <div><Input type="file" multiple accept={uploadAccept('any')} className="max-w-xs" onChange={(e) => { void acceptPickerFiles(e.currentTarget, 'any', 'correspondence-message').then(setFiles); }} /><UploadRuleNote field="correspondence-message" /></div>
             {files.length > 0 && (
               <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
                 <Paperclip className="h-3 w-3" />{files.length} file(s)

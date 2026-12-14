@@ -1,3 +1,4 @@
+import { uploadContentError } from '@/lib/uploadRules';
 import { supabase } from '@/integrations/supabase/client';
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { toast } from 'sonner';
@@ -55,6 +56,8 @@ export async function uploadFpEvidence(
   file: File,
   uploadedBy: string | null,
 ): Promise<FpEvidenceItem> {
+  const formatError = await uploadContentError(file);
+  if (formatError) throw new Error(formatError);
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const path = `${findingId}/${Date.now()}-${safeName}`;
   const { error } = await supabase.storage.from(CANONICAL_BUCKET).upload(path, file, { upsert: false });

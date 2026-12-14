@@ -1,3 +1,4 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -36,7 +37,7 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
 
     const validFiles: File[] = [];
     for (const file of accepted) {
-      const validation = validateFile(file);
+      const validation = validateFile(file, { field: uploadField });
       if (!validation.valid) {
         toast.error(`${file.name}: ${validation.error}`);
       } else {
@@ -88,6 +89,8 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
   };
 
 
+  const uploadField = `documents-${entityType}-${entityId ?? 'general'}`;
+
   return (
     <div className="space-y-3">
       <input
@@ -101,6 +104,7 @@ export function DocumentUpload({ entityType, entityId, onUploaded }: DocumentUpl
       />
 
       {warning && <p role="alert" className="text-sm text-destructive">{warning}</p>}
+      <UploadRuleNote field={uploadField} />
 
       {/* Staged files list */}
       {stagedFiles.length > 0 && (

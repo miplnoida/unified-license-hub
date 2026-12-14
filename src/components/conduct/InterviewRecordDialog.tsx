@@ -1,3 +1,5 @@
+import { uploadContentError } from '@/lib/uploadRules';
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -352,7 +354,7 @@ function DocumentsSection({ interview, investigationId, entityId }: {
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    const v = validateFile(f);
+    const v = validateFile(f, { field: 'interview-attachment' });
     if (!v.valid) { toast.error(v.error || 'Invalid file'); return; }
     setFile(f);
     if (!meta.title.trim()) setMeta(m => ({ ...m, title: f.name.replace(/\.[^.]+$/, '') }));
@@ -362,6 +364,7 @@ function DocumentsSection({ interview, investigationId, entityId }: {
   const upload = async () => {
     if (!file) { toast.error('Select a file first'); return; }
     if (!meta.title.trim()) { toast.error('Title is required'); return; }
+    if (await uploadContentError(file)) { setFile(null); return; }
     setUploading(true);
     try {
       const safeName = file.name.replace(/[^\w.-]+/g, '_');
@@ -453,6 +456,7 @@ function DocumentsSection({ interview, investigationId, entityId }: {
           <Label className="text-xs">Produced by the interviewee</Label>
         </div>
         <input ref={fileRef} type="file" className="hidden" accept={ACCEPT_STRING} onChange={pick} />
+        <UploadRuleNote field="interview-attachment" />
         {file ? (
           <div className="flex items-center justify-between gap-2 rounded-md border border-border p-2 text-sm">
             <div className="flex items-center gap-2 min-w-0">

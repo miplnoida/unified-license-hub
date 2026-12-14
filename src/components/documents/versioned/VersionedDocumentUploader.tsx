@@ -1,3 +1,4 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize as formatSize } from '@/lib/fileSize';
 import { useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -56,7 +57,7 @@ export function VersionedDocumentUploader({
     if (!files.length) return;
     const next: StagedFile[] = [];
     for (const f of files) {
-      const v = validateFile(f);
+      const v = validateFile(f, { field: 'versioned-documents' });
       if (!v.valid) {
         toast.error(`${f.name}: ${v.error}`);
         continue;
@@ -138,6 +139,7 @@ export function VersionedDocumentUploader({
         className="hidden"
         onChange={handleSelect}
       />
+      <UploadRuleNote field="versioned-documents" />
 
       {staged.length > 0 && (
         <div className="rounded-md border border-border divide-y">

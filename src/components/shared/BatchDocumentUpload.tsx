@@ -1,3 +1,5 @@
+import { uploadContentError } from '@/lib/uploadRules';
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize } from '@/lib/fileSize';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -91,7 +93,7 @@ export function BatchDocumentUpload({
     if (duplicates.length) setWarning(duplicateDocumentWarning(duplicates));
     const next: StagedFile[] = [];
     accepted.forEach((file) => {
-      const v = validateFile(file);
+      const v = validateFile(file, { field: 'batch-documents' });
       next.push({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         file,
@@ -126,6 +128,9 @@ export function BatchDocumentUpload({
       const allowed = new Set(accepted);
       setStaged(previous => previous.filter(item => allowed.has(item.file)));
       for (const item of staged.filter(item => allowed.has(item.file))) {
+        // Content must match the extension; a refused file is reported and never stored.
+        const contentError = await uploadContentError(item.file);
+        if (contentError) { toast.error(`${item.file.name}: ${contentError}`); continue; }
         const ext = '.' + item.file.name.split('.').pop()?.toLowerCase();
         const sanitized = item.file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const filePath = `${userId}/${entityType}/${entityId || 'general'}/${Date.now()}-${sanitized}`;
@@ -195,6 +200,7 @@ export function BatchDocumentUpload({
         <div>
           <Label className="text-base">Batch document upload</Label>
           {helperText && <p className="text-sm text-muted-foreground mt-1">{helperText}</p>}
+          <UploadRuleNote field="batch-documents" />
         </div>
         <div className="flex gap-2">
           <Input

@@ -1,3 +1,4 @@
+import { uploadAccept } from '@/lib/uploadRules';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DocumentsStep } from '@/components/registration/DocumentsStep';
@@ -23,7 +24,7 @@ const emptyDocumentsProps = {
 };
 
 describe('registration verification and document guidance', () => {
-  it('rejects WebP before uploading even when document configuration allows it', () => {
+  it('rejects WebP before uploading even when document configuration allows it', async () => {
     render(<DocumentsStep {...emptyDocumentsProps} documentTypes={[
       { label: 'Certificate', required: true, allowedTypes: ['.pdf', '.png', '.WEBP', 'image/webp', 'webp'], maxSizeMB: 5 },
     ]} />);
@@ -34,7 +35,7 @@ describe('registration verification and document guidance', () => {
       new File(['image'], 'photo.WEBP', { type: '' }),
       new File(['image'], 'photo.png', { type: 'image/webp' }),
     ]) fireEvent.change(input, { target: { files: [file] } });
-    expect(toast.error).toHaveBeenCalledWith('Invalid file type. Allowed: .pdf, .png');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid file format. Please upload a PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX or PDF file.');
     expect(supabase.storage.from).not.toHaveBeenCalled();
     expect(emptyDocumentsProps.onAddDocument).not.toHaveBeenCalled();
   });
@@ -59,21 +60,21 @@ describe('registration verification and document guidance', () => {
       <DocumentsStep
         {...emptyDocumentsProps}
         documentTypes={[
-          { label: 'Certificate', required: true, allowedTypes: ['.pdf', '.jpg', '.png'], maxSizeMB: 5, visible: true },
+          { label: 'Certificate', required: true, allowedTypes: ['.pdf', '.jpg'], maxSizeMB: 5, visible: true },
           { label: 'Financial statements', required: false, allowedTypes: ['.xlsx', '.csv'], maxSizeMB: 20, visible: true },
         ]}
       />,
     );
 
-    const certificateRules = 'Accepted formats: PDF, JPG, PNG • Maximum file size: 5 MB per file.';
+    const certificateRules = 'Accepted formats: JPG, JPEG, PDF • Maximum file size: 5 MB per file.';
     expect(screen.getAllByText(certificateRules)).toHaveLength(2);
-    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.pdf,.jpg,.png');
+    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.jpg,.jpeg,.pdf,image/jpeg,application/pdf');
 
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Financial statements' } });
-    const statementRules = 'Accepted formats: XLSX, CSV • Maximum file size: 20 MB per file.';
+    const statementRules = 'Accepted formats: XLSX • Maximum file size: 20 MB per file.';
     expect(screen.getAllByText(statementRules)).toHaveLength(2);
     expect(screen.queryByText(certificateRules)).not.toBeInTheDocument();
-    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.xlsx,.csv');
+    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
     fireEvent.click(screen.getByRole('button', { name: /Security & file scanning/i }));
     await waitFor(() => expect(screen.getAllByText(statementRules)).toHaveLength(3));
@@ -119,8 +120,8 @@ describe('registration verification and document guidance', () => {
   it('keeps the default guidance aligned with the default upload validation', () => {
     render(<DocumentsStep {...emptyDocumentsProps} />);
 
-    const defaultRules = 'Accepted formats: PDF, JPG, JPEG, PNG • Maximum file size: 5 MB per file.';
+    const defaultRules = 'Accepted formats: PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX, PDF • Maximum file size: 5 MB per file.';
     expect(screen.getAllByText(defaultRules)).toHaveLength(2);
-    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.pdf,.jpg,.jpeg,.png');
+    expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', uploadAccept('any'));
   });
 });

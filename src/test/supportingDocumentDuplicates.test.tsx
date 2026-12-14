@@ -31,7 +31,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
     return query;
   },
 } }));
-const file = (name: string, text = 'evidence') => new File([text], name, { type: 'application/pdf' });
+const file = (name: string, text = 'evidence') => new File([`%PDF-1.7 ${text}`], name, { type: 'application/pdf' });
 beforeEach(() => {
   vi.clearAllMocks(); mocks.rows = []; mocks.readError = false;
   mocks.storage.mockResolvedValue({ error: null }); mocks.secureUpload.mockResolvedValue({ success: true });

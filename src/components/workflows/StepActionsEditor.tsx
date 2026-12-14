@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 /**
  * Editor for per-action configuration on an approval step.
  *
@@ -564,11 +566,10 @@ function DigitalSignatureBlock({
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFile = (file: File) => {
-    if (!ALLOWED_SIGNATURE_MIME.includes(file.type)) {
-      toast.error('Unsupported file type. Use PNG, JPG, or SVG.');
-      return;
-    }
+  const handleFile = async (file: File) => {
+    const formatError = await uploadFileError(file, 'image');
+    reportUploadError('workflow-step-signature', formatError);
+    if (formatError) return;
     if (file.size > MAX_SIGNATURE_BYTES) {
       toast.error(`Signature must be under ${Math.round(MAX_SIGNATURE_BYTES / 1024)} KB.`);
       return;
@@ -631,11 +632,12 @@ function DigitalSignatureBlock({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml"
+            accept={uploadAccept('image')}
             className="hidden"
             onChange={e => {
               const f = e.target.files?.[0];
-              if (f) handleFile(f);
+              e.target.value = '';
+              if (f) void handleFile(f);
             }}
             aria-label="Upload signature image"
           />
@@ -679,10 +681,11 @@ function DigitalSignatureBlock({
                 <Upload className="h-3 w-3 mr-1" /> Upload Signature
               </Button>
               <span className="text-[10px] text-muted-foreground inline-flex items-center gap-1">
-                <ImageIcon className="h-3 w-3" /> PNG, JPG, SVG · max 512 KB
+                <ImageIcon className="h-3 w-3" /> max 512 KB
               </span>
             </div>
           )}
+          <UploadRuleNote field="workflow-step-signature" rule="image" />
         </div>
       )}
     </div>

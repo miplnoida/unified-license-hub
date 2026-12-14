@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptPickerFiles, uploadAccept } from '@/lib/uploadRules';
 /**
  * Licensee-facing supervisory action remediation workbench.
  *
@@ -113,9 +115,10 @@ export default function MySupervisoryActions() {
                       Supporting evidence {a.evidence_required && <span className="text-destructive">*</span>}
                     </Label>
                     <Input
-                      id={`evidence-${a.id}`} type="file" multiple
-                      onChange={(e) => setEvidenceFiles(Array.from(e.target.files ?? []))}
+                      id={`evidence-${a.id}`} type="file" multiple accept={uploadAccept('any')}
+                      onChange={(e) => { void acceptPickerFiles(e.currentTarget, 'any', `supervisory-evidence-${a.id}`).then(setEvidenceFiles); }}
                     />
+                    <UploadRuleNote field={`supervisory-evidence-${a.id}`} />
                     {evidenceFiles.length > 0 && (
                       <p className="text-xs text-muted-foreground">{evidenceFiles.map(f => f.name).join(', ')}</p>
                     )}

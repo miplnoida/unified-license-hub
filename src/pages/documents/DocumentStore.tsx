@@ -1,3 +1,4 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { useState, useEffect, useRef, type ChangeEvent } from 'react';
@@ -162,7 +163,7 @@ export default function DocumentStore() {
       return;
     }
 
-    const validation = validateFile(file);
+    const validation = validateFile(file, { field: 'document-store-replace' });
     if (!validation.valid) {
       toast.error(validation.error || 'Invalid file');
       e.target.value = '';
@@ -255,6 +256,7 @@ export default function DocumentStore() {
           accept={ACCEPT_STRING}
           onChange={handleReplaceSelected}
         />
+        <UploadRuleNote field="document-store-replace" hideHint />
         <PageHeader
           title="Document Store"
           description="Browse and manage all uploaded documents. Files are stored in private storage with signed URL access."

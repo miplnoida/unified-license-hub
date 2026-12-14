@@ -1,3 +1,5 @@
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { acceptPickerFiles, uploadAccept } from '@/lib/uploadRules';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -250,7 +252,8 @@ export function IntakeForm({
 
           <div>
             <Label className="text-xs">Attachments</Label>
-            <Input type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+            <Input type="file" multiple accept={uploadAccept('any')} onChange={(e) => { void acceptPickerFiles(e.currentTarget, 'any', 'correspondence-intake').then(setFiles); }} />
+            <UploadRuleNote field="correspondence-intake" />
             {files.length > 0 && (
               <ul className="mt-2 space-y-1">
                 {files.map((f, i) => (
