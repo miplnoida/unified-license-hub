@@ -1,7 +1,7 @@
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import {
   Settings, CreditCard, Bell, Shield, Globe,
@@ -56,6 +56,13 @@ const settingsCards: SettingsCard[] = [
     href: '/settings/branding',
   },
   {
+    title: 'Content Management',
+    description: 'Manage, preview and publish Privacy Policy and Terms & Conditions.',
+    icon: <FileText className="h-6 w-6" />,
+    href: '/settings/content',
+    permission: ['content_management', 'view'],
+  },
+  {
     title: 'Email & SMS',
     description: 'SMTP configuration, SMS gateway, and delivery settings.',
     icon: <Mail className="h-6 w-6" />,
@@ -98,13 +105,6 @@ const settingsCards: SettingsCard[] = [
     href: '/settings/captcha',
   },
   {
-    title: 'Content Management',
-    description: 'Privacy Policy and Terms & Conditions shown on the public portal.',
-    icon: <FileText className="h-6 w-6" />,
-    href: '/settings/content',
-    permission: ['content_management', 'view'],
-  },
-  {
     title: 'Currency & Exchange Rates',
     description: 'Base and reporting currency, the currency master, and effective-dated exchange rates with maker-checker approval.',
     icon: <DollarSign className="h-6 w-6" />,
@@ -127,11 +127,12 @@ export default function SettingsHub() {
         />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {cards.map((card) => (
+          {cards.map((card) => {
+            const content = (
             <Card
               key={card.title}
-              className="cursor-pointer transition-all hover:shadow-md hover:border-primary/30 group animate-slide-up"
-              onClick={() => navigate(card.href)}
+              className="h-full cursor-pointer transition-all hover:shadow-md hover:border-primary/30 group animate-slide-up"
+              onClick={card.href === '/settings/content' ? undefined : () => navigate(card.href)}
             >
               <CardHeader className="pb-3">
                 <div className="flex items-center gap-3">
@@ -145,7 +146,13 @@ export default function SettingsHub() {
                 <CardDescription>{card.description}</CardDescription>
               </CardContent>
             </Card>
-          ))}
+            );
+            return card.href === '/settings/content' ? (
+              <Link key={card.title} to={card.href} aria-label={card.title} className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                {content}
+              </Link>
+            ) : content;
+          })}
         </div>
       </div>
     </DashboardLayout>

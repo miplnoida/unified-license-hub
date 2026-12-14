@@ -8,3 +8,4 @@
 - Password-update screens keep local validation beside the affected input with aria-invalid/aria-describedby and first-invalid focus; recovery and password-save commands stay unchanged so presentation never bypasses account security.
 
 - New-password whitespace-only refusal uses `passwordWhitespaceError` before user-entered password commands; inspect without trimming submitted values or touching sign-in/current-password handling so existing credentials and meaningful spaces remain intact.
+- Content Management is a permission-filtered link on the existing Settings hub, alongside Branding; keep its editor routes and server commands separate from navigation so discoverability never grants authority.

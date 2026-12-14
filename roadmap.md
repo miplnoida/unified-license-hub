@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Content Management (Privacy Policy, Terms & Conditions) — 2026-12-14
+- [x] Content Management moved alongside Branding in the existing Administration → System & Integrations → Settings screen. 15 tests passed; isolated desktop/mobile browser checks cover card navigation, both rich-text editors, preview, draft save, publish cancellation/confirmation, update, history and public display. Real staff sign-in and server writes remain unverified; no real legal content changed.
 - [x] Versioned storage, permission area, Settings screens, public pages, link redirection
 - [ ] Signed-in administrator journey (save draft, preview, publish, edit published, history) not clicked through — needs a staff sign-in
 - [ ] Owner to grant Content Management permissions to non-Super-Admin roles in Roles, and to write and publish the real legal text
