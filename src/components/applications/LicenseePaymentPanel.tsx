@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -231,13 +231,16 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
 
   return (
     <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center gap-2">
+      <CardHeader className="space-y-1 pb-4">
+        <CardTitle className="text-base flex flex-wrap items-center gap-2">
           <CreditCard className="h-4 w-4" /> Payment
           {state?.assessment_number && (
             <Badge variant="outline" className="font-mono text-xs">{state.assessment_number}</Badge>
           )}
         </CardTitle>
+        <CardDescription>
+          Check your fee, the amount paid, and anything left to pay.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {stateError ? (
@@ -250,20 +253,20 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
             {/* Immutable line breakdown as assessed by the server */}
             {lines.length > 0 && (
               <div className="rounded-lg border bg-muted/20 p-4 space-y-2">
-                <p className="text-sm font-medium">Assessed Fee Breakdown</p>
+                <p className="text-sm font-medium">Fee summary</p>
                 <div className="space-y-1.5">
                   {lines.map((line, i) => (
-                    <div key={`${line.fee_type_code || 'line'}-${i}`} className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">
+                    <div key={`${line.fee_type_code || 'line'}-${i}`} className="flex justify-between gap-4 text-sm">
+                      <span className="min-w-0 text-muted-foreground">
                         {line.description || line.fee_type_code || 'Fee'}
                       </span>
-                      <span className="font-mono">{money(line.amount, line.currency || currency)}</span>
+                      <span className="shrink-0 whitespace-nowrap font-mono">{money(line.amount, line.currency || currency)}</span>
                     </div>
                   ))}
                   <Separator />
-                  <div className="flex justify-between font-semibold text-sm">
-                    <span>Assessed total</span>
-                    <span className="font-mono">{money(assessedTotal, currency)}</span>
+                  <div className="flex justify-between gap-4 font-semibold text-sm">
+                    <span>Total fee</span>
+                    <span className="shrink-0 whitespace-nowrap font-mono">{money(assessedTotal, currency)}</span>
                   </div>
                   {paidTotal > 0 && (
                     <div className="flex justify-between text-sm text-muted-foreground">
@@ -283,9 +286,9 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                       <span className="font-mono">{money(refundedTotal, currency)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between font-semibold text-sm">
-                    <span>Outstanding</span>
-                    <span className="font-mono">{money(outstanding, currency)}</span>
+                  <div className="flex justify-between gap-4 font-semibold text-sm">
+                    <span>Amount left to pay</span>
+                    <span className="shrink-0 whitespace-nowrap font-mono">{money(outstanding, currency)}</span>
                   </div>
                 </div>
               </div>
@@ -296,32 +299,30 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5 shrink-0" />
                   <div className="flex-1 space-y-1">
-                    <p className="font-semibold text-emerald-900 dark:text-emerald-200">No outstanding balance</p>
+                    <p className="font-semibold text-emerald-900 dark:text-emerald-200">Payment complete</p>
                     <p className="text-sm text-emerald-800 dark:text-emerald-300">
-                      The assessed amount has been settled. You may continue with the next steps.
+                      Your fee is paid. There is nothing left to pay.
                     </p>
                   </div>
-                  <Badge className="bg-emerald-600 hover:bg-emerald-600">
-                    {state?.status || 'Settled'}
-                  </Badge>
+                  <Badge className="bg-emerald-600 hover:bg-emerald-600">Paid</Badge>
                 </div>
-                <div className="grid grid-cols-2 gap-3 text-sm pt-2 border-t border-emerald-200 dark:border-emerald-900/40">
+                <div className="grid grid-cols-1 gap-3 text-sm pt-2 border-t border-emerald-200 dark:border-emerald-900/40 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs text-muted-foreground">Amount Paid</p>
+                    <p className="text-xs text-muted-foreground">Amount paid</p>
                     <p className="font-mono font-semibold">{money(payment.amount, payment.currency || currency)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Method</p>
+                    <p className="text-xs text-muted-foreground">Payment method</p>
                     <p className="font-medium capitalize">{payment.payment_method?.replace('_', ' ') || 'Online'}</p>
                   </div>
                   {payment.paid_at && (
                     <div>
-                      <p className="text-xs text-muted-foreground">Paid On</p>
+                      <p className="text-xs text-muted-foreground">Payment date</p>
                       <p className="text-sm">{formatDateTime(payment.paid_at)}</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-xs text-muted-foreground">Reference</p>
+                    <p className="text-xs text-muted-foreground">Payment reference</p>
                     <Link
                       to={`/payments/${payment.id}`}
                       className="font-mono text-xs text-primary hover:underline"
@@ -391,34 +392,34 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                 <div className="flex items-start gap-3">
                   <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
                   <div className="flex-1">
-                    <p className="font-semibold text-amber-900 dark:text-amber-200">Payment Pending</p>
+                    <p className="font-semibold text-amber-900 dark:text-amber-200">Payment needed</p>
                     <p className="text-sm text-amber-800 dark:text-amber-300">
-                      Pay online, or record a payment made offline for the regulator to verify.
+                      Choose Pay online, or use Record offline payment if you have already paid by bank, cheque or cash.
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-amber-200 dark:border-amber-900/40 pt-3">
                   <div>
-                    <p className="text-xs text-muted-foreground">Outstanding Balance</p>
+                    <p className="text-xs text-muted-foreground">Amount left to pay</p>
                     <p className="text-2xl font-bold font-mono">{money(outstanding, currency)}</p>
                   </div>
                   {canPay ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button onClick={handlePay} disabled={processing || onlineUnavailable} size="lg">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                      <Button onClick={handlePay} disabled={processing || onlineUnavailable} className="w-full sm:w-auto">
                         {processing ? (
                           <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processing...
                           </>
                         ) : (
                           <>
-                            <CreditCard className="h-4 w-4 mr-2" /> {onlineUnavailable ? 'Online payment unavailable' : 'Pay Online'}
+                            <CreditCard className="h-4 w-4 mr-2" /> {onlineUnavailable ? 'Online payment unavailable' : 'Pay online'}
                           </>
                         )}
                       </Button>
                       <Button
                         data-rbac="application_management.edit"
                         variant="outline"
-                        size="lg"
+                        className="w-full sm:w-auto"
                         onClick={async () => {
                           setProcessing(true);
                           try {
@@ -433,7 +434,7 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                         }}
                         disabled={processing}
                       >
-                        <Banknote className="h-4 w-4 mr-2" /> Paid Offline
+                        <Banknote className="h-4 w-4 mr-2" /> Record offline payment
                       </Button>
 
                     </div>

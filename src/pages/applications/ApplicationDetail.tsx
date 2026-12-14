@@ -40,6 +40,7 @@ import { SubmittedForms } from '@/components/applications/SubmittedForms';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
+import { ApplicationSubmissionAction } from '@/components/applications/ApplicationSubmissionAction';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { applicationRecordAction, applicationDraftSave, applicationClassificationUpdate } from '@/lib/applicationGovernedOps';
@@ -1606,41 +1607,29 @@ export default function ApplicationDetail() {
               const filledCount = formTemplateIds.filter(tid => formsData[tid] && Object.keys(formsData[tid]).length > 0).length;
               return (
                 <>
-                  <div className="flex gap-2">
-                    <Button data-rbac="application_management.create"
-                      onClick={() => {
-                        if (needsForms) {
-                          setActiveTab('form');
-                          setTimeout(() => {
-                            document.querySelector('[data-state="active"][role="tabpanel"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          }, 50);
-                          return;
-                        }
-                        setShowReview(true);
-                      }}
-                      disabled={processing || !taxonomyComplete || noTemplates || licenseGate.isBlocked || (!needsForms && !canSubmit)}
-                      className="flex-1"
-                    >
-                      <Send className="h-4 w-4 mr-2" />
-                      {processing
-                        ? 'Submitting...'
-                        : !taxonomyComplete
-                          ? 'Select sector, sub-sector and category'
-                          : licenseGate.isBlocked
-                            ? 'License Not Active'
-                            : noTemplates
-                              ? 'No forms configured for this selection'
-                              : needsForms
-                                ? `Complete all forms (${filledCount}/${formTemplateIds.length})`
-                                : !paymentComplete
-                                  ? 'Complete payment to submit'
-                                  : 'Review & Submit'}
-                    </Button>
-
-                    {applicantActionState?.can_cancel === true && <Button variant="destructive" onClick={handleCancel} disabled={processing}>
-                      <Ban className="h-4 w-4 mr-2" />Cancel
-                    </Button>}
-                  </div>
+                  <ApplicationSubmissionAction
+                    processing={processing}
+                    taxonomyComplete={taxonomyComplete}
+                    noTemplates={noTemplates}
+                    licenseBlocked={licenseGate.isBlocked}
+                    needsForms={needsForms}
+                    canSubmit={canSubmit}
+                    paymentTabActive={activeTab === 'fees'}
+                    formCount={formTemplateIds.length}
+                    filledCount={filledCount}
+                    canCancel={applicantActionState?.can_cancel === true}
+                    onContinue={() => {
+                      if (needsForms) {
+                        setActiveTab('form');
+                        setTimeout(() => {
+                          document.querySelector('[data-state="active"][role="tabpanel"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 50);
+                        return;
+                      }
+                      setShowReview(true);
+                    }}
+                    onCancel={handleCancel}
+                  />
 
                   <Dialog open={showReview} onOpenChange={setShowReview}>
                     <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">

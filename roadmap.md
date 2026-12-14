@@ -195,3 +195,9 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [ ] Follow-up (separate): read-only staff list of institutions without a Primary User.
 
 - 2026-12-14 Applicant status consistency: done in code (one stage reading for list, dashboard, timeline, detail; "Submit Application" after payment; staff "In Progress (Not Submitted)"). Open: signed-in applicant click-through; dashboard card links still open lists filtered by raw status (needs owner yes for a server filter change).
+
+## Payment and review page clarity (2026-12-14)
+- [x] Replace oversized/full-width desktop payment and review buttons with compact controls; preserve all payment, review, submit and cancel behaviour.
+- [x] Add plain-language fee/payment labels and contextual next-step guidance; keep mobile actions readable without horizontal overflow.
+- [x] 34 focused tests passed; isolated real-component browser checks passed for paid and unpaid desktop states and mobile, including Review & Submit activation. No real records changed. Evidence: `.lovable/reviews/applications/payment-review-layout-2026-12-14.md`.
+- [ ] Genuine signed-in applicant click-through not performed; no genuine account or application record used.
