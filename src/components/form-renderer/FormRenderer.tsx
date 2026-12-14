@@ -585,11 +585,7 @@ export function FormRenderer({
 
   const reportValidationFailure = (entries: Array<{ fieldName: string; label: string; message: string }>) => {
     if (entries.length === 0) return;
-    const names = entries.map(e => e.label).join(', ');
-    toast.error(
-      `Please fix ${entries.length} field${entries.length > 1 ? 's' : ''}: ${names}`,
-      { description: entries.map(e => e.message).join('\n') }
-    );
+    // Validation stays beside each field; never obscure the form with a toast.
     // Scroll to + focus first invalid field after errors paint
     const first = entries[0];
     if (typeof window !== 'undefined' && first) {

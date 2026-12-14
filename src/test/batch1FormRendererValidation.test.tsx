@@ -56,7 +56,8 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     const first = renderForm(fields, { financial_projections: [{ y: 'Year 1', m: '120' }] });
     first.submit();
     expect(first.onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toMatch(/Year 2 and Year 3 are missing/);
+    expect(screen.getByText(/Year 2 and Year 3 are missing/)).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('shows a row for each projection year and accepts the table once all are complete', () => {
@@ -86,21 +87,24 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     fireEvent.click(screen.getByTitle('Following section'));
     fireEvent.click(screen.getByRole('button', { name: /submit/i }));
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toMatch(/Year 2 and Year 3 are missing/);
+    expect(screen.getByText(/Year 2 and Year 3 are missing/)).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('blocks submission when a required field is empty', () => {
     const { onSubmit, submit } = renderForm([f('a', 'entity_name', 'Entity Name', 'text', { required: true })]);
     submit();
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toBe('Entity Name is required');
+    expect(screen.getByText('Entity Name is required')).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('blocks completion without a mandatory photograph', () => {
     const { onSubmit, submit } = renderForm([f('photo', 'photograph', 'Photograph', 'file', { required: true })]);
     submit();
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toBe('Photograph is required');
+    expect(screen.getByText('Photograph is required')).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('allows completion without an optional photograph', () => {
@@ -142,7 +146,8 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     expect(screen.getByText('Agent Name')).toBeInTheDocument();
     submit();
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toBe('Agent Name is required');
+    expect(screen.getByText('Agent Name is required')).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('makes a dependent field required via a require rule', () => {
@@ -153,7 +158,8 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     const big = renderForm(fields, { turnover: 5000 });
     big.submit();
     expect(big.onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toBe('Audit Firm is required');
+    expect(screen.getByText('Audit Firm is required')).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('does not require the dependent field when the condition is not met', () => {
@@ -173,14 +179,16 @@ describe('FormRenderer validation (Batch 1 Form Builder)', () => {
     const { onSubmit, submit } = renderForm([f('a', 'contact', 'Contact', type)], { contact: value });
     submit();
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toBe(message);
+    expect(screen.getByText(message)).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('enforces min/max and length rules', () => {
     const r1 = renderForm([f('a', 'staff', 'Staff', 'number', { validation: { min: 1, max: 10 } })], { staff: 50 });
     r1.submit();
     expect(r1.onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toBe('Maximum value is 10');
+    expect(screen.getByText('Maximum value is 10')).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('renders imported fields with row layout metadata and submits their values', () => {

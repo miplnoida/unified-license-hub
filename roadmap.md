@@ -116,3 +116,8 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Method-based Reference / cheque number checks on Record offline payment (screen), duplicate message under the field.
 - [x] Server format rules: not added — user chose screen check only (2026-12-14).
 - [ ] Signed-in check: declare with a valid reference and confirm Pending Finance verification; duplicate refusal — waits on a synthetic applicant session.
+
+## Inline form validation (2026-12-14)
+- [x] Remove the oversized validation popup; preserve individual field messages, blocking and first-invalid-field focus.
+- [x] 28 regression tests passed; browser-control check confirms inline cell warnings, focus, blocked Next/Submit and correction without any validation popup.
+- [ ] Signed-in applicant verification — waits on an approved existing synthetic applicant session.

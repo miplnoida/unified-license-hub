@@ -20,7 +20,8 @@ describe('Form preview runs validation (D4)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /submit/i }));
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(toastError.mock.calls[0][1].description).toBe('Entity Name is required');
+    expect(screen.getByText('Entity Name is required')).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Harbour Ltd' } });
     fireEvent.click(screen.getByRole('button', { name: /submit/i }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ entity_name: 'Harbour Ltd' }));

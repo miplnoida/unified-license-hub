@@ -44,15 +44,14 @@ describe('required projection cells', () => {
   it('preserves missing-year guidance', () => {
     expect(tableAnswerIssues(label, [full('Year 1')], columns, true)[0]).toMatchObject({ row: null, message: expect.stringContaining('Year 2 and Year 3 are missing') });
   });
-  it.each(['Next', 'Submit'])('%s shows both errors beside their cells and counts missing cells separately', action => {
+  it.each(['Next', 'Submit'])('%s shows both errors beside their cells without a popup', action => {
     const submit = mount(action === 'Next');
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${action}$`) }));
     expect(submit).not.toHaveBeenCalled();
     expect(screen.getByText('Deposits is required for Year 3 (row 3)')).toBeVisible();
     expect(screen.getByText('Net surplus is required for Year 3 (row 3)')).toBeVisible();
     expect(screen.getByLabelText('Deposits (row 3)')).toHaveAttribute('aria-invalid', 'true');
-    expect(toastError.mock.calls[0][0]).toContain('Please fix 2 fields');
-    expect(toastError.mock.calls[0][1].description).toContain('Net surplus is required');
+    expect(toastError).not.toHaveBeenCalled();
   });
   it('clears only the corrected cell and submits once both are filled', () => {
     const submit = mount();
@@ -71,5 +70,6 @@ describe('required projection cells', () => {
     expect(submit).not.toHaveBeenCalled();
     expect(screen.getByText('Deposits is required for Year 3 (row 3)')).toBeVisible();
     expect(screen.getByText('Net surplus is required for Year 3 (row 3)')).toBeVisible();
+    expect(toastError).not.toHaveBeenCalled();
   });
 });
