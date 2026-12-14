@@ -1,5 +1,8 @@
 # Roadmap
 
+## Approval email security-link report (2026-12-14)
+- [x] Rechecked both supplied screenshots: the email dated 2026-12-09 links to the retired boj.skntreasury.com/login address. Read-only live checks confirm the portal setting and approval trigger already use https://olras.mishainfotech.com/login following the approved 2026-12-10 correction. Browser click opened that current address in a new tab over verified HTTPS and showed Sign In; no email, approval, account or configuration was changed. Existing delivered emails cannot be rewritten. Evidence: `.lovable/reviews/notifications/approval-email-link-recheck-2026-12-14.md`.
+
 ## Uploaded-file size labels (2026-12-11)
 - [x] Share one byte-based formatter across upload queues, form files and attachment lists: sizes at or above 1 MB display in MB with two decimals; smaller sizes retain KB/B. Both supplied examples and the 1 MB boundary verified; 121 targeted tests passed, preview build OK. Browser checks of real complaint upload rows and submitted attachment rows show 5.25 MB / 4.67 MB / 1.00 MB / 500.0 KB on desktop/mobile without runtime errors. Stored metadata and upload limits unchanged; signed-in application journey not exercised. Code-read audit: `.lovable/reviews/files/file-size-labels-2026-12-11.md`.
 
