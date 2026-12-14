@@ -44,14 +44,18 @@ describe('required projection cells', () => {
   it('preserves missing-year guidance', () => {
     expect(tableAnswerIssues(label, [full('Year 1')], columns, true)[0]).toMatchObject({ row: null, message: expect.stringContaining('Year 2 and Year 3 are missing') });
   });
-  it.each(['Next', 'Submit'])('%s shows both errors beside their cells without a popup', action => {
+  it.each(['Next', 'Submit'])('%s keeps individual errors inline and only Next shows a common notice', action => {
     const submit = mount(action === 'Next');
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${action}$`) }));
     expect(submit).not.toHaveBeenCalled();
     expect(screen.getByText('Deposits is required for Year 3')).toBeVisible();
     expect(screen.getByText('Net surplus is required for Year 3')).toBeVisible();
     expect(screen.getByLabelText('Deposits (row 3)')).toHaveAttribute('aria-invalid', 'true');
-    expect(toastError).not.toHaveBeenCalled();
+    if (action === 'Next') {
+      expect(toastError).toHaveBeenCalledExactlyOnceWith('Please complete or correct the highlighted fields before continuing.', { id: 'form-next-validation' });
+    } else {
+      expect(toastError).not.toHaveBeenCalled();
+    }
   });
   it('clears only the corrected cell and submits once both are filled', () => {
     const submit = mount();

@@ -585,7 +585,7 @@ export function FormRenderer({
 
   const reportValidationFailure = (entries: Array<{ fieldName: string; label: string; message: string }>) => {
     if (entries.length === 0) return;
-    // Validation stays beside each field; never obscure the form with a toast.
+    // Detailed validation stays beside each field; Next may show one short common notice.
     // Scroll to + focus first invalid field after errors paint
     const first = entries[0];
     if (typeof window !== 'undefined' && first) {
@@ -603,7 +603,11 @@ export function FormRenderer({
 
   const handleNext = () => {
     const res = validateCurrentStep();
-    if (!res.ok) { reportValidationFailure(res.entries); return; }
+    if (!res.ok) {
+      toast.error('Please complete or correct the highlighted fields before continuing.', { id: 'form-next-validation' });
+      reportValidationFailure(res.entries);
+      return;
+    }
     if (sectionGroups) {
       if (activeFormIdx < activeGroupForms.length - 1) {
         setActiveFormIdx(prev => prev + 1);

@@ -125,3 +125,7 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 ## Simple inline validation wording (2026-12-14)
 - [x] Remove row numbers from table validation messages; retain meaningful period labels, individual cell warnings and no validation popup.
 - [x] 28 tests passed; build OK. Browser shared-renderer check verifies shorter messages, first-cell focus, Next/Submit blocking and independent correction with no validation popup. Exact signed-in applicant form remains unverified; no records changed.
+
+## Common Next validation notice (2026-12-14)
+- [x] Owner clarification: blocked Next shows one short common popup, no detailed field list; preserve inline cell messages and focus. Submit unchanged.
+- [x] 28 tests passed; build OK. Browser check confirms one common Next popup (repeated clicks do not stack), inline cell warnings, focus, corrections and unchanged Submit. Exact signed-in applicant form remains unverified; no records changed.
