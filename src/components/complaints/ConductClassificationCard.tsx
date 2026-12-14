@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
@@ -253,7 +254,7 @@ export function ConductClassificationCard({ complaint, onChanged }: Props) {
           </div>
           <div>
             <Label className="text-xs">SLA (days)</Label>
-            <input type="number" min={0} className="mt-1 w-full h-10 rounded-md border bg-transparent px-3 text-sm" value={form.sla_days} onChange={e => setForm({ ...form, sla_days: e.target.value === '' ? '' : Number(e.target.value) })} />
+            <Input type="number" min={0} className="mt-1 w-full h-10 rounded-md border bg-transparent px-3 text-sm" value={form.sla_days} onChange={e => setForm({ ...form, sla_days: e.target.value === '' ? '' : Number(e.target.value) })} />
           </div>
         </div>
 

@@ -81,3 +81,8 @@ export function blockSignPaste(allowNegative: boolean) {
     if (pastedSignRefused(e.clipboardData.getData('text'), allowNegative)) e.preventDefault();
   };
 }
+
+/** Shared number controls refuse plus insertion regardless of input method. */
+export function numberPlusRefused(text: string | null | undefined): boolean {
+  return !!text?.includes('+');
+}

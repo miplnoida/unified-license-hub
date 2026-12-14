@@ -1,5 +1,9 @@
 # Roadmap
 
+## Number-input plus-sign safeguard (2026-12-14)
+- [x] Add plus refusal to the shared number control for keyboard, mobile insertion, paste and drag, preserving existing renderer negative rules and telephone/text inputs.
+- [x] 20 regressions passed; browser shared-control checks refuse repeated plus, paste/drop and native insertion while preserving digits, deletion, stepping, negatives where allowed and telephone plus. Build OK. Code-read cross-screen inventory: `.lovable/reviews/forms/number-plus-safeguard-2026-12-14.md`. Signed-in applicant verification remains unexercised; no backend or saved-record changes.
+
 ## Approval email security-link report (2026-12-14)
 - [x] Rechecked both supplied screenshots: the email dated 2026-12-09 links to the retired boj.skntreasury.com/login address. Read-only live checks confirm the portal setting and approval trigger already use https://olras.mishainfotech.com/login following the approved 2026-12-10 correction. Browser click opened that current address in a new tab over verified HTTPS and showed Sign In; no email, approval, account or configuration was changed. Existing delivered emails cannot be rewritten. Evidence: `.lovable/reviews/notifications/approval-email-link-recheck-2026-12-14.md`.
 

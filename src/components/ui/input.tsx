@@ -2,12 +2,14 @@ import * as React from "react";
 import { CalendarDays } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { numberPlusRefused } from "@/lib/numberSign";
 
 const inputClasses = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, ...props }, ref) => {
     const [nativeValue, setNativeValue] = React.useState(props.defaultValue ?? '');
+    const numeric = type === 'number' || props.inputMode === 'numeric' || props.inputMode === 'decimal';
     if (type === 'date') {
       // Keep native date parsing, limits, keyboard support and calendar intact;
       // only its locale-dependent painted text is replaced by the ISO value.
@@ -44,6 +46,23 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         )}
         ref={ref}
         {...props}
+        onKeyDown={event => {
+          if (numeric && (event.key === '+' || event.key === 'Add')) event.preventDefault();
+          if (!event.defaultPrevented) props.onKeyDown?.(event);
+        }}
+        onBeforeInput={event => {
+          const data = (event.nativeEvent as InputEvent).data;
+          if (numeric && numberPlusRefused(data)) event.preventDefault();
+          if (!event.defaultPrevented) props.onBeforeInput?.(event);
+        }}
+        onPaste={event => {
+          if (numeric && numberPlusRefused(event.clipboardData.getData('text'))) event.preventDefault();
+          if (!event.defaultPrevented) props.onPaste?.(event);
+        }}
+        onDrop={event => {
+          if (numeric && numberPlusRefused(event.dataTransfer.getData('text'))) event.preventDefault();
+          if (!event.defaultPrevented) props.onDrop?.(event);
+        }}
       />
     );
   },
