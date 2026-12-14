@@ -201,3 +201,9 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Add plain-language fee/payment labels and contextual next-step guidance; keep mobile actions readable without horizontal overflow.
 - [x] 34 focused tests passed; isolated real-component browser checks passed for paid and unpaid desktop states and mobile, including Review & Submit activation. No real records changed. Evidence: `.lovable/reviews/applications/payment-review-layout-2026-12-14.md`.
 - [ ] Genuine signed-in applicant click-through not performed; no genuine account or application record used.
+
+## Unassigned sector master data (2026-12-14)
+- [x] Remove sector regulator dropdown/column; new sector creation/import is unassigned; older associations preserved on edit.
+- [x] Sector/sub-sector/category master reads ignore Working Regulator; parent relationships and Services scope stay unchanged.
+- [x] 23 focused/governed-save tests passed; isolated desktop/mobile browser checks passed for sector creation/import/edit, sub-sector/category add/edit, parent columns, read-only permissions and read failures; build OK.
+- [ ] Real signed-in save journey not performed: no approved existing synthetic session used, and no real records changed. Evidence: `.lovable/reviews/sector-master-data-2026-12-14.md`.

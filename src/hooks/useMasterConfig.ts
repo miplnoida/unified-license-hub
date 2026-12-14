@@ -121,7 +121,7 @@ export function useMasterMutations() {
 
   const upsertSector = useMutation({
     mutationFn: (row: { id?: string; name: string; status: string; regulator_id?: string | null }) =>
-      saveVia('sectors', 'sector', { name: row.name, status: row.status, regulator_id: row.regulator_id || null }, row.id),
+      saveVia('sectors', 'sector', { name: row.name, status: row.status, ...(row.regulator_id !== undefined ? { regulator_id: row.regulator_id } : !row.id ? { regulator_id: null } : {}) }, row.id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['sectors'] }),
   });
 

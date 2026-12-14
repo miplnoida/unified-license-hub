@@ -20,7 +20,7 @@ import { useRegulator } from '@/contexts/RegulatorContext';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useCan } from '@/hooks/useCan';
 import {
-  useSectors, useSubSectors, useCategories, useServices, useMasterMutations, useSectorRegulators,
+  useSectors, useSubSectors, useCategories, useServices, useMasterMutations,
   type SectorRow, type SubSectorRow, type CategoryRow, type ServiceRow,
 } from '@/hooks/useMasterConfig';
 import { MasterDataImportDialog, downloadSampleExcel, type ImportEntity, type ParsedRow } from '@/components/admin/MasterDataImportDialog';
@@ -33,10 +33,7 @@ export default function MasterConfiguration() {
   const pathTab = location.pathname.split('/admin/masters/')[1] as EntityType || 'sectors';
   const [activeTab, setActiveTab] = useState<EntityType>(pathTab);
   const { toast } = useToast();
-  const { activeRegulatorId, managedRegulatorsFor } = useRegulator();
-  const managedRegulators = managedRegulatorsFor?.('settings') ?? [];
-  const regulatorsQuery = useSectorRegulators();
-  const regulators = regulatorsQuery.data ?? [];
+  const { activeRegulatorId } = useRegulator();
   const canEdit = useCan('settings', 'edit');
 
   useEffect(() => { setActiveTab(pathTab); }, [pathTab]);
@@ -46,10 +43,10 @@ export default function MasterConfiguration() {
     navigate(`/admin/masters/${v}`);
   };
 
-  // Lists follow the working regulator shown at the top of the screen.
-  const sectorsQuery = useSectors(activeRegulatorId);
-  const subSectorsQuery = useSubSectors(activeRegulatorId);
-  const categoriesQuery = useCategories(activeRegulatorId);
+  // Master taxonomy is independent of the working regulator; server scope still applies.
+  const sectorsQuery = useSectors();
+  const subSectorsQuery = useSubSectors();
+  const categoriesQuery = useCategories();
   const servicesQuery = useServices(activeRegulatorId);
   const sectors = sectorsQuery.data ?? [];
   const subSectors = subSectorsQuery.data ?? [];
@@ -64,7 +61,6 @@ export default function MasterConfiguration() {
   const [formName, setFormName] = useState('');
   const [formStatus, setFormStatus] = useState('active');
   const [formSectorId, setFormSectorId] = useState('');
-  const [formRegulatorId, setFormRegulatorId] = useState('');
   const [formSubSectorId, setFormSubSectorId] = useState('');
   const [formStage, setFormStage] = useState('none');
 
@@ -82,7 +78,7 @@ export default function MasterConfiguration() {
     for (const r of rows) {
       try {
         if (importEntity === 'sectors') {
-          await mutations.upsertSector.mutateAsync({ name: r.name, status: r.status, regulator_id: activeRegulatorId });
+          await mutations.upsertSector.mutateAsync({ name: r.name, status: r.status, regulator_id: null });
         } else if (importEntity === 'sub-sectors') {
           await mutations.upsertSubSector.mutateAsync({ sector_id: r.sector_id!, name: r.name, status: r.status });
         } else if (importEntity === 'categories') {
@@ -105,7 +101,6 @@ export default function MasterConfiguration() {
     setEditId(null);
     setFormName('');
     setFormStatus('active');
-    setFormRegulatorId(activeRegulatorId || '');
     setFormSectorId('');
     setFormSubSectorId('');
     setFormStage('none');
@@ -118,7 +113,6 @@ export default function MasterConfiguration() {
     setEditId(row.id);
     setFormName(row.name);
     setFormStatus(row.status);
-    setFormRegulatorId(row.regulator_id || '');
     setFormSectorId(row.sector_id || '');
     setFormSubSectorId(row.sub_sector_id || '');
     setFormStage(serviceStageValue(row.lifecycle_stage));
@@ -185,8 +179,7 @@ export default function MasterConfiguration() {
     }
     try {
       if (dialogEntity === 'sectors') {
-        if (!editId && !formRegulatorId) { toast({ title: 'Regulator is required', variant: 'destructive' }); return; }
-        await mutations.upsertSector.mutateAsync({ id: editId || undefined, name: formName.trim(), status: formStatus, regulator_id: formRegulatorId || null });
+        await mutations.upsertSector.mutateAsync({ id: editId || undefined, name: formName.trim(), status: formStatus, ...(!editId ? { regulator_id: null } : {}) });
       } else if (dialogEntity === 'sub-sectors') {
         if (!formSectorId) { toast({ title: 'Sector is required', variant: 'destructive' }); return; }
         await mutations.upsertSubSector.mutateAsync({ id: editId || undefined, sector_id: formSectorId, name: formName.trim(), status: formStatus });
@@ -226,7 +219,6 @@ export default function MasterConfiguration() {
 
   const sectorColumns: Column<SectorRow>[] = [
     { key: 'name', label: 'Sector Name', render: (r) => <span className="font-medium text-foreground">{r.name}</span> },
-    { key: 'regulator_id', label: 'Regulator', render: (r) => <span className="text-muted-foreground">{regulators.find(x => x.id === r.regulator_id)?.name ?? '—'}</span> },
     statusCol,
     actionCol('sectors'),
   ];
@@ -281,6 +273,11 @@ export default function MasterConfiguration() {
             }[ent] as any;
             return (
               <TabsContent key={ent} value={ent}>
+                {ent !== 'services' && (
+                  <p className="mb-4 text-sm text-muted-foreground">
+                    These are master records. The Working Regulator selection does not filter this list or assign new sectors.
+                  </p>
+                )}
                 {cfg.query.isLoading ? (
                   <p role="status" className="py-8 text-center text-sm text-muted-foreground">Loading {cfg.label.toLowerCase()} data…</p>
                 ) : cfg.query.error ? (
@@ -315,30 +312,6 @@ export default function MasterConfiguration() {
             <DialogTitle>{editId ? 'Edit' : 'Add'} {entityLabel[dialogEntity]}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            {dialogEntity === 'sectors' && (
-              <div className="space-y-2">
-                <Label htmlFor="sector-regulator">Regulator *</Label>
-                <Select value={formRegulatorId || 'none'} onValueChange={(v) => setFormRegulatorId(v === 'none' ? '' : v)} disabled={regulatorsQuery.isLoading || !!regulatorsQuery.error || regulators.length === 0}>
-                  <SelectTrigger id="sector-regulator"><SelectValue placeholder="Select regulator..." /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none" disabled>Select regulator...</SelectItem>
-                    {(managedRegulators.length ? managedRegulators : regulators.filter(r => r.id === formRegulatorId)).map(r => (
-                      <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {regulatorsQuery.isLoading ? (
-                  <p role="status" className="text-sm text-muted-foreground">Loading regulators…</p>
-                ) : regulatorsQuery.error ? (
-                  <div role="alert" className="text-sm text-destructive">
-                    Unable to load regulators.
-                    <Button variant="link" size="sm" onClick={() => void regulatorsQuery.refetch()}>Retry</Button>
-                  </div>
-                ) : regulators.length === 0 ? (
-                  <p role="status" className="text-sm text-muted-foreground">No active regulators are available to your account.</p>
-                ) : null}
-              </div>
-            )}
             {needsSector && (
               <div className="space-y-2">
                 <Label>Sector *</Label>
