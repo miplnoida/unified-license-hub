@@ -1,5 +1,18 @@
 # Roadmap
 
+## Registration PPOC tab (2026-12-14)
+- [x] Removed delegated PPOC mapping summaries from Web Users without changing account management.
+- [x] Added read-only registration PPOC tabs and direct links to Entity 360 and institution detail, guarded by registration view access.
+- [x] 38 focused tests passed; full type check clean; preview build OK. Browser verified the actual Vieux Fort registration values, both direct links, mapping-column removal, missing-registration and failed-read states, with no page errors or record changes. Evidence: `.lovable/reviews/entities/registration-ppoc-tab-2026-12-14.md`.
+
+## Entity360 selected institution snapshot (2026-12-14)
+- [x] Copied the approved institution identity, party and organisation into this draft only. No authentication, AML/FSRA/STR, notification or other business-history import. Licence excluded because insertion creates new supervisory/reporting records. Real snapshot stays out of committed example data.
+- [x] Real institution browser check passed at 1138x626 and 1280x1800 without mocked responses: navigation and date control reachable; actual Web Users service returned HTTP 200 with no profiles, matching source inventory (no memberships/access/PPOC links either); reload passed and no browser errors. Primary/Secondary real-user coverage unavailable for this institution. Scope and exclusions: `.lovable/reviews/entities/entity360-institution-snapshot-2026-12-14.md`.
+
+## Entity 360 left list and Web Users (2026-12-14)
+- [x] Left section list gets its own scroll area capped to the screen, with "View as at a date" fixed beneath it; selected entry scrolls into view. Same cap applied to the AI report section list; User Manual, Role Management and Form Builder side panels read and already capped.
+- [x] Web Users added under Identity & authorisation (existing panel reused; entry follows user-management view permission; server rules unchanged; link `?section=web_users`). 6 tests passed; browser check in this draft at 1138x626 and 1280x1800 as its Super Admin with a stand-in institution and stand-in web-user list (the draft holds no institutions) — last entry, historic-date control and Web Users panel reachable. Not checked against real institutions or as a non-admin officer.
+
 ## Whitespace-only new passwords (2026-12-14)
 - [x] Reject whitespace-only passwords before reset/change/profile saves and manually entered account-creation/temporary-reset commands; preserve meaningful password spaces and existing credentials.
 - [x] 47 focused tests passed; running Reset Password checks reject 8/16 matching spaces with inline messages and no save request. Build OK. Inventory: `.lovable/reviews/auth/password-whitespace-2026-12-14.md`.
@@ -163,3 +176,14 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] 144 targeted tests passed; build OK. Browser verifies all five edit entry points, paid completion link, draft and correction gate states using isolated mocked responses; three unauthenticated live RPCs refused. No positive live write performed. Evidence: `.lovable/reviews/applications/submitted-paid-restrictions-2026-12-14.md`.
 - [ ] Signed-in live draft/cancel/submit/offline verification/correction/receipt/withdrawal regression journeys need an approved existing synthetic applicant/officer session. Do not use genuine records, create replacement accounts, publish or send emails.
 - [x] Owner confirmed official withdrawal stays available separately from direct Edit/Cancel (2026-12-14).
+
+## Pending Primary User after licence issue (plan approved 2026-12-14)
+- [x] Migration 0116 (numbered 0114 before the draft update), licence issue step, recipient rule, screens, tests, rules and notes (`.lovable/reviews/licensing/primary-user-required-2026-12-14.md`).
+- [x] Browser: tab link, notice on Web Users (institution page and Entity 360), create Primary User from Web Users.
+- [x] Browser: two licences issued end to end (applicant unchanged, one notification each, Licence page notice, approval dialog notice, queue retry adds nothing); Primary User rule follows one server check; Licensee Web Users uses it.
+- [ ] Renewal raises nothing: unverified in the browser (no renewal service configured; licence inside validity). Source-check test only.
+- [ ] Owner decision: fallback administrator reached "Access Denied" from the notification link (institution page needs licence management access).
+- [ ] Defect (pre-existing, needs database change approval): a new licence always gets 365 days; sector validity rules apply only at renewal.
+- [ ] Separate item: 11 tests failing before this draft too (Form Builder 7, Master Configuration 1, export safety 1, action coverage 1, permission catalogue 1).
+- [ ] My Licences shows dates as 12/14/2026 instead of yyyy-mm-dd.
+- [ ] Follow-up (separate): read-only staff list of institutions without a Primary User.

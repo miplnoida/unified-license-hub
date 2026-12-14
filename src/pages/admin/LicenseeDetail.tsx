@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { licenseeTabFromParam } from '@/lib/licenseeDetailTab';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,10 +9,11 @@ import { supabase } from '@/integrations/supabase/client';
 import Swal from 'sweetalert2';
 import {
   ArrowLeft, Loader2, Building2, Users, GitBranch, Shield, Gavel,
-  ShieldAlert, Users2, FileText, ClipboardCheck, Umbrella, Hash, Target, Boxes
+  ShieldAlert, Users2, UserRound, FileText, ClipboardCheck, Umbrella, Hash, Target, Boxes
 } from 'lucide-react';
 import { LicenseStatusBadge } from '@/lib/licenseStatusBadge';
 import { formatTaxonomyLabel } from '@/lib/formatTaxonomyLabel';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 
 // Lazy-load tab components
 const BackgroundInfoTab = lazy(() => import('@/components/entity-detail/BackgroundInfoTab'));
@@ -19,6 +21,7 @@ const LicensesTab = lazy(() => import('@/components/entity-detail/LicensesTab'))
 const EnforcementTab = lazy(() => import('@/components/entity-detail/EnforcementTab'));
 const RiskRatingsTab = lazy(() => import('@/components/entity-detail/RiskRatingsTab'));
 const WebUsersTab = lazy(() => import('@/components/entity-detail/WebUsersTab'));
+const PpocTab = lazy(() => import('@/components/entity-detail/PpocTab'));
 const ReturnsTab = lazy(() => import('@/components/entity-detail/ReturnsTab'));
 // EPIC 4 / W6 — inspection convergence: Entity 360 shows canonical examinations.
 const InspectionsTab = lazy(() => import('@/components/prudential/examination/EntityExaminationsTab').then(m => ({ default: m.EntityExaminationsTab })));
@@ -46,11 +49,24 @@ export default function LicenseeDetail() {
   const [subSectors, setSubSectors] = useState<LookupMap>({});
   const [categories, setCategories] = useState<LookupMap>({});
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('background');
+  // A link may open a named tab (`?tab=web-users`); anything else keeps the usual first tab.
+  const [searchParams] = useSearchParams();
+  const requestedTab = licenseeTabFromParam(searchParams.get('tab'));
+  const [activeTab, setActiveTab] = useState(requestedTab);
   const [isDirty, setIsDirty] = useState(false);
   const [hasReinsurance, setHasReinsurance] = useState(false);
+  const { hasPermission, isLoading: permissionsLoading } = useUserDynamicPermissions();
+  const canSeePpoc = !permissionsLoading && hasPermission('registration_management', 'view');
   // Track which tabs have been loaded (for caching)
-  const [loadedTabs, setLoadedTabs] = useState<Set<string>>(new Set(['background']));
+  const [loadedTabs, setLoadedTabs] = useState<Set<string>>(new Set(['background', requestedTab]));
+  // A notification opened while already on this page changes only the `tab` value.
+  const linkedTab = searchParams.get('tab');
+  useEffect(() => {
+    if (!linkedTab) return;
+    const next = licenseeTabFromParam(linkedTab);
+    setActiveTab(next);
+    setLoadedTabs(prev => new Set(prev).add(next));
+  }, [linkedTab]);
 
   const loadEntity = useCallback(async () => {
     if (!id) return;
@@ -178,6 +194,7 @@ export default function LicenseeDetail() {
     { id: 'supervisory', label: 'Supervisory Plan', icon: Target },
     { id: 'audit', label: 'Audit', icon: Gavel },
     { id: 'web-users', label: 'Web Users', icon: Users2 },
+    ...(canSeePpoc ? [{ id: 'ppoc', label: 'PPOC', icon: UserRound }] : []),
     ...(hasReinsurance ? [{ id: 'reinsurance', label: 'Reinsurance', icon: Umbrella }] : []),
   ];
 
@@ -286,6 +303,9 @@ export default function LicenseeDetail() {
               {loadedTabs.has('web-users') && <WebUsersTab entityId={id!} entityName={displayName || licensee.name} />}
             </TabsContent>
 
+            <TabsContent value="ppoc" className="mt-6">
+              {canSeePpoc && loadedTabs.has('ppoc') && <PpocTab entityId={id!} entityName={displayName || licensee.name} />}
+            </TabsContent>
 
             {hasReinsurance && (
               <TabsContent value="reinsurance" className="mt-6">

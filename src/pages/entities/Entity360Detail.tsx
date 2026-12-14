@@ -12,9 +12,9 @@
  * user may not see are not rendered. An "as at" date replays the temporal
  * sections at a historic point in time.
  */
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { CalendarClock, Coins, Loader2, LayoutDashboard, History, MapPin, UserSearch } from 'lucide-react';
+import { CalendarClock, Coins, Loader2, LayoutDashboard, History, MapPin, UserRound, UserSearch, Users2 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -37,6 +37,12 @@ import { Entity360TimelinePanel } from '@/components/entity-detail/Entity360Time
 import { EntityAmlPanel } from '@/components/entity-detail/EntityAmlPanel';
 import { E360_GROUPS, E360_SECTIONS } from '@/components/entity-detail/sectionCatalogue';
 import { useSubscriptionPackage } from '@/hooks/useSubscriptionPackage';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
+
+// The institution's portal accounts (Primary User and Secondary Users). The
+// panel reads through the permission-checked `list-web-users` service.
+const WebUsersTab = lazy(() => import('@/components/entity-detail/WebUsersTab'));
+const PpocTab = lazy(() => import('@/components/entity-detail/PpocTab'));
 
 /** Entity 360 sections that belong to an optional package module. */
 const E360_SECTION_PACKAGE_MODULE: Partial<Record<string, string>> = {
@@ -60,7 +66,7 @@ import { Entity360TabBoundary } from '@/components/entity-detail/Entity360TabBou
 import { useEntity360Overview, type E360SectionKey } from '@/hooks/useEntity360';
 
 
-type ViewKey = 'overview' | 'timeline' | 'onboarding' | 'reporting_currency' | 'addresses' | E360SectionKey;
+type ViewKey = 'overview' | 'timeline' | 'onboarding' | 'reporting_currency' | 'addresses' | 'web_users' | 'ppoc' | E360SectionKey;
 
 export default function Entity360Detail() {
   const { entityId } = useParams<{ entityId: string }>();
@@ -74,6 +80,10 @@ export default function Entity360Detail() {
 
   /** Navigation groups, containing only sections this user may read. */
   const { isModuleEnabled } = useSubscriptionPackage();
+  // Menu visibility only: the server decides who may read or change web users.
+  const { hasPermission, isLoading: permissionsLoading } = useUserDynamicPermissions();
+  const canSeeWebUsers = !permissionsLoading && hasPermission('user_management', 'view');
+  const canSeePpoc = !permissionsLoading && hasPermission('registration_management', 'view');
   const groups = useMemo(() => E360_GROUPS.map((group) => ({
     ...group,
     sections: E360_SECTIONS.filter((s) => s.group === group.key && allowed[s.key] !== false
@@ -114,6 +124,23 @@ export default function Entity360Detail() {
 
   const entity = overview.entity;
   const activeSection = E360_SECTIONS.find((s) => s.key === view);
+  const hasIdentityGroup = groups.some((g) => g.key === 'identity');
+  const webUsersNav = canSeeWebUsers ? (
+    <NavButton
+      label="Web Users"
+      icon={Users2}
+      active={view === 'web_users'}
+      onClick={() => setView('web_users')}
+    />
+  ) : null;
+  const ppocNav = canSeePpoc ? (
+    <NavButton
+      label="PPOC"
+      icon={UserRound}
+      active={view === 'ppoc'}
+      onClick={() => setView('ppoc')}
+    />
+  ) : null;
 
   return (
     <div className="space-y-4">
@@ -121,8 +148,12 @@ export default function Entity360Detail() {
 
       <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
         {/* Grouped section navigation */}
+        {/* On wide screens the list is pinned beside the content, so it needs its
+            own scroll area: without a height limit its lower entries could not be
+            reached on a short section. */}
         <nav aria-label="Entity profile sections" className="lg:sticky lg:top-4 lg:self-start">
-          <div className="rounded-lg border bg-card p-2">
+          <div className="flex flex-col rounded-lg border bg-card lg:max-h-[calc(100vh-7.5rem)]">
+          <div data-testid="e360-nav-scroll" className="min-h-0 flex-1 p-2 lg:overflow-y-auto lg:overscroll-contain">
             <NavButton
               label="Overview"
               icon={LayoutDashboard}
@@ -173,11 +204,15 @@ export default function Entity360Detail() {
                     onClick={() => setView(s.key)}
                   />
                 ))}
+                {group.key === 'identity' && <>{webUsersNav}{ppocNav}</>}
               </div>
             ))}
+            {!hasIdentityGroup && <>{webUsersNav}{ppocNav}</>}
+          </div>
 
-            <Separator className="my-3" />
+          <Separator />
 
+          <div className="shrink-0 p-2">
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className="w-full justify-start gap-2">
@@ -206,6 +241,7 @@ export default function Entity360Detail() {
                 )}
               </PopoverContent>
             </Popover>
+          </div>
           </div>
         </nav>
 
@@ -247,6 +283,26 @@ export default function Entity360Detail() {
           )}
 
 
+
+          {view === 'web_users' && canSeeWebUsers && (
+            <Suspense fallback={(
+              <div className="py-16 text-center text-muted-foreground">
+                <Loader2 className="inline h-6 w-6 animate-spin" aria-label="Loading web users" />
+              </div>
+            )}>
+              <WebUsersTab entityId={entity.id} entityName={entity.name ?? undefined} />
+            </Suspense>
+          )}
+
+          {view === 'ppoc' && canSeePpoc && (
+            <Suspense fallback={(
+              <div className="py-16 text-center text-muted-foreground">
+                <Loader2 className="inline h-6 w-6 animate-spin" aria-label="Loading PPOC details" />
+              </div>
+            )}>
+              <PpocTab entityId={entity.id} entityName={entity.name ?? undefined} />
+            </Suspense>
+          )}
 
           {activeSection && (
             <div className="space-y-4">
@@ -301,8 +357,14 @@ function NavButton({
   active: boolean;
   onClick: () => void;
 }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  // Keep the selected entry visible inside the list's own scroll area.
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [active]);
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       aria-current={active ? 'true' : undefined}

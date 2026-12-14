@@ -4,6 +4,13 @@ import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 import { internalInvokeHeaders } from "../_shared/notification-dispatch.ts";
+import {
+  PRIMARY_STATUS_UNAVAILABLE,
+  PRIMARY_USER_REQUIRED_ENTITY_TYPE,
+  PRIMARY_USER_REQUIRED_EVENT,
+  primaryUserNoticeDecision,
+  primaryUserNoticePayload,
+} from "./primaryUserNotice.ts";
 
 
 /**
@@ -16,11 +23,12 @@ import { internalInvokeHeaders } from "../_shared/notification-dispatch.ts";
  *   step, allowed_actions, and last-step position.
  * - This function does NOT perform any approval state mutation. It is invoked by
  *   `perform-workflow-action` AFTER `perform_final_workflow_approval` has already
- *   committed the approval. Its sole responsibility is provisioning the licensee
- *   web user via the Supabase Auth admin API (which is not callable from SQL).
+ *   committed the approval. It bootstraps the supervisory profile, generates the
+ *   licence certificate and reports whether the institution still needs a Primary User.
  *
- * Returned password is never sent back to the client — instead a recovery link is
- * generated so the user sets their own password on first login.
+ * It never creates or converts a portal user: staff create the Primary User from the
+ * admin panel (create-web-user). A missing Primary User is raised once per licence as
+ * `license.primary_user_required`. Renewals raise nothing.
  */
 
 function jsonResponse(req: Request, status: number, body: Record<string, unknown>) {
@@ -91,13 +99,13 @@ export async function handler(req: Request): Promise<Response> {
     if (appErr || !app) return errorResponse(req, 404, "Application not found", "NOT_FOUND");
 
     if (app.status !== "approved") {
-      return errorResponse(req, 409, "Application is not approved — cannot provision user", "NOT_APPROVED");
+      return errorResponse(req, 409, "Application is not approved — nothing to provision", "NOT_APPROVED");
     }
 
     const appData = (app.data ?? {}) as Record<string, any>;
     const isRenewal = appData.is_renewal === true && !!appData.renewal_of_license_id;
 
-    // Renewal: resolve the existing license/licensee; do NOT create a new user or entity.
+    // Renewal: resolve the existing license/licensee; no new entity and no Primary User notice.
     if (isRenewal) {
       const { data: rLicense } = await admin
         .from("licenses")
@@ -159,122 +167,42 @@ export async function handler(req: Request): Promise<Response> {
     if (!licensee) return errorResponse(req, 409, "Licensee not found for approved license", "NO_LICENSEE");
 
 
-    // Resolve applicant identity for user provisioning.
-    let applicantEmail = "";
-    let applicantName = "";
+    // Licence issue never creates or converts a portal user: the regulator decides who
+    // represents the institution, from the admin panel (create-web-user). This step only
+    // reports whether a Primary User is still missing and tells staff once per licence.
+    const { data: primaryStatus, error: primaryStatusErr } = await admin.rpc(
+      "entity_primary_user_status_internal",
+      { _entity_id: licensee.id },
+    );
+    const noticeDecision = primaryUserNoticeDecision(primaryStatus, primaryStatusErr);
+    // A failed read is never treated as "no Primary User". The certificate and supervisory
+    // steps below still run; the answer is then an error so the provisioning queue retries.
+    const primaryStatusUnknown = noticeDecision.kind === "status_unknown";
+    if (primaryStatusUnknown) console.error("entity_primary_user_status_internal failed:", primaryStatusErr);
+    const primaryUserRequired = noticeDecision.kind === "required";
 
-    const { data: preLicUser } = await admin
-      .from("pre_license_users")
-      .select("email, full_name")
-      .eq("id", app.applicant_id)
-      .maybeSingle();
-    if (preLicUser) {
-      applicantEmail = preLicUser.email;
-      applicantName = preLicUser.full_name;
-    } else {
-      const { data: profile } = await admin
-        .from("profiles")
-        .select("email, full_name")
-        .eq("id", app.applicant_id)
-        .maybeSingle();
-      if (profile) {
-        applicantEmail = profile.email;
-        applicantName = profile.full_name;
-      }
-    }
-
-    let webUserCreated = false;
-    let passwordSetupUrl: string | null = null;
-
-    if (applicantEmail) {
-      const { data: existingUsers } = await admin
-        .from("profiles")
-        .select("id")
-        .eq("email", applicantEmail)
-        .eq("licensee_id", licensee.id)
-        .limit(1);
-
-      if (!existingUsers || existingUsers.length === 0) {
-        const tempPassword = generatePassword();
-
-        const { data: newUser, error: createErr } = await admin.auth.admin.createUser({
-          email: applicantEmail,
-          password: tempPassword,
-          email_confirm: true,
-          // S12 (DEF-E4-11): server-only marker; the sign-up routine honours role and account
-          // type only for accounts carrying it. A public sign-up cannot set this field.
-          app_metadata: { olras_provisioned: true },
-          user_metadata: {
-            full_name: applicantName,
-            user_type: "primary",
-            entity_name: licensee.name,
-            role: "licensee_primary",
-          },
+    if (primaryUserRequired) {
+      // One queue row per licence: the idempotency suffix is the licence id, so the first
+      // approval, the worker retry and "generate licence" cannot raise it twice.
+      try {
+        const { data: portal } = await admin
+          .from("site_settings").select("value").eq("key", "portal").maybeSingle();
+        const { error: noticeErr } = await admin.rpc("notification_enqueue_event", {
+          _event_key: PRIMARY_USER_REQUIRED_EVENT,
+          _entity_type: PRIMARY_USER_REQUIRED_ENTITY_TYPE,
+          _entity_id: licensee.id,
+          _payload: primaryUserNoticePayload({
+            licenseeId: licensee.id,
+            licenseeName: licensee.name,
+            licenseId: license.id,
+            licenseNumber: license.license_number,
+            baseUrl: (portal?.value as Record<string, unknown> | null)?.base_url,
+          }),
+          _idempotency_suffix: license.id,
         });
-
-        if (createErr) {
-          if (createErr.message.includes("already been registered") || createErr.message.includes("already exists")) {
-            const { data: existingAuth } = await admin
-              .from("profiles").select("id").eq("email", applicantEmail).limit(1);
-            if (existingAuth?.[0]) {
-              await admin.from("profiles").update({
-                licensee_id: licensee.id,
-                role: "licensee_primary",
-                user_type: "primary",
-              }).eq("id", existingAuth[0].id);
-              await admin.from("user_roles").upsert({
-                user_id: existingAuth[0].id, role: "licensee_primary",
-              }, { onConflict: "user_id,role" });
-              try {
-                await admin.rpc("seed_external_portal_defaults", {
-                  _user_id: existingAuth[0].id,
-                  _entity_id: licensee.id,
-                  _role: "licensee_primary",
-                  _actor: null,
-                });
-              } catch (seedErr) { console.error("seed_external_portal_defaults failed:", seedErr); }
-              webUserCreated = true;
-            }
-          } else {
-            console.error("Web user creation error:", createErr);
-          }
-        } else if (newUser?.user) {
-          // DEF-E4-20 (S12 follow-up): the sign-up routine gives every new account the safe
-          // public default; the Primary User label and role are stamped here with service rights.
-          await admin.from("profiles").update({
-            licensee_id: licensee.id,
-            force_password_change: true,
-            role: "licensee_primary",
-            user_type: "primary",
-          }).eq("id", newUser.user.id);
-          await admin.from("user_roles").delete().eq("user_id", newUser.user.id).eq("role", "applicant");
-          await admin.from("user_roles").upsert({
-            user_id: newUser.user.id, role: "licensee_primary",
-          }, { onConflict: "user_id,role" });
-
-          try {
-            await admin.rpc("seed_external_portal_defaults", {
-              _user_id: newUser.user.id,
-              _entity_id: licensee.id,
-              _role: "licensee_primary",
-              _actor: null,
-            });
-          } catch (seedErr) { console.error("seed_external_portal_defaults failed:", seedErr); }
-
-
-          try {
-            const { data: linkData } = await admin.auth.admin.generateLink({
-              type: "recovery",
-              email: applicantEmail,
-            });
-            passwordSetupUrl = (linkData as any)?.properties?.action_link || null;
-          } catch (linkErr) {
-            console.error("Failed to generate recovery link:", linkErr);
-          }
-          webUserCreated = true;
-        }
-      } else {
-        webUserCreated = true; // already exists — do not reset
+        if (noticeErr) console.error("license.primary_user_required enqueue failed:", noticeErr);
+      } catch (noticeErr) {
+        console.error("license.primary_user_required enqueue failed:", noticeErr);
       }
     }
 
@@ -297,15 +225,18 @@ export async function handler(req: Request): Promise<Response> {
       catch (qe) { console.error("certificate retry enqueue failed:", qe); }
     }
 
+    if (primaryStatusUnknown) {
+      return errorResponse(req, 503, PRIMARY_STATUS_UNAVAILABLE, "PRIMARY_STATUS_UNAVAILABLE");
+    }
+
     return jsonResponse(req, 200, {
       success: true,
       message: "Licensee provisioned",
       license_number: license.license_number,
       license_id: license.id,
       licensee_id: licensee.id,
-      web_user_created: webUserCreated,
-      web_user_email: applicantEmail,
-      password_setup_url: passwordSetupUrl,
+      web_user_created: false,
+      primary_user_required: primaryUserRequired,
     });
   } catch (err) {
     console.error("approve-pre-licensee error:", err);
@@ -314,18 +245,3 @@ export async function handler(req: Request): Promise<Response> {
 }
 
 Deno.serve(withSecondFactor(handler));
-
-function generatePassword(): string {
-  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  const lower = "abcdefghjkmnpqrstuvwxyz";
-  const digits = "23456789";
-  const special = "!@#$%&*";
-  const all = upper + lower + digits + special;
-  let pw = "";
-  pw += upper[Math.floor(Math.random() * upper.length)];
-  pw += lower[Math.floor(Math.random() * lower.length)];
-  pw += digits[Math.floor(Math.random() * digits.length)];
-  pw += special[Math.floor(Math.random() * special.length)];
-  for (let i = 4; i < 16; i++) pw += all[Math.floor(Math.random() * all.length)];
-  return pw.split("").sort(() => Math.random() - 0.5).join("");
-}

@@ -13,6 +13,8 @@ import { Plus, UserCheck, UserX, Users, Shield, Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { usePrimaryUserStatus } from '@/hooks/usePrimaryUserStatus';
+import { primaryUserChoice } from '@/lib/institutionPrimaryUser';
 
 interface WebUser {
   id: string;
@@ -48,6 +50,12 @@ export default function ManageWebUsers() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // Whether a Primary User may be offered follows the server routine, never account labels.
+  const primaryStatus = usePrimaryUserStatus(form.licensee_id || null, dialogOpen);
+  const primaryChoice = primaryUserChoice(form.licensee_id, primaryStatus.isError ? undefined : primaryStatus.data, {
+    isLoading: primaryStatus.isLoading || primaryStatus.isFetching,
+    isError: primaryStatus.isError,
+  });
 
   const fetchData = async () => {
     setFetching(true);
@@ -121,11 +129,9 @@ export default function ManageWebUsers() {
       return;
     }
 
-    // One active Primary User per institution; the backend enforces this, the screen says so early.
-    if (form.user_type === 'primary' && users.some(u =>
-      (u as { licensee_id?: string | null }).licensee_id === form.licensee_id
-      && (u.role === 'licensee_primary' || u.user_type === 'primary'))) {
-      toast.error('This institution already has a Primary User. Use the Primary User change process to replace them.');
+    // One active Primary User per institution. The server routine answers; create-web-user decides.
+    if (form.user_type === 'primary' && primaryChoice.allowed === false) {
+      toast.error(primaryChoice.message);
       return;
     }
 
@@ -151,6 +157,7 @@ export default function ManageWebUsers() {
       if (res.data?.user) {
         toast.success('Web user created successfully');
         setDialogOpen(false);
+        void primaryStatus.refetch();
         fetchData();
       } else {
         toast.error(res.data?.error || 'Failed to create user');
@@ -260,7 +267,7 @@ export default function ManageWebUsers() {
           <div className="space-y-4">
             <div>
               <Label>Licensee Entity *</Label>
-              <Select value={form.licensee_id} onValueChange={v => setForm(p => ({ ...p, licensee_id: v }))}>
+              <Select value={form.licensee_id} onValueChange={v => setForm(p => ({ ...p, licensee_id: v, user_type: 'secondary' }))}>
                 <SelectTrigger><SelectValue placeholder="Select licensee entity" /></SelectTrigger>
                 <SelectContent>
                   {licensees.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}
@@ -278,10 +285,23 @@ export default function ManageWebUsers() {
               <Select value={form.user_type} onValueChange={v => setForm(p => ({ ...p, user_type: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="primary">Primary User (full access, can submit)</SelectItem>
+                  <SelectItem value="primary" disabled={!primaryChoice.allowed}>Primary User (full access, can submit)</SelectItem>
                   <SelectItem value="secondary">Secondary User (data entry only)</SelectItem>
                 </SelectContent>
               </Select>
+              {primaryChoice.allowed === false && primaryChoice.reason !== 'no_institution' && (
+                <p
+                  className={`text-xs mt-1 ${primaryChoice.reason === 'unavailable' ? 'text-destructive' : 'text-muted-foreground'}`}
+                  role={primaryChoice.reason === 'unavailable' ? 'alert' : undefined}
+                  data-testid="primary-choice-note"
+                >
+                  {primaryChoice.reason === 'exists'
+                    ? 'Primary User is not available: this institution already has one.'
+                    : primaryChoice.reason === 'unavailable'
+                      ? `Primary User is not available: ${primaryChoice.message}`
+                      : primaryChoice.message}
+                </p>
+              )}
             </div>
           </div>
           <DialogFooter>

@@ -1,0 +1,11 @@
+primary_user_required queue rows|2
+auth users|10
+profiles|7
+pre_license_users|3
+entity links|3
+entity memberships|3
+licences|2
+outbox|license_certificate|failed|1|Configured signature image could not be embedded (Object not found). Please re-upload a standard non-interlaced PNG or a JPG.
+outbox|license_certificate|pending|0|
+outbox|portal_access|succeeded|1|
+outbox|portal_access|pending|0|

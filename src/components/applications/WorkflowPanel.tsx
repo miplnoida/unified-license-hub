@@ -17,10 +17,12 @@ import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { supabase } from '@/integrations/supabase/client';
 import { INTERNAL_ROLES, ROLE_LABELS, type AppRole } from '@/types/platform';
 import {
-  CheckCircle, XCircle, ArrowUp, ArrowDown, ArrowRight, Shield, Loader2, Clock, Copy, Mail,
+  CheckCircle, XCircle, ArrowUp, ArrowDown, ArrowRight, Shield, Loader2, Clock, Copy,
   CircleDot, Circle, AlertTriangle, PauseCircle, MessageSquare, User as UserIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
+import { PRIMARY_USER_REQUIRED_TEXT, webUsersTabPath } from '@/lib/institutionPrimaryUser';
 import { isRemarksRequired, hasNoAllowedActions, REMARKS_REQUIRED_ACTIONS } from '@/lib/workflowActionFilter';
 import { pendingStepMessage } from '@/lib/workflowPendingLabel';
 
@@ -292,9 +294,8 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
   const processing = processingAction !== null;
   const [approvalResult, setApprovalResult] = useState<{
     license_number?: string;
-    web_user_email?: string;
-    web_user_created?: boolean;
-    password_setup_url?: string | null;
+    primary_user_required?: boolean;
+    licensee_id?: string | null;
     provisioning_warning?: string | null;
   } | null>(null);
 
@@ -635,6 +636,68 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
       </CardContent></Card>
     );
   }
+  // Approval result — shows no account detail, password or setup link. Declared before the
+  // early returns: a final approval makes the workflow terminal at once, and the result must
+  // still be shown on that (terminal) view.
+  const approvalResultDialog = (
+      <Dialog open={!!approvalResult} onOpenChange={() => setApprovalResult(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle className="h-5 w-5 text-green-600" />
+              Application Approved
+            </DialogTitle>
+            <DialogDescription>
+              The license has been generated.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            {approvalResult?.license_number && (
+              <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                <div>
+                  <p className="text-xs text-muted-foreground">License Number</p>
+                  <p className="font-mono font-bold text-lg">{approvalResult.license_number}</p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => safeCopy(approvalResult.license_number!, 'License number copied')}
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+
+            {/* Licence issue never creates a portal user: staff create the Primary User. */}
+            {approvalResult?.primary_user_required && (
+              <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/5 p-3 text-sm" data-testid="approval-primary-user-required">
+                <AlertTriangle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
+                <div className="space-y-2">
+                  <p className="font-medium">Primary User not yet created</p>
+                  <p className="text-xs text-muted-foreground">{PRIMARY_USER_REQUIRED_TEXT}</p>
+                  {approvalResult.licensee_id && (
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={webUsersTabPath(approvalResult.licensee_id)}>Open Web Users</Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {approvalResult?.provisioning_warning && (
+              <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/5 p-3 text-sm">
+                <AlertTriangle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-medium text-warning">Licence setup needs attention</p>
+                  <p className="text-xs text-muted-foreground mt-1">{approvalResult.provisioning_warning}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+  );
+
   // Terminal (completed/cancelled) instance → render a read-only timeline.
   // No action UI, no live SLA timers. Bypasses the currentStep guard below
   // because terminal workflows must still display their history even when the
@@ -646,6 +709,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
       ?? null;
     const terminalAtLabel = terminalAt ? formatDateTime(terminalAt) : null;
     return (
+      <>
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
@@ -784,6 +848,8 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
           </Accordion>
         </CardContent>
       </Card>
+      {approvalResultDialog}
+      </>
     );
   }
   if (!currentStep) {
@@ -884,9 +950,8 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
       if (entityType === 'application' && actionType === 'approve' && isLastLevel) {
         setApprovalResult({
           license_number: data.license_number,
-          web_user_email: data.web_user_email,
-          web_user_created: data.web_user_created,
-          password_setup_url: data.password_setup_url,
+          primary_user_required: data.primary_user_required === true,
+          licensee_id: data.licensee_id ?? null,
           provisioning_warning: data.provisioning_warning ?? null,
         });
         toast.success(data.message || `Application approved! License: ${data.license_number || ''}`.trim());
@@ -1405,83 +1470,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
         </Accordion>
       </CardContent>
 
-      {/* Approval Result Dialog — never shows plaintext password */}
-      <Dialog open={!!approvalResult} onOpenChange={() => setApprovalResult(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-600" />
-              Application Approved
-            </DialogTitle>
-            <DialogDescription>
-              The license has been generated and the licensee account is ready.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 pt-2">
-            {approvalResult?.license_number && (
-              <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                <div>
-                  <p className="text-xs text-muted-foreground">License Number</p>
-                  <p className="font-mono font-bold text-lg">{approvalResult.license_number}</p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => safeCopy(approvalResult.license_number!, 'License number copied')}
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
-
-            {approvalResult?.web_user_created && approvalResult?.web_user_email && (
-              <div className="space-y-3 p-3 bg-muted rounded-lg">
-                <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-primary" />
-                  <p className="text-sm font-medium">Licensee Account</p>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Email</p>
-                    <p className="text-sm font-medium">{approvalResult.web_user_email}</p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => safeCopy(approvalResult.web_user_email!, 'Email copied')}
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  A secure password setup link has been generated for the licensee. They must set their own password before first login.
-                </p>
-                {approvalResult.password_setup_url && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => safeCopy(approvalResult.password_setup_url!, 'Setup link copied — share securely with the licensee')}
-                  >
-                    <Copy className="h-4 w-4 mr-2" />
-                    Copy Password Setup Link
-                  </Button>
-                )}
-              </div>
-            )}
-
-            {approvalResult?.provisioning_warning && (
-              <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/5 p-3 text-sm">
-                <AlertTriangle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-medium text-warning">Licensee account provisioning needs attention</p>
-                  <p className="text-xs text-muted-foreground mt-1">{approvalResult.provisioning_warning}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {approvalResultDialog}
 
       {isInternal && (
         <div className="mt-4">

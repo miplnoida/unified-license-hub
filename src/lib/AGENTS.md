@@ -2,7 +2,7 @@
 
 - Supporting-document replacement uses `replaceSupportingDocument`: upload through the existing scan-queued transport before detaching the exact own attachment; never overwrite/delete stored bytes, and retain both rows on detachment refusal — so upload failure cannot lose the original or erase historical references.
 
-- Institution Web Users tab: `loadEntityWebUsers`/`webUserCreateOffer`; failed read ≠ empty list.
+- Institution Web Users tab: `loadEntityWebUsers`/`webUserCreateOffer`; failed read ≠ empty list. The create offer follows the server routine `entity_primary_user_status` (`institutionPrimaryUser.ts`, `usePrimaryUserStatus`; Licensee Web Users via `primaryUserChoice`), never account labels; loading or failed read means no button, and `create-web-user` decides - so the screen and the server cannot disagree about who holds the position.
 - Correspondence drafts show only to their author (`readableMessages`/`ownDrafts`).
 - Stored rich text shown to another user renders only through `sanitizeMessageHtml` (allow-list); regex filtering is never the boundary.
 - Applicant mutation eligibility comes from `application_applicant_action_states` (`applicationActionPolicy.ts`); `isApplicantEditable` is only a status classifier, never a payment-aware authority; licensing prerequisites shown to staff come only from `application_licensing_readiness_view` (`licensingReadiness.ts`).

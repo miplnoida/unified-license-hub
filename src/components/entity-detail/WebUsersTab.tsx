@@ -11,10 +11,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, Search, Users2, Plus, Eye, Pencil, Trash2, Power, KeyRound } from 'lucide-react';
 import PrimaryUserCard from './PrimaryUserCard';
+import PrimaryUserRequiredNotice from './PrimaryUserRequiredNotice';
+import { usePrimaryUserStatus } from '@/hooks/usePrimaryUserStatus';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
 import RowActionsMenu, { type RowAction } from '@/components/common/RowActionsMenu';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { authorizedAction } from '@/lib/rbac/authorizedAction';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { describeCreateWebUserFailure } from '@/lib/webUserCreateFailure';
@@ -63,65 +64,22 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
     setTimeout(clear, 300);
   };
 
-  type MappingSummary = { licenseeId: string; licenseeName: string; sectorCount: number };
-  const [userMappings, setUserMappings] = useState<Record<string, MappingSummary[]>>({});
-
   const loadUsers = async () => {
     // The accounts table is not readable by every authorised staff role, and a
     // refused direct read looks like "no users". The permission-checked service
     // is the single source, and a failed read is never an empty list.
     const result = await loadEntityWebUsers(entityId);
-    const list = result.users;
-    setUsers(list);
+    setUsers(result.users);
     setLoadError(result.error);
     setLoading(false);
-
-    // Load PPOC mappings for the listed users (read-only enrichment).
-    const userIds = list.map((u: any) => u.id).filter(Boolean);
-    if (userIds.length === 0) { setUserMappings({}); return; }
-    try {
-      const { data: maps } = await supabase
-        .from('ppoc_entity_mappings' as any)
-        .select('id, ppoc_user_id, licensee_id, is_active')
-        .in('ppoc_user_id', userIds)
-        .eq('is_active', true);
-      const mappingRows = ((maps || []) as any[]).filter(m => m.licensee_id !== entityId);
-      const mappingIds = mappingRows.map(m => m.id);
-      const licIds = [...new Set(mappingRows.map(m => m.licensee_id).filter(Boolean))];
-      const [{ data: sectorRows }, { data: licRows }] = await Promise.all([
-        mappingIds.length
-          ? supabase.from('ppoc_mapping_sectors' as any).select('mapping_id, sector_id').in('mapping_id', mappingIds)
-          : Promise.resolve({ data: [] as any[] }),
-        licIds.length
-          ? supabase.from('licensees').select('id, name').in('id', licIds)
-          : Promise.resolve({ data: [] as any[] }),
-      ]);
-      const sectorCountByMapping: Record<string, number> = {};
-      ((sectorRows || []) as any[]).forEach(r => {
-        sectorCountByMapping[r.mapping_id] = (sectorCountByMapping[r.mapping_id] || 0) + 1;
-      });
-      const licNameById: Record<string, string> = Object.fromEntries(
-        ((licRows || []) as any[]).map(l => [l.id, l.name])
-      );
-      const byUser: Record<string, MappingSummary[]> = {};
-      mappingRows.forEach(m => {
-        const entry: MappingSummary = {
-          licenseeId: m.licensee_id,
-          licenseeName: licNameById[m.licensee_id] || '—',
-          sectorCount: sectorCountByMapping[m.id] || 0,
-        };
-        (byUser[m.ppoc_user_id] ||= []).push(entry);
-      });
-      setUserMappings(byUser);
-    } catch (e) {
-      // RLS or transient error — keep the tab functional without mappings.
-      setUserMappings({});
-    }
   };
 
   useEffect(() => { loadUsers(); }, [entityId]);
 
-  const createOffer = webUserCreateOffer(users, loadError);
+  // Whether a Primary User exists is the server's answer, never inferred from account labels.
+  // While it is loading or could not be read, no create button is offered.
+  const primaryStatus = usePrimaryUserStatus(entityId);
+  const createOffer = webUserCreateOffer(primaryStatus.isError ? null : primaryStatus.data, loadError);
   const userType = createOffer === 'primary' ? 'primary' : 'secondary';
   const buttonLabel = createOffer === 'primary' ? 'Create Primary User' : 'Create Secondary User';
 
@@ -169,6 +127,7 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
         setOpen(false);
         await loadUsers();
         setPrimaryRefreshKey(k => k + 1);
+        void primaryStatus.refetch();
       }
 
     } catch (e: any) {
@@ -289,13 +248,24 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
 
   return (
     <div className="space-y-4">
+      <PrimaryUserRequiredNotice
+        entityId={entityId}
+        action={createOffer === 'primary' ? (
+          <PermissionGate module="user_management" action="create">
+            <Button size="sm" data-rbac="user_management.create" onClick={() => setOpen(true)}>
+              <Plus className="h-4 w-4 mr-1" />Create Primary User
+            </Button>
+          </PermissionGate>
+        ) : undefined}
+      />
       <PrimaryUserCard entityId={entityId} entityName={entityName} refreshKey={primaryRefreshKey} />
       <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-lg"><Users2 className="h-5 w-5 text-primary" />Web Portal Users</CardTitle>
           {/* The server requires user_management.create (create-web-user); offer the action only to holders. */}
-          {createOffer && <PermissionGate module="user_management" action="create">
+          {/* A missing Primary User is offered once, in the notice above. */}
+          {createOffer === 'secondary' && <PermissionGate module="user_management" action="create">
             <Button size="sm" data-rbac="user_management.create" onClick={() => setOpen(true)}>
               <Plus className="h-4 w-4 mr-1" />{buttonLabel}
             </Button>
@@ -307,9 +277,6 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search users..." className="pl-10" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <p className="mb-3 text-xs text-muted-foreground">
-          PPOC Mappings show additional licensees a user is authorized to act on. Manage them in Admin → PPOC Mapping.
-        </p>
         {loadError ? (
           <div role="alert" className="text-center py-8 text-destructive">
             <p className="font-medium">The users of this institution could not be loaded.</p>
@@ -319,15 +286,11 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
         ) : filtered.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground"><Users2 className="h-10 w-10 mx-auto mb-3 opacity-30" /><p>No web users linked to this entity.</p></div>
         ) : (
-          <TooltipProvider delayDuration={200}>
           <Table>
-            <TableHeader><TableRow><TableHead>Full Name</TableHead><TableHead>Email</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>PPOC Mappings</TableHead><TableHead className="w-[60px] text-right">Actions</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Full Name</TableHead><TableHead>Email</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead className="w-[60px] text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
               {filtered.map(u => {
                 const isActive = u.status === 'active';
-                const mappings = userMappings[u.id] || [];
-                const visible = mappings.slice(0, 2);
-                const overflow = mappings.slice(2);
                 const actions: RowAction[] = [
                   { label: 'View', icon: Eye, onClick: () => setViewUser(u) },
                   { label: 'Edit', icon: Pencil, onClick: () => openEdit(u) },
@@ -341,37 +304,6 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
                     <TableCell>{u.email}</TableCell>
                     <TableCell className="capitalize">{u.user_type}</TableCell>
                     <TableCell><Badge variant="outline" className={isActive ? 'bg-emerald-500/10 text-emerald-700 border-emerald-200' : 'bg-muted text-muted-foreground'}>{u.status}</Badge></TableCell>
-                    <TableCell>
-                      {mappings.length === 0 ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1 max-w-[320px]">
-                          {visible.map(m => (
-                            <Badge key={m.licenseeId} variant="outline" className="text-xs font-normal">
-                              {m.licenseeName}
-                              {m.sectorCount > 0 ? ` (${m.sectorCount} sector${m.sectorCount === 1 ? '' : 's'})` : ''}
-                            </Badge>
-                          ))}
-                          {overflow.length > 0 && (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Badge variant="secondary" className="text-xs cursor-default">+{overflow.length} more</Badge>
-                              </TooltipTrigger>
-                              <TooltipContent className="max-w-xs">
-                                <ul className="space-y-0.5 text-xs">
-                                  {overflow.map(m => (
-                                    <li key={m.licenseeId}>
-                                      {m.licenseeName}
-                                      {m.sectorCount > 0 ? ` (${m.sectorCount} sector${m.sectorCount === 1 ? '' : 's'})` : ''}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </TooltipContent>
-                            </Tooltip>
-                          )}
-                        </div>
-                      )}
-                    </TableCell>
                     <TableCell className="text-right">
                       <RowActionsMenu actions={actions} label="Manage user" dropdownModal={false} />
                     </TableCell>
@@ -380,7 +312,6 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
               })}
             </TableBody>
           </Table>
-          </TooltipProvider>
         )}
       </CardContent>
 

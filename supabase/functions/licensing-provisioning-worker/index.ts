@@ -13,8 +13,9 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // exponential backoff and dead-letters after `max_attempts`.
 //
 // Every task is idempotent:
-//   - portal_access       -> approve-pre-licensee re-checks state and reuses the
-//                            existing auth user / entity mapping
+//   - portal_access       -> approve-pre-licensee re-checks state. It never creates or
+//                            converts a portal user; it reports whether a Primary User is
+//                            still missing and raises that notice once per licence.
 //   - license_certificate -> generate-license-certificate creates a new version
 //                            only when the licence exists
 //

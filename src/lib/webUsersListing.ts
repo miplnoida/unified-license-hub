@@ -31,11 +31,18 @@ export async function loadEntityWebUsers(entityId: string): Promise<EntityWebUse
 }
 
 /**
- * Which account the screen may offer to create. Nothing is offered while the
- * list is unknown; a Primary User is offered only when the institution has none.
- * The server (`create-web-user`) still refuses a second Primary User.
+ * Which account the screen may offer to create. Nothing is offered while either the
+ * list or the Primary User status is unknown (loading or failed read). A Primary User is
+ * offered only when the server routine `entity_primary_user_status` says the institution
+ * has none - never from account labels. The server (`create-web-user`) remains the
+ * authority and still refuses a second Primary User.
  */
-export function webUserCreateOffer(users: any[], loadError: string | null): 'primary' | 'secondary' | null {
+export function webUserCreateOffer(
+  primaryStatus: 'present' | 'missing' | null | undefined,
+  loadError: string | null,
+): 'primary' | 'secondary' | null {
   if (loadError) return null;
-  return users.some(u => u?.user_type === 'primary') ? 'secondary' : 'primary';
+  if (primaryStatus === 'missing') return 'primary';
+  if (primaryStatus === 'present') return 'secondary';
+  return null;
 }

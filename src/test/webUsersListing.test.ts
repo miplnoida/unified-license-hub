@@ -32,13 +32,14 @@ describe('DEF-E4-30: institution Web Users listing', () => {
     expect((await loadEntityWebUsers(ENTITY)).error).toBeTruthy();
   });
 
-  it('offers Create Primary User only when the institution has none', () => {
-    expect(webUserCreateOffer([], null)).toBe('primary');
-    expect(webUserCreateOffer([{ user_type: 'secondary' }], null)).toBe('primary');
-    expect(webUserCreateOffer([primary], null)).toBe('secondary');
+  it('offers Create Primary User only when the server says the institution has none', () => {
+    expect(webUserCreateOffer('missing', null)).toBe('primary');
+    expect(webUserCreateOffer('present', null)).toBe('secondary');
   });
 
-  it('offers nothing while the list could not be loaded', () => {
-    expect(webUserCreateOffer([], 'unavailable')).toBeNull();
+  it('offers nothing while the list or the Primary User status is unknown', () => {
+    expect(webUserCreateOffer('missing', 'unavailable')).toBeNull();
+    expect(webUserCreateOffer(undefined, null)).toBeNull();
+    expect(webUserCreateOffer(null, null)).toBeNull();
   });
 });

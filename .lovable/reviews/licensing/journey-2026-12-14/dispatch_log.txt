@@ -1,0 +1,37 @@
+-[ RECORD 1 ]-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+id                  | 539e158d-fb88-469b-8ec5-e71069678468
+event_key           | license.primary_user_required
+recipient_user_id   | 
+channel             | in_app
+status              | skipped
+error               | permission_holders_empty_fallback_regulator_admins
+error_details       | {"action": "create", "module": "user_management", "reason": "permission_holders_empty_fallback_regulator_admins", "regulator_id": "7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece", "fallback_recipient_count": 1}
+communication_state | SUPPRESSED
+sent_to_provider_at | 
+provider_message_id | 
+created_at          | 2026-12-14 07:55:00.09356+00
+-[ RECORD 2 ]-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+id                  | ef0de6d0-a3f9-4c9b-a585-4b6a2348b2c1
+event_key           | license.primary_user_required
+recipient_user_id   | 00000000-0000-4000-8000-000000000013
+channel             | in_app
+status              | delivered
+error               | 
+error_details       | 
+communication_state | DELIVERED
+sent_to_provider_at | 2026-12-14 07:55:01.022+00
+provider_message_id | 
+created_at          | 2026-12-14 07:55:00.935413+00
+-[ RECORD 3 ]-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+id                  | 300ce655-acfa-4ca9-93d5-8d5e37d53d9f
+event_key           | license.primary_user_required
+recipient_user_id   | 00000000-0000-4000-8000-000000000013
+channel             | email
+status              | skipped
+error               | qa_suppressed
+error_details       | {"origin": "qa", "reason": "qa_origin_email_suppressed"}
+communication_state | SUPPRESSED
+sent_to_provider_at | 
+provider_message_id | 
+created_at          | 2026-12-14 07:55:01.134147+00
+

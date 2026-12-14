@@ -1,0 +1,9 @@
+primary_user_required queue rows|1
+auth users|8
+profiles|6
+pre_license_users|2
+entity links|2
+entity memberships|2
+licences|1
+outbox|license_certificate|pending|0|
+outbox|portal_access|pending|0|

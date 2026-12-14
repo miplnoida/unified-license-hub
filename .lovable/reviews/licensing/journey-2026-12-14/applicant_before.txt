@@ -1,0 +1,7 @@
+pre_license_users|{"id": "0a7afe61-44a8-4c03-9cc8-e4c67a7851f9", "bio": null, "email": "agnes.joseph@qa.olras.invalid", "phone": null, "status": "active", "full_name": "Agnes Joseph", "sector_id": null, "avatar_url": null, "created_at": "2026-12-14T07:30:22.554758+00:00", "department": null, "category_id": null, "entity_name": "Soufriere Coast Money Transfer Ltd", "sub_sector_id": null, "two_factor_enabled": false}
+profiles rows|0
+user_roles|applicant,pre_licensee
+sec_user_roles|(none)
+entity_user_access|0
+entity_user_memberships|0
+auth|pre_licensee|primary|{}

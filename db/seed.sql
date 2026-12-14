@@ -7936,3 +7936,9 @@ VALUES
  ('7b1e2c40-5d0a-4f6e-9a11-0c98f0a1d001', NULL, 150, true, true, true, true, false, NULL, 'grp_nav_finance', 'Finance', 'Payment review and verification for Finance staff.', 'group', NULL, 'Banknote', 'internal', '{}'),
  ('7b1e2c40-5d0a-4f6e-9a11-0c98f0a1d002', '7b1e2c40-5d0a-4f6e-9a11-0c98f0a1d001', 10, true, true, true, true, false, '1d73a904-d7ec-4c7c-a7a1-148b590a68d4', 'nav_finance_application_payments', 'Application Payments', 'Review, verify or refuse payments made for applications.', 'link', '/payments', 'CreditCard', 'internal', ARRAY['finance','payment','verify','receipt','offline payment'])
 ON CONFLICT DO NOTHING;
+
+-- The demo administrator also holds the Super Administrator role in the role register.
+INSERT INTO public.sec_user_roles (user_id, role_id, status, assigned_by)
+SELECT '00000000-0000-4000-8000-000000000001', r.id, 'active', NULL
+  FROM public.sec_roles r WHERE r.key = 'super_admin'
+ON CONFLICT (user_id, role_id) DO NOTHING;

@@ -2,7 +2,7 @@ import { passwordSetupLink, passwordSetupParagraph } from "../_shared/passwordSe
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
-import { activePrimaryUserIds, secondPrimaryRefusal, PRIMARY_USER_EXISTS_MESSAGE } from "./primaryUserRule.ts";
+import { secondPrimaryRefusal, PRIMARY_USER_EXISTS_MESSAGE } from "./primaryUserRule.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -193,26 +193,10 @@ Deno.serve(async (req) => {
     // DEF-E4-26: one active Primary User per institution. A second one is refused before any
     // account exists; changing the Primary User goes through the replacement process.
     if (user_type === 'primary' && licensee_id) {
-      const [linksRes, primaryRoleRes] = await Promise.all([
-        supabaseAdmin.from('entity_user_access').select('user_id, is_active')
-          .eq('entity_id', licensee_id).eq('access_type', 'primary_user').eq('is_active', true),
-        supabaseAdmin.from('entity_membership_roles').select('id').eq('key', 'PRIMARY_REPRESENTATIVE').maybeSingle(),
-      ]);
-      const primaryMembershipRoleId = (primaryRoleRes.data as any)?.id;
-      const membershipsRes = primaryMembershipRoleId
-        ? await supabaseAdmin.from('entity_user_memberships').select('user_id, status, effective_to')
-            .eq('entity_id', licensee_id).eq('membership_role_id', primaryMembershipRoleId).eq('status', 'APPROVED')
-        : { data: [], error: null };
-      if (linksRes.error || primaryRoleRes.error || membershipsRes.error) {
-        return new Response(JSON.stringify({
-          error: "The institution's current Primary User could not be checked. No account was created.",
-          code: "PRIMARY_USER_CHECK_FAILED",
-        }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      const refusal = secondPrimaryRefusal(
-        user_type,
-        activePrimaryUserIds(linksRes.data as any, membershipsRes.data as any),
-      );
+      // Same routine as the staff notice and the Create Primary User button.
+      const { data: primaryStatus, error: primaryStatusError } = await supabaseAdmin
+        .rpc('entity_primary_user_status_internal', { _entity_id: licensee_id });
+      const refusal = secondPrimaryRefusal(user_type, primaryStatusError ? null : primaryStatus);
       if (refusal) {
         return new Response(JSON.stringify(refusal), {
           status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },

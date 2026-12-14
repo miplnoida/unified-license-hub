@@ -1,0 +1,4 @@
+# src/pages/entities
+- A side list pinned beside page content (Entity 360 section list) must cap its height to the visible screen and scroll inside itself, with fixed footer controls outside the scrolling part — so no entry becomes unreachable on a short screen.
+- Entity 360 shows portal accounts by reusing `WebUsersTab` (view `web_users`); the menu entry follows `user_management.view`, while `list-web-users` and the web-user commands stay the access boundary — so Entity 360 never becomes a second rule for who may see or manage portal users.
+- Entity 360 and institution detail show the applicant's Principal Point of Contact through the read-only `PpocTab` and existing `get-licensee-registration` service, gated by `registration_management.view`; registration PPOC details never come from `ppoc_entity_mappings`, and Web Users never displays delegated mappings — so registration contact data and account delegation stay distinct under their existing access rules.

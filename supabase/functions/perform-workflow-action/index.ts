@@ -314,7 +314,7 @@ export async function handler(req: Request): Promise<Response> {
 
 
     // Final approval → atomic RPC commits all DB state, then we call
-    // approve-pre-licensee for auth-user provisioning (which needs auth admin APIs).
+    // approve-pre-licensee for post-approval provisioning (no portal user is created).
     if (result.final_approval === true) {
       const { data: finalRpc, error: finalRpcErr } = await admin.rpc(
         "perform_final_workflow_approval",
@@ -345,7 +345,8 @@ export async function handler(req: Request): Promise<Response> {
         });
       }
 
-      // Approval is now committed in DB. Provision the licensee web user.
+      // Approval is now committed in DB. Run post-approval provisioning (certificate,
+      // supervisory profile, Primary User status). No portal user is created here.
       // Bounded wait: a slow provisioning step must never leave the browser
       // without an answer. On timeout/failure the job is queued for the
       // background provisioning worker and the approval is still reported.
@@ -374,7 +375,11 @@ export async function handler(req: Request): Promise<Response> {
             "Approved. Licence and user setup is still running in the background and will retry automatically.",
         });
       }
-      delete (provJson as any).web_user_password;
+      // Licence issue never creates a portal user; no account detail or setup link is
+      // ever forwarded to the screen.
+      for (const k of ["web_user_password", "web_user_email", "password_setup_url"]) {
+        delete (provJson as any)[k];
+      }
       // Fire template-driven final-approval notifications in the background so
       // they never delay the approval response.
       await finishWorkflowNotifications(async () => { try {

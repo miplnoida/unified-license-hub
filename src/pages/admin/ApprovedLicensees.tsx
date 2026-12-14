@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { generatedLicenceWarning } from '@/lib/institutionPrimaryUser';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -111,6 +112,14 @@ export default function ApprovedLicensees() {
         toast.error('Failed to generate license: ' + (detail || res.error.message));
       } else if (res.data?.success) {
         toast.success(`License ${res.data.license_number} generated successfully`);
+        // Licence issue never creates a portal user; say so when the institution still needs one.
+        const warning = generatedLicenceWarning(res.data);
+        if (warning) {
+          const path = warning.webUsersPath;
+          toast.warning(warning.text, path ? {
+            action: { label: 'Open Web Users', onClick: () => navigate(path) },
+          } : undefined);
+        }
         await loadData();
       } else {
         toast.error(res.data?.error || 'Unknown error');

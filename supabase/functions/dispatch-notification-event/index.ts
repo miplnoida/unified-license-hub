@@ -14,6 +14,7 @@ import { isUuid, fileScopeDecision } from "../_shared/recordScope.ts";
 //     {type:"workflow_step_approvers"}           (payload.step_id or entity application's current step)
 //     {type:"previous_workflow_actors"}          (entity application's approval_actions actors)
 //     {type:"payload_user", key:"applicant_id"}
+//     {type:"regulator_permission_holders", module, action}  (stored record's regulator; admin fallback)
 // - Renders {{tokens}} from payload.
 // - Writes in-app notifications via the notifications table; queues email rows when channel=email
 //   and SMTP is configured (process-queue / send-notification handles delivery).
@@ -27,6 +28,12 @@ import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts
 import { buildReturnNotificationPayload } from "../_shared/return-notification-payload.ts";
 import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
 import { SMS_UNAVAILABLE_REASON } from "../_shared/smsProvider.ts";
+import {
+  FALLBACK_LOG_REASON,
+  regulatorSourceFor,
+  resolveHolderRows,
+  ruleModuleAction,
+} from "./regulatorPermissionHolders.ts";
 import {
   dynamicApproverRoleIds,
   hasExplicitSpecificApprovers,
@@ -98,6 +105,7 @@ export function buildSourceRoute(entityType?: string | null, entityId?: string |
     registration: `/admin/registrations/${entityId}`,
     license: `/licenses/${entityId}`,
     licensee: `/admin/licensees/${entityId}`,
+    licensee_web_users: `/admin/licensees/${entityId}?tab=web-users`,
     license_appeal: `/admin/license-appeals?appeal=${entityId}`,
     return: `/returns-mgmt/${entityId}`,
     return_filed: `/returns-mgmt/${entityId}`,
@@ -904,6 +912,62 @@ async function resolveRecipients(
           if (rule.user_id) out.add(String(rule.user_id));
           break;
         }
+        case "regulator_permission_holders": {
+          // Staff attached to the stored record's regulator who hold the named permission;
+          // that regulator's administrators when nobody does. The regulator is read from
+          // the stored licence/institution, never from the request.
+          const named = ruleModuleAction(rule);
+          const source = regulatorSourceFor(ctx.entity_type);
+          let regulatorId: string | null = null;
+          if (named && source && ctx.entity_id && isUuid(String(ctx.entity_id))) {
+            if (source === "license") {
+              const { data } = await admin.from("licenses").select("regulator_id")
+                .eq("id", String(ctx.entity_id)).maybeSingle();
+              regulatorId = data?.regulator_id || null;
+            } else {
+              const { data: inst } = await admin.from("licensees").select("license_id, lead_regulator_id")
+                .eq("id", String(ctx.entity_id)).maybeSingle();
+              if (inst?.license_id) {
+                const { data: lic } = await admin.from("licenses").select("regulator_id")
+                  .eq("id", inst.license_id).maybeSingle();
+                regulatorId = lic?.regulator_id || null;
+              }
+              regulatorId = regulatorId || inst?.lead_regulator_id || null;
+            }
+          }
+          if (!named || !regulatorId) break;
+          const { data: rows, error: holderErr } = await admin.rpc("notification_regulator_permission_holders", {
+            _regulator_id: regulatorId, _module: named.module, _action: named.action,
+          });
+          if (holderErr) throw holderErr;
+          const resolved = resolveHolderRows(rows as any[]);
+          resolved.recipients.forEach((u) => out.add(u));
+          if (resolved.fallbackUsed) {
+            // Never silent: the missing permission holders are recorded even when the
+            // regulator's administrators were told instead.
+            const eventKey = String((ctx as { event_key?: string }).event_key || "unknown");
+            await admin.from("notification_dispatch_log").insert({
+              event_key: eventKey,
+              entity_type: ctx.entity_type || null,
+              entity_id: ctx.entity_id || null,
+              recipient_user_id: null,
+              channel: "in_app",
+              dedupe_key: [eventKey, ctx.entity_type || "-", ctx.entity_id || "-", "holder-fallback", Date.now()].join("|"),
+              status: "skipped",
+              queued_at: new Date().toISOString(),
+              provider: "in_app",
+              error: FALLBACK_LOG_REASON,
+              error_details: {
+                reason: FALLBACK_LOG_REASON,
+                regulator_id: regulatorId,
+                module: named.module,
+                action: named.action,
+                fallback_recipient_count: resolved.recipients.length,
+              },
+            });
+          }
+          break;
+        }
         case "regulator_team": {
           const rid = rule.regulator_id
             || ctx.payload?.regulator_id
@@ -1052,6 +1116,9 @@ const CALLER_SCOPED_ENTITY_TABLES: Record<string, string> = {
   fp_condition: "fp_conditions",
   fp_appeal: "fp_appeals",
 };
+/** Events a signed-in caller may never raise (see the server step that owns each). */
+export const TRUSTED_SERVER_ONLY_EVENTS = new Set<string>(["license.primary_user_required"]);
+
 export function callerScopedTable(entityType: unknown): string | null {
   return typeof entityType === "string" ? CALLER_SCOPED_ENTITY_TABLES[entityType] ?? null : null;
 }
@@ -1117,6 +1184,14 @@ Deno.serve(async (req) => {
           });
         }
       }
+    }
+    // Events raised only by the trusted server path: a signed-in caller can never raise them,
+    // so their wording and timing always come from the server step that owns them.
+    if (!__workerGate.ok && TRUSTED_SERVER_ONLY_EVENTS.has(String(event_key || ""))) {
+      return new Response(JSON.stringify({ ok: false, error: "Forbidden", code: "SERVER_ONLY_EVENT" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
     if (!event_key) {
       return new Response(JSON.stringify({ error: "event_key required" }), {
@@ -1344,6 +1419,7 @@ Deno.serve(async (req) => {
         ret,
         registration,
         trusted_caller: __workerGate.ok,
+        event_key: dispatchCfg.eventKey,
       } as any);
       summary.recipients += recipients.length;
       console.log("dispatch-notification-event", { event_key: dispatchCfg.eventKey, entity_type, entity_id, recipient_count: recipients.length });

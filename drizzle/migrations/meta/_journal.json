@@ -813,6 +813,13 @@
       "when": 1797233440691,
       "tag": "0115_preserve_application_submission_bookkeeping",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1797243107578,
+      "tag": "0116_primary_user_required_after_licence_issue",
+      "breakpoints": true
     }
   ]
 }

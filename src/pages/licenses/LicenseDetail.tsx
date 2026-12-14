@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
+import PrimaryUserRequiredNotice from '@/components/entity-detail/PrimaryUserRequiredNotice';
+import { APPLICANT_PORTAL_USERS_NOTE, webUsersTabPath } from '@/lib/institutionPrimaryUser';
 import { useLicenseExpiryConfig } from '@/hooks/useLicenseExpiryConfig';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -19,7 +21,7 @@ import { useRegulator } from '@/contexts/RegulatorContext';
 import { logAudit } from '@/hooks/useAuditLog';
 import { toast } from 'sonner';
 import { LicenseStatus, INTERNAL_ROLES } from '@/types/platform';
-import { Loader2, PauseCircle, XCircle, RotateCcw, RefreshCw, AlertTriangle, Ban, FileDown, FileText } from 'lucide-react';
+import { Loader2, PauseCircle, XCircle, RotateCcw, RefreshCw, AlertTriangle, Ban, FileDown, FileText, Info } from 'lucide-react';
 import LicenseActionDialog, { type LicenseActionConfig } from '@/components/licenses/LicenseActionDialog';
 import LicenseActionFormViewer from '@/components/licenses/LicenseActionFormViewer';
 import LicenseSignaturePanel from '@/components/licenses/LicenseSignaturePanel';
@@ -660,6 +662,26 @@ export default function LicenseDetail() {
         />
 
         {licenseCase?.header && <LicenseCaseHeader licenseId={license.id} caseModel={licenseCase} />}
+
+        {/* Staff: the institution cannot use post-licence services until a Primary User exists. */}
+        {isInternal && linkedLicenseeId && (
+          <PrimaryUserRequiredNotice
+            entityId={linkedLicenseeId}
+            action={
+              <Button asChild variant="outline" size="sm">
+                <Link to={webUsersTabPath(linkedLicenseeId)}>Open Web Users</Link>
+              </Button>
+            }
+          />
+        )}
+
+        {/* Applicant / pre-licensee viewer: always true, so it needs no lookup of institution users. */}
+        {!isInternal && !portalContext.loading && (portalContext.isPreLicensee || portalContext.isApplicant) && (
+          <Alert data-testid="applicant-portal-users-note">
+            <Info className="h-4 w-4" />
+            <AlertDescription>{APPLICANT_PORTAL_USERS_NOTE}</AlertDescription>
+          </Alert>
+        )}
 
         {licenseCase?.header && isInternal && (
           <LicenseCurrentStepPanel model={licenseCase} />

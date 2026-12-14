@@ -56,7 +56,7 @@ export function AiReportsTab({
 
       <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Report sections" className="hidden lg:block">
-          <div className="sticky top-4 rounded-lg border bg-card p-3">
+          <div className="sticky top-4 max-h-[calc(100vh-7.5rem)] overflow-y-auto overscroll-contain rounded-lg border bg-card p-3">
             <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
               Sections
             </div>

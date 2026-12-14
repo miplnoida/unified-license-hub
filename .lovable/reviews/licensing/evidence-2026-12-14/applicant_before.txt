@@ -1,0 +1,7 @@
+pre_license_users|{"id": "ab963972-8a91-44c2-bdc2-9fa51339a2e5", "bio": null, "email": "marcus.felix@qa.olras.invalid", "phone": null, "status": "active", "full_name": "Marcus Felix", "sector_id": null, "avatar_url": null, "created_at": "2026-12-14T08:34:17.506951+00:00", "department": null, "category_id": null, "entity_name": "Vieux Fort Remittance Services Ltd", "sub_sector_id": null, "two_factor_enabled": false}
+profiles rows|0
+user_roles|applicant,pre_licensee
+sec_user_roles|(none)
+entity_user_access|0
+entity_user_memberships|0
+auth|pre_licensee|primary|{}

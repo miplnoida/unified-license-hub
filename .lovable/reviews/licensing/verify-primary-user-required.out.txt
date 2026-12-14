@@ -1,0 +1,124 @@
+Pager usage is off.
+BEGIN
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}
+(1 row)
+
+INSERT 0 7
+UPDATE 3
+UPDATE 2
+INSERT 0 7
+INSERT 0 2
+--- H1 holders for regulator R1 (expect only verify-officer-r1, permission_holder)
+               email                |       basis       
+------------------------------------+-------------------
+ verify-officer-r1@qa.olras.invalid | permission_holder
+(1 row)
+
+--- H2 unattached break-glass / other regulators never appear (expect 0)
+ count 
+-------
+     0
+(1 row)
+
+--- H3 no holder -> fallback is exactly the admin-role accounts of R1 (expect only verify-admin-r1, regulator_admin_fallback)
+DELETE 1
+              email               |          basis           
+----------------------------------+--------------------------
+ verify-admin-r1@qa.olras.invalid | regulator_admin_fallback
+(1 row)
+
+--- H4 regulator with nobody attached (expect 0 rows)
+ count 
+-------
+     0
+(1 row)
+
+--- S1 institution with no Primary User (expect has_primary false, 0)
+                  ?column?                  
+--------------------------------------------
+ {"has_primary": false, "primary_count": 0}
+(1 row)
+
+--- S2 expired primary link does not count (expect false)
+INSERT 0 1
+                  ?column?                  
+--------------------------------------------
+ {"has_primary": false, "primary_count": 0}
+(1 row)
+
+--- S3 current primary link counts (expect true, 1)
+UPDATE 1
+                 ?column?                  
+-------------------------------------------
+ {"has_primary": true, "primary_count": 1}
+(1 row)
+
+DELETE 1
+--- S4 expired approved Primary membership does not count (expect false)
+INSERT 0 1
+                  ?column?                  
+--------------------------------------------
+ {"has_primary": false, "primary_count": 0}
+(1 row)
+
+--- S5 current approved Primary membership counts (expect true, 1)
+UPDATE 1
+                 ?column?                  
+-------------------------------------------
+ {"has_primary": true, "primary_count": 1}
+(1 row)
+
+--- S6 Super Administrator may ask (expect has_primary true)
+ ?column? 
+----------
+ true
+(1 row)
+
+--- S7 officer who does not cover the institution, unknown institution, and no sign-in are refused identically
+psql:.lovable/reviews/licensing/verify-primary-user-required.sql:94: NOTICE:  out-of-scope officer -> refused: ENTITY_NOT_AVAILABLE: this institution is not available to you [42501]
+psql:.lovable/reviews/licensing/verify-primary-user-required.sql:94: NOTICE:  unknown institution -> refused: ENTITY_NOT_AVAILABLE: this institution is not available to you [42501]
+psql:.lovable/reviews/licensing/verify-primary-user-required.sql:94: NOTICE:  not signed in -> refused: ENTITY_NOT_AVAILABLE: this institution is not available to you [42501]
+DO
+--- G1 who may call each routine
+                  proname                  | anon | authenticated | service_role 
+-------------------------------------------+------+---------------+--------------
+ entity_primary_user_status                | f    | t             | t
+ entity_primary_user_status_internal       | f    | f             | t
+ notification_regulator_permission_holders | f    | f             | t
+(3 rows)
+
+--- N1 one queue row per licence (expect 1 after three attempts)
+ first_attempt_queued 
+----------------------
+ t
+(1 row)
+
+ second_attempt_queued 
+-----------------------
+ f
+(1 row)
+
+ third_attempt_queued 
+----------------------
+ f
+(1 row)
+
+ queue_rows 
+------------
+          1
+(1 row)
+
+--- N2 event, templates and route
+           event_key           |    channels    |                                       recipient_rules                                       | is_active | bindings 
+-------------------------------+----------------+---------------------------------------------------------------------------------------------+-----------+----------
+ license.primary_user_required | {in_app,email} | [{"type": "regulator_permission_holders", "action": "create", "module": "user_management"}] | t         |        2
+(1 row)
+
+                      notification_source_route                      
+---------------------------------------------------------------------
+ /admin/licensees/aa220000-0000-4000-8000-000000000006?tab=web-users
+(1 row)
+
+ROLLBACK
