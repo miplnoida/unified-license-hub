@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Required table-cell messages (2026-12-14)
-- [x] Identify each missing projection cell by its configured column, period and row; show individual messages beside cells and count them separately on Next/Submit. Preserve structural table checks and saved answers.
+- [x] Identify each missing projection cell by its configured column and period; show individual messages beside cells and count them separately on Next/Submit. Preserve structural table checks and saved answers.
 - [x] 25 targeted tests passed; build OK. Browser shared-renderer check verifies both missing cells, first-cell focus, Next/Submit blocking, skipped-section checks, independent correction and zero values. No records written. Evidence: `.lovable/reviews/forms/table-cell-validation-2026-12-14.md`.
 - [ ] Signed-in applicant verification needs an approved existing synthetic session; do not modify genuine records.
 
@@ -121,3 +121,7 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Remove the oversized validation popup; preserve individual field messages, blocking and first-invalid-field focus.
 - [x] 28 regression tests passed; browser-control check confirms inline cell warnings, focus, blocked Next/Submit and correction without any validation popup.
 - [ ] Signed-in applicant verification — waits on an approved existing synthetic applicant session.
+
+## Simple inline validation wording (2026-12-14)
+- [x] Remove row numbers from table validation messages; retain meaningful period labels, individual cell warnings and no validation popup.
+- [x] 28 tests passed; build OK. Browser shared-renderer check verifies shorter messages, first-cell focus, Next/Submit blocking and independent correction with no validation popup. Exact signed-in applicant form remains unverified; no records changed.

@@ -23,7 +23,7 @@ export function requiredTableError(label: string, value: unknown, columnIds: str
   const blank = value.map((row, i) => (tableRowIsBlank(row, columnIds) ? i + 1 : 0)).filter(Boolean);
   if (blank.length === 0) return null;
   if (blank.length === value.length) return `${label} is required — fill in at least one row`;
-  return `${label}: row ${blank.join(', ')} is blank — fill it in or remove it`;
+  return `${label}: complete or remove any blank rows`;
 }
 
 /**
@@ -96,7 +96,7 @@ export function tableAnswerIssues(label: string, value: unknown, columns: Series
     && rows.some(r => columns.some(c => c.id !== period.id && !cellIsBlank(r?.[c.id])))) {
     const issues = rows.flatMap((row, index) => columns
       .filter(c => c.id !== period.id && cellIsBlank(row?.[c.id]))
-      .map(c => ({ row: index, columnId: c.id, label: `${label} → ${c.label} (${row[period.id]}, row ${index + 1})`, message: `${c.label} is required for ${row[period.id]} (row ${index + 1})` })));
+      .map(c => ({ row: index, columnId: c.id, label: `${label} → ${c.label} (${row[period.id]})`, message: `${c.label} is required for ${row[period.id]}` })));
     if (issues.length) return issues;
   }
   return [{ row: null, columnId: null, label, message: error }];

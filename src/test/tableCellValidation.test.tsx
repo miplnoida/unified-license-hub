@@ -28,8 +28,8 @@ beforeEach(() => toastError.mockReset());
 describe('required projection cells', () => {
   it('identifies the final two cells individually', () => {
     expect(tableAnswerIssues(label, incomplete(), columns, true)).toEqual([
-      { row: 2, columnId: 'Deposits', label: `${label} → Deposits (Year 3, row 3)`, message: 'Deposits is required for Year 3 (row 3)' },
-      { row: 2, columnId: 'Net surplus', label: `${label} → Net surplus (Year 3, row 3)`, message: 'Net surplus is required for Year 3 (row 3)' },
+      { row: 2, columnId: 'Deposits', label: `${label} → Deposits (Year 3)`, message: 'Deposits is required for Year 3' },
+      { row: 2, columnId: 'Net surplus', label: `${label} → Net surplus (Year 3)`, message: 'Net surplus is required for Year 3' },
     ]);
   });
   it('reports missing cells in every row, including whitespace', () => {
@@ -48,8 +48,8 @@ describe('required projection cells', () => {
     const submit = mount(action === 'Next');
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${action}$`) }));
     expect(submit).not.toHaveBeenCalled();
-    expect(screen.getByText('Deposits is required for Year 3 (row 3)')).toBeVisible();
-    expect(screen.getByText('Net surplus is required for Year 3 (row 3)')).toBeVisible();
+    expect(screen.getByText('Deposits is required for Year 3')).toBeVisible();
+    expect(screen.getByText('Net surplus is required for Year 3')).toBeVisible();
     expect(screen.getByLabelText('Deposits (row 3)')).toHaveAttribute('aria-invalid', 'true');
     expect(toastError).not.toHaveBeenCalled();
   });
@@ -57,8 +57,8 @@ describe('required projection cells', () => {
     const submit = mount();
     fireEvent.click(screen.getByRole('button', { name: /^Submit$/ }));
     fireEvent.change(screen.getByLabelText('Deposits (row 3)'), { target: { value: '0' } });
-    expect(screen.queryByText('Deposits is required for Year 3 (row 3)')).toBeNull();
-    expect(screen.getByText('Net surplus is required for Year 3 (row 3)')).toBeVisible();
+    expect(screen.queryByText('Deposits is required for Year 3')).toBeNull();
+    expect(screen.getByText('Net surplus is required for Year 3')).toBeVisible();
     fireEvent.change(screen.getByLabelText('Net surplus (row 3)'), { target: { value: '10000' } });
     fireEvent.click(screen.getByRole('button', { name: /^Submit$/ }));
     expect(submit).toHaveBeenCalledTimes(1);
@@ -68,8 +68,8 @@ describe('required projection cells', () => {
     fireEvent.click(screen.getByRole('button', { name: /Finish/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Submit$/ }));
     expect(submit).not.toHaveBeenCalled();
-    expect(screen.getByText('Deposits is required for Year 3 (row 3)')).toBeVisible();
-    expect(screen.getByText('Net surplus is required for Year 3 (row 3)')).toBeVisible();
+    expect(screen.getByText('Deposits is required for Year 3')).toBeVisible();
+    expect(screen.getByText('Net surplus is required for Year 3')).toBeVisible();
     expect(toastError).not.toHaveBeenCalled();
   });
 });
