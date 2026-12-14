@@ -2,40 +2,19 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Check, Circle, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { APPLICANT_TIMELINE_STEPS, applicantApplicationStage } from '@/lib/applicantApplicationStage';
 
 interface Props {
   status: string | null | undefined;
   submittedAt?: string | null;
   applicationNumber?: string | null;
+  /** Server answer: payment recorded for this application. */
+  paymentLocked?: boolean | null;
 }
 
-// Ordered milestones surfaced to applicants. Internal workflow IDs are never
-// exposed — just the user-visible journey.
-const STEPS = [
-  { key: 'draft', label: 'Draft' },
-  { key: 'submitted', label: 'Submitted' },
-  { key: 'under_review', label: 'Under Review' },
-  { key: 'info_requested', label: 'More Info Requested' },
-  { key: 'resubmitted', label: 'Resubmitted' },
-  { key: 'decision', label: 'Decision' },
-] as const;
-
-function indexFor(status: string | null | undefined, submittedAt?: string | null): { idx: number; outcome?: 'approved' | 'rejected' } {
-  const s = (status || 'draft').toLowerCase();
-  // Submitted applications advanced by the workflow keep `in_progress`: that is review, not draft.
-  if (s === 'in_progress' && submittedAt) return { idx: 2 };
-  if (s === 'draft' || s === 'in_progress') return { idx: 0 };
-  if (s === 'submitted') return { idx: 1 };
-  if (['under_review', 'review', 'pending_review'].includes(s)) return { idx: 2 };
-  if (['info_requested', 'query_raised', 'returned_for_correction'].includes(s)) return { idx: 3 };
-  if (['resubmission_requested', 'resubmission_required'].includes(s)) return { idx: 4 };
-  if (s === 'approved') return { idx: 5, outcome: 'approved' };
-  if (['rejected', 'cancelled', 'withdrawn'].includes(s)) return { idx: 5, outcome: 'rejected' };
-  return { idx: 0 };
-}
-
-export function ApplicationTimeline({ status, submittedAt, applicationNumber }: Props) {
-  const { idx, outcome } = indexFor(status, submittedAt);
+export function ApplicationTimeline({ status, submittedAt, applicationNumber, paymentLocked }: Props) {
+  const stage = applicantApplicationStage({ status, submitted_at: submittedAt }, paymentLocked);
+  const idx = stage.step;
 
   return (
     <Card>
@@ -47,13 +26,10 @@ export function ApplicationTimeline({ status, submittedAt, applicationNumber }: 
           )}
         </div>
         <ol className="relative border-l border-border ml-3 space-y-3">
-          {STEPS.map((step, i) => {
+          {APPLICANT_TIMELINE_STEPS.map((step, i) => {
             const done = i < idx;
             const current = i === idx;
-            const label =
-              step.key === 'decision'
-                ? outcome === 'rejected' ? 'Rejected' : outcome === 'approved' ? 'Approved' : 'Decision'
-                : step.label;
+            const label = step.key === 'decision' && stage.outcome ? stage.label : step.label;
             return (
               <li key={step.key} className="ml-4">
                 <span
@@ -76,6 +52,7 @@ export function ApplicationTimeline({ status, submittedAt, applicationNumber }: 
                 >
                   {label}
                 </p>
+                {current && stage.hint && <p className="text-xs text-muted-foreground mt-0.5">{stage.hint}</p>}
               </li>
             );
           })}

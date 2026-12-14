@@ -1,5 +1,5 @@
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
-import { isUnderRegulatorReview } from '@/lib/applicationStatus';
+import { applicantApplicationStage } from '@/lib/applicantApplicationStage';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -185,9 +185,8 @@ export default function PreLicenseeDashboard() {
                   ) : (
                     filtered.map((app: any) => {
                       const info = getAppData(app);
-                      const st = isUnderRegulatorReview(app) && app.status === 'in_progress'
-                        ? { label: 'Under Review', variant: (STATUS_MAP['submitted']?.variant || 'outline') as any }
-                        : (STATUS_MAP[app.status] || { label: app.status, variant: 'outline' as const });
+                      const stage = applicantApplicationStage(app, actionStates.data?.[app.id]?.payment_locked);
+                      const st = { label: stage.label, variant: (stage.step === 2 ? STATUS_MAP['submitted']?.variant : STATUS_MAP[app.status]?.variant) || ('outline' as any) };
                       return (
                         <TableRow key={app.id}>
                           <TableCell className="font-mono text-xs">{app.application_number}</TableCell>

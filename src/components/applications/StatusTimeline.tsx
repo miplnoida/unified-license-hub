@@ -18,6 +18,8 @@ interface Props {
   events: TimelineEvent[];
   /** Render the inline activity log below the progress bar. */
   showActivityLog?: boolean;
+  /** Wording for the current status when the viewer needs a more exact one (applicant's own application). */
+  statusLabel?: string;
 }
 
 
@@ -32,7 +34,7 @@ const statusConfig: Record<string, { icon: React.ReactNode; color: string }> = {
   query_raised: { icon: <RotateCcw className="h-4 w-4" />, color: 'text-orange-500' },
 };
 
-export function StatusTimeline({ currentStatus, events, showActivityLog = true }: Props) {
+export function StatusTimeline({ currentStatus, events, showActivityLog = true, statusLabel }: Props) {
   const isRejected = currentStatus === 'rejected';
   const isResubmission = currentStatus === 'resubmission_requested' || currentStatus === 'query_raised';
   // For resubmission, show progress as if between submitted and in_progress
@@ -49,7 +51,7 @@ export function StatusTimeline({ currentStatus, events, showActivityLog = true }
           <div className="flex items-center gap-2">
             <span className={config.color}>{config.icon}</span>
             <span className="text-sm font-semibold">
-              {APPLICATION_STATUS_LABELS[currentStatus] || currentStatus}
+              {statusLabel || APPLICATION_STATUS_LABELS[currentStatus] || currentStatus}
             </span>
           </div>
           {!isRejected && (

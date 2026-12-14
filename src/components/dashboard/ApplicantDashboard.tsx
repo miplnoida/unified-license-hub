@@ -19,6 +19,7 @@ import { FileText, DollarSign, PlusCircle, AlertCircle, CheckCircle2, Clock, XCi
 import { ActionRequiredList } from './applicant/ActionRequiredList';
 import { RecentActivityPanel } from './applicant/RecentActivityPanel';
 import { ApplicationTimeline } from './applicant/ApplicationTimeline';
+import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
 import { RequiredFormsList } from './applicant/RequiredFormsList';
 
 const fmtMoney = (v: number) =>
@@ -62,6 +63,8 @@ export function ApplicantDashboard() {
     const nonDraft = recentApps.find((a) => a.status && a.status !== 'draft');
     return nonDraft || recentApps[0] || null;
   }, [recentApps]);
+
+  const timelineStates = useApplicationActionStates(timelineApp ? [timelineApp.id] : []);
 
   // Map metrics rows into the "Required Forms" card shape. Uses existing data
   // only — no extra fetches. The form name/description come from the row's
@@ -166,7 +169,7 @@ export function ApplicantDashboard() {
 
       {/* Phase 4 — Application timeline (full width when present) */}
       {canUseLicensing && timelineApp && (
-        <ApplicationTimeline status={timelineApp.status} submittedAt={(timelineApp as any).submitted_at} applicationNumber={timelineApp.application_number} />
+        <ApplicationTimeline status={timelineApp.status} submittedAt={(timelineApp as any).submitted_at} applicationNumber={timelineApp.application_number} paymentLocked={timelineStates.data?.[timelineApp.id]?.payment_locked} />
       )}
 
       {/* Phase 8 layout — Row 4: Recent Activity | My Licenses */}

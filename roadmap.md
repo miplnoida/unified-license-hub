@@ -193,3 +193,5 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [ ] Separate item: 11 tests failing before this draft too (Form Builder 7, Master Configuration 1, export safety 1, action coverage 1, permission catalogue 1).
 - [ ] My Licences shows dates as 12/14/2026 instead of yyyy-mm-dd.
 - [ ] Follow-up (separate): read-only staff list of institutions without a Primary User.
+
+- 2026-12-14 Applicant status consistency: done in code (one stage reading for list, dashboard, timeline, detail; "Submit Application" after payment; staff "In Progress (Not Submitted)"). Open: signed-in applicant click-through; dashboard card links still open lists filtered by raw status (needs owner yes for a server filter change).

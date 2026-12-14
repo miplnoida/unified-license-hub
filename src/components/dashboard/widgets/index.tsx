@@ -26,6 +26,8 @@ import { Badge } from '@/components/ui/badge';
 import type { DashboardUserContext, DashboardWidgetDef } from '@/lib/dashboardRegistry';
 import { isPostLicenseApplicationRow } from '@/lib/applicationCategory';
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
+import { applicantCompletionLabel } from '@/lib/applicantApplicationActions';
+import { applicantStatusLabel } from '@/lib/applicantApplicationStage';
 
 interface RendererProps {
   widget: DashboardWidgetDef;
@@ -393,11 +395,11 @@ function DraftApplications({ widget, context }: RendererProps) {
                   <div>
                     <p className="font-mono text-sm font-medium">{d.application_number}</p>
                     <p className="text-xs text-muted-foreground">
-                      {d.status === 'in_progress' ? 'In Progress' : 'Draft'} · Last modified: {new Date(d.updated_at).toLocaleDateString()}
+                      {applicantStatusLabel(d as any, actionState?.payment_locked)} · Last modified: {new Date(d.updated_at).toLocaleDateString()}
                     </p>
                   </div>
                   <Button size="sm" variant="outline" className="gap-1 pointer-events-none">
-                    <Edit className="h-3 w-3" /> {actionState?.can_edit ? 'Continue' : actionState?.can_complete ? 'Complete payment / Submit' : 'View'}
+                    <Edit className="h-3 w-3" /> {actionState?.can_edit ? 'Continue' : actionState?.can_complete ? applicantCompletionLabel(actionState) : 'View'}
                   </Button>
                 </Link>
               );

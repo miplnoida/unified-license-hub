@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { FileText, PlusCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { getApplicationStatusLabel } from '@/lib/applicationStatus';
+import { applicantCompletionLabel } from '@/lib/applicantApplicationActions';
+import { applicantStatusLabel } from '@/lib/applicantApplicationStage';
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
 import type { ApplicationActionState } from '@/lib/applicationActionPolicy';
 
@@ -38,7 +39,7 @@ const ACTION_REQUIRED_STATUSES = [
   'returned_for_correction',
 ];
 
-type Cta = 'Continue' | 'Resume' | 'View Application' | 'Complete payment / Submit';
+type Cta = 'Continue' | 'Resume' | 'View Application' | 'Complete payment / Submit' | 'Submit Application';
 
 /**
  * CTA is derived from the canonical application state, not from data presence.
@@ -46,7 +47,7 @@ type Cta = 'Continue' | 'Resume' | 'View Application' | 'Complete payment / Subm
  * because the workflow advanced it) must never offer a draft-editing CTA.
  */
 function ctaFor(row: RequiredFormRow, state?: ApplicationActionState): Cta {
-  if (state?.can_edit !== true) return state?.can_complete === true ? 'Complete payment / Submit' : 'View Application';
+  if (state?.can_edit !== true) return state?.can_complete === true ? applicantCompletionLabel(state) : 'View Application';
   const s = (row.status || '').toLowerCase();
   if (ACTION_REQUIRED_STATUSES.includes(s)) return 'Resume';
   if (row.submitted_at) return 'View Application';
@@ -55,7 +56,7 @@ function ctaFor(row: RequiredFormRow, state?: ApplicationActionState): Cta {
 }
 
 function hrefFor(row: RequiredFormRow, state?: ApplicationActionState): string {
-  if (ctaFor(row, state) === 'Complete payment / Submit') return `/applications/${row.id}?mode=complete&tab=fees`;
+  if (state?.can_edit !== true && state?.can_complete === true) return `/applications/${row.id}?mode=complete&tab=fees`;
   if (ctaFor(row, state) === 'View Application') return `/applications/${row.id}`;
   return `/applications/${row.id}/continue?draft=${row.id}&mode=continue`;
 }
@@ -85,10 +86,7 @@ export function RequiredFormsList({ rows, newApplicationPath = '/applications/ne
           <div className="grid grid-cols-1 gap-2">
             {rows.map((r) => {
               const label = ctaFor(r, actionStates.data?.[r.id]);
-              const statusLabel =
-                r.submitted_at && ['draft', 'in_progress'].includes((r.status || '').toLowerCase())
-                  ? ((r.status || '').toLowerCase() === 'in_progress' ? 'Under Review' : 'Submitted')
-                  : getApplicationStatusLabel(r.status);
+              const statusLabel = applicantStatusLabel(r, actionStates.data?.[r.id]?.payment_locked);
               const progress = r.progress && r.progress.total > 0
                 ? `${r.progress.completed}/${r.progress.total} steps`
                 : null;

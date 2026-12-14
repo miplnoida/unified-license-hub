@@ -82,6 +82,7 @@ import { ApplicationFitAndProperPanel } from '@/components/applications/Applicat
 import { ApplicationCurrentStepSummary } from '@/components/applications/ApplicationCurrentStepSummary';
 import { useApplicationCase } from '@/hooks/useApplicationCaseModels';
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
+import { applicantStatusLabel } from '@/lib/applicantApplicationStage';
 import { APPLICATION_LOCKED_MESSAGE, requireApplicationAction } from '@/lib/applicationActionPolicy';
 
 
@@ -864,7 +865,7 @@ export default function ApplicationDetail() {
                 {getApplicationCategoryLabel(appData)} Application
               </Badge>
               <Badge variant={statusVariant[app.status] || 'outline'} className="text-sm px-3 py-1">
-                {getApplicationDisplayStatus(app as any)}
+                {isOwner ? applicantStatusLabel(app as any, applicantActionState?.payment_locked) : getApplicationDisplayStatus(app as any)}
               </Badge>
               {!forceReadOnlyView && isOwner && (isAwaitingApplicantCorrection(app.status)) && (
                 <Button onClick={handleResubmit} disabled={processing || licenseGate.isBlocked} size="sm">
@@ -942,7 +943,7 @@ export default function ApplicationDetail() {
             <CardTitle className="text-base">Application Progress</CardTitle>
           </CardHeader>
           <CardContent>
-            <StatusTimeline currentStatus={app.status} events={events} showActivityLog={false} />
+            <StatusTimeline currentStatus={app.status} events={events} showActivityLog={false} statusLabel={isOwner ? applicantStatusLabel(app as any, applicantActionState?.payment_locked) : undefined} />
           </CardContent>
         </Card>
 
@@ -1523,7 +1524,7 @@ export default function ApplicationDetail() {
                             <p className="text-sm text-muted-foreground">Workflow is not active/configured for this application.</p>
                           </div>
                           <Badge variant={statusVariant[app.status] || 'outline'} className="shrink-0">
-                            {getApplicationDisplayStatus(app as any)}
+                            {isOwner ? applicantStatusLabel(app as any, applicantActionState?.payment_locked) : getApplicationDisplayStatus(app as any)}
                           </Badge>
                         </div>
                       </AccordionTrigger>

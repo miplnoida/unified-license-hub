@@ -60,10 +60,13 @@ export function useApplicantMetrics(userId: string | undefined, scope: Applicant
         return scopeApps(filtered, scope);
       };
 
-      const [draft, submitted, under_review, approved, rejected, clarification, resubmission, payPending, payPaid, notif] = await Promise.all([
+      // `in_progress` is stored both before submission and during review; the submission time separates them.
+      const [draftOnly, unsubmittedInProgress, submitted, reviewStatuses, reviewInProgress, approved, rejected, clarification, resubmission, payPending, payPaid, notif] = await Promise.all([
         head(apps('draft')),
-        head(apps(['submitted', 'in_progress'])),
+        head((apps('in_progress') as any).is('submitted_at', null)),
+        head(apps('submitted')),
         head(apps(['under_review', 'in_review', 'review', 'pending_review'])),
+        head((apps('in_progress') as any).not('submitted_at', 'is', null)),
         head(apps('approved')),
         head(apps('rejected')),
         head(apps(['query_raised', 'info_requested'])),
@@ -134,9 +137,9 @@ export function useApplicantMetrics(userId: string | undefined, scope: Applicant
 
       return {
         applications: {
-          draft,
+          draft: draftOnly + unsubmittedInProgress,
           submitted,
-          under_review,
+          under_review: reviewStatuses + reviewInProgress,
           approved,
           rejected,
           clarification_requested: mergedActionRequired.filter((r: any) => r.status === 'info_requested' || r.status === 'query_raised' || r.status === 'rfi_open').length,

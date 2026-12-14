@@ -1,5 +1,5 @@
-import { getApplicationDisplayStatus } from '@/lib/applicationStatus';
-import { applicantApplicationActions } from '@/lib/applicantApplicationActions';
+import { applicantStatusLabel, staffStatusLabel } from '@/lib/applicantApplicationStage';
+import { applicantApplicationActions, applicantCompletionLabel } from '@/lib/applicantApplicationActions';
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
 import { requireApplicationAction } from '@/lib/applicationActionPolicy';
 import { isWithdrawalEligibleStatus } from '@/components/applications/ApplicationWithdrawalPanel';
@@ -600,7 +600,7 @@ export default function ApplicationsList() {
         categoryNameById: categories,
         serviceNameById: services,
         statusLabelById: APPLICATION_STATUS_LABELS as Record<string, string>,
-        statusLabelFor: isInternal ? undefined : (row) => getApplicationDisplayStatus(row as any),
+        statusLabelFor: isInternal ? (row) => staffStatusLabel(row as any) : (row) => applicantStatusLabel(row as any, applicantStates.data?.[(row as any).id]?.payment_locked),
       });
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -993,7 +993,7 @@ export default function ApplicationsList() {
           </TableCell>
           <TableCell>
             <Badge variant={statusBadgeVariant(app.status) as any} className="text-xs w-fit">
-              {isInternal ? (APPLICATION_STATUS_LABELS[app.status] || app.status) : getApplicationDisplayStatus(app as any)}
+              {isInternal ? staffStatusLabel(app) : applicantStatusLabel(app, actionState?.payment_locked)}
             </Badge>
             {!isInternal && app.status === 'rejected' && (
               <button
@@ -1084,7 +1084,7 @@ export default function ApplicationsList() {
                 hidden: !applicantActions.edit,
               },
               {
-                label: actionState?.can_complete ? 'Complete payment / Submit' : 'Payment / receipts', icon: ArrowRight,
+                label: actionState?.can_complete ? applicantCompletionLabel(actionState) : 'Payment / receipts', icon: ArrowRight,
                 onClick: () => navigate(`/applications/${app.id}?mode=complete&tab=fees`),
                 hidden: isInternal || app.applicant_id !== user?.id || !actionState || ['cancelled', 'withdrawn', 'rejected'].includes(app.status) || applicantActions.edit,
               },
