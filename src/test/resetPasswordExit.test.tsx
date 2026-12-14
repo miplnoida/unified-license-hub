@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   replace: vi.fn(),
   errorToast: vi.fn(),
+  invoke: vi.fn(),
 }));
 vi.mock('@/components/landing/LandingNav', () => ({ LandingNav: () => null }));
 vi.mock('sonner', () => ({ toast: { error: mocks.errorToast, success: vi.fn() } }));
@@ -16,13 +17,72 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: {
   getSession: mocks.getSession,
   exchangeCodeForSession: mocks.exchange,
   signOut: mocks.signOut,
-} } }));
+}, functions: { invoke: mocks.invoke } } }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('location', { search: '?error=access_denied&error_description=Expired', hash: '', replace: mocks.replace });
   mocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
   mocks.signOut.mockResolvedValue({ error: null });
+});
+
+describe('reset-password field validation', () => {
+  beforeEach(() => {
+    vi.stubGlobal('location', { search: '?code=valid-link', hash: '', replace: mocks.replace });
+    mocks.exchange.mockResolvedValue({ error: null });
+  });
+
+  it('reports both blank required fields inline, focuses the first, and never sends a reset', async () => {
+    render(<ResetPassword />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Update Password' }));
+    const password = screen.getByLabelText('New Password', { exact: true });
+    const confirm = screen.getByLabelText('Confirm Password', { exact: true });
+    expect(password).toHaveAttribute('aria-invalid', 'true');
+    expect(confirm).toHaveAttribute('aria-invalid', 'true');
+    expect(password).toHaveAccessibleDescription('New Password is required.');
+    expect(confirm).toHaveAccessibleDescription('Confirm Password is required.');
+    expect(password).toHaveClass('border-destructive');
+    expect(confirm).toHaveClass('border-destructive');
+    expect(password).toHaveFocus();
+    expect(mocks.errorToast).not.toHaveBeenCalled();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+
+  it.each(['New Password', 'Confirm Password'])('highlights only the blank %s field', async blank => {
+    render(<ResetPassword />);
+    await screen.findByRole('button', { name: 'Update Password' });
+    const filled = blank === 'New Password' ? 'Confirm Password' : 'New Password';
+    fireEvent.change(screen.getByLabelText(filled, { exact: true }), { target: { value: 'ValidPassword42!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
+    expect(screen.getByLabelText(blank, { exact: true })).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(blank, { exact: true })).toHaveFocus();
+    expect(screen.queryByText(`${filled} is required.`)).toBeNull();
+    expect(screen.getByLabelText(filled, { exact: true })).toHaveAttribute('aria-invalid', 'false');
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+
+  it('clears the edited field independently without showing new validation while typing', async () => {
+    render(<ResetPassword />);
+    await screen.findByRole('button', { name: 'Update Password' });
+    expect(screen.queryAllByRole('alert')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
+    fireEvent.change(screen.getByLabelText('New Password', { exact: true }), { target: { value: 'ValidPassword42!' } });
+    expect(screen.queryByText('New Password is required.')).toBeNull();
+    expect(screen.getByText('Confirm Password is required.')).toBeVisible();
+    expect(screen.getByLabelText('New Password', { exact: true })).toHaveAttribute('aria-invalid', 'false');
+  });
+
+  it('keeps short-password and mismatch checks inline and blocks resetting', async () => {
+    render(<ResetPassword />);
+    await screen.findByRole('button', { name: 'Update Password' });
+    fireEvent.change(screen.getByLabelText('New Password', { exact: true }), { target: { value: 'short' } });
+    fireEvent.change(screen.getByLabelText('Confirm Password', { exact: true }), { target: { value: 'different' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
+    expect(screen.getByText('Password must be at least 8 characters')).toBeVisible();
+    expect(screen.getByText('Passwords do not match')).toBeVisible();
+    expect(mocks.errorToast).not.toHaveBeenCalled();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 

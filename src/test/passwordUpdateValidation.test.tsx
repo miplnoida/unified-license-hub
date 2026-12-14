@@ -1,0 +1,42 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import ChangePassword from '@/pages/ChangePassword';
+import Profile from '@/pages/Profile';
+const mocks = vi.hoisted(() => ({ error: vi.fn(), invoke: vi.fn(), update: vi.fn(), signIn: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { error: mocks.error, success: vi.fn() } }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'qa-user', fullName: 'Password Check', email: 'password-check@qa.olras.invalid', isPreLicensee: true, forcePasswordChange: true }, loading: false, refreshUser: vi.fn() }) }));
+vi.mock('@/contexts/PpocContext', () => ({ usePpoc: () => ({ isPpoc: false, mappedLicensees: [] }) }));
+vi.mock('@/components/layout/DashboardLayout', () => ({ DashboardLayout: ({ children }: any) => children }));
+vi.mock('@/components/shared/PageHeader', () => ({ PageHeader: () => null }));
+vi.mock('@/pages/profile/NotificationPreferences', () => ({ default: () => null }));
+vi.mock('@/integrations/supabase/client', () => {
+  const query: any = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: null, error: null }) };
+  return { supabase: { from: () => query, functions: { invoke: mocks.invoke }, auth: { updateUser: mocks.update, signInWithPassword: mocks.signIn, getSession: async () => ({ data: { session: null } }) } } };
+});
+beforeEach(() => vi.clearAllMocks());
+afterEach(cleanup);
+describe('other password-update entry points', () => {
+  it('shows both required fields on forced Change Password without a toast or update', () => {
+    render(<MemoryRouter><ChangePassword /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /^Update Password$/ }));
+    expect(screen.getByLabelText('New Password')).toHaveAccessibleDescription('New Password is required.');
+    expect(screen.getByLabelText('Confirm New Password')).toHaveAccessibleDescription('Confirm Password is required.');
+    expect(screen.getByLabelText('New Password')).toHaveFocus();
+    expect(screen.getByLabelText('Confirm New Password')).toHaveClass('border-destructive');
+    expect(mocks.error).not.toHaveBeenCalled();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+  it('shows all three blank fields in Profile and blocks reauthentication and update', async () => {
+    render(<MemoryRouter><Profile /></MemoryRouter>);
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /^Change Password$/ }), { button: 0, ctrlKey: false });
+    fireEvent.click(await screen.findByRole('button', { name: /^Update Password$/ }));
+    expect(screen.getByLabelText('Current Password')).toHaveAccessibleDescription('Current Password is required.');
+    expect(screen.getByLabelText('New Password')).toHaveAccessibleDescription('New Password is required.');
+    expect(screen.getByLabelText('Confirm New Password')).toHaveAccessibleDescription('Confirm Password is required.');
+    expect(screen.getByLabelText('Current Password')).toHaveFocus();
+    expect(mocks.error).not.toHaveBeenCalled();
+    expect(mocks.signIn).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+});

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Password-update field validation (2026-12-14)
+- [x] Replace generic blank-password feedback with individual inline errors, red highlights and first-invalid focus on Reset Password, Change Password and Profile; preserve security and password-save paths.
+- [x] 28 focused tests passed; running Reset Password browser check with mocked recovery verification passed. Code-read cross-screen inventory: `.lovable/reviews/auth/password-field-validation-2026-12-14.md`.
+- [ ] Real emailed recovery link and signed-in password-change journeys require approved existing synthetic sessions; no real password was changed.
+
 ## Form row and field-width consistency (2026-12-14)
 - [x] Make Field Properties Width follow the selected field's row Columns; one column is Full, and preserve existing saved schemas and answers.
 - [x] Keep configured rows separate in repeatable registration entries; audit application builders, previews, applicant/review screens and persistence.

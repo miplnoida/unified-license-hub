@@ -143,11 +143,18 @@ export default function Profile() {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [changing, setChanging] = useState(false);
+  const [passwordErrors, setPasswordErrors] = useState<{ current?: string; new?: string; confirm?: string }>({});
 
   const handleChangePassword = async () => {
-    if (!currentPassword || !newPassword || !confirmPassword) { toast.error('Please fill in all password fields.'); return; }
-    if (newPassword.length < 8) { toast.error('New password must be at least 8 characters.'); return; }
-    if (newPassword !== confirmPassword) { toast.error('New passwords do not match.'); return; }
+    const nextErrors: typeof passwordErrors = {};
+    if (!currentPassword) nextErrors.current = 'Current Password is required.';
+    if (!newPassword) nextErrors.new = 'New Password is required.';
+    else if (newPassword.length < 8) nextErrors.new = 'New password must be at least 8 characters.';
+    if (!confirmPassword) nextErrors.confirm = 'Confirm Password is required.';
+    else if (newPassword && newPassword !== confirmPassword) nextErrors.confirm = 'New passwords do not match.';
+    setPasswordErrors(nextErrors);
+    const firstError = (['current', 'new', 'confirm'] as const).find(key => nextErrors[key]);
+    if (firstError) { document.getElementById(`${firstError}-pw`)?.focus(); return; }
     setChanging(true);
     // Verify current password by re-authenticating
     const { error: signInErr } = await supabase.auth.signInWithPassword({ email: user!.email, password: currentPassword });
@@ -382,29 +389,32 @@ export default function Profile() {
                 <div className="space-y-2">
                   <Label htmlFor="current-pw">Current Password</Label>
                   <div className="relative">
-                    <Input id="current-pw" type={showCurrent ? 'text' : 'password'} placeholder="Enter current password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} className="pr-10" />
+                    <Input id="current-pw" type={showCurrent ? 'text' : 'password'} placeholder="Enter current password" value={currentPassword} onChange={e => { setCurrentPassword(e.target.value); setPasswordErrors(current => ({ ...current, current: undefined })); }} aria-required="true" aria-invalid={Boolean(passwordErrors.current)} aria-describedby={passwordErrors.current ? 'current-pw-error' : undefined} className={`pr-10 ${passwordErrors.current ? 'border-destructive focus-visible:ring-destructive' : ''}`} />
                     <button type="button" onClick={() => setShowCurrent(!showCurrent)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                       {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
+                  {passwordErrors.current && <p id="current-pw-error" className="text-sm text-destructive" role="alert">{passwordErrors.current}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="new-pw">New Password</Label>
                   <div className="relative">
-                    <Input id="new-pw" type={showNew ? 'text' : 'password'} placeholder="Min. 8 characters" value={newPassword} onChange={e => setNewPassword(e.target.value)} className="pr-10" />
+                    <Input id="new-pw" type={showNew ? 'text' : 'password'} placeholder="Min. 8 characters" value={newPassword} onChange={e => { setNewPassword(e.target.value); setPasswordErrors(current => ({ ...current, new: undefined })); }} aria-required="true" aria-invalid={Boolean(passwordErrors.new)} aria-describedby={passwordErrors.new ? 'new-pw-error' : undefined} className={`pr-10 ${passwordErrors.new ? 'border-destructive focus-visible:ring-destructive' : ''}`} />
                     <button type="button" onClick={() => setShowNew(!showNew)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                       {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
+                  {passwordErrors.new && <p id="new-pw-error" className="text-sm text-destructive" role="alert">{passwordErrors.new}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="confirm-pw">Confirm New Password</Label>
                   <div className="relative">
-                    <Input id="confirm-pw" type={showConfirm ? 'text' : 'password'} placeholder="Re-enter new password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="pr-10" />
+                    <Input id="confirm-pw" type={showConfirm ? 'text' : 'password'} placeholder="Re-enter new password" value={confirmPassword} onChange={e => { setConfirmPassword(e.target.value); setPasswordErrors(current => ({ ...current, confirm: undefined })); }} aria-required="true" aria-invalid={Boolean(passwordErrors.confirm)} aria-describedby={passwordErrors.confirm ? 'confirm-pw-error' : undefined} className={`pr-10 ${passwordErrors.confirm ? 'border-destructive focus-visible:ring-destructive' : ''}`} />
                     <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                       {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
+                  {passwordErrors.confirm && <p id="confirm-pw-error" className="text-sm text-destructive" role="alert">{passwordErrors.confirm}</p>}
                 </div>
                 <Button onClick={handleChangePassword} disabled={changing} className="w-full mt-2">
                   {changing ? 'Updating…' : 'Update Password'}

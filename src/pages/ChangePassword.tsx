@@ -18,17 +18,20 @@ export default function ChangePassword() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<{ new?: string; confirm?: string }>({});
 
   const isForced = !!user?.forcePasswordChange;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword.length < 8) {
-      toast.error('Password must be at least 8 characters');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      toast.error('Passwords do not match');
+    const nextErrors: typeof errors = {};
+    if (!newPassword) nextErrors.new = 'New Password is required.';
+    else if (newPassword.length < 8) nextErrors.new = 'Password must be at least 8 characters';
+    if (!confirmPassword) nextErrors.confirm = 'Confirm Password is required.';
+    else if (newPassword && newPassword !== confirmPassword) nextErrors.confirm = 'Passwords do not match';
+    setErrors(nextErrors);
+    if (nextErrors.new || nextErrors.confirm) {
+      document.getElementById(nextErrors.new ? 'new' : 'confirm')?.focus();
       return;
     }
 
@@ -99,7 +102,7 @@ export default function ChangePassword() {
                 </AlertDescription>
               </Alert>
             )}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form noValidate onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="new">New Password</Label>
                 <Input
@@ -107,9 +110,13 @@ export default function ChangePassword() {
                   type="password"
                   placeholder="Enter new password (min 8 characters)"
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
+                  onChange={(e) => { setNewPassword(e.target.value); setErrors(current => ({ ...current, new: undefined })); }}
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.new)}
+                  aria-describedby={errors.new ? 'new-error' : undefined}
+                  className={errors.new ? 'border-destructive focus-visible:ring-destructive' : undefined}
                 />
+                {errors.new && <p id="new-error" className="text-sm text-destructive" role="alert">{errors.new}</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirm">Confirm New Password</Label>
@@ -118,9 +125,13 @@ export default function ChangePassword() {
                   type="password"
                   placeholder="Confirm new password"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
+                  onChange={(e) => { setConfirmPassword(e.target.value); setErrors(current => ({ ...current, confirm: undefined })); }}
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.confirm)}
+                  aria-describedby={errors.confirm ? 'confirm-error' : undefined}
+                  className={errors.confirm ? 'border-destructive focus-visible:ring-destructive' : undefined}
                 />
+                {errors.confirm && <p id="confirm-error" className="text-sm text-destructive" role="alert">{errors.confirm}</p>}
               </div>
               <Button type="submit" className="w-full" disabled={saving}>
                 {saving ? 'Updating...' : 'Update Password'}

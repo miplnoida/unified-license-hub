@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,9 @@ export default function ResetPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const confirmInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -83,16 +86,14 @@ export default function ResetPassword() {
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password || !confirm) {
-      toast.error('Please fill all fields');
-      return;
-    }
-    if (password.length < 8) {
-      toast.error('Password must be at least 8 characters');
-      return;
-    }
-    if (password !== confirm) {
-      toast.error('Passwords do not match');
+    const nextErrors: typeof errors = {};
+    if (!password) nextErrors.password = 'New Password is required.';
+    else if (password.length < 8) nextErrors.password = 'Password must be at least 8 characters';
+    if (!confirm) nextErrors.confirm = 'Confirm Password is required.';
+    else if (password && password !== confirm) nextErrors.confirm = 'Passwords do not match';
+    setErrors(nextErrors);
+    if (nextErrors.password || nextErrors.confirm) {
+      (nextErrors.password ? passwordInput : confirmInput).current?.focus();
       return;
     }
     setLoading(true);
@@ -180,17 +181,25 @@ export default function ResetPassword() {
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="new-password"
+                        ref={passwordInput}
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.password)}
+                        aria-describedby={errors.password ? 'new-password-error' : undefined}
                         type={showPassword ? 'text' : 'password'}
                         placeholder="Min. 8 characters"
-                        className="pl-10 pr-10"
+                        className={`pl-10 pr-10 ${errors.password ? 'border-destructive focus-visible:ring-destructive' : ''}`}
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          setErrors(current => ({ ...current, password: undefined }));
+                        }}
                         autoComplete="new-password"
                       />
                       <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
+                    {errors.password && <p id="new-password-error" className="text-sm text-destructive" role="alert">{errors.password}</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="confirm-password">Confirm Password</Label>
@@ -198,17 +207,25 @@ export default function ResetPassword() {
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="confirm-password"
+                        ref={confirmInput}
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.confirm)}
+                        aria-describedby={errors.confirm ? 'confirm-password-error' : undefined}
                         type={showConfirm ? 'text' : 'password'}
                         placeholder="Confirm new password"
-                        className="pl-10 pr-10"
+                        className={`pl-10 pr-10 ${errors.confirm ? 'border-destructive focus-visible:ring-destructive' : ''}`}
                         value={confirm}
-                        onChange={(e) => setConfirm(e.target.value)}
+                        onChange={(e) => {
+                          setConfirm(e.target.value);
+                          setErrors(current => ({ ...current, confirm: undefined }));
+                        }}
                         autoComplete="new-password"
                       />
                       <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                         {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
+                    {errors.confirm && <p id="confirm-password-error" className="text-sm text-destructive" role="alert">{errors.confirm}</p>}
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? 'Updating...' : 'Update Password'}
