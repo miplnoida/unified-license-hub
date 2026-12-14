@@ -39,3 +39,4 @@
 - Offline payment reference format per method lives only in `offlinePaymentReference.ts` (screen check; message under the field, Submit disabled); duplicates stay decided by the server and are shown under the field - so format rules have one place and are never mistaken for server enforcement or payment verification.
 
 - Table validation messages omit row numbers while retaining configured column and period labels; internal row keys remain unchanged to target each cell correctly.
+- The Payment Details popup reads the stored payment by id (`PaymentVerificationDialog`) and words its status through `paymentStatusDisplay.ts`; a list-row summary is never the basis for which verify controls appear - so staff get the offline Verify/Not received controls from any screen and the payer only ever sees a waiting notice.

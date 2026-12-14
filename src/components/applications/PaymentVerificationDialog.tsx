@@ -1,5 +1,5 @@
 import { formatRecordMoney } from '@/lib/money';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,11 @@ import { formatDateTime, formatDateOnly } from '@/lib/datetime';
 import { applicationPaymentVerify } from '@/lib/applicationLifecycleGovernedOps';
 import type { PaymentIssue } from '@/lib/paymentIssues';
 import { confirmPaymentApproval } from '@/lib/confirmPaymentApproval';
+import { PAYMENT_AWAITING_FINANCE_NOTICE, paymentAwaitingFinance, paymentStatusText } from '@/lib/paymentStatusDisplay';
+
+/** The fields this popup shows; a list row may carry only a few of them. */
+const PAYMENT_DETAIL_COLUMNS =
+  'id, application_id, amount, status, currency, payment_method, transaction_ref, receipt_number, created_at, paid_at, payment_channel, offline_method, verification_status, verification_remarks, payment_date, bank_name';
 
 export interface PaymentInfo {
   id?: string;
@@ -67,7 +72,7 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'o
 };
 
 export function PaymentVerificationDialog({
-  open, onOpenChange, payment, applicantName, applicationNumber, applicantId, onVerified, isAdminView = true, applicationData, issues,
+  open, onOpenChange, payment: paymentProp, applicantName, applicationNumber, applicantId, onVerified, isAdminView = true, applicationData, issues,
 }: Props) {
   const { user } = useAuth();
   const [draftRemark, setDraftRemark] = useState('');
@@ -75,6 +80,25 @@ export function PaymentVerificationDialog({
   const [offlineBusy, setOfflineBusy] = useState(false);
   const [invoiceBusy, setInvoiceBusy] = useState(false);
   const [feeComponents, setFeeComponents] = useState<ApplicationFeeLine[]>([]);
+  const [stored, setStored] = useState<PaymentInfo | null>(null);
+
+  // A caller may pass only a summary (the applications list does); the stored
+  // record supplies the reference, offline declaration and verification state.
+  useEffect(() => {
+    const id = paymentProp?.id;
+    if (!open || !id) { setStored(null); return; }
+    let active = true;
+    supabase.from('payments' as any).select(PAYMENT_DETAIL_COLUMNS).eq('id', id).maybeSingle()
+      .then(({ data, error }) => {
+        if (active && !error && data) setStored(data as unknown as PaymentInfo);
+      });
+    return () => { active = false; };
+  }, [open, paymentProp?.id]);
+
+  const payment = useMemo<PaymentInfo | null>(
+    () => (paymentProp ? { ...paymentProp, ...(stored && stored.id === paymentProp.id ? stored : {}) } : null),
+    [paymentProp, stored],
+  );
 
   useEffect(() => {
     if (open && payment?.application_id) {
@@ -129,6 +153,7 @@ export function PaymentVerificationDialog({
 
   const isOfflinePending =
     payment.payment_channel === 'offline' && payment.verification_status === 'pending';
+  const awaitingFinance = paymentAwaitingFinance(payment);
 
 
   const normalizedPaymentStatus = normalizePaymentStatus(payment.status);
@@ -229,12 +254,19 @@ export function PaymentVerificationDialog({
           </DialogTitle>
           <DialogDescription>
             {applicationNumber
-              ? `Review and verify payment for application ${applicationNumber}`
+              ? (isAdminView
+                ? `Review and verify payment for application ${applicationNumber}`
+                : `Payment details for application ${applicationNumber}`)
               : `Review payment information${payment.transaction_ref ? ` — ${payment.transaction_ref}` : ''}`}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
+          {!isAdminView && awaitingFinance && (
+            <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+              {PAYMENT_AWAITING_FINANCE_NOTICE}
+            </div>
+          )}
           {isAdminView && issues && issues.length > 0 && (
             <div role="status" className="rounded-lg border border-amber-500/50 bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
               <p className="font-semibold text-amber-900 dark:text-amber-200">Check before deciding</p>
@@ -266,10 +298,8 @@ export function PaymentVerificationDialog({
               </div>
               <div>
                 <p className="text-muted-foreground text-xs">Status</p>
-                <Badge variant={(statusVariant[normalizedPaymentStatus] || 'outline') as any} className="capitalize mt-1">
-                  {normalizedPaymentStatus === 'paid'
-                    ? 'Paid'
-                    : normalizedPaymentStatus.charAt(0).toUpperCase() + normalizedPaymentStatus.slice(1)}
+                <Badge variant={(statusVariant[normalizedPaymentStatus] || 'outline') as any} className="mt-1">
+                  {paymentStatusText(payment.status)}
                 </Badge>
               </div>
               <div>
