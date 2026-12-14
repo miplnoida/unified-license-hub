@@ -1,4 +1,5 @@
 import { visibleRegSteps } from '@/lib/sectionVisibility';
+import { resolvePolicyLink } from '@/lib/policyPages';
 import {
   effectiveDeclarations,
   effectiveDocumentTypes,
@@ -241,8 +242,8 @@ export function FullRegistrationPreview({
                 <div key={i} className="flex items-start gap-2">
                   <Checkbox disabled className="mt-0.5" />
                   <div className="text-sm">
-                    {decl.linkLabel && decl.linkUrl
-                      ? renderWithLink(decl.label, decl.linkLabel, decl.linkUrl)
+                    {decl.linkLabel && resolvePolicyLink(decl.linkLabel, decl.linkUrl)
+                      ? renderWithLink(decl.label, decl.linkLabel, resolvePolicyLink(decl.linkLabel, decl.linkUrl))
                       : decl.label || 'Untitled declaration'}
                     {decl.required && <span className="text-destructive"> *</span>}
                   </div>

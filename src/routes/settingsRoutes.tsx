@@ -1,7 +1,7 @@
 import { Route } from 'react-router-dom';
 import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { P } from '@/routes/routeHelpers';
-import { SettingsRoute } from '@/components/auth/RouteGuards';
+import { ContentManagementRoute, SettingsRoute } from '@/components/auth/RouteGuards';
 
 const SettingsHub = lazy(() => import('@/pages/settings/SettingsHub'));
 const GeneralSettings = lazy(() => import('@/pages/settings/GeneralSettings'));
@@ -19,6 +19,8 @@ const CertificateSignatorySettings = lazy(() => import('@/pages/settings/Certifi
 const CaptchaSettings = lazy(() => import('@/pages/settings/CaptchaSettings'));
 const CurrencySettings = lazy(() => import('@/pages/settings/CurrencySettings'));
 const SubscriptionPackageSettings = lazy(() => import('@/pages/settings/SubscriptionPackageSettings'));
+const ContentManagement = lazy(() => import('@/pages/settings/ContentManagement'));
+const ContentPageEditor = lazy(() => import('@/pages/settings/ContentPageEditor'));
 
 function S({ children }: { children: React.ReactNode }) {
   return <P><SettingsRoute>{children}</SettingsRoute></P>;
@@ -27,6 +29,9 @@ function S({ children }: { children: React.ReactNode }) {
 export const settingsRoutes = (
   <>
     <Route path="/settings" element={<S><SettingsHub /></S>} />
+    {/* Content Management has its own permission area; Settings access alone does not open it. */}
+    <Route path="/settings/content" element={<P><ContentManagementRoute><ContentManagement /></ContentManagementRoute></P>} />
+    <Route path="/settings/content/:pageSlug" element={<P><ContentManagementRoute><ContentPageEditor /></ContentManagementRoute></P>} />
     <Route path="/settings/package" element={<S><SubscriptionPackageSettings /></S>} />
     <Route path="/settings/general" element={<S><GeneralSettings /></S>} />
     <Route path="/settings/payments" element={<S><PaymentSettings /></S>} />

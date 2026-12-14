@@ -127,6 +127,26 @@
 }
 
 @layer components {
+  /* Managed public pages (Privacy Policy, Terms & Conditions): one look for the editor, preview and public page. */
+  .policy-content { @apply text-sm leading-relaxed text-foreground sm:text-base; overflow-wrap: anywhere; }
+  .policy-content > * + * { @apply mt-4; }
+  .policy-content h2 { @apply mt-8 text-xl font-semibold tracking-tight sm:text-2xl; }
+  .policy-content h3 { @apply mt-6 text-lg font-semibold sm:text-xl; }
+  .policy-content h4 { @apply mt-5 text-base font-semibold sm:text-lg; }
+  .policy-content > :first-child { @apply mt-0; }
+  .policy-content ul { @apply list-disc pl-6; }
+  .policy-content ol { @apply list-decimal pl-6; }
+  .policy-content li + li { @apply mt-1; }
+  .policy-content li > p { @apply m-0; }
+  .policy-content a { @apply text-primary underline underline-offset-2; }
+  .policy-content blockquote { @apply border-l-4 border-border pl-4 text-muted-foreground; }
+  .policy-content hr { @apply border-border; }
+  .policy-content table { @apply block w-full border-collapse overflow-x-auto text-sm; }
+  .policy-content th, .policy-content td { @apply min-w-[6rem] border border-border px-3 py-2 text-left align-top; }
+  .policy-content th { @apply bg-muted font-semibold; }
+  .policy-content th > p, .policy-content td > p { @apply m-0; }
+  .policy-content .selectedCell { @apply bg-primary/10; }
+
   /* Status badges */
   .status-badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide;

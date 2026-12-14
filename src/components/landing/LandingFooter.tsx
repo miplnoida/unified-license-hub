@@ -1,4 +1,5 @@
 import { Layers, Phone, Mail, MapPin, Facebook, Twitter, Instagram, Linkedin, Globe } from 'lucide-react';
+import { resolvePolicyLink } from '@/lib/policyPages';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
@@ -62,7 +63,7 @@ export function LandingFooter() {
             <ul className="space-y-1.5 text-xs text-muted-foreground">
               {footer.links.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="hover:text-foreground transition-colors">{link.label}</a>
+                  <a href={resolvePolicyLink(link.label, link.href)} className="hover:text-foreground transition-colors">{link.label}</a>
                 </li>
               ))}
             </ul>

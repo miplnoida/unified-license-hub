@@ -57,6 +57,7 @@ export const KNOWN_PERMISSION_MODULES = [
   'regulatory_data_model',
   'integration_management',
   'document_management',
+  'content_management',
 ] as const;
 
 
@@ -193,6 +194,8 @@ const ROUTE_MODULE_MAP: Array<[string, PermissionModule]> = [
   ['/change-sector', 'license_management'],
 
   // ─── Settings / audit / master data / correspondence / admin utilities ─
+  // Most specific first: Content Management has its own permission area.
+  ['/settings/content', 'content_management'],
   ['/settings', 'settings'],
   ['/admin/audit-logs', 'settings'],
   ['/admin/compliance-audit-logs', 'settings'],

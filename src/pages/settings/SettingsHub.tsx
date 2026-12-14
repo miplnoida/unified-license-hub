@@ -2,12 +2,15 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import {
   Settings, CreditCard, Bell, Shield, Globe,
   Database, Mail, Palette, FileText, RefreshCw, PenLine, ShieldCheck, DollarSign,
 } from 'lucide-react';
 
 interface SettingsCard {
+  /** Shown only to users holding this permission (module, action). */
+  permission?: [string, string];
   title: string;
   description: string;
   icon: React.ReactNode;
@@ -95,6 +98,13 @@ const settingsCards: SettingsCard[] = [
     href: '/settings/captcha',
   },
   {
+    title: 'Content Management',
+    description: 'Privacy Policy and Terms & Conditions shown on the public portal.',
+    icon: <FileText className="h-6 w-6" />,
+    href: '/settings/content',
+    permission: ['content_management', 'view'],
+  },
+  {
     title: 'Currency & Exchange Rates',
     description: 'Base and reporting currency, the currency master, and effective-dated exchange rates with maker-checker approval.',
     icon: <DollarSign className="h-6 w-6" />,
@@ -105,6 +115,8 @@ const settingsCards: SettingsCard[] = [
 
 export default function SettingsHub() {
   const navigate = useNavigate();
+  const { hasPermission } = useUserDynamicPermissions();
+  const cards = settingsCards.filter((c) => !c.permission || hasPermission(c.permission[0], c.permission[1]));
 
   return (
     <DashboardLayout>
@@ -115,7 +127,7 @@ export default function SettingsHub() {
         />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {settingsCards.map((card) => (
+          {cards.map((card) => (
             <Card
               key={card.title}
               className="cursor-pointer transition-all hover:shadow-md hover:border-primary/30 group animate-slide-up"

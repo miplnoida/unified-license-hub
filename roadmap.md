@@ -1,5 +1,10 @@
 # Roadmap
 
+## Content Management (Privacy Policy, Terms & Conditions) — 2026-12-14
+- [x] Versioned storage, permission area, Settings screens, public pages, link redirection
+- [ ] Signed-in administrator journey (save draft, preview, publish, edit published, history) not clicked through — needs a staff sign-in
+- [ ] Owner to grant Content Management permissions to non-Super-Admin roles in Roles, and to write and publish the real legal text
+
 ## Registration PPOC tab (2026-12-14)
 - [x] Removed delegated PPOC mapping summaries from Web Users without changing account management.
 - [x] Added read-only registration PPOC tabs and direct links to Entity 360 and institution detail, guarded by registration view access.

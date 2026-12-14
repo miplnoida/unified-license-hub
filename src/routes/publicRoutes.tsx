@@ -31,6 +31,7 @@ const LicenseeServiceDetail = lazy(() => import('@/pages/public/LicenseeServiceD
 const ApplicantGuidance = lazy(() => import('@/pages/public/ApplicantGuidance'));
 const PublicGuidance = lazy(() => import('@/pages/public/PublicGuidance'));
 const PublicHelp = lazy(() => import('@/pages/public/PublicHelp'));
+const PolicyPage = lazy(() => import('@/pages/public/PolicyPage'));
 
 
 export const publicRoutes = (
@@ -73,6 +74,11 @@ export const publicRoutes = (
     <Route path="/applicants" element={<ApplicantGuidance />} />
     <Route path="/guidance" element={<PublicGuidance />} />
     <Route path="/help" element={<PublicHelp />} />
+    {/* Managed legal pages: content comes from Settings → Content Management. */}
+    <Route path="/privacy-policy" element={<PolicyPage pageKey="privacy_policy" />} />
+    <Route path="/terms-and-conditions" element={<PolicyPage pageKey="terms_conditions" />} />
+    <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+    <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
     <Route path="/registry" element={<PublicRegistry />} />
     <Route path="/registry/licensees" element={<PublicLicensees />} />
     <Route path="/registry/licensees/:id" element={<PublicLicenseeDetail />} />

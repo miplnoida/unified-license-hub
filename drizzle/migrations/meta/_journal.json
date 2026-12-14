@@ -820,6 +820,13 @@
       "when": 1797243107578,
       "tag": "0116_primary_user_required_after_licence_issue",
       "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1797245441590,
+      "tag": "0117_content_management_policy_pages",
+      "breakpoints": true
     }
   ]
 }

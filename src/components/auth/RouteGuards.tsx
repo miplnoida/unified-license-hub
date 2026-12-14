@@ -199,3 +199,22 @@ export function SettingsRoute({ children }: { children: React.ReactNode }) {
   if (isInternal && hasPermission('settings', 'view')) return <>{children}</>;
   return <AccessDenied />;
 }
+
+/** Settings → Content Management: needs the Content Management "view" permission (Super Administrator excepted). */
+export function ContentManagementRoute({ children }: { children: React.ReactNode }) {
+  const { user, session, loading, isFullyAuthenticated, mfaStatus } = useAuth();
+  const { hasPermission, isInternal, isBypassRole, isLoading: permsLoading } = useUserDynamicPermissions();
+
+  if (loading) return <AuthLoadingScreen />;
+  if (!session) return <Navigate to="/" replace />;
+  if (!user) return <AuthLoadingScreen />;
+  if (!isFullyAuthenticated) {
+    return mfaStatus === 'pending'
+      ? <Navigate to="/login?mfa=required" replace />
+      : <AuthLoadingScreen />;
+  }
+  if (user.role === 'super_admin') return <>{children}</>;
+  if (permsLoading) return <AuthLoadingScreen />;
+  if (isBypassRole || (isInternal && hasPermission('content_management', 'view'))) return <>{children}</>;
+  return <AccessDenied />;
+}

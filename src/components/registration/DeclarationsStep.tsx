@@ -3,6 +3,7 @@ import { EmailVerificationSection } from '@/components/registration/EmailVerific
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { RichLabel } from '@/components/shared/RichLabel';
+import { resolvePolicyLink } from '@/lib/policyPages';
 import {
   BEFORE_SUBMISSION_PLACEMENT,
   shouldRenderEmailVerification,
@@ -92,13 +93,13 @@ export function DeclarationsStep({
       label: 'I agree to the Terms & Conditions',
       required: true,
       linkLabel: 'Terms & Conditions',
-      linkUrl: termsUrl || '/terms',
+      linkUrl: termsUrl || '/terms-and-conditions',
     },
     {
       label: 'I agree to the Privacy Policy',
       required: true,
       linkLabel: 'Privacy Policy',
-      linkUrl: privacyUrl || '/privacy',
+      linkUrl: privacyUrl || '/privacy-policy',
     },
     {
       label: 'I agree to the Data Protection Notice',
@@ -158,10 +159,12 @@ export function DeclarationsStep({
           <div className="mt-4 space-y-4">
             {effectiveDeclarations.map(({ decl, idx }) => {
               const fieldKey = declFieldKey(decl.label, idx);
-              const validUrl = isValidUrl(decl.linkUrl);
+              // Privacy Policy and Terms & Conditions always open the managed public pages.
+              const linkUrl = resolvePolicyLink(decl.linkLabel, decl.linkUrl);
+              const validUrl = isValidUrl(linkUrl);
               const links =
                 decl.linkLabel && validUrl
-                  ? [{ text: decl.linkLabel, url: decl.linkUrl as string, newTab: true }]
+                  ? [{ text: decl.linkLabel, url: linkUrl, newTab: true }]
                   : undefined;
 
               return (

@@ -15,7 +15,7 @@ export interface PackageFeature {
 
 export const PACKAGE_FEATURES: PackageFeature[] = [
   { key: 'core', label: 'Platform core', description: 'Administration, users, roles, forms, workflows, notifications, settings, audit.', tier: null,
-    modules: ['admin_dashboard', 'user_management', 'role_management', 'form_management', 'workflow_management', 'settings', 'notification_management', 'audit_management', 'security_management', 'integration_management', 'rule_engine', 'regulatory_data_model', 'support_management' as PermissionModule] },
+    modules: ['admin_dashboard', 'user_management', 'role_management', 'form_management', 'workflow_management', 'settings', 'notification_management', 'audit_management', 'security_management', 'integration_management', 'rule_engine', 'regulatory_data_model', 'support_management' as PermissionModule, 'content_management'] },
   { key: 'licensing', label: 'Registration & licensing', description: 'Registration, applications, fees, licences, entity registry and onboarding.', tier: 'PACKAGE_A',
     modules: ['registration_management', 'application_management', 'license_management', 'licensing', 'fee_management', 'licensee_management' as PermissionModule, 'entity_resolution', 'entity_membership', 'entity_structure' as PermissionModule, 'onboarding', 'document_management'] },
   { key: 'returns', label: 'Regulatory returns', description: 'Return configuration, filing, validation and review.', tier: 'PACKAGE_A', modules: ['returns_management', 'compliance_management'] },

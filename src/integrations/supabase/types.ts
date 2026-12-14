@@ -12959,6 +12959,64 @@ export type Database = {
         }
         Relationships: []
       }
+      content_page_versions: {
+        Row: {
+          archived_at: string | null
+          content_html: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          id: string
+          page_key: string
+          published_at: string | null
+          published_by: string | null
+          published_by_name: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          updated_by_name: string | null
+          version_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          content_html?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          id?: string
+          page_key: string
+          published_at?: string | null
+          published_by?: string | null
+          published_by_name?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          updated_by_name?: string | null
+          version_number: number
+        }
+        Update: {
+          archived_at?: string | null
+          content_html?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          id?: string
+          page_key?: string
+          published_at?: string | null
+          published_by?: string | null
+          published_by_name?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          updated_by_name?: string | null
+          version_number?: number
+        }
+        Relationships: []
+      }
       coordination_cases: {
         Row: {
           clearance_required: boolean
@@ -64312,6 +64370,71 @@ export type Database = {
         Args: { _purpose: string; _token: string }
         Returns: boolean
       }
+      content_page_public: {
+        Args: { _page_key: string }
+        Returns: {
+          content_html: string
+          page_key: string
+          published_at: string
+          title: string
+          version_number: number
+        }[]
+      }
+      content_page_publish: {
+        Args: { _version_id: string }
+        Returns: {
+          archived_at: string | null
+          content_html: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          id: string
+          page_key: string
+          published_at: string | null
+          published_by: string | null
+          published_by_name: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          updated_by_name: string | null
+          version_number: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "content_page_versions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      content_page_save_draft: {
+        Args: { _content_html: string; _page_key: string; _title: string }
+        Returns: {
+          archived_at: string | null
+          content_html: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          id: string
+          page_key: string
+          published_at: string | null
+          published_by: string | null
+          published_by_name: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          updated_by_name: string | null
+          version_number: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "content_page_versions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      content_plain_text: { Args: { _html: string }; Returns: string }
       convergence_decision_gate: {
         Args: {
           _decision_type: string

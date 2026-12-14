@@ -158,6 +158,11 @@ export default function Login() {
                     Create account
                   </button>
                 </div>
+                <p className="text-center text-xs text-muted-foreground">
+                  <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="hover:underline">Privacy Policy</a>
+                  <span className="mx-2">·</span>
+                  <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="hover:underline">Terms &amp; Conditions</a>
+                </p>
               </form>
             </CardContent>
           </>
