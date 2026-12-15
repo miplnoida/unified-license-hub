@@ -35,6 +35,10 @@ export const LICENCE_CONDITIONS_EMPTY_APPLICANT =
 export const LICENCE_CONDITIONS_EMPTY_STAFF =
   'No conditions are attached to this licence. Conditions are optional and are added from the Conditions tab of the approved application.';
 
+/** Shown on the application's Conditions tab, where staff add conditions. */
+export const LICENCE_CONDITIONS_EMPTY_STAFF_HERE =
+  'No conditions are attached to this licence. Conditions are optional; add one here only if the approval depends on it.';
+
 /** Newest first, always ending with the issue of the licence when its date is known. */
 export function licenceHistoryEntries(
   license: { issued_at?: string | null } | null | undefined,

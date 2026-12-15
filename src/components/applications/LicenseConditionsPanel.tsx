@@ -1,4 +1,5 @@
 import { formatDateOnly } from '@/lib/datetime';
+import { LICENCE_CONDITIONS_EMPTY_APPLICANT, LICENCE_CONDITIONS_EMPTY_STAFF_HERE } from '@/lib/licenseHistory';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -174,7 +175,7 @@ export function LicenseConditionsPanel({ licenseId, applicationId, isInternal }:
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : items.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">No conditions attached to this license.</p>
+          <p className="text-sm text-muted-foreground py-4">{isInternal ? LICENCE_CONDITIONS_EMPTY_STAFF_HERE : LICENCE_CONDITIONS_EMPTY_APPLICANT}</p>
         ) : (
           <div className="space-y-2">
             {items.map(c => (
