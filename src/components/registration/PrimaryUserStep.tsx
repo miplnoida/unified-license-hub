@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Lock, CheckCircle2, XCircle, Loader2, Mail, Phone, User } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
@@ -186,18 +187,17 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
           <div className="space-y-2">
             <Label htmlFor="password">Password <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
+              <Lock className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <PasswordInput
                 id="password"
                 maxLength={72}
-                type="password"
                 value={form.password}
                 onChange={e => setField('password', e.target.value)}
                 placeholder="Create a strong password"
-                className={`pl-10 ${errors.password ? 'border-destructive' : ''}`}
+                className={`pl-10 pr-20 ${errors.password ? 'border-destructive' : ''}`}
               />
               {form.password && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                <div className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2">
                   {allPasswordRulesPassed ? <CheckCircle2 className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-amber-500" />}
                 </div>
               )}
@@ -224,18 +224,17 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
           <div className="space-y-2">
             <Label htmlFor="confirmPassword">Confirm Password <span className="text-destructive ml-0.5" aria-hidden="true">*</span></Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
+              <Lock className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <PasswordInput
                 id="confirmPassword"
                 maxLength={72}
-                type="password"
                 value={form.confirmPassword}
                 onChange={e => setField('confirmPassword', e.target.value)}
                 placeholder="Re-enter password"
-                className={`pl-10 ${errors.confirmPassword ? 'border-destructive' : ''}`}
+                className={`pl-10 pr-20 ${errors.confirmPassword ? 'border-destructive' : ''}`}
               />
               {passwordsMatch !== null && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                <div className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2">
                   {passwordsMatch ? <CheckCircle2 className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-destructive" />}
                 </div>
               )}

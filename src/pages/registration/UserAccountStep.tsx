@@ -21,6 +21,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { CheckCircle2, Info, Loader2, Mail, RefreshCw, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -220,12 +221,12 @@ export default function UserAccountStep() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <Label className="text-xs">Password</Label>
-                <Input type="password" maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Label htmlFor="account-password" className="text-xs">Password</Label>
+                <PasswordInput id="account-password" maxLength={72} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div>
-                <Label className="text-xs">Confirm password</Label>
-                <Input type="password" maxLength={72} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+                <Label htmlFor="account-confirm-password" className="text-xs">Confirm password</Label>
+                <PasswordInput id="account-confirm-password" maxLength={72} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
               </div>
             </div>
 

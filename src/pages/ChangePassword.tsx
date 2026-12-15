@@ -5,7 +5,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -108,9 +108,8 @@ export default function ChangePassword() {
             <form noValidate onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="new">New Password</Label>
-                <Input
+                <PasswordInput
                   id="new"
-                  type="password"
                   placeholder="Enter new password (min 8 characters)"
                   value={newPassword}
                   onChange={(e) => { setNewPassword(e.target.value); setErrors(current => ({ ...current, new: undefined })); }}
@@ -123,9 +122,8 @@ export default function ChangePassword() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirm">Confirm New Password</Label>
-                <Input
+                <PasswordInput
                   id="confirm"
-                  type="password"
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) => { setConfirmPassword(e.target.value); setErrors(current => ({ ...current, confirm: undefined })); }}

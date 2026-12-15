@@ -207,3 +207,7 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Sector/sub-sector/category master reads ignore Working Regulator; parent relationships and Services scope stay unchanged.
 - [x] 23 focused/governed-save tests passed; isolated desktop/mobile browser checks passed for sector creation/import/edit, sub-sector/category add/edit, parent columns, read-only permissions and read failures; build OK.
 - [ ] Real signed-in save journey not performed: no approved existing synthetic session used, and no real records changed. Evidence: `.lovable/reviews/sector-master-data-2026-12-14.md`.
+
+## Missing password eye controls (2026-12-15)
+- [x] Add independent show/hide controls to registration, Change Password and web-user creation; preserve existing login/reset/profile controls and validation.
+- [x] 14 focused tests passed; live registration browser checks verified mouse/keyboard toggles, independent values and in-field eye positioning on desktop/mobile. No accounts created or passwords saved; signed-in Change Password/web-user creation screens were not browser-tested.
