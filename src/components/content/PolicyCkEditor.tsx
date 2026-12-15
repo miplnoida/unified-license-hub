@@ -47,7 +47,7 @@ export function policyCkEditorConfig(licenseKey: string): EditorConfig {
   };
 }
 
-/** CKEditor 5 for the managed public pages. Loaded only when the licence key is set. */
+/** CKEditor 5 for the managed public pages, using the configured GPL or commercial licence. */
 export default function PolicyCkEditor({ value, onChange, disabled, invalid, describedBy, licenseKey }: PolicyEditorProps & { licenseKey: string }) {
   const editorRef = useRef<ClassicEditor | null>(null);
   const lastEmitted = useRef(value);

@@ -3,12 +3,13 @@ import { ckeditorLicensed, CKEDITOR_LICENSE_KEY } from '@/lib/ckeditorLicense';
 import { policySafeStyle, sanitizePolicyHtml } from '@/lib/sanitizePolicyHtml';
 
 describe('CKEditor licence', () => {
-  it('runs CKEditor only with the organisation’s own licence key', () => {
+  it('uses the free GPL edition without requiring a commercial key', () => {
+    expect(CKEDITOR_LICENSE_KEY).toBe('GPL');
+    expect(ckeditorLicensed()).toBe(true);
     expect(ckeditorLicensed('')).toBe(false);
     expect(ckeditorLicensed('  ')).toBe(false);
-    expect(ckeditorLicensed('GPL')).toBe(false);
+    expect(ckeditorLicensed('gpl')).toBe(true);
     expect(ckeditorLicensed('eyJhbGciOiJFUzI1NiJ9.sample')).toBe(true);
-    expect(ckeditorLicensed(CKEDITOR_LICENSE_KEY)).toBe(CKEDITOR_LICENSE_KEY.trim() !== '');
   });
 });
 

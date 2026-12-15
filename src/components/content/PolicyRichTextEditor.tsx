@@ -5,8 +5,8 @@ import { CKEDITOR_LICENSE_KEY, ckeditorLicensed } from '@/lib/ckeditorLicense';
 const PolicyCkEditor = lazy(() => import('@/components/content/PolicyCkEditor'));
 
 /**
- * Formatted-text editor for the managed public pages: CKEditor 5 once the
- * organisation's licence key is set, the built-in editor until then.
+ * Formatted-text editor for the managed public pages, using CKEditor 5's
+ * free GPL edition. The basic editor remains available as a fallback.
  */
 export function PolicyRichTextEditor(props: PolicyEditorProps) {
   if (!ckeditorLicensed()) return <PolicyBasicEditor {...props} />;
