@@ -1,5 +1,10 @@
 # Roadmap
 
+## Other-device sign-out — 2026-12-15
+- [x] Add server session validation on visible polling/focus; preserve initiating device and reject misleading success on failures.
+- [x] Six regressions passed; two isolated browser contexts verify failure/retry, current-device preservation and remote-device return to Sign In. Preview build OK. Evidence: `.lovable/reviews/auth/remote-signout-2026-12-15.md`.
+- [ ] Live two-device verification requires approved existing synthetic sessions and authorized publication; no genuine accounts used, no records or Auth configuration changed.
+
 ## Registration submission direct download — 2026-12-15
 - [x] Replace the shared submission receipt Print fallback with a direct PDF copy; preserve submission records.
 - [x] Audit acknowledgement download paths and make existing authorized PDF Download save directly; deliberate Print actions stay unchanged.

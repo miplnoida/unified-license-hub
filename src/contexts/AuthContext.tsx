@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
+import { watchRemoteSession } from '@/lib/remoteSessionGuard';
 import { isEmailedLinkSession } from '@/lib/passwordRecoveryExit';
 import { supabase } from '@/integrations/supabase/client';
 import { Session } from '@supabase/supabase-js';
@@ -58,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [mfaStatus, setMfaStatus] = useState<MfaStatus>('not_required');
+  const liveSession = useRef<Session | null>(null);
 
   const clear2FAState = useCallback(() => {
     try {
@@ -113,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // this session, so the profile cannot be read yet: show the code step with
       // the identity from the sign-in itself and load the profile afterwards.
       const gateAnswer = await readSecondFactor();
+      if (liveSession.current?.access_token !== sess.access_token) return;
       if (gateAnswer === false) {
         setUser((prev) => prev && prev.id === sess.user.id ? prev : {
           id: sess.user.id,
@@ -133,6 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       const platformUser = await fetchPlatformUser(sess.user.id, sess.user.email || '');
+      if (liveSession.current?.access_token !== sess.access_token) return;
       if (isDeactivatedAccount(platformUser)) {
         // Deactivated while signed in: end this session now instead of letting
         // it run until the sign-in token expires.
@@ -146,6 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(platformUser);
       if (platformUser.twoFactorEnabled) {
         const satisfied = await readSecondFactor();
+        if (liveSession.current?.access_token !== sess.access_token) return;
         if (satisfied === null) {
           // The server could not be asked (for example a dropped connection).
           // A session it already confirmed stays as it is; anything else waits.
@@ -201,6 +206,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async (event, incoming) => {
         // A session opened by an emailed reset link is never a portal sign-in.
         const newSession = isEmailedLinkSession(incoming) ? null : incoming;
+        liveSession.current = newSession;
         if (incoming && !newSession && event === 'PASSWORD_RECOVERY') sendLinkLandingToPasswordPage();
         setSession(newSession);
         if (newSession) {
@@ -224,6 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data: { session: existing } }) => {
       if (existing && isEmailedLinkSession(existing) && LANDED_ON_PASSWORD_LINK) sendLinkLandingToPasswordPage();
       if (existing && !isEmailedLinkSession(existing)) {
+        liveSession.current = existing;
         setSession(existing);
         hydrateUser(existing).finally(() => setLoading(false));
       } else {
@@ -233,6 +240,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => subscription.unsubscribe();
   }, [hydrateUser]);
+
+  // Other-device sign-out is not broadcast between browsers. Revalidate with
+  // Auth while visible and on return, rather than waiting for token expiry.
+  useEffect(() => {
+    if (!session) return;
+    return watchRemoteSession({
+      validate: () => supabase.auth.getUser(),
+      revoked: async () => {
+        liveSession.current = null;
+        setSession(null);
+        setUser(null);
+        clear2FAState();
+        toast.info('Your session has ended. Please sign in again.');
+        // Clear this browser only; never revoke other newly-created sessions.
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+      },
+    });
+  }, [session, clear2FAState]);
 
   // Re-hydrate every 5 minutes so delegated permissions begin/end automatically
   // without requiring a logout/login round-trip.
@@ -311,6 +336,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     await supabase.auth.signOut();
+    liveSession.current = null;
     setUser(null);
     setSession(null);
   }, [clear2FAState, session]);

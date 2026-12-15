@@ -246,11 +246,16 @@ export default function Profile() {
 
   const handleSignOutAll = async () => {
     setSigningOutAll(true);
-    const { error } = await supabase.auth.signOut({ scope: 'others' as any });
-    setSigningOutAll(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success('Signed out of all other sessions');
-    setSessionsOpen(false);
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'others' });
+      if (error) { toast.error('Could not sign out other devices. Please sign in again and retry.'); return; }
+      toast.success('Other sessions revoked. This device stays signed in.');
+      setSessionsOpen(false);
+    } catch {
+      toast.error('Could not sign out other devices. Please try again.');
+    } finally {
+      setSigningOutAll(false);
+    }
   };
 
   return (
@@ -460,7 +465,7 @@ export default function Profile() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              For security, you can sign out of all other devices currently signed in to your account.
+              This device stays signed in. Other open devices return to sign-in when they next check their session.
             </p>
           </div>
           <DialogFooter>
