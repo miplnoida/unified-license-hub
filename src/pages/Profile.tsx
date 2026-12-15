@@ -1,4 +1,5 @@
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { formatDateTime } from '@/lib/datetime';
 import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
 import { reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 import { useEffect, useRef, useState } from 'react';
@@ -236,8 +237,8 @@ export default function Profile() {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
         setCurrentSessionInfo({
-          created: new Date((data.session.user.last_sign_in_at || data.session.user.created_at) as string).toLocaleString(),
-          expires: new Date((data.session.expires_at ?? 0) * 1000).toLocaleString(),
+          created: formatDateTime((data.session.user.last_sign_in_at || data.session.user.created_at) as string),
+          expires: formatDateTime(new Date((data.session.expires_at ?? 0) * 1000).toISOString()),
         });
       }
     });
