@@ -73,7 +73,9 @@ export async function accessCheckedFunctionFile(
 
 /** Saves bytes the caller was just allowed to read as a file on their device. */
 export function saveBlobAs(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
+  // Handed over as a generic file, never as a PDF or image, so the browser saves it
+  // instead of showing it in a tab; the file name keeps the real extension.
+  const url = URL.createObjectURL(new Blob([blob], { type: 'application/octet-stream' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = fileName;
