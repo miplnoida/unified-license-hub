@@ -6,6 +6,7 @@ import { configSave } from '@/lib/configWriter';
 import type { FormSection, FormField, ConditionalRule } from '@/types/formBuilder';
 import { migrateSectionsToRows, syncSectionFields } from '@/lib/formRows';
 import { dispatchNotificationEvent } from '@/lib/notificationEvents';
+import { requireFormMetadata } from '@/lib/formMetadataValidation';
 
 // ─── Types ───
 export interface FormTemplate {
@@ -745,6 +746,7 @@ export function useSaveFormTemplate() {
       semanticVersion?: string;
     }) => {
       const { template, sections, versionId, version = 1, changeNotes, semanticVersion } = params;
+      requireFormMetadata(template);
 
       // Upsert template
       const { error: tErr } = await supabase.from('form_templates').upsert({

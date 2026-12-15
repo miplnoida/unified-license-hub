@@ -40,6 +40,7 @@ import type { FormField, FormSection, FieldType, FormRow } from '@/types/formBui
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
 import { migrateSectionsToRows, syncSectionFields, appendFieldToRows } from '@/lib/formRows';
 import { FORM_FIELDS_REQUIRED_MESSAGE, formSectionsHaveField } from '@/lib/formFieldRequirement';
+import { formMetadataErrors } from '@/lib/formMetadataValidation';
 
 function toFieldName(label: string): string {
   return label.replace(/[^a-z0-9]/gi, '_').toLowerCase();
@@ -209,6 +210,8 @@ export default function FormBuilder() {
   const [showPreview, setShowPreview] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showEmptyFieldError, setShowEmptyFieldError] = useState(false);
+  const [metadataAttempted, setMetadataAttempted] = useState(false);
+  const [metadataCheckName, setMetadataCheckName] = useState(true);
   const [formName, setFormName] = useState('');
   const [formDescription, setFormDescription] = useState('');
   const [tabName, setTabName] = useState('');
@@ -221,6 +224,18 @@ export default function FormBuilder() {
     || null;
   const [selectedSubSector, setSelectedSubSector] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const metadata = { form_type: formType, name: formName, sector_id: selectedSector, sub_sector_id: selectedSubSector, category_id: selectedCategory };
+  const metadataErrors = metadataAttempted ? formMetadataErrors(metadata, metadataCheckName) : {};
+  const validateMetadata = (checkName = true) => {
+    setMetadataAttempted(true);
+    setMetadataCheckName(checkName);
+    const errors = formMetadataErrors(metadata, checkName);
+    if (!Object.keys(errors).length) return true;
+    toast.error('Please complete the required form details before saving.');
+    const key = Object.keys(errors)[0];
+    document.getElementById(`form-${key}`)?.focus();
+    return false;
+  };
   const [selectedService, setSelectedService] = useState('');
   const [selectedReturnTypeId, setSelectedReturnTypeId] = useState<string>('');
   const { data: returnTypes = [] } = useReturnTypes();
@@ -475,12 +490,7 @@ export default function FormBuilder() {
       setShowEmptyFieldError(true);
       return;
     }
-    if (!formName.trim()) { toast.error('Please enter a form name.'); return; }
-    if (formType === 'returns') {
-      if (!selectedSector) { toast.error('Sector is required for returns forms.'); return; }
-      if (!selectedSubSector) { toast.error('Sub-Sector is required for returns forms.'); return; }
-      if (!selectedCategory) { toast.error('Category is required for returns forms.'); return; }
-    }
+    if (!validateMetadata()) return;
     setIsSaving(true);
     try {
       const sectorName = dbSectors.find(s => s.id === selectedSector)?.name || '';
@@ -584,9 +594,7 @@ export default function FormBuilder() {
 
   const handleMultiSheetImport = useCallback(async (result: MultiSheetParseResult) => {
     if (!canSave) return;
-    if (!selectedSector) { toast.error('Sector is required for returns forms.'); return; }
-    if (!selectedSubSector) { toast.error('Sub-Sector is required for returns forms.'); return; }
-    if (!selectedCategory) { toast.error('Category is required for returns forms.'); return; }
+    if (!validateMetadata(false)) return;
     try {
       setIsSaving(true);
       const sectorName = dbSectors.find(s => s.id === selectedSector)?.name || '';
@@ -800,35 +808,38 @@ export default function FormBuilder() {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {formType !== 'internal' && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Sector{formType === 'returns' && <span className="text-destructive"> *</span>}</Label>
+                  <Label htmlFor="form-sector_id" className="text-xs">Sector<span className="text-destructive"> *</span></Label>
                   <Select value={selectedSector} onValueChange={handleSectorChange} disabled={isViewMode}>
-                    <SelectTrigger className="h-9"><SelectValue placeholder="Select sector" /></SelectTrigger>
+                    <SelectTrigger id="form-sector_id" aria-required="true" aria-invalid={!!metadataErrors.sector_id} aria-describedby={metadataErrors.sector_id ? 'form-sector-error' : undefined} className={`h-9 ${metadataErrors.sector_id ? 'border-destructive' : ''}`}><SelectValue placeholder="Select sector" /></SelectTrigger>
                     <SelectContent>
                       {activeSectors.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  {metadataErrors.sector_id && <p id="form-sector-error" className="text-xs text-destructive">{metadataErrors.sector_id}</p>}
                 </div>
               )}
-              {formType !== 'internal' && selectedSector && (
+              {formType !== 'internal' && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Sub-Sector{formType === 'returns' && <span className="text-destructive"> *</span>}</Label>
-                  <Select value={selectedSubSector} onValueChange={handleSubSectorChange} disabled={isViewMode}>
-                    <SelectTrigger className="h-9"><SelectValue placeholder="Select sub-sector" /></SelectTrigger>
+                  <Label htmlFor="form-sub_sector_id" className="text-xs">Sub-Sector<span className="text-destructive"> *</span></Label>
+                  <Select value={selectedSubSector} onValueChange={handleSubSectorChange} disabled={isViewMode || !selectedSector}>
+                    <SelectTrigger id="form-sub_sector_id" aria-required="true" aria-invalid={!!metadataErrors.sub_sector_id} aria-describedby={metadataErrors.sub_sector_id ? 'form-sub-sector-error' : undefined} className={`h-9 ${metadataErrors.sub_sector_id ? 'border-destructive' : ''}`}><SelectValue placeholder="Select sub-sector" /></SelectTrigger>
                     <SelectContent>
                       {filteredSubSectors.map(ss => <SelectItem key={ss.id} value={ss.id}>{ss.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  {metadataErrors.sub_sector_id && <p id="form-sub-sector-error" className="text-xs text-destructive">{metadataErrors.sub_sector_id}</p>}
                 </div>
               )}
-              {formType !== 'internal' && selectedSubSector && (
+              {formType !== 'internal' && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Category{formType === 'returns' && <span className="text-destructive"> *</span>}</Label>
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory} disabled={isViewMode}>
-                    <SelectTrigger className="h-9"><SelectValue placeholder="Select category" /></SelectTrigger>
+                  <Label htmlFor="form-category_id" className="text-xs">Category<span className="text-destructive"> *</span></Label>
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory} disabled={isViewMode || !selectedSubSector}>
+                    <SelectTrigger id="form-category_id" aria-required="true" aria-invalid={!!metadataErrors.category_id} aria-describedby={metadataErrors.category_id ? 'form-category-error' : undefined} className={`h-9 ${metadataErrors.category_id ? 'border-destructive' : ''}`}><SelectValue placeholder="Select category" /></SelectTrigger>
                     <SelectContent>
                       {filteredCategories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  {metadataErrors.category_id && <p id="form-category-error" className="text-xs text-destructive">{metadataErrors.category_id}</p>}
                 </div>
               )}
               {formType !== 'internal' && selectedSubSector && (
@@ -843,8 +854,9 @@ export default function FormBuilder() {
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label className="text-xs">Form Name <span className="text-destructive">*</span></Label>
-                <Input value={formName} onChange={e => setFormName(e.target.value)} placeholder="Enter form name" disabled={isViewMode} className="h-9" />
+                <Label htmlFor="form-name" className="text-xs">Form Name <span className="text-destructive">*</span></Label>
+                <Input id="form-name" aria-required="true" aria-invalid={!!metadataErrors.name} aria-describedby={metadataErrors.name ? 'form-name-error' : undefined} value={formName} onChange={e => setFormName(e.target.value)} placeholder="Enter form name" disabled={isViewMode} className={`h-9 ${metadataErrors.name ? 'border-destructive' : ''}`} />
+                {metadataErrors.name && <p id="form-name-error" className="text-xs text-destructive">{metadataErrors.name}</p>}
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Description</Label>

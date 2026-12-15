@@ -4,7 +4,7 @@
  * form_management.edit is required to save or import; create alone cannot).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const state = vi.hoisted(() => ({ perms: [] as string[], save: vi.fn(), importProps: null as any, editing: false }));
@@ -15,9 +15,9 @@ vi.mock('@/contexts/RegulatorContext', () => ({ useRegulator: () => ({ activeReg
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }));
 const q = { data: [], isLoading: false, isFetched: true };
 vi.mock('@/hooks/useMasterConfig', () => ({
-  useSectors: () => state.editing ? { ...q, data: [{ id: 'sector-1', name: 'Banking', status: 'active', regulator_id: 'r1' }] } : q,
-  useSubSectors: () => q,
-  useCategories: () => q,
+  useSectors: () => ({ ...q, data: [{ id: 'sector-1', name: 'Banking', status: 'active', regulator_id: 'r1' }] }),
+  useSubSectors: () => ({ ...q, data: [{ id: 'sub-1', name: 'Commercial banking', sector_id: 'sector-1', status: 'active' }] }),
+  useCategories: () => ({ ...q, data: [{ id: 'category-1', name: 'Bank licence', sub_sector_id: 'sub-1', status: 'active' }] }),
   useServices: () => q,
 }));
 vi.mock('@/hooks/useReturnsManagement', () => ({ useReturnTypes: () => q }));
@@ -55,11 +55,29 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 import FormBuilder from '@/pages/admin/FormBuilder';
+import { supabase } from '@/integrations/supabase/client';
+
+// Keep authorization/empty-field cases independent of taxonomy: successful
+// saves below must now supply the selections required by the owner.
+async function selectTaxonomy() {
+  fireEvent.keyDown(screen.getByRole('combobox', { name: /^Sector/ }), { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: 'Banking' }));
+  fireEvent.keyDown(screen.getByRole('combobox', { name: /^Sub-Sector/ }), { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: 'Commercial banking' }));
+  fireEvent.keyDown(screen.getByRole('combobox', { name: /^Category/ }), { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: 'Bank licence' }));
+}
 
 const open = () => render(<MemoryRouter initialEntries={[state.editing ? '/admin/forms/create?type=pre_license&id=form-1' : '/admin/form-builder']}><FormBuilder /></MemoryRouter>);
 const saveBtn = () => screen.getByRole('button', { name: /save form/i });
 
-beforeEach(() => { state.perms = []; state.save = vi.fn().mockResolvedValue({}); state.importProps = null; state.editing = false; });
+beforeEach(() => {
+  vi.clearAllMocks();
+  // jsdom does not implement scrolling; Radix Select focuses and scrolls the
+  // selected item in the real browser.
+  HTMLElement.prototype.scrollIntoView = vi.fn();
+  state.perms = []; state.save = vi.fn().mockResolvedValue({}); state.importProps = null; state.editing = false;
+});
 
 describe('Form Builder save/import authorization', () => {
   it('edit permission: Save enabled and import offered as an edit action', () => {
@@ -75,6 +93,7 @@ describe('Form Builder save/import authorization', () => {
     const name = screen.getAllByRole('textbox')[0];
     fireEvent.change(name, { target: { value: 'Annual Return' } });
     fireEvent.click(screen.getByText('Text Input'));
+    await selectTaxonomy();
     fireEvent.click(saveBtn());
     await waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
   });
@@ -116,6 +135,7 @@ describe('Form Builder requires at least one field', () => {
 
     fireEvent.click(screen.getByText('Text Input'));
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    await selectTaxonomy();
     fireEvent.click(saveBtn());
     await waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
   });
@@ -128,5 +148,49 @@ describe('Form Builder requires at least one field', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Please add at least one field before saving the form.');
     expect(state.save).not.toHaveBeenCalled();
+  });
+});
+
+describe('Form Builder required taxonomy feedback', () => {
+  beforeEach(() => { state.perms = ['form_management.edit']; });
+
+  it.each(['pre_license', 'post_license', 'returns', 'internal_license_action'])('prevents name-only %s creation', type => {
+    render(<MemoryRouter initialEntries={[`/admin/forms/create?type=${type}`]}><FormBuilder /></MemoryRouter>);
+    fireEvent.change(screen.getByRole('textbox', { name: /Form Name/ }), { target: { value: 'Licence application' } });
+    fireEvent.click(screen.getByText('Text Input'));
+    fireEvent.click(saveBtn());
+    expect(screen.getByText('Please select a sector.')).toBeInTheDocument();
+    expect(screen.getByText('Please select a sub-sector.')).toBeInTheDocument();
+    expect(screen.getByText('Please select a category.')).toBeInTheDocument();
+    expect(state.save).not.toHaveBeenCalled();
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it('prevents a multi-sheet import from creating any records without selections', async () => {
+    render(<MemoryRouter initialEntries={['/admin/forms/create?type=returns']}><FormBuilder /></MemoryRouter>);
+    await act(async () => {
+      await state.importProps.onMultiSheetImport({ fileName: 'Annual return.xlsx', sheets: [], allCrossSheetRefs: [] });
+    });
+    expect(screen.getByText('Please select a sector.')).toBeInTheDocument();
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it('blocks name-only saves and clears each inline error after selection', async () => {
+    open();
+    fireEvent.change(screen.getByRole('textbox', { name: /Form Name/ }), { target: { value: 'Licence application' } });
+    fireEvent.click(screen.getByText('Text Input'));
+    fireEvent.click(saveBtn());
+    expect(screen.getByText('Please select a sector.')).toBeInTheDocument();
+    expect(screen.getByText('Please select a sub-sector.')).toBeInTheDocument();
+    expect(screen.getByText('Please select a category.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /^Sector/ })).toHaveFocus();
+    expect(state.save).not.toHaveBeenCalled();
+    await selectTaxonomy();
+    expect(screen.queryByText('Please select a sector.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Please select a sub-sector.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Please select a category.')).not.toBeInTheDocument();
+    fireEvent.click(saveBtn());
+    await waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
+    expect(state.save.mock.calls[0][0].template).toMatchObject({ sector_id: 'sector-1', sub_sector_id: 'sub-1', category_id: 'category-1' });
   });
 });

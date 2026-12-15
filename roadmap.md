@@ -1,5 +1,11 @@
 # Roadmap
 
+## Form creation required selections — 2026-12-15
+- [x] Require Sector, Sub-sector and Category on all form editors that offer them, with inline errors; share the check with browser saves and multi-sheet import.
+- [x] 45 regression tests passed; preview build OK; actual creation URL redirects signed-out visitors to Sign In. Evidence: `.lovable/reviews/forms/form-creation-taxonomy-2026-12-15.md`. No records changed.
+- [ ] Signed-in live creation verification requires an approved existing synthetic staff session.
+- [x] Owner chose screen checks only; server rules and existing records remain unchanged.
+
 ## Content Management (Privacy Policy, Terms & Conditions) — 2026-12-14
 - [x] Content Management moved alongside Branding in the existing Administration → System & Integrations → Settings screen. 15 tests passed; isolated desktop/mobile browser checks cover card navigation, both rich-text editors, preview, draft save, publish cancellation/confirmation, update, history and public display. Real staff sign-in and server writes remain unverified; no real legal content changed.
 - [x] Versioned storage, permission area, Settings screens, public pages, link redirection
