@@ -11,6 +11,8 @@ import { CheckCircle2, FileText, Eye, Edit, AlertTriangle } from 'lucide-react';
 import { AttachmentDisplay, isAttachmentValue } from '@/components/registration/AttachmentDisplay';
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText, type DisplayKind } from '@/lib/registrationDisplayTypes';
 import type { DiffPair, DiffStatus } from '@/lib/formDiff';
+import { PolicyConsent, usePolicyConsentDocuments } from '@/components/content/PolicyConsent';
+import { POLICY_CONSENT_REQUIRED_MESSAGE, type PolicyConsentKind } from '@/lib/policyConsent';
 
 interface ReviewTableColumn { id: string; label: string }
 
@@ -59,9 +61,42 @@ interface ReviewAcknowledgementProps {
   acknowledgedAt?: string | null;
   /** Label of the forward button once the declaration is accepted. */
   proceedLabel?: string;
+  /** Ask for Terms & Conditions / Privacy Policy consent above the final button. */
+  policyConsent?: PolicyConsentKind;
 }
 
-export function ReviewAcknowledgement({
+export function ReviewAcknowledgement(props: ReviewAcknowledgementProps) {
+  return props.policyConsent
+    ? <ReviewWithPolicyConsent {...props} kind={props.policyConsent} />
+    : <ReviewAcknowledgementView {...props} />;
+}
+
+/** Holds the consent tick so the final button is refused, with a message, until it is given. */
+function ReviewWithPolicyConsent({ kind, ...props }: ReviewAcknowledgementProps & { kind: PolicyConsentKind }) {
+  const [consent, setConsent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { unavailable, loading } = usePolicyConsentDocuments();
+  return (
+    <ReviewAcknowledgementView
+      {...props}
+      onAcknowledge={() => {
+        if (unavailable || loading) return;
+        if (!consent) { setError(POLICY_CONSENT_REQUIRED_MESSAGE); return; }
+        props.onAcknowledge();
+      }}
+      beforeProceed={(
+        <PolicyConsent
+          kind={kind}
+          checked={consent}
+          error={error}
+          onCheckedChange={(v) => { setConsent(v); if (v) setError(null); }}
+        />
+      )}
+    />
+  );
+}
+
+function ReviewAcknowledgementView({
   sections,
   onAcknowledge,
   onEdit,
@@ -73,7 +108,8 @@ export function ReviewAcknowledgement({
   acknowledged: alreadyAcknowledged = false,
   acknowledgedAt = null,
   proceedLabel = 'Confirm & Proceed',
-}: ReviewAcknowledgementProps) {
+  beforeProceed,
+}: ReviewAcknowledgementProps & { beforeProceed?: React.ReactNode }) {
   const [ticked, setAcknowledged] = useState(false);
   const acknowledged = alreadyAcknowledged || ticked;
   const acceptedOn = alreadyAcknowledged && acknowledgedAt && !Number.isNaN(Date.parse(acknowledgedAt))
@@ -398,6 +434,8 @@ export function ReviewAcknowledgement({
             </p>
           )}
         </div>
+
+        {beforeProceed && <div className="rounded-lg border bg-muted/30 p-4">{beforeProceed}</div>}
 
         <div className="flex flex-wrap items-center justify-end gap-3">
           {!acknowledged && (

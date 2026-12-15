@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { RichLabel } from '@/components/shared/RichLabel';
 import { policyLinksInLabel, resolvePolicyLink } from '@/lib/policyPages';
+import { declarationCoveredByPolicyConsent } from '@/lib/policyConsent';
 import {
   BEFORE_SUBMISSION_PLACEMENT,
   shouldRenderEmailVerification,
@@ -115,7 +116,9 @@ export function DeclarationsStep({
 
   const effectiveDeclarations = sourceDeclarations
     .map((decl, idx) => ({ decl, idx }))
-    .filter(({ decl }) => isItemVisible(decl));
+    // Terms & Conditions and Privacy Policy are accepted once, in the consent
+    // tick box above the final button, so they are not asked again here.
+    .filter(({ decl }) => isItemVisible(decl) && !declarationCoveredByPolicyConsent(decl));
 
 
 

@@ -223,3 +223,9 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 ## Missing password eye controls (2026-12-15)
 - [x] Add independent show/hide controls to registration, Change Password and web-user creation; preserve existing login/reset/profile controls and validation.
 - [x] 14 focused tests passed; live registration browser checks verified mouse/keyboard toggles, independent values and in-field eye positioning on desktop/mobile. No accounts created or passwords saved; signed-in Change Password/web-user creation screens were not browser-tested.
+
+## Published policy content in registration and submission (2026-12-15)
+- [x] Shared consent tick box and policy popup (latest published version, version number, date) on registration and every Review & Submit; duplicate Terms/Privacy declarations no longer asked twice.
+- [ ] Consent history record and server-side refusal: not approved (owner asked only for published content to show); needs an explicit yes for a database change.
+- [ ] CKEditor 5 built and checked; stays inactive until the owner supplies the licence key (`src/lib/ckeditorLicense.ts`).
+- [ ] Signed-in applicant click-through of registration and submission with consent not performed.

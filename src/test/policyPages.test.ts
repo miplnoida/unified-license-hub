@@ -31,8 +31,8 @@ describe('managed legal pages', () => {
       + '<p><strong>a</strong> <em>b</em> <u>c</u> <a href="javascript:alert(1)">bad</a> <a href="https://example.org">ok</a></p>'
       + '<ul><li>one</li></ul><ol><li>two</li></ol><table><tbody><tr><th colspan="2">H</th></tr><tr><td>1</td><td>2</td></tr></tbody></table><img src=x onerror=alert(1)>',
     );
-    expect(clean).toContain('<h2 style="text-align: center">Scope</h2>');
-    expect(clean).not.toMatch(/script|onclick|onerror|javascript:|<img|color/i);
+    expect(clean).toContain('<h2 style="text-align: center; color: red">Scope</h2>');
+    expect(clean).not.toMatch(/script|onclick|onerror|javascript:|<img/i);
     expect(clean).toContain('<u>c</u>');
     expect(clean).toContain('href="https://example.org"');
     expect(clean).toContain('rel="noopener noreferrer"');

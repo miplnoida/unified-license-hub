@@ -14,6 +14,8 @@ import { useRegistrationConfig } from '@/hooks/useRegistrationConfig';
 import { SectorSelectionSection } from '@/components/registration/SectorSelectionSection';
 import { DocumentsStep } from '@/components/registration/DocumentsStep';
 import { DeclarationsStep } from '@/components/registration/DeclarationsStep';
+import { PolicyConsent, usePolicyConsentDocuments } from '@/components/content/PolicyConsent';
+import { POLICY_CONSENT_REQUIRED_MESSAGE, declarationCoveredByPolicyConsent } from '@/lib/policyConsent';
 import { EmailVerificationSection } from '@/components/registration/EmailVerificationSection';
 import { useEmailVerificationStatus } from '@/hooks/useEmailVerificationStatus';
 import { useRegistrationUploadVerification } from '@/hooks/useRegistrationUploadVerification';
@@ -381,7 +383,9 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
 
     if (isDeclarationsStepVisible({
       declarationsSectionVisible: config?.declarationsSectionVisible !== false,
-      declarations: config?.declarations && config.declarations.length > 0 ? config.declarations : null,
+      declarations: config?.declarations && config.declarations.length > 0
+        ? config.declarations.filter(d => !declarationCoveredByPolicyConsent(d))
+        : null,
       otpOnDeclarations: (config?.requireOtp ?? true) && otpVisible && otpLandsOnDeclarations,
       captchaOnDeclarations: effectiveRequireCaptcha,
     })) {
@@ -625,15 +629,14 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           fieldKey: declFieldKey(d.label, idx),
           label: d.label,
           required: isEffectiveRequired(d),
-          visible: isItemVisible(d),
+          // Covered by the consent tick box above the final button.
+          visible: isItemVisible(d) && !declarationCoveredByPolicyConsent(d),
         }))
         .filter(d => d.visible);
     }
     // Hardcoded fallback
     return [
-      { fieldKey: 'termsAccepted', label: 'Terms & Conditions', required: true },
-      { fieldKey: 'privacyAccepted', label: 'Privacy Policy', required: true },
-      { fieldKey: 'dataProtectionAccepted', label: 'Data Protection Notice', required: true },
+      { fieldKey: declFieldKey('I agree to the Data Protection Notice', 2), label: 'Data Protection Notice', required: true },
     ];
   }, [config]);
 
@@ -687,7 +690,12 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
           );
         }
-        return validateStep(3, verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE);
+        return validateDeclarations(
+          effectiveDeclarations,
+          requireOtp,
+          effectiveRequireCaptcha,
+          verificationCodeSent ? codeRequiredMessage : EMAIL_VERIFICATION_REQUIRED_MESSAGE,
+        );
       }
       case 'documents':
         // Validate required document types
@@ -1029,6 +1037,18 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     }
   };
 
+  // Consent to the published Terms & Conditions and Privacy Policy, asked
+  // above the final button. The review step collects it itself.
+  const [policyConsent, setPolicyConsent] = useState(false);
+  const [policyConsentError, setPolicyConsentError] = useState<string | null>(null);
+  const policyDocuments = usePolicyConsentDocuments();
+
+  const handleFinalSubmit = async () => {
+    if (policyDocuments.loading || policyDocuments.unavailable) return;
+    if (!policyConsent) { setPolicyConsentError(POLICY_CONSENT_REQUIRED_MESSAGE); return; }
+    await handleSubmit();
+  };
+
   const handleSubmit = async () => {
     const currentDynamicStep = steps[currentStep]?.type === 'dynamic' ? steps[currentStep]?.stepData : undefined;
     if (!validateScope()) return;
@@ -1364,6 +1384,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             mode="editable"
             showCompletionSummary={false}
             sections={buildReviewSections()}
+            policyConsent="registration"
             onAcknowledge={handleSubmit}
             onEdit={(idx) => {
               // Review sections follow baseSteps order; map back to the live
@@ -1629,6 +1650,16 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           {renderStep()}
         </div>
 
+        {isLastStep && steps[currentStep]?.type !== 'review' && (
+          <PolicyConsent
+            kind="registration"
+            className="mt-6 rounded-lg border bg-muted/30 p-4"
+            checked={policyConsent}
+            error={policyConsentError}
+            onCheckedChange={(v) => { setPolicyConsent(v); if (v) setPolicyConsentError(null); }}
+          />
+        )}
+
         {/* Navigation */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-6 sm:pt-8 border-t border-border mt-6 sm:mt-8">
           <Button
@@ -1650,7 +1681,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
               )}
             </Button>
           ) : steps[currentStep]?.type === 'review' ? null : (
-            <Button data-rbac="registration_management.create" onClick={handleSubmit} disabled={submitting} size="lg" className="sm:ml-auto">
+            <Button data-rbac="registration_management.create" onClick={handleFinalSubmit} disabled={submitting} size="lg" className="sm:ml-auto">
               {submitting ? (
                 <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Submitting...</>
               ) : (

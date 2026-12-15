@@ -79,6 +79,7 @@
     "verify:currency-integrity": "node scripts/verify-currency-integrity.mjs && vitest run src/test/currencyIntegrity.test.ts src/test/moneyPresentation.test.ts src/test/paymentGatewayCurrencyContract.test.ts"
   },
   "dependencies": {
+    "@ckeditor/ckeditor5-react": "^12.0.0",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
@@ -120,6 +121,7 @@
     "@tiptap/pm": "^2",
     "@tiptap/react": "^2",
     "@tiptap/starter-kit": "^2",
+    "ckeditor5": "^49.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",

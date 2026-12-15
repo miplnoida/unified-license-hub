@@ -42,6 +42,8 @@ interface Props {
   acknowledged?: boolean;
   acknowledgedAt?: string | null;
   proceedLabel?: string;
+  /** Consent asked above the final button; applicant submissions ask for it unless switched off. */
+  policyConsent?: import('@/lib/policyConsent').PolicyConsentKind | false;
 }
 
 
@@ -59,7 +61,7 @@ type ReviewFieldEntry = { label: string; value: any; type?: 'attachment' | 'disp
 
 function ReviewBuilderInner({
   templates, formProgressMap, versionIdByTemplate, mode, loading, onAcknowledge, onEdit, onEditSection,
-  splitSections = true, title, description, originalFormsData, acknowledged, acknowledgedAt, proceedLabel,
+  splitSections = true, title, description, originalFormsData, acknowledged, acknowledgedAt, proceedLabel, policyConsent = 'application',
 }: Props) {
   // Review must use the pinned form version (versionIdByTemplate) used to fill the application
   // to avoid mismatched dynamic field keys. Latest is only a fallback for legacy/no-pinned cases.
@@ -211,6 +213,7 @@ function ReviewBuilderInner({
       acknowledged={acknowledged}
       acknowledgedAt={acknowledgedAt}
       proceedLabel={proceedLabel}
+      policyConsent={policyConsent || undefined}
       onEdit={(sectionIndex, editRef) => {
         const templateIndex = editRef?.templateIndex ?? sectionIndex;
         if (editRef?.sectionId && onEditSection) {

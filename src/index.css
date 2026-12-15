@@ -146,6 +146,12 @@
   .policy-content th { @apply bg-muted font-semibold; }
   .policy-content th > p, .policy-content td > p { @apply m-0; }
   .policy-content .selectedCell { @apply bg-primary/10; }
+  .policy-content figure { @apply m-0 max-w-full overflow-x-auto; }
+  .policy-content s { @apply line-through; }
+  /* CKEditor: same text look as the public page, and room to write. */
+  .policy-ckeditor .ck-editor__editable_inline { @apply min-h-[320px] px-4 py-3; }
+  .policy-ckeditor .ck.ck-editor__editable .policy-content table,
+  .policy-ckeditor .ck-content.policy-content table { display: table; }
 
   /* Status badges */
   .status-badge {
