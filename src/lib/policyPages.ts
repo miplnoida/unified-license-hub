@@ -60,6 +60,34 @@ export function resolvePolicyLink(label: string | null | undefined, href: string
   return policyPagePathForLabel(label) ?? (href ?? '');
 }
 
+const POLICY_PHRASES: { pattern: RegExp; path: string }[] = [
+  { pattern: /privacy\s+(?:policy|notice|statement)/i, path: '/privacy-policy' },
+  { pattern: /terms\s*(?:&|and)\s*conditions?|terms\s+of\s+(?:service|use)/i, path: '/terms-and-conditions' },
+];
+
+/**
+ * The managed pages a sentence names, as clickable segments. Lets any form
+ * label such as "I agree to the Terms & Conditions" open the published page
+ * without the form author configuring an address.
+ */
+export function policyLinksInLabel(label: string | null | undefined): { text: string; url: string; newTab: true }[] {
+  const text = label ?? '';
+  const found: { text: string; url: string; newTab: true }[] = [];
+  for (const { pattern, path } of POLICY_PHRASES) {
+    const match = pattern.exec(text);
+    if (match) found.push({ text: match[0], url: path, newTab: true });
+  }
+  return found;
+}
+
+/** The two managed pages a footer must always offer, added only when no existing link opens them. */
+export function withPolicyFooterLinks<T extends { label: string; href: string }>(links: T[] | null | undefined): { label: string; href: string }[] {
+  const resolved = (links ?? []).map((l) => ({ ...l, href: resolvePolicyLink(l.label, l.href) }));
+  const missing = POLICY_PAGES.filter((page) => !resolved.some((l) => l.href === page.publicPath))
+    .map((page) => ({ label: page.label, href: page.publicPath }));
+  return [...resolved, ...missing];
+}
+
 /** Mirrors the server rule: markup, non-breaking spaces and whitespace are not content. */
 export function policyContentIsEmpty(html: string | null | undefined): boolean {
   return (html ?? '')

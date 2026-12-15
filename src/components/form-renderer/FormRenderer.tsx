@@ -1,4 +1,6 @@
 import { formatFileSize } from '@/lib/fileSize';
+import { RichLabel } from '@/components/shared/RichLabel';
+import { policyLinksInLabel } from '@/lib/policyPages';
 import { cn } from '@/lib/utils';
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { isUploadFormatMessage, rememberUploadField, reportUploadError, uploadAccept, uploadFileError, uploadMaxSizeMB, uploadRule } from '@/lib/uploadRules';
@@ -1067,7 +1069,7 @@ export function FormRenderer({
         input = (
           <div className="flex items-center gap-2">
             <Checkbox checked={val === true || val === 'true'} onCheckedChange={v => onChange(field.fieldName, v)} disabled={readOnly} />
-            <Label className="text-sm">{field.label}{required && <span className="text-destructive ml-1">*</span>}</Label>
+            <Label className="text-sm"><RichLabel label={field.label} links={policyLinksInLabel(field.label)} />{required && <span className="text-destructive ml-1">*</span>}</Label>
           </div>
         );
         break;

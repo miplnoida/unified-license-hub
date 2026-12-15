@@ -3,7 +3,7 @@ import { EmailVerificationSection } from '@/components/registration/EmailVerific
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { RichLabel } from '@/components/shared/RichLabel';
-import { resolvePolicyLink } from '@/lib/policyPages';
+import { policyLinksInLabel, resolvePolicyLink } from '@/lib/policyPages';
 import {
   BEFORE_SUBMISSION_PLACEMENT,
   shouldRenderEmailVerification,
@@ -165,7 +165,7 @@ export function DeclarationsStep({
               const links =
                 decl.linkLabel && validUrl
                   ? [{ text: decl.linkLabel, url: linkUrl, newTab: true }]
-                  : undefined;
+                  : policyLinksInLabel(decl.label);
 
               return (
                 <div key={idx} className="flex items-start gap-3 rounded-lg border border-border p-4">

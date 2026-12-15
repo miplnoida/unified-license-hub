@@ -4,6 +4,8 @@ import { Input } from '@/components/ui/input';
 import { EmailFieldControl } from '@/components/forms/EmailFieldControl';
 import { EMAIL_FIELD_SETTINGS_OFF, resolveEmailFieldSettings } from '@/lib/emailFieldConfig';
 import { Label } from '@/components/ui/label';
+import { RichLabel } from '@/components/shared/RichLabel';
+import { policyLinksInLabel } from '@/lib/policyPages';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent } from '@/components/ui/card';
@@ -659,7 +661,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
             disabled={readOnly}
           />
           <Label className="text-sm">
-            {field.label}
+            <RichLabel label={field.label} links={policyLinksInLabel(field.label)} />
             {field.required && <span className="text-destructive ml-1">*</span>}
           </Label>
         </div>
