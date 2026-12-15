@@ -1,5 +1,7 @@
 import { paymentStatusText } from '@/lib/paymentStatusDisplay';
 import { formatBaseMoney, formatRecordMoney } from '@/lib/money';
+import { paymentStats } from '@/lib/paymentStats';
+import { useGovernedCurrencies } from '@/hooks/useGovernedCurrencies';
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -95,6 +97,8 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'o
 
 export default function PaymentHistory() {
   const { user } = useAuth();
+  // Re-draws the totals once the currency symbols and base currency are known.
+  useGovernedCurrencies();
   const portalContext = useEffectivePortalContext();
   const { resolvedLicenseeId } = usePpoc();
   const navigate = useNavigate();
@@ -329,9 +333,7 @@ export default function PaymentHistory() {
     setReceiptDialogOpen(true);
   };
 
-  const totalCollected = payments.filter(p => p.status === 'completed').reduce((s, p) => s + Number(p.amount), 0);
-  const totalPending = payments.filter(p => p.status === 'pending').reduce((s, p) => s + Number(p.amount), 0);
-  const totalRefunded = refunds.filter(r => r.status === 'processed' || r.status === 'approved').reduce((s, r) => s + Number(r.amount), 0);
+  const stats = paymentStats(payments, refunds);
 
   const paymentRefunds = selectedPayment ? refunds.filter(r => r.payment_id === selectedPayment.id) : [];
 
@@ -348,15 +350,15 @@ export default function PaymentHistory() {
           </CardContent></Card>
           <Card><CardContent className="pt-6 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-green-500/10"><CheckCircle className="h-5 w-5 text-green-600" /></div>
-            <div><p className="text-2xl font-bold">{formatBaseMoney(totalCollected)}</p><p className="text-sm text-muted-foreground">Collected</p></div>
+            <div><p className="text-2xl font-bold">{stats.collected}</p><p className="text-sm text-muted-foreground">Collected</p></div>
           </CardContent></Card>
           <Card><CardContent className="pt-6 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-yellow-500/10"><Clock className="h-5 w-5 text-yellow-600" /></div>
-            <div><p className="text-2xl font-bold">{formatBaseMoney(totalPending)}</p><p className="text-sm text-muted-foreground">Pending</p></div>
+            <div><p className="text-2xl font-bold">{stats.pending}</p><p className="text-sm text-muted-foreground">Pending</p></div>
           </CardContent></Card>
           <Card><CardContent className="pt-6 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-red-500/10"><RotateCcw className="h-5 w-5 text-red-600" /></div>
-            <div><p className="text-2xl font-bold">{formatBaseMoney(totalRefunded)}</p><p className="text-sm text-muted-foreground">Refunded</p></div>
+            <div><p className="text-2xl font-bold">{stats.refunded}</p><p className="text-sm text-muted-foreground">Refunded</p></div>
           </CardContent></Card>
         </div>
         ) : (
@@ -371,7 +373,7 @@ export default function PaymentHistory() {
           <Card><CardContent className="pt-6 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-green-500/10"><CheckCircle className="h-5 w-5 text-green-600" /></div>
             <div>
-              <p className="text-2xl font-bold">{formatBaseMoney(totalCollected)}</p>
+              <p className="text-2xl font-bold">{stats.collected}</p>
               <p className="text-sm text-muted-foreground">Total Paid</p>
             </div>
           </CardContent></Card>

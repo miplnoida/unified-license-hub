@@ -48,3 +48,4 @@
 
 - A Download action for a stored or generated document saves through `saveBlobAs` (`accessCheckedFile.ts`), which hands the bytes over as a generic file under the real name; never `window.open` or a typed blob link — so Download saves the file instead of showing it in a tab.
 - Application-template saves require all three taxonomy selections through `formMetadataValidation`, even with no fields; FormBuilder normalizes legacy `internal` to `internal_license_action` so older edit/create links cannot omit selectors. This is a screen-only rule; the separate generic registration-configuration designer stays unchanged.
+- Payments page card totals come only from `paymentStats.ts` (per currency, never summed across currencies; empty group = zero), and the monetary configuration query is enabled and keyed by signed-in user — so totals never show "—" because the currency was asked for before sign-in.

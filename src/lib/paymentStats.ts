@@ -1,0 +1,30 @@
+/**
+ * Totals for the Payments page cards. Display only: it decides nothing about a payment.
+ * Each total is kept per currency (amounts in different currencies are never added
+ * together), and a group with nothing in it reads as zero, not as "unavailable".
+ */
+import { baseCurrency, formatMoney, formatTotalsByCurrency } from '@/lib/money';
+
+interface AmountRow { status?: string | null; amount: unknown; currency?: unknown }
+
+const COLLECTED = ['completed', 'success', 'paid', 'verified'];
+/** Started or declared, but not yet settled: includes payments waiting for Finance. */
+const PENDING = ['pending', 'pending_verification', 'processing', 'initiated'];
+const REFUNDED = ['processed', 'approved'];
+
+function total(rows: AmountRow[], statuses: string[]): string {
+  const matching = rows.filter((r) => statuses.includes((r.status || '').toLowerCase()));
+  if (matching.length === 0) {
+    const base = baseCurrency();
+    return base ? formatMoney(0, base, { showCode: false }) : '0.00';
+  }
+  return formatTotalsByCurrency(matching, { showCode: false });
+}
+
+export function paymentStats(payments: AmountRow[], refunds: AmountRow[]) {
+  return {
+    collected: total(payments, COLLECTED),
+    pending: total(payments, PENDING),
+    refunded: total(refunds, REFUNDED),
+  };
+}

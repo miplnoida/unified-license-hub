@@ -11,6 +11,7 @@
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import { primeConfiguredCurrencies, primeCurrencyRegistry, type CurrencyMasterRow } from '@/lib/money';
 
 interface ResolvedMonetaryConfig {
@@ -36,8 +37,12 @@ export function useCurrencyMaster() {
 }
 
 export function useMonetaryConfig() {
+  // Only signed-in users may read the configuration. Keyed by user so it is
+  // asked again after sign-in instead of keeping the signed-out refusal.
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['monetary_config_resolved'],
+    queryKey: ['monetary_config_resolved', user?.id ?? null],
+    enabled: !!user,
     staleTime: 300_000,
     queryFn: async () => {
       const { data, error } = await (supabase as unknown as {
