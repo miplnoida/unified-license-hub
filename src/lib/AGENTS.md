@@ -47,3 +47,4 @@
 - Any form label or footer that names the Privacy Policy or Terms & Conditions links to the managed public page through `policyLinksInLabel` / `withPolicyFooterLinks` (`policyPages.ts`); never hard-code policy text or addresses in a screen — so a publish is reflected everywhere at once.
 
 - A Download action for a stored or generated document saves through `saveBlobAs` (`accessCheckedFile.ts`), which hands the bytes over as a generic file under the real name; never `window.open` or a typed blob link — so Download saves the file instead of showing it in a tab.
+- Application-template saves require all three taxonomy selections through `formMetadataValidation`, even with no fields; FormBuilder normalizes legacy `internal` to `internal_license_action` so older edit/create links cannot omit selectors. This is a screen-only rule; the separate generic registration-configuration designer stays unchanged.

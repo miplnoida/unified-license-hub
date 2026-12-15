@@ -154,7 +154,7 @@ describe('Form Builder requires at least one field', () => {
 describe('Form Builder required taxonomy feedback', () => {
   beforeEach(() => { state.perms = ['form_management.edit']; });
 
-  it.each(['pre_license', 'post_license', 'returns', 'internal_license_action'])('prevents name-only %s creation', type => {
+  it.each(['pre_license', 'post_license', 'returns', 'internal_license_action', 'internal', 'fit_and_proper'])('prevents name-only %s creation', type => {
     render(<MemoryRouter initialEntries={[`/admin/forms/create?type=${type}`]}><FormBuilder /></MemoryRouter>);
     fireEvent.change(screen.getByRole('textbox', { name: /Form Name/ }), { target: { value: 'Licence application' } });
     fireEvent.click(screen.getByText('Text Input'));
@@ -162,6 +162,19 @@ describe('Form Builder required taxonomy feedback', () => {
     expect(screen.getByText('Please select a sector.')).toBeInTheDocument();
     expect(screen.getByText('Please select a sub-sector.')).toBeInTheDocument();
     expect(screen.getByText('Please select a category.')).toBeInTheDocument();
+    expect(state.save).not.toHaveBeenCalled();
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it('shows all missing selections even when no fields have been added', () => {
+    open();
+    fireEvent.change(screen.getByRole('textbox', { name: /Form Name/ }), { target: { value: 'Licence application' } });
+    fireEvent.click(saveBtn());
+    expect(screen.getByText('Please select a sector.')).toBeInTheDocument();
+    expect(screen.getByText('Please select a sub-sector.')).toBeInTheDocument();
+    expect(screen.getByText('Please select a category.')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Please add at least one field');
+    expect(screen.getByRole('combobox', { name: /^Sector/ })).toHaveFocus();
     expect(state.save).not.toHaveBeenCalled();
     expect(supabase.from).not.toHaveBeenCalled();
   });

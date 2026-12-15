@@ -143,7 +143,10 @@ function isValidSnapshotSections(snapshot: unknown): snapshot is FormSection[] {
 export default function FormBuilder() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const formType = searchParams.get('type') || 'pre_license';
+  // The list merged the legacy internal type into licence-action forms; old
+  // creation links must use the same required taxonomy rather than bypass it.
+  const requestedFormType = searchParams.get('type') || 'pre_license';
+  const formType = requestedFormType === 'internal' ? 'internal_license_action' : requestedFormType;
   const editId = searchParams.get('id');
   // Backend contract ("Manage form templates" RLS): every template write,
   // including inserts, requires super admin or scoped form_management.edit.
@@ -486,11 +489,9 @@ export default function FormBuilder() {
 
   const handleSave = async () => {
     if (!canSave) return;
-    if (!hasFields) {
-      setShowEmptyFieldError(true);
-      return;
-    }
-    if (!validateMetadata()) return;
+    const metadataValid = validateMetadata();
+    setShowEmptyFieldError(!hasFields);
+    if (!metadataValid || !hasFields) return;
     setIsSaving(true);
     try {
       const sectorName = dbSectors.find(s => s.id === selectedSector)?.name || '';

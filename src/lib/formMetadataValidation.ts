@@ -16,12 +16,13 @@ export type FormMetadata = {
   category_id?: string | null;
 };
 
-// Internal forms have no taxonomy selectors. Every form that offers them must
-// select all three; service remains optional.
+// Every application-template type, including the legacy internal alias, must
+// select all three; service remains optional. Registration settings use their
+// separate designer and do not call this application-template save guard.
 export function formMetadataErrors(metadata: FormMetadata, checkName = true): FormMetadataErrors {
   const errors: FormMetadataErrors = {};
   const results = [];
-  if (metadata.form_type !== 'internal') results.push(taxonomySchema.safeParse({
+  results.push(taxonomySchema.safeParse({
     sector_id: metadata.sector_id ?? '',
     sub_sector_id: metadata.sub_sector_id ?? '',
     category_id: metadata.category_id ?? '',
