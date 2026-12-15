@@ -46,7 +46,7 @@ import { evaluateCondition, isFieldRequired, isFieldVisible } from '@/lib/formFi
 import { useExternalPortalAccess } from '@/hooks/useExternalPortalAccess';
 import { useIsInternal } from '@/hooks/useUserPermissions';
 import type { PortalArea, PortalCapability } from '@/lib/portalAccess';
-import { seriesColumn, seriesStarterRows, tableAnswerIssues } from '@/lib/tableAnswers';
+import { requiredTableColumnIds, seriesColumn, seriesStarterRows, tableAnswerIssues } from '@/lib/tableAnswers';
 import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
@@ -1226,7 +1226,12 @@ export function FormRenderer({
               <thead>
                 <tr className="bg-muted">
                   {(field.tableColumns || []).map(col => (
-                    <th key={col.id} className="p-2 text-left text-xs font-medium border-b">{col.label}</th>
+                    <th key={col.id} className="p-2 text-left text-xs font-medium border-b">
+                      {col.label}
+                      {col.type === 'date' && !readOnly && isFieldRequired(field, formData, allFields)
+                        && requiredTableColumnIds(field.tableColumns || [], true).includes(col.id)
+                        && <span className="text-destructive ml-1" aria-hidden="true">*</span>}
+                    </th>
                   ))}
                   {!readOnly && <th className="w-10 border-b" />}
                 </tr>

@@ -5,3 +5,5 @@
 - Table validation highlighting is keyed to the exact cell error, never the first cell or whole row; valid cells remain unmarked and correction clears its own highlight.
 
 - Table edits only clear existing validation errors; new cell errors are reported by explicit Next/Submit attempts, never by typing in another cell, to avoid flooding incomplete tables.
+
+- Which table cells a started row must fill comes only from `requiredTableColumnIds` (`tableAnswers.ts`): every value column in a period-series table, date columns in any other mandatory table; the header asterisk and the Next/Submit check both read it — so the marker and the rule cannot disagree.

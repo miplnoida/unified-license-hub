@@ -84,10 +84,30 @@ export function tableAnswerError(label: string, value: unknown, columns: SeriesT
   return required ? requiredTableError(label, value, columns.map((c) => c.id)) : null;
 }
 
+export const TABLE_DATE_FORMAT = 'yyyy-mm-dd';
+
+/**
+ * Columns that must be filled in every started row. In a period-series table that
+ * is every value column; in any other mandatory table it is the date columns.
+ */
+export function requiredTableColumnIds(columns: SeriesTableColumn[], required: boolean): string[] {
+  const period = seriesColumn(columns);
+  if (period) return columns.filter(c => c.id !== period.id).map(c => c.id);
+  return required ? columns.filter(c => c.type === 'date').map(c => c.id) : [];
+}
+
 /** Keep structural table errors, but identify every missing period-series cell separately. */
 export function tableAnswerIssues(label: string, value: unknown, columns: SeriesTableColumn[], required: boolean): Array<{ row: number | null; columnId: string | null; label: string; message: string }> {
   const error = tableAnswerError(label, value, columns, required);
-  if (!error) return [];
+  if (!error) {
+    // A mandatory table's date cells: a row the applicant has started needs its date.
+    const dateIds = requiredTableColumnIds(columns, required);
+    if (dateIds.length === 0 || !Array.isArray(value)) return [];
+    const ids = columns.map(c => c.id);
+    return value.flatMap((row, index) => tableRowIsBlank(row, ids) ? [] : columns
+      .filter(c => dateIds.includes(c.id) && cellIsBlank(row?.[c.id]))
+      .map(c => ({ row: index, columnId: c.id, label: `${label} → ${c.label}`, message: `${c.label} is required. Enter a date as ${TABLE_DATE_FORMAT}.` })));
+  }
   const period = seriesColumn(columns);
   const rows = Array.isArray(value) ? value : [];
   // Missing/duplicate periods and untouched tables retain their existing guidance.
