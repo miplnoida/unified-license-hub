@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { paymentStats } from '@/lib/paymentStats';
+import { paymentStats as rawStats } from '@/lib/paymentStats';
 import { primeConfiguredCurrencies, resetConfiguredCurrencies } from '@/lib/money';
+
+const plain = (t: string) => t.replace(/\u00a0/g, ' ');
+const paymentStats = (...args: Parameters<typeof rawStats>) => {
+  const s = rawStats(...args);
+  return { collected: plain(s.collected), pending: plain(s.pending), refunded: plain(s.refunded) };
+};
 
 const payments = [
   { status: 'completed', amount: 100, currency: 'XCD' },
@@ -24,6 +30,10 @@ describe('payment page totals', () => {
   it('counts payments waiting for Finance as pending and ignores cancelled ones', () => {
     expect(paymentStats(payments, []).pending).toContain('35.00');
     expect(paymentStats(payments, []).collected).not.toContain('999');
+  });
+
+  it('lets a mixed total wrap only between amounts', () => {
+    expect(rawStats(payments, []).collected).toBe('USD\u00a020.00\u00a0+ XCD\u00a0150.50');
   });
 
   it('never adds different currencies together', () => {

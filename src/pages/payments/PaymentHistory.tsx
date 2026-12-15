@@ -435,7 +435,7 @@ export default function PaymentHistory() {
                         return (
                         <TableRow key={p.id}>
                           <TableCell className="text-sm whitespace-nowrap">{new Date(p.created_at).toLocaleDateString()}</TableCell>
-                          <TableCell className="font-mono text-sm">{appNo || <span className="text-muted-foreground italic">Not linked</span>}</TableCell>
+                          <TableCell className="font-mono text-sm whitespace-nowrap">{appNo || <span className="text-muted-foreground italic">Not linked</span>}</TableCell>
                           <TableCell>
                             {category ? (
                               <Badge variant={category === 'post_license' ? 'default' : 'secondary'} className="text-xs whitespace-nowrap">
@@ -443,9 +443,9 @@ export default function PaymentHistory() {
                               </Badge>
                             ) : <span className="text-muted-foreground text-xs">—</span>}
                           </TableCell>
-                          <TableCell className="text-sm">{getApplicantName(p)}</TableCell>
-                          <TableCell className="text-sm">{p.application?.license_type || '-'}</TableCell>
-                          <TableCell className="text-sm">{getSectorCategory(p)}</TableCell>
+                          <TableCell className="text-sm min-w-[200px]">{getApplicantName(p)}</TableCell>
+                          <TableCell className="text-sm min-w-[320px]">{p.application?.license_type || '-'}</TableCell>
+                          <TableCell className="text-sm min-w-[220px]">{getSectorCategory(p)}</TableCell>
                           <TableCell className="font-mono whitespace-nowrap">{formatRecordMoney(p.amount, p.currency)}</TableCell>
                           <TableCell>
                             <Badge variant={statusVariant[p.status] || 'outline'} className="whitespace-nowrap">{paymentStatusText(p.status)}</Badge>
@@ -459,8 +459,8 @@ export default function PaymentHistory() {
                               </div>
                             )}
                           </TableCell>
-                          <TableCell className="text-sm text-muted-foreground capitalize">{p.payment_method?.replace('_', ' ') || '—'}</TableCell>
-                          <TableCell className="text-sm font-mono">{p.transaction_ref || '—'}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground capitalize whitespace-nowrap">{p.payment_method?.replace('_', ' ') || '—'}</TableCell>
+                          <TableCell className="text-sm font-mono whitespace-nowrap">{p.transaction_ref || '—'}</TableCell>
                           <TableCell className="text-right whitespace-nowrap">
                             <RowActionsMenu actions={[
                               { label: isAdmin ? 'Verify' : 'View', icon: isAdmin ? ShieldCheck : Eye, onClick: () => openDetailDialog(p) },

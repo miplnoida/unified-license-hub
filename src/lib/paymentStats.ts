@@ -12,13 +12,16 @@ const COLLECTED = ['completed', 'success', 'paid', 'verified'];
 const PENDING = ['pending', 'pending_verification', 'processing', 'initiated'];
 const REFUNDED = ['processed', 'approved'];
 
+/** Keeps each amount on one line; a mixed total may only wrap between amounts. */
+const unbroken = (text: string) => text.split(' + ').map((part) => part.replace(/ /g, '\u00a0')).join('\u00a0+ ');
+
 function total(rows: AmountRow[], statuses: string[]): string {
   const matching = rows.filter((r) => statuses.includes((r.status || '').toLowerCase()));
   if (matching.length === 0) {
     const base = baseCurrency();
-    return base ? formatMoney(0, base, { showCode: false }) : '0.00';
+    return base ? unbroken(formatMoney(0, base, { showCode: false })) : '0.00';
   }
-  return formatTotalsByCurrency(matching, { showCode: false });
+  return unbroken(formatTotalsByCurrency(matching, { showCode: false }));
 }
 
 export function paymentStats(payments: AmountRow[], refunds: AmountRow[]) {
