@@ -1,4 +1,5 @@
 import { negativeNumberError, identifierSignError } from '@/lib/numberSign';
+import { personNameError } from '@/lib/personName';
 import { registrationTextError, isValidEmailFormat } from '@/lib/registrationFieldLimits';
 import { phoneError, phoneCountryKey, resolvePhoneCountry, passwordError } from '@/lib/registrationCredentials';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
@@ -525,6 +526,8 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           if (['text', 'textarea', 'phone', 'email', 'password', 'confirm_password'].includes(field.type)) {
             const limitErr = registrationTextError(field, val);
             if (limitErr) { errs[effectiveName] = limitErr; continue; }
+            const nameErr = personNameError(field, val);
+            if (nameErr) { errs[effectiveName] = nameErr; continue; }
           }
 
           if (val && typeof val !== 'object' && field.validation) {

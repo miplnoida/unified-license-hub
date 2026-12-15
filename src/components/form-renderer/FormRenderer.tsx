@@ -51,7 +51,7 @@ import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
-import { personNameError } from '@/lib/personName';
+import { personNameError, personNameInputAllowed } from '@/lib/personName';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
@@ -986,7 +986,10 @@ export function FormRenderer({
           );
           break;
         }
-        input = <Input type={field.type === 'email' ? 'email' : 'text'} maxLength={registrationMaxLength(field)} onBlur={() => markLeft(field.fieldName)} value={val} onChange={e => onChange(field.fieldName, isIdentifierTextField(field) ? stripLeadingMinus(e.target.value) : e.target.value)} placeholder={field.placeholder} disabled={readOnly} />;
+        input = <Input type={field.type === 'email' ? 'email' : 'text'} maxLength={registrationMaxLength(field)} onBlur={() => markLeft(field.fieldName)} value={val} onChange={e => {
+          if (!personNameInputAllowed(field, e.target.value)) return;
+          onChange(field.fieldName, isIdentifierTextField(field) ? stripLeadingMinus(e.target.value) : e.target.value);
+        }} placeholder={field.placeholder} disabled={readOnly} />;
         break;
       }
 
@@ -1405,6 +1408,7 @@ export function FormRenderer({
                             title={col.type === 'text' ? col.validation?.patternMessage : undefined}
                             onChange={e => {
                               const val = e.target.value;
+                              if (!personNameInputAllowed(col, val)) return;
                               if (col.type === 'number' && val.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
                               if (col.type === 'number' && val.trim().startsWith('-') && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) return;
                               if (col.type === 'text' && val && col.validation?.pattern) {

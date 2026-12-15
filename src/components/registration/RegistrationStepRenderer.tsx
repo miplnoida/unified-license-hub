@@ -1,4 +1,5 @@
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
+import { personNameInputAllowed } from '@/lib/personName';
 import { isUploadFormatMessage, reportUploadError, uploadAccept, uploadFileError, uploadRule } from '@/lib/uploadRules';
 import { Input } from '@/components/ui/input';
 import { EmailFieldControl } from '@/components/forms/EmailFieldControl';
@@ -382,6 +383,7 @@ function useDynamicOptions(field: RegField, allData: Record<string, unknown>) {
 
 function InteractiveField({ field, value, error, onChange, onBlur, readOnly, allData, allFields, uploadCtx, suppressEmailVerification }: FieldProps) {
   const handleChange = (val: unknown) => {
+    if (typeof val === 'string' && !personNameInputAllowed(field, val)) return;
     onChange(field.fieldName, val);
 
     // Clear dependent fields when parent changes

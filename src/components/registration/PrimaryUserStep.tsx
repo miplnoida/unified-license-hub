@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { personNameInputAllowed } from '@/lib/personName';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Lock, CheckCircle2, XCircle, Loader2, Mail, Phone, User } from 'lucide-react';
@@ -88,7 +89,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               id="firstName"
               maxLength={75}
               value={form.firstName}
-              onChange={e => setField('firstName', e.target.value)}
+              onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'First name' }, e.target.value)) setField('firstName', e.target.value); }}
               placeholder="Enter first name"
               className={errors.firstName ? 'border-destructive' : ''}
             />
@@ -100,7 +101,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               id="lastName"
               maxLength={75}
               value={form.lastName}
-              onChange={e => setField('lastName', e.target.value)}
+              onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'Last name' }, e.target.value)) setField('lastName', e.target.value); }}
               placeholder="Enter last name"
               className={errors.lastName ? 'border-destructive' : ''}
             />

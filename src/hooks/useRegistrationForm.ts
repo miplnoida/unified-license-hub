@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { personNameError } from '@/lib/personName';
 import { phoneError, resolvePhoneCountry } from '@/lib/registrationCredentials';
 import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 import type { AddressData } from '@/components/registration/AddressSection';
@@ -216,6 +217,10 @@ export function useRegistrationForm(options?: { updateMode?: boolean }) {
     } else if (step === 1) {
       if (!form.firstName.trim()) errs.firstName = 'First name is required';
       if (!form.lastName.trim()) errs.lastName = 'Last name is required';
+      for (const key of ['firstName', 'lastName'] as const) {
+        const issue = personNameError({ type: 'text', label: key === 'firstName' ? 'First name' : 'Last name' }, form[key]);
+        if (issue) errs[key] = issue;
+      }
       if (!form.telephone.trim()) {
         errs.telephone = 'Telephone is required';
       } else {

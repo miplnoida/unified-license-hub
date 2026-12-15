@@ -2,12 +2,14 @@
  * Name-of-a-person answers (authorised officer, signatory, director …).
  *
  * A field counts as a person's name when it is a single-line text box whose
- * label or field name says "name" together with a role only a person holds.
+ * label or field name identifies a personal name (Full/First/Last name or a
+ * name together with a role only a person holds). This includes table columns.
  * Company or product names (legal name, branch name, shareholder, holder,
  * service provider …) are deliberately left out: they may contain digits and
  * punctuation.
  *
- * Screen check only, applied on Next / Submit; saved answers are not rewritten.
+ * Screen check only: input restrictions plus Next / Submit validation;
+ * saved answers are not rewritten.
  */
 type NameField = { type?: string; label?: string; fieldName?: string };
 
@@ -23,7 +25,13 @@ export function isPersonNameField(field: NameField): boolean {
   if (field.type !== 'text') return false;
   const text = `${field.label || ''} ${field.fieldName || ''}`.replace(/_/g, ' ').toLowerCase();
   if (!/\bname\b/.test(text) || text.length > 80) return false;
-  return PERSON_ROLE.test(text) && !NOT_A_PERSON.test(text);
+  return !NOT_A_PERSON.test(text) && (PERSON_ROLE.test(text) || /\b(full|first|middle|last|given|family|sur)\s*name\b/.test(text) || text.trim() === 'name');
+}
+
+/** Refuse signs and symbols-only input without rewriting the applicant's text. */
+export function personNameInputAllowed(field: NameField, value: string): boolean {
+  if (!isPersonNameField(field) || !value.trim()) return true;
+  return /^[\p{L}\p{M} '’.-]+$/u.test(value) && /\p{L}/u.test(value);
 }
 
 /** Message for a typed answer that is not a person's name, or null. */

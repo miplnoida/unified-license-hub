@@ -16,6 +16,23 @@ const field = (id: string, label: string, type: RegField['type']): RegField => (
 });
 
 describe('designer-built registration password fields', () => {
+  it('refuses symbols in Full name but leaves non-name text unchanged', () => {
+    const change = vi.fn();
+    const step: RegStep = {
+      id: 'names', title: 'Officers', rows: [
+        { id: 'r1', columns: [{ span: 12, field: field('full_name', 'Full name', 'text') }] },
+        { id: 'r2', columns: [{ span: 12, field: field('position', 'Position', 'text') }] },
+      ],
+    };
+    const view = render(<RegistrationStepRenderer step={step} data={{ full_name: '', position: '' }} errors={{}} onChange={change} />);
+    const inputs = view.container.querySelectorAll('input');
+    fireEvent.change(inputs[0], { target: { value: '++++ -----' } });
+    expect(change).not.toHaveBeenCalled();
+    fireEvent.change(inputs[0], { target: { value: 'Marie Charles' } });
+    expect(change).toHaveBeenCalledWith('full_name', 'Marie Charles');
+    fireEvent.change(inputs[1], { target: { value: 'Director + Secretary' } });
+    expect(change).toHaveBeenCalledWith('position', 'Director + Secretary');
+  });
   it('give Password and Confirm Password their own show/hide button', () => {
     const step: RegStep = {
       id: 'contact',

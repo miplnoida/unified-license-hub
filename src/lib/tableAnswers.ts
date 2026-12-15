@@ -3,6 +3,8 @@
  * This is a screen check only; the server's mandatory-item list
  * (`form_missing_required_items`) still treats any added row as an answer.
  */
+import { personNameError } from './personName';
+
 function cellIsBlank(v: unknown): boolean {
   if (v === undefined || v === null) return true;
   if (typeof v === 'string') return v.trim() === '';
@@ -97,7 +99,7 @@ export function requiredTableColumnIds(columns: SeriesTableColumn[], required: b
 }
 
 /** Keep structural table errors, but identify every missing period-series cell separately. */
-export function tableAnswerIssues(label: string, value: unknown, columns: SeriesTableColumn[], required: boolean): Array<{ row: number | null; columnId: string | null; label: string; message: string }> {
+function tableCompletenessIssues(label: string, value: unknown, columns: SeriesTableColumn[], required: boolean): Array<{ row: number | null; columnId: string | null; label: string; message: string }> {
   const error = tableAnswerError(label, value, columns, required);
   if (!error) {
     // A mandatory table's date cells: a row the applicant has started needs its date.
@@ -120,4 +122,17 @@ export function tableAnswerIssues(label: string, value: unknown, columns: Series
     if (issues.length) return issues;
   }
   return [{ row: null, columnId: null, label, message: error }];
+}
+
+/** Completeness and person-name checks share cell keys for submit and correction. */
+export function tableAnswerIssues(label: string, value: unknown, columns: SeriesTableColumn[], required: boolean): Array<{ row: number | null; columnId: string | null; label: string; message: string }> {
+  const issues = tableCompletenessIssues(label, value, columns, required);
+  if (!Array.isArray(value)) return issues;
+  for (const [index, row] of value.entries()) {
+    for (const column of columns) {
+      const message = personNameError(column, row?.[column.id]);
+      if (message) issues.push({ row: index, columnId: column.id, label: `${label} → ${column.label}`, message });
+    }
+  }
+  return issues;
 }

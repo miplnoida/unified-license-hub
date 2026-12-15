@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { personNameInputAllowed } from '@/lib/personName';
 import { CountryTelephoneInput } from './CountryTelephoneInput';
 import { Label } from '@/components/ui/label';
 import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
@@ -27,7 +28,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, telephoneCo
             id="firstName"
             maxLength={75}
             value={firstName}
-            onChange={e => onChange('firstName', e.target.value)}
+            onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'First name' }, e.target.value)) onChange('firstName', e.target.value); }}
             placeholder="Enter first name"
             className={errors.firstName ? 'border-destructive' : ''}
           />
@@ -39,7 +40,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, telephoneCo
             id="lastName"
             maxLength={75}
             value={lastName}
-            onChange={e => onChange('lastName', e.target.value)}
+            onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'Last name' }, e.target.value)) onChange('lastName', e.target.value); }}
             placeholder="Enter last name"
             className={errors.lastName ? 'border-destructive' : ''}
           />
