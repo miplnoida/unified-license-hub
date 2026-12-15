@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { EmailFieldControl } from '@/components/forms/EmailFieldControl';
 import { EMAIL_FIELD_SETTINGS_OFF, resolveEmailFieldSettings } from '@/lib/emailFieldConfig';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import { RichLabel } from '@/components/shared/RichLabel';
 import { policyLinksInLabel } from '@/lib/policyPages';
 import { Textarea } from '@/components/ui/textarea';
@@ -485,16 +486,28 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
     case 'text':
     case 'password':
     case 'confirm_password':
-      input = (
-        <Input
-          type={effectiveType === 'email' ? 'email' : (effectiveType === 'password' || effectiveType === 'confirm_password') ? 'password' : 'text'}
+      input = (effectiveType === 'password' || effectiveType === 'confirm_password') ? (
+        <PasswordInput
           maxLength={registrationMaxLength({ ...field, type: effectiveType })}
           value={strValue}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}
           placeholder={field.placeholder}
           disabled={readOnly}
-          autoComplete={(effectiveType === 'password' || effectiveType === 'confirm_password') ? 'new-password' : undefined}
+          autoComplete="new-password"
+          aria-label={field.label}
+          aria-invalid={!!error}
+          className={error ? 'border-destructive' : ''}
+        />
+      ) : (
+        <Input
+          type={effectiveType === 'email' ? 'email' : 'text'}
+          maxLength={registrationMaxLength({ ...field, type: effectiveType })}
+          value={strValue}
+          onChange={e => handleChange(e.target.value)}
+          onBlur={e => handleBlur(e.target.value)}
+          placeholder={field.placeholder}
+          disabled={readOnly}
           aria-invalid={!!error || (effectiveType === 'email' && !!typingNote)}
           className={error || (effectiveType === 'email' && typingNote) ? 'border-destructive' : ''}
         />
