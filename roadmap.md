@@ -1,5 +1,10 @@
 # Roadmap
 
+## Registration submission direct download — 2026-12-15
+- [x] Replace the shared submission receipt Print fallback with a direct PDF copy; preserve submission records.
+- [x] Audit acknowledgement download paths and make existing authorized PDF Download save directly; deliberate Print actions stay unchanged.
+- [x] Actual success-page Download passed on desktop/mobile with synthetic display state, no print/new tab/navigation. Downloaded PDF rendered and inspected; 11 tests passed; build OK. Evidence: `.lovable/reviews/files/registration-submission-download-2026-12-15.md`. Full registration submission and signed-in stored-PDF journey not exercised; no real records changed.
+
 ## Form creation required selections — 2026-12-15
 - [x] Require Sector, Sub-sector and Category on all form editors that offer them, with inline errors; share the check with browser saves and multi-sheet import.
 - [x] 45 regression tests passed; preview build OK; actual creation URL redirects signed-out visitors to Sign In. Evidence: `.lovable/reviews/forms/form-creation-taxonomy-2026-12-15.md`. No records changed.

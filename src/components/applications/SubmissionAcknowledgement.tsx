@@ -4,6 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ArrowRight, Download, LayoutDashboard } from 'lucide-react';
+import { downloadSubmissionReceipt } from '@/lib/submissionReceiptPdf';
+import { toast } from 'sonner';
 
 interface Props {
   title?: string;
@@ -19,8 +21,8 @@ interface Props {
   /** Label for the primary navigation button. */
   dashboardLabel?: string;
   /**
-   * Optional download handler. When omitted we fall back to `window.print()`
-   * so the user can still keep a copy even if no backend endpoint exists.
+   * Optional stored-document download handler. Otherwise download a PDF copy
+   * of this receipt directly; never send a Download action to Print.
    */
   onDownload?: () => void;
 }
@@ -49,8 +51,12 @@ export function SubmissionAcknowledgement({
       : formatDateTime(new Date());
 
   const handleDownload = () => {
-    if (onDownload) onDownload();
-    else if (typeof window !== 'undefined') window.print();
+    try {
+      if (onDownload) onDownload();
+      else downloadSubmissionReceipt({ title, message, referenceNumber, submittedLabel, status, nextStep });
+    } catch {
+      toast.error('The document could not be downloaded. Please try again.');
+    }
   };
 
   return (

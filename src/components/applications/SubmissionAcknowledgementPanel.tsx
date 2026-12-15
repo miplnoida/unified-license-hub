@@ -139,7 +139,7 @@ export function SubmissionAcknowledgementPanel({
         {ack?.document_path ? (
           <Button size="sm" variant="outline" disabled={download.isPending} onClick={handleDownload}>
             {download.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
-            View / Download
+            Download
           </Button>
         ) : (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -189,7 +189,7 @@ export function SubmissionAcknowledgementPanel({
             {ack?.document_path ? (
               <Button size="sm" disabled={download.isPending} onClick={handleDownload}>
                 {download.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
-                View / Download Submission Acknowledgement
+                Download Submission Acknowledgement
               </Button>
             ) : (
               <>
