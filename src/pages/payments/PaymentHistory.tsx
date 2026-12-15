@@ -10,6 +10,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Portal as TooltipPortal } from '@radix-ui/react-tooltip';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -94,6 +96,22 @@ interface Refund {
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   pending: 'outline', completed: 'default', failed: 'destructive', refunded: 'secondary',
 };
+
+// Bound long values without losing the full text on pointer or keyboard focus.
+function PaymentTableValue({ value, width = 'w-[180px]' }: { value: string; width?: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0} className={`block truncate ${width} rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}>
+          {value}
+        </span>
+      </TooltipTrigger>
+      <TooltipPortal>
+        <TooltipContent className="max-w-[320px] break-words [overflow-wrap:anywhere]">{value}</TooltipContent>
+      </TooltipPortal>
+    </Tooltip>
+  );
+}
 
 export default function PaymentHistory() {
   const { user } = useAuth();
@@ -443,9 +461,9 @@ export default function PaymentHistory() {
                               </Badge>
                             ) : <span className="text-muted-foreground text-xs">—</span>}
                           </TableCell>
-                          <TableCell className="text-sm min-w-[200px]">{getApplicantName(p)}</TableCell>
-                          <TableCell className="text-sm min-w-[320px]">{p.application?.license_type || '-'}</TableCell>
-                          <TableCell className="text-sm min-w-[220px]">{getSectorCategory(p)}</TableCell>
+                          <TableCell className="text-sm"><PaymentTableValue value={getApplicantName(p)} /></TableCell>
+                          <TableCell className="text-sm"><PaymentTableValue value={p.application?.license_type || '-'} width="w-[200px]" /></TableCell>
+                          <TableCell className="text-sm"><PaymentTableValue value={getSectorCategory(p)} /></TableCell>
                           <TableCell className="font-mono whitespace-nowrap">{formatRecordMoney(p.amount, p.currency)}</TableCell>
                           <TableCell>
                             <Badge variant={statusVariant[p.status] || 'outline'} className="whitespace-nowrap">{paymentStatusText(p.status)}</Badge>
@@ -460,7 +478,7 @@ export default function PaymentHistory() {
                             )}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground capitalize whitespace-nowrap">{p.payment_method?.replace('_', ' ') || '—'}</TableCell>
-                          <TableCell className="text-sm font-mono whitespace-nowrap">{p.transaction_ref || '—'}</TableCell>
+                          <TableCell className="text-sm font-mono"><PaymentTableValue value={p.transaction_ref || '—'} width="w-[160px]" /></TableCell>
                           <TableCell className="text-right whitespace-nowrap">
                             <RowActionsMenu actions={[
                               { label: isAdmin ? 'Verify' : 'View', icon: isAdmin ? ShieldCheck : Eye, onClick: () => openDetailDialog(p) },
