@@ -26,18 +26,18 @@ export const LICENCE_ISSUED_ENTRY_ID = 'licence-issued';
 export const LICENCE_ISSUED_LABEL = 'Licence issued';
 
 export const LICENCE_HISTORY_EMPTY_APPLICANT =
-  'Nothing else has happened on this licence yet. Renewals, changes, suspensions and other regulator decisions will be listed here.';
+  'No other actions yet.';
 export const LICENCE_HISTORY_EMPTY_STAFF =
-  'No renewal, variation, suspension or other lifecycle action has been recorded on this licence yet.';
+  'No other actions yet.';
 
 export const LICENCE_CONDITIONS_EMPTY_APPLICANT =
-  'The regulator has not attached any conditions to this licence, so there is nothing you need to do here. If a condition is added later, it will appear here with its due date.';
+  'No conditions.';
 export const LICENCE_CONDITIONS_EMPTY_STAFF =
-  'No conditions are attached to this licence. Conditions are optional and are added from the Conditions tab of the approved application.';
+  'No conditions.';
 
 /** Shown on the application's Conditions tab, where staff add conditions. */
 export const LICENCE_CONDITIONS_EMPTY_STAFF_HERE =
-  'No conditions are attached to this licence. Conditions are optional; add one here only if the approval depends on it.';
+  'No conditions.';
 
 /** Newest first, always ending with the issue of the licence when its date is known. */
 export function licenceHistoryEntries(

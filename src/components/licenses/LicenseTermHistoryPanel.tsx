@@ -72,7 +72,7 @@ export default function LicenseTermHistoryPanel({ licenseId }: { licenseId: stri
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : terms.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">No licence term has been recorded yet. The first term appears here when the licence is issued.</p>
+          <p className="py-6 text-center text-sm text-muted-foreground">No terms yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <Table>

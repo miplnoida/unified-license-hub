@@ -837,7 +837,7 @@ export default function LicenseDetail() {
                       <Badge variant="outline" className="text-xs capitalize mb-1">{a.action_type.replace(/_/g, ' ')}</Badge>
                       <p className="text-xs text-muted-foreground">{formatDateTime(a.created_at)}</p>
                       {a.issued
-                        ? <p className="text-xs">Licence {license.license_number} was granted.</p>
+                        ? null
                         : <p className="text-xs">{a.old_status} → {a.new_status}</p>}
                       {a.reason && <p className="text-xs text-muted-foreground italic mt-1">"{a.reason}"</p>}
                       {a.form_response_id && (
@@ -853,7 +853,7 @@ export default function LicenseDetail() {
                     </div>
                   ))}
                   {actions.length === 0 && (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {isInternal ? LICENCE_HISTORY_EMPTY_STAFF : LICENCE_HISTORY_EMPTY_APPLICANT}
                     </p>
                   )}
