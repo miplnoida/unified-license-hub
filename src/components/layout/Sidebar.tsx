@@ -22,6 +22,7 @@ import { prefetchRoute } from '@/lib/routePrefetch';
 import { useSubscriptionPackage } from '@/hooks/useSubscriptionPackage';
 import { canDiscoverSupervisoryNavigation, isSupervisoryNavigationPath } from '@/lib/supervisoryNavigation';
 import { isSidebarPathActive as isPathActive, isSidebarRepeatClick } from '@/lib/sidebarRouteMatch';
+import { singlePaymentNavigation } from '@/lib/paymentNavigation';
 
 
 const COLLAPSED_KEY = 'sidebar-collapsed';
@@ -396,6 +397,11 @@ export function Sidebar() {
 
 
 
+  const visibleSections = singlePaymentNavigation(navSections.map((section) => ({
+    ...section,
+    items: section.items.map(pruneItem).filter((item): item is NavItem => !!item),
+  })));
+
   // Mobile: hamburger button rendered outside sidebar
   if (isMobile) {
     return (
@@ -439,8 +445,8 @@ export function Sidebar() {
           </div>
           <ScrollArea className="sidebar-nav-scroll flex-1 px-3" ref={navRef}>
             <nav className="w-full min-w-0 py-3 space-y-5">
-              {navSections.map((section) => {
-                const visibleItems = section.items.map(pruneItem).filter((i): i is NavItem => !!i);
+              {visibleSections.map((section) => {
+                const visibleItems = section.items;
                 if (visibleItems.length === 0) return null;
                 return (
                   <div key={section.label || 'main'} className="min-w-0">
@@ -509,8 +515,8 @@ export function Sidebar() {
       {/* Navigation */}
       <ScrollArea className="sidebar-nav-scroll flex-1 px-3" ref={navRef}>
         <nav className="w-full min-w-0 py-3 space-y-5">
-          {navSections.map((section) => {
-            const visibleItems = section.items.map(pruneItem).filter((i): i is NavItem => !!i);
+          {visibleSections.map((section) => {
+            const visibleItems = section.items;
             if (visibleItems.length === 0) return null;
             return (
               <div key={section.label || 'main'} className="min-w-0">
