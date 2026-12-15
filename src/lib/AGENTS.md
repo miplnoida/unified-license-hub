@@ -45,3 +45,5 @@
 - The applicant-facing stage of an application (status wording, timeline step, 'Awaiting Submission' for a paid application not yet submitted) comes only from `applicantApplicationStage.ts`, fed by the stored status, the submission time and the server's `payment_locked` answer; staff lists use `staffStatusLabel`, and the remaining-action wording comes from `applicantCompletionLabel` — so list, dashboard, timeline and detail never disagree, and payment is never shown as submission.
 
 - Any form label or footer that names the Privacy Policy or Terms & Conditions links to the managed public page through `policyLinksInLabel` / `withPolicyFooterLinks` (`policyPages.ts`); never hard-code policy text or addresses in a screen — so a publish is reflected everywhere at once.
+
+- A Download action for a stored or generated document saves through `saveBlobAs` (`accessCheckedFile.ts`), which hands the bytes over as a generic file under the real name; never `window.open` or a typed blob link — so Download saves the file instead of showing it in a tab.

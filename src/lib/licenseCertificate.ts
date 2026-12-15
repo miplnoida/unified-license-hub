@@ -51,15 +51,8 @@ export async function downloadLicenseCertificate(opts: {
 export async function openSignedCertificateUrl(url: string, licenseNumber?: string | null) {
   try {
     const res = await fetch(url);
-    const blob = await res.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = objectUrl;
-    a.download = `license-certificate-${licenseNumber || 'certificate'}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    if (!res.ok) throw new Error('File not available');
+    saveBlobAs(await res.blob(), `license-certificate-${licenseNumber || 'certificate'}.pdf`);
   } catch {
     window.open(url, '_blank', 'noopener,noreferrer');
   }

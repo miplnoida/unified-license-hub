@@ -3,7 +3,7 @@
 // operational, but new canonical "Upload New" flows MUST use
 // `src/services/dmsIngest.ts` (dms_ingest_begin / dms_ingest_finalize).
 import { supabase } from '@/integrations/supabase/client';
-import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
+import { accessCheckedFileUrl, saveBlobAs } from '@/lib/accessCheckedFile';
 import {
   rememberUploadField, reportUploadError, uploadAccept, uploadContentError, uploadFormatError,
   type UploadKind, type UploadRule,
@@ -197,13 +197,7 @@ export async function secureDownload(filePath: string, fileName: string): Promis
   const response = await fetch(url);
   if (!response.ok) return false;
 
-  const blob = await response.blob();
-  const objectUrl = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = objectUrl;
-  a.download = fileName;
-  a.click();
-  URL.revokeObjectURL(objectUrl);
+  saveBlobAs(await response.blob(), fileName);
   return true;
 }
 
