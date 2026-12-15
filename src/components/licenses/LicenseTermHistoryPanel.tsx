@@ -6,6 +6,7 @@
  * decision that created it and its supersession state. Read-only: terms are
  * written by governed lifecycle operations only.
  */
+import { formatDateOnly } from '@/lib/datetime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -21,8 +22,7 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 function fmt(value: string | null | undefined) {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString();
+  return formatDateOnly(value, '—');
 }
 
 export default function LicenseTermHistoryPanel({ licenseId }: { licenseId: string }) {

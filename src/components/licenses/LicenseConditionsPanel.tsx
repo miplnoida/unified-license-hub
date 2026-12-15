@@ -7,6 +7,9 @@
  * never infers or applies one.
  */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { formatDateOnly } from '@/lib/datetime';
+import { LICENCE_CONDITIONS_EMPTY_APPLICANT, LICENCE_CONDITIONS_EMPTY_STAFF } from '@/lib/licenseHistory';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -50,9 +53,11 @@ function label(value: string | null | undefined) {
 
 export default function LicenseConditionsPanel({
   licenseId,
+  applicationId,
   isInternal,
 }: {
   licenseId: string;
+  applicationId?: string | null;
   isInternal: boolean;
 }) {
   const { data: conditions = [], isLoading } = useLicenseConditions(licenseId);
@@ -111,7 +116,14 @@ export default function LicenseConditionsPanel({
         {isLoading ? (
           <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : conditions.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">No conditions attached to this licence.</p>
+          <div className="space-y-3 py-4 text-sm text-muted-foreground">
+            <p>{isInternal ? LICENCE_CONDITIONS_EMPTY_STAFF : LICENCE_CONDITIONS_EMPTY_APPLICANT}</p>
+            {isInternal && applicationId && (
+              <Button asChild variant="outline" size="sm">
+                <Link to={`/applications/${applicationId}?tab=conditions`}>Add a condition</Link>
+              </Button>
+            )}
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <Table>
@@ -142,8 +154,8 @@ export default function LicenseConditionsPanel({
                         )}
                       </TableCell>
                       <TableCell className="text-sm">{c.owner_team ?? c.monitoring_owner ?? '—'}</TableCell>
-                      <TableCell className="text-sm">{c.effective_date ? new Date(c.effective_date).toLocaleDateString() : '—'}</TableCell>
-                      <TableCell className="text-sm">{c.due_date ? new Date(c.due_date).toLocaleDateString() : '—'}</TableCell>
+                      <TableCell className="text-sm">{formatDateOnly(c.effective_date, '—')}</TableCell>
+                      <TableCell className="text-sm">{formatDateOnly(c.due_date, '—')}</TableCell>
                       <TableCell className="text-sm">{c.evidence_required ? `${count} submitted` : 'Not required'}</TableCell>
                       <TableCell className="text-sm">{label(c.review_state)}</TableCell>
                       <TableCell><Badge variant={STATUS_VARIANT[c.status] ?? 'outline'}>{label(c.status)}</Badge></TableCell>

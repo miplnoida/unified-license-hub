@@ -34,6 +34,8 @@ import LicenseCurrentStepPanel from '@/components/licenses/LicenseCurrentStepPan
 import { useLicenseCase } from '@/hooks/useLicenseLifecycle';
 import LicenseTermHistoryPanel from '@/components/licenses/LicenseTermHistoryPanel';
 import LicenseConditionsPanel from '@/components/licenses/LicenseConditionsPanel';
+import { formatDateOnly, formatDateTime } from '@/lib/datetime';
+import { LICENCE_HISTORY_EMPTY_APPLICANT, LICENCE_HISTORY_EMPTY_STAFF, licenceHistoryEntries } from '@/lib/licenseHistory';
 import LicenseAdverseMatterPanel from '@/components/licenses/LicenseAdverseMatterPanel';
 import LicenseVariationPanel from '@/components/licenses/LicenseVariationPanel';
 import LicenseDecisionAppealsPanel from '@/components/licenses/LicenseDecisionAppealsPanel';
@@ -211,7 +213,7 @@ export default function LicenseDetail() {
   const todayMs = new Date().setHours(0, 0, 0, 0);
   const validUntilMs = license?.valid_until ? new Date(license.valid_until).getTime() : null;
   const graceEndsMs = validUntilMs !== null ? validUntilMs + graceDays * 86_400_000 : null;
-  const graceEndsOnLabel = graceEndsMs !== null ? new Date(graceEndsMs).toLocaleDateString() : '';
+  const graceEndsOnLabel = graceEndsMs !== null ? formatDateOnly(graceEndsMs) : '';
   const isWithinGrace = !!license && validUntilMs !== null && graceEndsMs !== null &&
     validUntilMs < todayMs && graceEndsMs >= todayMs;
   const isPastGrace = !!license && (
@@ -704,7 +706,7 @@ export default function LicenseDetail() {
               <AlertTitle>{meta.title}</AlertTitle>
               {latest && (
                 <AlertDescription className="mt-1 space-y-1 text-sm">
-                  <div>Effective: {new Date(latest.created_at).toLocaleString()}</div>
+                  <div>Effective: {formatDateTime(latest.created_at)}</div>
                   {latest.reason && <div>Justification: {latest.reason}</div>}
                 </AlertDescription>
               )}
@@ -720,9 +722,9 @@ export default function LicenseDetail() {
                 <div className="grid grid-cols-2 gap-4">
                   <div><p className="text-sm text-muted-foreground">License Number</p><p className="font-mono font-medium">{license.license_number}</p></div>
                   <div><p className="text-sm text-muted-foreground">Type</p><p className="font-medium">{formatTaxonomyLabel(license.license_type)}</p></div>
-                  <div><p className="text-sm text-muted-foreground">Issued</p><p>{new Date(license.issued_at).toLocaleDateString()}</p></div>
-                  <div><p className="text-sm text-muted-foreground">Valid From</p><p>{new Date(license.valid_from).toLocaleDateString()}</p></div>
-                  <div><p className="text-sm text-muted-foreground">Valid Until</p><p>{license.valid_until ? new Date(license.valid_until).toLocaleDateString() : 'No Expiry'}</p></div>
+                  <div><p className="text-sm text-muted-foreground">Issued</p><p>{formatDateOnly(license.issued_at)}</p></div>
+                  <div><p className="text-sm text-muted-foreground">Valid From</p><p>{formatDateOnly(license.valid_from)}</p></div>
+                  <div><p className="text-sm text-muted-foreground">Valid Until</p><p>{license.valid_until ? formatDateOnly(license.valid_until) : 'No Expiry'}</p></div>
                   {license.conditions && <div className="col-span-2"><p className="text-sm text-muted-foreground">Conditions</p><p className="text-sm">{license.conditions}</p></div>}
                 </div>
               </CardContent>
@@ -732,7 +734,7 @@ export default function LicenseDetail() {
             <LicenseTermHistoryPanel licenseId={license.id} />
 
             {/* P04 A.7/A.8 — conditions as monitored obligations */}
-            <LicenseConditionsPanel licenseId={license.id} isInternal={isInternal} />
+            <LicenseConditionsPanel licenseId={license.id} applicationId={(license as any).application_id ?? null} isInternal={isInternal} />
 
 
             {/* Certificate Signing & Dispatch hidden on request (component retained). */}
@@ -816,7 +818,7 @@ export default function LicenseDetail() {
                 <CardHeader><CardTitle>Grace Period Active</CardTitle></CardHeader>
                 <CardContent className="space-y-2">
                   <p className="text-sm text-muted-foreground">
-                    Your license expired on {new Date(license.valid_until).toLocaleDateString()} and is currently in the grace period.
+                    Your license expired on {formatDateOnly(license.valid_until)} and is currently in the grace period.
                     It remains valid until <span className="font-medium text-foreground">{graceEndsOnLabel}</span>. You can renew once the grace period ends.
                   </p>
                 </CardContent>
@@ -829,28 +831,33 @@ export default function LicenseDetail() {
             <Card>
               <CardHeader><CardTitle className="text-base">Action History</CardTitle></CardHeader>
               <CardContent>
-                {actions.length === 0 ? <p className="text-sm text-muted-foreground">No actions recorded</p> : (
-                  <div className="space-y-3">
-                    {actions.map(a => (
-                      <div key={a.id} className="border-l-2 border-border pl-3 py-1">
-                        <Badge variant="outline" className="text-xs capitalize mb-1">{a.action_type.replace(/_/g, ' ')}</Badge>
-                        <p className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</p>
-                        <p className="text-xs">{a.old_status} → {a.new_status}</p>
-                        {a.reason && <p className="text-xs text-muted-foreground italic mt-1">"{a.reason}"</p>}
-                        {a.form_response_id && (
-                          <Button
-                            variant="link"
-                            size="sm"
-                            className="h-auto px-0 py-0 mt-1 text-xs"
-                            onClick={() => setViewResponseId(a.form_response_id!)}
-                          >
-                            <FileText className="h-3 w-3 mr-1" />View submitted form
-                          </Button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <div className="space-y-3">
+                  {licenceHistoryEntries(license, actions).map(a => (
+                    <div key={a.id} className="border-l-2 border-border pl-3 py-1">
+                      <Badge variant="outline" className="text-xs capitalize mb-1">{a.action_type.replace(/_/g, ' ')}</Badge>
+                      <p className="text-xs text-muted-foreground">{formatDateTime(a.created_at)}</p>
+                      {a.issued
+                        ? <p className="text-xs">Licence {license.license_number} was granted.</p>
+                        : <p className="text-xs">{a.old_status} → {a.new_status}</p>}
+                      {a.reason && <p className="text-xs text-muted-foreground italic mt-1">"{a.reason}"</p>}
+                      {a.form_response_id && (
+                        <Button
+                          variant="link"
+                          size="sm"
+                          className="h-auto px-0 py-0 mt-1 text-xs"
+                          onClick={() => setViewResponseId(a.form_response_id!)}
+                        >
+                          <FileText className="h-3 w-3 mr-1" />View submitted form
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                  {actions.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {isInternal ? LICENCE_HISTORY_EMPTY_STAFF : LICENCE_HISTORY_EMPTY_APPLICANT}
+                    </p>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </div>
