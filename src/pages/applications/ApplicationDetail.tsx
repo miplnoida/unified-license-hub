@@ -49,7 +49,7 @@ import { resolveWorkflowApproval } from '@/lib/workflowApprovalResolver';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchSubmittedFormAnswers, mergeSubmittedFormAnswers, templatesMissingAnswers } from '@/lib/submittedFormAnswers';
 import { toast } from 'sonner';
-import { APPLICATION_STATUS_LABELS, ApplicationStatus, INTERNAL_ROLES } from '@/types/platform';
+import { APPLICATION_STATUS_LABELS, ApplicationStatus } from '@/types/platform';
 import { markApplicationInProgressIfDraft, normalizeApplicationStatus, isApplicantEditable, getApplicationDisplayStatus, isAwaitingApplicantCorrection } from '@/lib/applicationStatus';
 import { Send, Loader2, Building2, Layers, Tag, CheckCircle, XCircle, Ban, RotateCcw, Edit, Clock } from 'lucide-react';
 import { useLicenseStatusGate } from '@/hooks/useLicenseStatusGate';
@@ -125,7 +125,7 @@ export default function ApplicationDetail() {
   const focusSectionParam = searchParams.get('section');
   const justSubmitted = searchParams.get('submitted') === '1';
   const { user } = useAuth();
-  const { hasModuleAccess, enforceDynamic } = useUserDynamicPermissions();
+  const { hasModuleAccess, isInternal: internalAudience, isLoading: audienceLoading } = useUserDynamicPermissions();
   const portalContext = useEffectivePortalContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -192,7 +192,8 @@ export default function ApplicationDetail() {
 
 
 
-  const isInternal = !!user && !portalContext.loading && (portalContext.isInternal || (enforceDynamic ? hasModuleAccess('application_management') : INTERNAL_ROLES.includes(user.role)));
+  // Application access is shared by staff and applicants; it is not an audience signal.
+  const isInternal = !!user && !portalContext.loading && !audienceLoading && internalAudience;
   // A saved direct link must not open the staff-only workspace for an applicant.
   useEffect(() => {
     if (!portalContext.loading && !isInternal && activeTab === 'workflow') setActiveTab('details');

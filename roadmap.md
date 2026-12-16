@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Applicant application view — 2026-12-16
+- [x] Follow-up: reproduced Current Step with authenticated external application-view permission; use resolved staff audience rather than module access. 22 focused tests and real-page simulated Chromium checks passed for pre/post applicants and staff. Live account unverified; no records, permissions or settings changed. Evidence: `.lovable/reviews/applications/applicant-current-step-recheck-2026-12-16.md`.
 - [x] Hide Current Step from external pre/post users, including direct workflow links; preserve staff review.
 - [x] Add bottom-right Details Preview for saved, pinned form answers without declaration or submission.
 - [x] 48 focused regressions passed; Chromium checked both pre-licensee and Primary User on the real detail page with simulated responses: direct workflow link falls back to Details, Current Step absent, saved-answer Preview opens/closes without declaration or submission. Live signed-in records not exercised; no records or emails changed.
