@@ -53,6 +53,7 @@ const supportingVersion = {
   bucket: 'secure-documents', storage_path: 'owner/application/app-1/board.pdf',
   original_file_name: 'Board resolution.pdf', safe_file_name: 'Board_resolution.pdf', file_size: 1024,
   mime_type: 'application/pdf', created_at: '2026-12-16T04:00:00Z', is_deleted: false,
+  file_upload_id: 'support-version-upload',
 };
 
 beforeEach(() => {
@@ -66,8 +67,10 @@ beforeEach(() => {
     supportingGroup,
     { ...supportingGroup, id: 'form-group', document_type: 'business_plan_document', display_name: 'Form business plan.pdf', current_version_id: 'form-version', form_id: 'form-1', field_id: 'field-1' },
     supportingVersion,
-    { ...supportingVersion, id: 'form-version', group_id: 'form-group', storage_path: 'owner/form-management/application/app-1/business.pdf', original_file_name: 'Form business plan.pdf' },
+    { ...supportingVersion, id: 'form-version', group_id: 'form-group', file_upload_id: 'form-version-upload', storage_path: 'owner/form-management/application/app-1/business.pdf', original_file_name: 'Form business plan.pdf' },
     { table: 'file_uploads', id: 'support-upload', entity_type: 'application', entity_id: 'app-1', file_name: 'Identity proof.pdf', file_path: 'owner/application/app-1/identity.pdf', file_size: 2048, mime_type: 'application/pdf', created_at: '2026-12-16T03:00:00Z' },
+    { table: 'file_uploads', id: 'form-version-upload', entity_type: 'application', entity_id: 'app-1', file_name: 'Form business plan.pdf', file_path: 'owner/form-management/application/app-1/business.pdf', file_size: 2048, mime_type: 'application/pdf', created_at: '2026-12-16T03:00:00Z' },
+    { table: 'file_uploads', id: 'old-versioned-form', entity_type: 'application', entity_id: 'app-1', file_name: 'Old form answer.pdf', file_path: 'owner/form-management/application/app-1/old.pdf', file_size: 2048, mime_type: 'application/pdf', created_at: '2026-12-16T03:00:00Z' },
     { table: 'file_uploads', id: 'form-upload', entity_type: 'form_field', entity_id: 'app-1', file_name: 'Legacy form upload.pdf', file_path: 'owner/form-files/app-1/legacy.pdf', file_size: 2048, mime_type: 'application/pdf', created_at: '2026-12-16T03:00:00Z' },
   ];
 });
@@ -80,13 +83,14 @@ describe('application Documents tab', () => {
     expect(screen.getByText('Board resolution.pdf')).toBeInTheDocument();
     expect(screen.getByText('Identity proof.pdf')).toBeInTheDocument();
     expect(screen.queryByText('Form business plan.pdf')).not.toBeInTheDocument();
+    expect(screen.queryByText('Old form answer.pdf')).not.toBeInTheDocument();
     expect(screen.queryByText('Legacy form upload.pdf')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Preview Board resolution.pdf' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download Board resolution.pdf' })).toBeInTheDocument();
     expect(mocks.queries.filter(query => query.table === 'file_uploads')).toEqual([
       expect.objectContaining({ filters: expect.objectContaining({ entity_type: 'application', entity_id: 'app-1' }) }),
     ]);
-    expect(mocks.queries.find(query => query.table === 'document_groups')?.filters).toMatchObject({ form_id: null, field_id: null });
+    expect(mocks.queries.find(query => query.table === 'document_groups')?.filters).toMatchObject({ entity_type: 'application', entity_id: 'app-1' });
   });
 
   it('opens a supporting PDF preview through a fresh access check', async () => {
@@ -101,7 +105,7 @@ describe('application Documents tab', () => {
   });
 
   it('shows the supporting-document empty state when no supporting uploads exist', async () => {
-    mocks.rows = mocks.rows.filter(row => row.id === 'form-group' || row.id === 'form-version' || row.id === 'form-upload');
+    mocks.rows = mocks.rows.filter(row => !['support-group', 'support-version', 'support-upload'].includes(String(row.id)));
     render(<ApplicationDocumentsPanel applicationId="app-1" />);
 
     expect(await screen.findByText('No supporting documents have been uploaded.')).toBeInTheDocument();

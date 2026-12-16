@@ -62,9 +62,7 @@ export function useApplicationDocuments(
           .from('document_groups' as any)
           .select('id, document_type, display_name, current_version_id, form_id, field_id, created_at, updated_at')
           .eq('entity_type', 'application')
-          .eq('entity_id', applicationId)
-          .is('form_id', null)
-          .is('field_id', null),
+          .eq('entity_id', applicationId),
         supabase
           .from('file_uploads' as any)
           .select('id, file_name, file_path, file_size, mime_type, created_at')
@@ -82,33 +80,46 @@ export function useApplicationDocuments(
 
       const map = new Map<string, ApplicationDocumentItem>();
 
-      // 1. Versioned store — richest metadata (document type + version number).
+      // 1. Versioned store — keep supporting groups, but also collect the
+      // general upload IDs and paths belonging to form-bound groups. Versioned
+      // form uploads have both representations and must be excluded from both.
       const groups = ((groupsRes.data as any[]) || []);
+      const supportingGroupById = new Map(
+        groups.filter(g => !g.form_id && !g.field_id).map(g => [g.id, g]),
+      );
+      const formGroupIds = new Set(groups.filter(g => g.form_id || g.field_id).map(g => g.id));
+      const formUploadIds = new Set<string>();
+      const formStoragePaths = new Set<string>();
       if (groups.length > 0) {
         const { data: versions, error: verErr } = await supabase
           .from('document_versions' as any)
           .select(
-            'id, group_id, version, bucket, storage_path, original_file_name, safe_file_name, file_size, mime_type, created_at, is_deleted',
+            'id, group_id, file_upload_id, version, bucket, storage_path, original_file_name, safe_file_name, file_size, mime_type, created_at, is_deleted',
           )
           .in('group_id', groups.map(g => g.id))
           .order('version', { ascending: false });
         if (verErr) throw verErr;
 
-        const groupById = new Map(groups.map(g => [g.id, g]));
         const seenGroup = new Set<string>();
         for (const v of ((versions as any[]) || [])) {
+          if (formGroupIds.has(v.group_id)) {
+            if (v.file_upload_id) formUploadIds.add(v.file_upload_id);
+            if (v.storage_path) formStoragePaths.add(v.storage_path);
+            continue;
+          }
           if (v.is_deleted) continue;
-          const group = groupById.get(v.group_id);
-          const isCurrent = group?.current_version_id === v.id || !seenGroup.has(v.group_id);
+          const group = supportingGroupById.get(v.group_id);
+          if (!group) continue;
+          const isCurrent = group.current_version_id === v.id || !seenGroup.has(v.group_id);
           if (!isCurrent) continue;
           seenGroup.add(v.group_id);
           pushItem(map, {
             key: `version-${v.id}`,
-            fileName: v.original_file_name || v.safe_file_name || group?.display_name || 'Document',
-            documentType: group?.document_type || null,
+            fileName: v.original_file_name || v.safe_file_name || group.display_name || 'Document',
+            documentType: group.document_type || null,
             fileSize: v.file_size ?? null,
             mimeType: v.mime_type ?? null,
-            createdAt: v.created_at ?? group?.created_at ?? null,
+            createdAt: v.created_at ?? group.created_at ?? null,
             version: v.version ?? null,
             bucket: v.bucket || SECURE_BUCKET,
             storagePath: v.storage_path,
@@ -118,7 +129,11 @@ export function useApplicationDocuments(
       }
 
       // 2. Secure supporting uploads recorded directly against the application.
+      // A versioned form upload also has an application-level file_uploads row;
+      // exclude it by its version link, with the reserved path as a legacy fallback.
       for (const u of ((appUploadsRes.data as any[]) || [])) {
+        const isFormManagementPath = typeof u.file_path === 'string' && u.file_path.split('/').includes('form-management');
+        if (formUploadIds.has(u.id) || formStoragePaths.has(u.file_path) || isFormManagementPath) continue;
         pushItem(map, {
           key: `upload-${u.id}`,
           fileName: u.file_name || 'Document',
