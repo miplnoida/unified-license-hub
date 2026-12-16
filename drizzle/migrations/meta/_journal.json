@@ -834,6 +834,13 @@
       "when": 1797332413250,
       "tag": "0118_applicant_self_profile_update",
       "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1797406816843,
+      "tag": "0119_applicant_own_application_correspondence",
+      "breakpoints": true
     }
   ]
 }
