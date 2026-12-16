@@ -1,5 +1,7 @@
 # src/hooks
 
+- Profile and Settings notification preferences use `useNotificationPreferenceAccess` (loaded internal audience plus `notification_management.view`); both the tab and preference content are gated — so external applicants cannot mount the staff catalogue and delivery remains unchanged.
+
 - Correspondence delivery-evidence wording is decided only by `deliveryEvidenceView` (`useCorrespondenceQueue.ts`); an item with `direction = 'inbound'` is never described with outbound delivery states — so a received message cannot be shown as sent or unconfirmed.
 - Every correspondence mutation invalidates the keys from `correspondenceMutationKeys` (`useCorrespondence.ts`) — so the conversation, case header, delivery evidence and staff queue never disagree after a reply or dispatch; a new correspondence query key is added there.
 

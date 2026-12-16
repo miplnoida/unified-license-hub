@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { NotificationPreferenceMatrix } from '@/components/notifications/NotificationPreferenceMatrix';
+import NotificationPreferences from '@/pages/profile/NotificationPreferences';
 
 export default function NotificationSettings() {
   const navigate = useNavigate();
@@ -19,7 +19,7 @@ export default function NotificationSettings() {
             </Button>
           }
         />
-        <NotificationPreferenceMatrix />
+        <NotificationPreferences />
       </div>
     </DashboardLayout>
   );
