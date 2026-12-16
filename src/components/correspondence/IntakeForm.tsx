@@ -61,7 +61,13 @@ export function IntakeForm({
   const [files, setFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
 
-  const normalizedSourceReference = sourceReference.trim();
+  // A reference is only meaningful with a case type: "Not linked" never carries one.
+  const caseTypeChosen = sourceType !== 'none';
+  const normalizedSourceReference = caseTypeChosen ? sourceReference.trim() : '';
+  const changeSourceType = (value: string) => {
+    setSourceType(value);
+    if (value === 'none') setSourceReference('');
+  };
   const applicationLinkRequested = sourceType === 'application'
     && (!!caseContext?.sourceId || normalizedSourceReference.length > 0);
 
@@ -119,7 +125,7 @@ export function IntakeForm({
       return;
     }
     if (threadType !== 'general_correspondence' && threadType !== 'internal_discussion'
-        && !sourceReference.trim() && !caseContext?.sourceId) {
+        && !normalizedSourceReference && !caseContext?.sourceId) {
       toast.error('This thread type must be linked to a case reference.');
       return;
     }
@@ -198,7 +204,7 @@ export function IntakeForm({
             </div>
             <div>
               <Label className="text-xs" htmlFor="correspondence-source-type">Linked case type</Label>
-              <Select value={sourceType} onValueChange={setSourceType} disabled={!!caseContext}>
+              <Select value={sourceType} onValueChange={changeSourceType} disabled={!!caseContext}>
                 <SelectTrigger id="correspondence-source-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Not linked</SelectItem>
@@ -216,9 +222,10 @@ export function IntakeForm({
               <Label className="text-xs" htmlFor="correspondence-case-reference">Case reference</Label>
               <Input
                 id="correspondence-case-reference"
-                value={sourceReference}
+                value={caseTypeChosen ? sourceReference : ''}
                 onChange={(e) => setSourceReference(e.target.value)}
-                placeholder="e.g. APP-2026-000123"
+                placeholder={caseTypeChosen ? 'e.g. APP-2026-000123' : 'Choose a case type first'}
+                disabled={!caseTypeChosen}
                 readOnly={!!caseContext?.sourceReference}
                 aria-invalid={applicationLookupError || (applicationLinkRequested && applicationMatch === null)}
                 aria-describedby={applicationLinkRequested ? 'correspondence-application-status' : undefined}

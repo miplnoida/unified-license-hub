@@ -151,4 +151,20 @@ describe('application correspondence capture', () => {
     expect(rpc).not.toHaveBeenCalledWith('create_correspondence_thread', expect.anything());
     expect(onCreated).not.toHaveBeenCalled();
   });
+
+  it('accepts no case reference while the case type is Not linked', async () => {
+    const user = userEvent.setup();
+    renderForm();
+    await user.click(screen.getByRole('button', { name: 'Capture correspondence' }));
+    const reference = screen.getByLabelText('Case reference');
+    expect(reference).toBeDisabled();
+
+    await user.click(screen.getByLabelText('Linked case type'));
+    await user.click(await screen.findByRole('option', { name: 'Application' }));
+    await user.type(screen.getByLabelText('Case reference'), 'APP-2026-002049');
+    await user.click(screen.getByLabelText('Linked case type'));
+    await user.click(await screen.findByRole('option', { name: 'Not linked' }));
+    expect(screen.getByLabelText('Case reference')).toHaveValue('');
+    expect(screen.getByLabelText('Case reference')).toBeDisabled();
+  });
 });
