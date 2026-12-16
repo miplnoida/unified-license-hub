@@ -4,3 +4,4 @@
 - Every correspondence mutation invalidates the keys from `correspondenceMutationKeys` (`useCorrespondence.ts`) — so the conversation, case header, delivery evidence and staff queue never disagree after a reply or dispatch; a new correspondence query key is added there.
 
 - Applicant action state is fetched in batches by `useApplicationActionStates`, refreshed on focus and invalidated after payment/submission; commands revalidate transactionally — so a cached action never authorises a stale-tab write.
+- The application Documents tab reads only supporting uploads through `useApplicationDocuments`: form-bound document groups, `form_field` uploads and file references in form answers stay in their form fields — so one attachment is not presented as two different kinds of evidence.

@@ -1,11 +1,11 @@
 import { formatFileSize } from '@/lib/fileSize';
 import { formatDateOnly } from '@/lib/datetime';
 /**
- * Canonical application documents list.
+ * Canonical application supporting-documents list.
  *
- * Renders the consolidated, deduplicated document set for one application with
+ * Renders only supporting uploads, never files attached to form answers, with
  * explicit loading / empty / error states. Used for both the applicant and the
- * internal (admin) view so both audiences see the same files.
+ * internal (admin) view so both audiences see the same supporting files.
  */
 import { accessCheckedFileUrl } from '@/lib/accessCheckedFile';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,7 +21,6 @@ import {
 
 interface Props {
   applicationId: string;
-  formsData?: Record<string, any> | null;
   refreshKey?: number;
   title?: string;
 }
@@ -40,11 +39,10 @@ async function signedUrlFor(doc: ApplicationDocumentItem): Promise<string | null
 
 export function ApplicationDocumentsPanel({
   applicationId,
-  formsData,
   refreshKey,
-  title = 'All Application Documents',
+  title = 'Supporting Documents',
 }: Props) {
-  const { items, loading, error, reload } = useApplicationDocuments(applicationId, formsData, refreshKey);
+  const { items, loading, error, reload } = useApplicationDocuments(applicationId, refreshKey);
 
   const loadFile = async (doc: ApplicationDocumentItem): Promise<string> => {
     const url = await signedUrlFor(doc);

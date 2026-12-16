@@ -1250,7 +1250,6 @@ export default function ApplicationDetail() {
                       <div className="space-y-4">
                         <ApplicationDocumentsPanel
                           applicationId={app.id}
-                          formsData={formsData}
                           refreshKey={docRefresh}
                         />
                       </div>

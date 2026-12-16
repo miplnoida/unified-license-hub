@@ -1,21 +1,20 @@
 /**
- * Consolidated application document resolver.
+ * Supporting-document resolver for the application Documents tab.
  *
- * Application files live in several representations:
- *  - versioned store: `document_groups` -> `document_versions` (current uploads,
- *    including files attached inside dynamic form fields)
- *  - secure store: `file_uploads` (entity_type 'application' or 'form_field')
+ * Application supporting files live in several representations:
+ *  - versioned store: `document_groups` -> `document_versions`, excluding
+ *    groups bound to a form or field
+ *  - secure store: `file_uploads` with entity_type 'application'
  *  - legacy store: `documents`
- *  - references embedded inside `applications.data.forms_data`
  *
- * This hook reads every source in parallel, normalises the rows, and
- * deduplicates by physical storage path (then version id, then upload id) so a
- * single file never renders twice. Errors are surfaced instead of being
- * collapsed into an empty list.
+ * Form-field uploads and file references in form answers deliberately do not
+ * belong here; their own fields remain responsible for preview and download.
+ * This hook reads the supporting sources in parallel, normalises the rows, and
+ * deduplicates by physical storage path so a file never renders twice. Errors
+ * are surfaced instead of being collapsed into an empty list.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { resolveFormFileStoragePath } from '@/lib/formFileUpload';
 
 export interface ApplicationDocumentItem {
   key: string;
@@ -42,7 +41,6 @@ function pushItem(map: Map<string, ApplicationDocumentItem>, item: ApplicationDo
 
 export function useApplicationDocuments(
   applicationId: string | undefined,
-  formsData?: Record<string, any> | null,
   refreshKey?: number,
 ) {
   const [items, setItems] = useState<ApplicationDocumentItem[]>([]);
@@ -59,21 +57,18 @@ export function useApplicationDocuments(
     setError(null);
 
     try {
-      const [groupsRes, appUploadsRes, formFieldUploadsRes, legacyRes] = await Promise.all([
+      const [groupsRes, appUploadsRes, legacyRes] = await Promise.all([
         supabase
           .from('document_groups' as any)
-          .select('id, document_type, display_name, current_version_id, created_at, updated_at')
+          .select('id, document_type, display_name, current_version_id, form_id, field_id, created_at, updated_at')
           .eq('entity_type', 'application')
-          .eq('entity_id', applicationId),
+          .eq('entity_id', applicationId)
+          .is('form_id', null)
+          .is('field_id', null),
         supabase
           .from('file_uploads' as any)
           .select('id, file_name, file_path, file_size, mime_type, created_at')
           .eq('entity_type', 'application')
-          .eq('entity_id', applicationId),
-        supabase
-          .from('file_uploads' as any)
-          .select('id, file_name, file_path, file_size, mime_type, created_at')
-          .eq('entity_type', 'form_field')
           .eq('entity_id', applicationId),
         supabase
           .from('documents' as any)
@@ -82,8 +77,7 @@ export function useApplicationDocuments(
           .eq('entity_id', applicationId),
       ]);
 
-      const firstError =
-        groupsRes.error || appUploadsRes.error || formFieldUploadsRes.error || legacyRes.error;
+      const firstError = groupsRes.error || appUploadsRes.error || legacyRes.error;
       if (firstError) throw firstError;
 
       const map = new Map<string, ApplicationDocumentItem>();
@@ -123,22 +117,20 @@ export function useApplicationDocuments(
         }
       }
 
-      // 2. Secure uploads recorded directly against the application / form fields.
-      for (const source of [appUploadsRes, formFieldUploadsRes]) {
-        for (const u of ((source.data as any[]) || [])) {
-          pushItem(map, {
-            key: `upload-${u.id}`,
-            fileName: u.file_name || 'Document',
-            documentType: null,
-            fileSize: u.file_size ?? null,
-            mimeType: u.mime_type ?? null,
-            createdAt: u.created_at ?? null,
-            version: null,
-            bucket: SECURE_BUCKET,
-            storagePath: u.file_path,
-            rank: 2,
-          });
-        }
+      // 2. Secure supporting uploads recorded directly against the application.
+      for (const u of ((appUploadsRes.data as any[]) || [])) {
+        pushItem(map, {
+          key: `upload-${u.id}`,
+          fileName: u.file_name || 'Document',
+          documentType: null,
+          fileSize: u.file_size ?? null,
+          mimeType: u.mime_type ?? null,
+          createdAt: u.created_at ?? null,
+          version: null,
+          bucket: SECURE_BUCKET,
+          storagePath: u.file_path,
+          rank: 2,
+        });
       }
 
       // 3. Legacy documents table.
@@ -157,50 +149,6 @@ export function useApplicationDocuments(
         });
       }
 
-      // 4. File references saved only inside submitted form data.
-      const formFileValues: any[] = [];
-      const walk = (value: any) => {
-        if (!value) return;
-        if (Array.isArray(value)) {
-          value.forEach(walk);
-          return;
-        }
-        if (typeof value === 'object') {
-          const looksLikeFile =
-            'filePath' in value || 'uploadId' in value || 'versionId' in value || 'groupId' in value;
-          if (looksLikeFile && (value.fileName || value.name || value.filePath)) {
-            formFileValues.push(value);
-            return;
-          }
-          Object.values(value).forEach(walk);
-        }
-      };
-      walk(formsData || null);
-
-      if (formFileValues.length > 0) {
-        const resolved = await Promise.all(
-          formFileValues.map(async v => ({
-            value: v,
-            path: await resolveFormFileStoragePath(v).catch(() => null),
-          })),
-        );
-        for (const { value, path } of resolved) {
-          if (!path) continue;
-          pushItem(map, {
-            key: `form-${path}`,
-            fileName: value.fileName || value.name || 'Form attachment',
-            documentType: 'Form attachment',
-            fileSize: value.fileSize ?? value.size ?? null,
-            mimeType: value.mimeType ?? value.type ?? null,
-            createdAt: value.uploadedAt ?? null,
-            version: null,
-            bucket: SECURE_BUCKET,
-            storagePath: path,
-            rank: 0,
-          });
-        }
-      }
-
       const merged = Array.from(map.values()).sort((a, b) => {
         const at = a.createdAt ? new Date(a.createdAt).getTime() : 0;
         const bt = b.createdAt ? new Date(b.createdAt).getTime() : 0;
@@ -213,7 +161,7 @@ export function useApplicationDocuments(
     } finally {
       setLoading(false);
     }
-  }, [applicationId, formsData, refreshKey]);
+  }, [applicationId, refreshKey]);
 
   useEffect(() => {
     load();
