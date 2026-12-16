@@ -63,14 +63,14 @@ interface WorkflowInfo {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 py-2 border-b last:border-b-0 border-border/50">
-      <div className="text-xs sm:text-sm font-medium text-muted-foreground">{label}</div>
-      <div className="sm:col-span-2 text-sm break-words">{children}</div>
+      <div className="text-[13px] font-normal leading-5 text-muted-foreground">{label}</div>
+      <div className="sm:col-span-2 text-sm font-semibold leading-6 text-foreground break-words [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
 }
 
 function EmptyValue() {
-  return <span className="text-muted-foreground/60 italic">Not provided</span>;
+  return <span className="font-normal italic text-muted-foreground/80">Not provided</span>;
 }
 
 function renderScalar(value: unknown): React.ReactNode {

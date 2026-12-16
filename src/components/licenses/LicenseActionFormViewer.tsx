@@ -6,6 +6,7 @@ import {
 import { Loader2 } from 'lucide-react';
 import { FormRenderer } from '@/components/form-renderer/FormRenderer';
 import { useVersionSections } from '@/hooks/useFormTemplates';
+import { formatDateTime } from '@/lib/datetime';
 
 interface Props {
   open: boolean;
@@ -14,7 +15,7 @@ interface Props {
 }
 
 export default function LicenseActionFormViewer({ open, onOpenChange, responseId }: Props) {
-  const { data: response, isLoading } = useQuery({
+  const { data: response, isLoading, isError } = useQuery({
     queryKey: ['form_response', responseId],
     enabled: open && !!responseId,
     queryFn: async () => {
@@ -49,10 +50,12 @@ export default function LicenseActionFormViewer({ open, onOpenChange, responseId
         <DialogHeader>
           <DialogTitle>{template?.name || 'Submitted Internal Form'}</DialogTitle>
           <DialogDescription>
-            {response?.submitted_at ? `Submitted ${new Date(response.submitted_at).toLocaleString()}` : ''}
+            {response?.submitted_at ? `Submitted ${formatDateTime(response.submitted_at)}` : ''}
           </DialogDescription>
         </DialogHeader>
-        {isLoading || !response ? (
+        {isError ? (
+          <p role="alert" className="py-6 text-sm text-destructive">This form could not be loaded. Close this window and try again.</p>
+        ) : isLoading || !response ? (
           <div className="flex items-center justify-center py-10">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>

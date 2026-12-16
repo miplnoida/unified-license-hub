@@ -41,10 +41,10 @@ describe('review table columns', () => {
     expect(screen.getByText('Number of directors on the board')).toBeInTheDocument();
   });
 
-  it('keeps a blank Term ends cell in place so answers stay under their headers', () => {
+  it('shows a dash in a blank Term ends cell so answers stay under their headers', () => {
     renderTable(boardColumns, boardRows.map((r, i) => pair(r, i)));
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell').map((c) => c.textContent);
-    expect(cells).toEqual(['Elon_Arti', 'Chairperson', '2010-07-02', '']);
+    expect(cells).toEqual(['Elon_Arti', 'Chairperson', '2010-07-02', '—']);
   });
 
   it('shows Status when the form author configured it as a column', () => {

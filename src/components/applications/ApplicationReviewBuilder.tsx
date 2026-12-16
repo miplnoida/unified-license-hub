@@ -7,6 +7,9 @@ import type { FormSection, FormField, ConditionalRule } from '@/types/formBuilde
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { deepEqualField, diffRepeatable, type DiffPair } from '@/lib/formDiff';
 import { isSectionConfiguredVisible } from '@/lib/sectionVisibility';
+import { checkboxAnswer, collectMasterItemIds, isMasterDataAnswerField, masterAnswerText, tableAnswerRows, type MasterNameState } from '@/lib/formAnswerDisplay';
+import { useMasterItemNames } from '@/hooks/useMasterItemNames';
+import { evaluateFormula } from '@/lib/safeEval';
 
 interface TemplateLite {
   id: string;
@@ -57,7 +60,7 @@ export function ApplicationReviewBuilder(props: Props) {
   );
 }
 
-type ReviewFieldEntry = { label: string; value: any; type?: 'attachment' | 'display' | 'table' | string; displayKind?: 'heading' | 'info' | 'divider'; headingLevel?: 1 | 2 | 3 | 4 | 5 | 6; placeholder?: string; defaultValue?: string; helpText?: string; originalValue?: any; changed?: boolean; tableColumns?: { id: string; label: string }[]; tablePairs?: DiffPair<Record<string, any>>[] };
+type ReviewFieldEntry = { label: string; value: any; type?: 'attachment' | 'display' | 'table' | string; displayKind?: 'heading' | 'info' | 'divider'; headingLevel?: 1 | 2 | 3 | 4 | 5 | 6; placeholder?: string; defaultValue?: string; helpText?: string; originalValue?: any; changed?: boolean; tableColumns?: { id: string; label: string; type?: string }[]; tablePairs?: DiffPair<Record<string, any>>[] };
 
 function ReviewBuilderInner({
   templates, formProgressMap, versionIdByTemplate, mode, loading, onAcknowledge, onEdit, onEditSection,
@@ -68,9 +71,19 @@ function ReviewBuilderInner({
   // One loader per template (keyed by template id) so the number of forms can change
   // between renders without breaking hook order.
   const [sectionsByTemplate, setSectionsByTemplate] = useState<Record<string, FormSection[]>>({});
-  const handleSectionsLoaded = useCallback((templateId: string, loaded: FormSection[]) => {
+  const [loadStateByTemplate, setLoadStateByTemplate] = useState<Record<string, SectionsLoadState>>({});
+  const handleSectionsLoaded = useCallback((templateId: string, loaded: FormSection[], state: SectionsLoadState) => {
     setSectionsByTemplate(prev => (prev[templateId] === loaded ? prev : { ...prev, [templateId]: loaded }));
+    setLoadStateByTemplate(prev => (prev[templateId] === state ? prev : { ...prev, [templateId]: state }));
   }, []);
+
+  // Answers saved as a list record's id are shown by name, looked up for the ids actually used.
+  const masterItemIds = useMemo(() => templates.flatMap((t) => {
+    const secs = sectionsByTemplate[t.id] ?? EMPTY_SECTIONS;
+    const data = formProgressMap[t.id]?.data || {};
+    return secs.flatMap((sec) => collectMasterItemIds(sec.fields || [], sec.isRepeatable ? repeatableEntries(data, sec.id) : [data]));
+  }), [templates, sectionsByTemplate, formProgressMap]);
+  const masterNames = useMasterItemNames(masterItemIds);
   const templateSections = useMemo(
     () => templates.map(t => ({ sections: sectionsByTemplate[t.id] ?? EMPTY_SECTIONS })),
     [templates, sectionsByTemplate],
@@ -84,6 +97,24 @@ function ReviewBuilderInner({
       const allFields = secs.flatMap((sec: FormSection) => sec.fields || []);
       const perSection: Array<{ sectionId: string; sectionTitle: string; fields: ReviewFieldEntry[] }> = [];
 
+      // A form whose questions are still loading, or could not be read, says so; saved answers
+      // are never shown as raw keys or as blanks in the meantime.
+      const loadState = loadStateByTemplate[t.id] ?? 'loading';
+      if (loadState !== 'ready') {
+        return [{
+          title: t.name,
+          fields: [{
+            label: '',
+            value: loadState === 'loading'
+              ? 'Loading this form…'
+              : 'This form could not be loaded, so its answers cannot be shown here. Your saved answers are not affected. Refresh the page to try again.',
+            type: 'display',
+            displayKind: 'info' as const,
+          }],
+          editRef: { templateIndex: idx },
+        }];
+      }
+
       secs.forEach((sec: FormSection) => {
         const fields: ReviewFieldEntry[] = [];
 
@@ -91,7 +122,7 @@ function ReviewBuilderInner({
         if (!isSectionConfiguredVisible(sec)) return;
         if (!isConditionalTargetVisible(sec.conditionalLogic, data, allFields)) return;
 
-        (sec.fields || []).forEach((f: FormField) => {
+        const addField = (f: FormField, data: Record<string, any>, originalData: Record<string, any> | null) => {
           if (!f.label && !f.fieldName) return;
           if (!isConditionalTargetVisible(f.conditionalLogic, data, allFields)) return;
 
@@ -120,9 +151,9 @@ function ReviewBuilderInner({
               availableKeys: Object.keys(data),
             });
           }
-          const formatted = formatValue(raw, f);
+          const formatted = formatValue(raw, f, masterNames, data);
           const originalRaw = originalData ? resolveDynamicFieldValue(originalData, f) : undefined;
-          const originalFormatted = originalData ? formatValue(originalRaw, f) : undefined;
+          const originalFormatted = originalData ? formatValue(originalRaw, f, masterNames, originalData) : undefined;
           const isAttachment = f.type === 'file' || isAttachmentValue(formatted);
           const changed = !!originalData && !deepEqualField(raw, originalRaw);
 
@@ -130,9 +161,10 @@ function ReviewBuilderInner({
           // per-row status badges (added/deleted/edited/reordered) instead
           // of a single "N row(s)" string.
           if (f.type === 'table') {
-            const cols = (f.tableColumns || []).map((c) => ({ id: c.id, label: c.label }));
-            const currentRows = Array.isArray(raw) ? raw : [];
-            const originalRows = Array.isArray(originalRaw) ? originalRaw : [];
+            // Only rows the applicant entered, read through the configured columns in order.
+            const cols = (f.tableColumns || []).map((c) => ({ id: c.id, label: c.label, type: c.type }));
+            const currentRows = tableAnswerRows(raw, cols);
+            const originalRows = tableAnswerRows(originalRaw, cols);
             const diff = originalData ? diffRepeatable(currentRows, originalRows) : null;
             fields.push({
               label: f.label || f.fieldName,
@@ -154,7 +186,21 @@ function ReviewBuilderInner({
             originalValue: originalFormatted,
             changed,
           });
-        });
+        };
+
+        if (sec.isRepeatable) {
+          // Repeating sections keep their entries apart from the form's single answers.
+          const entries = repeatableEntries(data, sec.id);
+          if (entries.length === 0) {
+            fields.push({ label: sec.title || 'Entries', value: null });
+          }
+          entries.forEach((entry, entryIdx) => {
+            fields.push({ label: `Entry ${entryIdx + 1}`, value: `Entry ${entryIdx + 1}`, type: 'display', displayKind: 'heading' });
+            (sec.fields || []).forEach((f: FormField) => addField(f, entry, null));
+          });
+        } else {
+          (sec.fields || []).forEach((f: FormField) => addField(f, data, originalData));
+        }
 
         perSection.push({
           sectionId: sec.id,
@@ -193,7 +239,7 @@ function ReviewBuilderInner({
         editRef: { templateIndex: idx, sectionId: s.sectionId },
       }));
     });
-  }, [templates, templateSections, formProgressMap, originalFormsData, splitSections]);
+  }, [templates, templateSections, formProgressMap, originalFormsData, splitSections, loadStateByTemplate, masterNames]);
 
 
   return (
@@ -235,23 +281,46 @@ const EMPTY_SECTIONS: FormSection[] = [];
 function TemplateSectionsLoader({ templateId, pinnedVersionId, onLoaded }: {
   templateId: string;
   pinnedVersionId?: string;
-  onLoaded: (templateId: string, sections: FormSection[]) => void;
+  onLoaded: (templateId: string, sections: FormSection[], state: SectionsLoadState) => void;
 }) {
-  const { sections } = useTemplateSections(templateId, pinnedVersionId);
-  useEffect(() => { onLoaded(templateId, sections); }, [templateId, sections, onLoaded]);
+  const { sections, state } = useTemplateSections(templateId, pinnedVersionId);
+  useEffect(() => { onLoaded(templateId, sections, state); }, [templateId, sections, state, onLoaded]);
   return null;
 }
 
-function useTemplateSections(templateId: string, pinnedVersionId?: string) {
-  const { data: latest } = useLatestPublishedVersion(templateId);
-  const resolvedVersionId = pinnedVersionId || latest?.id || null;
-  const { data: sections = EMPTY_SECTIONS } = useVersionSections(resolvedVersionId);
-  const { data: versionInfo } = useFormVersion(resolvedVersionId);
-  const versionLabel = versionInfo?.semantic_version || (versionInfo?.version ? String(versionInfo.version) : null);
-  return { sections, versionLabel };
+type SectionsLoadState = 'loading' | 'ready' | 'error';
+
+/** Entries of a repeating section, from either place the form saves them. */
+function repeatableEntries(data: Record<string, any>, sectionId: string): Record<string, any>[] {
+  const stored = data?.__repeatable?.[sectionId] ?? data?.[`_repeatable_${sectionId}`];
+  return (Array.isArray(stored) ? stored : []).filter(
+    (entry) => !!entry && typeof entry === 'object' && Object.values(entry).some((v) => v !== undefined && v !== null && v !== ''),
+  );
 }
 
-function formatValue(value: any, field: FormField): any {
+function useTemplateSections(templateId: string, pinnedVersionId?: string) {
+  const latestQuery = useLatestPublishedVersion(templateId);
+  const latest = latestQuery.data;
+  const resolvedVersionId = pinnedVersionId || latest?.id || null;
+  const sectionsQuery = useVersionSections(resolvedVersionId);
+  const sections = sectionsQuery.data ?? EMPTY_SECTIONS;
+  const { data: versionInfo } = useFormVersion(resolvedVersionId);
+  const versionLabel = versionInfo?.semantic_version || (versionInfo?.version ? String(versionInfo.version) : null);
+  const state: SectionsLoadState = sectionsQuery.isError || (!pinnedVersionId && latestQuery.isError)
+    ? 'error'
+    : sectionsQuery.data !== undefined
+      ? 'ready'
+      : resolvedVersionId || latestQuery.isLoading ? 'loading' : 'ready';
+  return { sections, versionLabel, state };
+}
+
+function formatValue(value: any, field: FormField, masterNames: MasterNameState, data: Record<string, any>): any {
+  // A tick box is always an answer; a calculated figure is worked out when it was not stored.
+  if (field.type === 'checkbox') return checkboxAnswer(value);
+  if (field.type === 'calculated' && (value === undefined || value === null || value === '') && field.calculatedExpression) {
+    return evaluateFormula(field.calculatedExpression, data);
+  }
+  if (isMasterDataAnswerField(field)) return masterAnswerText(value, masterNames);
   if (value === undefined || value === null || value === '') return null;
   if (field.type === 'file' || isAttachmentValue(value)) return value;
   if (Array.isArray(value)) {

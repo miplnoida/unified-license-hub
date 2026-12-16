@@ -146,6 +146,7 @@ export default function FormTemplateView() {
                 onSaveDraft={() => {}}
                 onSubmit={() => {}}
                 readOnly
+                readOnlyStyle="inputs"
                 formId={template.id}
                 formVersionId={activeVersion.id}
               />

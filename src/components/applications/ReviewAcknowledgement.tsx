@@ -7,14 +7,16 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { CheckCircle2, FileText, Eye, Edit, AlertTriangle } from 'lucide-react';
+import { FileText, Eye, Edit, AlertTriangle } from 'lucide-react';
+import { AnswerEmpty, AnswerLabel, AnswerTable, AnswerValue } from '@/components/form-renderer/AnswerDisplay';
+import { ANSWER_DASH, answerText, isWideAnswer } from '@/lib/formAnswerDisplay';
 import { AttachmentDisplay, isAttachmentValue } from '@/components/registration/AttachmentDisplay';
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText, type DisplayKind } from '@/lib/registrationDisplayTypes';
 import type { DiffPair, DiffStatus } from '@/lib/formDiff';
 import { PolicyConsent, usePolicyConsentDocuments } from '@/components/content/PolicyConsent';
 import { POLICY_CONSENT_REQUIRED_MESSAGE, type PolicyConsentKind } from '@/lib/policyConsent';
 
-interface ReviewTableColumn { id: string; label: string }
+interface ReviewTableColumn { id: string; label: string; type?: string }
 
 interface ReviewField {
   label: string;
@@ -111,6 +113,10 @@ function ReviewAcknowledgementView({
   beforeProceed,
 }: ReviewAcknowledgementProps & { beforeProceed?: React.ReactNode }) {
   const [ticked, setAcknowledged] = useState(false);
+  // Every section is open unless the reader closed it. Sections that appear after the first
+  // paint (a form's questions finishing loading) must open too, or their answers look missing.
+  const [closedSections, setClosedSections] = useState<Set<string>>(() => new Set());
+  const sectionIds = sections.map((_, i) => `section-${i}`);
   const acknowledged = alreadyAcknowledged || ticked;
   const acceptedOn = alreadyAcknowledged && acknowledgedAt && !Number.isNaN(Date.parse(acknowledgedAt))
     ? formatDateOnly(acknowledgedAt)
@@ -142,7 +148,7 @@ function ReviewAcknowledgementView({
 
     if (displayKind === 'heading') {
       return (
-        <h4 key={key} className="font-semibold text-base mt-4 mb-2 text-foreground">
+        <h4 key={key} className="font-semibold text-[15px] mt-3 mb-1 text-foreground">
           {displayText}
         </h4>
       );
@@ -175,59 +181,43 @@ function ReviewAcknowledgementView({
     // actually differs from the earlier answers, so the headers otherwise match
     // the columns configured for the question, in their configured order.
     const anyChange = pairs.some((p) => p.status !== 'unchanged');
+    const cellText = (value: unknown, column: ReviewTableColumn) => answerText(value, { type: column.type });
     return (
-      <div key={key} className={anyChange ? 'rounded-md border border-yellow-400 bg-yellow-50/40 dark:bg-yellow-950/20 p-2' : 'rounded-md border p-2'}>
-        <div className="text-sm font-medium mb-2 flex items-center gap-2 flex-wrap">
+      <div key={key} className={anyChange ? 'space-y-1.5 rounded-md border border-yellow-400 bg-yellow-50/40 dark:bg-yellow-950/20 p-2' : 'space-y-1.5'}>
+        <AnswerLabel className="flex items-center gap-2 flex-wrap">
           {field.label}
           {anyChange && <Badge variant="outline" className="text-[10px] text-yellow-800 border-yellow-500 bg-yellow-100/70 dark:text-yellow-200">Changed</Badge>}
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs border">
-            <thead>
-              <tr className="bg-muted">
-                {anyChange && <th className="p-1 border-b text-left w-24">Change</th>}
-                {cols.map((c) => (
-                  <th key={c.id} className="p-1 border-b text-left">{c.label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {pairs.map((p, i) => {
-                const cur = (p.current as Record<string, unknown>) || null;
-                const orig = (p.original as Record<string, unknown>) || null;
-                const rowBg =
-                  p.status === 'deleted' ? 'bg-red-50/40 dark:bg-red-950/20'
-                  : p.status === 'unchanged' ? ''
-                  : 'bg-yellow-50/40 dark:bg-yellow-950/20';
-                return (
-                  <tr key={i} className={`border-b ${rowBg}`}>
-                    {anyChange && <td className="p-1 align-top">{statusBadge(p.status)}</td>}
-                    {cols.map((c) => {
-                      const cv = cur ? cur[c.id] : undefined;
-                      const ov = orig ? orig[c.id] : undefined;
-                      const showOrig =
-                        (p.status === 'edited' || p.status === 'deleted') &&
-                        ov != null && ov !== '' &&
-                        String(ov) !== String(cv ?? '');
-                      return (
-                        <td key={c.id} className="p-1 align-top">
-                          {p.status === 'deleted' ? (
-                            <span className="text-muted-foreground italic">{String(ov ?? '')}</span>
-                          ) : (
-                            <span>{String(cv ?? '')}</span>
-                          )}
-                          {showOrig && p.status !== 'deleted' && (
-                            <div className="text-[10px] text-muted-foreground italic">Was: {String(ov)}</div>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        </AnswerLabel>
+        <AnswerTable
+          label={field.label}
+          columns={cols}
+          rows={pairs}
+          leading={anyChange ? { header: 'Change', render: (p) => statusBadge(p.status) } : undefined}
+          rowClassName={(p) => (
+            p.status === 'deleted' ? 'bg-red-50/40 dark:bg-red-950/20'
+            : p.status === 'unchanged' ? undefined
+            : 'bg-yellow-50/40 dark:bg-yellow-950/20'
+          )}
+          renderCell={(c, p) => {
+            const cur = (p.current as Record<string, unknown>) || null;
+            const orig = (p.original as Record<string, unknown>) || null;
+            const cv = cur ? cur[c.id] : undefined;
+            const ov = orig ? orig[c.id] : undefined;
+            const shown = p.status === 'deleted' ? ov : cv;
+            if (isAttachmentValue(shown)) return <AttachmentDisplay value={shown} />;
+            const text = cellText(shown, c);
+            const was = cellText(ov, c);
+            const showOrig = p.status === 'edited' && was !== null && was !== (text ?? '');
+            return (
+              <>
+                {text === null
+                  ? <span className="font-normal text-muted-foreground">{ANSWER_DASH}</span>
+                  : <span className={p.status === 'deleted' ? 'font-normal italic text-muted-foreground' : undefined}>{text}</span>}
+                {showOrig && <div className="text-xs font-normal italic text-muted-foreground">Was: {was}</div>}
+              </>
+            );
+          }}
+        />
       </div>
     );
   };
@@ -244,8 +234,7 @@ function ReviewAcknowledgementView({
   const isWideField = (field: ReviewField) => {
     if (field.type === 'attachment' || isAttachmentValue(field.value)) return true;
     if (field.tablePairs && field.tableColumns) return true;
-    if (typeof field.value === 'string' && (field.value.length > 60 || field.value.includes('\n'))) return true;
-    return false;
+    return isWideAnswer(field.value);
   };
 
   return (
@@ -281,7 +270,12 @@ function ReviewAcknowledgementView({
         </div>
       </CardHeader>
       <CardContent className="space-y-5 pt-6">
-        <Accordion type="multiple" defaultValue={sections.map((_, i) => `section-${i}`)} className="space-y-3">
+        <Accordion
+          type="multiple"
+          value={sectionIds.filter((id) => !closedSections.has(id))}
+          onValueChange={(open) => setClosedSections(new Set(sectionIds.filter((id) => !open.includes(id))))}
+          className="space-y-3"
+        >
           {sections.map((section, sIdx) => {
             const total = countable(section).length;
             const filled = filledOf(section);
@@ -293,13 +287,13 @@ function ReviewAcknowledgementView({
                 className="rounded-lg border bg-card px-0 overflow-hidden data-[state=open]:shadow-sm"
               >
                 <div className="flex items-center gap-2 bg-muted/40 pr-2">
-                  <AccordionTrigger className="flex-1 px-3 py-3 text-sm font-semibold hover:no-underline">
+                  <AccordionTrigger className="flex-1 px-3 py-3 text-[17px] leading-6 font-semibold hover:no-underline">
                     <div className="flex min-w-0 flex-wrap items-center gap-2 text-left">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[11px] font-semibold text-primary tabular-nums">
                         {String(sIdx + 1).padStart(2, '0')}
                       </span>
                       <FileText className="h-4 w-4 shrink-0 text-primary" />
-                      <span className="truncate">{section.title}</span>
+                      <span className="min-w-0 break-words">{section.title}</span>
                       {showCompletionSummary && (
                         <Badge
                           variant="outline"
@@ -331,8 +325,8 @@ function ReviewAcknowledgementView({
                     </Button>
                   )}
                 </div>
-                <AccordionContent className="px-3 pb-3 pt-0">
-                  <div className="grid gap-x-6 gap-y-0 md:grid-cols-2">
+                <AccordionContent className="px-4 pb-3 pt-1">
+                  <div className="grid gap-x-8 gap-y-0 md:grid-cols-2">
                     {section.fields.map((field, fIdx) => {
                       if (isDisplayOnlyReviewField(field)) {
                         return (
@@ -361,32 +355,26 @@ function ReviewAcknowledgementView({
                           ].join(' ')}
                         >
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                              {field.label}
-                            </span>
+                            <AnswerLabel>{field.label}</AnswerLabel>
                             {changed && (
                               <Badge variant="outline" className="text-[10px] text-yellow-800 border-yellow-500 bg-yellow-100/70 dark:text-yellow-200">
                                 Changed
                               </Badge>
                             )}
                           </div>
-                          <div className="mt-1 flex min-w-0 flex-col items-start gap-1 text-sm">
+                          <div className="mt-0.5 flex min-w-0 flex-col items-start gap-1 text-sm">
                             {field.type === 'attachment' ? (
                               <div className="min-w-0 w-full">
                                 <AttachmentDisplay value={field.value} />
                               </div>
                             ) : field.value == null || field.value === '' ? (
-                              <span className="font-medium italic text-muted-foreground/60">Not provided</span>
+                              <AnswerEmpty />
                             ) : isAttachmentValue(field.value) ? (
                               <div className="min-w-0 w-full">
                                 <AttachmentDisplay value={field.value} />
                               </div>
-                            ) : typeof field.value === 'boolean' ? (
-                              <span className="font-medium break-words">
-                                {field.value ? <CheckCircle2 className="h-4 w-4 text-emerald-500 inline" /> : '—'}
-                              </span>
                             ) : (
-                              <span className="font-medium break-words whitespace-pre-wrap text-foreground">{String(field.value)}</span>
+                              <AnswerValue className="max-w-full">{answerText(field.value) ?? ''}</AnswerValue>
                             )}
                             {changed && hasOriginal && (
                               isAttachmentLike || isAttachmentValue(field.originalValue) ? (

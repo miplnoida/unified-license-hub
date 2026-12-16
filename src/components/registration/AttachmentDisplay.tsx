@@ -1,8 +1,5 @@
-import { formatFileSize } from '@/lib/fileSize';
 import { useState } from 'react';
-import { FileReviewActions } from '@/components/shared/FileReviewActions';
-import { Button } from '@/components/ui/button';
-import { FileText, History } from 'lucide-react';
+import { AnswerFile } from '@/components/form-renderer/AnswerDisplay';
 import { supabase } from '@/integrations/supabase/client';
 import { signRegistrationFile } from '@/lib/registrationFileAccess';
 import { DocumentVersionHistoryDialog } from '@/components/documents/versioned/DocumentVersionHistoryDialog';
@@ -136,57 +133,32 @@ async function loadAttachmentFile(att: NormalizedAttachment): Promise<Blob | str
 function AttachmentRow({ att }: { att: NormalizedAttachment }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const canAct = !!(att.path || att.viewUrl || att.downloadUrl || att.groupId || att.versionId);
-  const sizeLabel = att.size ? formatFileSize(att.size) : null;
 
   const file = { name: att.name, type: att.type, path: att.path || att.downloadUrl || att.viewUrl };
   const load = () => loadAttachmentFile(att);
 
   return (
-    <div className="flex items-center gap-2 rounded-md border bg-muted/30 px-2 py-1.5">
-      <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-      <FileReviewActions parts={['name', 'hint']} file={file} load={load} disabled={!canAct} className="flex-1" nameClassName="font-normal" />
-      {sizeLabel && (
-        <span className="text-[10px] text-muted-foreground shrink-0">{sizeLabel}</span>
-      )}
-      {att.version != null && (
-        <span
-          className="text-[10px] uppercase tracking-wide font-medium text-muted-foreground border rounded px-1.5 py-0.5 shrink-0"
-          title={`Current version v${att.version}`}
-        >
-          v{att.version}
-        </span>
-      )}
-      <FileReviewActions parts={['actions']} file={file} load={load} disabled={!canAct} />
+    <AnswerFile
+      file={file} load={load} disabled={!canAct} size={att.size} version={att.version}
+      onHistory={att.groupId ? () => setHistoryOpen(true) : undefined}
+    >
       {att.groupId && (
-        <>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={() => setHistoryOpen(true)}
-            aria-label={`Version history for ${att.name}`}
-            title="Version history"
-          >
-            <History className="h-3.5 w-3.5" />
-          </Button>
-          <DocumentVersionHistoryDialog
-            open={historyOpen}
-            onOpenChange={setHistoryOpen}
-            groupId={att.groupId}
-            groupName={att.name}
-            currentVersionId={att.versionId || null}
-          />
-        </>
+        <DocumentVersionHistoryDialog
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
+          groupId={att.groupId}
+          groupName={att.name}
+          currentVersionId={att.versionId || null}
+        />
       )}
-    </div>
+    </AnswerFile>
   );
 }
 
 export function AttachmentDisplay({ value }: { value: unknown }) {
   const items = normalizeAttachments(value);
   if (items.length === 0) {
-    return <span className="text-muted-foreground/60 italic text-sm">Not provided</span>;
+    return <span className="text-sm font-normal italic text-muted-foreground/80">Not provided</span>;
   }
   return (
     <div className="flex flex-col gap-1.5 w-full">

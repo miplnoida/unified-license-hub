@@ -387,6 +387,7 @@ export function VersionHistory({ templateId, formName, formType, trigger }: Vers
               onSaveDraft={() => {}}
               onSubmit={() => {}}
               readOnly
+              readOnlyStyle="inputs"
             />
           ) : (
             <p className="text-sm text-muted-foreground py-8 text-center">No fields in this version.</p>

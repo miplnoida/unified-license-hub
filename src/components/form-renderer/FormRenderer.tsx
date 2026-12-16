@@ -52,6 +52,9 @@ import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 import { registrationMaxLength, registrationTextError, registrationTypingNote, isValidEmailFormat, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
 import { personNameError, personNameInputAllowed } from '@/lib/personName';
+import { AnswerEmpty, AnswerFile, AnswerLabel, AnswerTable, AnswerText, AnswerValue } from './AnswerDisplay';
+import { checkboxAnswer, collectMasterItemIds, isMasterDataAnswerField, masterAnswerText, tableAnswerRows } from '@/lib/formAnswerDisplay';
+import { useMasterItemNames } from '@/hooks/useMasterItemNames';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
@@ -115,6 +118,12 @@ interface Props {
   focusSectionId?: string | null;
   /** Preview mode: fields are interactive and validated, but file uploads are never sent. */
   previewMode?: boolean;
+  /**
+   * How a read-only form is shown. `answers` (default) presents each question with its stored
+   * answer as text, tables as tables and files as file rows. `inputs` keeps the disabled entry
+   * controls, for screens that show the form's design rather than someone's answers.
+   */
+  readOnlyStyle?: 'answers' | 'inputs';
 }
 
 
@@ -187,7 +196,12 @@ function MasterDataField({ field, value, onChange, disabled, placeholder, allFor
   return null;
 }
 
-function RowsGrid({ rows, renderField }: { rows: FormRow[]; renderField: (field: FormField) => React.ReactNode }) {
+function RowsGrid({ rows, renderField, divided }: {
+  rows: FormRow[];
+  renderField: (field: FormField) => React.ReactNode;
+  /** Read-only answers: a thin rule between rows, and rows with nothing to show are left out. */
+  divided?: boolean;
+}) {
   if (!rows.length) return null;
   const colsClass: Record<1 | 2 | 3 | 4, string> = {
     1: 'md:grid-cols-1',
@@ -196,26 +210,28 @@ function RowsGrid({ rows, renderField }: { rows: FormRow[]; renderField: (field:
     4: 'md:grid-cols-4',
   };
   return (
-    <div className="space-y-4">
-      {rows.map((row) => (
-        <div key={row.id} className={`grid gap-4 grid-cols-1 ${colsClass[row.columns] || 'md:grid-cols-1'}`}>
-          {Array.from({ length: row.columns }).map((_, i) => {
-            const field = row.fields[i] || null;
-            return (
-              <div key={field ? field.id : `empty-${row.id}-${i}`} className="min-w-0">
-                {field ? renderField(field) : null}
-              </div>
-            );
-          })}
-        </div>
-      ))}
+    <div className={divided ? 'divide-y divide-border/70' : 'space-y-4'}>
+      {rows.map((row) => {
+        const cells = Array.from({ length: row.columns }).map((_, i) => {
+          const field = row.fields[i] || null;
+          return { key: field ? field.id : `empty-${row.id}-${i}`, node: field ? renderField(field) : null };
+        });
+        if (divided && cells.every((cell) => cell.node === null || cell.node === undefined || cell.node === false)) return null;
+        return (
+          <div key={row.id} className={`grid grid-cols-1 ${divided ? 'gap-x-8 gap-y-3 py-3 first:pt-0 last:pb-0' : 'gap-4'} ${colsClass[row.columns] || 'md:grid-cols-1'}`}>
+            {cells.map((cell) => (
+              <div key={cell.key} className="min-w-0">{cell.node}</div>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 export function FormRenderer({
   formName, sections: rawSections, initialData, onSaveDraft, onSubmit, onChange, saving, readOnly, applicationId, previewMode, stepStorageKey, showFullTabTitles,
-  hideActions, formId, formVersionId, submissionId, entityType, entityId, portalArea, originalData, focusSectionId,
+  hideActions, formId, formVersionId, submissionId, entityType, entityId, portalArea, originalData, focusSectionId, readOnlyStyle,
 }: Props) {
   const { user } = useAuth();
   const { can } = useExternalPortalAccess();
@@ -260,6 +276,14 @@ export function FormRenderer({
   // Normalize incoming sections so every section has a `rows` layout.
   const sections = useMemo(() => migrateSectionsToRows(rawSections), [rawSections]);
   const allFields = useMemo(() => sections.flatMap(s => s.fields), [sections]);
+
+  // Read-only answers are shown as text, never as disabled entry controls.
+  const answerMode = !!readOnly && readOnlyStyle !== 'inputs';
+  const masterItemIds = useMemo(
+    () => (answerMode ? collectMasterItemIds(allFields, [formData, ...Object.values(repeatableData).flat()]) : []),
+    [answerMode, allFields, formData, repeatableData],
+  );
+  const masterNames = useMasterItemNames(masterItemIds);
   const visibleSections = useMemo(() =>
     sections.filter(s =>
       isSectionEffectivelyVisible(s, formData, allFields, evaluateCondition)
@@ -900,6 +924,114 @@ export function FormRenderer({
     });
   };
 
+  const renderAnswerFile = (item: any, key: React.Key, compact = false) => (
+    <AnswerFile
+      key={key}
+      file={formFileRef(item)}
+      load={() => loadFormFile(item)}
+      size={item.size}
+      version={item.version}
+      compact={compact}
+      onHistory={item.groupId ? () => setHistoryGroup({ groupId: item.groupId, name: item.name }) : undefined}
+    />
+  );
+
+  /** One question with its stored answer, as text. Used for every read-only view of answers. */
+  const renderAnswer = (
+    field: FormField,
+    data: Record<string, any>,
+    val: any,
+    baselineForField: unknown,
+    baselineProvided: boolean,
+  ) => {
+    let body: React.ReactNode;
+    let changed = baselineProvided && (field.type === 'file'
+      ? isFileFieldChanged(val, baselineForField)
+      : !deepEqualField(val, baselineForField));
+
+    if (field.type === 'file') {
+      const files = (Array.isArray(val) ? val : [val]).filter((f: any) => f && typeof f === 'object' && f.name);
+      body = files.length > 0
+        ? <div className="space-y-1.5">{files.map((f: any, i: number) => renderAnswerFile(f, `${f.uploadId || f.groupId || f.name}-${i}`))}</div>
+        : <AnswerEmpty />;
+    } else if (field.type === 'table') {
+      const columns = field.tableColumns || [];
+      const rows = tableAnswerRows(val, columns);
+      const baselineRows = baselineProvided && Array.isArray(baselineForField) ? tableAnswerRows(baselineForField, columns) : null;
+      const diff = baselineRows ? diffRepeatable(rows, baselineRows) : null;
+      const statusByRow = new Map<number, DiffStatus>();
+      diff?.pairs.forEach((p) => { if (p.currentIndex !== null) statusByRow.set(p.currentIndex, p.status); });
+      const removed = diff?.pairs.filter((p) => p.status === 'deleted') || [];
+      const anyRowChange = !!diff && diff.pairs.some((p) => p.status !== 'unchanged');
+      changed = anyRowChange;
+      const marker = (rowIdx: number) => {
+        const status = statusByRow.get(rowIdx);
+        const label = status === 'added' ? 'Added' : status === 'reordered' ? 'Reordered' : status === 'edited' ? 'Changed' : null;
+        return label
+          ? <Badge variant="outline" className="text-[10px] text-yellow-800 border-yellow-500 bg-yellow-100/70 dark:text-yellow-200">{label}</Badge>
+          : null;
+      };
+      body = (
+        <div className="space-y-2">
+          <AnswerTable
+            label={field.label}
+            columns={columns}
+            rows={rows}
+            leading={anyRowChange ? { header: 'Change', render: (_row, rowIdx) => marker(rowIdx) } : undefined}
+            rowClassName={(_row, rowIdx) => {
+              const status = statusByRow.get(rowIdx);
+              return status && status !== 'unchanged' ? 'bg-yellow-50 dark:bg-yellow-950/30' : undefined;
+            }}
+            renderCell={(column, row) => {
+              const cell = (row as Record<string, any>)[column.id];
+              return column.type === 'file' && cell && typeof cell === 'object' && cell.name
+                ? renderAnswerFile(cell, column.id, true)
+                : undefined;
+            }}
+          />
+          {removed.length > 0 && (
+            <div className="text-xs text-muted-foreground border border-dashed border-red-300 bg-red-50/40 dark:bg-red-950/20 rounded-md p-2">
+              <div className="font-medium mb-1 text-red-700 dark:text-red-200">{removed.length} row(s) removed since the original application</div>
+              {removed.map((p, di) => (
+                <div key={di} className="break-words">
+                  {columns.map((c) => String((p.original as Record<string, unknown> | null)?.[c.id] ?? '')).filter(Boolean).join(' · ') || '(empty row)'}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    } else if (field.type === 'calculated') {
+      body = <AnswerText value={field.calculatedExpression ? evaluateFormula(field.calculatedExpression, data) : '0'} />;
+    } else if (field.type === 'checkbox') {
+      body = <AnswerValue>{checkboxAnswer(val)}</AnswerValue>;
+    } else if (isMasterDataAnswerField(field)) {
+      const text = masterAnswerText(val, masterNames);
+      body = text === null ? <AnswerEmpty /> : <AnswerValue>{text}</AnswerValue>;
+    } else {
+      body = <AnswerText value={val} type={field.type} />;
+    }
+
+    return (
+      <div
+        key={field.id}
+        className={cn('space-y-0.5', changed && 'rounded-md border border-yellow-400 bg-yellow-50 dark:bg-yellow-950/30 p-2')}
+        data-field-name={field.fieldName}
+        data-answer-field={field.type}
+        data-changed={changed ? 'true' : undefined}
+      >
+        <AnswerLabel className="flex flex-wrap items-baseline gap-2">
+          {field.lineCode && <span className="font-mono text-xs shrink-0 min-w-[3.5rem]">{field.lineCode}</span>}
+          <span>{field.type === 'checkbox' ? <RichLabel label={field.label} links={policyLinksInLabel(field.label)} /> : field.label}</span>
+          {changed && (
+            <Badge variant="outline" className="text-[10px] text-yellow-800 border-yellow-500 bg-yellow-100/70 dark:text-yellow-200">Changed</Badge>
+          )}
+        </AnswerLabel>
+        {body}
+      </div>
+    );
+  };
+
   const renderField = (
     field: FormField,
     data: Record<string, any>,
@@ -959,6 +1091,8 @@ export function FormRenderer({
         </div>
       );
     }
+
+    if (answerMode) return renderAnswer(field, data, val, baselineForField, baselineProvided);
 
     const typingNote = !readOnly && ['text', 'email', 'phone', 'textarea'].includes(field.type)
       ? registrationTypingNote(field, val, leftFields.has(field.fieldName))
@@ -1667,7 +1801,7 @@ export function FormRenderer({
         <CardHeader className="pb-3 px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <CardTitle className="text-base sm:text-lg">{currentSection.title}</CardTitle>
+              <CardTitle className={answerMode ? 'text-[17px] font-semibold leading-6' : 'text-base sm:text-lg'}>{currentSection.title}</CardTitle>
               {currentSection.description && (
                 <p className="text-sm text-muted-foreground mt-1">{currentSection.description}</p>
               )}
@@ -1680,6 +1814,7 @@ export function FormRenderer({
         <CardContent className="space-y-4 px-4 sm:px-6">
           {!currentSection.isRepeatable ? (
             <RowsGrid
+              divided={answerMode}
               rows={currentSection.rows || []}
               renderField={(field) => renderField(
                 field,
@@ -1744,6 +1879,7 @@ export function FormRenderer({
                           </CardHeader>
                           <CardContent className="pb-4">
                             <RowsGrid
+                              divided={answerMode}
                               rows={currentSection.rows || []}
                               renderField={(field) => renderField(
                                 field,

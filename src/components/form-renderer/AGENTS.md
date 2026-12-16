@@ -9,3 +9,5 @@
 - Person-name text and table cells use `personNameInputAllowed` for typing/paste and `personNameError` via `tableAnswerIssues` on Next/Submit; non-name fields stay unchanged and stored answers are never sanitized — so signs cannot replace a name and legacy errors target the exact cell.
 
 - Which table cells a started row must fill comes only from `requiredTableColumnIds` (`tableAnswers.ts`): every value column in a period-series table, date columns in any other mandatory table; the header asterisk and the Next/Submit check both read it — so the marker and the rule cannot disagree.
+
+- Read-only answers are presented only through `AnswerDisplay.tsx` with wording from `formAnswerDisplay.ts` (`FormRenderer` `readOnly`, `ReviewAcknowledgement`, `AttachmentDisplay`): text instead of disabled controls, configured table columns only, blank rows dropped, 0/No/false shown, record ids shown by name. `readOnlyStyle="inputs"` is only for screens showing a form's design — so every screen shows the same answers the same way.
