@@ -63,9 +63,11 @@ function pickDefaultRegulator(regulators: Regulator[]): Regulator | null {
 
 export function RegulatorProvider({ children }: { children: ReactNode }) {
   const [activeRegulatorId, setActiveRegulatorId] = useState<string | null>(() => getStoredRegulatorId());
+  const { user } = useAuth();
 
   const { data: regulators = [], isLoading, error: regulatorsError, refetch: refetchRegulators } = useQuery({
-    queryKey: ['regulators'],
+    queryKey: ['regulators', user?.id],
+    enabled: !!user,
     queryFn: async () => {
       const { data, error } = await (supabase.from('regulators' as any).select('*').eq('status', 'active').order('name') as any);
       if (error) throw error;
@@ -73,7 +75,6 @@ export function RegulatorProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  const { user } = useAuth();
   const role = String(user?.baseRole ?? user?.role ?? '');
   const isStaff = !!user && !['applicant', 'licensee', 'licensee_primary', 'licensee_secondary', 'complainant', ''].includes(role) && !user.isPreLicensee;
   const isSuperAdmin = role === 'super_admin';
