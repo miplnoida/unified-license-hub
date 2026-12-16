@@ -65,10 +65,11 @@ interface ReviewAcknowledgementProps {
   proceedLabel?: string;
   /** Ask for Terms & Conditions / Privacy Policy consent above the final button. */
   policyConsent?: PolicyConsentKind;
+  previewOnly?: boolean;
 }
 
 export function ReviewAcknowledgement(props: ReviewAcknowledgementProps) {
-  return props.policyConsent
+  return props.policyConsent && !props.previewOnly
     ? <ReviewWithPolicyConsent {...props} kind={props.policyConsent} />
     : <ReviewAcknowledgementView {...props} />;
 }
@@ -111,6 +112,7 @@ function ReviewAcknowledgementView({
   acknowledgedAt = null,
   proceedLabel = 'Confirm & Proceed',
   beforeProceed,
+  previewOnly = false,
 }: ReviewAcknowledgementProps & { beforeProceed?: React.ReactNode }) {
   const [ticked, setAcknowledged] = useState(false);
   // Every section is open unless the reader closed it. Sections that appear after the first
@@ -401,6 +403,7 @@ function ReviewAcknowledgementView({
           })}
         </Accordion>
 
+        {!previewOnly && <>
         <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
           <h3 className="text-sm font-semibold text-foreground">Applicant declaration</h3>
           <div className="flex items-start gap-3">
@@ -436,6 +439,7 @@ function ReviewAcknowledgementView({
             {loading ? 'Processing...' : proceedLabel}
           </Button>
         </div>
+        </>}
       </CardContent>
     </Card>
   );

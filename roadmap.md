@@ -1,5 +1,10 @@
 # Roadmap
 
+## Applicant application view — 2026-12-16
+- [x] Hide Current Step from external pre/post users, including direct workflow links; preserve staff review.
+- [x] Add bottom-right Details Preview for saved, pinned form answers without declaration or submission.
+- [x] 48 focused regressions passed; Chromium checked both pre-licensee and Primary User on the real detail page with simulated responses: direct workflow link falls back to Details, Current Step absent, saved-answer Preview opens/closes without declaration or submission. Live signed-in records not exercised; no records or emails changed.
+
 ## Other-device sign-out — 2026-12-15
 - [x] Add server session validation on visible polling/focus; preserve initiating device and reject misleading success on failures.
 - [x] Six regressions passed; two isolated browser contexts verify failure/retry, current-device preservation and remote-device return to Sign In. Preview build OK. Evidence: `.lovable/reviews/auth/remote-signout-2026-12-15.md`.

@@ -1,5 +1,5 @@
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
-import { applicationIsReadOnly } from '@/lib/applicationViewMode';
+import { applicationCanViewCurrentStep, applicationIsReadOnly } from '@/lib/applicationViewMode';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -152,6 +152,7 @@ export default function ApplicationDetail() {
     return () => clearTimeout(t);
   }, [focusFormParam, focusSectionParam, initialTabParam]);
   const [showReview, setShowReview] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [templateNames, setTemplateNames] = useState<Record<string, string>>({});
   const [taxSector, setTaxSector] = useState<string>('');
   const [taxSubSector, setTaxSubSector] = useState<string>('');
@@ -192,6 +193,10 @@ export default function ApplicationDetail() {
 
 
   const isInternal = !!user && !portalContext.loading && (portalContext.isInternal || (enforceDynamic ? hasModuleAccess('application_management') : INTERNAL_ROLES.includes(user.role)));
+  // A saved direct link must not open the staff-only workspace for an applicant.
+  useEffect(() => {
+    if (!portalContext.loading && !isInternal && activeTab === 'workflow') setActiveTab('details');
+  }, [portalContext.loading, isInternal, activeTab]);
   const isPreLicensee = useIsPreLicensee();
   const isOwner = user && app?.applicant_id === user.id;
   const forceReadOnlyView = applicationIsReadOnly(searchParams, isInternal);
@@ -794,8 +799,8 @@ export default function ApplicationDetail() {
     workflowChecked && workflowOn === false && isInternal &&
     (isAwaitingApplicantCorrection(app.status));
   // Workflow/review lives in its own tab so it no longer repeats under every tab.
-  const showWorkflowTab =
-    showWorkflowPanel || showManualActions || showEditRequestAdminPanel || showResubmissionPendingNotice;
+  const showWorkflowTab = applicationCanViewCurrentStep(isInternal,
+    showWorkflowPanel || showManualActions || showEditRequestAdminPanel || showResubmissionPendingNotice);
 
   // Applicant-only "Request Edit" tab. Same eligibility rules as before —
   // owner, submitted-for-review status, and not a read-only view.
@@ -1112,6 +1117,11 @@ export default function ApplicationDetail() {
                           </div>
                         )}
                       </div>
+                      {!isInternal && (
+                        <div className="mt-6 flex justify-end">
+                          <Button onClick={() => setShowPreview(true)}>Preview</Button>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )}
@@ -1425,10 +1435,10 @@ export default function ApplicationDetail() {
             </Tabs>
 
             {/* EPR-05 — Current Step is the sole lifecycle controller for licensing */}
-            {activeTab === 'workflow' && (
+            {isInternal && activeTab === 'workflow' && (
               <ApplicationCurrentStepSummary
                 applicationId={app.id}
-                audience={isInternal ? 'internal' : 'external'}
+                audience="internal"
                 caseModel={caseModel}
               />
             )}
@@ -1486,7 +1496,7 @@ export default function ApplicationDetail() {
             {/* Per-step SLA is rendered inside WorkflowPanel for the active step. */}
 
             {/* Workflow-based review panel — rendered only in the Workflow tab */}
-            {activeTab === 'workflow' && showWorkflowPanel && (
+            {isInternal && activeTab === 'workflow' && showWorkflowPanel && (
               <WorkflowPanel
                 applicationId={app.id}
                 workflowId={app.workflow_id}
@@ -1661,6 +1671,32 @@ export default function ApplicationDetail() {
 
         </div>
 
+        {!isInternal && (
+          <Dialog open={showPreview} onOpenChange={setShowPreview}>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Application Preview</DialogTitle>
+                <DialogDescription>{app.application_number} — saved application answers.</DialogDescription>
+              </DialogHeader>
+              {formsAnswersNotice && <p className="text-sm text-muted-foreground">{formsAnswersNotice}</p>}
+              {hasSubmittedForms ? (
+                <ApplicationReviewBuilder
+                  templates={formTemplateIds.map((tid, i) => ({ id: tid, name: templateNames[tid] || `Form ${i + 1}` }))}
+                  formProgressMap={Object.fromEntries(formTemplateIds.map(tid => [tid, { data: displayFormsData[tid] || {} }]))}
+                  versionIdByTemplate={formVersionIds}
+                  originalFormsData={hasRenewalDiff ? originalFormsData : undefined}
+                  mode="readonly"
+                  previewOnly
+                  title="Saved Answers"
+                  description=""
+                  policyConsent={false}
+                  onAcknowledge={() => {}}
+                />
+              ) : <p className="text-sm text-muted-foreground">No form answers.</p>}
+              <div className="flex justify-end"><Button variant="outline" onClick={() => setShowPreview(false)}>Close preview</Button></div>
+            </DialogContent>
+          </Dialog>
+        )}
         {/* CollaborativeReview moved into the review column next to WorkflowPanel. */}
       </div>
     </DashboardLayout>

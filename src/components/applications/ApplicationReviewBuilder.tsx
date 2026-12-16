@@ -47,6 +47,8 @@ interface Props {
   proceedLabel?: string;
   /** Consent asked above the final button; applicant submissions ask for it unless switched off. */
   policyConsent?: import('@/lib/policyConsent').PolicyConsentKind | false;
+  /** Saved-answer preview has no declaration, consent or forward action. */
+  previewOnly?: boolean;
 }
 
 
@@ -64,7 +66,7 @@ type ReviewFieldEntry = { label: string; value: any; type?: 'attachment' | 'disp
 
 function ReviewBuilderInner({
   templates, formProgressMap, versionIdByTemplate, mode, loading, onAcknowledge, onEdit, onEditSection,
-  splitSections = true, title, description, originalFormsData, acknowledged, acknowledgedAt, proceedLabel, policyConsent = 'application',
+  splitSections = true, title, description, originalFormsData, acknowledged, acknowledgedAt, proceedLabel, policyConsent = 'application', previewOnly = false,
 }: Props) {
   // Review must use the pinned form version (versionIdByTemplate) used to fill the application
   // to avoid mismatched dynamic field keys. Latest is only a fallback for legacy/no-pinned cases.
@@ -254,12 +256,13 @@ function ReviewBuilderInner({
       ))}
     <ReviewAcknowledgement
       mode={mode}
+      previewOnly={previewOnly}
       loading={loading}
       onAcknowledge={onAcknowledge}
       acknowledged={acknowledged}
       acknowledgedAt={acknowledgedAt}
       proceedLabel={proceedLabel}
-      policyConsent={policyConsent || undefined}
+      policyConsent={previewOnly ? undefined : policyConsent || undefined}
       onEdit={(sectionIndex, editRef) => {
         const templateIndex = editRef?.templateIndex ?? sectionIndex;
         if (editRef?.sectionId && onEditSection) {

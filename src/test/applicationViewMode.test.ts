@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applicationIsReadOnly } from '@/lib/applicationViewMode';
+import { applicationCanViewCurrentStep, applicationIsReadOnly } from '@/lib/applicationViewMode';
 
 describe('application View mode', () => {
   it('opens applicant detail links read-only by default', () => {
@@ -14,5 +14,15 @@ describe('application View mode', () => {
   it('preserves the staff review workspace', () => {
     expect(applicationIsReadOnly(new URLSearchParams(), true)).toBe(false);
     expect(applicationIsReadOnly(new URLSearchParams('view=readonly'), true)).toBe(true);
+  });
+});
+
+describe('Current Step audience', () => {
+  it.each([true, false])('never offers Current Step to external pre/post users with workflow available=%s', available => {
+    expect(applicationCanViewCurrentStep(false, available)).toBe(false);
+  });
+  it('keeps the available staff workflow workspace', () => {
+    expect(applicationCanViewCurrentStep(true, true)).toBe(true);
+    expect(applicationCanViewCurrentStep(true, false)).toBe(false);
   });
 });

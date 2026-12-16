@@ -60,6 +60,16 @@ beforeEach(() => {
 });
 
 describe('Review & Submit answers', () => {
+  it('saved-answer preview cannot ask for declaration or offer a forward action', () => {
+    render(<ApplicationReviewBuilder
+      templates={[{ id: 'tpl', name: 'Credit Union Application' }]}
+      formProgressMap={{ tpl: { data } }}
+      mode="readonly" previewOnly onAcknowledge={() => { throw new Error('Preview must never proceed'); }}
+    />);
+    expect(screen.getByText('John Smith')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirm & Proceed' })).not.toBeInTheDocument();
+  });
   it('shows zero, No, an unticked box and the list name instead of blanks or record ids', () => {
     show();
     expect(within(answer('Number of branches')).getByText('0')).toBeInTheDocument();
