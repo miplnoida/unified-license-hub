@@ -5,6 +5,8 @@
  * decisions (post-refusal appeals against a rejected application).
  */
 
+import { formatDateOnly, formatDateTime } from '@/lib/datetime';
+
 export const APPEAL_WINDOW_DAYS = 30;
 
 export type LicenseAppealStatus =
@@ -68,18 +70,14 @@ export function appealDecisionMeta(decision: string | null | undefined) {
 
 export function formatAppealDate(value: string | null | undefined): string {
   if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  if (Number.isNaN(new Date(value).getTime())) return '—';
+  return formatDateOnly(value);
 }
 
 export function formatAppealDateTime(value: string | null | undefined): string {
   if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  });
+  if (Number.isNaN(new Date(value).getTime())) return '—';
+  return formatDateTime(value);
 }
 
 /** Deadline for lodging an appeal against a refusal. */
@@ -141,4 +139,39 @@ export function isPanelInForce(p: { is_active: boolean; effective_from?: string 
   if (p.effective_from && p.effective_from > today) return false;
   if (p.effective_to && p.effective_to < today) return false;
   return true;
+}
+
+/** A refusal the applicant can still appeal, or one whose window closed without an appeal. */
+export interface RefusalForAppeal {
+  id: string;
+  rejected_at: string | null;
+  updated_at: string | null;
+}
+
+/**
+ * Splits the applicant's records between the two My Appeals tabs.
+ * Current: refusals still inside the appeal window and appeals awaiting a decision.
+ * History: every appeal ever lodged (kept permanently as the applicant's record)
+ * and refusals whose window closed without an appeal.
+ */
+export function partitionAppealRecords<A extends { status: string; application_id: string }, R extends RefusalForAppeal>(
+  appeals: A[],
+  refusals: R[],
+  now: Date = new Date(),
+): { currentAppeals: A[]; appealable: R[]; historyAppeals: A[]; lapsed: R[] } {
+  const appealed = new Set(appeals.map((a) => a.application_id));
+  const appealable: R[] = [];
+  const lapsed: R[] = [];
+  for (const r of refusals) {
+    if (appealed.has(r.id)) continue;
+    const deadline = appealDeadlineFor(r.rejected_at || r.updated_at);
+    if (deadline && deadline.getTime() < now.getTime()) lapsed.push(r);
+    else appealable.push(r);
+  }
+  return {
+    currentAppeals: appeals.filter((a) => isAppealOpen(a.status)),
+    appealable,
+    historyAppeals: appeals,
+    lapsed,
+  };
 }
