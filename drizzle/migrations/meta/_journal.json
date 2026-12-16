@@ -841,6 +841,13 @@
       "when": 1797406816843,
       "tag": "0119_applicant_own_application_correspondence",
       "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1797410882531,
+      "tag": "0120_application_case_correspondence_linking",
+      "breakpoints": true
     }
   ]
 }

@@ -9,3 +9,4 @@
 
 - New-password whitespace-only refusal uses `passwordWhitespaceError` before user-entered password commands; inspect without trimming submitted values or touching sign-in/current-password handling so existing credentials and meaningful spaces remain intact.
 - Content Management is a permission-filtered link on the existing Settings hub, alongside Branding; keep its editor routes and server commands separate from navigation so discoverability never grants authority.
+- Application correspondence capture and relinking resolve the accessible application and take its canonical number and `entity_id`; `create_correspondence_thread` and `correspondence_thread_link_case` enforce the same binding server-side — so a typed reference or separate institution selection cannot create a misleading thread.

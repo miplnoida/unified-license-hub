@@ -109,6 +109,7 @@ interface Application {
   status: ApplicationStatus; workflow_id: string | null; current_step_id: string | null;
   data: Record<string, unknown>; submitted_at: string | null; approved_at: string | null;
   rejected_at: string | null; created_at: string; updated_at: string; regulator_id: string | null;
+  entity_id: string | null;
 }
 
 interface TimelineEvent {
@@ -1371,7 +1372,7 @@ export default function ApplicationDetail() {
                     sourceType="application"
                     sourceId={app.id}
                     sourceReference={(app as any).application_number ?? null}
-                    licenseeId={(app as any).licensee_id ?? null}
+                    licenseeId={app.entity_id}
                     title="Case communications"
                     readOnly={forceReadOnlyView}
                   />

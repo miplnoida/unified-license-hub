@@ -61,7 +61,35 @@ export function IntakeForm({
   const [files, setFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
 
+  const normalizedSourceReference = sourceReference.trim();
+  const applicationLinkRequested = sourceType === 'application'
+    && (!!caseContext?.sourceId || normalizedSourceReference.length > 0);
 
+  const {
+    data: applicationMatch,
+    isLoading: applicationLoading,
+    isError: applicationLookupError,
+    refetch: retryApplicationLookup,
+  } = useQuery({
+    queryKey: ['correspondence-application-link', caseContext?.sourceId ?? null, normalizedSourceReference.toUpperCase()],
+    enabled: open && applicationLinkRequested,
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('applications')
+        .select('id, application_number, entity_id, institution:licensees!applications_entity_id_fkey(name)')
+        .eq(caseContext?.sourceId ? 'id' : 'application_number', caseContext?.sourceId ?? normalizedSourceReference.toUpperCase())
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      return {
+        id: data.id as string,
+        application_number: data.application_number as string,
+        entity_id: data.entity_id as string | null,
+        entity_name: (Array.isArray(data.institution) ? data.institution[0]?.name : data.institution?.name) as string | undefined,
+      };
+    },
+  });
 
   const { data: licensees = [] } = useQuery({
     queryKey: ['correspondence-licensee-search', licenseeQuery],
@@ -95,6 +123,12 @@ export function IntakeForm({
       toast.error('This thread type must be linked to a case reference.');
       return;
     }
+    if (applicationLinkRequested && !applicationMatch) {
+      toast.error(applicationLookupError
+        ? 'The application could not be checked. Retry before capturing correspondence.'
+        : 'Enter a valid, accessible application number before capturing correspondence.');
+      return;
+    }
     setSaving(true);
     try {
       const id = await create.mutateAsync({
@@ -106,13 +140,15 @@ export function IntakeForm({
         channel,
         category,
         priority,
-        licensee_id: licenseeId === 'none' ? null : licenseeId,
+        licensee_id: applicationLinkRequested
+          ? applicationMatch?.entity_id ?? null
+          : licenseeId === 'none' ? null : licenseeId,
         tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
         body: body.trim() || undefined,
         thread_type: threadType,
         source_type: sourceType === 'none' ? null : sourceType,
-        source_id: caseContext?.sourceId ?? null,
-        source_reference: sourceReference.trim() || null,
+        source_id: caseContext?.sourceId ?? applicationMatch?.id ?? null,
+        source_reference: applicationMatch?.application_number ?? (normalizedSourceReference || null),
         is_entity_facing: threadType !== 'internal_discussion',
         captured_inbound: threadType !== 'internal_discussion',
       });
@@ -128,6 +164,7 @@ export function IntakeForm({
     } catch (e: any) {
       const msg = String(e?.message ?? '');
       if (msg.includes('case_not_accessible')) toast.error('You are not authorised to link a thread to this case.');
+      else if (msg.includes('application_not_found')) toast.error('No accessible application matches this number.');
       else if (msg.includes('linked_case_required')) toast.error('This thread type must be linked to a case.');
       else toast.error(msg || 'Could not capture correspondence');
     } finally {
@@ -142,7 +179,7 @@ export function IntakeForm({
           <Inbox className="h-4 w-4 mr-2" />{triggerLabel ?? 'Capture correspondence'}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{caseContext ? 'New thread on this case' : 'Capture incoming correspondence'}</DialogTitle>
         </DialogHeader>
@@ -160,9 +197,9 @@ export function IntakeForm({
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Linked case type</Label>
+              <Label className="text-xs" htmlFor="correspondence-source-type">Linked case type</Label>
               <Select value={sourceType} onValueChange={setSourceType} disabled={!!caseContext}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="correspondence-source-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Not linked</SelectItem>
                   <SelectItem value="application">Application</SelectItem>
@@ -176,13 +213,31 @@ export function IntakeForm({
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Case reference</Label>
+              <Label className="text-xs" htmlFor="correspondence-case-reference">Case reference</Label>
               <Input
+                id="correspondence-case-reference"
                 value={sourceReference}
                 onChange={(e) => setSourceReference(e.target.value)}
                 placeholder="e.g. APP-2026-000123"
                 readOnly={!!caseContext?.sourceReference}
+                aria-invalid={applicationLookupError || (applicationLinkRequested && applicationMatch === null)}
+                aria-describedby={applicationLinkRequested ? 'correspondence-application-status' : undefined}
               />
+              {applicationLinkRequested && (
+                <div id="correspondence-application-status" className="mt-1 text-xs" aria-live="polite">
+                  {applicationLoading && <p className="text-muted-foreground">Checking application…</p>}
+                  {applicationLookupError && (
+                    <p className="text-destructive">
+                      Could not check this application.{' '}
+                      <button type="button" className="underline" onClick={() => retryApplicationLookup()}>Retry</button>
+                    </p>
+                  )}
+                  {!applicationLoading && !applicationLookupError && applicationMatch === null && (
+                    <p className="text-destructive">No accessible application matches this number.</p>
+                  )}
+                  {applicationMatch && <p className="text-muted-foreground">Linked to {applicationMatch.application_number}.</p>}
+                </div>
+              )}
             </div>
           </div>
 
@@ -232,16 +287,35 @@ export function IntakeForm({
             <div><Label className="text-xs">Sender email</Label><Input value={senderEmail} onChange={(e) => setSenderEmail(e.target.value)} placeholder="name@example.com" /></div>
             <div>
               <Label className="text-xs">Link to licensee (enables portal replies)</Label>
-              <Input className="mb-1" value={licenseeQuery} onChange={(e) => setLicenseeQuery(e.target.value)} placeholder="Search entity…" />
-              <Select value={licenseeId} onValueChange={setLicenseeId}>
-                <SelectTrigger><SelectValue placeholder="Not linked" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Not linked</SelectItem>
-                  {licensees.map((l: any) => (
-                    <SelectItem key={l.id} value={l.id}>{l.entity_name ?? l.name ?? l.legal_name ?? l.id}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {applicationLinkRequested ? (
+                <>
+                  <div className="flex min-h-10 items-center rounded-md border bg-muted/30 px-3 py-2 text-sm">
+                    {applicationLoading
+                      ? 'Waiting for application…'
+                      : applicationMatch?.entity_id
+                        ? applicationMatch.entity_name
+                          ?? licensees.find((l: any) => l.id === applicationMatch.entity_id)?.name
+                          ?? 'Institution linked to this application'
+                        : applicationMatch
+                          ? 'No institution linked to this application'
+                          : 'Select a valid application first'}
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">The application determines the institution.</p>
+                </>
+              ) : (
+                <>
+                  <Input className="mb-1" value={licenseeQuery} onChange={(e) => setLicenseeQuery(e.target.value)} placeholder="Search entity…" />
+                  <Select value={licenseeId} onValueChange={setLicenseeId}>
+                    <SelectTrigger><SelectValue placeholder="Not linked" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Not linked</SelectItem>
+                      {licensees.map((l: any) => (
+                        <SelectItem key={l.id} value={l.id}>{l.entity_name ?? l.name ?? l.legal_name ?? l.id}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </>
+              )}
             </div>
           </div>
 
@@ -268,7 +342,7 @@ export function IntakeForm({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>Cancel</Button>
-          <Button data-rbac="correspondence_management.approve" onClick={submit} disabled={saving}>
+          <Button data-rbac="correspondence_management.approve" onClick={submit} disabled={saving || applicationLoading}>
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Capture &amp; auto-route
           </Button>
         </DialogFooter>
