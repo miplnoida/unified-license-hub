@@ -1,5 +1,5 @@
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
-import { applicationCanViewCurrentStep, applicationIsReadOnly } from '@/lib/applicationViewMode';
+import { applicationCanViewReview, applicationIsReadOnly } from '@/lib/applicationViewMode';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -80,7 +80,6 @@ import { formatDateTime } from '@/lib/datetime';
 import { ApplicationCaseHeader } from '@/components/applications/ApplicationCaseHeader';
 import { ApplicationWithdrawalPanel } from '@/components/applications/ApplicationWithdrawalPanel';
 import { ApplicationFitAndProperPanel } from '@/components/applications/ApplicationFitAndProperPanel';
-import { ApplicationCurrentStepSummary } from '@/components/applications/ApplicationCurrentStepSummary';
 import { useApplicationCase } from '@/hooks/useApplicationCaseModels';
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
 import { applicantStatusLabel } from '@/lib/applicantApplicationStage';
@@ -800,7 +799,7 @@ export default function ApplicationDetail() {
     workflowChecked && workflowOn === false && isInternal &&
     (isAwaitingApplicantCorrection(app.status));
   // Workflow/review lives in its own tab so it no longer repeats under every tab.
-  const showWorkflowTab = applicationCanViewCurrentStep(isInternal,
+  const showReviewTab = applicationCanViewReview(isInternal,
     showWorkflowPanel || showManualActions || showEditRequestAdminPanel || showResubmissionPendingNotice);
 
   // Applicant-only "Request Edit" tab. Same eligibility rules as before —
@@ -966,7 +965,7 @@ export default function ApplicationDetail() {
                 {hasSubmittedForms && <TabsTrigger value="form" className={TAB_TRIGGER_CLASS}>Submitted Forms</TabsTrigger>}
                 <TabsTrigger value="documents" className={TAB_TRIGGER_CLASS}>Documents</TabsTrigger>
                 <TabsTrigger value="fees" className={TAB_TRIGGER_CLASS}>{isInternal ? 'Fees' : 'Payment'}</TabsTrigger>
-                {showWorkflowTab && <TabsTrigger value="workflow" className={TAB_TRIGGER_CLASS}>Current Step</TabsTrigger>}
+                {showReviewTab && <TabsTrigger value="workflow" className={TAB_TRIGGER_CLASS}>Review</TabsTrigger>}
                 <TabsTrigger value="activity" className={TAB_TRIGGER_CLASS}>Activity</TabsTrigger>
                 <TabsTrigger value="rfi" className={`gap-1.5 ${TAB_TRIGGER_CLASS}`}>
 
@@ -1434,17 +1433,6 @@ export default function ApplicationDetail() {
                 </TabsContent>
               )}
             </Tabs>
-
-            {/* EPR-05 — Current Step is the sole lifecycle controller for licensing */}
-            {isInternal && activeTab === 'workflow' && (
-              <ApplicationCurrentStepSummary
-                applicationId={app.id}
-                audience="internal"
-                caseModel={caseModel}
-              />
-            )}
-
-
 
 
             {/* Admin: Edit Request Pending — bypasses workflow (Workflow tab only) */}

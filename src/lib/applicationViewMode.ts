@@ -5,7 +5,7 @@ export function applicationIsReadOnly(params: URLSearchParams, isInternal: boole
   return !['edit', 'complete'].includes(params.get('mode') ?? '') && params.get('tab') !== 'request-edit';
 }
 
-/** The lifecycle workspace belongs only to internal staff, never external applicants. */
-export function applicationCanViewCurrentStep(isInternal: boolean, workflowAvailable: boolean): boolean {
+/** The review workspace belongs only to internal staff, never external applicants. */
+export function applicationCanViewReview(isInternal: boolean, workflowAvailable: boolean): boolean {
   return isInternal && workflowAvailable;
 }
