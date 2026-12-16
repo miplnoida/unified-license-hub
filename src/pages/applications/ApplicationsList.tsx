@@ -1,5 +1,5 @@
 import { applicantStatusLabel, staffStatusLabel } from '@/lib/applicantApplicationStage';
-import { applicantApplicationActions, applicantCompletionLabel } from '@/lib/applicantApplicationActions';
+import { applicantApplicationActions, applicantCompletionLabel, applicationHasBeenSubmitted } from '@/lib/applicantApplicationActions';
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
 import { requireApplicationAction } from '@/lib/applicationActionPolicy';
 import { isWithdrawalEligibleStatus } from '@/components/applications/ApplicationWithdrawalPanel';
@@ -1086,7 +1086,7 @@ export default function ApplicationsList() {
               {
                 label: actionState?.can_complete ? applicantCompletionLabel(actionState) : 'Payment / receipts', icon: ArrowRight,
                 onClick: () => navigate(`/applications/${app.id}?mode=complete&tab=fees`),
-                hidden: isInternal || app.applicant_id !== user?.id || !actionState || ['cancelled', 'withdrawn', 'rejected'].includes(app.status) || applicantActions.edit,
+                hidden: isInternal || app.applicant_id !== user?.id || !actionState || applicationHasBeenSubmitted(app) || ['cancelled', 'withdrawn', 'rejected'].includes(app.status) || applicantActions.edit,
               },
               {
                 label: 'Lodge an appeal', icon: Gavel, separator: true,

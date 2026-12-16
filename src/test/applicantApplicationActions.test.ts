@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applicantApplicationActions } from '@/lib/applicantApplicationActions';
+import { applicantApplicationActions, applicationHasBeenSubmitted } from '@/lib/applicantApplicationActions';
 import type { ApplicationActionState } from '@/lib/applicationActionPolicy';
 
 const record = (status: string, submitted_at: string | null = null) => ({ applicant_id: 'owner', status, submitted_at });
@@ -23,5 +23,20 @@ describe('applicant application actions use server authority', () => {
   });
   it.each(['other', undefined])('never offers owner actions to %s', userId => {
     expect(applicantApplicationActions(record('draft'), userId, state(true, true, true))).toEqual({ edit: false, requestEdit: false, cancel: false });
+  });
+});
+
+describe('application payment shortcut after submission', () => {
+  it.each([
+    record('submitted', '2026-12-16T10:00:00Z'),
+    record('submitted'),
+    record('in_progress', '2026-12-16T10:00:00Z'),
+    record('approved'),
+  ])('recognises a submitted application from its timestamp or workflow status', app => {
+    expect(applicationHasBeenSubmitted(app)).toBe(true);
+  });
+
+  it.each(['draft', 'in_progress', 'pending_payment'])('keeps the payment or final-submit action available before %s is submitted', status => {
+    expect(applicationHasBeenSubmitted(record(status))).toBe(false);
   });
 });
