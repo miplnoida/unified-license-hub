@@ -251,3 +251,7 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [ ] Consent history record and server-side refusal: not approved (owner asked only for published content to show); needs an explicit yes for a database change.
 - [ ] CKEditor 5 built and checked; stays inactive until the owner supplies the licence key (`src/lib/ckeditorLicense.ts`).
 - [ ] Signed-in applicant click-through of registration and submission with consent not performed.
+
+## Real Estate approval workflow (2026-12-17)
+- [x] Workflow created and published (officer review → final approval); APP-2026-002050 placed at step 1. Evidence: `.lovable/reviews/workflows/real-estate-workflow-2026-12-17.md`.
+- [ ] Owner to approve both steps from the application's Review tab; licence readiness checks at final approval not yet exercised.
