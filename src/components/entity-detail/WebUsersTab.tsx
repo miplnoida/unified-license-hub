@@ -211,7 +211,11 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
     if (error || data?.error) {
       toast.error(data?.error || error?.message || 'Failed to reset password');
     } else {
-      toast.success('Password reset; a one-time set-password link was sent to the user');
+      if (data?.reset_email?.status === 'accepted') {
+        toast.success('Password reset. The reset-link email was accepted for sending; use the newest email.');
+      } else {
+        toast.warning(data?.message || 'Password reset, but email sending was not confirmed. Use Forgot password to request a new link.');
+      }
     }
   };
 

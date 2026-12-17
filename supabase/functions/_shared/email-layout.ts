@@ -192,7 +192,7 @@ export interface RenderBrandedEmailArgs {
   callout?: string;
   ctaUrl?: string;
   ctaLabel?: string;
-  /** Plain-text fallback URL rendered under the CTA for non-clickable clients. */
+  /** Clickable, copyable fallback URL rendered under the CTA. */
   showCtaFallbackUrl?: boolean;
   supportEmail?: string;
   supportPhone?: string;
@@ -278,7 +278,7 @@ export function renderBrandedEmail({
     ? `<div style="text-align:center;margin:24px 0 6px;">
         <a href="${safeCtaUrl}" style="display:inline-block;background:${brand};color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 26px;border-radius:10px;font-family:Arial,Helvetica,sans-serif;">${safeCtaLabel}</a>
       </div>
-      ${showCtaFallbackUrl ? `<p style="margin:0 0 4px;text-align:center;color:#94a3b8;font-size:11px;line-height:1.6;word-break:break-all;">If the button does not work, copy this link:<br/><span style="color:#64748b;">${safeCtaUrl}</span></p>` : ""}`
+      ${showCtaFallbackUrl ? `<p style="margin:0 0 4px;text-align:center;color:#94a3b8;font-size:11px;line-height:1.6;word-break:break-all;">If the button does not work, open or copy this link:<br/><a href="${safeCtaUrl}" style="color:#64748b;text-decoration:underline;">${safeCtaUrl}</a></p>` : ""}`
     : "";
 
   const supportLine = supportEmail || supportPhone

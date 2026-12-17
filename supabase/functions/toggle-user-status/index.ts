@@ -1,4 +1,5 @@
-import { passwordSetupLink, passwordSetupParagraph } from "../_shared/passwordSetupLink.ts";
+import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
+import { passwordResetEmail, resetEmailAccepted } from "./resetEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
@@ -110,6 +111,7 @@ Deno.serve(async (req) => {
           status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+      let emailAccepted = false;
       if (profile?.email) {
         try {
           // Insert a notification record
@@ -124,7 +126,10 @@ Deno.serve(async (req) => {
           const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
           const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
           
-          await fetch(`${supabaseUrl}/functions/v1/send-notification`, {
+          const link = await passwordSetupLink(supabaseAdmin, profile.email);
+          if (!link) throw new Error('RESET_LINK_UNAVAILABLE');
+          const emailContent = await passwordResetEmail(supabaseAdmin, profile.full_name || 'User', profile.email, link);
+          emailAccepted = await resetEmailAccepted(() => fetch(`${supabaseUrl}/functions/v1/send-notification`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -132,18 +137,19 @@ Deno.serve(async (req) => {
             },
             body: JSON.stringify({
               to_email: profile.email,
-              subject: "Your Password Has Been Reset",
-              body: `Dear ${profile.full_name || "User"},\n\nYour account password has been reset by an administrator.\n\n${passwordSetupParagraph(await passwordSetupLink(supabaseAdmin, profile.email))}\n\nIf you did not expect this change, please contact your administrator.\n\nRegards,\nSystem Administration`,
+              subject: emailContent.subject,
+              body: emailContent.text,
+              html: emailContent.html,
               channel: "email",
             }),
-          });
+          }));
         } catch (_emailErr) {
           // Email sending is best-effort; don't fail the reset
           console.error("Failed to send reset email:", _emailErr);
         }
       }
 
-      return new Response(JSON.stringify({ success: true, message: "Password reset successfully. A one-time link to set a new password was sent to the user's email." }), {
+      return new Response(JSON.stringify({ success: true, reset_email: { status: emailAccepted ? 'accepted' : 'not_sent' }, message: emailAccepted ? "Password reset. The reset-link email was accepted for sending." : "Password reset, but the reset-link email was not sent. Request a new link using Forgot password, or contact your administrator." }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

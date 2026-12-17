@@ -471,7 +471,13 @@ export default function UserManagement() {
         headers: { Authorization: `Bearer ${session?.access_token || ''}` },
       });
       if (res.data?.success) {
-        toast.success(resetIsTestAccount ? 'Temporary password set' : 'A one-time link to set a new password was sent to the user');
+        if (res.data?.reset_email?.status === 'accepted') {
+          toast.success('The reset-link email was accepted for sending; use the newest email.');
+        } else if (resetIsTestAccount && !res.data?.reset_email) {
+          toast.success(res.data?.message || 'Temporary password set');
+        } else {
+          toast.warning(res.data?.message || 'Password reset, but email sending was not confirmed. Use Forgot password to request a new link.');
+        }
         setResetPasswordDialog(false);
       } else {
         toast.error(res.data?.error || 'Failed to reset password');
