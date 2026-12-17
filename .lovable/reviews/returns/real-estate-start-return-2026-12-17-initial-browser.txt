@@ -1,0 +1,331 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+CONSOLE ERROR: Failed to load resource: the server responded with a status of 401 ()
+check 1 ok: synthetic QA user signed in through the normal login screen
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p 
+    at div
+    at _c (http://localhost:8080/src/components/ui/badge.tsx:31:40)
+    at p
+    at div
+    at div
+    at DashboardLayout (http://localhost:8080/src/components/layout/DashboardLayout.tsx?t=1797500199525:21:35)
+    at EntityReturnsWorkspace (http://localhost:8080/src/pages/entity/returns/canonical/EntityReturnsWorkspace.tsx?t=1797500199525:35:19)
+    at PortalRoute (http://localhost:8080/src/components/auth/PortalRoute.tsx?t=1797500199525:41:31)
+    at ProtectedRoute (http://localhost:8080/src/routes/routeHelpers.tsx?t=1797500199525:44:34)
+    at ErrorBoundary (http://localhost:8080/src/components/shared/ErrorBoundary.tsx:15:8)
+    at P (http://localhost:8080/src/routes/routeHelpers.tsx?t=1797500199525:277:21)
+    at RenderedRoute (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3309:8)
+    at Outlet (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3680:25)
+    at div
+    at RouteContentTransition (http://localhost:8080/src/components/layout/AppShell.tsx?t=1797500199525:301:35)
+    at Suspense
+    at ErrorBoundary (http://localhost:8080/src/components/shared/ErrorBoundary.tsx:15:8)
+    at div
+    at main
+    at div
+    at div
+    at BreadcrumbLabelProvider (http://localhost:8080/src/components/layout/BreadcrumbLabelContext.tsx:14:43)
+    at AppShell (http://localhost:8080/src/components/layout/AppShell.tsx?t=1797500199525:33:19)
+    at RenderedRoute (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3309:8)
+    at Routes (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3752:8)
+    at ErrorBoundary (http://localhost:8080/src/components/shared/ErrorBoundary.tsx:15:8)
+    at AppRoutes
+    at Router (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3700:18)
+    at BrowserRouter (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:4380:8)
+    at Provider (http://localhost:8080/@oj-deps/dist-BDBrAriH.mjs:33:12)
+    at TooltipProvider (http://localhost:8080/@oj-deps/radix-ui_react-tooltip.mjs?v=619201d6:199:10)
+    at ActiveSectorProvider (http://localhost:8080/src/contexts/ActiveSectorContext.tsx:38:40)
+    at PpocProvider (http://localhost:8080/src/contexts/PpocContext.tsx:11:32)
+    at RegulatorProvider (http://localhost:8080/src/contexts/RegulatorContext.tsx:29:37)
+    at NotificationsProvider (http://localhost:8080/src/contexts/NotificationsContext.tsx:18:41)
+    at AuthProvider (http://localhost:8080/src/contexts/AuthContext.tsx:34:32)
+    at SiteSettingsProvider (http://localhost:8080/src/contexts/SiteSettingsContext.tsx:92:40)
+    at QueryClientProvider (http://localhost:8080/@oj-deps/tanstack_react-query.mjs?v=619201d6:2351:30)
+    at App
+check 2 ok: non-Primary Filing User can start 2026-Q4, due 2027-03-31
+FAILED at http://localhost:8080/entity/returns/filings/13e7c1c8-f4e8-4451-a6e3-c6f87c9ab3bf
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work" [expanded]:
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation":
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Supervision":
+      - img
+      - text: Supervision
+      - img
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+    - button "Administration":
+      - img
+      - text: Administration
+      - img
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector Not set":
+    - img
+    - text: Sector Not set
+  - button "Notifications":
+    - img
+  - button "C Certification - Licensee Secondary User Regulated Entity User, Applicant":
+    - text: C
+    - paragraph: Certification - Licensee Secondary User
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Returns":
+          - /url: /entity/returns
+      - listitem:
+        - link "FIL-2026-000001-1579" [disabled]
+  - link "Back to returns":
+    - /url: /entity/returns
+    - img
+    - text: Back to returns
+  - heading "FIL-2026-000001-1579" [level=1]
+  - paragraph: Manjeet Ray — Real Estate Developer - Quarterly Return (2026-Q4)
+  - button "Validate":
+    - img
+    - text: Validate
+  - button "Review & submit":
+    - img
+    - text: Review & submit
+  - heading "Where this return stands" [level=3]
+  - text: v1
+  - img
+  - text: Due 2027-03-31
+  - paragraph:
+    - img
+    - text: What do I need to do?
+  - paragraph: Complete the outstanding items below, validate, accept the declaration and submit.
+  - paragraph:
+    - img
+    - text: What is complete?
+  - paragraph: 0 of 1 required forms complete
+  - progressbar
+  - paragraph:
+    - img
+    - text: What is blocking submission?
+  - list:
+    - listitem: 1 required form(s) not yet complete
+    - listitem: Declaration not yet accepted
+  - paragraph:
+    - img
+    - text: What is the regulator waiting for?
+  - paragraph: Your submission for this reporting period.
+  - heading "Filing summary" [level=3]
+  - paragraph: Status
+  - paragraph: Draft
+  - paragraph: Return
+  - paragraph: REAL_ESTATE_DEVELOPER_QTR — Real Estate Developer - Quarterly Return
+  - paragraph: Frequency
+  - paragraph: Quarterly
+  - paragraph: Period
+  - paragraph: 2026-10-01 – 2026-12-31
+  - paragraph: Due date
+  - paragraph: 2027-03-31
+  - paragraph: Current version
+  - paragraph: v1
+  - paragraph: Reporting currency
+  - paragraph: XCD Inherited from regulator base currency
+  - paragraph: Currency fixed as at
+  - paragraph: 2026-12-31
+  - heading "Information requests" [level=3]
+  - paragraph: Queries raised by the regulator on your filing. Respond in the Requests tab.
+  - paragraph: No information requests raised.
+  - heading "Deadline extensions" [level=3]
+  - paragraph: The original regulatory due date is never overwritten. A granted extension sets the effective deadline used for late and overdue assessment.
+  - button "Request extension"
+  - paragraph: Original due date
+  - text: 2027-03-31
+  - paragraph: Effective deadline
+  - text: 2027-03-31
+  - paragraph: No extension has been requested.
+  - heading "Amendments" [level=3]
+  - paragraph: An accepted filing is immutable. Approved amendments generate a new version for resubmission and leave the earlier accepted version intact.
+  - button "Request amendment"
+  - paragraph: No amendment has been requested.
+  - heading "Supporting evidence" [level=3]:
+    - img
+    - text: Supporting evidence
+  - paragraph: Evidence is bound to the exact filing version it was provided for, so historical versions keep their own supporting record.
+  - button "Upload evidence":
+    - img
+    - text: Upload evidence
+  - paragraph: "Allowed formats: PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX, PDF"
+  - paragraph: "Maximum file size: 20 MB"
+  - paragraph: No evidence attached.
+  - heading "Return filing — 0 of 1 form completed" [level=3]
+  - button "1. Real Estate Developer Quarterly Return":
+    - img
+    - text: 1. Real Estate Developer Quarterly Return
+  - button "Review & submit":
+    - img
+    - text: Review & submit
+  - heading "Real Estate Developer Quarterly Return — Quarterly Return" [level=3]
+  - paragraph: Pinned version v2 — required
+  - text: PENDING Form 1 of 4
+  - progressbar
+  - button "A Reporting Details"
+  - button "B Project Progress"
+  - button "C Sales and Buyer Funds"
+  - button "D Financial Position and Conduct"
+  - heading "Reporting Details" [level=3]
+  - text: Licence Number*
+  - textbox
+  - text: Project Name*
+  - textbox
+  - text: Reporting Period Start*
+  - textbox
+  - text: Reporting Period End*
+  - textbox
+  - button "Previous" [disabled]:
+    - img
+    - text: Previous
+  - button "Next":
+    - text: Next
+    - img
+  - button "Save draft":
+    - img
+    - text: Save draft
+  - button "Mark form complete":
+    - img
+    - text: Mark form complete
+  - button "Save & continue to review":
+    - text: Save & continue to review
+    - img
+  - button "Previous form" [disabled]:
+    - img
+    - text: Previous form
+  - button "Review & submit":
+    - text: Review & submit
+    - img
+Traceback (most recent call last):
+  File "/tmp/browser/real-estate-start-return/check.py", line 91, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/nix/store/xkrg05fi47a9jzm1nly5fb5p1fcryrlg-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/xkrg05fi47a9jzm1nly5fb5p1fcryrlg-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/xkrg05fi47a9jzm1nly5fb5p1fcryrlg-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/real-estate-start-return/check.py", line 78, in main
+    await expect(page.get_by_role("button", name="Review & submit", exact=True)).to_be_visible()
+  File "/nix/store/v6wa7z225c7dxc5kg8ysg6f1y48qa5z8-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 21010, in to_be_visible
+    await self._impl_obj.to_be_visible(visible=visible, timeout=timeout)
+  File "/nix/store/v6wa7z225c7dxc5kg8ysg6f1y48qa5z8-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 765, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/nix/store/v6wa7z225c7dxc5kg8ysg6f1y48qa5z8-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 85, in _expect_impl
+    raise AssertionError(
+        f"{out_message}\nActual value: {actual}{error_message} {format_call_log(result.get('log'))}"
+    )
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: strict mode violation: get_by_role("button", name="Review & submit", exact=True) resolved to 3 elements:
+    1) <button data-rbac="returns_management.submit" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3">…</button> aka get_by_role("button", name="Review & submit").first
+    2) <button type="button" data-rbac="returns_management.submit" data-tsd-source="/src/pages/entity/returns/canonical/EntityFilingWorkspace.tsx:299:17" class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-back…>…</button> aka get_by_role("button", name="Review & submit").nth(1)
+    3) <button data-tsd-source="/src/pages/entity/returns/canonical/EntityFilingWorkspace.tsx:348:19" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreg…>…</button> aka get_by_role("button", name="Review & submit").nth(2)
+ 
+Call log:
+  - Expect "to_be_visible" with timeout 15000ms
+  - waiting for get_by_role("button", name="Review & submit", exact=True)
+

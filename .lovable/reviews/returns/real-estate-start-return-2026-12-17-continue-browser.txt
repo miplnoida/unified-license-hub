@@ -1,0 +1,46 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+CONSOLE ERROR: Failed to load resource: the server responded with a status of 401 ()
+check 1 ok: synthetic QA user signed in through the normal login screen
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p 
+    at div
+    at _c (http://localhost:8080/src/components/ui/badge.tsx:31:40)
+    at p
+    at div
+    at div
+    at DashboardLayout (http://localhost:8080/src/components/layout/DashboardLayout.tsx?t=1797500199525:21:35)
+    at EntityReturnsWorkspace (http://localhost:8080/src/pages/entity/returns/canonical/EntityReturnsWorkspace.tsx?t=1797500199525:35:19)
+    at PortalRoute (http://localhost:8080/src/components/auth/PortalRoute.tsx?t=1797500199525:41:31)
+    at ProtectedRoute (http://localhost:8080/src/routes/routeHelpers.tsx?t=1797500199525:44:34)
+    at ErrorBoundary (http://localhost:8080/src/components/shared/ErrorBoundary.tsx:15:8)
+    at P (http://localhost:8080/src/routes/routeHelpers.tsx?t=1797500199525:277:21)
+    at RenderedRoute (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3309:8)
+    at Outlet (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3680:25)
+    at div
+    at RouteContentTransition (http://localhost:8080/src/components/layout/AppShell.tsx?t=1797500199525:301:35)
+    at Suspense
+    at ErrorBoundary (http://localhost:8080/src/components/shared/ErrorBoundary.tsx:15:8)
+    at div
+    at main
+    at div
+    at div
+    at BreadcrumbLabelProvider (http://localhost:8080/src/components/layout/BreadcrumbLabelContext.tsx:14:43)
+    at AppShell (http://localhost:8080/src/components/layout/AppShell.tsx?t=1797500199525:33:19)
+    at RenderedRoute (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3309:8)
+    at Routes (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3752:8)
+    at ErrorBoundary (http://localhost:8080/src/components/shared/ErrorBoundary.tsx:15:8)
+    at AppRoutes
+    at Router (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:3700:18)
+    at BrowserRouter (http://localhost:8080/@oj-deps/react-router-dom.mjs?v=619201d6:4380:8)
+    at Provider (http://localhost:8080/@oj-deps/dist-BDBrAriH.mjs:33:12)
+    at TooltipProvider (http://localhost:8080/@oj-deps/radix-ui_react-tooltip.mjs?v=619201d6:199:10)
+    at ActiveSectorProvider (http://localhost:8080/src/contexts/ActiveSectorContext.tsx:38:40)
+    at PpocProvider (http://localhost:8080/src/contexts/PpocContext.tsx:11:32)
+    at RegulatorProvider (http://localhost:8080/src/contexts/RegulatorContext.tsx:29:37)
+    at NotificationsProvider (http://localhost:8080/src/contexts/NotificationsContext.tsx:18:41)
+    at AuthProvider (http://localhost:8080/src/contexts/AuthContext.tsx:34:32)
+    at SiteSettingsProvider (http://localhost:8080/src/contexts/SiteSettingsContext.tsx:92:40)
+    at QueryClientProvider (http://localhost:8080/@oj-deps/tanstack_react-query.mjs?v=619201d6:2351:30)
+    at App
+check 2 ok: non-Primary Filing User can continue 2026-Q4, due 2027-03-31
+check 3 ok: the saved draft reopened with XCD, one pinned form, and filing controls
+filing page: http://localhost:8080/entity/returns/filings/13e7c1c8-f4e8-4451-a6e3-c6f87c9ab3bf
