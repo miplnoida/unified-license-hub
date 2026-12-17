@@ -27,3 +27,15 @@ REQUIRED_AND_INCOMPLETE ("No fit & proper assessment is linked to this applicati
 No screen links a Fit & Proper assessment to an initial licence application
 (application_fp_links is written only by the post-licence path). Application, payment and
 workflow records were not changed.
+
+## Revision 06:45 UTC — owner changed the decision to Not required
+```sql
+UPDATE public.licensing_gate_configs
+   SET applicability = 'NOT_APPLICABLE',
+       notes = 'Owner decision 2026-12-17 (revised 06:45 UTC): Fit & Proper is not required before approving Real Estate - Property Developers - Residential licences. Linked assessments or registered roles are still evaluated ahead of this declaration.'
+ WHERE gate_key = 'fit_and_proper'
+   AND regulator_id = '074dbd46-12dd-43da-9076-8a335d88b9cf'
+   AND category_id = '0446439e-daae-4034-99ea-4b4a89acdece'
+   AND retired_at IS NULL;
+```
+Rollback (not run): same retire statement as above without the `applicability = 'REQUIRED'` filter.
