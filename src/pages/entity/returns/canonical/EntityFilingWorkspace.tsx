@@ -5,7 +5,7 @@
  * requirement. Validation, metric extraction, declaration and immutability
  * are all enforced server-side by the governed RPCs.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -42,6 +42,14 @@ export default function EntityFilingWorkspace() {
   const [validation, setValidation] = useState<{ errors: number; warnings: number; can_submit: boolean } | null>(null);
   const [activeStep, setActiveStep] = useState<string | null>(null);
   const [formIssues, setFormIssues] = useState<Record<string, string[]>>({});
+  const stepContentRef = useRef<HTMLDivElement | null>(null);
+
+  // The step buttons sit above the content they open; on a short screen the
+  // opened form or review would otherwise appear below the visible area.
+  useEffect(() => {
+    if (activeStep === null) return;
+    stepContentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [activeStep]);
 
   const handleIssuesChange = useCallback((requirementId: string, issues: string[]) => {
     setFormIssues((prev) => {
@@ -313,6 +321,7 @@ export default function EntityFilingWorkspace() {
               </CardContent>
             </Card>
 
+            <div ref={stepContentRef} className="scroll-mt-20 space-y-6">
             {activeForm && !isReviewStep && (
               <>
                 <EntityFilingForm
@@ -507,6 +516,7 @@ export default function EntityFilingWorkspace() {
                 </CardContent>
               </Card>
             )}
+            </div>
           </>
         )}
 
