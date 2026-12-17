@@ -39,6 +39,8 @@ export interface DynamicRole {
   status: RoleStatus;
   access_summary: Record<string, unknown>;
   scope_config: RoleScopeConfig;
+  /** False when approval workflows cannot use this role as a level approver. */
+  workflow_assignable?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -78,6 +80,7 @@ export function useRoles() {
         ...r,
         scope_config: extras.get(r.id)?.scope_config ?? {},
         access_summary: extras.get(r.id)?.access_summary ?? {},
+        workflow_assignable: extras.has(r.id),
       })) as unknown as DynamicRole[];
     },
   });

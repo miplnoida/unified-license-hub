@@ -14,6 +14,7 @@
 import { useMemo, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { roleUsableAsWorkflowApprover, workflowApproverRefusal } from '@/lib/workflowApproverRoles';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Search, Users, UserCheck } from 'lucide-react';
@@ -110,6 +111,11 @@ export function ApproverConfigEditor({ step, dynamicRoles, isEditing, onUpdate }
   };
 
   const toggleRole = async (roleId: string, checked: boolean) => {
+    const target = dynamicRoles.find(r => r.id === roleId);
+    if (checked && target && !roleUsableAsWorkflowApprover(target)) {
+      toast.error(workflowApproverRefusal(target));
+      return;
+    }
     const next = new Set(selectedRoleIds);
     if (checked) next.add(roleId); else next.delete(roleId);
     const arr = Array.from(next);
@@ -196,9 +202,11 @@ export function ApproverConfigEditor({ step, dynamicRoles, isEditing, onUpdate }
             {(isEditing ? filteredRoles : dynamicRoles.filter(r => selectedRoleIds.has(r.id))).map(r => {
               const checked = selectedRoleIds.has(r.id);
               if (!isEditing && !checked) return null;
+              const usable = roleUsableAsWorkflowApprover(r);
               return (
                 <label
                   key={r.id}
+                  title={usable ? undefined : workflowApproverRefusal(r)}
                   className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs cursor-${isEditing ? 'pointer' : 'default'} ${
                     checked ? 'bg-primary/10 border-primary' : 'bg-background'
                   }`}
@@ -210,7 +218,7 @@ export function ApproverConfigEditor({ step, dynamicRoles, isEditing, onUpdate }
                       aria-label={`Toggle role ${r.name}`}
                     />
                   )}
-                  <span>{r.name}</span>
+                  <span className={usable ? undefined : 'text-muted-foreground'}>{r.name}</span>
                 </label>
               );
             })}
