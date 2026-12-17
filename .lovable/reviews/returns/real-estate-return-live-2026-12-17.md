@@ -16,3 +16,8 @@ Due-date rule (30 days) is the agent's choice, matching every existing quarterly
 Not done: legacy return configuration / Generate Due Dates (not used by New Return). Not checked in a browser: New Return list and the filing journey as the institution's user.
 
 Undo (not run): `rollback-real-estate-return-live-2026-12-17.sql` — retire-only.
+
+## Owner decision 09:27 UTC: due 90 days after quarter end
+Two statements run: (1) `return_definitions.due_days_after_period_end = 90` for `5b0e7c1a-…`, the active obligation's `due_days_after_period_end = 90`, and `reporting_periods.due_date = period_end + 90` for its periods with no filing; (2) obligation `next_due_date` recalculated with the same expression the period generator uses (the first statement could not set it because the same row was already updated in that statement).
+Read-back: definition 90, obligation 90, 2026-Q4 due 2027-03-31, next due 2027-03-31, 0 filings.
+Undo (not run): set the three values back to 30 / `period_end + 30` and recalculate `next_due_date`.
