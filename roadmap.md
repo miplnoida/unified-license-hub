@@ -5,7 +5,7 @@
 - [x] Applied migration 0122: published-version pinning, level authority, final-only acceptance, correction restart and legacy in-flight preservation; no existing filing rows changed.
 - [x] Updated the staff filing screen with pinned levels and current-level actions; 39 focused tests passed and Preview build is OK.
 - [x] Exercised synthetic annual and quarterly filings through Level 1/final approval plus correction, resubmission and send-back; legacy in-flight controls verified unchanged. Evidence: `.lovable/reviews/returns/return-filing-configurable-workflow-verified-2026-12-17.md`. No temporary QA access was added.
-- [ ] Apex Return Workflow approvers await the owner's answer; future Apex submissions are blocked with a clear setup message until configured.
+- [x] Apex Return Workflow created through the normal admin screen and published as corrected v2: Level 1 and Level 2 both use Super Admin and allow Approve, Reject and Send Back. Final read-back and temporary-QA-access cleanup verified; no further filing or notification test. Evidence: `.lovable/reviews/workflows/apex-return-workflow-2026-12-17.md`.
 - [ ] Owner review required: normal notifications sent 40 emails to 8 configured recipients because these certification identities were not QA-suppressed; delivery logs preserved and no further workflow test actions taken.
 
 ## Employee account email — 2026-12-17
