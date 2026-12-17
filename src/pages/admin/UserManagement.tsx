@@ -512,7 +512,10 @@ export default function UserManagement() {
 
   const columns: Column<UserRecord>[] = [
     {
-      key: 'full_name', label: 'Employee', render: (r) => {
+      key: 'full_name', label: 'Employee',
+      // Search and sorting use the name and the email, not only the name.
+      sortAccessor: (r) => `${r.full_name || ''} ${r.email || ''}`.trim(),
+      render: (r) => {
         const initials = (r.full_name || r.email || '?').split(' ').map(n => n[0]).filter(Boolean).join('').slice(0, 2).toUpperCase();
         return (
           <div className="flex items-center gap-3">
@@ -529,7 +532,10 @@ export default function UserManagement() {
       }
     },
     {
-      key: 'app_role' as any, label: 'Roles', render: (r) => {
+      key: 'app_role' as any, label: 'Roles',
+      // Search and sorting use the role names shown in the row.
+      sortAccessor: (r) => getRoleNames(r).join(', '),
+      render: (r) => {
         const names = getRoleNames(r);
         return (
           <div className="flex flex-wrap gap-1">
@@ -596,7 +602,7 @@ export default function UserManagement() {
         </div>
 
         <div className="animate-slide-up delay-200">
-          <DataTableShell columns={columns} data={users} searchPlaceholder="Search employees..." />
+          <DataTableShell columns={columns} data={users} searchPlaceholder="Search by name, email or role..." />
         </div>
       </div>
 
