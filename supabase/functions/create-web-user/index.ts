@@ -1,4 +1,5 @@
-import { passwordSetupLink, passwordSetupParagraph } from "../_shared/passwordSetupLink.ts";
+import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
+import { accountSetupEmail, ACCOUNT_SETUP_SUBJECT } from "../_shared/accountSetupEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
@@ -423,14 +424,22 @@ Deno.serve(async (req) => {
 
       // Employees always get a setup-email request. No credential is emailed.
       setupEmail = await requestSetupEmail(user_type === 'employee' || !!send_email, async () => {
+          const content = await accountSetupEmail(supabaseAdmin, {
+            fullName: full_name,
+            username: username || email,
+            email,
+            organisation: entity_name || null,
+            link: await passwordSetupLink(supabaseAdmin, email),
+          });
           return await supabaseAdmin.functions.invoke("send-notification", {
             body: {
               type: "email",
               to: email,
               actor_user_id: (__authzGate as any).userId ?? null,
-              subject: "Your account is ready: set your password",
+              subject: ACCOUNT_SETUP_SUBJECT,
               // No password is ever emailed: the person sets their own through a one-time link.
-              body: `Dear ${full_name},\n\nYour account has been created for ${entity_name || 'the platform'}.\n\nUsername: ${username || email}\nEmail: ${email}\n\n${passwordSetupParagraph(await passwordSetupLink(supabaseAdmin, email))}\n\nRegards,\nAdministration Team`,
+              body: content.text,
+              html: content.html,
             },
           });
       });

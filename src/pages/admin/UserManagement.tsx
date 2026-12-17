@@ -122,9 +122,6 @@ export default function UserManagement() {
   const { hasPermission } = useUserDynamicPermissions();
   const canAssignRoles = hasPermission('role_management', 'assign_role');
   const [generatedPassword, setGeneratedPassword] = useState('');
-  const [credentialsDialog, setCredentialsDialog] = useState(false);
-  const [createdEmail, setCreatedEmail] = useState('');
-  const [setupEmailStatus, setSetupEmailStatus] = useState<string>('not_requested');
   const [resetPasswordDialog, setResetPasswordDialog] = useState(false);
   const [resetUserId, setResetUserId] = useState('');
   const [resetUserEmail, setResetUserEmail] = useState('');
@@ -426,10 +423,12 @@ export default function UserManagement() {
             await supabase.from('profiles').update({ avatar_url: url } as any).eq('id', newUserId);
           }
         }
-        setCreatedEmail(form.email);
-        setSetupEmailStatus(res.data.setup_email?.status || 'not_requested');
         setCreateDialogOpen(false);
-        setCredentialsDialog(true);
+        if (res.data.setup_email?.status === 'accepted') {
+          toast.success('Employee created. A password set-up email was sent to ' + form.email + '.');
+        } else {
+          toast.warning('Employee created, but the set-up email was not sent. Use Reset Password to send the link again.');
+        }
         loadUsers();
       } else {
         // Edge function returned non-2xx; try to extract the real error message from the response body
@@ -731,19 +730,7 @@ export default function UserManagement() {
                 <p className="text-xs text-muted-foreground">{form.role_ids.length} role(s) selected</p>
               </div>
 
-              <div className="mt-4 space-y-2">
-                <Label>Auto-Generated Password</Label>
-                <div className="flex gap-2">
-                  <Input value={generatedPassword} readOnly className="font-mono bg-muted" />
-                  <Button variant="outline" size="icon" onClick={() => setGeneratedPassword(generatePassword())} title="Regenerate">
-                    <RefreshCw className="h-4 w-4" />
-                  </Button>
-                  <Button variant="outline" size="icon" onClick={() => copyToClipboard(generatedPassword)} title="Copy">
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground">Password is auto-generated. Share it securely with the employee.</p>
-              </div>
+              <p className="mt-4 text-xs text-muted-foreground">The employee receives an email with a one-time link to set their own password.</p>
             </div>
 
           </div>
@@ -751,48 +738,6 @@ export default function UserManagement() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleCreate} disabled={saving}>{saving ? 'Creating...' : 'Create Employee'}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* ─── Credentials Dialog ─── */}
-      <Dialog open={credentialsDialog} onOpenChange={setCredentialsDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-primary" /> User Credentials
-            </DialogTitle>
-            <DialogDescription>
-              {setupEmailStatus === 'accepted'
-                ? 'Account created. The password-setup email was accepted for sending; inbox delivery is not yet confirmed. The employee sets their own password using the link.'
-                : 'Account created, but the password-setup email was not sent. Check email delivery in Settings. The employee can also choose Forgot password on the sign-in page.'}
-            </DialogDescription>
-          </DialogHeader>
-          <Card className="border-primary/20 bg-primary/5">
-            <CardContent className="pt-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Email / Username</p>
-                  <p className="font-mono text-sm font-medium">{createdEmail}</p>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => copyToClipboard(createdEmail)}>
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-              <Separator />
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Password</p>
-                  <p className="font-mono text-sm font-medium">{generatedPassword}</p>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => copyToClipboard(generatedPassword)}>
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-          <DialogFooter>
-            <Button onClick={() => setCredentialsDialog(false)}>Done</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
