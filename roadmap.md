@@ -1,5 +1,9 @@
 # Roadmap
 
+## Developer Form fee — 2026-12-17
+- [x] Add owner-confirmed fixed XCD 100 Application Fee scoped to DEVELOPER FORM; read-back confirmed hierarchy, amount and active status. Existing submitted APP-2026-002050 unchanged; 37 existing payment tests passed. Exact addition/retirement rollback preserved.
+- [ ] Applicant payment → Finance verification browser journey waits on an eligible unsubmitted application and approved synthetic applicant/officer sessions; no payment, notification or provider activation performed. Evidence: `.lovable/reviews/payments/developer-form-fee-2026-12-17.md`.
+
 ## Applicant application view — 2026-12-16
 - [x] Follow-up: reproduced Current Step with authenticated external application-view permission; use resolved staff audience rather than module access. 22 focused tests and real-page simulated Chromium checks passed for pre/post applicants and staff. Live account unverified; no records, permissions or settings changed. Evidence: `.lovable/reviews/applications/applicant-current-step-recheck-2026-12-16.md`.
 - [x] Hide Current Step from external pre/post users, including direct workflow links; preserve staff review.
