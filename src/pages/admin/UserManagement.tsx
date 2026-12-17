@@ -130,7 +130,7 @@ export default function UserManagement() {
   const [resetUserEmail, setResetUserEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [profileDialog, setProfileDialog] = useState(false);
-  const [profileForm, setProfileForm] = useState({ full_name: '', avatar_url: '' as string, regulator_id: '' as string });
+  const [profileForm, setProfileForm] = useState({ full_name: '', email: '', avatar_url: '' as string, regulator_id: '' as string });
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [pendingAvatarPreview, setPendingAvatarPreview] = useState<string>('');
@@ -311,7 +311,7 @@ export default function UserManagement() {
 
   const openProfileEdit = (u: UserRecord) => {
     setEditingUser(u);
-    setProfileForm({ full_name: u.full_name || '', avatar_url: u.avatar_url || '', regulator_id: u.regulator_id || '' });
+    setProfileForm({ full_name: u.full_name || '', email: u.email || '', avatar_url: u.avatar_url || '', regulator_id: u.regulator_id || '' });
     setProfileDialog(true);
   };
 
@@ -329,7 +329,29 @@ export default function UserManagement() {
       toast.error('Name is required');
       return;
     }
+    const nextEmail = profileForm.email.trim().toLowerCase();
+    const emailChanged = nextEmail !== (editingUser.email || '').trim().toLowerCase();
+    if (emailChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nextEmail)) {
+      toast.error('Enter a valid email address');
+      return;
+    }
     setSaving(true);
+    if (emailChanged) {
+      // The sign-in address is replaced on the server; the old address stops working.
+      const res = await supabase.functions.invoke('manage-web-user', {
+        body: { action: 'change_email', user_id: editingUser.id, updates: { email: nextEmail } },
+      });
+      let message = (res.data as any)?.error as string | undefined;
+      if (!message && res.error) {
+        try { message = (await (res.error as any).context?.json?.())?.error; } catch { /* fall through */ }
+        message = message || 'The email could not be changed. Nothing was saved.';
+      }
+      if (message) {
+        toast.error(message);
+        setSaving(false);
+        return;
+      }
+    }
     const { error } = await supabase
       .from('profiles')
       .update({
@@ -345,11 +367,12 @@ export default function UserManagement() {
     }
     setUsers(prev => prev.map(x => x.id === editingUser.id ? {
       ...x,
+      email: emailChanged ? nextEmail : x.email,
       full_name: profileForm.full_name.trim(),
       avatar_url: profileForm.avatar_url || null,
       regulator_id: profileForm.regulator_id || null,
     } : x));
-    toast.success('Profile updated');
+    toast.success(emailChanged ? 'Profile updated. The employee now signs in with the new email.' : 'Profile updated');
     setSaving(false);
     setProfileDialog(false);
   };
@@ -858,7 +881,7 @@ export default function UserManagement() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Edit Employee Profile</DialogTitle>
-            <DialogDescription>Update name and profile picture.</DialogDescription>
+            <DialogDescription>Update name, email and profile picture.</DialogDescription>
           </DialogHeader>
           {editingUser && (
             <div className="space-y-5 py-2">
@@ -907,8 +930,13 @@ export default function UserManagement() {
 
               <div className="space-y-2">
                 <Label>Email</Label>
-                <Input value={editingUser.email} readOnly className="bg-muted" />
-                <p className="text-xs text-muted-foreground">Email cannot be changed here.</p>
+                <Input
+                  type="email"
+                  value={profileForm.email}
+                  onChange={(e) => setProfileForm(p => ({ ...p, email: e.target.value }))}
+                  placeholder="employee@company.com"
+                />
+                <p className="text-xs text-muted-foreground">Changing this replaces the sign-in email. The previous email will no longer work.</p>
               </div>
 
               <div className="space-y-2">

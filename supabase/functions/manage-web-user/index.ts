@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { isQaEmail } from "../_shared/qa-suppression.ts";
 import { deleteWebUser, type Refusal } from "./deleteAccount.ts";
+import { emailChangeDecision } from "./emailChange.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -105,6 +106,28 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ success: true }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // Replace the sign-in address of a managed account. The old address stops working
+    // for sign-in because the same account now carries only the new one.
+    if (action === "change_email") {
+      const { data: prof } = await supabaseAdmin.from("profiles").select("email").eq("id", user_id).maybeSingle();
+      if (!prof) return json({ error: "Account not found" }, 404);
+      const decision = emailChangeDecision(prof.email, updates?.email, isQaEmail);
+      if (!decision.ok) return json({ error: decision.error, code: decision.code }, 400);
+      const { error: aErr } = await supabaseAdmin.auth.admin.updateUserById(user_id, { email: decision.email, email_confirm: true });
+      if (aErr) {
+        const taken = /already|registered|exists|duplicate/i.test(aErr.message || "");
+        return json({ error: taken ? "Another account already uses this email address." : "The email could not be changed. Nothing was saved.", code: taken ? "EMAIL_IN_USE" : "EMAIL_CHANGE_FAILED" }, 400);
+      }
+      const { error: pErr } = await supabaseAdmin.from("profiles").update({ email: decision.email, updated_at: new Date().toISOString() }).eq("id", user_id);
+      if (pErr) {
+        // Keep sign-in and profile in step: put the sign-in address back.
+        await supabaseAdmin.auth.admin.updateUserById(user_id, { email: prof.email, email_confirm: true });
+        return json({ error: "The email could not be changed. Nothing was saved.", code: "EMAIL_CHANGE_FAILED" }, 400);
+      }
+      await supabaseAdmin.from("audit_logs").insert({ user_id: caller.id, action: "account_email_changed", entity_type: "profile", entity_id: user_id } as any).then(() => {}, () => {});
+      return json({ success: true, email: decision.email });
     }
 
     // QA-only identity replacement: both old and new address must be QA patterns.
