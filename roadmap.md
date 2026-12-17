@@ -6,6 +6,7 @@
 - [x] Updated the staff filing screen with pinned levels and current-level actions; 39 focused tests passed and Preview build is OK.
 - [x] Exercised synthetic annual and quarterly filings through Level 1/final approval plus correction, resubmission and send-back; legacy in-flight controls verified unchanged. Evidence: `.lovable/reviews/returns/return-filing-configurable-workflow-verified-2026-12-17.md`. No temporary QA access was added.
 - [x] Apex Return Workflow created through the normal admin screen and published as corrected v2: Level 1 and Level 2 both use Super Admin and allow Approve, Reject and Send Back. Final read-back and temporary-QA-access cleanup verified; no further filing or notification test. Evidence: `.lovable/reviews/workflows/apex-return-workflow-2026-12-17.md`.
+- [ ] Real Estate end-to-end run (new return -> Level 1 -> Level 2) requested 2026-12-17 and held: the institution's only period (2026-Q4) is already used by accepted FIL-2026-000001-1579, and the test accounts are not email-suppressed. Waiting on owner answers for period and email handling. Read-only check: Real Estate filings resolve to Apex Return Workflow v2 (two Super Admin levels).
 - [ ] Owner review required: normal notifications sent 40 emails to 8 configured recipients because these certification identities were not QA-suppressed; delivery logs preserved and no further workflow test actions taken.
 
 ## Employee account email — 2026-12-17
