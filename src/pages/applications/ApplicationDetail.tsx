@@ -1,5 +1,5 @@
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
-import { applicationCanViewReview, applicationIsReadOnly } from '@/lib/applicationViewMode';
+import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly } from '@/lib/applicationViewMode';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -1350,7 +1350,7 @@ export default function ApplicationDetail() {
                 ) : (
                   <LicenseePaymentPanel
                     applicationId={app.id}
-                    canPay={!forceReadOnlyView && isOwner && !['cancelled', 'withdrawn', 'rejected'].includes(app.status)}
+                    canPay={applicationCanInitiatePayment(!!isOwner, app.status)}
                     onPaid={loadData}
                   />
                 ))}

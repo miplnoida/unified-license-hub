@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applicationCanViewReview, applicationIsReadOnly } from '@/lib/applicationViewMode';
+import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly } from '@/lib/applicationViewMode';
 
 describe('application View mode', () => {
   it('opens applicant detail links read-only by default', () => {
@@ -24,5 +24,18 @@ describe('Review audience', () => {
   it('keeps the available staff review workspace without a Current Step surface', () => {
     expect(applicationCanViewReview(true, true)).toBe(true);
     expect(applicationCanViewReview(true, false)).toBe(false);
+  });
+});
+
+describe('Payment from application View', () => {
+  it.each(['submitted=1', 'view=readonly', 'view=submitted', ''])('keeps answers read-only but allows the owner to pay: %s', query => {
+    expect(applicationIsReadOnly(new URLSearchParams(query), false)).toBe(true);
+    expect(applicationCanInitiatePayment(true, 'submitted')).toBe(true);
+  });
+  it.each(['draft', 'in_progress', 'submitted', 'approved'])('does not offer payment to another user: %s', status => {
+    expect(applicationCanInitiatePayment(false, status)).toBe(false);
+  });
+  it.each(['cancelled', 'withdrawn', 'rejected'])('keeps closed application payment unavailable: %s', status => {
+    expect(applicationCanInitiatePayment(true, status)).toBe(false);
   });
 });

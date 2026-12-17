@@ -1,5 +1,12 @@
 # Roadmap
 
+## Employee account email — 2026-12-17
+- [x] Found missing send_email on Employee Management; request setup email for employee creation, return honest acceptance/failure outcome, preserve QA suppression and never email passwords. Five mocked tests passed (62 combined); build OK; function deployed.
+- [ ] Real inbox delivery and signed-in Employee Management journey remain unverified; require approved safe sessions/mailbox. Existing employee untouched; no historical resend or scheduler activation.
+
+## Application payment buttons — 2026-12-17
+- [x] Separate owner payment access from read-only answers; 57 tests and simulated real-panel browser check passed, including opening offline payment. No payments or records changed; live account remains unverified.
+
 ## Developer Form fee — 2026-12-17
 - [x] Add owner-confirmed fixed XCD 100 Application Fee scoped to DEVELOPER FORM; read-back confirmed hierarchy, amount and active status. Existing submitted APP-2026-002050 unchanged; 37 existing payment tests passed. Exact addition/retirement rollback preserved.
 - [ ] Applicant payment → Finance verification browser journey waits on an eligible unsubmitted application and approved synthetic applicant/officer sessions; no payment, notification or provider activation performed. Evidence: `.lovable/reviews/payments/developer-form-fee-2026-12-17.md`.

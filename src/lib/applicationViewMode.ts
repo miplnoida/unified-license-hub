@@ -9,3 +9,8 @@ export function applicationIsReadOnly(params: URLSearchParams, isInternal: boole
 export function applicationCanViewReview(isInternal: boolean, workflowAvailable: boolean): boolean {
   return isInternal && workflowAvailable;
 }
+
+/** Paying an outstanding fee does not reopen the application's saved answers. */
+export function applicationCanInitiatePayment(isOwner: boolean, status: string): boolean {
+  return isOwner && !['cancelled', 'withdrawn', 'rejected'].includes(status);
+}

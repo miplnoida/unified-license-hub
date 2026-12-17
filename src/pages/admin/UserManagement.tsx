@@ -124,6 +124,7 @@ export default function UserManagement() {
   const [generatedPassword, setGeneratedPassword] = useState('');
   const [credentialsDialog, setCredentialsDialog] = useState(false);
   const [createdEmail, setCreatedEmail] = useState('');
+  const [setupEmailStatus, setSetupEmailStatus] = useState<string>('not_requested');
   const [resetPasswordDialog, setResetPasswordDialog] = useState(false);
   const [resetUserId, setResetUserId] = useState('');
   const [resetUserEmail, setResetUserEmail] = useState('');
@@ -382,6 +383,7 @@ export default function UserManagement() {
           password: generatedPassword,
           full_name: fullName,
           user_type: 'employee',
+          send_email: true,
           entity_name: '',
           // Do NOT pass elevated `role`; let the edge function pick a safe baseline
           // and rely on user_dynamic_roles for actual permissions.
@@ -402,6 +404,7 @@ export default function UserManagement() {
           }
         }
         setCreatedEmail(form.email);
+        setSetupEmailStatus(res.data.setup_email?.status || 'not_requested');
         setCreateDialogOpen(false);
         setCredentialsDialog(true);
         loadUsers();
@@ -736,7 +739,11 @@ export default function UserManagement() {
             <DialogTitle className="flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-primary" /> User Credentials
             </DialogTitle>
-            <DialogDescription>Share these credentials securely with the employee.</DialogDescription>
+            <DialogDescription>
+              {setupEmailStatus === 'accepted'
+                ? 'Account created. The password-setup email was accepted for sending; inbox delivery is not yet confirmed. The employee sets their own password using the link.'
+                : 'Account created, but the password-setup email was not sent. Check email delivery in Settings. The employee can also choose Forgot password on the sign-in page.'}
+            </DialogDescription>
           </DialogHeader>
           <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6 space-y-4">

@@ -26,7 +26,7 @@ import {
 
 interface Props {
   applicationId: string;
-  /** When true, the user can initiate the payment (typically owner in editable status). */
+  /** Owner payment access is separate from editing saved application answers. */
   canPay?: boolean;
   /** Optional callback fired after a successful payment. */
   onPaid?: () => void;
@@ -394,7 +394,9 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                   <div className="flex-1">
                     <p className="font-semibold text-amber-900 dark:text-amber-200">Payment needed</p>
                     <p className="text-sm text-amber-800 dark:text-amber-300">
-                      Choose Pay online, or use Record offline payment if you have already paid by bank, cheque or cash.
+                      {canPay
+                        ? 'Choose Pay online, or use Record offline payment if you have already paid by bank, cheque or cash.'
+                        : 'The applicant who owns this application can record payment from this tab.'}
                     </p>
                   </div>
                 </div>
@@ -440,7 +442,7 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                     </div>
                   ) : (
                     <p className="text-xs text-muted-foreground max-w-[180px] text-right">
-                      Payment can be initiated once the application is in an editable state.
+                      Only the application owner can initiate payment.
                     </p>
                   )}
                 </div>

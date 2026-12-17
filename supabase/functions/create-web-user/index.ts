@@ -3,6 +3,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { secondPrimaryRefusal, PRIMARY_USER_EXISTS_MESSAGE } from "./primaryUserRule.ts";
+import { requestSetupEmail, type SetupEmailOutcome } from "./setupEmail.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -36,6 +37,8 @@ Deno.serve(async (req) => {
     }
 
     const { email, password, full_name, user_type, entity_name, role, licensee_id, role_id, role_ids, gender, send_email, position, username, regulator_id } = await req.json();
+
+    let setupEmail: SetupEmailOutcome = { status: 'not_requested' };
 
     // Normalize role_ids: accept array (preferred) or single role_id (back-compat)
     const dynamicRoleIds: string[] = Array.isArray(role_ids) && role_ids.length > 0
@@ -418,10 +421,9 @@ Deno.serve(async (req) => {
         console.error("Failed to reconcile user_roles:", rolesErr);
       }
 
-      // Send credentials email
-      if (send_email) {
-        try {
-          await supabaseAdmin.functions.invoke("send-notification", {
+      // Employees always get a setup-email request. No credential is emailed.
+      setupEmail = await requestSetupEmail(user_type === 'employee' || !!send_email, async () => {
+          return await supabaseAdmin.functions.invoke("send-notification", {
             body: {
               type: "email",
               to: email,
@@ -431,10 +433,8 @@ Deno.serve(async (req) => {
               body: `Dear ${full_name},\n\nYour account has been created for ${entity_name || 'the platform'}.\n\nUsername: ${username || email}\nEmail: ${email}\n\n${passwordSetupParagraph(await passwordSetupLink(supabaseAdmin, email))}\n\nRegards,\nAdministration Team`,
             },
           });
-        } catch (emailErr) {
-          console.error("Failed to send credentials email:", emailErr);
-        }
-      }
+      });
+      if (setupEmail.status === 'not_sent') console.warn('Account setup email not sent:', setupEmail.code);
 
       // Fire template-driven notifications for entity user creation only.
       // Internal employees are not entity users and must not receive the
@@ -462,7 +462,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ user: userData.user }), {
+    return new Response(JSON.stringify({ user: userData.user, setup_email: setupEmail }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
