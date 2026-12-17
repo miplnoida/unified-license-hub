@@ -1,0 +1,9 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+[correction] CONSOLE ERROR: Failed to load resource: the server responded with a status of 401 ()
+check 2 ok: Level 1 correction paused the workflow and opened a new draft version
+[resubmit] CONSOLE ERROR: Failed to load resource: the server responded with a status of 401 ()
+check 3 ok: institution completed and submitted v2 through the normal form journey
+[accept] CONSOLE ERROR: Failed to load resource: the server responded with a status of 401 ()
+check 4 ok: corrected resubmission restarted Level 1; Level 2 could send it back without closing
+check 5 ok: re-approved Level 1 and final Level 2 accepted the corrected filing
+FILING_ID=48fe9b5d-6a48-4cb8-8934-07b4566d83a6

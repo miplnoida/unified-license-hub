@@ -559,7 +559,7 @@ export function useWaveCMutations() {
       onSuccess: invalidate,
     }),
     reviewFiling: useMutation({
-      mutationFn: (v: { versionId: string; action: 'START_REVIEW' | 'ACCEPT' | 'REJECT' | 'REQUEST_CORRECTION'; reason?: string }) =>
+      mutationFn: (v: { versionId: string; action: 'START_REVIEW' | 'ACCEPT' | 'REJECT' | 'REQUEST_CORRECTION' | 'APPROVE_STEP' | 'SEND_BACK' | 'ESCALATE'; reason?: string }) =>
         rpc<{ action: string; new_version_id: string | null }>('returns_review_filing', {
           _version_id: v.versionId, _action: v.action, _reason: v.reason ?? null,
         }),
@@ -707,10 +707,32 @@ export interface FilingBlocker {
 }
 
 export interface FilingAvailableAction {
-  code: 'START_REVIEW' | 'VALIDATE' | 'REQUEST_CORRECTION' | 'ACCEPT' | 'REJECT' | 'ASSIGN' | string;
+  code: 'START_REVIEW' | 'VALIDATE' | 'REQUEST_CORRECTION' | 'ACCEPT' | 'REJECT' | 'ASSIGN'
+    | 'APPROVE_STEP' | 'SEND_BACK' | 'ESCALATE' | string;
   label: string;
   variant: string;
   requires_reason?: boolean;
+}
+
+export interface FilingWorkflowStep {
+  key: string;
+  name: string;
+  step_order: number;
+  state: 'COMPLETED' | 'CURRENT' | 'PENDING' | 'PAUSED' | 'REJECTED' | string;
+}
+
+export interface FilingWorkflowProgress {
+  instance_id: string;
+  workflow_id: string;
+  workflow_name: string;
+  workflow_version_id: string;
+  version_number: number;
+  instance_status: string;
+  current_step_key: string;
+  current_step_name: string;
+  current_step_order: number;
+  step_count: number;
+  steps: FilingWorkflowStep[];
 }
 
 export interface FilingWorkflowState {
@@ -741,6 +763,7 @@ export interface FilingWorkflowState {
   next_action_label: string;
   next_action_href: string;
   next_action_permission: string | null;
+  workflow: FilingWorkflowProgress | null;
   completed: {
     submitted_at: string | null;
     accepted_at: string | null;

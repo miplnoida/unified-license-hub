@@ -44,7 +44,9 @@ export function FilingCurrentStepPanel({
     <Card className="border-l-4 border-l-primary">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">Current step — {state.stage_label}</CardTitle>
+          <CardTitle className="text-base">
+            Current step — {state.workflow?.current_step_name ?? state.stage_label}
+          </CardTitle>
           <StatusBadge code={state.status} label={state.status_label} />
         </div>
       </CardHeader>
@@ -61,6 +63,48 @@ export function FilingCurrentStepPanel({
           </p>
         </div>
 
+        {state.workflow && (
+          <div className="rounded-md border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-medium">{state.workflow.workflow_name}</p>
+                <p className="text-xs text-muted-foreground">
+                  Published workflow v{state.workflow.version_number} · {state.workflow.step_count} levels
+                </p>
+              </div>
+              <StatusBadge
+                code={state.workflow.instance_status}
+                label={state.workflow.instance_status === 'active' ? 'In progress' : state.workflow.instance_status}
+              />
+            </div>
+            <ol className="mt-4 space-y-2" aria-label="Return approval levels">
+              {state.workflow.steps.map((step) => (
+                <li
+                  key={step.key}
+                  className={`flex items-center justify-between gap-3 rounded-md px-3 py-2 text-sm ${
+                    step.state === 'CURRENT' ? 'bg-primary/10 font-medium' : 'bg-muted/40'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    {step.state === 'COMPLETED'
+                      ? <CheckCircle2 className="h-4 w-4 text-success" />
+                      : step.state === 'REJECTED'
+                        ? <AlertTriangle className="h-4 w-4 text-destructive" />
+                        : <Circle className={`h-4 w-4 ${step.state === 'CURRENT' ? 'text-primary' : 'text-muted-foreground'}`} />}
+                    <span>Level {step.step_order} — {step.name}</span>
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {step.state === 'COMPLETED' ? 'Complete'
+                      : step.state === 'CURRENT' ? 'Current'
+                        : step.state === 'PAUSED' ? 'Awaiting correction'
+                          : step.state === 'REJECTED' ? 'Rejected' : 'Pending'}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <p className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Completed so far</p>
@@ -74,16 +118,20 @@ export function FilingCurrentStepPanel({
                 done={!!c.submitted_at}
                 label={c.submitted_at ? `Submitted ${formatDateTime(c.submitted_at)}` : 'Submitted to the regulator'}
               />
-              <Completed
-                done={state.status === 'UNDER_REVIEW' || !!c.accepted_at || !!c.rejected_at}
-                label={c.accepted_at || c.rejected_at ? 'Regulatory review completed' : 'Regulatory review started'}
-              />
-              <Completed
-                done={!!c.accepted_at || !!c.rejected_at}
-                label={c.accepted_at ? `Accepted ${formatDateTime(c.accepted_at)}`
-                  : c.rejected_at ? `Rejected ${formatDateTime(c.rejected_at)}`
-                  : 'Regulatory decision recorded'}
-              />
+              {!state.workflow && (
+                <>
+                  <Completed
+                    done={state.status === 'UNDER_REVIEW' || !!c.accepted_at || !!c.rejected_at}
+                    label={c.accepted_at || c.rejected_at ? 'Regulatory review completed' : 'Regulatory review started'}
+                  />
+                  <Completed
+                    done={!!c.accepted_at || !!c.rejected_at}
+                    label={c.accepted_at ? `Accepted ${formatDateTime(c.accepted_at)}`
+                      : c.rejected_at ? `Rejected ${formatDateTime(c.rejected_at)}`
+                      : 'Regulatory decision recorded'}
+                  />
+                </>
+              )}
             </ul>
           </div>
 

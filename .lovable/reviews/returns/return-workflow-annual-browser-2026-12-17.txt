@@ -1,0 +1,5 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+[authorised-staff] CONSOLE ERROR: Failed to load resource: the server responded with a status of 401 ()
+staff 2 ok: Level 1 advanced to Level 2 without accepting or closing the filing
+staff 3 ok: final Level 2 approval accepted and closed the filing
+FILING_ID=beac3e02-2b30-4247-8e01-f897b4feea34

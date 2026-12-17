@@ -72375,6 +72375,10 @@ export type Database = {
         Returns: string
       }
       returns_require: { Args: { _action: string }; Returns: undefined }
+      returns_resolve_filing_workflow: {
+        Args: { _filing_id: string }
+        Returns: string
+      }
       returns_resolve_legacy_filing: {
         Args: { _legacy_id: string }
         Returns: string
@@ -72414,6 +72418,10 @@ export type Database = {
         Args: { _action: string; _entity_id: string; _owner_id?: string }
         Returns: undefined
       }
+      returns_start_filing_workflow: {
+        Args: { _filing_id: string; _version_id: string }
+        Returns: string
+      }
       returns_submit_filing: {
         Args: { _declaration_accepted?: boolean; _version_id: string }
         Returns: Json
@@ -72430,6 +72438,10 @@ export type Database = {
       returns_withdraw_evidence: {
         Args: { _evidence_id: string; _reason: string }
         Returns: undefined
+      }
+      returns_workflow_step_context: {
+        Args: { _instance_id: string; _user_id: string }
+        Returns: Json
       }
       review_narrative_field_allowed: {
         Args: { _col: string; _tbl: string }

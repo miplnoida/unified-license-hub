@@ -1,5 +1,13 @@
 # Roadmap
 
+## Configurable Return Workflow — 2026-12-17
+- [x] Owner chose configurable Return Workflow levels for return filings; original-role/Specific-User approver restrictions remain unchanged.
+- [x] Applied migration 0122: published-version pinning, level authority, final-only acceptance, correction restart and legacy in-flight preservation; no existing filing rows changed.
+- [x] Updated the staff filing screen with pinned levels and current-level actions; 39 focused tests passed and Preview build is OK.
+- [x] Exercised synthetic annual and quarterly filings through Level 1/final approval plus correction, resubmission and send-back; legacy in-flight controls verified unchanged. Evidence: `.lovable/reviews/returns/return-filing-configurable-workflow-verified-2026-12-17.md`. No temporary QA access was added.
+- [ ] Apex Return Workflow approvers await the owner's answer; future Apex submissions are blocked with a clear setup message until configured.
+- [ ] Owner review required: normal notifications sent 40 emails to 8 configured recipients because these certification identities were not QA-suppressed; delivery logs preserved and no further workflow test actions taken.
+
 ## Employee account email — 2026-12-17
 - [x] Found missing send_email on Employee Management; request setup email for employee creation, return honest acceptance/failure outcome, preserve QA suppression and never email passwords. Five mocked tests passed (62 combined); build OK; function deployed.
 - [ ] Real inbox delivery and signed-in Employee Management journey remain unverified; require approved safe sessions/mailbox. Existing employee untouched; no historical resend or scheduler activation.

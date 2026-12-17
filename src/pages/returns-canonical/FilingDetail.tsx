@@ -131,7 +131,7 @@ export default function FilingDetail() {
     try {
       await reviewFiling.mutateAsync({
         versionId: currentVersionId,
-        action: action.code as 'START_REVIEW' | 'ACCEPT' | 'REJECT' | 'REQUEST_CORRECTION',
+        action: action.code as 'START_REVIEW' | 'ACCEPT' | 'REJECT' | 'REQUEST_CORRECTION' | 'APPROVE_STEP' | 'SEND_BACK' | 'ESCALATE',
         reason: reason.trim() || undefined,
       });
       setReason('');
@@ -287,7 +287,7 @@ export default function FilingDetail() {
             <CardContent>
               <Textarea
                 rows={3}
-                placeholder="Required when rejecting or requesting a correction (min. 10 characters)…"
+                placeholder="Enter the review or approval rationale required by this action (min. 10 characters)…"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
