@@ -1,5 +1,5 @@
 import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
-import { passwordResetEmail, resetEmailAccepted } from "./resetEmail.ts";
+import { passwordResetEmail, passwordResetEmailRequest, resetEmailAccepted } from "./resetEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
@@ -135,13 +135,7 @@ Deno.serve(async (req) => {
               "Content-Type": "application/json",
               "Authorization": `Bearer ${serviceKey}`,
             },
-            body: JSON.stringify({
-              to_email: profile.email,
-              subject: emailContent.subject,
-              body: emailContent.text,
-              html: emailContent.html,
-              channel: "email",
-            }),
+            body: JSON.stringify(passwordResetEmailRequest(profile.email, (__authzGate as any).userId, emailContent)),
           }));
         } catch (_emailErr) {
           // Email sending is best-effort; don't fail the reset

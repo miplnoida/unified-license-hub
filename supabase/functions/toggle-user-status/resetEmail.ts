@@ -1,6 +1,11 @@
 import { renderBrandedEmail } from '../_shared/email-layout.ts';
 import { loadEmailBranding, type EmailBranding } from '../_shared/email-branding.ts';
 
+/** Matches send-notification's trusted-server direct-email contract. */
+export function passwordResetEmailRequest(email: string, actorUserId: string, content: { subject: string; text: string; html: string }) {
+  return { type: 'email', to: email, actor_user_id: actorUserId, subject: content.subject, body: content.text, html: content.html };
+}
+
 export function passwordResetEmailContent(branding: EmailBranding, fullName: string, email: string, link: string) {
   return {
     subject: 'Reset your password',
