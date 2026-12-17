@@ -1,0 +1,6 @@
+start ok: draft created http://localhost:8080/entity/returns/filings/18ba49c1-137d-4fc8-9e21-31f8d26d6f19
+file 1 ok: all four sections answered; form complete
+file 2 ok: submitted; filing shows Under review and is locked
+staff 1 ok: Level 1 is current on Apex workflow v2; no direct accept offered
+staff 2 ok: Level 1 approval moved to Level 2; filing still Under review, not accepted
+staff 3 ok: Level 2 approval accepted and closed the filing
