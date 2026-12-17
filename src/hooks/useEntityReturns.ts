@@ -9,7 +9,7 @@
  *   - a governed helper to persist a form response and attach it to a
  *     filing requirement in one step
  *
- * Capabilities are derived from `entity_membership_role_permissions` for the
+ * Capabilities are answered by the server (`wb_membership_capability`) for the
  * user's APPROVED membership on the SELECTED entity — never from role-name
  * string matching — so the same user can be a Filing User on one entity and
  * a Viewer on another.
@@ -19,6 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { EntityCalendarRow, FilingDetail } from '@/hooks/useWaveC';
+import { resolveMembershipCapabilities } from '@/lib/returns/membershipCapabilities';
 
 const db = () => supabase as unknown as {
   from: (table: string) => any;
@@ -68,25 +69,28 @@ export function useMyApprovedMemberships() {
           id, entity_id, status, effective_to,
           licensees:entity_id ( name ),
           entity_membership_roles:membership_role_id (
-            id, key, label, is_primary_representative,
-            entity_membership_role_permissions ( capability )
+            id, key, label, is_primary_representative
           )
         `)
         .eq('user_id', user!.id)
         .eq('status', 'APPROVED');
       if (error) throw new Error(error.message);
       const now = Date.now();
-      return (data ?? [])
-        .filter((row: any) => !row.effective_to || new Date(row.effective_to).getTime() > now)
-        .map((row: any): ApprovedMembership => {
+      const current = (data ?? [])
+        .filter((row: any) => !row.effective_to || new Date(row.effective_to).getTime() > now);
+      return Promise.all(current.map(async (row: any): Promise<ApprovedMembership> => {
           const role = row.entity_membership_roles ?? {};
-          const perms: ReturnsCapability[] = (role.entity_membership_role_permissions ?? [])
-            .map((p: any) => p.capability as ReturnsCapability);
           // A primary representative implicitly holds every capability
           // (mirrors public.entity_membership_capability's server-side rule).
-          const capabilities = role.is_primary_representative
-            ? [...RETURNS_CAPABILITIES]
-            : perms;
+          // Other roles are answered by the server for the signed-in user: an
+          // institution user cannot read the role's capability rows directly.
+          const capabilities = await resolveMembershipCapabilities(
+            RETURNS_CAPABILITIES,
+            !!role.is_primary_representative,
+            (capability) => rpc<boolean>('wb_membership_capability', {
+              _entity_id: row.entity_id, _capability: capability,
+            }),
+          );
           return {
             membership_id: row.id,
             entity_id: row.entity_id,
@@ -97,7 +101,7 @@ export function useMyApprovedMemberships() {
             is_primary_representative: !!role.is_primary_representative,
             capabilities,
           };
-        });
+        }));
     },
     staleTime: 30_000,
   });
