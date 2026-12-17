@@ -1,0 +1,5 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+CONSOLE ERROR: Failed to load resource: the server responded with a status of 401 ()
+check 1 ok: synthetic certification user signed in through the normal login screen
+check 2 ok: the filing page shows Submitted and says no further filing action is needed
+check 3 ok: submitted confirmation and date are clear, with no duplicate submit or declaration control

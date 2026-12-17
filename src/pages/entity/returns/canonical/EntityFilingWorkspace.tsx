@@ -90,6 +90,10 @@ export default function EntityFilingWorkspace() {
   const incompleteRequired = requiredForms.filter((f) => f.completion_status !== 'COMPLETED');
   const readyToSubmit =
     incompleteRequired.length === 0 && totalLiveIssues === 0 && blockingFindings === 0;
+  const hasSubmittedCurrentVersion = !!current?.submitted_at;
+  const reviewLabel = hasSubmittedCurrentVersion
+    ? 'Review submission'
+    : canEdit ? 'Review & submit' : 'Review filing';
 
   const formStatus = (f: typeof currentForms[number]): 'complete' | 'issue' | 'in_progress' | 'not_started' => {
     if (issuesFor(f.id).length > 0) return 'issue';
@@ -211,6 +215,7 @@ export default function EntityFilingWorkspace() {
             <Field label="Period" value={`${formatDateOnly(data.period.period_start)} – ${formatDateOnly(data.period.period_end)}`} />
             <Field label="Due date" value={formatDateOnly(data.period.due_date)} />
             <Field label="Current version" value={`v${data.filing.current_version_number}`} />
+            <Field label="Submitted" value={formatDateTime(data.filing.submitted_at)} />
             {/* Currency is snapshotted when the filing is opened, so later profile
                 changes never rewrite a historical return. */}
             <Field
@@ -303,7 +308,7 @@ export default function EntityFilingWorkspace() {
                   onClick={() => setActiveStep(REVIEW_STEP)}
                   className="gap-2"
                 >
-                  <ClipboardCheck className="h-4 w-4" />Review &amp; submit
+                  <ClipboardCheck className="h-4 w-4" />{reviewLabel}
                 </Button>
               </CardContent>
             </Card>
@@ -352,7 +357,7 @@ export default function EntityFilingWorkspace() {
                       activeIndex < currentForms.length - 1 ? currentForms[activeIndex + 1].id : REVIEW_STEP,
                     )}
                   >
-                    {activeIndex < currentForms.length - 1 ? 'Next form' : 'Review & submit'}
+                    {activeIndex < currentForms.length - 1 ? 'Next form' : reviewLabel}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </div>
@@ -361,8 +366,18 @@ export default function EntityFilingWorkspace() {
 
             {isReviewStep && (
               <Card>
-                <CardHeader><CardTitle className="text-base">Review &amp; submit</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-base">{reviewLabel}</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
+                  {hasSubmittedCurrentVersion && !canEdit && (
+                    <Alert>
+                      <CheckCircle2 className="h-4 w-4" />
+                      <AlertTitle>Return submitted</AlertTitle>
+                      <AlertDescription>
+                        Version v{current.version_number} was submitted on {formatDateTime(current.submitted_at)}.
+                        It is locked, and this completed review is read-only.
+                      </AlertDescription>
+                    </Alert>
+                  )}
                   <Table>
                     <TableHeader><TableRow>
                       <TableHead>Form</TableHead><TableHead>Required</TableHead>
@@ -553,7 +568,7 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="space-y-1">
       <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{value ?? '—'}</p>
+      <div className="text-sm font-medium">{value ?? '—'}</div>
     </div>
   );
 }
