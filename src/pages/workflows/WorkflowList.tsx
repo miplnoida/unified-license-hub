@@ -1817,7 +1817,7 @@ function StepCard({ step, index, total, siblingSteps, dynamicRoles, roleLabel, s
             aria-label={`Step ${index + 1} name`}
           />
         ) : (
-          <p
+          <div
             className="h-9 text-sm font-medium flex-1 px-2 flex items-center gap-2 text-foreground truncate"
             data-testid={`step-name-readonly-${index}`}
           >
@@ -1827,7 +1827,7 @@ function StepCard({ step, index, total, siblingSteps, dynamicRoles, roleLabel, s
                 Signature required
               </Badge>
             )}
-          </p>
+          </div>
         )}
         {isEditing && (
           <div className="flex items-center gap-0.5 shrink-0">

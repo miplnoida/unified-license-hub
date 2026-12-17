@@ -380,9 +380,10 @@ export default function EntityFilingWorkspace() {
                   {hasSubmittedCurrentVersion && !canEdit && (
                     <Alert>
                       <CheckCircle2 className="h-4 w-4" />
-                      <AlertTitle>Return submitted</AlertTitle>
+                      <AlertTitle>{current.accepted_at ? 'Return accepted' : 'Return submitted'}</AlertTitle>
                       <AlertDescription>
-                        Version v{current.version_number} was submitted on {formatDateTime(current.submitted_at)}.
+                        Version v{current.version_number} was submitted on {formatDateTime(current.submitted_at)}
+                        {current.accepted_at ? ` and accepted by the regulator on ${formatDateTime(current.accepted_at)}` : ''}.
                         It is locked, and this completed review is read-only.
                       </AlertDescription>
                     </Alert>

@@ -53,7 +53,7 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="space-y-1">
       <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{value ?? '—'}</p>
+      <div className="text-sm font-medium">{value ?? '—'}</div>
     </div>
   );
 }

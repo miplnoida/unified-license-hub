@@ -1,0 +1,16 @@
+staff 1 ok: certification Returns Supervisor signed in through the login screen
+staff 2 ok: Returns Queue lists the filing under Closed as Accepted
+staff 3 ok: the filing has left Submitted - intake
+staff 4 ok: filing page shows Closed / Accepted with the acceptance time and no decision buttons
+staff 5 ok: submitted answers open for the accepted version
+staff 6 ok: version v1 is ACCEPTED and locked
+staff 7 ok: every tab opens
+entity 1 ok: institution sees the return as accepted, read-only, with both dates
+--- recheck after wording correction
+staff 1 ok: certification Returns Supervisor signed in through the login screen
+staff 2 ok: Returns Queue lists the filing under Closed as Accepted
+staff 3 ok: the filing has left Submitted - intake
+staff 4 ok: filing page shows Closed / Accepted with the acceptance time and no decision buttons
+staff 5 ok: submitted answers open for the accepted version
+staff 6 ok: version v1 is ACCEPTED and locked
+staff 7 ok: every tab opens

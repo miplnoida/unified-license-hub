@@ -76,7 +76,7 @@ export function FilingCurrentStepPanel({
               />
               <Completed
                 done={state.status === 'UNDER_REVIEW' || !!c.accepted_at || !!c.rejected_at}
-                label="Regulatory review started"
+                label={c.accepted_at || c.rejected_at ? 'Regulatory review completed' : 'Regulatory review started'}
               />
               <Completed
                 done={!!c.accepted_at || !!c.rejected_at}
