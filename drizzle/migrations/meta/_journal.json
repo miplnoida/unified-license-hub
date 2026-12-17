@@ -848,6 +848,13 @@
       "when": 1797410882531,
       "tag": "0120_application_case_correspondence_linking",
       "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1797497296390,
+      "tag": "0121_role_assignment_type_fix",
+      "breakpoints": true
     }
   ]
 }
