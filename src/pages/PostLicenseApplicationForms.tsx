@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { applicationDraftSave } from '@/lib/applicationGovernedOps';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
+import { returnToApplicationsAfterSubmission } from '@/lib/applicationSubmissionNavigation';
 import { toast } from 'sonner';
 import { isReviewConfirmed, paymentAlreadyMade, reviewConfirmedPatch, reviewClearedPatch, reviewForwardLabel, answersChanged } from '@/lib/applicationPaymentStep';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
@@ -487,7 +488,7 @@ export default function PostLicenseApplicationForms() {
         // noop
       }
       toast.success(data?.message || 'Application submitted successfully!');
-      navigate(`/applications/${applicationId}?submitted=1`);
+      returnToApplicationsAfterSubmission(navigate, queryClient);
     } catch (err: any) {
       toast.error('Submission failed: ' + (err.message || 'Unknown error'));
     } finally {

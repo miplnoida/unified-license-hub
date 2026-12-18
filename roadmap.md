@@ -280,3 +280,8 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Explicitly approved one-application correction: developer assignment and pending requirement now agree with existing V2.0 display reference; eight sections confirmed. Original values, guarded correction and safe rollback recorded in `.lovable/reviews/demo/emerald-isle-2026-12-18/04-developer-form-reassociation.md` and companion SQL.
 - [x] Transaction and read-back verified unchanged application data/other assignments, no duplicate, no saved responses and no submission. No shared configuration or deployment change.
 - [ ] Published-site filling/read-only/reload check requires authorized Mary Ryan session. Requester's actual website session has no access to this application; no permission bypass used. Applicant password unavailable to browser environment.
+
+## Applicant post-submission navigation — 2026-12-18
+- [x] Share immediate replace-navigation to Applications across New Application (including renewal), Application Forms, Post-Licence Forms and applicant Detail Submit/Resubmit; refresh list/dashboard after leaving the edit gate. Failed submissions and staff review stay unchanged.
+- [x] 55 focused submission/permission/read-only regressions passed; build OK. Isolated Chromium exercise of the real shared navigation passed success, failed submission and Back-history checks, with no retained records.
+- [ ] Full signed-in application submission on the published website remains unverified; publishing requires separate owner approval. No application, payment, workflow or permission records changed.

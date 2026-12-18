@@ -48,6 +48,7 @@ import {
   reviewForwardLabel, paymentPageHeading, answersChanged, type ReviewConfirmationRecord,
 } from '@/lib/applicationPaymentStep';
 import { money } from '@/lib/fees/assessmentClient';
+import { returnToApplicationsAfterSubmission } from '@/lib/applicationSubmissionNavigation';
 
 type WizardStep = 'selection' | 'forms' | 'filling' | 'documents' | 'payment' | 'review';
 type FormStatus = 'not_started' | 'in_progress' | 'completed' | 'needs_update';
@@ -1683,15 +1684,8 @@ function NewApplicationWizard() {
         return;
       }
 
-      const submittedStatus = normalizeApplicationStatus(data?.status || 'submitted');
-      setAppStatus(submittedStatus);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['pre-licensee-applications'] }),
-        queryClient.invalidateQueries({ queryKey: ['applications'] }),
-      ]);
-
       toast.success(data?.message || 'Application submitted successfully!');
-      navigate(`/applications/${applicationId}?submitted=1`);
+      returnToApplicationsAfterSubmission(navigate, queryClient);
     } catch (err: any) {
       toast.error('Submission failed: ' + friendlyApplicationError(err, 'Unknown error'));
     } finally {

@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { returnToApplicationsAfterSubmission } from '@/lib/applicationSubmissionNavigation';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -114,6 +116,7 @@ function ActiveFormFiller({
 export default function ApplicationForms() {
   const { applicationId } = useParams<{ applicationId: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const { data: allTemplates = [], isLoading: templatesLoading } = useFormTemplates();
 
@@ -348,7 +351,7 @@ export default function ApplicationForms() {
         return;
       }
       toast.success(data?.message || 'Application submitted successfully!');
-      navigate(`/applications/${applicationId}?submitted=1`);
+      returnToApplicationsAfterSubmission(navigate, queryClient);
     } catch (err: any) {
       toast.error('Submission failed: ' + (err.message || 'Unknown error'));
     } finally {

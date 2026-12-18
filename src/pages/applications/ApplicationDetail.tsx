@@ -84,6 +84,7 @@ import { useApplicationCase } from '@/hooks/useApplicationCaseModels';
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
 import { applicantStatusLabel } from '@/lib/applicantApplicationStage';
 import { APPLICATION_LOCKED_MESSAGE, requireApplicationAction } from '@/lib/applicationActionPolicy';
+import { returnToApplicationsAfterSubmission } from '@/lib/applicationSubmissionNavigation';
 
 
 
@@ -549,7 +550,8 @@ export default function ApplicationDetail() {
         const referenceNumber = (data as any)?.application_number || (data as any)?.reference || app.application_number;
         toast.success(data?.message || 'Application submitted', referenceNumber ? { description: `Reference: ${referenceNumber}` } : undefined);
       }
-      loadData();
+      if (isInternal) loadData();
+      else returnToApplicationsAfterSubmission(navigate, queryClient);
     } catch (e: any) {
       toast.error(e?.message || 'Failed to submit application');
     } finally {
@@ -719,7 +721,8 @@ export default function ApplicationDetail() {
         toast.success(data?.message || 'Application resubmitted successfully', referenceNumber ? { description: `Reference: ${referenceNumber}` } : undefined);
       }
       setActionComment('');
-      loadData();
+      if (isInternal) loadData();
+      else returnToApplicationsAfterSubmission(navigate, queryClient);
     } catch (err: any) {
       toast.error('Resubmission failed: ' + (err.message || 'Unknown error'));
     } finally {
