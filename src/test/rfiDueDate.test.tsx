@@ -17,7 +17,7 @@ describe('RFI overall due date', () => {
   it('shows an inline error and does not raise an RFI with a past date', async () => {
     render(<RaiseRfiDialog applicationId="app" raisedBy="officer" open initialItems={[{ prompt: 'Provide the revised schedule' }]} />);
     const input = screen.getByLabelText('Overall due date');
-    expect(input).toHaveAttribute('min', '2026-12-18');
+    expect(input).toHaveAttribute('placeholder', 'yyyy-mm-dd');
     fireEvent.change(input, { target: { value: '2026-07-29' } });
     expect(screen.getByRole('alert')).toHaveTextContent(RFI_DUE_DATE_PAST_MESSAGE);
     fireEvent.click(screen.getByRole('button', { name: /^Raise RFI$/ }));
@@ -34,5 +34,23 @@ describe('RFI overall due date', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Raise RFI$/ }));
     expect(raise).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent(RFI_DUE_DATE_PAST_MESSAGE);
+  });
+  it('opens the overall calendar on one click and disables past days', () => {
+    render(<RaiseRfiDialog applicationId="app" raisedBy="officer" open />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Overall due date calendar' }));
+    expect(screen.getByRole('grid')).toBeVisible();
+    expect(screen.getByRole('gridcell', { name: /^17$/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('gridcell', { name: /^19$/ }));
+    expect(screen.getByLabelText('Overall due date')).toHaveValue('2026-12-19');
+    expect(screen.queryByRole('grid')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Overall due date'));
+    expect(screen.getByRole('grid')).toBeVisible();
+  });
+  it('opens the item calendar on one click without changing its date rules', () => {
+    render(<RaiseRfiDialog applicationId="app" raisedBy="officer" open />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Item 1 due date calendar' }));
+    expect(screen.getByRole('grid')).toBeVisible();
+    fireEvent.click(screen.getByRole('gridcell', { name: /^17$/ }));
+    expect(screen.getByLabelText('Item due date')).toHaveValue('2026-12-17');
   });
 });

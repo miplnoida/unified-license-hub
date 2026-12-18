@@ -10,6 +10,9 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { format, isValid, parseISO, startOfDay } from 'date-fns';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -21,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Plus, Trash2, Loader2, MessageSquarePlus, Sparkles } from 'lucide-react';
+import { Plus, Trash2, Loader2, MessageSquarePlus, Sparkles, CalendarIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useRfiAutoSuggestions } from '@/hooks/useRfiAutoSuggestions';
@@ -82,6 +85,38 @@ const fromInitial = (i: RfiInitialItem): DraftItem => ({
   required: i.required ?? true,
   item_due_at: i.item_due_at ?? '',
 });
+
+/** Explicit opening and an interactive calendar portal avoid native-picker click handling. */
+function RfiDatePicker({ id, label, value, onChange, min, invalid, describedBy }: {
+  id: string; label: string; value: string; onChange: (value: string) => void;
+  min?: string; invalid?: boolean; describedBy?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const parsed = value ? parseISO(value) : undefined;
+  const selected = parsed && isValid(parsed) ? parsed : undefined;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <div className="relative">
+        <Input id={id} value={value} placeholder="yyyy-mm-dd" className="pr-10"
+          aria-invalid={invalid} aria-describedby={describedBy}
+          onClick={() => setOpen(true)} onChange={e => onChange(e.target.value)} />
+        <PopoverTrigger asChild>
+          <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0"
+            aria-label={`Open ${label} calendar`}>
+            <CalendarIcon className="h-4 w-4" />
+          </Button>
+        </PopoverTrigger>
+      </div>
+      <PopoverContent data-rfi-calendar className="w-auto p-0 pointer-events-auto" align="start"
+        onEscapeKeyDown={event => { event.preventDefault(); event.stopPropagation(); setOpen(false); }}>
+        <Calendar mode="single" selected={selected} defaultMonth={selected} initialFocus
+          disabled={min ? { before: startOfDay(parseISO(min)) } : undefined}
+          className="p-3 pointer-events-auto"
+          onSelect={date => { onChange(date ? format(date, 'yyyy-MM-dd') : ''); setOpen(false); }} />
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 /**
  * Phase 2.1a — Reviewer dialog to raise an RFI on an application.
@@ -270,7 +305,10 @@ export function RaiseRfiDialog({
       )}
 
       <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"
+          onEscapeKeyDown={event => {
+            if (document.querySelector('[data-rfi-calendar][data-state="open"]')) event.preventDefault();
+          }}>
           <DialogHeader>
             <DialogTitle>Request additional information</DialogTitle>
             <DialogDescription>
@@ -292,10 +330,10 @@ export function RaiseRfiDialog({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="rfi-overall-due-date">Overall due date</Label>
-                <Input id="rfi-overall-due-date" type="date" min={currentDateInputValue()} value={dueAt}
-                  aria-invalid={!!(dueDateError || submissionDateError)}
-                  aria-describedby={dueDateError || submissionDateError ? 'rfi-overall-due-date-error' : undefined}
-                  onChange={(e) => { setDueAt(e.target.value); setSubmissionDateError(null); }} />
+                <RfiDatePicker id="rfi-overall-due-date" label="Overall due date" min={currentDateInputValue()} value={dueAt}
+                  invalid={!!(dueDateError || submissionDateError)}
+                  describedBy={dueDateError || submissionDateError ? 'rfi-overall-due-date-error' : undefined}
+                  onChange={value => { setDueAt(value); setSubmissionDateError(null); }} />
                 {(dueDateError || submissionDateError) && (
                   <p id="rfi-overall-due-date-error" role="alert" className="text-sm text-destructive mt-1">
                     {dueDateError || submissionDateError}
@@ -407,12 +445,11 @@ export function RaiseRfiDialog({
                       </Select>
                     </div>
                     <div>
-                      <Label className="text-xs">Item due date</Label>
-                      <Input
-                        type="date"
+                      <Label htmlFor={`rfi-item-date-${it.key}`} className="text-xs">Item due date</Label>
+                      <RfiDatePicker
+                        id={`rfi-item-date-${it.key}`} label={`Item ${idx + 1} due date`}
                         value={it.item_due_at}
-                        onChange={(e) => patchItem(it.key, { item_due_at: e.target.value })}
-                        className="h-9"
+                        onChange={value => patchItem(it.key, { item_due_at: value })}
                       />
                     </div>
                     <div className="flex items-end">
