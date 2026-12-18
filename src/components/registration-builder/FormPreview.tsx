@@ -116,7 +116,7 @@ function FieldPreview({ field }: { field: RegField }) {
     case 'textarea':
       return (
         <div className="space-y-1">
-          <Label className="text-sm">{field.label}{field.required && <span className="text-destructive"> *</span>}</Label>
+          <Label className="text-sm">{field.label}</Label>
           <Textarea placeholder={field.placeholder} rows={3} disabled className="text-sm" />
           {field.helpText && <p className="text-xs text-muted-foreground">{field.helpText}</p>}
         </div>
@@ -127,7 +127,7 @@ function FieldPreview({ field }: { field: RegField }) {
       return (
         <div className="space-y-1">
           <Label className="text-sm">
-            {field.label}{field.required && <span className="text-destructive"> *</span>}
+            {field.label}
             {field.dataSource && (
               <Badge variant="outline" className="ml-2 text-[10px] py-0">
                 {field.dataSource.replace('_', '-')}
@@ -150,7 +150,7 @@ function FieldPreview({ field }: { field: RegField }) {
     case 'checkbox':
       return (
         <div className="space-y-2">
-          <Label className="text-sm">{field.label}{field.required && <span className="text-destructive"> *</span>}</Label>
+          <Label className="text-sm">{field.label}</Label>
           {(field.options || ['Option']).map((o, i) => (
             <div key={i} className="flex items-center gap-2">
               <Checkbox disabled />
@@ -164,7 +164,7 @@ function FieldPreview({ field }: { field: RegField }) {
     case 'radio':
       return (
         <div className="space-y-2">
-          <Label className="text-sm">{field.label}{field.required && <span className="text-destructive"> *</span>}</Label>
+          <Label className="text-sm">{field.label}</Label>
           {(field.options || ['Option']).map((o, i) => (
             <div key={i} className="flex items-center gap-2">
               <input type="radio" disabled className="h-4 w-4" />
@@ -178,7 +178,7 @@ function FieldPreview({ field }: { field: RegField }) {
     case 'file':
       return (
         <div className="space-y-1">
-          <Label className="text-sm">{field.label}{field.required && <span className="text-destructive"> *</span>}</Label>
+          <Label className="text-sm">{field.label}</Label>
           <Input type="file" disabled className="text-sm" />
           <div className="flex items-center gap-2 rounded-md border bg-muted/30 px-2 py-1.5 opacity-70">
             <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -197,7 +197,7 @@ function FieldPreview({ field }: { field: RegField }) {
     case 'signature':
       return (
         <div className="space-y-1">
-          <Label className="text-sm">{field.label}{field.required && <span className="text-destructive"> *</span>}</Label>
+          <Label className="text-sm">{field.label}</Label>
           <div className="flex items-center justify-center rounded-md border border-dashed bg-muted/30 px-3 py-6 text-xs text-muted-foreground">
             Signature image upload (PNG, JPG, JPEG, WEBP)
           </div>
@@ -222,7 +222,7 @@ function FieldPreview({ field }: { field: RegField }) {
     default:
       return (
         <div className="space-y-1">
-          <Label className="text-sm">{field.label}{field.required && <span className="text-destructive"> *</span>}</Label>
+          <Label className="text-sm">{field.label}</Label>
           <Input
             type={field.type === 'email' ? 'email' : field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : field.type === 'phone' ? 'tel' : field.type === 'password' ? 'password' : 'text'}
             placeholder={field.placeholder}

@@ -212,7 +212,6 @@ export function FullRegistrationPreview({
                   <div className="flex items-center justify-between">
                     <Label className="text-sm">
                       {d.label || 'Untitled document'}
-                      {d.required && <span className="text-destructive"> *</span>}
                     </Label>
                     <span className="text-[11px] text-muted-foreground">
                       {d.allowedTypes.join(', ')} · max {d.maxSizeMB}MB
@@ -245,7 +244,6 @@ export function FullRegistrationPreview({
                     {decl.linkLabel && resolvePolicyLink(decl.linkLabel, decl.linkUrl)
                       ? renderWithLink(decl.label, decl.linkLabel, resolvePolicyLink(decl.linkLabel, decl.linkUrl))
                       : decl.label || 'Untitled declaration'}
-                    {decl.required && <span className="text-destructive"> *</span>}
                   </div>
                 </div>
               ))

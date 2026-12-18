@@ -412,7 +412,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
   const labelEl = !isDisplayOnlyField(field) && field.type !== 'checkbox' ? (
     <Label className="text-sm flex items-center gap-1.5">
       {field.label}
-      {field.required && <span className="text-destructive ml-0.5">*</span>}
+      {field.required && !readOnly && <span className="text-destructive ml-0.5">*</span>}
       {parentMissing && (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -677,7 +677,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
           />
           <Label className="text-sm">
             <RichLabel label={field.label} links={policyLinksInLabel(field.label)} />
-            {field.required && <span className="text-destructive ml-1">*</span>}
+            {field.required && !readOnly && <span className="text-destructive ml-1">*</span>}
           </Label>
         </div>
       );

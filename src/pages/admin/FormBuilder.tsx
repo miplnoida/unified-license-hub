@@ -55,7 +55,6 @@ function FieldPreview({ field }: { field: FormField }) {
       )}
       <span>
         {field.label}
-        {field.required && <span className="text-destructive ml-1">*</span>}
       </span>
     </Label>
   );

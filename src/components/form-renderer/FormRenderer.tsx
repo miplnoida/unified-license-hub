@@ -1054,7 +1054,7 @@ export function FormRenderer({
         )}
         <span>
           {field.label}
-          {required && <span className="text-destructive ml-1">*</span>}
+          {required && !readOnly && <span className="text-destructive ml-1">*</span>}
         </span>
       </Label>
     ) : null;
@@ -1206,7 +1206,7 @@ export function FormRenderer({
         input = (
           <div className="flex items-center gap-2">
             <Checkbox checked={val === true || val === 'true'} onCheckedChange={v => onChange(field.fieldName, v)} disabled={readOnly} />
-            <Label className="text-sm"><RichLabel label={field.label} links={policyLinksInLabel(field.label)} />{required && <span className="text-destructive ml-1">*</span>}</Label>
+            <Label className="text-sm"><RichLabel label={field.label} links={policyLinksInLabel(field.label)} />{required && !readOnly && <span className="text-destructive ml-1">*</span>}</Label>
           </div>
         );
         break;
