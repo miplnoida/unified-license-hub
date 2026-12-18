@@ -8,8 +8,12 @@
 - The company's contact address is a public mailbox and is not registered as a test identity, so its journey would send real emails today.
 - 42 reports exist in the Report Library. The Approved Persons and Ownership registers named in the brief have not yet been located or opened.
 
+## Data rule (your decision)
+- Realistic, professional Montserrat business data with invented individuals and consistent figures across every module. No DEMO, TEST, DUMMY or SAMPLE in any name, description, document, comment, assessment, finding or report.
+- Test markers only where the system keeps them out of sight (the test-identity registry).
+- A separate internal inventory lists every record created or changed: record ID, reference, what it links to, and how to remove or retire it.
+
 ## Assumptions the plan runs on (each has an open question card)
-- Records read realistically, with no DEMO/TEST wording; the readiness report lists every record prepared for the presentation.
 - The company stays a residential property developer.
 - The regulator stays Apex.
 
@@ -65,6 +69,7 @@ Work runs in presentation order, so that if time runs out the early modules are 
 ### 11. Deliverables
 - A 20–25 minute script in the brief's sequence with verified paths, roles, record references, steps, expected results, regulator benefits and likely questions.
 - Report inventory and a readiness matrix (READY / PARTIAL / BLOCKED) with evidence.
+- The internal record inventory with cleanup instructions, kept out of the app.
 
 ## What I will stop and ask about
 - Any code or global configuration change touching AML/CFT.
