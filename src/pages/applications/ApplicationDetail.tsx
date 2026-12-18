@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ActivityTab } from '@/components/applications/ActivityTab';
 import { ApplicationRfiTab } from '@/components/applications/ApplicationRfiTab';
+import { rfiBadgeStatuses } from '@/lib/rfiStatusDisplay';
 import { ConsolidatedCaseTab } from '@/components/applications/ConsolidatedCaseTab';
 import { CaseSnapshotFields } from '@/components/applications/CaseSnapshotFields';
 import { ApplicantLicenseeIdentity } from '@/components/applications/ApplicantLicenseeIdentity';
@@ -163,7 +164,21 @@ export default function ApplicationDetail() {
   const { data: allCategoriesList = [] } = useCategories();
   const { data: allFormTemplates = [] } = useFormTemplates(undefined, (app as any)?.regulator_id ?? undefined);
 
-  // Count open RFI items on this application (drives the badge next to the RFI tab).
+
+
+
+  // Application access is shared by staff and applicants; it is not an audience signal.
+  const isInternal = !!user && !portalContext.loading && !audienceLoading && internalAudience;
+  // A saved direct link must not open the staff-only workspace for an applicant.
+  useEffect(() => {
+    if (applicationShouldLeaveStaffTab(activeTab, isInternal, portalContext.loading, audienceLoading)) setActiveTab('details');
+  }, [portalContext.loading, audienceLoading, isInternal, activeTab]);
+  const isPreLicensee = useIsPreLicensee();
+  const isOwner = user && app?.applicant_id === user.id;
+  const forceReadOnlyView = applicationIsReadOnly(searchParams, isInternal);
+
+  // Count RFI items still awaiting this reader (drives the badge next to the RFI tab):
+  // an applicant has nothing left to do once a request is marked responded.
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
@@ -172,7 +187,7 @@ export default function ApplicationDetail() {
         .from('application_rfis' as any)
         .select('id')
         .eq('application_id', id)
-        .in('status', ['open', 'responded']);
+        .in('status', rfiBadgeStatuses(isInternal));
       const rfiIds = ((rfis as any[]) || []).map((r) => r.id);
       if (!rfiIds.length) {
         if (!cancelled) setOpenRfiCount(0);
@@ -188,19 +203,7 @@ export default function ApplicationDetail() {
     return () => {
       cancelled = true;
     };
-  }, [id, activeTab]);
-
-
-
-  // Application access is shared by staff and applicants; it is not an audience signal.
-  const isInternal = !!user && !portalContext.loading && !audienceLoading && internalAudience;
-  // A saved direct link must not open the staff-only workspace for an applicant.
-  useEffect(() => {
-    if (applicationShouldLeaveStaffTab(activeTab, isInternal, portalContext.loading, audienceLoading)) setActiveTab('details');
-  }, [portalContext.loading, audienceLoading, isInternal, activeTab]);
-  const isPreLicensee = useIsPreLicensee();
-  const isOwner = user && app?.applicant_id === user.id;
-  const forceReadOnlyView = applicationIsReadOnly(searchParams, isInternal);
+  }, [id, activeTab, isInternal]);
   const applicantStates = useApplicationActionStates(id ? [id] : [], !portalContext.loading && !isInternal);
   const applicantActionState = id ? applicantStates.data?.[id] : undefined;
   const licenseGate = useLicenseStatusGate();

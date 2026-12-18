@@ -22,6 +22,7 @@ import { RaiseRfiDialog } from './RaiseRfiDialog';
 import { validateFile, ACCEPT_STRING, getSignedUrl, secureDownload } from '@/lib/secureFileUpload';
 import { dispatchNotificationEvent } from '@/lib/notificationEvents';
 import { logAction } from '@/hooks/useAuditLog';
+import { rfiAnsweredByResubmission, rfiItemDisplay } from '@/lib/rfiStatusDisplay';
 
 
 interface ApplicationRfiTabProps {
@@ -233,6 +234,7 @@ function RfiCard({
   const respondedItems = rfi.items?.filter((i) => i.response_status === 'responded').length ?? 0;
   const isOpen = rfi.status === 'open' || rfi.status === 'responded';
   const isClosed = rfi.status === 'closed' || rfi.status === 'cancelled';
+  const resubmitted = rfiAnsweredByResubmission(rfi.status, rfi.items);
 
   return (
     <Card>
@@ -256,10 +258,21 @@ function RfiCard({
                   </span>
                 )}
                 <span className="text-xs text-muted-foreground ml-auto">
-                  {isClosed ? `${respondedItems}/${totalItems} responded · closed` : `${respondedItems}/${totalItems} responded`}
+                  {isClosed
+                    ? `${respondedItems}/${totalItems} responded · closed`
+                    : resubmitted
+                      ? `${respondedItems}/${totalItems} answered individually · application resubmitted`
+                      : `${respondedItems}/${totalItems} responded`}
                 </span>
               </div>
               {rfi.summary && <p className="text-sm mt-2">{rfi.summary}</p>}
+              {resubmitted && (
+                <p className="text-xs text-muted-foreground mt-2">
+                  {isInternal
+                    ? 'The applicant resubmitted the application in response to this request. Review the updated application, then close this RFI.'
+                    : 'Your resubmitted application has been sent to the reviewer. No further action is needed; this request stays listed until the reviewer closes it.'}
+                </p>
+              )}
             </div>
           </div>
 
@@ -310,6 +323,13 @@ function RfiCard({
   );
 }
 
+const ITEM_TONE_CLASS: Record<string, string> = {
+  done: 'bg-green-100 text-green-800 border-green-200',
+  resubmitted: 'bg-blue-100 text-blue-800 border-blue-200',
+  closed: 'bg-muted text-muted-foreground border-border',
+  waiting: 'bg-orange-100 text-orange-800 border-orange-200',
+};
+
 interface RfiItemRowProps {
   item: RfiItem;
   idx: number;
@@ -337,6 +357,7 @@ function RfiItemRow({
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const rfiClosed = rfiStatus === 'closed' || rfiStatus === 'cancelled';
+  const itemDisplay = rfiItemDisplay(rfiStatus, item);
 
   const alreadyAnswered =
     item.response_status === 'responded' || (item.responses?.length ?? 0) > 0;
@@ -449,21 +470,7 @@ function RfiItemRow({
             )}
           </div>
         </div>
-        <Badge
-          className={
-            item.response_status === 'responded'
-              ? 'bg-green-100 text-green-800 border-green-200'
-              : rfiClosed
-                ? 'bg-muted text-muted-foreground border-border'
-                : 'bg-orange-100 text-orange-800 border-orange-200'
-          }
-        >
-          {item.response_status === 'responded'
-            ? 'responded'
-            : rfiClosed
-              ? 'closed'
-              : item.response_status}
-        </Badge>
+        <Badge className={ITEM_TONE_CLASS[itemDisplay.tone]}>{itemDisplay.label}</Badge>
       </div>
 
       {(item.responses?.length ?? 0) > 0 && (
