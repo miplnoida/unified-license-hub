@@ -19,11 +19,10 @@ describe('application View mode', () => {
 
 describe('Review audience', () => {
   it.each([true, false])('never offers the review workspace to external pre/post users with workflow available=%s', available => {
-    expect(applicationCanViewReview(false, available)).toBe(false);
+    expect(applicationCanViewReview(false)).toBe(false);
   });
-  it('keeps the available staff review workspace without a Current Step surface', () => {
-    expect(applicationCanViewReview(true, true)).toBe(true);
-    expect(applicationCanViewReview(true, false)).toBe(false);
+  it('keeps Current Step discoverable for internal staff independently of action availability', () => {
+    expect(applicationCanViewReview(true)).toBe(true);
   });
 });
 

@@ -1,5 +1,5 @@
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
-import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly } from '@/lib/applicationViewMode';
+import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly, applicationShouldLeaveStaffTab, applicationReviewUnavailableMessage } from '@/lib/applicationViewMode';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -196,8 +196,8 @@ export default function ApplicationDetail() {
   const isInternal = !!user && !portalContext.loading && !audienceLoading && internalAudience;
   // A saved direct link must not open the staff-only workspace for an applicant.
   useEffect(() => {
-    if (!portalContext.loading && !isInternal && activeTab === 'workflow') setActiveTab('details');
-  }, [portalContext.loading, isInternal, activeTab]);
+    if (applicationShouldLeaveStaffTab(activeTab, isInternal, portalContext.loading, audienceLoading)) setActiveTab('details');
+  }, [portalContext.loading, audienceLoading, isInternal, activeTab]);
   const isPreLicensee = useIsPreLicensee();
   const isOwner = user && app?.applicant_id === user.id;
   const forceReadOnlyView = applicationIsReadOnly(searchParams, isInternal);
@@ -802,8 +802,8 @@ export default function ApplicationDetail() {
     workflowChecked && workflowOn === false && isInternal &&
     (isAwaitingApplicantCorrection(app.status));
   // Workflow/review lives in its own tab so it no longer repeats under every tab.
-  const showReviewTab = applicationCanViewReview(isInternal,
-    showWorkflowPanel || showManualActions || showEditRequestAdminPanel || showResubmissionPendingNotice);
+  const showReviewTab = applicationCanViewReview(isInternal);
+  const hasReviewPanel = showWorkflowPanel || showManualActions || showEditRequestAdminPanel || showResubmissionPendingNotice;
 
   // Applicant-only "Request Edit" tab. Same eligibility rules as before —
   // owner, submitted-for-review status, and not a read-only view.
@@ -968,7 +968,7 @@ export default function ApplicationDetail() {
                 {hasSubmittedForms && <TabsTrigger value="form" className={TAB_TRIGGER_CLASS}>Submitted Forms</TabsTrigger>}
                 <TabsTrigger value="documents" className={TAB_TRIGGER_CLASS}>Documents</TabsTrigger>
                 <TabsTrigger value="fees" className={TAB_TRIGGER_CLASS}>{isInternal ? 'Fees' : 'Payment'}</TabsTrigger>
-                {showReviewTab && <TabsTrigger value="workflow" className={TAB_TRIGGER_CLASS}>Review</TabsTrigger>}
+                {showReviewTab && <TabsTrigger value="workflow" className={TAB_TRIGGER_CLASS}>Current Step</TabsTrigger>}
                 <TabsTrigger value="activity" className={TAB_TRIGGER_CLASS}>Activity</TabsTrigger>
                 <TabsTrigger value="rfi" className={`gap-1.5 ${TAB_TRIGGER_CLASS}`}>
 
@@ -1437,6 +1437,14 @@ export default function ApplicationDetail() {
               )}
             </Tabs>
 
+
+            {isInternal && activeTab === 'workflow' && !hasReviewPanel && (
+              <Card>
+                <CardContent className="py-6 text-sm text-muted-foreground" role="status">
+                  {!workflowChecked ? 'Loading application review…' : applicationReviewUnavailableMessage(app.status, app.submitted_at)}
+                </CardContent>
+              </Card>
+            )}
 
             {/* Admin: Edit Request Pending — bypasses workflow (Workflow tab only) */}
             {activeTab === 'workflow' && showEditRequestAdminPanel && (

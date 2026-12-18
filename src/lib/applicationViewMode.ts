@@ -6,8 +6,24 @@ export function applicationIsReadOnly(params: URLSearchParams, isInternal: boole
 }
 
 /** The review workspace belongs only to internal staff, never external applicants. */
-export function applicationCanViewReview(isInternal: boolean, workflowAvailable: boolean): boolean {
-  return isInternal && workflowAvailable;
+export function applicationCanViewReview(isInternal: boolean): boolean {
+  return isInternal;
+}
+
+/** Do not discard a staff deep link before the canonical audience has resolved. */
+export function applicationShouldLeaveStaffTab(activeTab: string, isInternal: boolean, portalLoading: boolean, audienceLoading: boolean): boolean {
+  return activeTab === 'workflow' && !portalLoading && !audienceLoading && !isInternal;
+}
+
+/** An absent action panel is not a missing tab or permission to start a workflow. */
+export function applicationReviewUnavailableMessage(status: string, submittedAt: string | null): string {
+  if (['approved', 'rejected', 'cancelled', 'withdrawn'].includes(status)) {
+    return 'This application is closed. No further review action is available here.';
+  }
+  if (!submittedAt && ['draft', 'in_progress'].includes(status)) {
+    return 'This application has not been submitted. Review actions become available after submission.';
+  }
+  return 'No review action is currently available for this application. Existing workflow and permission requirements still apply.';
 }
 
 /** Paying an outstanding fee does not reopen the application's saved answers. */

@@ -26,12 +26,12 @@ describe('Application Detail audience with application view permission', () => {
     const access = audience();
     expect(access.hasModuleAccess('application_management')).toBe(true);
     expect(access.isInternal).toBe(false);
-    expect(applicationCanViewReview(access.isInternal, true)).toBe(false);
+    expect(applicationCanViewReview(access.isInternal)).toBe(false);
   });
   it('preserves canonical internal staff even with an applicant legacy projection', () => {
     Object.assign(fixture, { role: 'applicant', roleType: 'internal', loading: false });
     const access = audience();
     expect(access.isInternal).toBe(true);
-    expect(applicationCanViewReview(access.isInternal, true)).toBe(true);
+    expect(applicationCanViewReview(access.isInternal)).toBe(true);
   });
 });

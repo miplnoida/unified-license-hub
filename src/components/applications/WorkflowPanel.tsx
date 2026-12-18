@@ -15,7 +15,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { supabase } from '@/integrations/supabase/client';
-import { INTERNAL_ROLES, ROLE_LABELS, type AppRole } from '@/types/platform';
+import { ROLE_LABELS, type AppRole } from '@/types/platform';
 import {
   CheckCircle, XCircle, ArrowUp, ArrowDown, ArrowRight, Shield, Loader2, Clock, Copy,
   CircleDot, Circle, AlertTriangle, PauseCircle, MessageSquare, User as UserIcon,
@@ -288,7 +288,7 @@ export function WorkflowPanel({ applicationId, workflowId, workflowEnabled, appl
 
 function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, onStatusChange, entityType, entityNoun, applicationSubmittedAt, applicationCreatedAt }: Omit<Props, 'workflowEnabled'> & { entityType: WorkflowEntity; entityNoun: string }) {
   const { user } = useAuth();
-  const { hasModuleAccess, enforceDynamic } = useUserDynamicPermissions();
+  const { isInternal: internalAudience, isLoading: audienceLoading } = useUserDynamicPermissions();
   const [comment, setComment] = useState('');
   const [processingAction, setProcessingAction] = useState<string | null>(null);
   const processing = processingAction !== null;
@@ -299,8 +299,9 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
     provisioning_warning?: string | null;
   } | null>(null);
 
-  const moduleKey = entityType === 'registration' ? 'registration_management' : 'application_management';
-  const isInternal = !!user && (enforceDynamic ? hasModuleAccess(moduleKey as any) : INTERNAL_ROLES.includes(user.role));
+  // Module access never identifies the staff audience. Actions remain governed
+  // by user_can_act_on_workflow_step and the existing transition commands.
+  const isInternal = !!user && !audienceLoading && internalAudience;
   const {
     data: instances = [],
     isLoading: instancesLoading,
@@ -592,6 +593,13 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
     return (
       <Card><CardContent className="py-6 text-sm text-muted-foreground">
         No workflow is attached to this {entityNoun}.
+      </CardContent></Card>
+    );
+  }
+  if (audienceLoading) {
+    return (
+      <Card><CardContent className="py-6 text-sm text-muted-foreground" role="status">
+        Loading review access…
       </CardContent></Card>
     );
   }

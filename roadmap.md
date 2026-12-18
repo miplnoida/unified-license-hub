@@ -285,3 +285,9 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Share immediate replace-navigation to Applications across New Application (including renewal), Application Forms, Post-Licence Forms and applicant Detail Submit/Resubmit; refresh list/dashboard after leaving the edit gate. Failed submissions and staff review stay unchanged.
 - [x] 55 focused submission/permission/read-only regressions passed; build OK. Isolated Chromium exercise of the real shared navigation passed success, failed submission and Back-history checks, with no retained records.
 - [ ] Full signed-in application submission on the published website remains unverified; publishing requires separate owner approval. No application, payment, workflow or permission records changed.
+
+## Internal application Current Step — 2026-12-18
+- [x] Restore internal-only Current Step, preserve staff deep links during audience loading, and explain unavailable review actions without changing eligibility.
+- [x] 81 focused tests and build checks passed; actual applicant View/direct-link browser check passed, isolated internal tab/closed-state check passed. Shared application/registration panel now uses canonical internal audience. No records or permissions changed.
+- [ ] Full genuine staff approval journey remains unverified: available session is external; no decisions were executed. APP-2026-002051 is unsubmitted and correctly has no review action.
+- [ ] Publishing waits for separate owner approval.
