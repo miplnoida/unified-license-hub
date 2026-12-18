@@ -70,6 +70,13 @@ Deno.serve(async (req) => {
     }
 
     if (checkOnly) {
+      // The status lookup exists for the registration journey only, where it is answered solely
+      // for the browser that asked for the code.
+      if (purpose !== "registration") {
+        return new Response(JSON.stringify({ verified: false }), {
+          status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       let verifiedQuery = supabaseAdmin
         .from("otp_verifications")
         .select("id, client_binding_hash")

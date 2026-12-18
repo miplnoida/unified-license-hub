@@ -182,7 +182,9 @@ Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
-  const __authzGate = await requireUserPermission(req, "returns_management", "view");
+  // This evaluation stores ratios and breach records, so it needs the same permission as
+  // changing a return; being able to view returns is not enough.
+  const __authzGate = await requireUserPermission(req, "returns_management", "edit");
   if (!__authzGate.ok) return __authzGate.response;
   try {
     const auth = req.headers.get("authorization");

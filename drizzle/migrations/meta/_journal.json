@@ -918,6 +918,13 @@
       "when": 1797593040527,
       "tag": "0130_enforce_rfi_item_deadline_within_overall_deadline",
       "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1797594012281,
+      "tag": "0131_security_export_log_and_reference_read_rules",
+      "breakpoints": true
     }
   ]
 }

@@ -3,10 +3,11 @@
 // that presents the same value. A code read from someone's mailbox is useless elsewhere.
 
 /**
- * Screens published before this rule do not send a value, so their code records carry no hash
- * and are still accepted. Set to true once the updated screens are published.
+ * The published screens send a value with every registration code request, so a code record
+ * without one is never accepted: a request that cannot prove it comes from the browser that
+ * asked for the code learns nothing about it and cannot use up its attempts.
  */
-export const REGISTRATION_BINDING_REQUIRED = false;
+export const REGISTRATION_BINDING_REQUIRED = true;
 
 export async function bindingHash(value: unknown): Promise<string | null> {
   if (typeof value !== "string" || !/^[A-Za-z0-9_-]{32,128}$/.test(value)) return null;

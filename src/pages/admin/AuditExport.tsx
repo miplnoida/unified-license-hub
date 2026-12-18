@@ -201,7 +201,7 @@ export default function AuditExport() {
                     <TableCell className="text-xs">{j.download_count ?? 0}</TableCell>
                     <TableCell>
                       <Badge variant={j.status === 'completed' ? 'default' : j.status === 'failed' ? 'destructive' : 'secondary'}>
-                        {j.status}
+                        {j.status === 'reported' ? 'Reported by user' : j.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">

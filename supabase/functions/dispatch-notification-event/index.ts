@@ -27,6 +27,7 @@ import { renderBrandedEmail, stripUnresolvedTemplateTokens } from "../_shared/em
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 import { buildReturnNotificationPayload } from "../_shared/return-notification-payload.ts";
 import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { recipientRuleKeys, stripRecipientNamingFields } from "./recipientGuard.ts";
 import { SMS_UNAVAILABLE_REASON } from "../_shared/smsProvider.ts";
 import {
   FALLBACK_LOG_REASON,
@@ -1115,9 +1116,15 @@ const CALLER_SCOPED_ENTITY_TABLES: Record<string, string> = {
   fp_determination: "fp_determinations",
   fp_condition: "fp_conditions",
   fp_appeal: "fp_appeals",
+  registration: "registrations",
 };
 /** Events a signed-in caller may never raise (see the server step that owns each). */
-export const TRUSTED_SERVER_ONLY_EVENTS = new Set<string>(["license.primary_user_required"]);
+export const TRUSTED_SERVER_ONLY_EVENTS = new Set<string>([
+  "license.primary_user_required",
+  // Account and portal-access notices are sent only by the account services that make the change.
+  "entity.user_access_revoked", "entity.user_role_changed",
+  "entity.primary_user_created", "entity.secondary_user_created", "user.invited",
+]);
 
 export function callerScopedTable(entityType: unknown): string | null {
   return typeof entityType === "string" ? CALLER_SCOPED_ENTITY_TABLES[entityType] ?? null : null;
@@ -1131,9 +1138,11 @@ Deno.serve(async (req) => {
   // signed-in user session — the client fires business events (submissions,
   // payments, screening, appeals) through this dispatcher with its user JWT.
   const __workerGate = requireWorkerInvocation(req);
+  let callerId: string | null = null;
   if (!__workerGate.ok) {
     const authHeader = req.headers.get("Authorization") || "";
     let authorizedUser = false;
+    callerId = null;
     if (authHeader.startsWith("Bearer ")) {
       try {
         const userClient = createClient(
@@ -1144,6 +1153,7 @@ Deno.serve(async (req) => {
         const token = authHeader.replace(/^Bearer\s+/i, "").trim();
         const { data, error } = await userClient.auth.getClaims(token);
         authorizedUser = !error && !!data?.claims?.sub;
+        callerId = authorizedUser ? String(data!.claims!.sub) : null;
       } catch {
         authorizedUser = false;
       }
@@ -1163,10 +1173,23 @@ Deno.serve(async (req) => {
     // message says: recipient, template and wording overrides are honoured only for trusted server
     // callers, and the complainant is resolved from the stored complaint.
     const payload = __workerGate.ok ? rawPayload : stripCallerControlledNotificationFields(rawPayload);
+    // Regulator staff raise events as part of their work on a record; every other signed-in
+    // caller may raise one only about a record of a known kind that they can read.
+    let callerIsStaff = false;
+    if (!__workerGate.ok && callerId) {
+      const { data: staff } = await admin.rpc("is_internal_staff", { _user_id: callerId });
+      callerIsStaff = staff === true;
+    }
     // A signed-in caller can raise an event only about a record their own access lets them read.
     // Unknown and out-of-scope records are refused identically, before any privileged read.
     if (!__workerGate.ok) {
       const table = callerScopedTable(entity_type);
+      if (!table && !callerIsStaff) {
+        return new Response(JSON.stringify({ ok: false, error: "Forbidden", code: "RECORD_OUT_OF_SCOPE" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       if (table) {
         const scopeClient = createClient(
           supabaseUrl,
@@ -1216,6 +1239,11 @@ Deno.serve(async (req) => {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+    // A signed-in caller outside regulator staff never names a recipient: those values are
+    // dropped here, before the stored record fills them in below.
+    if (!__workerGate.ok && !callerIsStaff) {
+      vars = stripRecipientNamingFields(vars, callerId, recipientRuleKeys((cfg as { recipient_rules?: unknown }).recipient_rules));
     }
 
     // Channel -> template bindings configured in the Notification Event admin screen.
