@@ -107,6 +107,17 @@ All modules are mandatory: Licensing, licensee portal, Fit & Proper, Returns, Pr
 - Reuse the existing registration, draft and configuration; create nothing that already exists. Unrelated records, configuration, security controls and permissions stay as they are.
 - Emails, external screening, regulatory submissions and financial transactions stay suppressed: every Emerald Isle address is registered as a hidden test identity before its first use, and email outcomes are read back after each step.
 
+## Execution instructions (your message, 2026-12-18 02:32 UTC)
+- Reuse registration REG-2026-000221 and application APP-2026-002051; no duplicates.
+- Before any record is created, verify and note: email suppression for every Emerald Isle address, which scheduled processes could pick up the company's records, whether its records enter operational regulatory reporting, and that the existing test personas hold the permissions each step needs.
+- Review the developer application form and quarterly return form first; every needed shared-configuration correction goes into one approval request.
+- Publishing needs are identified early and put into one publishing approval request.
+- No reporting period is opened and no shared setting is changed if it would affect any other institution.
+- A blocked module holds only work that depends on it; independent modules continue.
+- Prepared records must not be able to trigger operational regulatory actions unintentionally; anything that could is held and raised.
+- Final browser rehearsal on the website, then exact navigation paths, sign-in roles, record references and expected results.
+- No further planning rounds or repeated questions; decisions are requested only for genuine blockers outside the approved scope.
+
 ## Technical details
 - Staff steps use the existing registered test personas (Certification Super Admin, System Administrator) with separate people for maker and checker; no replacement accounts.
 - All positive journeys run in the browser; database access is read-back only.
