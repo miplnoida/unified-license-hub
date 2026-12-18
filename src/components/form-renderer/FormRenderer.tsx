@@ -640,11 +640,14 @@ export function FormRenderer({
   };
 
   const handleNext = () => {
-    const res = validateCurrentStep();
-    if (!res.ok) {
-      toast.error('Please complete or correct the highlighted fields before continuing.', { id: 'form-next-validation' });
-      reportValidationFailure(res.entries);
-      return;
+    // View navigation only changes the displayed section, regardless of stored answers.
+    if (!readOnly) {
+      const res = validateCurrentStep();
+      if (!res.ok) {
+        toast.error('Please complete or correct the highlighted fields before continuing.', { id: 'form-next-validation' });
+        reportValidationFailure(res.entries);
+        return;
+      }
     }
     if (sectionGroups) {
       if (activeFormIdx < activeGroupForms.length - 1) {
@@ -696,6 +699,7 @@ export function FormRenderer({
   const handleSaveDraft = () => runSave(onSaveDraft, getMergedData());
 
   const handleSubmit = () => {
+    if (readOnly) return;
     const res = validateCurrentStep();
     if (!res.ok) { reportValidationFailure(res.entries); return; }
     // A period-series table (Year 1, Year 2, Year 3 …) on a section the applicant
