@@ -34,9 +34,9 @@ vi.mock('@/hooks/useReturnsGovernance', () => ({
 }));
 
 describe('RFI Cancel resets unsaved entries', () => {
-  it('clears the application RFI draft when Cancel is followed by Add', () => {
+  it('clears the application RFI draft without closing the dialog', () => {
     const onOpenChange = vi.fn();
-    const view = render(
+    render(
       <RaiseRfiDialog applicationId="app" raisedBy="officer" open onOpenChange={onOpenChange} />,
     );
 
@@ -48,9 +48,8 @@ describe('RFI Cancel resets unsaved entries', () => {
     expect(screen.getByText('Items (2)')).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    view.rerender(<RaiseRfiDialog applicationId="app" raisedBy="officer" open={false} onOpenChange={onOpenChange} />);
-    view.rerender(<RaiseRfiDialog applicationId="app" raisedBy="officer" open onOpenChange={onOpenChange} />);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Request additional information' })).toBeVisible();
 
     expect(screen.getByLabelText('Summary')).toHaveValue('');
     expect(screen.getByLabelText('Overall due date')).toHaveValue('');
@@ -59,18 +58,17 @@ describe('RFI Cancel resets unsaved entries', () => {
     expect(screen.getByText('Items (1)')).toBeVisible();
   });
 
-  it('clears the complaint RFI draft when Cancel is followed by reopening', () => {
+  it('clears the complaint RFI draft without closing the dialog', () => {
     const onOpenChange = vi.fn();
-    const dialog = (open: boolean) => (
+    render(
       <RaiseComplaintRfiDialog
-        open={open}
+        open
         onOpenChange={onOpenChange}
         complaintId="complaint-1"
         complaintNumber="CMP-2026-000001"
         licenseeId="entity-1"
-      />
+      />,
     );
-    const view = render(dialog(true));
 
     fireEvent.change(screen.getByLabelText('Covering summary'), { target: { value: 'Clarify the complaint response' } });
     fireEvent.change(document.querySelector('input[type="date"]') as HTMLInputElement, { target: { value: '2026-12-31' } });
@@ -79,9 +77,8 @@ describe('RFI Cancel resets unsaved entries', () => {
     expect(screen.getByLabelText('Information required *', { selector: '#complaint-rfi-question-1' })).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    view.rerender(dialog(false));
-    view.rerender(dialog(true));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Raise information request — CMP-2026-000001' })).toBeVisible();
 
     expect(screen.getByLabelText('Covering summary')).toHaveValue('');
     expect(document.querySelector('input[type="date"]')).toHaveValue('');
@@ -89,7 +86,7 @@ describe('RFI Cancel resets unsaved entries', () => {
     expect(screen.queryByLabelText('Information required *', { selector: '#complaint-rfi-question-1' })).toBeNull();
   });
 
-  it('clears the return RFI message when Cancel is followed by reopening', () => {
+  it('clears the return RFI message without closing the dialog', () => {
     render(
       <FilingLifecyclePanel
         audience="REGULATOR"
@@ -102,8 +99,8 @@ describe('RFI Cancel resets unsaved entries', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Raise information request' }));
     fireEvent.change(screen.getByLabelText('Information required'), { target: { value: 'Explain the reported variance in detail' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Raise information request' }));
 
+    expect(screen.getByRole('heading', { name: 'Raise an information request' })).toBeVisible();
     expect(screen.getByLabelText('Information required')).toHaveValue('');
   });
 });

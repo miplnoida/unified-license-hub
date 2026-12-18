@@ -263,7 +263,7 @@ export function RaiseComplaintRfiDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" onClick={reset}>Cancel</Button>
           {approvalRequired ? (
             <>
               <Button data-rbac="complaint_management.edit" variant="outline" onClick={() => submit('draft')} disabled={busy || !licenseeId}>

@@ -498,7 +498,7 @@ export function RaiseRfiDialog({
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={saving}>
+            <Button variant="outline" onClick={reset} disabled={saving}>
               Cancel
             </Button>
             <Button data-rbac="application_management.edit" onClick={submit} disabled={!canSave}>

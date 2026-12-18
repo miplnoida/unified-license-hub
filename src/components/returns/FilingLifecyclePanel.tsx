@@ -434,7 +434,7 @@ export function FilingLifecyclePanel({
               placeholder="State precisely what the entity must provide or explain (minimum 10 characters)" />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => handleRfiOpenChange(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRfiMessage('')}>Cancel</Button>
             <GuardedButton module="returns_management" action="workflow_action"
               onClick={submitRfi} disabled={raiseRfi.isPending}>Issue request</GuardedButton>
           </DialogFooter>
