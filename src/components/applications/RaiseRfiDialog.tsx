@@ -27,6 +27,8 @@ import { toast } from 'sonner';
 import { useRfiAutoSuggestions } from '@/hooks/useRfiAutoSuggestions';
 import { logAction } from '@/hooks/useAuditLog';
 import { applicationRfiRaise } from '@/lib/applicationLifecycleGovernedOps';
+import { currentDateInputValue } from '@/lib/declarationDate';
+import { rfiDueDateError } from '@/lib/rfiDueDate';
 
 interface DraftItem {
   key: string;
@@ -109,6 +111,8 @@ export function RaiseRfiDialog({
   };
   const [summary, setSummary] = useState('');
   const [dueAt, setDueAt] = useState('');
+  const dueDateError = rfiDueDateError(dueAt);
+  const [submissionDateError, setSubmissionDateError] = useState<string | null>(null);
   const [pauseSla, setPauseSla] = useState(true);
   const [items, setItems] = useState<DraftItem[]>(
     initialItems && initialItems.length ? initialItems.map(fromInitial) : [emptyItem()],
@@ -151,6 +155,7 @@ export function RaiseRfiDialog({
   const reset = () => {
     setSummary('');
     setDueAt('');
+    setSubmissionDateError(null);
     setPauseSla(true);
     setItems(initialItems && initialItems.length ? initialItems.map(fromInitial) : [emptyItem()]);
     setLoadedRuleIds(new Set());
@@ -169,6 +174,10 @@ export function RaiseRfiDialog({
 
   const submit = async () => {
     if (!canSave) return;
+    // Recheck on click too: the dialog may have remained open overnight.
+    const dateError = rfiDueDateError(dueAt);
+    setSubmissionDateError(dateError);
+    if (dateError) return;
     setSaving(true);
     try {
       const dueAtIso = dueAt ? new Date(dueAt).toISOString() : null;
@@ -282,8 +291,16 @@ export function RaiseRfiDialog({
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <Label>Overall due date</Label>
-                <Input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+                <Label htmlFor="rfi-overall-due-date">Overall due date</Label>
+                <Input id="rfi-overall-due-date" type="date" min={currentDateInputValue()} value={dueAt}
+                  aria-invalid={!!(dueDateError || submissionDateError)}
+                  aria-describedby={dueDateError || submissionDateError ? 'rfi-overall-due-date-error' : undefined}
+                  onChange={(e) => { setDueAt(e.target.value); setSubmissionDateError(null); }} />
+                {(dueDateError || submissionDateError) && (
+                  <p id="rfi-overall-due-date-error" role="alert" className="text-sm text-destructive mt-1">
+                    {dueDateError || submissionDateError}
+                  </p>
+                )}
               </div>
               {approvalStepActionId && (
                 <div className="flex items-end">
