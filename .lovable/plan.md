@@ -28,14 +28,14 @@
 All modules are mandatory: Licensing, licensee portal, Fit & Proper, Returns, Prudential, AML/CFT, Reporting, dashboards and Entity 360. Complete functional journeys before the final script and report. A genuine blocker holds only dependent work; consolidate decisions and never declare READY without verification.
 
 ### 1. Safety first
-- Work only after you confirm the website's shared database is authorised for presentation records (see "Presentation environment"). Without that confirmation, no record is written.
+- Work under your authorisation and its conditions (see "Presentation environment"). First action: register the Emerald Isle applicant address as a hidden test identity and confirm a suppressed email outcome before any journey step.
 - Register the company's applicant address, and each web user address created later, as test identities so no email leaves the system. Exact statements and rollback saved under the reviews folder.
 - Use configured simulated payment where available; otherwise use the existing offline payment and Finance verification journey without any real financial transaction. Do not fabricate a bank receipt or claim real settlement. No scheduler, app publishing or real screening.
 
 ### 2. Application form review
 - Look up Montserrat's published real estate and AML/CFT requirements and list them as "confirmed" or "presentation assumption" with sources.
 - Compare the residential developer application and quarterly return against the business scenario: relevant fields, mandatory fields, conditional logic, validations, supporting documents and declarations. Exercise each changed rule through the browser, including refused invalid inputs and valid completion.
-- Correct gaps in the developer application form and, where needed, the quarterly developer return form, each through Form Management as a new version. Verify the draft's pinned version and whether it is empty first. Started applications retain their versions; move the draft to the new version through an authorised screen only if supported; if not, I stop and report rather than force it.
+- The developer application form and the quarterly return form are shared configuration used by every Real Estate developer. I complete the journey on the published versions where they work. Any gap that needs a new form version is collected into one approval request with the exact fields; no form version is changed without your approval, and started applications keep their versions.
 
 ### 3. Application to licence
 - Sign in as the applicant, fill every section with consistent company data, upload supporting documents, accept declarations, pay XCD 100 by simulated payment, submit.
@@ -81,7 +81,8 @@ All modules are mandatory: Licensing, licensee portal, Fit & Proper, Returns, Pr
 
 ## What I will stop and ask about
 - Any code or global configuration change touching AML/CFT.
-- Any direct data/schema change outside authorised test-identity registration and the single early applicable period; normal governed company-specific screen commands do not need repeated approval.
+- Any shared configuration change (including form versions), database structure change or publishing.
+- Any direct data change outside test-identity registration and the single early period for this company; normal governed company-specific screen steps do not need repeated approval.
 - Larger non-AML functional fixes or unrelated configuration changes.
 - Changing the Fit & Proper declaration.
 - Any step where the only way forward would bypass an approval gate.
@@ -94,7 +95,13 @@ All modules are mandatory: Licensing, licensee portal, Fit & Proper, Returns, Pr
 - The presentation runs on https://olras.mishainfotech.com. No new draft and no empty isolated database; the two existing drafts stay untouched.
 - Verified: the address is connected and is the primary address of this project's published app. The published app and this preview use the same single database, so records prepared here appear on the website without copying.
 - Verified: that database is the working one, not a separate demonstration copy. It holds 78 user profiles, 85 applications (58 beyond draft) and 124 licences, including real staff accounts; 23 identities carry the hidden test marker. Emerald Isle's registration REG-2026-000221 and draft APP-2026-002051 are already in it.
-- Nothing in the system records whether this database is authorised for client demonstration data. That confirmation is yours; record preparation stays held until you give it.
+- Authorised by you on 2026-12-18: Emerald Isle presentation records may be prepared in this working database, under these conditions:
+  - Only Emerald Isle Realty Ltd. and its associated records are created or changed. No unrelated entity, application, staff account or business record is touched.
+  - Existing configuration, workflows, roles and permissions are reused. Shared configuration changes, database structure changes and publishing each need your separate approval.
+  - Test identities are registered and email suppression is verified before the first journey step. No real payment, external screening, regulatory submission or notification to a real user.
+  - The inventory records every created or changed record with its original value and a safe rollback.
+  - Security controls, approval gates and maker-checker separation are kept. The AML/CFT exception covers this company only.
+  - If an action could affect unrelated records, real users, shared configuration or operational regulatory reporting, I stop and ask. Genuine blockers are consolidated into one request.
 - Published version: 2026-12-17 14:49 UTC. Not yet on the website: the registration change that opens Terms & Conditions and Privacy Policy in new tabs (one screen file, its test and notes). Database-side changes are already live. Publishing is not needed to prepare records; any publish, including for later fixes, is listed exactly and approved by you first.
 - Journeys are run and verified on the website itself with the existing test personas. If a needed fix exists only in preview, I verify there, list it for your publish approval, then re-verify on the website.
 - Reuse the existing registration, draft and configuration; create nothing that already exists. Unrelated records, configuration, security controls and permissions stay as they are.
