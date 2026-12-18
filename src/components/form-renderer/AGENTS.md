@@ -11,3 +11,5 @@
 - Which table cells a started row must fill comes only from `requiredTableColumnIds` (`tableAnswers.ts`): every value column in a period-series table, date columns in any other mandatory table; the header asterisk and the Next/Submit check both read it — so the marker and the rule cannot disagree.
 
 - Read-only answers are presented only through `AnswerDisplay.tsx` with wording from `formAnswerDisplay.ts` (`FormRenderer` `readOnly`, `ReviewAcknowledgement`, `AttachmentDisplay`): text instead of disabled controls, configured table columns only, blank rows dropped, 0/No/false shown, record ids shown by name. `readOnlyStyle="inputs"` is only for screens showing a form's design — so every screen shows the same answers the same way.
+
+- Completion buttons rendered outside the form (return filing "Mark form complete" / "Save & continue") must call the validator from `onCompletionValidator`, which checks every visible section; the server repeats the mandatory-field check at return submission (`REQUIRED_FIELD_MISSING` in `returns_validate_filing`, via `form_missing_required_items`) — so a form can never count as complete with blank mandatory fields.

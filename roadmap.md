@@ -312,3 +312,11 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] AML/CFT applicability recorded for Emerald Isle (44dc4d53)
 - [ ] AML/CFT risk assessment, examination, findings — blocked: waits on owner approval of a rule change (use the licence's regulator when the sector has none) or another owner decision
 - [x] Live-site rehearsal as staff: Entity 360, reports, dashboards (gaps listed in the demo guide)
+
+## Real Estate annual return and empty-return rule — 2026-12-18 (plan `.lovable/plan/real-estate-annual-return-corrected-quarterly-return-and-blo-2026-12-18.md`)
+- [x] Server refuses returns with blank mandatory fields (live); proved on the website with an empty annual draft.
+- [x] Quarterly form V3.0 and new annual form V1.0 published from Form Management.
+- [x] Annual return set up and assigned to Emerald Isle only (owner answer); 2026 period created.
+- [x] FIL-2026-000002-993c filled, submitted, approved at two levels, accepted; answers visible to three staff roles; Entity 360 lists both filings.
+- [ ] Screen part of the rule ("Mark form complete" checks all sections) is in preview only: owner declined publishing; waits on publishing approval.
+- [ ] Quarterly V3.0 not yet filled end to end: waits on the next quarterly period.
