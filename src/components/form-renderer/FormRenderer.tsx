@@ -268,7 +268,8 @@ export function FormRenderer({
       setRepeatableData((initialData as any).__repeatable || {});
     }
   }, [initialData]);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [validationErrors, setErrors] = useState<Record<string, string>>({});
+  const errors = readOnly ? {} : validationErrors;
   const [uploadingFields, setUploadingFields] = useState<Record<string, boolean>>({});
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -507,7 +508,7 @@ export function FormRenderer({
   const markLeft = (name: string) => setLeftFields(prev => (prev.has(name) ? prev : new Set(prev).add(name)));
 
   const validateCurrentStep = (): { ok: boolean; entries: Array<{ fieldName: string; label: string; message: string }> } => {
-    if (!currentSection) return { ok: true, entries: [] };
+    if (readOnly || !currentSection) return { ok: true, entries: [] };
     const stepErrors: Record<string, string> = {};
     const entries: Array<{ fieldName: string; label: string; message: string }> = [];
     const pushErr = (field: FormField, message: string) => {
@@ -1120,7 +1121,12 @@ export function FormRenderer({
           );
           break;
         }
-        input = <Input type={field.type === 'email' ? 'email' : 'text'} maxLength={registrationMaxLength(field)} onBlur={() => markLeft(field.fieldName)} value={val} onChange={e => {
+        input = <Input type={field.type === 'email' ? 'email' : 'text'} maxLength={registrationMaxLength(field)} onBlur={() => {
+          if (readOnly) return;
+          markLeft(field.fieldName);
+          const nameError = personNameError(field, val);
+          if (nameError) setErrors(prev => ({ ...prev, [field.fieldName]: nameError }));
+        }} value={val} onChange={e => {
           if (!personNameInputAllowed(field, e.target.value)) return;
           onChange(field.fieldName, isIdentifierTextField(field) ? stripLeadingMinus(e.target.value) : e.target.value);
         }} placeholder={field.placeholder} disabled={readOnly} />;

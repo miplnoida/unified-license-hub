@@ -24,6 +24,8 @@ export const PERSON_NAME_MESSAGE = 'Enter the person’s name only, using letter
 export function isPersonNameField(field: NameField): boolean {
   if (field.type !== 'text') return false;
   const text = `${field.label || ''} ${field.fieldName || ''}`.replace(/_/g, ' ').toLowerCase();
+  // The AML/CFT form identifies this person's name by the role alone.
+  if (/^money laundering reporting officer(?:\s*\(mlro\))?$/.test((field.label || '').trim().toLowerCase())) return true;
   if (!/\bname\b/.test(text) || text.length > 80) return false;
   return !NOT_A_PERSON.test(text) && (PERSON_ROLE.test(text) || /\b(full|first|middle|last|given|family|sur)\s*name\b/.test(text) || text.trim() === 'name');
 }
