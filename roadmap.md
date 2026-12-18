@@ -1,5 +1,10 @@
 # Roadmap
 
+## Aisha presentation email replacement — 2026-12-18
+- [x] Verify existing profile/sign-in agreement, durable QA registration and destination availability.
+- [x] Prepare an exact-account managed email-change exception; 14 email-decision/suppression regression tests pass and build checks pass. No account writes or deployment.
+- [ ] Deploy only `manage-web-user`, replace the existing email and verify the website — waits for separate deployment approval.
+
 ## Configurable Return Workflow — 2026-12-17
 - [x] Owner chose configurable Return Workflow levels for return filings; original-role/Specific-User approver restrictions remain unchanged.
 - [x] Applied migration 0122: published-version pinning, level authority, final-only acceptance, correction restart and legacy in-flight preservation; no existing filing rows changed.

@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { isQaEmail } from "../_shared/qa-suppression.ts";
 import { deleteWebUser, type Refusal } from "./deleteAccount.ts";
-import { emailChangeDecision } from "./emailChange.ts";
+import { emailChangeDecision, presentationEmailChangeAllowed } from "./emailChange.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -113,17 +113,37 @@ Deno.serve(async (req) => {
     if (action === "change_email") {
       const { data: prof } = await supabaseAdmin.from("profiles").select("email").eq("id", user_id).maybeSingle();
       if (!prof) return json({ error: "Account not found" }, 404);
-      const decision = emailChangeDecision(prof.email, updates?.email, isQaEmail);
+      const [{ data: qa, error: qaErr }, { data: isSuper, error: superErr }] = await Promise.all([
+        supabaseAdmin.from("qa_identity_registry").select("user_id, matched_email").eq("user_id", user_id).maybeSingle(),
+        supabaseAdmin.rpc("is_super_admin", { _user_id: caller.id }),
+      ]);
+      const authority = { userId: user_id, licenseeId: targetProfile?.licensee_id ?? null, registeredQa: !qaErr && !!qa, superAdmin: !superErr && isSuper === true };
+      const decision = emailChangeDecision(prof.email, updates?.email, isQaEmail, authority);
       if (!decision.ok) return json({ error: decision.error, code: decision.code }, 400);
+      const presentationChange = presentationEmailChangeAllowed(prof.email, decision.email, authority);
+      // Protect address-only notifications before sign-in changes. The original
+      // reserved address remains suppressed by its pattern during the move.
+      if (presentationChange) {
+        const { data: held, error: holdErr } = await supabaseAdmin.from("qa_identity_registry")
+          .update({ matched_email: decision.email }).eq("user_id", user_id).select("user_id").maybeSingle();
+        if (holdErr || !held) return json({ error: "Email suppression could not be preserved. Nothing was changed.", code: "QA_HOLD_FAILED" }, 400);
+      }
+      const restoreQaAddress = async () => {
+        if (presentationChange) await supabaseAdmin.from("qa_identity_registry")
+          .update({ matched_email: qa!.matched_email }).eq("user_id", user_id);
+      };
       const { error: aErr } = await supabaseAdmin.auth.admin.updateUserById(user_id, { email: decision.email, email_confirm: true });
       if (aErr) {
+        await restoreQaAddress();
         const taken = /already|registered|exists|duplicate/i.test(aErr.message || "");
         return json({ error: taken ? "Another account already uses this email address." : "The email could not be changed. Nothing was saved.", code: taken ? "EMAIL_IN_USE" : "EMAIL_CHANGE_FAILED" }, 400);
       }
       const { error: pErr } = await supabaseAdmin.from("profiles").update({ email: decision.email, updated_at: new Date().toISOString() }).eq("id", user_id);
       if (pErr) {
         // Keep sign-in and profile in step: put the sign-in address back.
-        await supabaseAdmin.auth.admin.updateUserById(user_id, { email: prof.email, email_confirm: true });
+        const { error: restoreErr } = await supabaseAdmin.auth.admin.updateUserById(user_id, { email: prof.email, email_confirm: true });
+        // If restoring sign-in fails, keep suppression of the new address.
+        if (!restoreErr) await restoreQaAddress();
         return json({ error: "The email could not be changed. Nothing was saved.", code: "EMAIL_CHANGE_FAILED" }, 400);
       }
       await supabaseAdmin.from("audit_logs").insert({ user_id: caller.id, action: "account_email_changed", entity_type: "profile", entity_id: user_id } as any).then(() => {}, () => {});
