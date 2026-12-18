@@ -268,3 +268,10 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 ## Registration policy links (2026-12-18)
 - [x] Registration Terms & Conditions and Privacy Policy open their managed public pages in new tabs; application review retains policy modals and all consent checks.
 - [x] 15 focused policy tests passed; signed-out browser verified both actual policy tabs, retained typed name and unchanged checked/unchecked consent. Browser-only shortened registration configuration avoided OTP and submission; live configuration and records unchanged. Application modal regression covered by tests, not a signed-in browser journey.
+
+## Emerald Isle Realty Ltd. presentation (2026-12-18) — plan `.lovable/plan/emerald-isle-realty-ltd-presentation-readiness-2026-12-18.md`
+- [ ] Pre-checks: email suppression, scheduled processes, operational reporting impact, test persona permissions.
+- [ ] Review developer application + quarterly return forms; one consolidated shared-configuration request.
+- [ ] Application APP-2026-002051 → payment → approval → licence (reuse REG-2026-000221).
+- [ ] Web users + licensee portal; Fit & Proper; Returns; Prudential; AML/CFT (company-only exception); Reports/dashboards; Entity 360.
+- [ ] Rehearsal on olras.mishainfotech.com; script, readiness matrix, internal inventory with rollback. One consolidated publishing request if needed.
