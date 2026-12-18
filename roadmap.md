@@ -275,3 +275,8 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [ ] Application APP-2026-002051 → payment → approval → licence (reuse REG-2026-000221).
 - [ ] Web users + licensee portal; Fit & Proper; Returns; Prudential; AML/CFT (company-only exception); Reports/dashboards; Entity 360.
 - [ ] Rehearsal on olras.mishainfotech.com; script, readiness matrix, internal inventory with rollback. One consolidated publishing request if needed.
+
+## APP-2026-002051 developer form reassociation — 2026-12-18
+- [x] Explicitly approved one-application correction: developer assignment and pending requirement now agree with existing V2.0 display reference; eight sections confirmed. Original values, guarded correction and safe rollback recorded in `.lovable/reviews/demo/emerald-isle-2026-12-18/04-developer-form-reassociation.md` and companion SQL.
+- [x] Transaction and read-back verified unchanged application data/other assignments, no duplicate, no saved responses and no submission. No shared configuration or deployment change.
+- [ ] Published-site filling/read-only/reload check requires authorized Mary Ryan session. Requester's actual website session has no access to this application; no permission bypass used. Applicant password unavailable to browser environment.
