@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PolicyDialog } from '@/components/content/PolicyDialog';
 import { usePublishedPolicyPage } from '@/hooks/useContentPages';
-import type { PolicyPageKey } from '@/lib/policyPages';
+import { policyPageByKey, type PolicyPageKey } from '@/lib/policyPages';
 import {
   POLICY_CONSENT_UNAVAILABLE_MESSAGE,
   POLICY_CONSENT_UPDATED_MESSAGE,
@@ -39,8 +40,8 @@ interface Props {
 
 /**
  * The single consent tick box used before registration and before an
- * application is submitted. Both documents open in a popup; opening or
- * closing one never ticks the box.
+ * application is submitted. Registration opens documents in new tabs;
+ * application review uses a popup. Neither action ticks the box.
  */
 export function PolicyConsent({ kind, checked, onCheckedChange, error, id = 'policy-consent', disabled, className }: Props) {
   const { versions, loading, unavailable } = usePolicyConsentDocuments();
@@ -61,10 +62,15 @@ export function PolicyConsent({ kind, checked, onCheckedChange, error, id = 'pol
     }
   }, [checked, loading, versions.terms, versions.privacy]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const link = (pageKey: PolicyPageKey, text: string) => (
+  const linkClassName = 'font-medium text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm';
+  const link = (pageKey: PolicyPageKey, text: string) => kind === 'registration' ? (
+    <Link to={policyPageByKey(pageKey).publicPath} target="_blank" rel="noopener noreferrer" className={linkClassName}>
+      {text}
+    </Link>
+  ) : (
     <button
       type="button"
-      className="font-medium text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+      className={linkClassName}
       onClick={() => setOpenPage(pageKey)}
     >
       {text}

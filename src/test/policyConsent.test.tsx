@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { ReviewAcknowledgement } from '@/components/applications/ReviewAcknowledgement';
 import {
   POLICY_CONSENT_REQUIRED_MESSAGE,
@@ -21,7 +22,9 @@ function renderReview(onAcknowledge = vi.fn(), kind: 'registration' | 'applicati
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
+      <MemoryRouter>
       <ReviewAcknowledgement mode="readonly" sections={[]} onAcknowledge={onAcknowledge} acknowledged policyConsent={kind} proceedLabel="Submit" />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
   return onAcknowledge;
@@ -51,8 +54,8 @@ describe('Terms & Conditions and Privacy Policy consent', () => {
   });
 
   it('opens the published document with its version and date, and closing it never ticks the box', async () => {
-    renderReview(vi.fn(), 'registration');
-    const box = await screen.findByRole('checkbox', { name: /acknowledge the Privacy Policy\s*\.$/ });
+    renderReview();
+    const box = await screen.findByRole('checkbox', { name: /I have read and agree/ });
     fireEvent.click(screen.getByRole('button', { name: 'Terms & Conditions' }));
     const dialog = await screen.findByRole('dialog');
     await waitFor(() => expect(dialog).toHaveTextContent('Published terms text'));
@@ -61,6 +64,24 @@ describe('Terms & Conditions and Privacy Policy consent', () => {
     fireEvent.click(closeButtons[closeButtons.length - 1]);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(box).not.toBeChecked();
+  });
+
+  it('opens registration policies in new tabs without a modal or changing consent', async () => {
+    renderReview(vi.fn(), 'registration');
+    const box = await screen.findByRole('checkbox', { name: /acknowledge the Privacy Policy\s*\.$/ });
+    await waitFor(() => expect(box).not.toBeDisabled());
+    for (const [name, path] of [['Terms & Conditions', '/terms-and-conditions'], ['Privacy Policy', '/privacy-policy']]) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', path);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      fireEvent.click(link);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(box).not.toBeChecked();
+    }
+    fireEvent.click(box);
+    fireEvent.click(screen.getByRole('link', { name: 'Privacy Policy' }));
+    expect(box).toBeChecked();
   });
 
   it('blocks consent and submission while a document is not published', async () => {

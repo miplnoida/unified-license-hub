@@ -264,3 +264,7 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 ## Real Estate approval workflow (2026-12-17)
 - [x] Workflow created and published (officer review → final approval); APP-2026-002050 placed at step 1. Evidence: `.lovable/reviews/workflows/real-estate-workflow-2026-12-17.md`.
 - [ ] Owner to approve both steps from the application's Review tab; licence readiness checks at final approval not yet exercised.
+
+## Registration policy links (2026-12-18)
+- [x] Registration Terms & Conditions and Privacy Policy open their managed public pages in new tabs; application review retains policy modals and all consent checks.
+- [x] 15 focused policy tests passed; signed-out browser verified both actual policy tabs, retained typed name and unchanged checked/unchecked consent. Browser-only shortened registration configuration avoided OTP and submission; live configuration and records unchanged. Application modal regression covered by tests, not a signed-in browser journey.
