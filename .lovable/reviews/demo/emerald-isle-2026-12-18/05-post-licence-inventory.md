@@ -8,7 +8,7 @@ Entity `5aad857e-894a-4aa2-890b-0796bb963e5a` · licence LIC-2026-000172 `3029b5
 ## 1. Portal users (Admin → Entity Web Users, as Certification Super Admin)
 | Person | Sign-in | Account id | Type |
 |---|---|---|---|
-| Aisha Greenaway-Cole | aisha.greenaway-cole@qa.olras.invalid | c4a8a2ff-e2d2-4b69-acde-9ba20be331ec | Primary |
+| Aisha Greenaway-Cole | aisha.greenaway-cole@yopmail.com | c4a8a2ff-e2d2-4b69-acde-9ba20be331ec | Primary |
 | Janelle Osborne | janelle.osborne@qa.olras.invalid | 8514a805-0434-4e09-99ec-a2410654eeb2 | Secondary |
 - Password: first-time password replaced at first sign-in by the standing certification password (secret `CERT_V2_DEFAULT_PASSWORD`); never written down.
 - Both auto-registered in the test-identity registry; creation notices carry test origin (queue rows 08:04–08:05 UTC). No setup email requested.

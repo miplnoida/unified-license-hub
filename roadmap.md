@@ -2,8 +2,8 @@
 
 ## Aisha presentation email replacement — 2026-12-18
 - [x] Verify existing profile/sign-in agreement, durable QA registration and destination availability.
-- [x] Prepare an exact-account managed email-change exception; 14 email-decision/suppression regression tests pass and build checks pass. No account writes or deployment.
-- [ ] Deploy only `manage-web-user`, replace the existing email and verify the website — waits for separate deployment approval.
+- [x] Prepare an exact-account managed email-change exception; 14 email-decision/suppression regression tests pass and build checks pass.
+- [x] Owner approved the limited service update; existing account email changed through the authorised command. Published-site user-list reload, new-address fresh sign-in, My Institution and existing licence verified. Registry recipient hold and unchanged membership/roles confirmed; no notification/dispatch rows for this change.
 
 ## Configurable Return Workflow — 2026-12-17
 - [x] Owner chose configurable Return Workflow levels for return filings; original-role/Specific-User approver restrictions remain unchanged.
