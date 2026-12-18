@@ -1,5 +1,11 @@
 # Roadmap
 
+## Emerald Isle AML/CFT records — 2026-12-18
+- [x] Read company data and check the published-site assessment form; existing perimeter applies, no assessments or official risk state.
+- [ ] BLOCKED: governed website creation returned programme_not_in_effective_policy (FSRA-AML-CFT-POLICY 1.0 binds another programme). Needs separate owner approval for a targeted correction; no records created.
+- [ ] Assessment calculation/review/publication and follow-up wait on the creation blocker; general Risk rating is separate and no invented official score was entered.
+- [x] Published-site Entity 360 AML panel, general Risk rating and All AML/CFT work search verified empty. Read-back confirms zero assessments/risk states and unchanged perimeter; private inventory 10-aml-record-preparation.md saved.
+
 ## Aisha presentation email replacement — 2026-12-18
 - [x] Verify existing profile/sign-in agreement, durable QA registration and destination availability.
 - [x] Prepare an exact-account managed email-change exception; 14 email-decision/suppression regression tests pass and build checks pass.
