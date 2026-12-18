@@ -33,6 +33,7 @@ export default function Profile() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const [department, setDepartment] = useState('');
   const [bio, setBio] = useState('');
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
@@ -120,6 +121,11 @@ export default function Profile() {
 
   const handleSaveProfile = async () => {
     if (!user) return;
+    if (phone && !/^[0-9]+$/.test(phone)) {
+      setPhoneError('Phone number must contain digits only.');
+      return;
+    }
+    setPhoneError('');
     setSavingProfile(true);
     const { data: updated, error } = await (supabase
       .from(profileTable as any) as any)
@@ -310,7 +316,13 @@ export default function Profile() {
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2"><Label>Full Name</Label><Input value={fullName} onChange={e => setFullName(e.target.value)} /></div>
                   <div className="space-y-2"><Label>Email Address</Label><Input type="email" value={email} disabled /></div>
-                  <div className="space-y-2"><Label>Phone Number</Label><Input value={phone} onChange={e => setPhone(e.target.value)} /></div>
+                  <div className="space-y-2">
+                    <Label htmlFor="profile-phone">Phone Number</Label>
+                    <Input id="profile-phone" type="tel" inputMode="numeric" autoComplete="tel" value={phone}
+                      aria-invalid={!!phoneError} aria-describedby={phoneError ? 'profile-phone-error' : undefined}
+                      onChange={e => { setPhone(e.target.value.replace(/[^0-9]/g, '')); setPhoneError(''); }} />
+                    {phoneError && <p id="profile-phone-error" className="text-sm text-destructive">{phoneError}</p>}
+                  </div>
                   <div className="space-y-2"><Label>Department</Label><Input value={department} onChange={e => setDepartment(e.target.value)} /></div>
                   <div className="space-y-2 md:col-span-2"><Label>Bio</Label><Textarea placeholder="Brief description..." value={bio} onChange={e => setBio(e.target.value)} /></div>
                 </div>
