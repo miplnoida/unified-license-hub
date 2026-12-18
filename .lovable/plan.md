@@ -25,16 +25,16 @@
 - Use Apex Commercial Bank Regulatory Authority for the presentation. Do not create a Montserrat regulator or reassign regulatory ownership. The business scenario remains residential property development in Montserrat.
 
 ## Order of work
-Work runs in presentation order, so that if time runs out the early modules are complete and the later ones are reported honestly as PARTIAL or BLOCKED.
+All modules are mandatory: Licensing, licensee portal, Fit & Proper, Returns, Prudential, AML/CFT, Reporting, dashboards and Entity 360. Complete functional journeys before the final script and report. A genuine blocker holds only dependent work; consolidate decisions and never declare READY without verification.
 
 ### 1. Safety first
 - Confirm an authorised non-production environment before creating or changing records. Preview alone is not proof of isolation: the project setup states that preview and the published app share one database. If no isolated authorised environment is available, hold all record preparation and ask for an environment decision; do not treat this plan as permission to write synthetic records into live data.
 - Register the company's applicant address, and each web user address created later, as test identities so no email leaves the system. Exact statements and rollback saved under the reviews folder.
-- Payments use the configured simulation only. No scheduler, publishing or real screening.
+- Use configured simulated payment where available; otherwise use the existing offline payment and Finance verification journey without any real financial transaction. Do not fabricate a bank receipt or claim real settlement. No scheduler, app publishing or real screening.
 
 ### 2. Application form review
 - Look up Montserrat's published real estate and AML/CFT requirements and list them as "confirmed" or "presentation assumption" with sources.
-- Compare DEVELOPER FORM against the nine areas in the brief (company, activities, ownership, management, Fit & Proper declarations, finances and source of funds, AML/CFT arrangements, premises and controls, documents and declarations).
+- Compare the residential developer application and quarterly return against the business scenario: relevant fields, mandatory fields, conditional logic, validations, supporting documents and declarations. Exercise each changed rule through the browser, including refused invalid inputs and valid completion.
 - Correct gaps in the developer application form and, where needed, the quarterly developer return form, each through Form Management as a new version. Verify the draft's pinned version and whether it is empty first. Started applications retain their versions; move the draft to the new version through an authorised screen only if supported; if not, I stop and report rather than force it.
 
 ### 3. Application to licence
@@ -53,7 +53,7 @@ Work runs in presentation order, so that if time runs out the early modules are 
 ### 6. Regulatory returns
 - Derive the obligation from the new licence and confirm periods and due dates (90 days after quarter end).
 - Secondary User files the quarterly developer return with reconciling XCD figures; staff approve Level 1 and Level 2; accepted.
-- A second return for live demonstration only if a legitimate period is open. Opening a future period early, as was done yesterday, needs your yes.
+- One additional applicable reporting period may be opened early if required, only in the authorised isolated environment. Preserve original settings, exact changes and rollback instructions; do not change the underlying reporting schedule.
 
 ### 7. Prudential supervision
 - Open the company's supervisory profile and confirm which indicators populate from the accepted return.
@@ -67,27 +67,35 @@ Work runs in presentation order, so that if time runs out the early modules are 
 - No external screening, no suspicious transaction report submitted, no existing AML record touched.
 
 ### 9. Reports, registers and dashboards
-- Open every relevant report as staff; check the company appears, filters and exports work, and counts match the records.
-- Record confirmed defects and missing reports, including the registers named in the brief. Obtain separate approval before any code change; AML/CFT code or global configuration changes always require separate approval.
+- Verify the Reporting Module, Report Library, regulatory registers and management dashboards contain meaningful data derived from the canonical Emerald Isle institution. Exercise filters, search, drill-down, available exports and calculated statistics; reconcile them against persisted records.
+- Minor targeted fixes for confirmed blocking defects outside AML/CFT are authorised; record each change and verify it without weakening security, permissions, regulator scoping, approval gates or data integrity. Larger fixes and AML/CFT code or global configuration changes require a consolidated approval request.
 
 ### 10. Entity 360 and integrity
 - Walk every Entity 360 tab after a fresh sign-in; confirm one institution record, no duplicates or orphaned records, and the same figures across returns, supervision and reports.
 
-### 11. Deliverables
+### 11. Complete rehearsal, then deliverables
+- Rehearse the complete lifecycle in the browser, including every mandatory module, before declaring readiness. Confirm persistence after reload and fresh login; compare displayed results with read-only persisted records. Keep unverified features PARTIAL or BLOCKED.
 - A 20–25 minute script in the brief's sequence with verified paths, roles, record references, steps, expected results, regulator benefits and likely questions.
 - Report inventory and a readiness matrix (READY / PARTIAL / BLOCKED) with evidence.
 - The internal record inventory with cleanup instructions, kept out of the app.
 
 ## What I will stop and ask about
 - Any code or global configuration change touching AML/CFT.
-- Any database change beyond test-identity registration.
-- Opening a reporting period early.
+- Any direct data/schema change outside authorised test-identity registration and the single early applicable period; normal governed company-specific screen commands do not need repeated approval.
+- Larger non-AML functional fixes or unrelated configuration changes.
 - Changing the Fit & Proper declaration.
 - Any step where the only way forward would bypass an approval gate.
 
 ## Honest limits
-- This is several days of normal work compressed into hours. Sections 2–6 are the realistic core; 7–9 depend on what the system already supports for Real Estate and may end PARTIAL.
+- Every module is required. Do not stop after Licensing and Returns; continue all unblocked journeys. Report genuine limitations with evidence, never substitute a fabricated result.
 - Apex is the presentation regulator by your confirmed choice; Montserrat business details must not be presented as proof of Montserrat regulatory approval.
+
+## Environment blocker (checked this turn)
+- This conversation is on the main project, whose preview and published app share a database.
+- The two existing drafts have their own test databases, but remain untouched under the standing preservation instruction.
+- A new dedicated draft can provide an isolated test database; it starts with structure and no business data. Its actual isolation must be confirmed before any records are created. If it falls back to live data, stop.
+- Recheck required Apex configuration and approved synthetic personas at the isolated destination. Missing baseline data is a genuine blocker, not permission to copy private live data or silently recreate unrelated/global configuration.
+- Await the environment choice before record preparation. No synthetic records have been created for this uploaded approval.
 
 ## Technical details
 - Staff steps use the existing registered test personas (Certification Super Admin, System Administrator) with separate people for maker and checker; no replacement accounts.
