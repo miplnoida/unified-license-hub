@@ -51,7 +51,8 @@ export function MultiSelect({
     }
   };
 
-  const handleRemove = (value: string, e: React.MouseEvent) => {
+  const handleRemove = (value: string, e: React.SyntheticEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     onChange(selected.filter((s) => s !== value));
   };
@@ -83,10 +84,20 @@ export function MultiSelect({
                 className="text-xs px-1.5 py-0"
               >
                 {label}
-                <X
-                  className="ml-1 h-3 w-3 cursor-pointer"
+                <span
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Remove ${label}`}
+                  className="ml-1 inline-flex cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={(e) => handleRemove(selected[i], e)}
-                />
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      handleRemove(selected[i], e);
+                    }
+                  }}
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </span>
               </Badge>
             ))}
           </div>
