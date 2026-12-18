@@ -56,6 +56,7 @@ export function EntityFilingForm({
   const [liveData, setLiveData] = useState<Record<string, any>>({});
   const [localResponseId, setLocalResponseId] = useState<string | null>(requirement.form_response_id);
   const declarationDateValidator = useRef<(() => boolean) | null>(null);
+  const completionValidator = useRef<(() => boolean) | null>(null);
 
   const { data: version, isLoading: loadingVersion } = useQuery({
     queryKey: ['entity-returns', 'form-version', requirement.form_version_id],
@@ -118,6 +119,11 @@ export function EntityFilingForm({
     // External completion buttons bypass FormRenderer.handleSubmit, so run its
     // cross-section declaration-date validator before marking the form complete.
     if (completion === 'COMPLETED' && declarationDateValidator.current && !declarationDateValidator.current()) {
+      return false;
+    }
+    // Mandatory fields and formats in every section must pass before a form
+    // counts as complete; drafts stay unrestricted.
+    if (completion === 'COMPLETED' && completionValidator.current && !completionValidator.current()) {
       return false;
     }
     setSaving(true);
@@ -195,6 +201,7 @@ export function EntityFilingForm({
           saving={saving}
           hideActions
           onDeclarationDateValidator={(validator) => { declarationDateValidator.current = validator; }}
+          onCompletionValidator={(validator) => { completionValidator.current = validator; }}
           formId={requirement.form_template_id}
           formVersionId={requirement.form_version_id}
           submissionId={localResponseId}

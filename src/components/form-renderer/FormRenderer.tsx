@@ -122,6 +122,12 @@ interface Props {
   /** Lets external action buttons run the same cross-section declaration-date check. */
   onDeclarationDateValidator?: (validator: (() => boolean) | null) => void;
   /**
+   * Hands the caller a check of every visible section (mandatory fields and
+   * formats), for completion buttons rendered outside this form. It opens the
+   * first section with a problem and shows the errors inline.
+   */
+  onCompletionValidator?: (validator: (() => boolean) | null) => void;
+  /**
    * How a read-only form is shown. `answers` (default) presents each question with its stored
    * answer as text, tables as tables and files as file rows. `inputs` keeps the disabled entry
    * controls, for screens that show the form's design rather than someone's answers.
@@ -234,7 +240,7 @@ function RowsGrid({ rows, renderField, divided }: {
 
 export function FormRenderer({
   formName, sections: rawSections, initialData, onSaveDraft, onSubmit, onChange, saving, readOnly, applicationId, previewMode, stepStorageKey, showFullTabTitles,
-  hideActions, formId, formVersionId, submissionId, entityType, entityId, portalArea, originalData, focusSectionId, readOnlyStyle, onDeclarationDateValidator,
+  hideActions, formId, formVersionId, submissionId, entityType, entityId, portalArea, originalData, focusSectionId, readOnlyStyle, onDeclarationDateValidator, onCompletionValidator,
 }: Props) {
   const { user } = useAuth();
   const { can } = useExternalPortalAccess();
@@ -510,7 +516,8 @@ export function FormRenderer({
   const [leftFields, setLeftFields] = useState<Set<string>>(new Set());
   const markLeft = (name: string) => setLeftFields(prev => (prev.has(name) ? prev : new Set(prev).add(name)));
 
-  const validateCurrentStep = (): { ok: boolean; entries: Array<{ fieldName: string; label: string; message: string }> } => {
+  const validateCurrentStep = (section: FormSection | undefined = currentSection, commit = true): { ok: boolean; entries: Array<{ fieldName: string; label: string; message: string }> } => {
+    const currentSection = section;
     if (readOnly || !currentSection) return { ok: true, entries: [] };
     const stepErrors: Record<string, string> = {};
     const entries: Array<{ fieldName: string; label: string; message: string }> = [];
@@ -624,7 +631,7 @@ export function FormRenderer({
       }
     }
 
-    setErrors(stepErrors);
+    if (commit) setErrors(stepErrors);
     return { ok: entries.length === 0, entries };
   };
 
@@ -676,6 +683,44 @@ export function FormRenderer({
     reportValidationFailure(entries);
     return false;
   };
+
+  const openSection = (target: FormSection) => {
+    if (sectionGroups) {
+      for (const [letter, forms] of sectionGroups.entries()) {
+        const formIndex = forms.findIndex((section) => section.id === target.id);
+        if (formIndex >= 0) {
+          setActiveGroup(letter);
+          setActiveFormIdx(formIndex);
+          break;
+        }
+      }
+    } else {
+      setCurrentStep(visibleSections.findIndex((section) => section.id === target.id));
+    }
+  };
+
+  // Completion from outside the form: every visible section must pass the same
+  // checks as Next, so a form cannot be marked complete with blank mandatory fields.
+  const validateAllSections = (): boolean => {
+    if (readOnly) return true;
+    for (const section of visibleSections) {
+      if (section.isRepeatable) continue;
+      const res = validateCurrentStep(section, false);
+      if (res.ok) continue;
+      openSection(section);
+      setErrors(Object.fromEntries(res.entries.map((entry) => [entry.fieldName, entry.message])));
+      toast.error('Please complete or correct the highlighted fields before continuing.', { id: 'form-next-validation' });
+      reportValidationFailure(res.entries);
+      return false;
+    }
+    return validateAllDeclarationDates();
+  };
+
+  useEffect(() => {
+    if (!onCompletionValidator) return;
+    onCompletionValidator(() => validateAllSections());
+    return () => onCompletionValidator(null);
+  }, [onCompletionValidator, visibleSections, formData, allFields, readOnly, sectionGroups, currentSection?.id]);
 
   useEffect(() => {
     if (!onDeclarationDateValidator) return;
