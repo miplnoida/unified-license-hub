@@ -28,7 +28,7 @@
 All modules are mandatory: Licensing, licensee portal, Fit & Proper, Returns, Prudential, AML/CFT, Reporting, dashboards and Entity 360. Complete functional journeys before the final script and report. A genuine blocker holds only dependent work; consolidate decisions and never declare READY without verification.
 
 ### 1. Safety first
-- Confirm an authorised non-production environment before creating or changing records. Preview alone is not proof of isolation: the project setup states that preview and the published app share one database. If no isolated authorised environment is available, hold all record preparation and ask for an environment decision; do not treat this plan as permission to write synthetic records into live data.
+- Work only after you confirm the website's shared database is authorised for presentation records (see "Presentation environment"). Without that confirmation, no record is written.
 - Register the company's applicant address, and each web user address created later, as test identities so no email leaves the system. Exact statements and rollback saved under the reviews folder.
 - Use configured simulated payment where available; otherwise use the existing offline payment and Finance verification journey without any real financial transaction. Do not fabricate a bank receipt or claim real settlement. No scheduler, app publishing or real screening.
 
@@ -53,7 +53,7 @@ All modules are mandatory: Licensing, licensee portal, Fit & Proper, Returns, Pr
 ### 6. Regulatory returns
 - Derive the obligation from the new licence and confirm periods and due dates (90 days after quarter end).
 - Secondary User files the quarterly developer return with reconciling XCD figures; staff approve Level 1 and Level 2; accepted.
-- One additional applicable reporting period may be opened early if required, only in the authorised isolated environment. Preserve original settings, exact changes and rollback instructions; do not change the underlying reporting schedule.
+- One additional applicable reporting period may be opened early if required, only in the authorised presentation environment. Preserve original settings, exact changes and rollback instructions; do not change the underlying reporting schedule.
 
 ### 7. Prudential supervision
 - Open the company's supervisory profile and confirm which indicators populate from the accepted return.
@@ -90,12 +90,15 @@ All modules are mandatory: Licensing, licensee portal, Fit & Proper, Returns, Pr
 - Every module is required. Do not stop after Licensing and Returns; continue all unblocked journeys. Report genuine limitations with evidence, never substitute a fabricated result.
 - Apex is the presentation regulator by your confirmed choice; Montserrat business details must not be presented as proof of Montserrat regulatory approval.
 
-## Environment blocker (checked this turn)
-- This conversation is on the main project, whose preview and published app share a database.
-- The two existing drafts have their own test databases, but remain untouched under the standing preservation instruction.
-- A new dedicated draft can provide an isolated test database; it starts with structure and no business data. Its actual isolation must be confirmed before any records are created. If it falls back to live data, stop.
-- Recheck required Apex configuration and approved synthetic personas at the isolated destination. Missing baseline data is a genuine blocker, not permission to copy private live data or silently recreate unrelated/global configuration.
-- Await the environment choice before record preparation. No synthetic records have been created for this uploaded approval.
+## Presentation environment (your decision; checked 2026-12-18)
+- The presentation runs on https://olras.mishainfotech.com. No new draft and no empty isolated database; the two existing drafts stay untouched.
+- Verified: the address is connected and is the primary address of this project's published app. The published app and this preview use the same single database, so records prepared here appear on the website without copying.
+- Verified: that database is the working one, not a separate demonstration copy. It holds 78 user profiles, 85 applications (58 beyond draft) and 124 licences, including real staff accounts; 23 identities carry the hidden test marker. Emerald Isle's registration REG-2026-000221 and draft APP-2026-002051 are already in it.
+- Nothing in the system records whether this database is authorised for client demonstration data. That confirmation is yours; record preparation stays held until you give it.
+- Published version: 2026-12-17 14:49 UTC. Not yet on the website: the registration change that opens Terms & Conditions and Privacy Policy in new tabs (one screen file, its test and notes). Database-side changes are already live. Publishing is not needed to prepare records; any publish, including for later fixes, is listed exactly and approved by you first.
+- Journeys are run and verified on the website itself with the existing test personas. If a needed fix exists only in preview, I verify there, list it for your publish approval, then re-verify on the website.
+- Reuse the existing registration, draft and configuration; create nothing that already exists. Unrelated records, configuration, security controls and permissions stay as they are.
+- Emails, external screening, regulatory submissions and financial transactions stay suppressed: every Emerald Isle address is registered as a hidden test identity before its first use, and email outcomes are read back after each step.
 
 ## Technical details
 - Staff steps use the existing registered test personas (Certification Super Admin, System Administrator) with separate people for maker and checker; no replacement accounts.
