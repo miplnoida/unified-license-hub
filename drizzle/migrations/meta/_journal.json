@@ -904,6 +904,13 @@
       "when": 1797588220948,
       "tag": "0128_return_mandatory_field_check",
       "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1797592706665,
+      "tag": "0129_application_applicant_activity",
+      "breakpoints": true
     }
   ]
 }

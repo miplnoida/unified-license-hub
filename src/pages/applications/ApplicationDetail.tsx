@@ -1360,7 +1360,7 @@ export default function ApplicationDetail() {
               </TabsContent>
 
               <TabsContent value="activity" className="mt-4">
-                {activeTab === 'activity' && <ActivityTab applicationId={app.id} />}
+                {activeTab === 'activity' && !portalContext.loading && !audienceLoading && <ActivityTab applicationId={app.id} applicantView={!isInternal} />}
               </TabsContent>
 
               <TabsContent value="rfi" className="mt-4">

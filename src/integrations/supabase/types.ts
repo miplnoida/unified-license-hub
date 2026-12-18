@@ -60630,6 +60630,16 @@ export type Database = {
         Args: { _application_ids: string[] }
         Returns: Json
       }
+      application_applicant_activity: {
+        Args: { _application_id: string }
+        Returns: {
+          action: string
+          actor_kind: string
+          created_at: string
+          id: string
+          review_level: number
+        }[]
+      }
       application_applicant_can_edit: {
         Args: { _application_id: string }
         Returns: boolean
