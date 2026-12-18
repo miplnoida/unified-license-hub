@@ -31,7 +31,7 @@ import { useRfiAutoSuggestions } from '@/hooks/useRfiAutoSuggestions';
 import { logAction } from '@/hooks/useAuditLog';
 import { applicationRfiRaise } from '@/lib/applicationLifecycleGovernedOps';
 import { currentDateInputValue } from '@/lib/declarationDate';
-import { rfiDueDateError } from '@/lib/rfiDueDate';
+import { rfiDueDateError, rfiItemDueDateError } from '@/lib/rfiDueDate';
 
 interface DraftItem {
   key: string;
@@ -87,13 +87,20 @@ const fromInitial = (i: RfiInitialItem): DraftItem => ({
 });
 
 /** Explicit opening and an interactive calendar portal avoid native-picker click handling. */
-function RfiDatePicker({ id, label, value, onChange, min, invalid, describedBy }: {
+function RfiDatePicker({ id, label, value, onChange, min, max, invalid, describedBy }: {
   id: string; label: string; value: string; onChange: (value: string) => void;
-  min?: string; invalid?: boolean; describedBy?: string;
+  min?: string; max?: string; invalid?: boolean; describedBy?: string;
 }) {
   const [open, setOpen] = useState(false);
   const parsed = value ? parseISO(value) : undefined;
   const selected = parsed && isValid(parsed) ? parsed : undefined;
+  const disabledDays = min && max
+    ? [{ before: startOfDay(parseISO(min)) }, { after: startOfDay(parseISO(max)) }]
+    : min
+      ? { before: startOfDay(parseISO(min)) }
+      : max
+        ? { after: startOfDay(parseISO(max)) }
+        : undefined;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <div className="relative">
@@ -110,7 +117,7 @@ function RfiDatePicker({ id, label, value, onChange, min, invalid, describedBy }
       <PopoverContent data-rfi-calendar className="w-auto p-0 pointer-events-auto" align="start"
         onEscapeKeyDown={event => { event.preventDefault(); event.stopPropagation(); setOpen(false); }}>
         <Calendar mode="single" selected={selected} defaultMonth={selected} initialFocus
-          disabled={min ? { before: startOfDay(parseISO(min)) } : undefined}
+          disabled={disabledDays}
           className="p-3 pointer-events-auto"
           onSelect={date => { onChange(date ? format(date, 'yyyy-MM-dd') : ''); setOpen(false); }} />
       </PopoverContent>
@@ -205,7 +212,8 @@ export function RaiseRfiDialog({
   const canSave =
     !saving &&
     items.length > 0 &&
-    items.every((i) => i.prompt.trim().length > 0);
+    items.every((i) => i.prompt.trim().length > 0) &&
+    items.every((i) => !rfiItemDueDateError(i.item_due_at, dueAt));
 
   const submit = async () => {
     if (!canSave) return;
@@ -458,9 +466,16 @@ export function RaiseRfiDialog({
                       <Label htmlFor={`rfi-item-date-${it.key}`} className="text-xs">Item due date</Label>
                       <RfiDatePicker
                         id={`rfi-item-date-${it.key}`} label={`Item ${idx + 1} due date`}
-                        value={it.item_due_at}
+                        value={it.item_due_at} max={dueAt || undefined}
+                        invalid={!!rfiItemDueDateError(it.item_due_at, dueAt)}
+                        describedBy={rfiItemDueDateError(it.item_due_at, dueAt) ? `rfi-item-date-${it.key}-error` : undefined}
                         onChange={value => patchItem(it.key, { item_due_at: value })}
                       />
+                      {rfiItemDueDateError(it.item_due_at, dueAt) && (
+                        <p id={`rfi-item-date-${it.key}-error`} role="alert" className="text-sm text-destructive mt-1">
+                          {rfiItemDueDateError(it.item_due_at, dueAt)}
+                        </p>
+                      )}
                     </div>
                     <div className="flex items-end">
                       <label className="flex items-center gap-2 text-sm">
