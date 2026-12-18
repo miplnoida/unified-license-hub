@@ -291,3 +291,19 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] 81 focused tests and build checks passed; actual applicant View/direct-link browser check passed, isolated internal tab/closed-state check passed. Shared application/registration panel now uses canonical internal audience. No records or permissions changed.
 - [ ] Full genuine staff approval journey remains unverified: available session is external; no decisions were executed. APP-2026-002051 is unsubmitted and correctly has no review action.
 - [ ] Publishing waits for separate owner approval.
+
+## Emerald Isle post-licence preparation — 2026-12-18 (plan `.lovable/plan/emerald-isle-realty-ltd-post-licence-presentation-preparatio-2026-12-18.md`)
+- [x] Portal users: Aisha Greenaway-Cole (Primary), Janelle Osborne (Secondary); sign-in, licence, institution, returns pages checked on the website.
+- [x] 2026-Q4 return FIL-2026-000001-08db filed and accepted through both approval levels.
+- [x] Fit & Proper: four individuals, roles and submitted declarations.
+- [ ] Fit & Proper decisions (owner answer 08:27 UTC): governed workflow, no screening or AI calls, no invented screening results; supervisor override only with exact reason; maker-checker kept; verify in Entity 360 and reports.
+- [ ] Prudential: assessment/rating, examination, finding, corrective action, follow-up.
+- [ ] AML/CFT (company-only exception): perimeter, assessment via engine, purchaser scenarios, examination, finding, remediation.
+- [ ] Reports, dashboards, Entity 360 check; rehearsal; demonstration guide; inventory in `.lovable/reviews/demo/emerald-isle-2026-12-18/05-post-licence-inventory.md`.
+- [ ] AML/CFT applicability for Emerald Isle (owner approved 08:37 UTC): run `supervisory_domain_perimeter_set` once as the signed-in Certification Super Admin, Emerald Isle only; record original state (no row), new id, rollback; verify in data and AML screens. Freeze otherwise unchanged.
+- [ ] AML/CFT risk assessment (owner 08:45 UTC): investigate regulator resolution (sector/entity/licence/AML levels); use an entity-specific route for Emerald Isle only if the system supports one; never assign Real estate to FSRA, no shared/global changes; otherwise report root cause, proposed fix and impact. Continue AML examinations/findings/remediation where supported.
+- [x] Fit & Proper decisions (4) and Aisha's condition — done 08:29 UTC
+- [x] Prudential assessment approved and published; examination EXM-2026-00030 with finding SF-PRU-2026-00398 and corrective action RA-2026-00342
+- [x] AML/CFT applicability recorded for Emerald Isle (44dc4d53)
+- [ ] AML/CFT risk assessment, examination, findings — blocked: waits on owner approval of a rule change (use the licence's regulator when the sector has none) or another owner decision
+- [x] Live-site rehearsal as staff: Entity 360, reports, dashboards (gaps listed in the demo guide)
