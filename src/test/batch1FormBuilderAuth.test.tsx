@@ -7,7 +7,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-const state = vi.hoisted(() => ({ perms: [] as string[], save: vi.fn(), importProps: null as any, editing: false }));
+const state = vi.hoisted(() => ({
+  perms: [] as string[],
+  save: vi.fn(),
+  importProps: null as any,
+  editing: false,
+  sectorQuery: vi.fn(),
+  subSectorQuery: vi.fn(),
+  categoryQuery: vi.fn(),
+  serviceQuery: vi.fn(),
+}));
 
 vi.mock('@/hooks/useCan', () => ({ useCan: (m: string, a: string) => state.perms.includes(`${m}.${a}`) }));
 vi.mock('@/components/layout/DashboardLayout', () => ({ DashboardLayout: ({ children }: any) => <div>{children}</div> }));
@@ -15,10 +24,30 @@ vi.mock('@/contexts/RegulatorContext', () => ({ useRegulator: () => ({ activeReg
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }));
 const q = { data: [], isLoading: false, isFetched: true };
 vi.mock('@/hooks/useMasterConfig', () => ({
-  useSectors: () => ({ ...q, data: [{ id: 'sector-1', name: 'Banking', status: 'active', regulator_id: 'r1' }] }),
-  useSubSectors: () => ({ ...q, data: [{ id: 'sub-1', name: 'Commercial banking', sector_id: 'sector-1', status: 'active' }] }),
-  useCategories: () => ({ ...q, data: [{ id: 'category-1', name: 'Bank licence', sub_sector_id: 'sub-1', status: 'active' }] }),
-  useServices: () => q,
+  useSectors: (...args: unknown[]) => {
+    state.sectorQuery(...args);
+    return { ...q, data: [
+      { id: 'sector-1', name: 'Banking', status: 'active', regulator_id: 'r1' },
+      { id: 'sector-2', name: 'Real Estate', status: 'active', regulator_id: null },
+      { id: 'sector-3', name: 'AI Investment', status: 'active', regulator_id: 'r2' },
+      { id: 'sector-4', name: 'Retired Sector', status: 'inactive', regulator_id: 'r1' },
+    ] };
+  },
+  useSubSectors: (...args: unknown[]) => {
+    state.subSectorQuery(...args);
+    return { ...q, data: [
+      { id: 'sub-1', name: 'Commercial banking', sector_id: 'sector-1', status: 'active' },
+      { id: 'sub-2', name: 'Property Developers', sector_id: 'sector-2', status: 'active' },
+    ] };
+  },
+  useCategories: (...args: unknown[]) => {
+    state.categoryQuery(...args);
+    return { ...q, data: [
+      { id: 'category-1', name: 'Bank licence', sub_sector_id: 'sub-1', status: 'active' },
+      { id: 'category-2', name: 'Residential', sub_sector_id: 'sub-2', status: 'active' },
+    ] };
+  },
+  useServices: (...args: unknown[]) => { state.serviceQuery(...args); return q; },
 }));
 vi.mock('@/hooks/useReturnsManagement', () => ({ useReturnTypes: () => q }));
 vi.mock('@/hooks/useFormTemplates', () => ({
@@ -113,6 +142,40 @@ describe('Form Builder save/import authorization', () => {
     expect(saveBtn()).toBeDisabled();
     expect(state.importProps).toBeNull();
     expect(state.save).not.toHaveBeenCalled();
+  });
+});
+
+describe('Form Builder sector visibility', () => {
+  beforeEach(() => { state.perms = ['form_management.edit']; });
+
+  it('offers every active readable sector and its children on create, without a regulator filter', async () => {
+    open();
+    fireEvent.keyDown(screen.getByRole('combobox', { name: /^Sector/ }), { key: 'ArrowDown' });
+    expect(await screen.findByRole('option', { name: 'Banking' })).toBeVisible();
+    expect(screen.getByRole('option', { name: 'AI Investment' })).toBeVisible();
+    expect(screen.getByRole('option', { name: 'Real Estate' })).toBeVisible();
+    expect(screen.queryByRole('option', { name: 'Retired Sector' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('option', { name: 'Real Estate' }));
+    fireEvent.keyDown(screen.getByRole('combobox', { name: /^Sub-Sector/ }), { key: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: 'Property Developers' }));
+    fireEvent.keyDown(screen.getByRole('combobox', { name: /^Category/ }), { key: 'ArrowDown' });
+    expect(await screen.findByRole('option', { name: 'Residential' })).toBeVisible();
+
+    for (const query of [state.sectorQuery, state.subSectorQuery, state.categoryQuery, state.serviceQuery]) {
+      expect(query).toHaveBeenCalled();
+      for (const args of query.mock.calls) expect(args).toEqual([]);
+    }
+  });
+
+  it('keeps sectors from other regulators and unassigned sectors available on edit', async () => {
+    state.editing = true;
+    open();
+    expect(await screen.findByDisplayValue('Existing form')).toBeVisible();
+    fireEvent.keyDown(screen.getByRole('combobox', { name: /^Sector/ }), { key: 'ArrowDown' });
+    expect(await screen.findByRole('option', { name: 'Banking' })).toBeVisible();
+    expect(screen.getByRole('option', { name: 'AI Investment' })).toBeVisible();
+    expect(screen.getByRole('option', { name: 'Real Estate' })).toBeVisible();
   });
 });
 

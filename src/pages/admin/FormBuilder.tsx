@@ -194,14 +194,13 @@ export default function FormBuilder() {
     isFetching: conditionsFetching,
   } = useFieldConditions(activeVersion?.id || null);
 
-  // An existing form is edited within its own regulator's taxonomy. A new form
-  // may use any sector the person can read and belongs to that sector's
-  // regulator; the remembered regulator is only the last-resort default.
-  const taxonomyRegulatorId = (editId && (existingTemplate as any)?.regulator_id) || activeRegulatorId || undefined;
-  const { data: dbSectors = [] } = useSectors(taxonomyRegulatorId);
-  const { data: dbSubSectors = [] } = useSubSectors(taxonomyRegulatorId);
-  const { data: dbCategories = [] } = useCategories(taxonomyRegulatorId);
-  const { data: dbServices = [] } = useServices(taxonomyRegulatorId);
+  // Every readable taxonomy record remains available on create and edit. The
+  // working regulator is only an ownership fallback; it must never hide an
+  // active sector, including master sectors with no regulator assigned.
+  const { data: dbSectors = [] } = useSectors();
+  const { data: dbSubSectors = [] } = useSubSectors();
+  const { data: dbCategories = [] } = useCategories();
+  const { data: dbServices = [] } = useServices();
 
   const activeSectors = dbSectors.filter(s => s.status === 'active');
 
