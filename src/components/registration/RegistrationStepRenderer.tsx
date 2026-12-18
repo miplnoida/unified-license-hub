@@ -39,6 +39,7 @@ import { CountryTelephoneInput } from './CountryTelephoneInput';
 import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
 import { RemoveFileButton } from '@/components/shared/RemoveFileButton';
 import { registrationMaxLength, registrationTypingNote, REGISTRATION_LIMITS } from '@/lib/registrationFieldLimits';
+import { currentDateInputValue, isDeclarationDateField } from '@/lib/declarationDate';
 
 /** Optional context that enables versioned uploads for `file` fields.
  * When provided, uploaded documents are recorded in `document_groups` /
@@ -177,6 +178,7 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
                     allData={data}
                     allFields={allFields}
                     uploadCtx={uploadCtx}
+                    sectionTitle={step.title}
                     suppressEmailVerification={suppressEmailVerification}
                   />
                 ) : (
@@ -265,6 +267,7 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
                         allData={data}
                         allFields={allFields}
                         uploadCtx={uploadCtx}
+                        sectionTitle={step.title}
                         suppressEmailVerification={suppressEmailVerification}
                       />
                     ) : (
@@ -297,6 +300,7 @@ interface FieldProps {
   allData: Record<string, unknown>;
   allFields: RegField[];
   uploadCtx?: RegistrationUploadContext;
+  sectionTitle: string;
   /** Wizard-owned OTP: suppress only the field-level verification control. */
   suppressEmailVerification?: boolean;
 }
@@ -381,7 +385,7 @@ function useDynamicOptions(field: RegField, allData: Record<string, unknown>) {
   }, [field.dataSource, field.dependsOn, allData, sectors, allSubSectors, allCategories, countries, allStates]);
 }
 
-function InteractiveField({ field, value, error, onChange, onBlur, readOnly, allData, allFields, uploadCtx, suppressEmailVerification }: FieldProps) {
+function InteractiveField({ field, value, error, onChange, onBlur, readOnly, allData, allFields, uploadCtx, sectionTitle, suppressEmailVerification }: FieldProps) {
   const handleChange = (val: unknown) => {
     if (typeof val === 'string' && !personNameInputAllowed(field, val, value)) return;
     onChange(field.fieldName, val);
@@ -559,6 +563,8 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
         <Input
           type="date"
           value={strValue}
+          min={!readOnly && isDeclarationDateField(field, sectionTitle) ? currentDateInputValue() : undefined}
+          aria-label={field.label}
           onChange={e => handleChange(e.target.value)}
           onBlur={e => handleBlur(e.target.value)}
           disabled={readOnly}

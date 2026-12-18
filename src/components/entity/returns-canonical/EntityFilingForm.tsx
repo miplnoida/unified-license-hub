@@ -8,7 +8,7 @@
  * FormRenderer), draft saving, "mark form complete" and the live financial
  * check configured in `return_form_validation_rules`.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -55,6 +55,7 @@ export function EntityFilingForm({
   const [saving, setSaving] = useState(false);
   const [liveData, setLiveData] = useState<Record<string, any>>({});
   const [localResponseId, setLocalResponseId] = useState<string | null>(requirement.form_response_id);
+  const declarationDateValidator = useRef<(() => boolean) | null>(null);
 
   const { data: version, isLoading: loadingVersion } = useQuery({
     queryKey: ['entity-returns', 'form-version', requirement.form_version_id],
@@ -114,6 +115,11 @@ export function EntityFilingForm({
     data: Record<string, unknown>,
     completion: 'IN_PROGRESS' | 'COMPLETED',
   ): Promise<boolean> => {
+    // External completion buttons bypass FormRenderer.handleSubmit, so run its
+    // cross-section declaration-date validator before marking the form complete.
+    if (completion === 'COMPLETED' && declarationDateValidator.current && !declarationDateValidator.current()) {
+      return false;
+    }
     setSaving(true);
     try {
       const saved = await saveFormResponse.mutateAsync({
@@ -188,6 +194,7 @@ export function EntityFilingForm({
           readOnly={readOnly}
           saving={saving}
           hideActions
+          onDeclarationDateValidator={(validator) => { declarationDateValidator.current = validator; }}
           formId={requirement.form_template_id}
           formVersionId={requirement.form_version_id}
           submissionId={localResponseId}

@@ -1,5 +1,6 @@
 import { negativeNumberError, identifierSignError } from '@/lib/numberSign';
 import { personNameError } from '@/lib/personName';
+import { declarationDateError, isDeclarationDateField, registrationDeclarationDateErrors } from '@/lib/declarationDate';
 import { registrationTextError, isValidEmailFormat } from '@/lib/registrationFieldLimits';
 import { phoneError, phoneCountryKey, resolvePhoneCountry, passwordError } from '@/lib/registrationCredentials';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
@@ -520,6 +521,11 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
             continue;
           }
 
+          if (isDeclarationDateField(field, stepData.title)) {
+            const dateErr = declarationDateError(val);
+            if (dateErr) { errs[effectiveName] = dateErr; continue; }
+          }
+
           if (val !== undefined && val !== null && val !== '' && typeof val !== 'object') {
             const signErr = (field.type === 'number')
               ? negativeNumberError(field, val)
@@ -617,6 +623,19 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     lastDynamicErrorsRef.current = { errs, step: stepData };
     return Object.keys(errs).length === 0;
   }, [dynamicFormData, applicantNameCheck.fieldName, emailUniquenessPreview.status, emailUniquenessPreview.fieldName, getPrimaryEmailBlockers, getPrimaryEmailFieldsForStep, pendingPrimaryEmailChecks, dynamicErrors, isUpdateMode, requireOtp]);
+
+  const validateAllDeclarationDates = useCallback((): boolean => {
+    const issues = registrationDeclarationDateErrors(visibleSchema, dynamicFormDataRef.current);
+    if (issues.length === 0) return true;
+
+    const firstStep = visibleSchema.find((step) => step.id === issues[0].stepId) || null;
+    const errs = Object.fromEntries(issues.map((issue) => [issue.fieldName, issue.message]));
+    setDynamicErrors((previous) => ({ ...previous, ...errs }));
+    lastDynamicErrorsRef.current = { errs, step: firstStep };
+    const targetStep = steps.findIndex((step) => step.type === 'dynamic' && step.stepData?.id === issues[0].stepId);
+    if (targetStep >= 0) setCurrentStep(targetStep);
+    return false;
+  }, [visibleSchema, steps]);
 
   // Build declaration keys for validation
   const effectiveDeclarations = useMemo(() => {
@@ -1058,6 +1077,9 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       firstError?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    // The final Review step does not run earlier dynamic-step validators.
+    // Recheck every visible declaration before either creation or resubmission.
+    if (!validateAllDeclarationDates()) return;
     const { duplicate } = await ensurePrimaryEmailResolved(currentDynamicStep);
     if (duplicate) {
       toast.error(DUPLICATE_PRIMARY_EMAIL_SUBMIT_ERROR);

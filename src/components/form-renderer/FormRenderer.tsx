@@ -56,6 +56,7 @@ import { AnswerEmpty, AnswerFile, AnswerLabel, AnswerTable, AnswerText, AnswerVa
 import { checkboxAnswer, collectMasterItemIds, isMasterDataAnswerField, masterAnswerText, tableAnswerRows } from '@/lib/formAnswerDisplay';
 import { useMasterItemNames } from '@/hooks/useMasterItemNames';
 import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockSignKeys, blockSignPaste, numberEntryAllowed } from '@/lib/numberSign';
+import { currentDateInputValue, declarationDateError, isDeclarationDateField } from '@/lib/declarationDate';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
   licensing: 'can_submit',
@@ -118,6 +119,8 @@ interface Props {
   focusSectionId?: string | null;
   /** Preview mode: fields are interactive and validated, but file uploads are never sent. */
   previewMode?: boolean;
+  /** Lets external action buttons run the same cross-section declaration-date check. */
+  onDeclarationDateValidator?: (validator: (() => boolean) | null) => void;
   /**
    * How a read-only form is shown. `answers` (default) presents each question with its stored
    * answer as text, tables as tables and files as file rows. `inputs` keeps the disabled entry
@@ -231,7 +234,7 @@ function RowsGrid({ rows, renderField, divided }: {
 
 export function FormRenderer({
   formName, sections: rawSections, initialData, onSaveDraft, onSubmit, onChange, saving, readOnly, applicationId, previewMode, stepStorageKey, showFullTabTitles,
-  hideActions, formId, formVersionId, submissionId, entityType, entityId, portalArea, originalData, focusSectionId, readOnlyStyle,
+  hideActions, formId, formVersionId, submissionId, entityType, entityId, portalArea, originalData, focusSectionId, readOnlyStyle, onDeclarationDateValidator,
 }: Props) {
   const { user } = useAuth();
   const { can } = useExternalPortalAccess();
@@ -533,6 +536,10 @@ export function FormRenderer({
         pushErr(field, `${field.label} is required`);
         continue;
       }
+      if (isDeclarationDateField(field, currentSection.title)) {
+        const dateErr = declarationDateError(val);
+        if (dateErr) { pushErr(field, dateErr); continue; }
+      }
       if (['text', 'textarea', 'phone', 'email'].includes(field.type)) {
         const limitErr = registrationTextError(field, val);
         if (limitErr) { pushErr(field, limitErr); continue; }
@@ -639,6 +646,43 @@ export function FormRenderer({
     }
   };
 
+  const validateAllDeclarationDates = (skipCurrentSection = false): boolean => {
+    if (readOnly) return true;
+    const entries: Array<{ fieldName: string; label: string; message: string; section: FormSection }> = [];
+    for (const section of visibleSections) {
+      if (skipCurrentSection && section.id === currentSection?.id) continue;
+      for (const field of section.fields) {
+        if (!isFieldVisible(field, formData, allFields) || !isDeclarationDateField(field, section.title)) continue;
+        const message = declarationDateError(formData[field.fieldName]);
+        if (message) entries.push({ fieldName: field.fieldName, label: field.label || field.fieldName, message, section });
+      }
+    }
+    if (entries.length === 0) return true;
+
+    const firstSection = entries[0].section;
+    if (sectionGroups) {
+      for (const [letter, forms] of sectionGroups.entries()) {
+        const formIndex = forms.findIndex((section) => section.id === firstSection.id);
+        if (formIndex >= 0) {
+          setActiveGroup(letter);
+          setActiveFormIdx(formIndex);
+          break;
+        }
+      }
+    } else {
+      setCurrentStep(visibleSections.findIndex((section) => section.id === firstSection.id));
+    }
+    setErrors(Object.fromEntries(entries.map((entry) => [entry.fieldName, entry.message])));
+    reportValidationFailure(entries);
+    return false;
+  };
+
+  useEffect(() => {
+    if (!onDeclarationDateValidator) return;
+    onDeclarationDateValidator(() => validateAllDeclarationDates());
+    return () => onDeclarationDateValidator(null);
+  }, [onDeclarationDateValidator, visibleSections, formData, allFields, readOnly, sectionGroups, currentSection?.id]);
+
   const handleNext = () => {
     // View navigation only changes the displayed section, regardless of stored answers.
     if (!readOnly) {
@@ -702,6 +746,9 @@ export function FormRenderer({
     if (readOnly) return;
     const res = validateCurrentStep();
     if (!res.ok) { reportValidationFailure(res.entries); return; }
+    // Section tabs do not run Next: a declaration date in any other visible
+    // section must still be corrected before this form can be submitted.
+    if (!validateAllDeclarationDates(true)) return;
     // A period-series table (Year 1, Year 2, Year 3 …) on a section the applicant
     // skipped through the section tabs must still be complete before the form is.
     for (const section of visibleSections) {
@@ -1168,7 +1215,13 @@ export function FormRenderer({
         );
         break;
       case 'date':
-        input = <Input type="date" value={val} onChange={e => onChange(field.fieldName, e.target.value)} disabled={readOnly} />;
+        input = <Input
+          type="date"
+          value={val}
+          min={!readOnly && isDeclarationDateField(field, currentSection?.title) ? currentDateInputValue() : undefined}
+          onChange={e => onChange(field.fieldName, e.target.value)}
+          disabled={readOnly}
+        />;
         break;
       case 'textarea':
         input = <Textarea maxLength={registrationMaxLength(field)} value={val} onChange={e => onChange(field.fieldName, e.target.value)} placeholder={field.placeholder} rows={3} disabled={readOnly} />;

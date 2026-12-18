@@ -869,6 +869,34 @@
       "when": 1797508259032,
       "tag": "0123_return_filing_workflow_super_admin_override",
       "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1797577116159,
+      "tag": "0124_declaration_date_submission_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "7",
+      "when": 1797577210941,
+      "tag": "0125_declaration_date_settled_record_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1797577399154,
+      "tag": "0126_return_declaration_date_validation_findings",
+      "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1797577550095,
+      "tag": "0127_application_declaration_submission_timestamp_guard",
+      "breakpoints": true
     }
   ]
 }

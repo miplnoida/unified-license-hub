@@ -64889,6 +64889,19 @@ export type Database = {
             Returns: string
           }
       decision_gate_status: { Args: { _application_id: string }; Returns: Json }
+      declaration_date_answer_error: {
+        Args: { _answers: Json; _today?: string; _version_id: string }
+        Returns: string
+      }
+      declaration_date_field_matches: {
+        Args: {
+          _field_name: string
+          _label: string
+          _section_title: string
+          _type: string
+        }
+        Returns: boolean
+      }
       delegation_rule_delete: { Args: { _rule_id: string }; Returns: undefined }
       delegation_rule_set_active: {
         Args: { _is_active: boolean; _rule_id: string }
@@ -71232,6 +71245,10 @@ export type Database = {
       registration_binding_coverage: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      registration_declaration_date_error: {
+        Args: { _answers: Json; _schema: Json; _today?: string }
+        Returns: string
       }
       registration_evidence_check: {
         Args: {
