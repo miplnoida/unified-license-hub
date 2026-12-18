@@ -53,4 +53,16 @@ describe('RFI overall due date', () => {
     fireEvent.click(screen.getByRole('gridcell', { name: /^17$/ }));
     expect(screen.getByLabelText('Item due date')).toHaveValue('2026-12-17');
   });
+  it('marks required item fields with red asterisks and leaves optional fields unmarked', () => {
+    render(<RaiseRfiDialog applicationId="app" raisedBy="officer" open />);
+    const prompt = screen.getByLabelText('Information required *');
+    const responseType = screen.getByLabelText('Response type *');
+    expect(prompt).toBeRequired();
+    expect((prompt as HTMLTextAreaElement).labels?.[0]?.querySelector('span')).toHaveClass('text-destructive');
+    expect((responseType as HTMLButtonElement).labels?.[0]?.querySelector('span')).toHaveClass('text-destructive');
+    expect(responseType).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByText('Summary')).not.toHaveTextContent('optional');
+    expect(screen.getByText('Overall due date')).not.toHaveTextContent('*');
+    expect(screen.getByText('Item due date')).not.toHaveTextContent('*');
+  });
 });

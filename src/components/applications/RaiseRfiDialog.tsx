@@ -319,8 +319,9 @@ export function RaiseRfiDialog({
 
           <div className="space-y-4">
             <div>
-              <Label>Summary (optional)</Label>
+              <Label htmlFor="rfi-summary">Summary</Label>
               <Textarea
+                id="rfi-summary"
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="Brief context shown to the applicant"
@@ -421,20 +422,29 @@ export function RaiseRfiDialog({
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
-                  <Textarea
-                    value={it.prompt}
-                    onChange={(e) => patchItem(it.key, { prompt: e.target.value })}
-                    placeholder="What information do you need from the applicant?"
-                    rows={2}
-                  />
+                  <div className="space-y-1">
+                    <Label htmlFor={`rfi-item-prompt-${it.key}`}>
+                      Information required <span className="text-destructive" aria-hidden="true">*</span>
+                    </Label>
+                    <Textarea
+                      id={`rfi-item-prompt-${it.key}`}
+                      value={it.prompt}
+                      onChange={(e) => patchItem(it.key, { prompt: e.target.value })}
+                      placeholder="What information do you need from the applicant?"
+                      rows={2}
+                      required
+                    />
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                      <Label className="text-xs">Response type</Label>
+                      <Label htmlFor={`rfi-item-response-type-${it.key}`} className="text-xs">
+                        Response type <span className="text-destructive" aria-hidden="true">*</span>
+                      </Label>
                       <Select
                         value={it.question_type}
                         onValueChange={(v: any) => patchItem(it.key, { question_type: v })}
                       >
-                        <SelectTrigger className="h-9">
+                        <SelectTrigger id={`rfi-item-response-type-${it.key}`} className="h-9" aria-required="true">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

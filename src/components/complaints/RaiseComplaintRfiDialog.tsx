@@ -162,8 +162,9 @@ export function RaiseComplaintRfiDialog({
 
         <div className="space-y-4">
           <div className="space-y-1">
-            <Label>Covering summary (optional)</Label>
+            <Label htmlFor="complaint-rfi-summary">Covering summary</Label>
             <Textarea
+              id="complaint-rfi-summary"
               rows={2}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
@@ -177,9 +178,9 @@ export function RaiseComplaintRfiDialog({
             </div>
             {approvalRequired && (
               <div className="space-y-1">
-                <Label>Nominated approver (optional)</Label>
+                <Label htmlFor="complaint-rfi-approver">Nominated approver</Label>
                 <Select value={approverId} onValueChange={setApproverId}>
-                  <SelectTrigger><SelectValue placeholder="Shared supervisor queue" /></SelectTrigger>
+                  <SelectTrigger id="complaint-rfi-approver"><SelectValue placeholder="Shared supervisor queue" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Shared supervisor queue</SelectItem>
                     {approvers.map((a) => (
@@ -205,13 +206,19 @@ export function RaiseComplaintRfiDialog({
               <div key={i} className="rounded-md border p-3 space-y-2">
                 <div className="flex items-start gap-2">
                   <span className="text-xs font-mono text-muted-foreground pt-2">Q{i + 1}</span>
-                  <Textarea
-                    rows={2}
-                    className="flex-1"
-                    value={q.prompt}
-                    onChange={(e) => update(i, { prompt: e.target.value })}
-                    placeholder="What information is being requested?"
-                  />
+                  <div className="flex-1 space-y-1">
+                    <Label htmlFor={`complaint-rfi-question-${i}`}>
+                      Information required <span className="text-destructive" aria-hidden="true">*</span>
+                    </Label>
+                    <Textarea
+                      id={`complaint-rfi-question-${i}`}
+                      rows={2}
+                      value={q.prompt}
+                      onChange={(e) => update(i, { prompt: e.target.value })}
+                      placeholder="What information is being requested?"
+                      required
+                    />
+                  </div>
                   {questions.length > 1 && (
                     <Button
                       type="button"
@@ -225,12 +232,14 @@ export function RaiseComplaintRfiDialog({
                 </div>
                 <div className="flex items-center gap-4 flex-wrap pl-6">
                   <div className="flex items-center gap-2">
-                    <Label className="text-xs">Response type</Label>
+                    <Label htmlFor={`complaint-rfi-response-type-${i}`} className="text-xs">
+                      Response type <span className="text-destructive" aria-hidden="true">*</span>
+                    </Label>
                     <Select
                       value={q.question_type}
                       onValueChange={(v) => update(i, { question_type: v as ComplaintRfiQuestionType })}
                     >
-                      <SelectTrigger className="h-8 w-44"><SelectValue /></SelectTrigger>
+                      <SelectTrigger id={`complaint-rfi-response-type-${i}`} className="h-8 w-44" aria-required="true"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="text">Written answer</SelectItem>
                         <SelectItem value="document">Document only</SelectItem>
