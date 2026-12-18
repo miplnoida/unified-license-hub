@@ -71,6 +71,11 @@ export function RaiseComplaintRfiDialog({
     setQuestions([emptyQuestion()]);
   };
 
+  const handleOpenChange = (v: boolean) => {
+    if (!v) reset();
+    onOpenChange(v);
+  };
+
   /** mode: 'draft' keeps it internal, 'approval' submits it to the approver, 'dispatch' issues it directly. */
   const submit = async (mode: 'draft' | 'approval' | 'dispatch') => {
     if (!cleanedQuestions.length) {
@@ -138,7 +143,7 @@ export function RaiseComplaintRfiDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Raise information request — {complaintNumber}</DialogTitle>
@@ -258,7 +263,7 @@ export function RaiseComplaintRfiDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
           {approvalRequired ? (
             <>
               <Button data-rbac="complaint_management.edit" variant="outline" onClick={() => submit('draft')} disabled={busy || !licenseeId}>

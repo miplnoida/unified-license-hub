@@ -203,6 +203,11 @@ export function RaiseRfiDialog({
     setLoadedRuleIds(new Set());
   };
 
+  const handleOpenChange = (v: boolean) => {
+    setOpen(v);
+    if (!v) reset();
+  };
+
   const addItem = () => setItems((prev) => [...prev, emptyItem()]);
   const removeItem = (key: string) =>
     setItems((prev) => (prev.length === 1 ? prev : prev.filter((i) => i.key !== key)));
@@ -312,7 +317,7 @@ export function RaiseRfiDialog({
         </Button>
       )}
 
-      <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"
           onEscapeKeyDown={event => {
             if (document.querySelector('[data-rfi-calendar][data-state="open"]')) event.preventDefault();
@@ -493,7 +498,7 @@ export function RaiseRfiDialog({
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>
+            <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={saving}>
               Cancel
             </Button>
             <Button data-rbac="application_management.edit" onClick={submit} disabled={!canSave}>

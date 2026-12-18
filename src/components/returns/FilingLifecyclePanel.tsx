@@ -88,6 +88,10 @@ export function FilingLifecyclePanel({
   const [decision, setDecision] = useState<ReasonDialogRequest | null>(null);
   const [rfiOpen, setRfiOpen] = useState(false);
   const [rfiMessage, setRfiMessage] = useState('');
+  const handleRfiOpenChange = (open: boolean) => {
+    setRfiOpen(open);
+    if (!open) setRfiMessage('');
+  };
   const [extOpen, setExtOpen] = useState(false);
   const [extDate, setExtDate] = useState('');
   const [extReason, setExtReason] = useState('');
@@ -416,7 +420,7 @@ export function FilingLifecyclePanel({
       </Card>
 
       {/* Governed RFI dialog */}
-      <Dialog open={rfiOpen} onOpenChange={setRfiOpen}>
+      <Dialog open={rfiOpen} onOpenChange={handleRfiOpenChange}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Raise an information request</DialogTitle>
@@ -430,7 +434,7 @@ export function FilingLifecyclePanel({
               placeholder="State precisely what the entity must provide or explain (minimum 10 characters)" />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRfiOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => handleRfiOpenChange(false)}>Cancel</Button>
             <GuardedButton module="returns_management" action="workflow_action"
               onClick={submitRfi} disabled={raiseRfi.isPending}>Issue request</GuardedButton>
           </DialogFooter>
