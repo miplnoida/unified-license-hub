@@ -86,3 +86,15 @@ export function blockSignPaste(allowNegative: boolean) {
 export function numberPlusRefused(text: string | null | undefined): boolean {
   return !!text?.includes('+');
 }
+
+/**
+ * Whether a typed number may replace the one in the box. A minus sign or extra
+ * digits are refused only when the edit adds them: an older saved answer that
+ * already breaks the rule can still be shortened or erased.
+ */
+export function numberEntryAllowed(raw: string, previous: unknown, allowNegative: boolean, maxDigits: number): boolean {
+  const before = previous == null ? '' : String(previous);
+  if (!allowNegative && raw.trim().startsWith('-') && !before.trim().startsWith('-')) return false;
+  const digits = raw.replace(/\D/g, '').length;
+  return digits <= maxDigits || digits < before.replace(/\D/g, '').length;
+}

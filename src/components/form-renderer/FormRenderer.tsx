@@ -55,7 +55,7 @@ import { personNameError, personNameInputAllowed } from '@/lib/personName';
 import { AnswerEmpty, AnswerFile, AnswerLabel, AnswerTable, AnswerText, AnswerValue } from './AnswerDisplay';
 import { checkboxAnswer, collectMasterItemIds, isMasterDataAnswerField, masterAnswerText, tableAnswerRows } from '@/lib/formAnswerDisplay';
 import { useMasterItemNames } from '@/hooks/useMasterItemNames';
-import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
+import { allowsNegativeNumber, negativeNumberError, identifierSignError, isIdentifierTextField, stripLeadingMinus, blockSignKeys, blockSignPaste, numberEntryAllowed } from '@/lib/numberSign';
 
 const SUBMIT_CAPABILITY_BY_AREA: Record<PortalArea, PortalCapability> = {
   licensing: 'can_submit',
@@ -1131,7 +1131,7 @@ export function FormRenderer({
           const nameError = personNameError(field, val);
           if (nameError) setErrors(prev => ({ ...prev, [field.fieldName]: nameError }));
         }} value={val} onChange={e => {
-          if (!personNameInputAllowed(field, e.target.value)) return;
+          if (!personNameInputAllowed(field, e.target.value, val)) return;
           onChange(field.fieldName, isIdentifierTextField(field) ? stripLeadingMinus(e.target.value) : e.target.value);
         }} placeholder={field.placeholder} disabled={readOnly} />;
         break;
@@ -1153,8 +1153,7 @@ export function FormRenderer({
             onChange={e => {
               const raw = e.target.value;
               // Pasted or wheel-entered negatives are refused where the field does not accept them.
-              if (!allowsNegativeNumber(field) && raw.trim().startsWith('-')) return;
-              if (raw.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
+              if (!numberEntryAllowed(raw, val, allowsNegativeNumber(field), REGISTRATION_LIMITS.numberDigits)) return;
               // Store as number when valid, empty string when blank
               if (raw === '' || raw === '-') {
                 onChange(field.fieldName, raw);
@@ -1552,9 +1551,8 @@ export function FormRenderer({
                             title={col.type === 'text' ? col.validation?.patternMessage : undefined}
                             onChange={e => {
                               const val = e.target.value;
-                              if (!personNameInputAllowed(col, val)) return;
-                              if (col.type === 'number' && val.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
-                              if (col.type === 'number' && val.trim().startsWith('-') && !allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation })) return;
+                              if (!personNameInputAllowed(col, val, row[col.id])) return;
+                              if (col.type === 'number' && !numberEntryAllowed(val, row[col.id], allowsNegativeNumber({ type: 'number', label: col.label, validation: col.validation }), REGISTRATION_LIMITS.numberDigits)) return;
                               if (col.type === 'text' && val && col.validation?.pattern) {
                                 try {
                                   const re = new RegExp(col.validation.pattern);

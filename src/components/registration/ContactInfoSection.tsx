@@ -28,7 +28,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, telephoneCo
             id="firstName"
             maxLength={75}
             value={firstName}
-            onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'First name' }, e.target.value)) onChange('firstName', e.target.value); }}
+            onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'First name' }, e.target.value, firstName)) onChange('firstName', e.target.value); }}
             placeholder="Enter first name"
             className={errors.firstName ? 'border-destructive' : ''}
           />
@@ -40,7 +40,7 @@ export function ContactInfoSection({ firstName, lastName, telephone, telephoneCo
             id="lastName"
             maxLength={75}
             value={lastName}
-            onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'Last name' }, e.target.value)) onChange('lastName', e.target.value); }}
+            onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'Last name' }, e.target.value, lastName)) onChange('lastName', e.target.value); }}
             placeholder="Enter last name"
             className={errors.lastName ? 'border-destructive' : ''}
           />

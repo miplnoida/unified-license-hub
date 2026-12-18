@@ -33,7 +33,7 @@ import { validateFile, ACCEPT_STRING } from '@/lib/secureFileUpload';
 import { AttachmentDisplay, isAttachmentValue, normalizeAttachments } from '@/components/registration/AttachmentDisplay';
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
-import { allowsNegativeNumber, blockSignKeys, blockSignPaste } from '@/lib/numberSign';
+import { allowsNegativeNumber, blockSignKeys, blockSignPaste, numberEntryAllowed } from '@/lib/numberSign';
 import { phoneCountryKey, passwordError } from '@/lib/registrationCredentials';
 import { CountryTelephoneInput } from './CountryTelephoneInput';
 import { confirmRowRemoval } from '@/lib/confirmRowRemoval';
@@ -383,7 +383,7 @@ function useDynamicOptions(field: RegField, allData: Record<string, unknown>) {
 
 function InteractiveField({ field, value, error, onChange, onBlur, readOnly, allData, allFields, uploadCtx, suppressEmailVerification }: FieldProps) {
   const handleChange = (val: unknown) => {
-    if (typeof val === 'string' && !personNameInputAllowed(field, val)) return;
+    if (typeof val === 'string' && !personNameInputAllowed(field, val, value)) return;
     onChange(field.fieldName, val);
 
     // Clear dependent fields when parent changes
@@ -540,8 +540,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
           value={strValue}
           onChange={e => {
             const raw = e.target.value;
-            if (!allowsNegativeNumber(field) && raw.trim().startsWith('-')) return;
-            if (raw.replace(/\D/g, '').length > REGISTRATION_LIMITS.numberDigits) return;
+            if (!numberEntryAllowed(raw, strValue, allowsNegativeNumber(field), REGISTRATION_LIMITS.numberDigits)) return;
             if (raw === '' || raw === '-') handleChange(raw);
             else {
               const num = parseInt(raw, 10);

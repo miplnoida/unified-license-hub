@@ -89,7 +89,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               id="firstName"
               maxLength={75}
               value={form.firstName}
-              onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'First name' }, e.target.value)) setField('firstName', e.target.value); }}
+              onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'First name' }, e.target.value, form.firstName)) setField('firstName', e.target.value); }}
               placeholder="Enter first name"
               className={errors.firstName ? 'border-destructive' : ''}
             />
@@ -101,7 +101,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
               id="lastName"
               maxLength={75}
               value={form.lastName}
-              onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'Last name' }, e.target.value)) setField('lastName', e.target.value); }}
+              onChange={e => { if (personNameInputAllowed({ type: 'text', label: 'Last name' }, e.target.value, form.lastName)) setField('lastName', e.target.value); }}
               placeholder="Enter last name"
               className={errors.lastName ? 'border-destructive' : ''}
             />

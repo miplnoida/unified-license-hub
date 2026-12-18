@@ -30,10 +30,29 @@ export function isPersonNameField(field: NameField): boolean {
   return !NOT_A_PERSON.test(text) && (PERSON_ROLE.test(text) || /\b(full|first|middle|last|given|family|sur)\s*name\b/.test(text) || text.trim() === 'name');
 }
 
-/** Refuse signs and symbols-only input without rewriting the applicant's text. */
-export function personNameInputAllowed(field: NameField, value: string): boolean {
+const NOT_NAME_CHARACTER = /[^\p{L}\p{M} '’.-]/gu;
+
+/**
+ * Refuse signs and symbols-only input without rewriting the applicant's text.
+ *
+ * `previous` is the answer already in the box. An older saved answer may hold
+ * characters this rule refuses; the applicant must still be able to erase or
+ * correct it, so an edit is accepted when it adds no refused character that
+ * was not already there (Next / Submit still reports what remains).
+ */
+export function personNameInputAllowed(field: NameField, value: string, previous?: unknown): boolean {
   if (!isPersonNameField(field) || !value.trim()) return true;
-  return /^[\p{L}\p{M} '’.-]+$/u.test(value) && /\p{L}/u.test(value);
+  const refused: string[] = value.match(NOT_NAME_CHARACTER) || [];
+  const hasLetter = /\p{L}/u.test(value);
+  if (!refused.length && hasLetter) return true;
+  if (typeof previous !== 'string' || !previous) return false;
+  const remaining: string[] = [...(previous.match(NOT_NAME_CHARACTER) || [])];
+  for (const ch of refused) {
+    const at = remaining.indexOf(ch);
+    if (at < 0) return false;
+    remaining.splice(at, 1);
+  }
+  return hasLetter || value.length < previous.length;
 }
 
 /** Message for a typed answer that is not a person's name, or null. */
