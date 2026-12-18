@@ -13,8 +13,17 @@
 - Test markers only where the system keeps them out of sight (the test-identity registry).
 - A separate internal inventory lists every record created or changed: record ID, reference, what it links to, and how to remove or retire it.
 
-## Assumptions the plan runs on (each has an open question card)
-- The company stays a residential property developer.
+## Business scenario (your decision)
+- The company stays Real Estate → Property Developers → Residential. No new category, licence type or unrelated configuration. The XCD 100 fee and the approval workflow are kept, after verification.
+- One consistent residential development story in Montserrat runs through every module:
+  - Application: development projects, land ownership, planning approvals, construction arrangements, project financing, management.
+  - Fit & Proper: directors, shareholders, beneficial owners, key functionaries.
+  - Returns: projects, residential units, construction progress, sales, customer deposits, development costs, revenue, assets and liabilities.
+  - Prudential: project financing, liquidity, debt exposure, construction delays, customer deposit exposure, financial soundness.
+  - AML/CFT: property purchasers, beneficial ownership, source of funds, high-value transactions, CDD and EDD.
+  - Reporting: licensing registers, ownership, financial performance, returns compliance, supervisory risks, AML/CFT.
+
+## Assumption the plan runs on (open question card)
 - The regulator stays Apex.
 
 ## Order of work
@@ -27,7 +36,7 @@ Work runs in presentation order, so that if time runs out the early modules are 
 ### 2. Application form review
 - Look up Montserrat's published real estate and AML/CFT requirements and list them as "confirmed" or "presentation assumption" with sources.
 - Compare DEVELOPER FORM against the nine areas in the brief (company, activities, ownership, management, Fit & Proper declarations, finances and source of funds, AML/CFT arrangements, premises and controls, documents and declarations).
-- Correct gaps through Form Management as a new version. Because APP-2026-002051 already holds version 2 and started applications keep their version, the empty draft is moved to the new version through the screens if possible; if not, I stop and report rather than force it.
+- Correct gaps in the developer application form and, where needed, the quarterly developer return form, each through Form Management as a new version. Because APP-2026-002051 already holds version 2 and started applications keep their version, the empty draft is moved to the new version through the screens if possible; if not, I stop and report rather than force it.
 
 ### 3. Application to licence
 - Sign in as the applicant, fill every section with consistent company data, upload supporting documents, accept declarations, pay XCD 100 by simulated payment, submit.
@@ -46,7 +55,6 @@ Work runs in presentation order, so that if time runs out the early modules are 
 - Derive the obligation from the new licence and confirm periods and due dates (90 days after quarter end).
 - Secondary User files the quarterly developer return with reconciling XCD figures; staff approve Level 1 and Level 2; accepted.
 - A second return for live demonstration only if a legitimate period is open. Opening a future period early, as was done yesterday, needs your yes.
-- If you choose agents and brokers instead, a new return form, definition and rule are added here.
 
 ### 7. Prudential supervision
 - Open the company's supervisory profile and confirm which indicators populate from the accepted return.
@@ -80,7 +88,7 @@ Work runs in presentation order, so that if time runs out the early modules are 
 
 ## Honest limits
 - This is several days of normal work compressed into hours. Sections 2–6 are the realistic core; 7–9 depend on what the system already supports for Real Estate and may end PARTIAL.
-- A Montserrat regulator or a new agents-and-brokers category would each add substantial setup before any record can be prepared.
+- A Montserrat regulator would add substantial setup before any record can be prepared.
 
 ## Technical details
 - Staff steps use the existing registered test personas (Certification Super Admin, System Administrator) with separate people for maker and checker; no replacement accounts.
