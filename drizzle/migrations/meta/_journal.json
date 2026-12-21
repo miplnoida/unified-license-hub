@@ -1121,6 +1121,20 @@
       "when": 1797852273605,
       "tag": "0159_legal_name_change_updates_matching_display_name",
       "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "7",
+      "when": 1797852273606,
+      "tag": "0160_institution_change_proposals_with_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 161,
+      "version": "7",
+      "when": 1797852273607,
+      "tag": "0161_change_evidence_read_check",
+      "breakpoints": true
     }
   ]
 }

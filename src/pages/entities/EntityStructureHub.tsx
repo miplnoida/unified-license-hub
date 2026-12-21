@@ -20,61 +20,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Building2, Loader2, Eye, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDateTime } from '@/lib/datetime';
 import { useCan } from '@/hooks/useCan';
 import { useEntityDto } from '@/hooks/useEntityRegistry';
 import {
-  useAvailableRequestTypes, useChangeSetItems, useChangeSetMutations, useEntityAppointments,
+  useAvailableRequestTypes, useCanProposeEntityChange, useChangeSetMutations,
+  useEntityAppointments, useEntityOwnershipNetwork, useEntityRegisteredAddress,
   useEntityChangeSets, useEntityOwnership, useEntityPartyRelationships, useEntityStructureOverview,
   usePublicationPolicies, useRegulatoryRequestMutations, useRegulatoryRequests, useSetPublicationPolicy,
 } from '@/hooks/useWaveB';
 import { OwnershipTreePanel } from '@/components/entity-detail/OwnershipTreePanel';
+import { ProposeChangeCard } from '@/components/entity-detail/ProposeChangeCard';
+import { ChangeSetSheet } from '@/components/entity-detail/ChangeSetSheet';
 
 const pct = (v: unknown) => (v === null || v === undefined ? '—' : `${Number(v).toFixed(2)}%`);
 
 function Empty({ colSpan, text }: { colSpan: number; text: string }) {
   return <TableRow><TableCell colSpan={colSpan} className="py-8 text-center text-muted-foreground">{text}</TableCell></TableRow>;
-}
-
-function ChangeSetSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { data: items = [], isLoading } = useChangeSetItems(id);
-  return (
-    <Sheet open={!!id} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle>Change set items</SheetTitle>
-          <SheetDescription>Field-level before/after for this structural change.</SheetDescription>
-        </SheetHeader>
-        {isLoading && <div className="py-10 text-center"><Loader2 className="inline h-5 w-5 animate-spin" /></div>}
-        <div className="mt-4 space-y-3 text-sm">
-          {!isLoading && items.length === 0 && <p className="text-muted-foreground">No items recorded on this change set.</p>}
-          {items.map((i) => (
-            <div key={i.id} className="rounded border p-3">
-              <div className="flex items-center justify-between">
-                <span className="font-medium">{i.change_type} · {i.operation}</span>
-                <Badge variant="outline" className="text-xs">{i.apply_status || 'pending'}</Badge>
-              </div>
-              {i.data_concepts?.code && <p className="mt-1 font-mono text-xs text-muted-foreground">{i.data_concepts.code}</p>}
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                <div>
-                  <p className="text-xs text-muted-foreground">Current</p>
-                  <pre className="whitespace-pre-wrap break-all rounded bg-muted p-2 text-xs">{JSON.stringify(i.current_value ?? null, null, 1)}</pre>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Proposed</p>
-                  <pre className="whitespace-pre-wrap break-all rounded bg-muted p-2 text-xs">{JSON.stringify(i.proposed_value ?? null, null, 1)}</pre>
-                </div>
-              </div>
-              {i.apply_error && <p className="mt-2 text-xs text-destructive">{i.apply_error}</p>}
-            </div>
-          ))}
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
 }
 
 export default function EntityStructureHub() {
@@ -91,6 +55,9 @@ export default function EntityStructureHub() {
   const { data: requests = [] } = useRegulatoryRequests(entityId);
   const { data: requestTypes = [] } = useAvailableRequestTypes(entityId);
   const { data: policies = [] } = usePublicationPolicies();
+  const { data: registeredAddress } = useEntityRegisteredAddress(entityId);
+  const { data: canPropose = false } = useCanProposeEntityChange(entityId);
+  const { data: network } = useEntityOwnershipNetwork(entityId);
 
   const { transition } = useChangeSetMutations();
   const { start } = useRegulatoryRequestMutations();
@@ -104,6 +71,20 @@ export default function EntityStructureHub() {
   const controllers = useMemo(() => ownership.filter((o) => o.is_controller), [ownership]);
   const ubos = useMemo(() => ownership.filter((o) => o.recorded_ubo), [ownership]);
   const currentPolicy = (overview as any)?.publication_policy as string | undefined;
+  // Organisations already recorded in this institution's ownership chain.
+  const ownedOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    (network?.nodes ?? []).forEach((n) => { if (!n.is_natural_person) seen.set(n.party_id, n.display_name || 'Recorded owner'); });
+    ownership.forEach((o) => {
+      if (o.owner_party_id && o.owner_party_kind && o.owner_party_kind !== 'PERSON' && !seen.has(o.owner_party_id)) {
+        seen.set(o.owner_party_id, o.owner_name || 'Recorded owner');
+      }
+    });
+    return Array.from(seen, ([partyId, name]) => ({ partyId, name }));
+  }, [network, ownership]);
+  const openRequests = useMemo(() => requests
+    .filter((r) => !['CLOSED', 'REJECTED', 'WITHDRAWN'].includes(String(r.status).toUpperCase()))
+    .map((r) => ({ id: r.id as string, label: `${r.request_number} – ${r.regulatory_request_types?.label || 'Request'}` })), [requests]);
 
   if (dtoLoading) {
     return <div className="py-16 text-center"><Loader2 className="inline h-6 w-6 animate-spin" /></div>;
@@ -165,6 +146,16 @@ export default function EntityStructureHub() {
                 <div><p className="text-xs text-muted-foreground">Legal name</p><p className="font-medium">{dto?.legal_name || '—'}</p></div>
                 <div><p className="text-xs text-muted-foreground">Lifecycle</p><p className="font-medium">{dto?.lifecycle_label || dto?.lifecycle || '—'}</p></div>
                 <div><p className="text-xs text-muted-foreground">Identity status</p><p className="font-medium">{dto?.identity_status_label || dto?.identity_status || '—'}</p></div>
+                <div className="sm:col-span-3">
+                  <p className="text-xs text-muted-foreground">Registered address</p>
+                  <p className="whitespace-pre-wrap font-medium">{registeredAddress?.address || 'Not recorded'}</p>
+                  {registeredAddress?.address && registeredAddress?.valid_from && (
+                    <p className="text-xs text-muted-foreground">Effective from {String(registeredAddress.valid_from).slice(0, 10)}</p>
+                  )}
+                  {registeredAddress?.source_change_set && (
+                    <p className="text-xs text-muted-foreground">Updated by change {registeredAddress.source_change_set}</p>
+                  )}
+                </div>
                 <div className="sm:col-span-3"><p className="text-xs text-muted-foreground">Entity reference</p><p className="font-mono text-xs">{entityId}</p></div>
               </div>
               <div>
@@ -382,7 +373,16 @@ export default function EntityStructureHub() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="changes" className="mt-4">
+        <TabsContent value="changes" className="mt-4 space-y-4">
+          {canPropose && (
+            <ProposeChangeCard
+              entityId={entityId!}
+              entityName={dto?.display_name || dto?.legal_name || 'This institution'}
+              currentAddress={registeredAddress?.address ?? null}
+              ownedOptions={ownedOptions}
+              openRequests={openRequests}
+            />
+          )}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Controlled structural change</CardTitle>
@@ -393,8 +393,8 @@ export default function EntityStructureHub() {
             <CardContent className="space-y-3">
               {canReview && (
                 <div>
-                  <Label className="text-xs">Review notes (applied to the next decision)</Label>
-                  <Textarea rows={2} value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} />
+                  <Label htmlFor="change-review-notes" className="text-xs">Review notes (applied to the next decision)</Label>
+                  <Textarea id="change-review-notes" rows={2} value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} />
                 </div>
               )}
               <div className="overflow-x-auto">
@@ -416,29 +416,37 @@ export default function EntityStructureHub() {
                           <TableCell className="max-w-[240px] truncate text-xs">{c.summary || '—'}</TableCell>
                           <TableCell className="space-x-1 text-right">
                             <Button size="sm" variant="ghost" onClick={() => setOpenChangeSet(c.id)}><Eye className="h-4 w-4" /></Button>
-                            {canReview && ['SUBMITTED', 'UNDER_REVIEW'].includes(status) && (
+                            {canReview && ['SUBMITTED', 'UNDER_REVIEW', 'RECOMMENDED'].includes(status) && (
                               <>
                                 <GuardedButton module="licensee_management" action="edit" data-rbac="licensee_management.edit"
                                   size="sm" variant="outline"
-                                  onClick={() => transition.mutate({ id: c.id, action: 'APPROVE', notes: reviewNotes || undefined }, {
+                                  onClick={() => transition.mutate({ id: c.id, action: 'approve', notes: reviewNotes || undefined }, {
                                     onSuccess: () => toast.success('Change set approved'), onError: (e: any) => toast.error(e.message),
                                   })}
                                 >Approve</GuardedButton>
                                 <GuardedButton module="licensee_management" action="edit" data-rbac="licensee_management.edit"
                                   size="sm" variant="ghost"
-                                  onClick={() => transition.mutate({ id: c.id, action: 'REJECT', notes: reviewNotes || 'Rejected on review' }, {
+                                  onClick={() => transition.mutate({ id: c.id, action: 'reject', notes: reviewNotes || 'Rejected on review' }, {
                                     onSuccess: () => toast.success('Change set rejected'), onError: (e: any) => toast.error(e.message),
                                   })}
                                 >Reject</GuardedButton>
                               </>
                             )}
                             {canReview && status === 'APPROVED' && (
+                              <>
                               <Button
                                 size="sm" variant="outline"
-                                onClick={() => transition.mutate({ id: c.id, action: 'APPLY', notes: reviewNotes || undefined }, {
+                                onClick={() => transition.mutate({ id: c.id, action: 'apply', notes: reviewNotes || undefined }, {
                                   onSuccess: () => toast.success('Change set applied to the entity record'), onError: (e: any) => toast.error(e.message),
                                 })}
                               >Apply</Button>
+                              <GuardedButton module="licensee_management" action="edit" data-rbac="licensee_management.edit"
+                                size="sm" variant="ghost"
+                                onClick={() => transition.mutate({ id: c.id, action: 'reject', notes: reviewNotes || 'Rejected on review' }, {
+                                  onSuccess: () => toast.success('Change set rejected'), onError: (e: any) => toast.error(e.message),
+                                })}
+                              >Reject</GuardedButton>
+                              </>
                             )}
                           </TableCell>
                         </TableRow>

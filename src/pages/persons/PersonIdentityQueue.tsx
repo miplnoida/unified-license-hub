@@ -77,7 +77,11 @@ export default function PersonIdentityQueue() {
       setPartyId('');
       setReason('');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Linkage rejected');
+      // The server's refusal code for an ID that is not a person record is not shown raw.
+      const message = e instanceof Error ? e.message : 'Linkage rejected';
+      toast.error(message === 'PERSON_PARTY_REQUIRED'
+        ? 'No person record was found with that ID. Check the ID on the person profile and try again.'
+        : message);
     }
   };
 

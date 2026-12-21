@@ -419,6 +419,52 @@ export function useChangeSetMutations() {
   };
 }
 
+export interface ChangeSetReviewInfo {
+  conflicts: string[];
+  evidence: Array<{ id: string; path: string; file_name: string; created_at: string }>;
+}
+
+/** Supporting documents and ownership conflicts of one change set (server view check). */
+export function useChangeSetReviewInfo(changeSetId?: string | null) {
+  return useQuery({
+    queryKey: ['wave-b', 'change-set-review-info', changeSetId],
+    enabled: !!changeSetId,
+    queryFn: () => rpc<ChangeSetReviewInfo>('entity_change_set_review_info', { _change_set_id: changeSetId }),
+  });
+}
+
+export function useEntityRegisteredAddress(entityId?: string | null) {
+  return useQuery({
+    queryKey: ['wave-b', 'entity-registered-address', entityId],
+    enabled: !!entityId,
+    queryFn: () => rpc<{ address: string | null; valid_from?: string; source_change_set?: string | null; history?: number }>(
+      'entity_structure_registered_address', { _entity_id: entityId }),
+  });
+}
+
+/** Whether the signed-in user may propose a change for this institution (server answer). */
+export function useCanProposeEntityChange(entityId?: string | null) {
+  return useQuery({
+    queryKey: ['wave-b', 'entity-change-can-propose', entityId],
+    enabled: !!entityId,
+    queryFn: () => rpc<boolean>('entity_change_can_propose', { _entity_id: entityId }),
+  });
+}
+
+export function useProposeEntityChange() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: {
+      entityId: string; kind: string; details: Record<string, unknown>; summary: string;
+      evidence: Array<{ path: string; name: string }>; effectiveDate?: string | null; requestId?: string | null;
+    }) => rpc<{ change_set_id: string; change_set_number: string }>('entity_change_propose', {
+      _entity_id: v.entityId, _change_kind: v.kind, _details: v.details, _summary: v.summary,
+      _evidence: v.evidence, _effective_date: v.effectiveDate ?? null, _regulatory_request_id: v.requestId ?? null,
+    }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['wave-b'] }),
+  });
+}
+
 export function useRegulatoryRequests(entityId?: string | null) {
   return useQuery({
     queryKey: ['wave-b', 'regulatory-requests', entityId ?? 'all'],

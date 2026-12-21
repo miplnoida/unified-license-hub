@@ -1,3 +1,7 @@
+# Modules 01–03 Partial cases — 2026-12-21 (run 3)
+- [ ] Owner approved: add a Propose Change form (address / ownership, with evidence upload) on the institution structure page; staff review unchanged.
+- [ ] Complete Partial cases: T01-05-A, T02-01-C, T02-04-A, T02-05-C, T02-06-B, T03-02-A, T03-03-A, T03-04-B, T03-05-A, T03-05-C; fix bugs found; workbook v6.
+
 # Modules 02–03 run — 2026-12-21
 - [x] Module 02: 14 PASS / 4 Partial; Module 03: 7 PASS / 5 Partial / 1 Blocked / 5 Not tested. Workbook saved as `OLRAS_Master_Certification-E3_v4.xlsx`.
 - [x] Fixed and retested: removed user kept institution access (0153); Primary User change switched on by owner and approval fixed (0154, 0155); Ltd/Limited name matching (0156); supervisor approve button on matching cases; colleague's open request dead end; deactivated sign-in wording (unit test only).

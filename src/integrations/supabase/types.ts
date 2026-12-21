@@ -17114,6 +17114,42 @@ export type Database = {
           },
         ]
       }
+      entity_change_set_evidence: {
+        Row: {
+          change_set_id: string
+          created_at: string
+          file_name: string
+          id: string
+          storage_path: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          change_set_id: string
+          created_at?: string
+          file_name: string
+          id?: string
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          change_set_id?: string
+          created_at?: string
+          file_name?: string
+          id?: string
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entity_change_set_evidence_change_set_id_fkey"
+            columns: ["change_set_id"]
+            isOneToOne: false
+            referencedRelation: "entity_change_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       entity_change_sets: {
         Row: {
           application_id: string | null
@@ -65701,6 +65737,30 @@ export type Database = {
         }
         Returns: string
       }
+      entity_change_can_propose: {
+        Args: { _entity_id: string }
+        Returns: boolean
+      }
+      entity_change_evidence_can_read: {
+        Args: { _entity_id: string }
+        Returns: boolean
+      }
+      entity_change_propose: {
+        Args: {
+          _change_kind: string
+          _details: Json
+          _effective_date?: string
+          _entity_id: string
+          _evidence: Json
+          _regulatory_request_id?: string
+          _summary: string
+        }
+        Returns: Json
+      }
+      entity_change_resolve_owner_party: {
+        Args: { _create: boolean; _entity_id: string; _pv: Json }
+        Returns: string
+      }
       entity_change_set_create: {
         Args: {
           _application_id?: string
@@ -65713,6 +65773,10 @@ export type Database = {
           _source_submission_id?: string
           _summary?: string
         }
+        Returns: Json
+      }
+      entity_change_set_review_info: {
+        Args: { _change_set_id: string }
         Returns: Json
       }
       entity_change_set_transition: {
@@ -66038,6 +66102,10 @@ export type Database = {
       }
       entity_structure_overview: { Args: { _entity_id: string }; Returns: Json }
       entity_structure_ownership: {
+        Args: { _entity_id: string }
+        Returns: Json
+      }
+      entity_structure_registered_address: {
         Args: { _entity_id: string }
         Returns: Json
       }
@@ -69577,6 +69645,20 @@ export type Database = {
         }[]
       }
       os_name: { Args: Record<PropertyKey, never>; Returns: string }
+      ownership_change_conflicts: {
+        Args: {
+          _economic: number
+          _owned_party: string
+          _owner_party: string
+          _ownership_type: string
+          _voting: number
+        }
+        Returns: string[]
+      }
+      ownership_upstream_parties: {
+        Args: { _party_id: string }
+        Returns: string[]
+      }
       pass:
         | { Args: Record<PropertyKey, never>; Returns: string }
         | { Args: { "": string }; Returns: string }

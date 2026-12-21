@@ -23,6 +23,7 @@ import { usePpoc } from '@/contexts/PpocContext';
 import { formatDateOnly } from '@/lib/datetime';
 import { useAuth } from '@/contexts/AuthContext';
 import { AccessRequestsPanel } from '@/components/entity/AccessRequestsPanel';
+import { InstitutionChangesPanel } from '@/components/entity/InstitutionChangesPanel';
 
 interface SelfProfile {
   entity: { id: string; name: string; status: string | null; created_at: string; sector: string | null; sub_sector: string | null; lead_regulator: string | null } | null;
@@ -114,6 +115,7 @@ export default function MyInstitution() {
                     <TabsTrigger value="licences">Licences ({data.licences.length})</TabsTrigger>
                     <TabsTrigger value="persons">Key persons ({data.appointments.length})</TabsTrigger>
                     <TabsTrigger value="users">Authorised users ({data.members.length})</TabsTrigger>
+                    <TabsTrigger value="changes">Changes</TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="licences" className="mt-4">
@@ -200,6 +202,10 @@ export default function MyInstitution() {
                       </Table>
                     </CardContent></Card>
                     {entityId && <AccessRequestsPanel entityId={entityId} members={data.members} currentUserEmail={user?.email} />}
+                  </TabsContent>
+
+                  <TabsContent value="changes" className="mt-4">
+                    {entityId && <InstitutionChangesPanel entityId={entityId} entityName={data.entity.name} />}
                   </TabsContent>
                 </Tabs>
               </>
