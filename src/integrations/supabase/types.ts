@@ -68065,6 +68065,10 @@ export type Database = {
         }
         Returns: Json
       }
+      license_lifecycle_action_require_authority: {
+        Args: { _action_key: string }
+        Returns: undefined
+      }
       license_lifecycle_available_actions: {
         Args: { _license_id: string }
         Returns: Json

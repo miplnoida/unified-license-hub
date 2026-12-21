@@ -1054,3 +1054,15 @@ Totals unchanged: 88 PASS / 34 Partial / 7 Blocked / 216 Not tested / 24 Frozen 
 - T04-06-A/B (rejection, withdrawal) and T01-03-B run as supporting evidence only; new defects D-ISO-20, D-ISO-21, D-ISO-22. Evidence `results/ev-e4-39-isolated/batch-b-continued.md`.
 - Next runnable case: T01-05-B.
 
+
+## Modules 06 and 07 Partial cases - 21 Dec 2026, 06:27-06:40 UTC (no status change)
+
+Session: requester's own account only (pre-licence applicant, no staff role, not a registered QA identity). Selecting a QA account was refused again (workspace owner/admin only). No record created or changed; no email, no payment.
+
+- **DEF-E3-74 fixed and retested on the live backend (change 0132).** Reproduced first: a signed-in caller with no licensing right calling the licence step on LIC-2026-000168 received `INVALID_FROM_STATE` (400) for BEGIN_SUSPENSION, SUSPEND, REINSTATE, BEGIN_REINSTATEMENT, START_RENEWAL and APPROVE_RENEWAL. After the change the same six calls return 403 `permission denied: license_management.<right>`; signed-out stays 401. Licence re-read unchanged (active, last updated 2026-12-01 08:53). Rule test `src/test/licenceStepAuthorityFirst.test.ts` (3) plus 24 existing licence lifecycle tests pass. The corrective-action step named in the same defect already checks authority first (read of the live function); not changed.
+- T06-06-B stays **Partial**: authority-first refusal now demonstrated for a no-role caller; the analyst persona and a refusal audit entry were not checked (no QA session; a refused step writes no audit row).
+- T06-08-C stays **Partial**: read-only reconciliation of LAP-2026-00001 - status determined, outcome dismissed with rationale, decision link 67d8dfea set, audit rows lodge / acknowledge / determine by two different officers. No notification was queued for the determination. Reload and second sign-in not possible.
+- T06-06-A stays **Partial**: read-only - suspension and reinstatement audit trail complete, every step by one officer (DEF-E3-70, owner decision); no notice queued for the institution on suspension or reinstatement; a future effective date is recorded but the status changes immediately (DEF-E3-71, still present in the live function).
+- T06-01-A stays **Partial**: the only QA-B1 service is inactive with no lifecycle stage or fee; needs set-up plus Primary User, officer, approver and Finance sessions.
+- T07-03-A / C stay **Partial**: UAR-2026-7254A7BA is WITHDRAWN with no reviewer or decider; needs staff sessions. T07-03-B and T07-07-B: only the held S16 portion remains. T07-05-A: no obligation exists for the QA institution.
+- Totals unchanged: 88 PASS / 36 Partial / 7 Blocked / 214 Not tested / 24 Frozen (369).

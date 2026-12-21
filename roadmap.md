@@ -1,5 +1,10 @@
 # Roadmap
 
+## Modules 06–07 Partial cases — 2026-12-21
+- [x] Nine Partial cases reviewed; DEF-E3-74 (licence step checked state before authority) fixed on the live backend (change 0132), retested with a no-role caller, rule test added. No case status upgraded.
+- [ ] Completing the nine cases waits on separate QA-B1 sessions (officer, approver, Finance, institution Primary User): QA account selection is refused unless a workspace owner/admin sends the request. S16 portions (T07-03-B, T07-07-B) wait on their separate approval.
+- [ ] Owner decisions outstanding: DEF-E3-70 (independent decision-maker for suspension), DEF-E3-71 (future effective date), institution notices for suspension, reinstatement and appeal determination.
+
 ## Modules 01–03 certification — 2026-12-21
 - [x] Review all 54 original cases; retain 13 historical PASS, 6 Partial and 35 Not tested without upgrades.
 - [x] Execute 13 safe supporting browser checks and 116 focused automated regressions; all passed. Lint baseline failed (76 file/rule entries); no app changes.

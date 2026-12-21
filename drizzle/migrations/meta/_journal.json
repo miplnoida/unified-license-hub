@@ -925,6 +925,13 @@
       "when": 1797594012281,
       "tag": "0131_security_export_log_and_reference_read_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1797834700833,
+      "tag": "0132_licence_step_authority_before_state",
+      "breakpoints": true
     }
   ]
 }
