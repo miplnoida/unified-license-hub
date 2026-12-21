@@ -5,9 +5,13 @@
 - [x] Run 2 with the supplied certification accounts (shared certification password secret; all QA-registered, 0 notifications): T06-06-B and T07-03-C now PASS; T06-08-C, T07-03-A, T07-05-A narrowed to one gap each. DEF-E3-87 (institution name shown as "Entity") fixed and retested. Evidence in the functional tracker.
 - [x] Run 3: T07-05-A now PASS; T06-06-A re-run with officer and supervisor as separate people (licence Active again); DEF-E3-88 (raw error on licence action form) fixed.
 - [x] Owner decision 2026-12-21: one officer may do every suspension/reinstatement step; DEF-E3-70 closed as accepted, no change built.
-- [ ] Five owner questions open: future-dated suspension, institution notices, linking account creation to approved add-user requests, S16 access tests, where renewal may be set up. Build each rule only after its answer.
-- [ ] T06-01-A renewal: needs an active QA-B1 renewal service with a fee and a Primary User sign-in for the QA institution. T06-06-A: waits on DEF-E3-70 / DEF-E3-71. S16 portions (T07-03-B, T07-07-B) wait on their separate approval.
-- [ ] Owner decisions outstanding: DEF-E3-71, institution notices (suspension, reinstatement, appeal determination, access-request decision), DEF-E3-86 (approved add-user request never closed when the account is created; approved role not carried over).
+- [ ] DEF-E3-71, owner decision 2026-12-21: a future-dated suspension keeps the licence Active, planned suspension visible, until the date. Build, test and retest on LIC-2026-000168.
+- [ ] Institution notices, owner decision 2026-12-21: in-app and email notice on suspension, reinstatement, appeal determination and portal-user request decision. Build after the future-date rule; verify by queue and in-app list only, no real email.
+- [ ] DEF-E3-86, owner decision 2026-12-21: creating the account in Web Users completes the approved add-user request and applies the requested role. Build after the notices; retest with UAR-2026-5F235663.
+- [ ] S16 access tests approved by owner 2026-12-21 for certification institutions only: check ended, expired and future-dated portal access is refused (T07-03-B, T07-07-B); restore any access changed.
+- [ ] One owner question open: where renewal may be set up. Build each rule only after its answer.
+- [ ] T06-01-A renewal: needs an active QA-B1 renewal service with a fee and a Primary User sign-in for the QA institution. T06-06-A: waits on DEF-E3-70 / DEF-E3-71. 
+- [ ] Owner decisions outstanding: DEF-E3-86 (approved add-user request never closed when the account is created; approved role not carried over).
 - [ ] UAR-2026-5F235663 (Coral Harbour, add Marcia Baptiste as Viewer) is left at "Approved – account to be created"; no account exists. Owner to say whether to create or leave it.
 
 ## Modules 01–03 certification — 2026-12-21

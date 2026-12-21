@@ -1094,3 +1094,4 @@ Same certification accounts; 0 notifications queued by this run.
 - Data note: on LM-2026-000155 the "Submitted by (name)" of the representation holds the notice subject text (test entry error).
 - Totals after this run: 91 PASS of 369 (06: 8 PASS / 3 Partial; 07: 10 PASS / 3 Partial).
 - Owner decision 2026-12-21 07:10 UTC: one authorised officer may perform every suspension and reinstatement step. DEF-E3-70 closed as accepted behaviour. T06-06-A remaining gaps: DEF-E3-71 and the institution notice.
+- Owner decisions 2026-12-21 07:10-07:11 UTC: future-dated suspension keeps the licence Active until the date (DEF-E3-71 to build); institution notices in-app and email for suspension, reinstatement, appeal determination and portal-user request decision; account creation completes an approved add-user request with the requested role (DEF-E3-86 to build); S16 ended / expired / future-dated access tests approved on certification institutions only.
