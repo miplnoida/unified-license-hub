@@ -345,6 +345,19 @@ export async function handler(req: Request): Promise<Response> {
         });
       }
 
+      // A post-licensing decision (renewal, variation, notification...) updates an existing
+      // licence inside the approval itself. No licence is issued, so the initial-licence
+      // provisioning step is never run or queued for it.
+      if (finalResult.post_license === true) {
+        const { effect, effect_plan, ...decision } = finalResult as Record<string, any>;
+        return jsonResponse(req, 200, {
+          success: true,
+          ...decision,
+          effect_kind: effect?.effect_kind ?? effect_plan?.effect_kind ?? null,
+          message: "Request approved. The licence record has been updated.",
+        });
+      }
+
       // Approval is now committed in DB. Run post-approval provisioning (certificate,
       // supervisory profile, Primary User status). No portal user is created here.
       // Bounded wait: a slow provisioning step must never leave the browser

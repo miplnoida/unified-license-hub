@@ -15,6 +15,7 @@ import { applicationDraftSave } from '@/lib/applicationGovernedOps';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
+import { isReviewConfirmed } from '@/lib/applicationPaymentStep';
 import { useReviewSettings } from '@/hooks/useReviewSettings';
 import { AttachmentList } from '@/components/shared/AttachmentList';
 import { ApplicantFormRequirementsPanel } from '@/components/applications/ApplicantFormRequirementsPanel';
@@ -560,6 +561,10 @@ export default function ApplicationForms() {
                   }}
                   mode={reviewSettings?.review_mode || 'readonly'}
                   loading={submitting}
+                  {...(isReviewConfirmed({ draft: appData?.data, paymentMade: false })
+                    // Declaration is asked once per application: already accepted, so only shown as accepted.
+                    ? { acknowledged: true, acknowledgedAt: appData?.data?.review_confirmed_at || null, proceedLabel: 'Submit Application', policyConsent: false as const }
+                    : {})}
                   onAcknowledge={handleSubmitApplication}
                   onEdit={(idx) => {
                     const tmpl = matchedTemplates[idx];

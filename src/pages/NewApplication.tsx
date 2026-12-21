@@ -2088,6 +2088,10 @@ function NewApplicationWizard() {
                   formProgressMap={buildReviewProgressMap()}
                   versionIdByTemplate={assignedVersionByTemplate}
                   mode={reviewSettings?.review_mode || 'editable'}
+                  {...(reviewConfirmed
+                    // Declaration is asked once per application: already accepted, so only shown as accepted.
+                    ? { acknowledged: true, acknowledgedAt: reviewRecord.review_confirmed_at || null, proceedLabel: 'Close review', policyConsent: false as const }
+                    : {})}
                   onAcknowledge={() => setShowInlineReview(false)}
                   onEdit={(idx) => {
                     const tmpl = reviewTemplates[idx];

@@ -41,6 +41,7 @@ import { SubmittedForms } from '@/components/applications/SubmittedForms';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
+import { isReviewConfirmed } from '@/lib/applicationPaymentStep';
 import { ApplicationSubmissionAction } from '@/components/applications/ApplicationSubmissionAction';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
@@ -1648,6 +1649,10 @@ export default function ApplicationDetail() {
                         originalFormsData={hasRenewalDiff ? originalFormsData : undefined}
                         mode="readonly"
                         loading={processing}
+                        {...(isReviewConfirmed({ draft: appData, paymentMade: paymentComplete })
+                          // Declaration is asked once per application: already accepted, so only shown as accepted.
+                          ? { acknowledged: true, acknowledgedAt: appData?.review_confirmed_at || null, proceedLabel: 'Submit Application', policyConsent: false as const }
+                          : {})}
                         onAcknowledge={async () => { setShowReview(false); await handleSubmit(); }}
                       />
                     </DialogContent>

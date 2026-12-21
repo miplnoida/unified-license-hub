@@ -10,7 +10,11 @@
 - [x] DEF-E3-86 built (change 0133, create-web-user): account creation completes the approved add-user request with the requested role. Retested with UAR-2026-5F235663; T07-03-A PASS. T06-08-C PASS with LAP-2026-00002.
 - [x] S16 access tests run on Coral Harbour; access restored. Selector fault fixed.
 - [x] Finding S17 item 1 approved and applied (0136): internal standing required for returns staff fallback and membership read/manage policies. Primary/Secondary own summary succeeds, never-member summary refused and other-member rows hidden; revoked Secondary summary refused; Returns Officer summary succeeds. No records or role grants changed. Wider item 2 unchanged; full fresh S16 date-boundary rerun still outstanding, so T07-03-B and T07-07-B remain Partial.
-- [ ] T06-01-A renewal: set up a renewal service, form, fee and workflow under QA-B1 only, reset the QA institution's Primary User sign-in, then run Primary User request, payment, Finance verification and approval.
+- [x] Run 5: T06-01-A, T07-03-B and T07-07-B now PASS (97 of 369). Renewal run twice on LIC-2026-000168 under QA-B1 (APP-2026-002053, APP-2026-002054); fixes DEF-E3-90 (0137), DEF-E3-91 (0138, perform-workflow-action, approver message), DEF-E3-93, DEF-E3-94, DEF-E3-95.
+- [ ] DEF-E3-89: post-licence final approval refused for every service except the QA-B1 renewal test service - waits on the owner's answer (make completed forms count for all).
+- [ ] DEF-E3-92: 11 licences record the applicant instead of the institution as holder, so their renewals are refused - waits on the owner's answer; only LIC-2026-000168 corrected.
+- [ ] DEF-E3-98: post-licence requests that change institution details cannot complete final approval - waits on an owner decision about the approver's permissions. DEF-E3-96 and DEF-E3-97 (template actions, wording) open, low.
+- [ ] DEF-E3-95 form delete change not yet exercised in the browser.
 - [ ] Known limit: a due planned suspension is applied by the daily check; the on-action application is undone if the officer's action is refused in the same step.
 
 ## Modules 01–03 certification — 2026-12-21

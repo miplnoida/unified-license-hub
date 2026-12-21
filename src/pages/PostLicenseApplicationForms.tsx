@@ -23,6 +23,7 @@ import { AttachmentList } from '@/components/shared/AttachmentList';
 import { ApplicantFormRequirementsPanel } from '@/components/applications/ApplicantFormRequirementsPanel';
 import { LicenseePaymentPanel } from '@/components/applications/LicenseePaymentPanel';
 import { resolveApplicationFeeBreakdown } from '@/lib/applicationFeeBreakdown';
+import { fetchFeeAssessmentPreview, fetchFeeAssessmentState, num } from '@/lib/fees/assessmentClient';
 import {
   ArrowLeft, CheckCircle2, FileText, Loader2,
   ClipboardList, Clock, PlayCircle, Send,
@@ -337,10 +338,19 @@ export default function PostLicenseApplicationForms() {
           // The server's payment summary: an offline declaration with proof also allows submission.
           (supabase as any).rpc('payment_state', { _application_id: applicationId }),
         ]);
+        const assessment = await fetchFeeAssessmentState(applicationId);
+        const serverFeeDue = assessment.found
+          ? num(assessment.outstanding)
+          : num((await fetchFeeAssessmentPreview(applicationId))?.assessed_total);
 
         if (cancelled) return;
 
-        const totalDue = resolvedFees.reduce((sum, fee) => sum + Number(fee.amount || 0), 0);
+        // The server's fee is the amount of record: the screen's own breakdown can miss a fee
+        // (for example a renewal-type fee on a renewal service), and must never unlock Submit.
+        const totalDue = Math.max(
+          resolvedFees.reduce((sum, fee) => sum + Number(fee.amount || 0), 0),
+          serverFeeDue,
+        );
         const hasSuccessfulPayment = (payRes.data || []).some((payment: any) =>
           ['success', 'paid', 'completed'].includes(String(payment?.status || '').toLowerCase()),
         );
@@ -349,6 +359,9 @@ export default function PostLicenseApplicationForms() {
 
         setPaymentReady(totalDue <= 0 || hasSuccessfulPayment || submissionEligible);
         setPaymentMade(hasSuccessfulPayment || paymentAlreadyMade(stateRes?.data));
+      } catch {
+        // A fee that could not be read is never treated as nothing to pay.
+        if (!cancelled) setPaymentReady(false);
       } finally {
         if (!cancelled) setPaymentChecking(false);
       }

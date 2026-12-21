@@ -960,6 +960,20 @@
       "when": 1797838734057,
       "tag": "0136_s17_internal_staff_returns_and_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1797841346994,
+      "tag": "0137_governed_approval_acts_as_approver",
+      "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "7",
+      "when": 1797841890247,
+      "tag": "0138_provisioning_queue_initial_licence_only",
+      "breakpoints": true
     }
   ]
 }

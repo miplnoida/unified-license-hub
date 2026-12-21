@@ -297,6 +297,8 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
     primary_user_required?: boolean;
     licensee_id?: string | null;
     provisioning_warning?: string | null;
+    /** Renewal or other post-licence request: an existing licence was updated, none was issued. */
+    post_license?: boolean;
   } | null>(null);
 
   // Module access never identifies the staff audience. Actions remain governed
@@ -653,10 +655,12 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-green-600" />
-              Application Approved
+              {approvalResult?.post_license ? 'Request Approved' : 'Application Approved'}
             </DialogTitle>
             <DialogDescription>
-              The license has been generated.
+              {approvalResult?.post_license
+                ? 'The licence record has been updated.'
+                : 'The license has been generated.'}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
@@ -961,6 +965,7 @@ function WorkflowPanelContent({ applicationId, workflowId, applicationStatus, on
           primary_user_required: data.primary_user_required === true,
           licensee_id: data.licensee_id ?? null,
           provisioning_warning: data.provisioning_warning ?? null,
+          post_license: data.post_license === true,
         });
         toast.success(data.message || `Application approved! License: ${data.license_number || ''}`.trim());
       } else {

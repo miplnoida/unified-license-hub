@@ -1013,15 +1013,22 @@ export function useDeleteFormTemplate() {
       ];
       for (const { table, col } of cleanups) {
         const { error: cErr } = await supabase.from(table as any).delete().eq(col, id);
-        if (cErr && cErr.code !== '42P01') {
-          // Ignore "table does not exist"; surface anything else
+        // Ignore "table does not exist". "Not allowed to clear this table" (42501) is not a
+        // failure either: if rows there still use the form, the delete below is refused by
+        // the database, which is the correct outcome. Anything else is surfaced.
+        if (cErr && cErr.code !== '42P01' && cErr.code !== '42501') {
           throw new Error(`${table}: ${cErr.message}`);
         }
       }
       // registration_form_configs has ON DELETE SET NULL — safe to leave.
       // form_versions / form_field_dependencies cascade automatically.
       const { error } = await supabase.from('form_templates').delete().eq('id', id);
-      if (error) throw error;
+      if (error) {
+        if (error.code === '23503') {
+          throw new Error('This form is still used by other records, such as a return or submitted answers, and cannot be deleted. Archive it instead.');
+        }
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['form_templates'] });
