@@ -1,9 +1,15 @@
 # Roadmap
 
+## Modules 01–03 certification — 2026-12-21
+- [x] Review all 54 original cases; retain 13 historical PASS, 6 Partial and 35 Not tested without upgrades.
+- [x] Execute 13 safe supporting browser checks and 116 focused automated regressions; all passed. Lint baseline failed (76 file/rule entries); no app changes.
+- [x] Deliver row-by-row status workbook with preserved acceptance criteria, supporting checks and outstanding work. Not final certification.
+- [ ] Full 41 outstanding cases and fresh end-to-end retest of 13 historical PASS held pending user choice of QA-B1 shared scope or isolated QA project; separate role sessions and synthetic records required.
+
 ## Emerald Isle AML/CFT records — 2026-12-18
 - [x] Read company data and check the published-site assessment form; existing perimeter applies, no assessments or official risk state.
-- [ ] BLOCKED: governed website creation returned programme_not_in_effective_policy (FSRA-AML-CFT-POLICY 1.0 binds another programme). Needs separate owner approval for a targeted correction; no records created.
-- [ ] Assessment calculation/review/publication and follow-up wait on the creation blocker; general Risk rating is separate and no invented official score was entered.
+- [x] STOPPED by owner: Leave AML/CFT unchanged. Governed creation refused programme_not_in_effective_policy; no records created and no correction authorized.
+- [x] Assessment calculation/review/publication and follow-up not performed; task closed unchanged by owner instruction. General Risk rating stays separate; no invented official score entered.
 - [x] Published-site Entity 360 AML panel, general Risk rating and All AML/CFT work search verified empty. Read-back confirms zero assessments/risk states and unchanged perimeter; private inventory 10-aml-record-preparation.md saved.
 
 ## Aisha presentation email replacement — 2026-12-18
