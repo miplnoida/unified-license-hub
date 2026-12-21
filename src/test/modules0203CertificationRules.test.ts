@@ -47,4 +47,26 @@ describe('Modules 02–03 certification rules', () => {
     const page = src('pages/NewPostLicenseApplication.tsx');
     expect(page).toMatch(/Another user of your institution already has an open request/);
   });
+
+  it('limits institution structure and request access to a current own-institution membership', () => {
+    const m = sql('0157_institution_users_own_structure_and_requests.sql');
+    expect(m).toMatch(/public\.sec_is_internal_user\(v_uid\)[\s\S]*public\.entity_membership_current\(m\.status, m\.effective_from, m\.effective_to\)/);
+    expect(m).toMatch(/public\.sec_is_internal_user\(auth\.uid\(\)\)[\s\S]*public\.wb_membership_capability/);
+    expect(m).toMatch(/'regulator_id', public\.entity_reporting_regulator\(_entity_id\)::text/);
+    expect(m).toMatch(/ALTER POLICY "regulatory requests readable"[\s\S]*public\.wb_entity_member\(entity_id\)/);
+  });
+
+  it('requires submission and review before a regulatory request can be approved', () => {
+    const m = sql('0158_regulatory_request_workflow_state_order.sql');
+    expect(m).toContain('Only submitted requests can be reviewed');
+    expect(m).toContain('Only requests under review can be approved');
+    expect(m).toContain('Only approved requests can be closed');
+  });
+
+  it('updates a matching display name after a legal-name change without replacing a trading name', () => {
+    const m = sql('0159_legal_name_change_updates_matching_display_name.sql');
+    expect(m).toMatch(/BEFORE UPDATE OF legal_name ON public\.organizations/);
+    expect(m).toMatch(/OLD\.display_name IS NULL OR OLD\.display_name = OLD\.legal_name/);
+    expect(m).toMatch(/NEW\.display_name := NEW\.legal_name/);
+  });
 });

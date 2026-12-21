@@ -1100,6 +1100,27 @@
       "when": 1797852273602,
       "tag": "0156_entity_matching_ignores_company_form_words",
       "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1797852273603,
+      "tag": "0157_institution_users_own_structure_and_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 158,
+      "version": "7",
+      "when": 1797852273604,
+      "tag": "0158_regulatory_request_workflow_state_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 159,
+      "version": "7",
+      "when": 1797852273605,
+      "tag": "0159_legal_name_change_updates_matching_display_name",
+      "breakpoints": true
     }
   ]
 }

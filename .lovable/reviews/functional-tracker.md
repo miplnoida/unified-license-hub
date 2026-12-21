@@ -1239,3 +1239,21 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 **Records left:** UAR-2026-D4B76047, -89F699AB, -368F6163, -936A721B, -3CABDE55 approved; -05F3500B rejected. kareem.joseph@ and renee.alcindor@qa.olras.invalid kept, no institution. QA institution Primary User unchanged (qa-e3-primary). APP-2026-002057 cancelled. ERC-20261221-48055 resolved to existing; ERC-20261221-48052 open. One data correction: leftover link of the earlier-removed test account ended with the 0153 routine. Emails sent: 0.
 
 **Undo files:** `.lovable/reviews/licensing/rollback-0153…`, `-0154…`, `-0155…`, `-0156…`. Tests: `src/test/modules0203CertificationRules.test.ts` (6) pass; build OK.
+
+## Module 03 access fix run — 21 Dec 2026 10:41–10:52 UTC (shared service, QA-B1 scope, QA accounts)
+
+**Owner decision:** institution users read structure records and start regulatory requests only for their own institution; staff unchanged.
+
+**Status changes (workbook v5):** Module 03 now 11 PASS / 5 Partial / 0 Blocked / 2 Not tested (Modules 01, 02 unchanged; workbook total 114 PASS).
+- Newly PASS: T03-03-B, T03-03-C, T03-05-B, T03-06-B. Blocked -> Partial: T03-03-A. Not tested -> Partial: T03-05-A, T03-05-C.
+- Still open: T03-03-A (address change with evidence not run; legal name/ownership change was), T03-05-A/C (indirect, multi-level ownership and conflicts), T03-04-A/B/C, T03-02-A.
+
+**Defects fixed:** DEF-E3-105 and DEF-E3-106 (0157), DEF-E3-110 request approvable while draft (0158), DEF-E3-111 stale display name after legal-name change (0159).
+
+**Evidence:** other institution's Primary User and applicant 403 on overview, ownership, appointments, relationships, change sets, request start, change-set create; signed-out 401; QA Primary User and Super Admin 200. RR-2026-303311 draft review/approve refused, then submit -> review -> approve. ECS-2026-293368 applied (name + 60% owner); ECS-2026-515339 (150%) refused on apply and rejected. Structure screen checked. 37 focused tests pass; build OK.
+
+**Limits:** change sets were proposed and decided through the governed server commands from signed-in QA sessions - no screen exists to compose a change set; staff steps used the Super Admin QA account. RR-2026-473489 was approved from draft before 0158 and then closed.
+
+**Records left:** QA institution renamed "QA-E3 Registration Applicant Limited"; person record Anselm Joseph (60% owner); RR-2026-473489 closed, RR-2026-303311 approved; ECS-2026-293368 applied, ECS-2026-515339 rejected. Emails sent: 0.
+
+**Undo files:** `.lovable/reviews/licensing/rollback-0157…`, `-0158…`, `-0159…`.

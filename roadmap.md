@@ -2,8 +2,8 @@
 - [x] Module 02: 14 PASS / 4 Partial; Module 03: 7 PASS / 5 Partial / 1 Blocked / 5 Not tested. Workbook saved as `OLRAS_Master_Certification-E3_v4.xlsx`.
 - [x] Fixed and retested: removed user kept institution access (0153); Primary User change switched on by owner and approval fixed (0154, 0155); Ltd/Limited name matching (0156); supervisor approve button on matching cases; colleague's open request dead end; deactivated sign-in wording (unit test only).
 - [x] Owner decision: institution roles limit returns only; any approved user may start licence requests.
-- [ ] DEF-E3-105 waits on the owner: institution users can read another institution's structure record. DEF-E3-106 (start regulatory request fails) is held behind it; T03-03, T03-05, T03-06-B depend on both.
-- [ ] Still open: T02-01-C fresh registration with code; T02-04-A return submission refused by role; T02-05-C needs sign-in for a holder of the QA-E4 role; T02-06-B lockout and expired link; T03-02-A identifier match; T03-04 persons (no create screen found).
+- [x] DEF-E3-105/106 fixed after owner decision (0157: own institution only; request start works); DEF-E3-110 (0158 request state order) and DEF-E3-111 (0159 display name) fixed. Module 03 now 11 PASS / 5 Partial / 2 Not tested; workbook v5 saved.
+- [ ] Still open: T02-01-C fresh registration with code; T02-04-A return submission refused by role; T02-05-C needs sign-in for a holder of the QA-E4 role; T02-06-B lockout and expired link; T03-02-A identifier match; T03-03-A address change with evidence; T03-04 persons (no create screen found); T03-05-A/C indirect ownership and conflicts (no screen to compose a change set).
 - [ ] Low, open: DEF-E3-107 (former users still see applications they filed - owner decision), DEF-E3-108, DEF-E3-109; matching case ERC-20261221-48052 left open.
 
 # Modules 01–03 report follow-up — 2026-12-21
