@@ -20,6 +20,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { EntityCalendarRow, FilingDetail } from '@/hooks/useWaveC';
 import { resolveMembershipCapabilities } from '@/lib/returns/membershipCapabilities';
+import { resolveInstitutionName } from '@/lib/returns/institutionName';
 
 const db = () => supabase as unknown as {
   from: (table: string) => any;
@@ -94,7 +95,12 @@ export function useMyApprovedMemberships() {
           return {
             membership_id: row.id,
             entity_id: row.entity_id,
-            entity_name: row.licensees?.name ?? 'Entity',
+            // The register name is not readable by every approved member; the
+            // member-only institution profile answers it then.
+            entity_name: await resolveInstitutionName(row.licensees?.name, async () => {
+              const profile = await rpc<{ entity?: { name?: string | null } } | null>('entity_self_profile', { _entity_id: row.entity_id });
+              return profile?.entity?.name;
+            }),
             role_id: role.id,
             role_key: role.key,
             role_label: role.label,
