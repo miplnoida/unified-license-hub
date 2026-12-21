@@ -1093,3 +1093,4 @@ Same certification accounts; 0 notifications queued by this run.
 - **New DEF-E3-88 - fixed.** Typing text into the optional "Correspondence thread" box of a licence action showed a raw database message; a plain message is now shown. Screen retest not done (unit of wording only).
 - Data note: on LM-2026-000155 the "Submitted by (name)" of the representation holds the notice subject text (test entry error).
 - Totals after this run: 91 PASS of 369 (06: 8 PASS / 3 Partial; 07: 10 PASS / 3 Partial).
+- Owner decision 2026-12-21 07:10 UTC: one authorised officer may perform every suspension and reinstatement step. DEF-E3-70 closed as accepted behaviour. T06-06-A remaining gaps: DEF-E3-71 and the institution notice.
