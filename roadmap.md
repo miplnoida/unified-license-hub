@@ -4,7 +4,8 @@
 - [x] Review all 54 original cases; retain 13 historical PASS, 6 Partial and 35 Not tested without upgrades.
 - [x] Execute 13 safe supporting browser checks and 116 focused automated regressions; all passed. Lint baseline failed (76 file/rule entries); no app changes.
 - [x] Deliver row-by-row status workbook with preserved acceptance criteria, supporting checks and outstanding work. Not final certification.
-- [ ] Full 41 outstanding cases and fresh end-to-end retest of 13 historical PASS held pending user choice of QA-B1 shared scope or isolated QA project; separate role sessions and synthetic records required.
+- [x] Owner chose an isolated QA project on 2026-12-21; no record-changing tests on the shared live service.
+- [ ] Full 41 outstanding cases and fresh end-to-end retest of 13 historical PASS wait on the isolated QA project's exact name/link and confirmed separate data, accounts, storage and notification destinations. Accessible-project search/list found no OLRAS QA project; testing must run from that project's chat.
 
 ## Emerald Isle AML/CFT records — 2026-12-18
 - [x] Read company data and check the published-site assessment form; existing perimeter applies, no assessments or official risk state.
