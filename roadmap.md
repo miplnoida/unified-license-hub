@@ -9,8 +9,8 @@
 - [ ] Institution notices, owner decision 2026-12-21: in-app and email notice on suspension, reinstatement, appeal determination and portal-user request decision. Build after the future-date rule; verify by queue and in-app list only, no real email.
 - [ ] DEF-E3-86, owner decision 2026-12-21: creating the account in Web Users completes the approved add-user request and applies the requested role. Build after the notices; retest with UAR-2026-5F235663.
 - [ ] S16 access tests approved by owner 2026-12-21 for certification institutions only: check ended, expired and future-dated portal access is refused (T07-03-B, T07-07-B); restore any access changed.
-- [ ] One owner question open: where renewal may be set up. Build each rule only after its answer.
-- [ ] T06-01-A renewal: needs an active QA-B1 renewal service with a fee and a Primary User sign-in for the QA institution. T06-06-A: waits on DEF-E3-70 / DEF-E3-71. 
+- [ ] T06-01-A renewal, owner decision 2026-12-21: set up a renewal service, form, fee and workflow under QA-B1 only, reset the QA institution's Primary User sign-in, then run Primary User request, payment, Finance verification and approval.
+- [ ] T06-06-A: retest after the future-date rule and notices are built.
 - [ ] Owner decisions outstanding: DEF-E3-86 (approved add-user request never closed when the account is created; approved role not carried over).
 - [ ] UAR-2026-5F235663 (Coral Harbour, add Marcia Baptiste as Viewer) is left at "Approved – account to be created"; no account exists. Owner to say whether to create or leave it.
 
