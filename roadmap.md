@@ -2,9 +2,9 @@
 
 ## Modules 06–07 Partial cases — 2026-12-21
 - [x] Nine Partial cases reviewed; DEF-E3-74 fixed (change 0132) and retested with real officer accounts.
-- [x] Run 2 with the supplied certification accounts (shared certification password secret; all QA-registered, 0 notifications): T06-06-B and T07-03-C now PASS; T06-08-C, T07-03-A, T07-05-A narrowed to one gap each. DEF-E3-82 (institution name shown as "Entity") fixed and retested. Evidence in the functional tracker.
+- [x] Run 2 with the supplied certification accounts (shared certification password secret; all QA-registered, 0 notifications): T06-06-B and T07-03-C now PASS; T06-08-C, T07-03-A, T07-05-A narrowed to one gap each. DEF-E3-87 (institution name shown as "Entity") fixed and retested. Evidence in the functional tracker.
 - [ ] T06-01-A renewal: needs an active QA-B1 renewal service with a fee and a Primary User sign-in for the QA institution. T06-06-A: waits on DEF-E3-70 / DEF-E3-71. S16 portions (T07-03-B, T07-07-B) wait on their separate approval.
-- [ ] Owner decisions outstanding: DEF-E3-70, DEF-E3-71, institution notices (suspension, reinstatement, appeal determination, access-request decision), DEF-E3-81 (approved add-user request never closed when the account is created; approved role not carried over).
+- [ ] Owner decisions outstanding: DEF-E3-70, DEF-E3-71, institution notices (suspension, reinstatement, appeal determination, access-request decision), DEF-E3-86 (approved add-user request never closed when the account is created; approved role not carried over).
 - [ ] UAR-2026-5F235663 (Coral Harbour, add Marcia Baptiste as Viewer) is left at "Approved – account to be created"; no account exists. Owner to say whether to create or leave it.
 
 ## Modules 01–03 certification — 2026-12-21
