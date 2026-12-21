@@ -1,6 +1,12 @@
 # Modules 01–03 Partial cases — 2026-12-21 (run 3)
-- [ ] Owner approved: add a Propose Change form (address / ownership, with evidence upload) on the institution structure page; staff review unchanged.
-- [ ] Complete Partial cases: T01-05-A, T02-01-C, T02-04-A, T02-05-C, T02-06-B, T03-02-A, T03-03-A, T03-04-B, T03-05-A, T03-05-C; fix bugs found; workbook v6.
+- [x] Propose a change form (address / ownership, with supporting document) on My Institution → Changes and the staff structure page (0160, 0161); staff review unchanged.
+- [x] Module 01: 14 PASS / 1 Partial / 3 Not tested; Module 02: 17 PASS / 1 Partial; Module 03: 18 PASS. Workbook `OLRAS_Master_Certification-E3_v6.xlsx`.
+- [x] Fixed and retested: DEF-E3-112 to DEF-E3-119 (0162: registration records readable only with the registration permission - owner approved).
+- [ ] T01-05-A: automatic escalation needs 20 working hours to elapse; recheck APP-2026-002056 path after that time, or owner approves a shorter QA-B1 time limit.
+- [ ] T02-06-B: second use and expiry of a genuine emailed reset link needs an owner-approved test mailbox; lockout after wrong passwords (DEF-E3-122) is an owner decision.
+- [ ] T01-04-A/B/C: policy governance not tested - AML/CFT frozen by owner.
+- [ ] Owner decision DEF-E3-121: which staff roles may review institution changes (today Super Admin only); whether a change linked to a regulatory request may be approved by its proposer.
+- [ ] Low, open: DEF-E3-120 (no candidate offered in Identity Resolution Queue), DEF-E3-123 (labels, City/Town check, Read Only person page stays loading).
 
 # Modules 02–03 run — 2026-12-21
 - [x] Module 02: 14 PASS / 4 Partial; Module 03: 7 PASS / 5 Partial / 1 Blocked / 5 Not tested. Workbook saved as `OLRAS_Master_Certification-E3_v4.xlsx`.
@@ -16,6 +22,8 @@
 - [ ] Modules01–03 not fully certified:22 PASS /4 Partial /28 Not tested. Policy governance classification (AML frozen);32 cases still outstanding, including identity/registration positive journeys, session boundaries, ownership/party changes and automatic escalation.
 
 # Roadmap
+
+- [ ] DEF-E3-119: limit registration reading to staff holding the registration permission (owner approved 2026-12-21), retest T02-05-C
 
 ## Fit & Proper (Module 05) isolated run — 2026-12-21
 - [x] Email/outside-service safety proven in this draft (declaration notices suppressed as QA addresses).

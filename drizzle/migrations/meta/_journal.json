@@ -1135,6 +1135,13 @@
       "when": 1797852273607,
       "tag": "0161_change_evidence_read_check",
       "breakpoints": true
+    },
+    {
+      "idx": 162,
+      "version": "7",
+      "when": 1797853664631,
+      "tag": "0162_registrations_read_requires_registration_permission",
+      "breakpoints": true
     }
   ]
 }

@@ -1257,3 +1257,22 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 **Records left:** QA institution renamed "QA-E3 Registration Applicant Limited"; person record Anselm Joseph (60% owner); RR-2026-473489 closed, RR-2026-303311 approved; ECS-2026-293368 applied, ECS-2026-515339 rejected. Emails sent: 0.
 
 **Undo files:** `.lovable/reviews/licensing/rollback-0157…`, `-0158…`, `-0159…`.
+
+## Modules 01–03 Partial cases, run 3 — 21 Dec 2026 11:00–11:50 UTC (shared service, QA-B1 scope, QA accounts, browser)
+
+**Owner decisions:** add a Propose a change form with evidence upload; staff read registration records only with the registration view permission.
+
+**Status (workbook v6):** Module 01 14 PASS / 1 Partial / 3 Not tested; Module 02 17 PASS / 1 Partial; Module 03 18 PASS. Workbook total 124 PASS of 369.
+- Newly PASS: T02-01-C, T02-04-A, T02-05-C, T03-02-A, T03-03-A, T03-04-A/B/C, T03-05-A, T03-05-C.
+- Still Partial: T01-05-A (automatic escalation needs 20 working hours), T02-06-B (genuine emailed reset link reuse/expiry needs a test mailbox; no lockout - DEF-E3-122). Not tested: T01-04-A/B/C (AML/CFT frozen).
+
+**Defects fixed:** DEF-E3-112 no proposal screen (0160/0161), -113 review buttons always refused, -114 apply skipped address/name changes, -115 over-100% and circular ownership accepted, -116 institution facts readable across institutions, -117 no Reject on approved change, -118 raw code in person link refusal, -119 registrations readable without permission (0162).
+**Open:** DEF-E3-120, -121 (owner), -122 (owner), -123.
+
+**Evidence:** REG-2026-000222 registered with code (wrong, reused, expired after 10m30s and sixth-request cases), approved, sign-in before/after; 7 notices test origin, 0 emails. FIL-2026-000009-adc9: Preparer has no Review & submit and server 403; Primary User has it. qa-s12-employee forced change then least-privilege checks; registrations 0 rows after 0162 (supervisor/Super Admin 27, applicant 1, signed-out 401). Identifier 2019/C418 and LIC-2026-000168 exact match, institutions unchanged at 96. ECS-2026-954552 address applied with lease document; ECS-2026-672481 Pitons Holdings Ltd 40%; ECS-2026-266913 Lucius Emmanuel 75% of Pitons (30.00% effective); ECS-2026-423634 Gregor Charles 15% conflict 115%, apply refused, rejected. Lucius Emmanuel LC0418832 registered, duplicate refused, linked in the queue; person page shows both contexts.
+
+**Limits:** staff review steps used the Super Admin QA account (no staff role holds the change review permissions). Test-only code capture was switched on for the registration and off again. Reset-link checks used made-up links only.
+
+**Records left:** REG-2026-000222 approved (c.baptiste@qa.olras.invalid); two unsubmitted registration attempts; QA institution address, owners and identifier as above; Individual Register entry Lucius Emmanuel; qa-s12-employee password reset.
+
+**Undo files:** `.lovable/reviews/licensing/rollback-0160…` (covers 0161), `-0162…`. Tests: 42 pass; build OK.

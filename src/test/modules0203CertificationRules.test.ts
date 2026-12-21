@@ -69,4 +69,11 @@ describe('Modules 02–03 certification rules', () => {
     expect(m).toMatch(/OLD\.display_name IS NULL OR OLD\.display_name = OLD\.legal_name/);
     expect(m).toMatch(/NEW\.display_name := NEW\.legal_name/);
   });
+
+  it('lets staff read registration records only with the registration view permission', () => {
+    const m = sql('0162_registrations_read_requires_registration_permission.sql');
+    expect(m).toMatch(/FOR SELECT TO authenticated/);
+    expect(m).toMatch(/sec_is_internal_user\(\(select auth\.uid\(\)\)\)\s+AND public\.has_permission\(\(select auth\.uid\(\)\), 'registration_management', 'view'\)/);
+    expect(m).not.toMatch(/has_role\(/);
+  });
 });
