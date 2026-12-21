@@ -392,7 +392,7 @@ export default function EntityResolutionDetail() {
                           placeholder="Record why you accept, return or need more evidence."
                         />
                         <div className="flex flex-wrap gap-2">
-                          <GuardedButton module="registration_management" action="approve" data-rbac="registration_management.approve"
+                          <GuardedButton module="entity_resolution" action="approve" data-rbac="entity_resolution.approve"
                             size="sm"
                             className="gap-1.5"
                             disabled={!detail.recommended_action || decide.isPending}

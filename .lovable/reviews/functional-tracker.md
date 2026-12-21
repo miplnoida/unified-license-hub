@@ -1225,3 +1225,17 @@ Not verified / left as is: quorum-shortfall warning on screen (automated test on
 | Regression | Pass | 7 Fit & Proper suites, 41 tests; build OK. |
 
 Final-approval closure decision (2026-12-21): the owner chose **Defer to main environment**. This is a recorded verification limitation, not a failed Fit & Proper case and not a draft blocker; the 18-case isolated-draft result remains 18 Pass / 0 Partial / 0 Fail. Nothing was merged, published or deployed.
+
+## Modules 02–03 run — 21 Dec 2026 09:43–10:25 UTC (shared service, QA-B1 scope, QA accounts)
+
+**Owner decisions:** Primary User change switched back on (09:59 UTC, 0154). Institution roles limit returns only; any approved user may start licence requests (no change). Open question: limit institution users to their own institution's record (DEF-E3-105).
+
+**Status changes (workbook v4):** Module 02 now 14 PASS / 4 Partial / 0 Not tested; Module 03 now 7 PASS / 5 Partial / 1 Blocked / 5 Not tested.
+- Newly PASS: T02-02-A/B/C, T02-03-A/B/C, T02-04-B/C, T02-06-C, T03-01-B, T03-01-C, T03-02-B, T03-02-C.
+- Partial: T02-01-C, T02-04-A, T02-05-C, T02-06-B, T03-02-A, T03-03-B, T03-04-B, T03-05-B, T03-06-B. Blocked: T03-03-A. Not tested: T03-03-C, T03-04-A/C, T03-05-A/C.
+
+**Defects:** fixed DEF-E3-99 (0153 removed user kept institution access), DEF-E3-100 (0155 approved Primary change refused), DEF-E3-101 (0156 Ltd/Limited not matched), DEF-E3-102 (supervisor approve hidden on matching case), DEF-E3-103 (dead-end on colleague's open request), DEF-E3-104 ("User is banned" wording). Open: DEF-E3-105 (cross-institution structure read / request start, S17 item 2 class, owner decision), DEF-E3-106 (regulatory request start fails; held behind 105), DEF-E3-107 (former users still see applications they filed), DEF-E3-108 (identifier not validated; duplicate matching case), DEF-E3-109 (wording).
+
+**Records left:** UAR-2026-D4B76047, -89F699AB, -368F6163, -936A721B, -3CABDE55 approved; -05F3500B rejected. kareem.joseph@ and renee.alcindor@qa.olras.invalid kept, no institution. QA institution Primary User unchanged (qa-e3-primary). APP-2026-002057 cancelled. ERC-20261221-48055 resolved to existing; ERC-20261221-48052 open. One data correction: leftover link of the earlier-removed test account ended with the 0153 routine. Emails sent: 0.
+
+**Undo files:** `.lovable/reviews/licensing/rollback-0153…`, `-0154…`, `-0155…`, `-0156…`. Tests: `src/test/modules0203CertificationRules.test.ts` (6) pass; build OK.

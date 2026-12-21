@@ -65876,6 +65876,7 @@ export type Database = {
         Args: { _absorbed_entity_id: string; _survivor_entity_id: string }
         Returns: Json
       }
+      entity_name_match_key: { Args: { _name: string }; Returns: string }
       entity_onboarding_activity: {
         Args: { _entity_id: string }
         Returns: Json
@@ -66004,6 +66005,15 @@ export type Database = {
       entity_restricted_matter_present: {
         Args: { _entity_id: string }
         Returns: boolean
+      }
+      entity_secondary_access_end_internal: {
+        Args: {
+          _actor: string
+          _entity_id: string
+          _source: string
+          _user: string
+        }
+        Returns: string
       }
       entity_self_profile: { Args: { _entity_id: string }; Returns: Json }
       entity_set_publication_policy: {

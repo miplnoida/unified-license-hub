@@ -233,8 +233,19 @@ export default function NewPostLicenseApplication() {
     } catch (err: any) {
       const duplicateId = getDuplicatePostLicenseRequestId(err);
       if (duplicateId !== null) {
-        toast.error('You already have an open request for this service on this licence.');
-        if (duplicateId) navigate(`/applications/${duplicateId}`);
+        // The open request may belong to another user of the same institution, whose draft
+        // this user cannot open: say so instead of sending them to a page they cannot read.
+        let canOpen = false;
+        if (duplicateId) {
+          const { data: own } = await supabase.from('applications').select('id').eq('id', duplicateId).maybeSingle();
+          canOpen = !!own;
+        }
+        if (canOpen) {
+          toast.error('You already have an open request for this service on this licence.');
+          navigate(`/applications/${duplicateId}`);
+        } else {
+          toast.error('Another user of your institution already has an open request for this service on this licence. It must be completed or cancelled before a new one can be started.');
+        }
         return;
       }
       // Kept on the page (not only a passing notice) so the user can read and act on it.

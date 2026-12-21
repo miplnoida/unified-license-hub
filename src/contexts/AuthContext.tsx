@@ -27,6 +27,8 @@ export function safeAuthErrorMessage(message: string | undefined, status?: numbe
   if (meaningless || (status !== undefined && status >= 500)) {
     return 'Sign-in could not be completed. Please try again.';
   }
+  // The sign-in service reports a deactivated account as "User is banned"; say it plainly.
+  if (/user is banned/i.test(m)) return DEACTIVATED_NOTICE;
   return m;
 }
 import { logLogin, logLogout, logSecurityEvent } from '@/lib/complianceAudit';
