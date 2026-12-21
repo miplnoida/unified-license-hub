@@ -9,7 +9,7 @@
 - [x] Institution notices built (change 0134): suspension scheduled / in effect, reinstatement, appeal determination, portal-user request decision; in-app verified, email held for test origin.
 - [x] DEF-E3-86 built (change 0133, create-web-user): account creation completes the approved add-user request with the requested role. Retested with UAR-2026-5F235663; T07-03-A PASS. T06-08-C PASS with LAP-2026-00002.
 - [x] S16 access tests run on Coral Harbour; access restored. Selector fault fixed.
-- [ ] Finding S17 (institution roles pass staff-only checks; cross-institution reads): exact change, undo, impact and tests prepared in `.lovable/reviews/security/external-role-cross-institution-reads-2026-12-21.md`. Needs owner approval before any change. T07-03-B and T07-07-B stay Partial until then.
+- [x] Finding S17 item 1 approved and applied (0136): internal standing required for returns staff fallback and membership read/manage policies. Primary/Secondary own summary succeeds, never-member summary refused and other-member rows hidden; revoked Secondary summary refused; Returns Officer summary succeeds. No records or role grants changed. Wider item 2 unchanged; full fresh S16 date-boundary rerun still outstanding, so T07-03-B and T07-07-B remain Partial.
 - [ ] T06-01-A renewal: set up a renewal service, form, fee and workflow under QA-B1 only, reset the QA institution's Primary User sign-in, then run Primary User request, payment, Finance verification and approval.
 - [ ] Known limit: a due planned suspension is applied by the daily check; the on-action application is undone if the officer's action is refused in the same step.
 

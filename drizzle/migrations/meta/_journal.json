@@ -953,6 +953,13 @@
       "when": 1797838178009,
       "tag": "0135_future_dated_suspension_takes_effect_on_its_date",
       "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1797838734057,
+      "tag": "0136_s17_internal_staff_returns_and_memberships",
+      "breakpoints": true
     }
   ]
 }

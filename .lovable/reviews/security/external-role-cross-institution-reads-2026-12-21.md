@@ -1,6 +1,6 @@
 # Finding S17 - institution roles pass staff-only checks (found in the approved S16 access tests, 2026-12-21)
 
-Status: NOT CHANGED. Awaiting owner approval (security changes need approval per item).
+Status: Item 1 approved by the owner at 07:38 UTC and applied as change 0136. Item 2 is NOT CHANGED and needs separate approval.
 
 ## What was observed (read-only, certification accounts only)
 - After the Secondary User's access to Coral Harbour Bank Limited was ended (UAR-2026-A83C33C6), that user was correctly refused the institution profile (403), the obligations calendar (0 rows), access requests (0 rows) and filings (0 rows).
@@ -44,3 +44,9 @@ ALTER POLICY eum_manage ON public.entity_user_memberships
 
 ## Item 2 (wider class, needs its own review)
 About 60 rules on licence decisions, lifecycle matters, notices, representations, terms, return configuration and regulatory requests use the same "permission only" test. Each needs the same internal-staff condition or an own-institution condition. Not probed one by one; no change proposed until item 1 is approved and a rule-by-rule list is prepared.
+
+## Item 1 retest evidence
+- Primary and Secondary User: own Coral Harbour summary 200; other institution summary 403; direct membership reads expose zero other-user rows.
+- Secondary User: existing revoked institution summary 403; historical own memberships still readable by design.
+- Own Returns selectors and Primary User's Authorised users screen work; Returns Officer's filing/version comparison works.
+- No records, access dates or roles changed. Ten regression tests pass; build OK. Fresh full expired/future-date S16 run is not claimed complete.
