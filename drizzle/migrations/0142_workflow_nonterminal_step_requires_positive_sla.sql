@@ -1,0 +1,1 @@
+ALTER TABLE public.approval_steps ADD CONSTRAINT approval_steps_nonterminal_positive_sla CHECK (is_terminal OR sla_hours IS NULL OR sla_hours > 0);

@@ -981,6 +981,27 @@
       "when": 1797842783109,
       "tag": "0139_licence_holder_is_the_institution",
       "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1797844489273,
+      "tag": "0140_configuration_server_integrity_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1797845225605,
+      "tag": "0141_sla_duration_respects_calendar_working_hours",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1797845310882,
+      "tag": "0142_workflow_nonterminal_step_requires_positive_sla",
+      "breakpoints": true
     }
   ]
 }

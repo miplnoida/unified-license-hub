@@ -80,6 +80,9 @@ export function toConfigWriteError(error: unknown, entityLabel = 'configuration'
   if (raw.includes('duplicate key') || raw.includes('unique constraint') || code === '23505') {
     return new Error(`A ${entityLabel} record with these details already exists.`);
   }
+  if (code === '23514' || raw.includes('violates check constraint')) {
+    return new Error(`This ${entityLabel} has a missing or invalid value. Check the name and amounts and try again.`);
+  }
   return new Error(raw || `Could not save ${entityLabel}.`);
 }
 

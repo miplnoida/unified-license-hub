@@ -22,7 +22,17 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const body = await req.json();
+    let body: any;
+    try {
+      const parsed = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid_body");
+      body = parsed;
+    } catch {
+      return new Response(JSON.stringify({ error: "Please provide the registration details and try again.", code: "INVALID_REQUEST" }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const {
       email, password, first_name, last_name, applicant_name, applicant_name_alt,
       sector_id, sub_sector_id, category_id,

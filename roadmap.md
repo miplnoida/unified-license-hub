@@ -1,3 +1,8 @@
+# Modules 01–03 report follow-up — 2026-12-21
+
+- [x] Tested services, form validation, workflow versioning/refusals, fee/calendar calculations; fixed proven defects (0140–0142, registration malformed body); updated report with 9 new PASS.
+- [ ] Modules01–03 not fully certified:22 PASS /4 Partial /28 Not tested. Policy governance classification (AML frozen);32 cases still outstanding, including identity/registration positive journeys, session boundaries, ownership/party changes and automatic escalation.
+
 # Roadmap
 
 ## Modules 06–07 Partial cases — 2026-12-21

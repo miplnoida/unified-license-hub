@@ -1758,6 +1758,12 @@ function StepCard({ step, index, total, siblingSteps, dynamicRoles, roleLabel, s
     setNameFocused(false);
     const next = nameDraft.trim();
     if (next === (step.name ?? '').trim()) return;
+    if (!next) {
+      // The server refuses a blank step name; say so plainly and keep the saved name.
+      toast.error('Step name is required');
+      setNameDraft(step.name ?? '');
+      return;
+    }
     Promise.resolve(onUpdate(step.id, { name: next } as any)).catch((e: any) =>
       toast.error(e?.message || 'Failed to update step name'),
     );
