@@ -939,6 +939,20 @@
       "when": 1797837635918,
       "tag": "0133_access_request_completes_on_account_creation",
       "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "7",
+      "when": 1797837920774,
+      "tag": "0134_institution_notices_licence_and_access_decisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1797838178009,
+      "tag": "0135_future_dated_suspension_takes_effect_on_its_date",
+      "breakpoints": true
     }
   ]
 }

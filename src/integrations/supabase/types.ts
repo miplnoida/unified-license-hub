@@ -29831,6 +29831,9 @@ export type Database = {
           issued_at: string
           license_number: string
           license_type: string
+          pending_decision_id: string | null
+          pending_status: string | null
+          pending_status_effective_date: string | null
           regulator_id: string | null
           search_vector: unknown
           sector_id: string | null
@@ -29852,6 +29855,9 @@ export type Database = {
           issued_at?: string
           license_number?: string
           license_type: string
+          pending_decision_id?: string | null
+          pending_status?: string | null
+          pending_status_effective_date?: string | null
           regulator_id?: string | null
           search_vector?: never
           sector_id?: string | null
@@ -29872,6 +29878,9 @@ export type Database = {
           issued_at?: string
           license_number?: string
           license_type?: string
+          pending_decision_id?: string | null
+          pending_status?: string | null
+          pending_status_effective_date?: string | null
           regulator_id?: string | null
           search_vector?: never
           sector_id?: string | null
@@ -67969,6 +67978,10 @@ export type Database = {
       license_appealable_decisions: {
         Args: { _license_id: string }
         Returns: Json
+      }
+      license_apply_due_status_change: {
+        Args: { _license_id?: string }
+        Returns: number
       }
       license_case: {
         Args: { _audience?: string; _license_id: string }

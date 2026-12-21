@@ -18,7 +18,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
-import { formatDateTime } from '@/lib/datetime';
+import { formatDateOnly, formatDateTime } from '@/lib/datetime';
 import {
   useLicenseAdverseMatterCase,
   useLicenseLifecycleAction,
@@ -113,6 +113,18 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
             <p className="font-medium">{model.policy.renewal_window_days} days · term {model.policy.period_days} days</p>
           </div>
         </div>
+
+        {model.header.pending_status === 'suspended' && model.header.pending_status_effective_date && (
+          <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm" data-testid="license-planned-suspension">
+            <p className="font-medium flex items-center gap-2 text-destructive">
+              <AlertTriangle className="h-4 w-4" />
+              Suspension takes effect on {formatDateOnly(model.header.pending_status_effective_date)}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              The suspension has been decided. The licence remains {model.header.status} until that date.
+            </p>
+          </div>
+        )}
 
         {model.open_matter && (
           <div className="rounded-md border p-3 text-sm">

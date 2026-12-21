@@ -5,14 +5,13 @@
 - [x] Run 2 with the supplied certification accounts (shared certification password secret; all QA-registered, 0 notifications): T06-06-B and T07-03-C now PASS; T06-08-C, T07-03-A, T07-05-A narrowed to one gap each. DEF-E3-87 (institution name shown as "Entity") fixed and retested. Evidence in the functional tracker.
 - [x] Run 3: T07-05-A now PASS; T06-06-A re-run with officer and supervisor as separate people (licence Active again); DEF-E3-88 (raw error on licence action form) fixed.
 - [x] Owner decision 2026-12-21: one officer may do every suspension/reinstatement step; DEF-E3-70 closed as accepted, no change built.
-- [ ] DEF-E3-71, owner decision 2026-12-21: a future-dated suspension keeps the licence Active, planned suspension visible, until the date. Build, test and retest on LIC-2026-000168.
-- [ ] Institution notices, owner decision 2026-12-21: in-app and email notice on suspension, reinstatement, appeal determination and portal-user request decision. Build after the future-date rule; verify by queue and in-app list only, no real email.
-- [ ] DEF-E3-86, owner decision 2026-12-21: creating the account in Web Users completes the approved add-user request and applies the requested role. Build after the notices; retest with UAR-2026-5F235663.
-- [ ] S16 access tests approved by owner 2026-12-21 for certification institutions only: check ended, expired and future-dated portal access is refused (T07-03-B, T07-07-B); restore any access changed.
-- [ ] T06-01-A renewal, owner decision 2026-12-21: set up a renewal service, form, fee and workflow under QA-B1 only, reset the QA institution's Primary User sign-in, then run Primary User request, payment, Finance verification and approval.
-- [ ] T06-06-A: retest after the future-date rule and notices are built.
-- [ ] Owner decisions outstanding: DEF-E3-86 (approved add-user request never closed when the account is created; approved role not carried over).
-- [ ] UAR-2026-5F235663 (Coral Harbour, add Marcia Baptiste as Viewer) is left at "Approved – account to be created"; no account exists. Owner to say whether to create or leave it.
+- [x] DEF-E3-71 built (change 0135): future-dated suspension keeps the licence Active with the plan shown; takes effect on its date via the daily check. Retested on LIC-2026-000168; T06-06-A PASS.
+- [x] Institution notices built (change 0134): suspension scheduled / in effect, reinstatement, appeal determination, portal-user request decision; in-app verified, email held for test origin.
+- [x] DEF-E3-86 built (change 0133, create-web-user): account creation completes the approved add-user request with the requested role. Retested with UAR-2026-5F235663; T07-03-A PASS. T06-08-C PASS with LAP-2026-00002.
+- [x] S16 access tests run on Coral Harbour; access restored. Selector fault fixed.
+- [ ] Finding S17 (institution roles pass staff-only checks; cross-institution reads): exact change, undo, impact and tests prepared in `.lovable/reviews/security/external-role-cross-institution-reads-2026-12-21.md`. Needs owner approval before any change. T07-03-B and T07-07-B stay Partial until then.
+- [ ] T06-01-A renewal: set up a renewal service, form, fee and workflow under QA-B1 only, reset the QA institution's Primary User sign-in, then run Primary User request, payment, Finance verification and approval.
+- [ ] Known limit: a due planned suspension is applied by the daily check; the on-action application is undone if the officer's action is refused in the same step.
 
 ## Modules 01–03 certification — 2026-12-21
 - [x] Review all 54 original cases; retain 13 historical PASS, 6 Partial and 35 Not tested without upgrades.

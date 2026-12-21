@@ -48,6 +48,9 @@ export interface LicenseCaseHeaderModel {
   case_type: string | null;
   stage: string;
   status: string;
+  /** A status already decided that takes effect on a later date (a future-dated suspension). */
+  pending_status?: string | null;
+  pending_status_effective_date?: string | null;
   owner_id: string | null;
   owner_name: string | null;
   team: string | null;
