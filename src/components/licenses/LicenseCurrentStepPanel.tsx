@@ -35,6 +35,8 @@ function humanise(message: string): string {
   if (message.includes('NO_OPEN_RENEWAL')) return 'There is no open renewal to decide.';
   if (message.includes('BLOCKED')) return 'Outstanding due-process blockers must be resolved before this action.';
   if (message.includes('FORBIDDEN')) return 'You do not hold the authority for this action.';
+  // An optional reference box (such as Correspondence thread) holds something that is not a record reference.
+  if (message.includes('invalid input syntax for type uuid')) return 'A reference field holds text that is not an existing record. Clear it, or enter the reference of an existing record, and try again.';
   return message;
 }
 

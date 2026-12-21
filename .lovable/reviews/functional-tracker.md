@@ -1081,3 +1081,15 @@ Sign-in: the owner supplied the certification account list; the accounts sign in
 - **New DEF-E3-87 - fixed.** Institution users saw the word "Entity" instead of their institution's name in the selector on Returns, New Return and My Institution (12 institutions indistinguishable). The name is now read from the member-only institution profile when the register name is not readable. Browser retest passed for Primary and Secondary user; rule test `institutionName.test.ts`.
 - Observations, not changed: no notice is queued for an access-request decision; staff Web Users tab for Coral Harbour shows "No active Primary User" although an approved Primary Representative membership exists (certification data created without the access record).
 - Totals after this run: 90 PASS of 369 (06: 8 PASS / 3 Partial; 07: 9 PASS / 4 Partial).
+
+## 2026-12-21 (run 3) - remaining Partial cases, Modules 06-07
+
+Same certification accounts; 0 notifications queued by this run.
+
+- **T07-05-A -> PASS.** Primary User of Coral Harbour: obligations calendar lists every period with Open; Open on PRUD_CAP_Q 2026-Q3 (overdue) opened the filing workspace FIL-2026-000009-adc9 (Draft; Validate, Review & submit, Upload evidence, Request extension). Information Requests shows 1 outstanding request with its answer boxes; Key persons "Appoint / change key person" opens the request with Director Appointment and its form selected. Note: there is no separate institution-side list of Fit & Proper assessment requests; the key-person request is the route. The draft filing was left unsubmitted.
+- **T06-06-A stays Partial (owner decisions only).** Re-run on LIC-2026-000168 with two people: licensing officer opened the suspension review (LM-2026-000155), issued the notice, recorded a representation, closed the period and concluded the evidence review; the licensing supervisor suspended. Officer opened reinstatement (LM-2026-000156) and completed verification; the supervisor reinstated. Licence Active again; history names each person per step. Signed-out public register: the licence list shows active licences only (the suspended licence was not listed) and the QA institution is not published, so its public page says so in both states. Still open: DEF-E3-70 (system does not require the second person), DEF-E3-71, no institution notice.
+- **T06-01-A stays Partial (set-up needed).** "Renew" is offered to the Primary User of Coral Harbour but stops at "No form configured"; no published renewal form or fee exists for Commercial Bank, and QA-B1 has no active renewal service. Owner asked where set-up may be done.
+- **T06-08-C, T07-03-A:** unchanged, waiting on the notices and DEF-E3-86 decisions. **T07-03-B, T07-07-B:** S16 approval asked.
+- **New DEF-E3-88 - fixed.** Typing text into the optional "Correspondence thread" box of a licence action showed a raw database message; a plain message is now shown. Screen retest not done (unit of wording only).
+- Data note: on LM-2026-000155 the "Submitted by (name)" of the representation holds the notice subject text (test entry error).
+- Totals after this run: 91 PASS of 369 (06: 8 PASS / 3 Partial; 07: 10 PASS / 3 Partial).
