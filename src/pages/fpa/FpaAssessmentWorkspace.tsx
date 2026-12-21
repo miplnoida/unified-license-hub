@@ -38,6 +38,8 @@ import { useUserDisplayNames } from '@/hooks/useUserDisplayNames';
 import { formatDateOnly, formatDateTime } from '@/lib/datetime';
 import { canRequestDeclaration } from '@/lib/fpaAssessmentStatus';
 import { toast } from 'sonner';
+import { caseActionHint, COMMITTEE_ASSIGN_NOTE } from '@/lib/fp/caseActionHints';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 
 type SectionKey =
   | 'current' | 'overview' | 'declaration' | 'screening' | 'findings' | 'committee'
@@ -89,6 +91,7 @@ export default function FpaAssessmentWorkspace() {
   const section = (params.get('section') as SectionKey) || 'current';
   const detour = params.get('from') === 'current' && section !== 'current';
 
+  const { hasPermission } = useUserDynamicPermissions();
   const caseQuery = useFpAssessmentCase(id);
   const kase = caseQuery.data;
   const header = kase?.header;
@@ -345,6 +348,22 @@ export default function FpaAssessmentWorkspace() {
                         </Button>
                       ))}
                     </div>
+                    {actions.map((a) => {
+                      const hint = caseActionHint(a);
+                      if (!hint) return null;
+                      return (
+                        <p key={`hint-${a.code}`} className="text-xs text-muted-foreground" data-testid={`fp-action-hint-${a.code}`}>
+                          {hint.message}
+                          {hint.section ? (
+                            <button type="button" className="ml-1 underline hover:no-underline" onClick={() => setSection(hint.section as SectionKey)}>
+                              {hint.linkLabel}
+                            </button>
+                          ) : hint.href ? (
+                            <Link to={hint.href} className="ml-1 underline hover:no-underline">{hint.linkLabel}</Link>
+                          ) : null}
+                        </p>
+                      );
+                    })}
                   </div>
                 )}
               </CardContent>
@@ -513,8 +532,11 @@ export default function FpaAssessmentWorkspace() {
                         </SelectContent>
                       </Select>
                     </div>
-                    <GuardedButton module="fit_and_proper" action="workflow_action" data-rbac="fit_and_proper.workflow_action" size="sm" disabled={!committeeChoice || busy} onClick={assignCommittee}>Assign</GuardedButton>
+                    <GuardedButton module="fit_and_proper_committee" action="edit" disableInsteadOfHide data-rbac="fit_and_proper_committee.edit" size="sm" disabled={!committeeChoice || busy} onClick={assignCommittee}>Assign</GuardedButton>
                   </div>
+                ) : null}
+                {!kase.committee?.committee && kase.can_act && !hasPermission('fit_and_proper_committee', 'edit') ? (
+                  <p className="text-xs text-muted-foreground" data-testid="fp-committee-assign-note">{COMMITTEE_ASSIGN_NOTE}</p>
                 ) : null}
 
                 {(kase.committee?.votes ?? []).length === 0 ? (

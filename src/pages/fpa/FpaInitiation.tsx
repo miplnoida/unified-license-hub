@@ -34,7 +34,7 @@ import {
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
-import { fpAssessmentInitiate } from '@/lib/fpGovernedOps';
+import { fpAssessmentInitiate, fpAssessmentInitiateForApplication, fpApplicationSearch } from '@/lib/fpGovernedOps';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { canRequestDeclaration } from '@/lib/fpaAssessmentStatus';
@@ -215,18 +215,14 @@ export default function FpaInitiation() {
   const {
     data: appList = [],
     isFetching: searchingApps,
-  } = useQuery<{ id: string; application_number: string; license_type: string; status: string }[]>({
+  } = useQuery<{ id: string; application_number: string; license_type: string; status: string; applicant_name: string | null }[]>({
     queryKey: ['applications_search', appSearch],
     enabled: appSearch.trim().length >= 2 && !selectedAppNumber,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('applications')
-        .select('id, application_number, license_type, status')
-        .ilike('application_number', `%${appSearch.trim()}%`)
-        .not('status', 'in', '(approved,rejected,draft,cancelled)')
-        .limit(10);
-      if (error) throw error;
-      return (data ?? []) as { id: string; application_number: string; license_type: string; status: string }[];
+      // Dedicated Fit & Proper search: open applications of the caller's own
+      // regulators only, matched on reference or applicant name; returns only the
+      // reference, applicant name, licence type and status.
+      return (await fpApplicationSearch(appSearch.trim(), 10)) ?? [];
     },
   });
 
@@ -336,13 +332,21 @@ export default function FpaInitiation() {
 
       const singleRole = selectedIndividualRoles.length === 1 ? selectedIndividualRoles[0] : null;
 
-      const created = await fpAssessmentInitiate({
-        individualId: selectedIndividualId,
-        assessmentType: selectedPathway.type,
-        declarationData: declarationData,
-        roleId: singleRole?.id ?? null,
-        licenseeId: singleRole?.licensee_id ?? null,
-      });
+      const created = selectedPathway.type === 'initial' && appIdValue
+        ? await fpAssessmentInitiateForApplication({
+            individualId: selectedIndividualId,
+            applicationRef: appIdValue,
+            declarationData: declarationData,
+            roleId: singleRole?.id ?? null,
+            licenseeId: singleRole?.licensee_id ?? null,
+          })
+        : await fpAssessmentInitiate({
+            individualId: selectedIndividualId,
+            assessmentType: selectedPathway.type,
+            declarationData: declarationData,
+            roleId: singleRole?.id ?? null,
+            licenseeId: singleRole?.licensee_id ?? null,
+          });
       return { assessmentId: created.id };
     },
     onSuccess: ({ assessmentId }) => {
@@ -546,7 +550,9 @@ export default function FpaInitiation() {
                     </p>
                   )}
                   {!searchingApps && appSearch.trim().length >= 2 && !selectedAppNumber && appList.length === 0 && (
-                    <p className="text-xs text-muted-foreground">No applications found.</p>
+                    <p className="text-xs text-muted-foreground" data-testid="fp-app-search-empty">
+                      No open applications found for your regulator.
+                    </p>
                   )}
                   {appList.length > 0 && !selectedAppNumber && (
                     <div className="border rounded-md overflow-hidden max-h-48 overflow-y-auto">
@@ -561,7 +567,7 @@ export default function FpaInitiation() {
                             {app.application_number}
                           </span>
                           <span className="text-xs text-muted-foreground truncate w-full" style={{ maxWidth: '330px', whiteSpace: 'normal' }}>
-                            {app.license_type}
+                            {app.applicant_name ? `${app.applicant_name} · ` : ''}{app.license_type}
                             {app.status && (
                               <span className={`ml-2 inline-flex items-center rounded px-1 py-0 text-[10px] font-medium ${
                                 app.status === 'approved' ? 'bg-green-100 text-green-700' :

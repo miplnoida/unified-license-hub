@@ -27,6 +27,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  appointmentPosition, currentDetermination,
+  type AppointmentPosition, type DeterminationTone, type RegisterDetermination, type RegisterRole,
+} from '@/lib/fp/registerStatus';
 import { useAuth } from '@/contexts/AuthContext';
 import { fpIndividualCreate } from '@/lib/fpGovernedOps';
 import { toast } from 'sonner';
@@ -109,6 +113,25 @@ function statusBadge(status: string | null) {
         </Badge>
       );
   }
+}
+
+function appointmentBadge(p: AppointmentPosition) {
+  const cls =
+    p.state === 'current' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+    : p.state === 'ceased' ? 'bg-amber-50 text-amber-800 border-amber-200'
+    : 'bg-slate-100 text-slate-600 border-slate-200';
+  return <Badge variant="outline" className={cls}>{p.label}</Badge>;
+}
+
+const OUTCOME_TONE_CLASS: Record<DeterminationTone, string> = {
+  positive: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  conditional: 'bg-amber-50 text-amber-800 border-amber-200',
+  adverse: 'bg-red-50 text-red-700 border-red-200',
+  neutral: 'bg-slate-100 text-slate-600 border-slate-200',
+};
+
+function outcomeBadge(o: { label: string; tone: DeterminationTone }) {
+  return <Badge variant="outline" className={OUTCOME_TONE_CLASS[o.tone]}>{o.label}</Badge>;
 }
 
 function roleBadge(count: number) {
@@ -216,6 +239,26 @@ export default function FpaIndividuals() {
         counts[key] = (counts[key] ?? 0) + 1;
       }
       return counts;
+    },
+  });
+
+  // Appointment position (current and ceased) and the current determination are
+  // shown beside the record status, each from its own saved record.
+  const registerIds = (individuals ?? []).map((r: any) => r.id as string);
+  const { data: registerFacts, isError: registerFactsError } = useQuery({
+    queryKey: ['fp_register_facts', registerIds],
+    enabled: registerIds.length > 0,
+    queryFn: async () => {
+      const [roles, dets] = await Promise.all([
+        supabase.from('fp_individual_roles').select('individual_id, is_current').in('individual_id', registerIds),
+        supabase.from('fp_determinations').select('individual_id, outcome').in('individual_id', registerIds).eq('is_current', true),
+      ]);
+      if (roles.error) throw roles.error;
+      if (dets.error) throw dets.error;
+      return {
+        roles: (roles.data ?? []) as RegisterRole[],
+        determinations: (dets.data ?? []) as RegisterDetermination[],
+      };
     },
   });
 
@@ -562,7 +605,9 @@ export default function FpaIndividuals() {
                       <TableHead>Nationality</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead className="text-center">Active Roles</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>Appointment</TableHead>
+                      <TableHead>Fit &amp; Proper outcome</TableHead>
+                      <TableHead>Record status</TableHead>
                       <TableHead className="w-20" />
                     </TableRow>
                   </TableHeader>
@@ -600,6 +645,24 @@ export default function FpaIndividuals() {
                             <Loader2 className="h-3 w-3 animate-spin inline text-muted-foreground" />
                           ) : (
                             roleBadge(ind.activeRoleCount)
+                          )}
+                        </TableCell>
+                        <TableCell data-testid={`fp-register-appointment-${ind.id}`}>
+                          {registerFactsError ? (
+                            <span className="text-xs text-amber-700">Could not be loaded</span>
+                          ) : !registerFacts ? (
+                            <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                          ) : (
+                            appointmentBadge(appointmentPosition(registerFacts.roles, ind.id))
+                          )}
+                        </TableCell>
+                        <TableCell data-testid={`fp-register-outcome-${ind.id}`}>
+                          {registerFactsError ? (
+                            <span className="text-xs text-amber-700">Could not be loaded</span>
+                          ) : !registerFacts ? (
+                            <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                          ) : (
+                            outcomeBadge(currentDetermination(registerFacts.determinations, ind.id))
                           )}
                         </TableCell>
                         <TableCell>{statusBadge(ind.status)}</TableCell>

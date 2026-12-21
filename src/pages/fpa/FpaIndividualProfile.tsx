@@ -50,6 +50,8 @@ import { logComplianceAudit } from '@/lib/complianceAudit';
 import { logFpAction } from '@/lib/fpAudit';
 import { FpRegulatorPositionsPanel } from '@/components/fit-and-proper/FpRegulatorPositionsPanel';
 import { FpConditionsPanel } from '@/components/fit-and-proper/FpConditionsPanel';
+import { formatDateOnly } from '@/lib/datetime';
+import { GuardedButton } from '@/components/auth/GuardedButton';
 import { FpAppealsPanel } from '@/components/fit-and-proper/FpAppealsPanel';
 import { FpMonitoringPanel } from '@/components/fit-and-proper/FpMonitoringPanel';
 import { RequestDeclarationDialog } from '@/components/fit-and-proper/RequestDeclarationDialog';
@@ -72,13 +74,11 @@ import {
 // Helpers
 // ---------------------------------------------------------------------------
 
+// Calendar dates (date of birth, due dates) show exactly as stored, yyyy-mm-dd,
+// and never shift with the viewer's timezone.
 function fmtDate(d: string | null | undefined): string {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  return formatDateOnly(d, '—');
 }
 
 function fmtDateTime(d: string | null | undefined): string {
@@ -614,7 +614,15 @@ function RolesTab({ id }: { id: string }) {
                   return (
                     <TableRow key={r.id}>
                       <TableCell className="font-medium">{capitalize(r.role_type)}</TableCell>
-                      <TableCell>{r.licensees?.name || <span className="text-muted-foreground">—</span>}</TableCell>
+                      <TableCell>
+                        {r.licensees?.name && r.licensee_id ? (
+                          <Link to={`/fpa/entity/licensee/${r.licensee_id}`} className="text-primary hover:underline">
+                            {r.licensees.name}
+                          </Link>
+                        ) : (
+                          r.licensees?.name || <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
                       <TableCell>
                         {r.is_current ? (
                           <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200 text-xs">
@@ -656,7 +664,9 @@ function RolesTab({ id }: { id: string }) {
                       </TableCell>
                       <TableCell className="text-right">
                         {r.is_current ? (
-                          <Button
+                          <GuardedButton
+                            module="fit_and_proper"
+                            action="edit"
                             data-rbac="fit_and_proper.edit"
                             size="sm"
                             variant="outline"
@@ -664,7 +674,7 @@ function RolesTab({ id }: { id: string }) {
                             onClick={() => ceaseRole(r.id)}
                           >
                             Cease
-                          </Button>
+                          </GuardedButton>
                         ) : (
                           <span className="text-xs text-muted-foreground">
                             ceased {r.effective_to ? fmtDate(r.effective_to) : ''}

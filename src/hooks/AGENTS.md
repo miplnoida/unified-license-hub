@@ -8,3 +8,5 @@
 
 - Applicant action state is fetched in batches by `useApplicationActionStates`, refreshed on focus and invalidated after payment/submission; commands revalidate transactionally — so a cached action never authorises a stale-tab write.
 - The application Documents tab reads only supporting uploads through `useApplicationDocuments`: form-bound document groups, their general `file_uploads` counterparts (including `form-management` paths), `form_field` uploads and file references in form answers stay in their form fields — so one attachment is not presented as two different kinds of evidence.
+
+- A new Fit & Proper committee's regulator comes only from `useFpCommitteeRegulator` (server list `fp_my_regulators`, default via `pickCommitteeRegulator`), never straight from the header's working regulator — so a committee is never created for, or refused because of, a regulator the creator is not authorised for.

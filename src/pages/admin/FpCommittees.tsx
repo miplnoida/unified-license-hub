@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { supabase } from '@/integrations/supabase/client';
 import {
   fpCommitteeCreate,
+  fpCommitteeEligibleMembers,
   fpCommitteeMemberAdd,
   fpCommitteeMemberRemove,
   fpCommitteeMemberSetWeight,
@@ -23,11 +24,14 @@ import {
   fpCommitteeUpdate,
 } from '@/lib/fpGovernedOps';
 import { toast } from 'sonner';
+import { useFpCommitteeRegulator } from '@/hooks/useFpCommitteeRegulator';
+import { FpCommitteeRegulatorField } from '@/components/fit-and-proper/FpCommitteeRegulatorField';
 import { Loader2, Plus, Trash2, UserPlus, Users } from 'lucide-react';
 
 const ROLES = ['chair', 'deputy_chair', 'member', 'observer'];
 
 export default function FpCommittees() {
+  const committeeRegulator = useFpCommitteeRegulator();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', description: '', quorum: 3, approval_threshold_pct: 50, is_active: true });
@@ -62,13 +66,12 @@ export default function FpCommittees() {
 
   const selectedCommitteeRow = (committees ?? []).find((c: any) => c.id === selectedCommittee);
 
+  // Only people the server would accept: internal staff authorised for this committee's regulator
   const { data: profileOptions } = useQuery({
-    queryKey: ['fp_profile_search'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('id, full_name, email').order('full_name').limit(500);
-      if (error) throw error;
-      return data ?? [];
-    },
+    queryKey: ['fp_committee_eligible_members', selectedCommittee],
+    enabled: !!selectedCommittee,
+    retry: false,
+    queryFn: () => fpCommitteeEligibleMembers(selectedCommittee as string),
   });
 
   const saveCommittee = useMutation({
@@ -79,6 +82,7 @@ export default function FpCommittees() {
         quorum: form.quorum,
         approvalThresholdPct: form.approval_threshold_pct,
         description: form.description.trim() || null,
+        regulatorId: committeeRegulator.regulatorId || null,
       });
       if (!form.is_active) await fpCommitteeUpdate(created.id, { isActive: false });
     },
@@ -109,6 +113,7 @@ export default function FpCommittees() {
     onSuccess: () => {
       toast.success('Member added');
       qc.invalidateQueries({ queryKey: ['fp_committee_members', selectedCommittee] });
+      qc.invalidateQueries({ queryKey: ['fp_committee_eligible_members', selectedCommittee] });
       setMemberUserId(''); setMemberRole('member');
     },
     onError: (e: any) => toast.error(e?.message || 'Failed'),
@@ -157,6 +162,12 @@ export default function FpCommittees() {
                 <div className="space-y-3">
                   <div><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
                   <div><Label>Description</Label><Textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+                  <FpCommitteeRegulatorField
+                    options={committeeRegulator.options}
+                    value={committeeRegulator.regulatorId}
+                    onChange={committeeRegulator.setRegulatorId}
+                    problem={committeeRegulator.problem}
+                  />
                   <div className="grid grid-cols-2 gap-3">
                     <div><Label>Quorum (min voting members)</Label><Input type="number" min={1} value={form.quorum} onChange={(e) => setForm({ ...form, quorum: Number(e.target.value) || 1 })} /></div>
                     <div><Label>Approval threshold (%)</Label><Input type="number" min={1} max={100} value={form.approval_threshold_pct} onChange={(e) => setForm({ ...form, approval_threshold_pct: Number(e.target.value) || 50 })} /></div>
@@ -165,7 +176,7 @@ export default function FpCommittees() {
                 </div>
                 <DialogFooter>
                   <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-                  <Button data-rbac="fit_and_proper_committee.create" onClick={() => saveCommittee.mutate()} disabled={saveCommittee.isPending}>
+                  <Button data-rbac="fit_and_proper_committee.create" onClick={() => saveCommittee.mutate()} disabled={saveCommittee.isPending || !!committeeRegulator.problem}>
                     {saveCommittee.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />} Create
                   </Button>
                 </DialogFooter>

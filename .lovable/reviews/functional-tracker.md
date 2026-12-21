@@ -1157,3 +1157,71 @@ Accounts: QA institution Primary User (qa-e3-primary, sign-in reset from Web Use
 - **Important limitation:** licensing_officer and licensing_supervisor QA identities each hold Super Admin as well as their named role; their actions prove the workflow functionality, not plain officer authority. No grants altered. Separate Read Only, Primary and Registration Officer used for negative checks.
 - **Regression:** 12 tests pass in2 files; live negative command checks and deadline calculations pass. Workbook updated with evidence and outstanding work, no other-module statuses changed.
 - **Untested:** policy governance (classification needed; AML frozen), remaining identity/registration/ownership/party/change flows, session reset/lockout/date boundaries, real escalation, full multi-role certification. No overall completion claim.
+
+## Fit & Proper (Module 05) isolated draft run - 21 Dec 2026
+
+Environment: isolated draft "Fit & Proper Isolated QA", own test database, invented QA-B1 records, no email sent (notices suppressed as QA addresses). **Main-environment results are unchanged by this section**; nothing here was run in the main environment, accepted or published.
+
+| Case | Main environment (unchanged) | Isolated draft | Seen in the draft |
+|---|---|---|---|
+| T05-01-A | Partial | Pass | Single-role Fit & Proper Officer registered a person, found APP-QA-FP-0001 by reference and by applicant name, and linked the case (third person). |
+| T05-01-B | PASS | Pass | Initiate disabled until a person is chosen; unknown reference refused; another regulator's officer finds no application ("No open applications found for your regulator"). |
+| T05-01-C | Not tested | Pass | Supervisor signs in after the officer: application card, approval readiness and decision-gate notice list the linked people and agree. |
+| T05-02-A | PASS | Pass | Declarations opened by link, 20 sections completed and submitted (four people). |
+| T05-02-B | PASS | Pass | Wrong identity refused; submitted link shows Already Submitted; altered link refused. |
+| T05-02-C | PASS | Pass | Officer sees the submitted declarations. |
+| T05-03-A | Partial | Pass | Screening run, findings cleared with reason and attached extract, one confirmed adverse with court record. |
+| T05-03-B | Not tested | Pass | Earlier Pass was wrong and was corrected to Fail. Retested on screen 2026-12-21: other-regulator officer sees none of the QA-B1 people on 7 Fit & Proper screens and "You do not have access to this assessment case" on a direct link; with an authorised second regulator the same officer sees both regulators' records; access ends when the authorisation is removed. |
+| T05-03-C | Not tested | Pass | Supervisor signs in and reads the same evidence file and rationale. |
+| T05-04-A | Blocked | Pass | Completed 2026-12-21 with single-role accounts: supervisor created a committee and used Assign on the case; member recused with reason; conditional vote with two proposed conditions; frozen decision (3 votes, 1 recused, 66.67%); determination adopted one condition and declined one with a reason; authorised override recorded with reason and shown on the case. |
+| T05-04-B | PASS | Pass | Officer has no New Committee button and is refused creation and override; supervisor refused for another regulator; recused member cannot vote; conditional vote without conditions refused; recusal refused after voting and after the frozen decision; determination blocked until every proposed condition is addressed. |
+| T05-04-C | Not tested | Pass | Determined cases read back with current determination, frozen tally, recusal and override reason; audit entries present for recusal, votes, decision and determinations. |
+| T05-05-A | Not tested | Pass | Conditions added from the list and the profile, marked "Before licensing" or "Ongoing"; next reassessment set; cycle changed. |
+| T05-05-B | Not tested | Pass | Officer cannot close a condition; waiver needs a reason; closing a condition that needs evidence is refused with a message; 0-month cycle refused. |
+| T05-05-C | Not tested | Pass | Condition and status agree on the Conditions list, the profile and the institution page after reload and second sign-in. |
+| T05-06-A | Not tested | Pass | Appointment ceased with reason; register shows Ceased and Not Fit separately; institution page lists only current appointments. |
+| T05-06-B | Not tested | Pass | Committee member refused and has no Cease button; cessation without a reason refused. |
+| T05-06-C | Not tested | Pass | Register, institution page and application card reconcile; application card, decision notice and final approval stay blocked while a before-licensing condition is open and clear once it is met or waived; an open ongoing condition does not block. |
+
+Isolated draft: **18 Pass / 0 Partial / 0 Fail** of 18 (after the 2026-12-21 retests below). Workbook totals not changed (main-environment figures stand).
+
+Fixed in the draft: DEF-E3-56; application-linked-person routine open to any signed-in user; application card "Not required" for a linked licence application; decision-gate notice ignoring linked people; register showing one "Active" label; birth and due dates shown in local long form; Conditions tab showing "none" while loading or failing; institution page refused to Fit & Proper staff; conditional vote missing; action buttons shown to accounts the server refuses (conditions, Cease, committee Assign).
+
+Open, needs owner decision: (1) Fit & Proper routines check permission only, not regulator - another regulator's officer cleared a finding; (2) "Conditionally Fit" blocks licence approval readiness but not the Decision tab gate; (3) recusal; (4) a conditional vote counts against the approval percentage; (5) Fit & Proper Officer cannot search applications without application access; (6) committee creation limited to Executive Supervisor and Super Admin.
+
+Not verified: main environment; the committee Assign button for the fourth case (assignment was made by the supervisor account through the server command after the screen click did not save before sign-out).
+
+### Six owner decisions (2026-12-21) - isolated draft, parked before browser retest
+
+Built and saved: regulator isolation (0146, 0147), Conditionally Fit licensing rule, recusal, conditional voting (0148), application search and committee creation (0149). Build OK; 22 related automated tests pass.
+Not yet verified on screen: committee Assign button (T05-04-A), recusal, conditional vote with proposed conditions, determination adopt/decline step, licensing gates for Conditionally Fit, officer application search, supervisor committee creation.
+
+
+### Six owner decisions - browser retest completed 2026-12-21 (isolated draft)
+
+Accounts: two new single-role test sign-ins (Fit & Proper Officer, Fit & Proper Supervisor; QA-B1 only, `@qa.olras.invalid`), plus the existing committee members and other-regulator officer. The three `@mishainfotech.com` accounts are not in this draft and were not used. Invitation notice for the new officer answered `qa_suppressed`; all 36 queued notices are QA-origin.
+
+| Item | Result | Evidence |
+|---|---|---|
+| 1 Supervisor committee creation and Assign | Pass after fix | Creation first failed (header's working regulator sent). Fixed; committee created for QA-B1, 4 members added, Assign used on case 61d20819. Other-regulator and non-staff members refused. |
+| 2 Recusal, quorum, voting restrictions | Pass | Recusal with reason; recused member has no vote form and is refused by the server; quorum stays the configured 2; frozen record: 3 votes, 1 recused. |
+| 3 Conditional vote, adopt/decline | Pass | Two proposed conditions; 66.67% favourable vs 60%; determination blocked until one adopted (before licensing) and one declined with reason. |
+| 4 Conditionally Fit licensing gates | Pass | Card, notice and approval blocked with open before-licensing conditions (2, then 1); clear after satisfied/waived; ongoing condition does not block. |
+| 5 Officer application search and linking | Pass after fix | Search matched reference only; now also applicant name, own regulators only. |
+| 6 Regulator isolation / multi-regulator | Pass | See T05-03-B. |
+| 7 Older committees with no regulator | Pass after fix | Were readable by all internal staff with member names; now only Super Admin and the committee's own active members. |
+| 8 T05-04-A | Pass | See row above. |
+
+Fixed in this round: committee creation used the header's working regulator (0151, `useFpCommitteeRegulator`); New Committee button shown to staff without the permission; search by applicant name (0150); unassigned-committee visibility (0150); conditions list lacked the Before licensing / Ongoing label.
+
+Not verified / left as is: quorum-shortfall warning on screen (automated test only); committee Add Member list still offers people the server refuses; declaration invitations are readable only by the older base staff types, so a staff account without one cannot send the invitation notice; main environment not run.
+### Fit & Proper closure before merge review - 2026-12-21 (isolated draft)
+
+| Item | Result | Evidence |
+|---|---|---|
+| Declaration invitation access | Pass | Rule now = Fit & Proper view/edit permission + regulator coverage (0152). On screen, single-role Fit & Proper Officer with no older base staff type registered Cuthbert Emmanuel, initiated, requested declaration: notice answered 200 `qa_suppressed` (was 403), invitation saved PENDING / unsent, visible in Invitation Tracker. Other-regulator officer: tracker empty; rule check false for other-regulator officer and applicant; committee member read-only. |
+| Add Member list | Pass | Senior Appointments Panel offered only Demo Administrator, Renee Charlemagne, Tessa Mondesir - existing members, the applicant and the other-regulator officer absent. Server check unchanged. |
+| Actual final licence approval on screen | Deferred to main environment - owner decision 2026-12-21 | APP-QA-FP-0001 readiness: Fit & Proper PASS (3 required, 0 outstanding), coordination PASS; registration handoff missing; approval workflow, form requirements and fee declaration not configured for the test regulator; no workflow instance, fee assessment or payment exists. Direct status change refused (`WORKFLOW_FIELD_LOCKED`). Not bypassed. Run the final approval in the main environment using an existing complete application. |
+| Regression | Pass | 7 Fit & Proper suites, 41 tests; build OK. |
+
+Final-approval closure decision (2026-12-21): the owner chose **Defer to main environment**. This is a recorded verification limitation, not a failed Fit & Proper case and not a draft blocker; the 18-case isolated-draft result remains 18 Pass / 0 Partial / 0 Fail. Nothing was merged, published or deployed.

@@ -39,7 +39,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { logFpAction } from '@/lib/fpAudit';
-import { fpCommitteeCastVote, fpCommitteeCreate, fpCommitteeMemberAdd, fpCommitteeUpdate } from '@/lib/fpGovernedOps';
+import { fpCommitteeCastVote, fpCommitteeCreate, fpCommitteeEligibleMembers, fpCommitteeMemberAdd, fpCommitteeRecuse, fpCommitteeUpdate } from '@/lib/fpGovernedOps';
+import {
+  computeTally, eligibleVoters, parseProposedConditions, proposedConditionsProblem,
+  recusalReasonProblem, voteJustificationProblem, type VoteTally,
+} from '@/lib/fp/committeeTally';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
+import { useFpCommitteeRegulator } from '@/hooks/useFpCommitteeRegulator';
+import { FpCommitteeRegulatorField } from '@/components/fit-and-proper/FpCommitteeRegulatorField';
 import {
   Loader2,
   Plus,
@@ -115,6 +122,16 @@ interface CommitteeVote {
   justification: string | null;
   voted_at: string;
   rationale_required: boolean;
+  proposed_conditions?: Array<{ id: string; text: string }> | null;
+}
+
+interface CommitteeRecusal {
+  id: string;
+  assessment_id: string;
+  member_id: string;
+  reason: string;
+  recorded_by: string | null;
+  recorded_at: string;
 }
 
 interface NewCommitteeForm {
@@ -127,6 +144,7 @@ interface NewCommitteeForm {
 interface CastVoteForm {
   vote: string;
   justification: string;
+  conditions: string;
   rationale_required: boolean;
 }
 
@@ -162,6 +180,7 @@ const EMPTY_COMMITTEE_FORM: NewCommitteeForm = {
 const EMPTY_VOTE_FORM: CastVoteForm = {
   vote: '',
   justification: '',
+  conditions: '',
   rationale_required: false,
 };
 
@@ -211,47 +230,7 @@ function fmtDate(d: string | null | undefined): string {
 
 // ── Vote Tally Logic ──────────────────────────────────────────────────────────
 
-interface VoteTally {
-  totalVotes: number;
-  totalWeight: number;
-  approve: { count: number; weight: number };
-  reject: { count: number; weight: number };
-  abstain: { count: number; weight: number };
-  approvalPct: number;
-  quorumMet: boolean;
-  outcome: 'APPROVED' | 'REJECTED' | 'PENDING';
-}
-
-function computeTally(
-  votes: CommitteeVote[],
-  committee: Committee
-): VoteTally {
-  const approve = { count: 0, weight: 0 };
-  const reject = { count: 0, weight: 0 };
-  const abstain = { count: 0, weight: 0 };
-
-  for (const v of votes) {
-    const w = v.weight;
-    if (v.vote === 'approve') { approve.count += 1; approve.weight += w; }
-    else if (v.vote === 'reject') { reject.count += 1; reject.weight += w; }
-    else { abstain.count += 1; abstain.weight += w; }
-  }
-
-  const totalVotes = votes.length;
-  const totalWeight = approve.weight + reject.weight + abstain.weight;
-  const quorum = committee.quorum;
-  const threshold = committee.approval_threshold_pct;
-
-  const approvalPct = totalWeight > 0 ? (approve.weight / totalWeight) * 100 : 0;
-  const quorumMet = totalVotes >= quorum;
-
-  let outcome: VoteTally['outcome'] = 'PENDING';
-  if (quorumMet) {
-    outcome = approvalPct >= threshold ? 'APPROVED' : 'REJECTED';
-  }
-
-  return { totalVotes, totalWeight, approve, reject, abstain, approvalPct, quorumMet, outcome };
-}
+// Tally rules live in src/lib/fp/committeeTally.ts (mirrors the decision routine).
 
 // ── Outcome Badge ─────────────────────────────────────────────────────────────
 
@@ -261,6 +240,14 @@ function OutcomeBadge({ outcome }: { outcome: VoteTally['outcome'] }) {
       <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-sm font-semibold text-emerald-700 border border-emerald-200">
         <ShieldCheck className="h-4 w-4" />
         APPROVED
+      </span>
+    );
+  }
+  if (outcome === 'APPROVED_WITH_CONDITIONS') {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-800 border border-amber-200">
+        <ShieldCheck className="h-4 w-4" />
+        APPROVED WITH CONDITIONS
       </span>
     );
   }
@@ -285,12 +272,14 @@ function OutcomeBadge({ outcome }: { outcome: VoteTally['outcome'] }) {
 function VoteDistributionChart({ tally }: { tally: VoteTally }) {
   const data = [
     { name: 'Approve', weight: tally.approve.weight, count: tally.approve.count },
+    { name: 'Conditional', weight: tally.conditional.weight, count: tally.conditional.count },
     { name: 'Reject', weight: tally.reject.weight, count: tally.reject.count },
     { name: 'Abstain', weight: tally.abstain.weight, count: tally.abstain.count },
   ];
 
   const COLORS: Record<string, string> = {
     Approve: '#10b981',
+    Conditional: '#f59e0b',
     Reject: '#ef4444',
     Abstain: '#94a3b8',
   };
@@ -330,6 +319,7 @@ function VoteDistributionChart({ tally }: { tally: VoteTally }) {
 export default function FpaCommittee() {
   const qc = useQueryClient();
   const { user } = useAuth();
+  const committeeRegulator = useFpCommitteeRegulator();
 
   const [selectedCommitteeId, setSelectedCommitteeId] = useState<string | null>(null);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<string | ''>('');
@@ -346,6 +336,11 @@ export default function FpaCommittee() {
     is_active: true,
   });
   const [voteForm, setVoteForm] = useState<CastVoteForm>(EMPTY_VOTE_FORM);
+  const [recuseReason, setRecuseReason] = useState('');
+  const [recuseMemberId, setRecuseMemberId] = useState<string>('');
+  const { hasPermission } = useUserDynamicPermissions();
+  const canManageCommittee = hasPermission('fit_and_proper_committee', 'edit');
+  const canCreateCommittee = hasPermission('fit_and_proper_committee', 'create');
 
   // ── Queries ───────────────────────────────────────────────────────────────
 
@@ -458,24 +453,38 @@ export default function FpaCommittee() {
     },
   });
 
-  // Fetch all profiles for the Add Member user dropdown
-  const { data: allProfiles = [] } = useQuery({
-    queryKey: ['profiles-for-member-select'],
+  // Recusals recorded for the selected case: permanent, and they take the
+  // member out of the vote count.
+  const { data: recusals = [] } = useQuery({
+    queryKey: ['fp_committee_recusals', selectedAssessmentId],
+    enabled: !!selectedAssessmentId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, full_name, email')
-        .order('full_name');
+      const { data, error } = await (supabase as any)
+        .from('fp_committee_recusals')
+        .select('id, assessment_id, member_id, reason, recorded_by, recorded_at')
+        .eq('assessment_id', selectedAssessmentId)
+        .order('recorded_at');
       if (error) throw error;
-      return (data ?? []) as { id: string; full_name: string; email: string }[];
+      return (data ?? []) as CommitteeRecusal[];
     },
+  });
+  const recusedMemberIds = recusals.map((r) => r.member_id);
+  const myRecusal = myMembership ? recusals.find((r) => r.member_id === myMembership.id) : undefined;
+  const votersLeft = members ? eligibleVoters(members, recusedMemberIds) : null;
+
+  // Only people the server would accept: internal staff authorised for this committee's regulator
+  const { data: allProfiles = [] } = useQuery({
+    queryKey: ['fp_committee_eligible_members', selectedCommitteeId],
+    enabled: addMemberOpen && !!selectedCommitteeId,
+    retry: false,
+    queryFn: () => fpCommitteeEligibleMembers(selectedCommitteeId!),
   });
 
   // ── Tally ─────────────────────────────────────────────────────────────────
 
   const tally: VoteTally | null =
     votes && selectedCommittee
-      ? computeTally(votes, selectedCommittee)
+      ? computeTally(votes, selectedCommittee, recusedMemberIds)
       : null;
 
   // ── Mutations ─────────────────────────────────────────────────────────────
@@ -494,6 +503,9 @@ export default function FpaCommittee() {
         quorum: q,
         approvalThresholdPct: t,
         description: description.trim() || null,
+        // The committee belongs to one of the creator's authorised regulators;
+        // the server refuses any other.
+        regulatorId: committeeRegulator.regulatorId || null,
       });
     },
     onSuccess: () => {
@@ -553,6 +565,7 @@ export default function FpaCommittee() {
     onSuccess: () => {
       toast.success('Member added to committee.');
       qc.invalidateQueries({ queryKey: ['fp_committee_members', selectedCommitteeId] });
+      qc.invalidateQueries({ queryKey: ['fp_committee_eligible_members', selectedCommitteeId] });
       setAddMemberOpen(false);
       setAddMemberForm(EMPTY_ADD_MEMBER_FORM);
     },
@@ -575,6 +588,10 @@ export default function FpaCommittee() {
       if (voteForm.rationale_required && !voteForm.justification.trim()) {
         throw new Error('Justification is required when rationale is required.');
       }
+      const reasonProblem = voteJustificationProblem(voteForm.vote, voteForm.justification);
+      if (reasonProblem) throw new Error(reasonProblem);
+      const conditionsProblem = proposedConditionsProblem(voteForm.vote, voteForm.conditions);
+      if (conditionsProblem) throw new Error(conditionsProblem);
 
       // Governed operation: it resolves the caller's own active membership and
       // vote weight, so nobody can vote as another member.
@@ -582,6 +599,7 @@ export default function FpaCommittee() {
         selectedAssessmentId,
         voteForm.vote,
         voteForm.justification.trim() || null,
+        voteForm.vote === 'conditional' ? parseProposedConditions(voteForm.conditions) : null,
       );
     },
     onSuccess: () => {
@@ -592,6 +610,30 @@ export default function FpaCommittee() {
     onError: (e: any) => {
       toast.error(e?.message || 'Failed to cast vote.');
     },
+  });
+
+  const recuse = useMutation({
+    mutationFn: async () => {
+      if (!selectedAssessmentId) throw new Error('Select an assessment first.');
+      const problem = recusalReasonProblem(recuseReason);
+      if (problem) throw new Error(problem);
+      const target = recuseMemberId || myMembership?.id;
+      if (!target) throw new Error('Choose the member to recuse.');
+      // Governed operation: a member recuses themself; only a committee manager
+      // may record it for another member. The record is permanent.
+      await fpCommitteeRecuse(
+        selectedAssessmentId,
+        recuseReason.trim(),
+        target === myMembership?.id ? null : target,
+      );
+    },
+    onSuccess: () => {
+      toast.success('Recusal recorded.');
+      setRecuseReason('');
+      setRecuseMemberId('');
+      qc.invalidateQueries({ queryKey: ['fp_committee_recusals', selectedAssessmentId] });
+    },
+    onError: (e: any) => toast.error(e?.message || 'Failed to record the recusal.'),
   });
 
   // ── Phase 3F — final decision snapshot ────────────────────────────────────
@@ -678,10 +720,10 @@ export default function FpaCommittee() {
         <PageHeader
           title="Committee Voting"
           description="Weighted vote tallying and quorum tracking for FP committees — FPA-012"
-          actions={
+          actions={canCreateCommittee ? (
             <Dialog open={newCommitteeOpen} onOpenChange={setNewCommitteeOpen}>
               <DialogTrigger asChild>
-                <Button data-rbac="fit_and_proper.create">
+                <Button data-rbac="fit_and_proper_committee.create">
                   <Plus className="h-4 w-4 mr-2" />
                   New Committee
                 </Button>
@@ -710,6 +752,12 @@ export default function FpaCommittee() {
                       placeholder="Optional description of the committee's mandate"
                     />
                   </div>
+                  <FpCommitteeRegulatorField
+                    options={committeeRegulator.options}
+                    value={committeeRegulator.regulatorId}
+                    onChange={committeeRegulator.setRegulatorId}
+                    problem={committeeRegulator.problem}
+                  />
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label>
@@ -744,9 +792,9 @@ export default function FpaCommittee() {
                   <Button variant="ghost" onClick={() => setNewCommitteeOpen(false)}>
                     Cancel
                   </Button>
-                  <Button data-rbac="fit_and_proper.create"
+                  <Button data-rbac="fit_and_proper_committee.create"
                     onClick={() => createCommittee.mutate()}
-                    disabled={createCommittee.isPending || !committeeForm.name.trim()}
+                    disabled={createCommittee.isPending || !committeeForm.name.trim() || !!committeeRegulator.problem}
                   >
                     {createCommittee.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                     Create Committee
@@ -754,6 +802,7 @@ export default function FpaCommittee() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+          ) : undefined
           }
         />
 
@@ -966,7 +1015,7 @@ export default function FpaCommittee() {
                             </SelectTrigger>
                             <SelectContent>
                               {allProfiles.length === 0 ? (
-                                <SelectItem value="__none__" disabled>No users found</SelectItem>
+                                <SelectItem value="__none__" disabled>No eligible staff for this committee's regulator</SelectItem>
                               ) : allProfiles.map((p) => (
                                 <SelectItem key={p.id} value={p.id}>
                                   {p.full_name || p.email || p.id.slice(0, 8)}
@@ -1188,13 +1237,22 @@ export default function FpaCommittee() {
                             )}
 
                             {/* Vote breakdown */}
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                               <div className="flex items-center gap-2 rounded border border-emerald-200 bg-emerald-50 px-3 py-2">
                                 <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                                 <div>
                                   <p className="text-xs text-emerald-700 font-medium">Approve</p>
                                   <p className="text-sm font-semibold tabular-nums text-emerald-800">
                                     {tally.approve.count} <span className="font-normal text-xs">(wt {tally.approve.weight})</span>
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2">
+                                <CheckCircle2 className="h-4 w-4 text-amber-600 shrink-0" />
+                                <div>
+                                  <p className="text-xs text-amber-700 font-medium">Approve with conditions</p>
+                                  <p className="text-sm font-semibold tabular-nums text-amber-800">
+                                    {tally.conditional.count} <span className="font-normal text-xs">(wt {tally.conditional.weight})</span>
                                   </p>
                                 </div>
                               </div>
@@ -1269,10 +1327,44 @@ export default function FpaCommittee() {
                                   </Badge>
                                 )}
                               </div>
+                              {recusals.length > 0 && (
+                                <Badge variant="outline" data-testid="fp-recused-count">
+                                  {recusals.length} recused
+                                </Badge>
+                              )}
                               <div className="flex items-center gap-2">
                                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Projected:</span>
                                 <OutcomeBadge outcome={tally.outcome} />
                             </div>
+
+                            {votersLeft !== null && votersLeft < selectedCommittee.quorum && !decisionSnapshot && (
+                              <Alert>
+                                <AlertCircle className="h-4 w-4" />
+                                <AlertDescription>
+                                  Only {votersLeft} member(s) can still vote on this case, below the quorum of{' '}
+                                  {selectedCommittee.quorum}. The quorum is not reduced for recusals, so no decision
+                                  can be taken until the committee has enough eligible members.
+                                </AlertDescription>
+                              </Alert>
+                            )}
+
+                            {recusals.length > 0 && (
+                              <div className="rounded-md border p-3 space-y-1" data-testid="fp-recusal-list">
+                                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Recusals</p>
+                                {recusals.map((r) => {
+                                  const rm = members?.find((m) => m.id === r.member_id);
+                                  return (
+                                    <p key={r.id} className="text-sm">
+                                      <span className="font-medium">{rm ? memberDisplayName(rm) : shortenId(r.member_id)}</span>
+                                      {' — '}{r.reason}{' '}
+                                      <span className="text-xs text-muted-foreground">
+                                        ({new Date(r.recorded_at).toLocaleString()})
+                                      </span>
+                                    </p>
+                                  );
+                                })}
+                              </div>
+                            )}
 
                             {/* Phase 3F — frozen decision record */}
                             <div className="rounded-md border p-3 space-y-2">
@@ -1288,9 +1380,11 @@ export default function FpaCommittee() {
                                     </span>
                                   </div>
                                   <p className="text-xs text-muted-foreground">
-                                    Frozen at decision time — quorum {decisionSnapshot.quorum_at_decision}, threshold{' '}
-                                    {decisionSnapshot.approval_threshold_at_decision}%, {decisionSnapshot.votes_counted} vote(s)
-                                    counted. Later committee configuration changes do not alter this record.
+                                    Frozen at decision time — quorum {decisionSnapshot.quorum}, threshold{' '}
+                                    {decisionSnapshot.approval_threshold_pct}%, {decisionSnapshot.tally?.votes ?? 0} vote(s)
+                                    counted, {decisionSnapshot.tally?.recused_members ?? 0} member(s) recused,{' '}
+                                    {Array.isArray(decisionSnapshot.tally?.proposed_conditions) ? decisionSnapshot.tally.proposed_conditions.length : 0}{' '}
+                                    proposed condition(s). Later committee configuration changes do not alter this record.
                                   </p>
                                 </>
                               ) : (
@@ -1302,6 +1396,7 @@ export default function FpaCommittee() {
                                     data-rbac="fit_and_proper.approve"
                                     size="sm"
                                     disabled={recordDecision.isPending || !tally.quorumMet}
+                                    data-testid="fp-record-decision"
                                     onClick={() => recordDecision.mutate()}
                                   >
                                     {recordDecision.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
@@ -1356,6 +1451,11 @@ export default function FpaCommittee() {
                                                     <CheckCircle2 className="h-3.5 w-3.5" /> Approve
                                                   </span>
                                                 )}
+                                                {v.vote === 'conditional' && (
+                                                  <span className="inline-flex items-center gap-1 text-amber-700 text-xs font-semibold">
+                                                    <CheckCircle2 className="h-3.5 w-3.5" /> Approve with conditions
+                                                  </span>
+                                                )}
                                                 {v.vote === 'reject' && (
                                                   <span className="inline-flex items-center gap-1 text-red-700 text-xs font-semibold">
                                                     <XCircle className="h-3.5 w-3.5" /> Reject
@@ -1366,15 +1466,20 @@ export default function FpaCommittee() {
                                                     <MinusCircle className="h-3.5 w-3.5" /> Abstain
                                                   </span>
                                                 )}
-                                                {v.vote !== 'approve' && v.vote !== 'reject' && v.vote !== 'abstain' && (
+                                                {v.vote !== 'approve' && v.vote !== 'conditional' && v.vote !== 'reject' && v.vote !== 'abstain' && (
                                                   <span className="text-muted-foreground italic text-xs capitalize">{v.vote}</span>
                                                 )}
                                               </TableCell>
                                               <TableCell className="text-right font-mono text-sm tabular-nums">
                                                 {v.weight}
                                               </TableCell>
-                                              <TableCell className="text-xs text-muted-foreground max-w-[180px] truncate">
+                                              <TableCell className="text-xs text-muted-foreground max-w-[260px]">
                                                 {v.justification ?? <span className="italic">—</span>}
+                                                {Array.isArray(v.proposed_conditions) && v.proposed_conditions.length > 0 && (
+                                                  <ul className="list-disc pl-4 mt-1 text-foreground">
+                                                    {v.proposed_conditions.map((p) => <li key={p.id}>{p.text}</li>)}
+                                                  </ul>
+                                                )}
                                               </TableCell>
                                               <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                                                 {new Date(v.voted_at).toLocaleString()}
@@ -1407,6 +1512,65 @@ export default function FpaCommittee() {
                   </CardContent>
                 </Card>
 
+                {/* ── Recusal ──────────────────────────────────────────── */}
+                {selectedAssessmentId && !decisionSnapshot && (myMembership || canManageCommittee) && (
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Recusal</CardTitle>
+                    </CardHeader>
+                    <Separator />
+                    <CardContent className="pt-4 space-y-3 max-w-lg">
+                      <p className="text-xs text-muted-foreground">
+                        A recused member cannot vote on this case and is left out of the count. The record is
+                        permanent, and a member who has already voted cannot be recused.
+                      </p>
+                      {canManageCommittee && (
+                        <div>
+                          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5 block">
+                            Member
+                          </Label>
+                          <Select value={recuseMemberId || (myMembership?.id ?? '')} onValueChange={setRecuseMemberId}>
+                            <SelectTrigger aria-label="Member to recuse">
+                              <SelectValue placeholder="Choose member…" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {(members ?? [])
+                                .filter((m) => m.is_active && !recusedMemberIds.includes(m.id))
+                                .map((m) => (
+                                  <SelectItem key={m.id} value={m.id}>{memberDisplayName(m)}</SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                      <div>
+                        <Label htmlFor="recuse-reason" className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5 block">
+                          Reason <span className="text-red-500">*</span>
+                        </Label>
+                        <Textarea
+                          id="recuse-reason"
+                          rows={2}
+                          value={recuseReason}
+                          onChange={(e) => setRecuseReason(e.target.value)}
+                          placeholder="Why this member is stepping aside from the case (min 10 characters)"
+                        />
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => recuse.mutate()}
+                        disabled={
+                          recuse.isPending ||
+                          !!recusalReasonProblem(recuseReason) ||
+                          !(recuseMemberId || (myMembership && !myRecusal))
+                        }
+                      >
+                        {recuse.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                        Record recusal
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+
                 {/* ── Cast Vote Section ────────────────────────────────── */}
                 <Card>
                   <CardHeader className="pb-3">
@@ -1420,6 +1584,10 @@ export default function FpaCommittee() {
                     {!selectedAssessmentId ? (
                       <p className="text-sm text-muted-foreground py-4 text-center">
                         Select an assessment above before casting a vote.
+                      </p>
+                    ) : myRecusal ? (
+                      <p className="text-sm text-muted-foreground py-4 text-center" data-testid="fp-recused-notice">
+                        You are recused from this case and cannot vote. Reason recorded: {myRecusal.reason}
                       </p>
                     ) : (
                       <div className="space-y-4 max-w-lg">
@@ -1460,6 +1628,11 @@ export default function FpaCommittee() {
                                 <SelectItem value="approve">
                                   <span className="flex items-center gap-1.5">
                                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Approve
+                                  </span>
+                                </SelectItem>
+                                <SelectItem value="conditional">
+                                  <span className="flex items-center gap-1.5">
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-amber-600" /> Approve with conditions
                                   </span>
                                 </SelectItem>
                                 <SelectItem value="reject">
@@ -1530,7 +1703,26 @@ export default function FpaCommittee() {
                           )}
                         </div>
 
-                        <Button data-rbac="fit_and_proper.edit"
+                        {voteForm.vote === 'conditional' && (
+                          <div>
+                            <Label htmlFor="vote-conditions" className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5 block">
+                              Proposed conditions <span className="text-red-500">*</span>
+                            </Label>
+                            <Textarea
+                              id="vote-conditions"
+                              rows={3}
+                              value={voteForm.conditions}
+                              onChange={(e) => setVoteForm((f) => ({ ...f, conditions: e.target.value }))}
+                              placeholder="One condition per line"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">
+                              An "approve with conditions" vote counts as favourable. The conditions and your
+                              justification are kept in the recorded decision.
+                            </p>
+                          </div>
+                        )}
+
+                        <Button data-rbac="fit_and_proper_committee.cast_weighted_vote"
                           onClick={() => castVote.mutate()}
                           disabled={
                             castVote.isPending ||

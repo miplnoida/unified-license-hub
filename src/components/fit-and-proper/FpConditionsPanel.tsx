@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { formatDateOnly } from '@/lib/datetime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +16,8 @@ import { toast } from 'sonner';
 import { Loader2, Plus, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
 import { OverrideReasonDialog } from '@/components/audit/OverrideReasonDialog';
 import { fpConditionCreate, fpConditionSetStatus } from '@/lib/fpGovernedOps';
+import { conditionTimingLabel } from '@/lib/fp/conditionTiming';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useEmployeeApprovers } from '@/hooks/useEmployeeApprovers';
 import { FpConditionEvidencePanel } from '@/components/fit-and-proper/FpConditionEvidencePanel';
 
@@ -39,7 +43,7 @@ const STATUS_META: Record<string, { label: string; className: string }> = {
 
 interface Props { individualId: string }
 
-const EMPTY = { category: 'reporting', description: '', due_date: '', monitoring_owner: '', evidence_type: 'document' };
+const EMPTY = { category: 'reporting', description: '', due_date: '', monitoring_owner: '', evidence_type: 'document', pre_licensing: false };
 
 export function FpConditionsPanel({ individualId }: Props) {
   const { user } = useAuth();
@@ -84,11 +88,11 @@ export function FpConditionsPanel({ individualId }: Props) {
     },
   });
 
-  const { data: conditions } = useQuery({
+  const { data: conditions, isLoading: conditionsLoading, error: conditionsError } = useQuery({
     queryKey: ['fp_conditions', individualId],
     queryFn: async () => {
       const { data, error } = await supabase.from('fp_conditions')
-        .select('id, determination_id, category, description, due_date, monitoring_owner, evidence_type, status, satisfied_at, satisfaction_note, created_at')
+        .select('id, determination_id, category, description, due_date, monitoring_owner, evidence_type, status, satisfied_at, satisfaction_note, created_at, pre_licensing_required')
         .eq('individual_id', individualId).order('created_at', { ascending: false });
       if (error) throw error;
       const today = new Date().toISOString().slice(0, 10);
@@ -112,6 +116,7 @@ export function FpConditionsPanel({ individualId }: Props) {
         dueDate: form.due_date || null,
         monitoringOwner: form.monitoring_owner.trim() || null,
         evidenceType: form.evidence_type,
+        preLicensingRequired: form.pre_licensing,
       });
     },
     onSuccess: () => {
@@ -192,6 +197,19 @@ export function FpConditionsPanel({ individualId }: Props) {
                   </Select>
                 </div>
                 <div><Label>Description *</Label><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="fp-condition-pre-licensing"
+                    checked={form.pre_licensing}
+                    onCheckedChange={(v) => setForm({ ...form, pre_licensing: v === true })}
+                  />
+                  <div>
+                    <Label htmlFor="fp-condition-pre-licensing" className="font-normal">Must be met before licensing</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Blocks licence approval until satisfied or waived. Leave unticked for an ongoing condition.
+                    </p>
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>Due date</Label><Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} /></div>
                   <div>
@@ -229,7 +247,13 @@ export function FpConditionsPanel({ individualId }: Props) {
         </CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {!currentDet && <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">Conditions attach to the current determination. Finalize a determination first.</p>}
-          {(conditions ?? []).length === 0 && <p className="text-sm text-muted-foreground">No conditions recorded.</p>}
+          {conditionsLoading && <p className="text-sm text-muted-foreground">Loading conditions…</p>}
+          {conditionsError && (
+            <p className="text-sm text-destructive" data-testid="fp-conditions-error">
+              Conditions could not be loaded: {(conditionsError as Error).message}
+            </p>
+          )}
+          {!conditionsLoading && !conditionsError && (conditions ?? []).length === 0 && <p className="text-sm text-muted-foreground">No conditions recorded.</p>}
           {(conditions ?? []).map((c: any) => {
             const meta = STATUS_META[c.derived_status] || STATUS_META.open;
             const isOpen = c.status === 'open';
@@ -245,19 +269,20 @@ export function FpConditionsPanel({ individualId }: Props) {
                         {meta.label}
                       </Badge>
                       <Badge variant="outline">{c.category}</Badge>
+                      <Badge variant="outline">{conditionTimingLabel(c.pre_licensing_required)}</Badge>
                       {c.evidence_type && c.evidence_type !== 'none' && <span className="text-xs text-muted-foreground">Evidence: {c.evidence_type.replace(/_/g, ' ')}</span>}
                     </div>
                     <div className="text-sm mt-1">{c.description}</div>
                     <div className="text-xs text-muted-foreground mt-1">
-                      {c.due_date ? `Due ${new Date(c.due_date).toLocaleDateString()}` : 'No deadline'}
+                      {c.due_date ? `Due ${formatDateOnly(c.due_date)}` : 'No deadline'}
                       {c.monitoring_owner ? ` · Owner: ${monitoringOwnerName(c.monitoring_owner)}` : ''}
                     </div>
                     {c.satisfaction_note && <div className="text-xs italic mt-1">Note: {c.satisfaction_note}</div>}
                   </div>
                   <div className="flex gap-1">
-                    {isOpen && <Button data-rbac="fit_and_proper.edit" size="sm" variant="ghost" onClick={() => { setSatisfyFor(c.id); setSatNote(''); }}><CheckCircle2 className="h-4 w-4 mr-1" /> Mark satisfied</Button>}
-                    {isOpen && <Button data-rbac="fit_and_proper.edit" size="sm" variant="ghost" onClick={() => { setBreachFor(c.id); setBreachNote(''); }}><AlertTriangle className="h-4 w-4 mr-1" /> Mark breached</Button>}
-                    {!isOpen && <Button data-rbac="fit_and_proper.edit" size="sm" variant="ghost" onClick={() => { setReopenFor(c.id); setReopenNote(''); }}>Reopen</Button>}
+                    {isOpen && <GuardedButton module="fit_and_proper_conditions" action="approve" data-rbac="fit_and_proper_conditions.approve" size="sm" variant="ghost" onClick={() => { setSatisfyFor(c.id); setSatNote(''); }}><CheckCircle2 className="h-4 w-4 mr-1" /> Mark satisfied</GuardedButton>}
+                    {isOpen && <GuardedButton module="fit_and_proper_conditions" action="edit" data-rbac="fit_and_proper_conditions.edit" size="sm" variant="ghost" onClick={() => { setBreachFor(c.id); setBreachNote(''); }}><AlertTriangle className="h-4 w-4 mr-1" /> Mark breached</GuardedButton>}
+                    {!isOpen && <GuardedButton module="fit_and_proper_conditions" action="edit" data-rbac="fit_and_proper_conditions.edit" size="sm" variant="ghost" onClick={() => { setReopenFor(c.id); setReopenNote(''); }}>Reopen</GuardedButton>}
                   </div>
                 </div>
                 {breachFor === c.id && (

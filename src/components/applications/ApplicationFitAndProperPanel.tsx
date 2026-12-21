@@ -1,8 +1,10 @@
 /**
- * F5-B4 — Fit & Proper linkage panel for a post-licensing filing.
+ * Fit & Proper linkage panel for an application (licence application or
+ * post-licensing filing).
  *
  * The ONLY data source is `public.post_license_fp_overview(application_id)`,
- * which decides the audience server-side: regulator staff receive linkage
+ * which reports the same readiness result as the approval gate and decides the
+ * audience server-side: regulator staff receive linkage
  * detail, entity users receive a safe pending/complete state only. The browser
  * never queries F&P tables directly and never widens what it was given.
  */
@@ -17,6 +19,7 @@ import { ShieldCheck, ExternalLink, AlertTriangle } from 'lucide-react';
 
 interface FpLink {
   link_id: string;
+  restricted?: boolean;
   assessment_id: string;
   assessment_status: string | null;
   assessment_type: string | null;
@@ -26,6 +29,8 @@ interface FpLink {
   provenance: string | null;
   is_required: boolean | null;
   determination: string | null;
+  /** Conditions that must be met before licensing and are still outstanding. */
+  pre_licensing_outstanding?: number | null;
   is_current: boolean | null;
   effective_to: string | null;
   href: string;
@@ -36,6 +41,8 @@ interface FpOverview {
   fp_required?: boolean;
   audience?: 'regulator' | 'entity';
   state?: string;
+  gate_state?: string;
+  outstanding_count?: number;
   safe_status?: string;
   subject_count?: string;
   service_name?: string;
@@ -102,6 +109,7 @@ export function ApplicationFitAndProperPanel({ applicationId }: { applicationId:
 
   const required = data.fp_required === true;
   const links = data.links ?? [];
+  const undecided = !required && data.gate_state === 'BUSINESS_CONFIGURATION_REQUIRED';
 
   return (
     <Card>
@@ -110,15 +118,22 @@ export function ApplicationFitAndProperPanel({ applicationId }: { applicationId:
           <ShieldCheck className="h-4 w-4 text-primary" />
           Fit &amp; Proper
         </CardTitle>
-        <Badge variant={!required ? 'outline' : data.satisfied || data.state === 'OK' ? 'default' : 'secondary'}>
-          {required ? (data.audience === 'entity' ? data.safe_status : STATE_LABEL[data.state ?? ''] ?? data.state) : 'Not required'}
+        <Badge
+          data-testid="application-fp-state"
+          variant={!required ? 'outline' : data.satisfied || data.state === 'OK' ? 'default' : 'secondary'}
+        >
+          {required
+            ? (data.audience === 'entity' ? data.safe_status : STATE_LABEL[data.state ?? ''] ?? data.state)
+            : undecided ? 'Not yet decided' : 'Not required'}
         </Badge>
       </CardHeader>
 
       <CardContent className="space-y-3">
         {!required && (
           <p className="text-sm text-muted-foreground">
-            This service does not require a Fit &amp; Proper assessment.
+            {undecided
+              ? 'The regulator has not yet set whether Fit & Proper applies to this licence type, and no person is linked to this application.'
+              : 'This application does not require a Fit & Proper assessment.'}
           </p>
         )}
 
@@ -133,17 +148,25 @@ export function ApplicationFitAndProperPanel({ applicationId }: { applicationId:
         {required && data.audience === 'regulator' && (
           <>
             <p className="text-sm text-muted-foreground">
-              {data.service_name ?? 'Post-licensing service'} — {data.required_count ?? 0} required
-              subject(s).
+              {data.service_name ?? 'Licence application'} — {data.required_count ?? 0} required
+              person(s)
+              {typeof data.outstanding_count === 'number' && data.outstanding_count > 0
+                ? `, ${data.outstanding_count} still outstanding for approval`
+                : ''}
+              .
             </p>
 
             {links.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No Fit &amp; Proper assessment has been linked to this filing yet.
+                No Fit &amp; Proper assessment has been linked to this application yet.
               </p>
             ) : (
               <ul className="divide-y">
-                {links.map((l) => (
+                {links.map((l) => l.restricted ? (
+                  <li key={l.link_id} className="py-2 text-sm text-muted-foreground">
+                    A linked person outside your Fit &amp; Proper access.
+                  </li>
+                ) : (
                   <li key={l.link_id} className="py-2 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-medium">{l.subject_name ?? 'Unnamed subject'}</span>
@@ -162,6 +185,14 @@ export function ApplicationFitAndProperPanel({ applicationId }: { applicationId:
                           ? `${l.determination}${l.is_current ? '' : ' (superseded)'}`
                           : 'No determination'}
                       </Badge>
+                      {(l.pre_licensing_outstanding ?? 0) > 0 && (
+                        <Badge variant="destructive" data-testid="fp-pre-licensing-outstanding">
+                          {l.pre_licensing_outstanding} condition(s) to meet before licensing
+                        </Badge>
+                      )}
+                      {l.determination === 'conditional' && l.is_current && (l.pre_licensing_outstanding ?? 0) === 0 && (
+                        <Badge variant="outline">Before-licensing conditions met</Badge>
+                      )}
                       {l.reuse_basis && <Badge variant="outline">{l.reuse_basis}</Badge>}
                       {l.is_required === false && <Badge variant="outline">not required</Badge>}
                     </div>

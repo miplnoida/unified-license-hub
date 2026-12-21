@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2 } from 'lucide-react';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
+import { EntityFitAndProperPanel } from '@/components/fit-and-proper/EntityFitAndProperPanel';
 
 // Notifications for conditions/appeals/monitoring events carry that record's
 // own id, but none of them have a standalone page — they're tabs inside the
@@ -19,6 +21,7 @@ const TYPE_CONFIG: Record<string, { table: string; tab: string }> = {
 export default function FpaEntityRedirect() {
   const { type, id } = useParams<{ type: string; id: string }>();
   const config = type ? TYPE_CONFIG[type] : undefined;
+  const { hasPermission, isLoading: permsLoading } = useUserDynamicPermissions();
 
   const { data, isLoading } = useQuery({
     queryKey: ['fp_entity_redirect', type, id],
@@ -34,10 +37,31 @@ export default function FpaEntityRedirect() {
     },
   });
 
-  // An organisation (licensee) id opens its Entity 360 Fit & Proper section;
-  // that page applies its own access checks.
+  // An organisation (licensee) id opens its Entity 360 Fit & Proper section for
+  // users who may open the institution profile. Fit & Proper staff without that
+  // profile permission get the same Fit & Proper position on its own page; the
+  // server routine behind it decides, per institution, whether they may read it.
   if ((type === 'licensee' || type === 'entity') && id) {
-    return <Navigate to={`/entities/${id}?section=fit_and_proper`} replace />;
+    if (permsLoading) {
+      return (
+        <DashboardLayout>
+          <div className="p-8 text-center text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading…
+          </div>
+        </DashboardLayout>
+      );
+    }
+    if (hasPermission('licensee_management', 'view')) {
+      return <Navigate to={`/entities/${id}?section=fit_and_proper`} replace />;
+    }
+    return (
+      <DashboardLayout>
+        <div className="p-6 space-y-4 max-w-5xl">
+          <h1 className="text-xl font-semibold">Institution — Fit &amp; Proper position</h1>
+          <EntityFitAndProperPanel entityId={id} />
+        </div>
+      </DashboardLayout>
+    );
   }
 
   if (!config) {

@@ -14,6 +14,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { Loader2, Gavel, CheckCircle2, XCircle, MinusCircle, AlertCircle, ShieldAlert, Plus, Info } from 'lucide-react';
 import { fpCommitteeCastVote, fpDeterminationRecord } from '@/lib/fpGovernedOps';
+import { parseProposedConditions, proposedConditionsProblem } from '@/lib/fp/committeeTally';
+import { outcomeNeedsProposalResolution, type ProposalResolution } from '@/lib/fp/proposedConditions';
+import { FpProposedConditionsResolver } from '@/components/fit-and-proper/FpProposedConditionsResolver';
 import { resolveFpSectorRule, evaluateFpCriteria } from '@/lib/fpSectorRules';
 import { canTransitionFp, fpStatusLabel } from '@/lib/fpStatus';
 import { AssignCommitteeCard } from '@/components/fit-and-proper/AssignCommitteeCard';
@@ -76,6 +79,8 @@ export function FpDeterminationsPanel({ individualId }: Props) {
   const navigate = useNavigate();
   const [voteChoice, setVoteChoice] = useState<string>('approve');
   const [voteNote, setVoteNote] = useState('');
+  const [voteConditions, setVoteConditions] = useState('');
+  const [proposalResolution, setProposalResolution] = useState<ProposalResolution>({ conditions: [], declinedProposals: [], problem: null });
   const [rationale, setRationale] = useState('');
   const [selectedRoutedId, setSelectedRoutedId] = useState<string | null>(null);
   // A conditional outcome should have at least one condition attached — a
@@ -215,7 +220,7 @@ export function FpDeterminationsPanel({ individualId }: Props) {
     enabled: !!assessmentId,
     queryFn: async () => {
       const { data, error } = await supabase.from('fp_committee_votes')
-        .select('id, member_id, vote, justification, voted_at, weight').eq('assessment_id', assessmentId!);
+        .select('id, member_id, vote, justification, voted_at, weight, proposed_conditions').eq('assessment_id', assessmentId!);
       if (error) throw error;
       const memberIds = (data ?? []).map((v: any) => v.member_id);
       if (!memberIds.length) return [];
@@ -261,11 +266,16 @@ export function FpDeterminationsPanel({ individualId }: Props) {
       }
       // Governed operation: it resolves the caller's own membership and weight,
       // so a member can never cast a vote on another member's behalf.
-      await fpCommitteeCastVote(assessmentId, voteChoice, voteNote || null);
+      const conditionsProblem = proposedConditionsProblem(voteChoice, voteConditions);
+      if (conditionsProblem) throw new Error(conditionsProblem);
+      await fpCommitteeCastVote(
+        assessmentId, voteChoice, voteNote || null,
+        voteChoice === 'conditional' ? parseProposedConditions(voteConditions) : null);
     },
     onSuccess: () => {
       toast.success('Vote recorded');
       setVoteNote('');
+      setVoteConditions('');
       qc.invalidateQueries({ queryKey: ['fp_committee_votes', assessmentId] });
     },
     onError: (e: any) => toast.error(e?.message || 'Vote failed'),
@@ -315,6 +325,8 @@ export function FpDeterminationsPanel({ individualId }: Props) {
     mutationFn: async () => {
       if (!assessmentId || !assessment || !outcome) throw new Error('Nothing to finalize');
       if (!rationale.trim() || rationale.trim().length < 10) throw new Error('Rationale required (min 10 chars)');
+      const needsProposals = outcomeNeedsProposalResolution(outcome);
+      if (needsProposals && proposalResolution.problem) throw new Error(proposalResolution.problem);
       // Multi-regulator scoping (Phase 6 Gap 1): each regulator's determinations
       // are independent — only supersede the current row for the SAME regulator.
       // Governed operation: supersedes the prior current determination for the
@@ -327,6 +339,8 @@ export function FpDeterminationsPanel({ individualId }: Props) {
         rationale: rationale.trim(),
         regulatorId: (assessment as any).regulator_id ?? null,
         effectiveFrom: new Date().toISOString().slice(0, 10),
+        conditions: needsProposals ? proposalResolution.conditions : [],
+        declinedProposals: needsProposals ? proposalResolution.declinedProposals : [],
       });
 
       try {
@@ -457,8 +471,17 @@ export function FpDeterminationsPanel({ individualId }: Props) {
                         </SelectContent>
                       </Select>
                       <Textarea rows={1} placeholder="Justification (optional)" value={voteNote} onChange={(e) => setVoteNote(e.target.value)} />
-                      <Button data-rbac="fit_and_proper.edit" onClick={() => castVote.mutate()} disabled={castVote.isPending}>Vote</Button>
+                      <Button data-rbac="fit_and_proper_committee.cast_weighted_vote" onClick={() => castVote.mutate()} disabled={castVote.isPending}>Vote</Button>
                     </div>
+                    {voteChoice === 'conditional' && (
+                      <Textarea
+                        rows={2}
+                        aria-label="Proposed conditions"
+                        placeholder="Proposed conditions — one per line (required)"
+                        value={voteConditions}
+                        onChange={(e) => setVoteConditions(e.target.value)}
+                      />
+                    )}
                   </div>
                 )}
                 {myVote && (
@@ -478,6 +501,11 @@ export function FpDeterminationsPanel({ individualId }: Props) {
                         <div className="flex-1">
                           <div><strong>{v.profile?.full_name || 'Member'}</strong> <span className="text-xs text-muted-foreground">· {v.member?.member_role}</span></div>
                           {v.justification && <div className="text-xs italic">{v.justification}</div>}
+                          {Array.isArray(v.proposed_conditions) && v.proposed_conditions.length > 0 && (
+                            <ul className="text-xs list-disc pl-4">
+                              {v.proposed_conditions.map((p: any) => <li key={p.id}>{p.text}</li>)}
+                            </ul>
+                          )}
                           <div className="text-xs text-muted-foreground">{new Date(v.voted_at).toLocaleString()}</div>
                         </div>
                       </div>
@@ -508,8 +536,11 @@ export function FpDeterminationsPanel({ individualId }: Props) {
                   <div className="border rounded p-3 bg-primary/5 space-y-2">
                     <div className="text-sm">Quorum reached — proposed outcome: <Badge variant="outline" className={OUTCOME_META[outcome].className}>{OUTCOME_META[outcome].label}</Badge></div>
                     <Textarea rows={3} placeholder={sectorRule && !criteriaEval.passed ? 'Rationale (min 10 chars) — must justify overriding sector rule' : 'Determination rationale (min 10 chars)…'} value={rationale} onChange={(e) => setRationale(e.target.value)} />
+                    {outcomeNeedsProposalResolution(outcome) && (
+                      <FpProposedConditionsResolver assessmentId={assessmentId} onChange={setProposalResolution} />
+                    )}
                     <div className="flex justify-end">
-                      <Button data-rbac="fit_and_proper.edit" onClick={() => finalize.mutate()} disabled={finalize.isPending || rationale.trim().length < 10}>
+                      <Button data-rbac="fit_and_proper_determinations.approve" onClick={() => finalize.mutate()} disabled={finalize.isPending || rationale.trim().length < 10 || (outcomeNeedsProposalResolution(outcome) && !!proposalResolution.problem)}>
                         {finalize.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                         Finalize determination
                       </Button>

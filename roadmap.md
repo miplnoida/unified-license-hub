@@ -5,6 +5,17 @@
 
 # Roadmap
 
+## Fit & Proper (Module 05) isolated run — 2026-12-21
+- [x] Email/outside-service safety proven in this draft (declaration notices suppressed as QA addresses).
+- [x] Minimum temporary QA setup in the draft's data only (no seed/snapshot file changes).
+- [x] DEF-E3-56 fixed and retested; application-link routine, card, register, birth date, conditions tab, institution page and conditional vote fixed and browser-verified.
+- [x] All 18 T05 cases pass in this draft. Main-environment certification results are unchanged; evidence is in `.lovable/reviews/functional-tracker.md`.
+- [x] Six owner decisions built and browser-retested: regulator scope, Conditionally Fit licensing gates, recusal, conditional voting, officer application access and committee creation.
+- [x] Closure checks completed: invitation access, eligible Add Member list, 41 focused tests and build. Actual final licence approval deferred to the main environment by owner decision; use an existing complete application.
+- [ ] Main-environment verification and final licence approval remain outstanding; draft not accepted or published.
+
+
+
 ## Modules 06–07 Partial cases — 2026-12-21
 - [x] Nine Partial cases reviewed; DEF-E3-74 fixed (change 0132) and retested with real officer accounts.
 - [x] Run 2 with the supplied certification accounts (shared certification password secret; all QA-registered, 0 notifications): T06-06-B and T07-03-C now PASS; T06-08-C, T07-03-A, T07-05-A narrowed to one gap each. DEF-E3-87 (institution name shown as "Entity") fixed and retested. Evidence in the functional tracker.

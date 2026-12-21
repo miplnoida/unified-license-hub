@@ -128,7 +128,7 @@ function statusLabel(status: string): string {
     case 'pending':          return 'Pending';
     case 'needs_review':     return 'Needs Review';
     case 'true_positive_draft': return 'True Positive';
-    case 'false_positive_draft': return 'False Positive';
+    case 'false_positive_draft': return 'False Positive (draft)';
     case 'under_review':    return 'Under Review';
     case 'resolved':        return 'Resolved';
     default:                return status.replace(/_/g, ' ') || '—';
@@ -549,7 +549,7 @@ export default function FpaFindings() {
                         <SelectItem value="pending">Pending</SelectItem>
                         <SelectItem value="needs_review">Needs Review</SelectItem>
                         <SelectItem value="true_positive_draft">True Positive</SelectItem>
-                        <SelectItem value="false_positive_draft">False Positive</SelectItem>
+                        <SelectItem value="false_positive_draft">False Positive (draft)</SelectItem>
                         <SelectItem value="under_review">Under Review</SelectItem>
                         <SelectItem value="resolved">Resolved</SelectItem>
                       </SelectContent>

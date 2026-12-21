@@ -41,6 +41,8 @@ import { useCan } from '@/hooks/useCan';
 import { toast } from 'sonner';
 import { logFpAction } from '@/lib/fpAudit';
 import { fpDeterminationRecord } from '@/lib/fpGovernedOps';
+import { outcomeNeedsProposalResolution, type ProposalResolution } from '@/lib/fp/proposedConditions';
+import { FpProposedConditionsResolver } from '@/components/fit-and-proper/FpProposedConditionsResolver';
 import { resolveFpSectorRule, evaluateFpCriteria, type CriteriaEvaluation } from '@/lib/fpSectorRules';
 import {
   Loader2,
@@ -497,6 +499,7 @@ export default function FpaDeterminations() {
   const [regulatorFilter, setRegulatorFilter] = useState<string>('all');
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [proposalResolution, setProposalResolution] = useState<ProposalResolution>({ conditions: [], declinedProposals: [], problem: null });
   // A conditional outcome should have at least one condition attached — this
   // was previously a toast with an action button, easy to miss/dismiss
   // since toasts auto-hide. A centered dialog makes the follow-up decision
@@ -725,6 +728,8 @@ export default function FpaDeterminations() {
       if (!form.individual_id) throw new Error('Individual is required.');
       if (!form.assessment_id) throw new Error('Assessment is required.');
       if (!form.outcome) throw new Error('Outcome is required.');
+      const needsProposals = outcomeNeedsProposalResolution(form.outcome);
+      if (needsProposals && proposalResolution.problem) throw new Error(proposalResolution.problem);
       if (form.rationale.trim().length < 10) {
         throw new Error(
           sectorRule && !criteriaEval.passed
@@ -769,6 +774,8 @@ export default function FpaDeterminations() {
         effectiveTo: form.effective_to || null,
         isCommitteeOverride: isOverride,
         overrideReason: isOverride ? form.overrideReason.trim() : null,
+        conditions: needsProposals ? proposalResolution.conditions : [],
+        declinedProposals: needsProposals ? proposalResolution.declinedProposals : [],
       });
 
       try {
@@ -1059,6 +1066,10 @@ export default function FpaDeterminations() {
                     />
                   </div>
 
+                  {form.assessment_id && outcomeNeedsProposalResolution(form.outcome) && (
+                    <FpProposedConditionsResolver assessmentId={form.assessment_id} onChange={setProposalResolution} />
+                  )}
+
                   {/* Effective dates */}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -1096,6 +1107,7 @@ export default function FpaDeterminations() {
                       !form.assessment_id ||
                       !form.outcome ||
                       form.rationale.trim().length < 10 ||
+                      (outcomeNeedsProposalResolution(form.outcome) && !!proposalResolution.problem) ||
                       (needsOverride && (!form.isOverride || !canOverrideCommittee || form.overrideReason.trim().length < 20))
                     }
                   >

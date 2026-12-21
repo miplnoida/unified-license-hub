@@ -23929,6 +23929,66 @@ export type Database = {
           },
         ]
       }
+      fp_committee_recusals: {
+        Row: {
+          assessment_id: string
+          committee_id: string
+          id: string
+          member_id: string
+          reason: string
+          recorded_at: string
+          recorded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          committee_id: string
+          id?: string
+          member_id: string
+          reason: string
+          recorded_at?: string
+          recorded_by?: string | null
+        }
+        Update: {
+          assessment_id?: string
+          committee_id?: string
+          id?: string
+          member_id?: string
+          reason?: string
+          recorded_at?: string
+          recorded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fp_committee_recusals_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "fp_assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fp_committee_recusals_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "v_fp_determination_integrity"
+            referencedColumns: ["assessment_id"]
+          },
+          {
+            foreignKeyName: "fp_committee_recusals_committee_id_fkey"
+            columns: ["committee_id"]
+            isOneToOne: false
+            referencedRelation: "fp_committees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fp_committee_recusals_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "fp_committee_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fp_committee_votes: {
         Row: {
           assessment_id: string
@@ -23936,6 +23996,7 @@ export type Database = {
           id: string
           justification: string | null
           member_id: string
+          proposed_conditions: Json | null
           rationale_required: boolean
           vote: string
           voted_at: string
@@ -23948,6 +24009,7 @@ export type Database = {
           id?: string
           justification?: string | null
           member_id: string
+          proposed_conditions?: Json | null
           rationale_required?: boolean
           vote: string
           voted_at?: string
@@ -23959,6 +24021,7 @@ export type Database = {
           id?: string
           justification?: string | null
           member_id?: string
+          proposed_conditions?: Json | null
           rationale_required?: boolean
           vote?: string
           voted_at?: string
@@ -24184,10 +24247,12 @@ export type Database = {
           individual_id: string
           monitoring_owner: string | null
           overdue_at: string | null
+          pre_licensing_required: boolean | null
           reminder_sent_at: string | null
           satisfaction_note: string | null
           satisfied_at: string | null
           satisfied_by: string | null
+          source_proposal_id: string | null
           status: string
           updated_at: string
           waiver_reason: string | null
@@ -24205,10 +24270,12 @@ export type Database = {
           individual_id: string
           monitoring_owner?: string | null
           overdue_at?: string | null
+          pre_licensing_required?: boolean | null
           reminder_sent_at?: string | null
           satisfaction_note?: string | null
           satisfied_at?: string | null
           satisfied_by?: string | null
+          source_proposal_id?: string | null
           status?: string
           updated_at?: string
           waiver_reason?: string | null
@@ -24225,10 +24292,12 @@ export type Database = {
           individual_id?: string
           monitoring_owner?: string | null
           overdue_at?: string | null
+          pre_licensing_required?: boolean | null
           reminder_sent_at?: string | null
           satisfaction_note?: string | null
           satisfied_at?: string | null
           satisfied_by?: string | null
+          source_proposal_id?: string | null
           status?: string
           updated_at?: string
           waiver_reason?: string | null
@@ -24264,6 +24333,7 @@ export type Database = {
           is_current: boolean
           outcome: string
           override_reason: string | null
+          proposed_conditions_resolution: Json | null
           rationale: string
           regulator_id: string | null
           signature_hash: string | null
@@ -24283,6 +24353,7 @@ export type Database = {
           is_current?: boolean
           outcome: string
           override_reason?: string | null
+          proposed_conditions_resolution?: Json | null
           rationale: string
           regulator_id?: string | null
           signature_hash?: string | null
@@ -24301,6 +24372,7 @@ export type Database = {
           is_current?: boolean
           outcome?: string
           override_reason?: string | null
+          proposed_conditions_resolution?: Json | null
           rationale?: string
           regulator_id?: string | null
           signature_hash?: string | null
@@ -66650,6 +66722,20 @@ export type Database = {
         Args: { _appeal_id: string; _reason?: string }
         Returns: Json
       }
+      fp_application_link_allowed: {
+        Args: { _application_id: string; _user: string }
+        Returns: boolean
+      }
+      fp_application_search: {
+        Args: { _limit?: number; _q: string }
+        Returns: {
+          applicant_name: string
+          application_number: string
+          id: string
+          license_type: string
+          status: string
+        }[]
+      }
       fp_assessment_assign_committee: {
         Args: { _assessment_id: string; _committee_id: string }
         Returns: Json
@@ -66678,6 +66764,21 @@ export type Database = {
           _role_id?: string
         }
         Returns: Json
+      }
+      fp_assessment_initiate_for_application: {
+        Args: {
+          _application_ref: string
+          _declaration_data?: Json
+          _individual_id: string
+          _licensee_id?: string
+          _role_id?: string
+          _role_note?: string
+        }
+        Returns: Json
+      }
+      fp_assessment_regulators: {
+        Args: { _assessment_id: string }
+        Returns: string[]
       }
       fp_assessment_save_pq: {
         Args: {
@@ -66711,7 +66812,12 @@ export type Database = {
         Returns: boolean
       }
       fp_committee_cast_vote: {
-        Args: { _assessment_id: string; _justification?: string; _vote: string }
+        Args: {
+          _assessment_id: string
+          _justification?: string
+          _proposed_conditions?: Json
+          _vote: string
+        }
         Returns: Json
       }
       fp_committee_create: {
@@ -66723,6 +66829,14 @@ export type Database = {
           _regulator_id?: string
         }
         Returns: Json
+      }
+      fp_committee_eligible_members: {
+        Args: { _committee_id: string }
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+        }[]
       }
       fp_committee_member_add: {
         Args: {
@@ -66743,6 +66857,14 @@ export type Database = {
       }
       fp_committee_member_set_weight: {
         Args: { _member_id: string; _vote_weight: number }
+        Returns: Json
+      }
+      fp_committee_readable: {
+        Args: { _committee_id: string; _user: string }
+        Returns: boolean
+      }
+      fp_committee_recuse: {
+        Args: { _assessment_id: string; _member_id?: string; _reason: string }
         Returns: Json
       }
       fp_committee_set_casting_vote: {
@@ -66771,6 +66893,7 @@ export type Database = {
           _evidence_type?: string
           _individual_id: string
           _monitoring_owner?: string
+          _pre_licensing_required?: boolean
         }
         Returns: Json
       }
@@ -66828,6 +66951,7 @@ export type Database = {
         Args: {
           _assessment_id: string
           _conditions?: Json
+          _declined_proposals?: Json
           _effective_from?: string
           _effective_to?: string
           _individual_id: string
@@ -66898,6 +67022,10 @@ export type Database = {
         Returns: Json
       }
       fp_individual_create: { Args: { _payload: Json }; Returns: Json }
+      fp_individual_regulators: {
+        Args: { _individual_id: string }
+        Returns: string[]
+      }
       fp_individual_set_directory_status: {
         Args: { _individual_id: string; _reason: string; _status: string }
         Returns: Json
@@ -66905,6 +67033,20 @@ export type Database = {
       fp_individual_update: {
         Args: { _individual_id: string; _patch: Json; _reason?: string }
         Returns: Json
+      }
+      fp_invitation_access: {
+        Args: {
+          _action: string
+          _assessment_id: string
+          _individual_id: string
+          _user: string
+        }
+        Returns: boolean
+      }
+      fp_is_staff: { Args: { _user: string }; Returns: boolean }
+      fp_licensing_outcome: {
+        Args: { _determination_id: string; _outcome: string }
+        Returns: string
       }
       fp_link_person_manual: {
         Args: {
@@ -66933,6 +67075,13 @@ export type Database = {
         }
         Returns: Json
       }
+      fp_my_regulators: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
       fp_normalise_provider_state: {
         Args: {
           _environment?: string
@@ -66953,6 +67102,10 @@ export type Database = {
       fp_positive_outcomes: {
         Args: Record<PropertyKey, never>
         Returns: string[]
+      }
+      fp_pre_licensing_outstanding: {
+        Args: { _determination_id: string }
+        Returns: number
       }
       fp_provider_state_conclusive: {
         Args: { _state: string }
@@ -67005,6 +67158,14 @@ export type Database = {
         Args: { _months: number; _reason?: string; _role_id: string }
         Returns: Json
       }
+      fp_row_in_scope: {
+        Args: {
+          _assessment_id: string
+          _determination_id?: string
+          _individual_id: string
+        }
+        Returns: boolean
+      }
       fp_run_is_conclusive: { Args: { _run_id: string }; Returns: boolean }
       fp_screening_config_save: {
         Args: { _id: string; _payload: Json }
@@ -67031,6 +67192,18 @@ export type Database = {
         }[]
       }
       fp_screening_run_cancel: { Args: { _run_id: string }; Returns: undefined }
+      fp_staff_covers: {
+        Args: { _any?: boolean; _regulators: string[]; _user: string }
+        Returns: boolean
+      }
+      fp_staff_covers_assessment: {
+        Args: { _assessment_id: string; _user: string }
+        Returns: boolean
+      }
+      fp_staff_covers_individual: {
+        Args: { _individual_id: string; _user: string }
+        Returns: boolean
+      }
       fp_try_link_individual: {
         Args: { _fp_individual_id: string }
         Returns: string

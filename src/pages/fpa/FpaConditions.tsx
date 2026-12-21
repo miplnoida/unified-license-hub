@@ -5,7 +5,9 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Badge } from '@/components/ui/badge';
+import { conditionTimingLabel } from '@/lib/fp/conditionTiming';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,6 +24,7 @@ import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { fpConditionCreate, fpConditionRecordReminder, fpConditionSetStatus } from '@/lib/fpGovernedOps';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useEmployeeApprovers } from '@/hooks/useEmployeeApprovers';
 import { toast } from 'sonner';
 import {
@@ -61,6 +64,7 @@ interface RawCondition {
   evidence_type: string | null;
   reminder_sent_at: string | null;
   satisfied_by: string | null;
+  pre_licensing_required: boolean | null;
   // joined
   individual_name?: string | null;
   determination_outcome?: string | null;
@@ -198,6 +202,7 @@ export default function FpaConditions() {
   const [addDescription, setAddDescription] = useState('');
   const [addCategory, setAddCategory] = useState('');
   const [addDueDate, setAddDueDate] = useState('');
+  const [addPreLicensing, setAddPreLicensing] = useState(false);
   const [addMonitoringOwner, setAddMonitoringOwner] = useState('');
 
   // Deep-link prefill: a freshly-recorded "conditional" determination can send
@@ -243,7 +248,7 @@ export default function FpaConditions() {
         .select(`
           id, individual_id, determination_id, description, status, due_date,
           category, overdue_at, satisfied_at, monitoring_owner, satisfaction_note,
-          waiver_reason, created_at, evidence_type, reminder_sent_at, satisfied_by
+          waiver_reason, created_at, evidence_type, reminder_sent_at, satisfied_by, pre_licensing_required
         `)
         .order('created_at', { ascending: false })
         .limit(500);
@@ -477,6 +482,7 @@ export default function FpaConditions() {
         description: addDescription.trim(),
         dueDate: addDueDate,
         monitoringOwner: addMonitoringOwner.trim() || null,
+        preLicensingRequired: addPreLicensing,
       });
     },
     onSuccess: () => {
@@ -488,6 +494,7 @@ export default function FpaConditions() {
       setAddDescription('');
       setAddCategory('');
       setAddDueDate('');
+      setAddPreLicensing(false);
       setAddMonitoringOwner('');
     },
     onError: (e: any) => toast.error(e?.message ?? 'Could not add condition'),
@@ -713,6 +720,9 @@ export default function FpaConditions() {
                                 <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide whitespace-nowrap ${categoryBadgeClass(cond.category)}`}>
                                   {cond.category}
                                 </span>
+                                <Badge variant="outline" className="ml-1 text-[10px] whitespace-nowrap" data-testid="fp-condition-timing">
+                                  {conditionTimingLabel(cond.pre_licensing_required)}
+                                </Badge>
                               </TableCell>
 
                               {/* Description */}
@@ -787,7 +797,7 @@ export default function FpaConditions() {
                                 <div className="flex items-center justify-end gap-1.5">
                                   {cond.status === 'open' && (
                                     <>
-                                      <Button data-rbac="fit_and_proper.edit"
+                                      <GuardedButton module="fit_and_proper_conditions" action="approve" data-rbac="fit_and_proper_conditions.approve"
                                         size="sm"
                                         variant="outline"
                                         className="h-7 px-2 text-xs text-emerald-700 border-emerald-300 hover:bg-emerald-50"
@@ -798,8 +808,8 @@ export default function FpaConditions() {
                                       >
                                         <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
                                         Mark Satisfied
-                                      </Button>
-                                      <Button data-rbac="fit_and_proper.edit"
+                                      </GuardedButton>
+                                      <GuardedButton module="fit_and_proper_conditions" action="approve" data-rbac="fit_and_proper_conditions.approve"
                                         size="sm"
                                         variant="ghost"
                                         className="h-7 px-2 text-xs text-slate-600"
@@ -809,8 +819,8 @@ export default function FpaConditions() {
                                         }}
                                       >
                                         Waive
-                                      </Button>
-                                      <Button data-rbac="fit_and_proper.edit"
+                                      </GuardedButton>
+                                      <GuardedButton module="fit_and_proper_conditions" action="edit" data-rbac="fit_and_proper_conditions.edit"
                                         size="sm"
                                         variant="ghost"
                                         className="h-7 px-2 text-xs text-slate-600"
@@ -820,7 +830,7 @@ export default function FpaConditions() {
                                       >
                                         <Bell className="h-3.5 w-3.5 mr-1" />
                                         Remind
-                                      </Button>
+                                      </GuardedButton>
                                     </>
                                   )}
                                   <Button
@@ -1048,6 +1058,7 @@ export default function FpaConditions() {
             setAddDescription('');
             setAddCategory('');
             setAddDueDate('');
+      setAddPreLicensing(false);
             setAddMonitoringOwner('');
           }
         }}
@@ -1170,6 +1181,20 @@ export default function FpaConditions() {
                   min={TODAY}
                   onChange={(e) => setAddDueDate(e.target.value)}
                 />
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="add-pre-licensing"
+                checked={addPreLicensing}
+                onCheckedChange={(v) => setAddPreLicensing(v === true)}
+              />
+              <div>
+                <Label htmlFor="add-pre-licensing" className="text-sm font-normal">Must be met before licensing</Label>
+                <p className="text-xs text-muted-foreground">
+                  Blocks licence approval until satisfied or waived. Leave unticked for an ongoing condition.
+                </p>
               </div>
             </div>
 

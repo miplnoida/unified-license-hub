@@ -43,6 +43,26 @@ export const fpAssessmentInitiate = (i: FpAssessmentInitiateInput) =>
     _regulator_id: i.regulatorId ?? null,
   });
 
+/**
+ * Starts an initial assessment tied to a licence application. The server
+ * creates the case and the application link together, so the licensing
+ * approval check can never miss a case the officer believed was linked.
+ */
+export const fpAssessmentInitiateForApplication = (i: {
+  individualId: string;
+  applicationRef: string;
+  declarationData?: Record<string, unknown>;
+  roleId?: string | null;
+  licenseeId?: string | null;
+}) =>
+  call<{ id: string; application_id: string }>('fp_assessment_initiate_for_application', {
+    _individual_id: i.individualId,
+    _application_ref: i.applicationRef,
+    _declaration_data: i.declarationData ?? {},
+    _role_id: i.roleId ?? null,
+    _licensee_id: i.licenseeId ?? null,
+  });
+
 export const fpAssessmentSetStatus = (
   assessmentId: string,
   status: string,
@@ -144,6 +164,15 @@ export interface FpDeterminationConditionInput {
   due_date?: string | null;
   monitoring_owner?: string | null;
   evidence_type?: string | null;
+  /** true = must be met before a licence can be approved; false = ongoing. */
+  pre_licensing_required?: boolean;
+  /** Set when this condition adopts one proposed by a committee member. */
+  proposal_id?: string | null;
+}
+
+export interface FpDeclinedProposal {
+  proposal_id: string;
+  reason: string;
 }
 
 export interface FpDeterminationInput {
@@ -157,6 +186,7 @@ export interface FpDeterminationInput {
   isCommitteeOverride?: boolean;
   overrideReason?: string | null;
   conditions?: FpDeterminationConditionInput[];
+  declinedProposals?: FpDeclinedProposal[];
 }
 
 export const fpDeterminationRecord = (i: FpDeterminationInput) =>
@@ -171,6 +201,7 @@ export const fpDeterminationRecord = (i: FpDeterminationInput) =>
     _is_committee_override: i.isCommitteeOverride ?? false,
     _override_reason: i.overrideReason ?? null,
     _conditions: i.conditions ?? [],
+    _declined_proposals: i.declinedProposals ?? [],
   });
 
 /* ------------------------------------------------------------------ committee */
@@ -242,12 +273,27 @@ export const fpCommitteeCastVote = (
   assessmentId: string,
   vote: string,
   justification?: string | null,
+  proposedConditions?: string[] | null,
 ) =>
   call('fp_committee_cast_vote', {
     _assessment_id: assessmentId,
     _vote: vote,
     _justification: justification ?? null,
+    _proposed_conditions: proposedConditions && proposedConditions.length > 0 ? proposedConditions : null,
   });
+
+/** Records a permanent recusal for one case. memberId is only for a committee manager acting for a member. */
+export const fpCommitteeRecuse = (assessmentId: string, reason: string, memberId?: string | null) =>
+  call('fp_committee_recuse', {
+    _assessment_id: assessmentId,
+    _reason: reason,
+    _member_id: memberId ?? null,
+  });
+
+/** Open applications the caller may link a Fit & Proper case to (own regulators only). */
+export const fpApplicationSearch = (q: string, limit = 10) =>
+  call<{ id: string; application_number: string; license_type: string; status: string; applicant_name: string | null }[]>(
+    'fp_application_search', { _q: q, _limit: limit });
 
 /* ----------------------------------------------------------------- conditions */
 
@@ -259,6 +305,7 @@ export const fpConditionCreate = (i: {
   dueDate?: string | null;
   monitoringOwner?: string | null;
   evidenceType?: string | null;
+  preLicensingRequired?: boolean;
 }) =>
   call<{ id: string }>('fp_condition_create', {
     _determination_id: i.determinationId,
@@ -268,6 +315,7 @@ export const fpConditionCreate = (i: {
     _due_date: i.dueDate ?? null,
     _monitoring_owner: i.monitoringOwner ?? null,
     _evidence_type: i.evidenceType ?? null,
+    _pre_licensing_required: i.preLicensingRequired ?? false,
   });
 
 /** status: open | satisfied | waived | breached */
@@ -484,3 +532,9 @@ export const fpRoleSetReassessmentCycle = (
 
 export const fpRoleEnd = (roleId: string, reason: string, effectiveTo?: string | null) =>
   call('fp_role_end', { _role_id: roleId, _reason: reason, _effective_to: effectiveTo ?? null });
+
+/** People who may be added to a committee: active internal staff authorised for the
+ *  committee's regulator and not already members. Same tests as fp_committee_member_add. */
+export interface FpEligibleMember { id: string; full_name: string | null; email: string | null }
+export const fpCommitteeEligibleMembers = async (committeeId: string): Promise<FpEligibleMember[]> =>
+  (await call<FpEligibleMember[] | null>('fp_committee_eligible_members', { _committee_id: committeeId })) ?? [];
