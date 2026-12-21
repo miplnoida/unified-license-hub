@@ -347,7 +347,14 @@ Deno.serve(async (req) => {
 
     // 3. Verify form responses exist (check both form_responses table AND inline forms_data)
     const appData = app.data as Record<string, unknown> | null;
-    const formTemplateIds = (appData?.form_template_ids as string[]) || [];
+    // A form the applicant holds a pinned version for counts even when the stored list is empty
+    // (a draft created before its form was published).
+    const listedFormIds = Array.isArray(appData?.form_template_ids) ? (appData?.form_template_ids as string[]) : [];
+    const pinnedFormIds = appData?.form_version_ids && typeof appData.form_version_ids === "object"
+      ? Object.entries(appData.form_version_ids as Record<string, unknown>)
+          .filter(([, v]) => typeof v === "string" && (v as string).length > 0).map(([k]) => k)
+      : [];
+    const formTemplateIds = Array.from(new Set([...listedFormIds, ...pinnedFormIds]));
     if (formTemplateIds.length > 0) {
       // Check inline forms_data (used by pre/post licensee flows)
       const formsData = (appData?.forms_data as Record<string, unknown>) || {};

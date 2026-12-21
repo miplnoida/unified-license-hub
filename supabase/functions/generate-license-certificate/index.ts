@@ -394,6 +394,12 @@ export async function handler(req: Request): Promise<Response> {
     const { data: licenseeRow } = await admin
       .from("licensees").select("name").eq("license_id", license.id).maybeSingle();
     let entityName = licenseeRow?.name || "";
+    // An institution's record points at its first licence only; later licences name it as holder.
+    if (!entityName && (license as { holder_id?: string | null }).holder_id) {
+      const { data: holderRow } = await admin
+        .from("licensees").select("name").eq("id", (license as { holder_id: string }).holder_id).maybeSingle();
+      entityName = holderRow?.name || "";
+    }
     if (!entityName) {
       const { data: app } = await admin
         .from("applications").select("data").eq("id", license.application_id).maybeSingle();

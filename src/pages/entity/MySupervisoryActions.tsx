@@ -17,12 +17,42 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { formatDateTime } from '@/lib/datetime';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import {
   useMySupervisoryActions,
+  useActionResponses,
   useSubmitActionResponse,
 } from '@/hooks/usePrudentialActionLifecycle';
+
+/** What the institution sent for this action and what the regulator answered: the receipt of each response. */
+function ActionResponseHistory({ actionId, reference }: { actionId: string; reference: string }) {
+  const { data = [], isError } = useActionResponses(actionId);
+  if (isError) return <p className="text-xs text-destructive">Your earlier responses could not be loaded. Refresh the page to try again.</p>;
+  if (data.length === 0) return null;
+  return (
+    <div className="space-y-2" data-testid={`action-responses-${reference}`}>
+      <div className="text-xs font-medium text-muted-foreground">Responses on {reference} ({data.length})</div>
+      {data.map((r) => (
+        <div key={r.id} className="rounded border bg-muted/30 p-2 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <Badge variant={r.kind === 'supervisor_review' ? 'default' : 'secondary'}>
+              {r.kind === 'supervisor_review'
+                ? `Regulator review - ${r.decision === 'accepted' ? 'Accepted' : 'Returned'}`
+                : 'Your response - received'}
+            </Badge>
+            <span className="text-xs text-muted-foreground">{formatDateTime(r.submitted_at)}</span>
+          </div>
+          {r.narrative && <div className="mt-1 whitespace-pre-wrap">{r.narrative}</div>}
+          {r.evidence_document_ids?.length > 0 && (
+            <div className="mt-1 text-xs text-muted-foreground">{r.evidence_document_ids.length} supporting document(s) attached</div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function MySupervisoryActions() {
   const { data = [], isLoading } = useMySupervisoryActions();
@@ -105,6 +135,8 @@ export default function MySupervisoryActions() {
               <div className="text-xs text-muted-foreground">
                 Due {a.due_date ?? '—'} · Evidence {a.evidence_required ? 'required' : 'not required'} · Review {a.review_status}
               </div>
+
+              <ActionResponseHistory actionId={a.id} reference={a.action_reference} />
 
               {openFor === a.id ? (
                 <div className="space-y-2">

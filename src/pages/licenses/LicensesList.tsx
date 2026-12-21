@@ -19,7 +19,7 @@ import { resolveLicenseStatus } from '@/lib/licenseStatusBadge';
 import { describeLicensesFilter } from '@/lib/licenseeDashboardDrilldowns';
 import { downloadLicenseCertificate } from '@/lib/licenseCertificate';
 import { useLicenseRegister } from '@/hooks/useLicenseLifecycle';
-import { formatDateTime } from '@/lib/datetime';
+import { formatDateOnly, formatDateTime } from '@/lib/datetime';
 
 interface License {
   id: string;
@@ -158,6 +158,12 @@ export default function LicensesList() {
         const holderIds = Array.from(new Set(needsHolderLookup.map((r: any) => r.holder_id))) as string[];
         const holderNameById: Record<string, string> = {};
         if (holderIds.length > 0) {
+          // An institution's record points at its first licence only; later licences name it as holder.
+          const { data: holderInstitutions } = await supabase
+            .from('licensees' as any).select('id, name').in('id', holderIds);
+          ((holderInstitutions || []) as any[]).forEach((l: any) => {
+            if (l?.id && l?.name) holderNameById[l.id] = l.name;
+          });
           const [profRes, pluRes, regRes] = await Promise.all([
             supabase.from('profiles').select('id, entity_name, full_name').in('id', holderIds),
             supabase.from('pre_license_users' as any).select('id, entity_name, full_name').in('id', holderIds),
@@ -303,7 +309,7 @@ export default function LicensesList() {
                             <TableCell className="text-sm">{row.license_type || '—'}</TableCell>
                             <TableCell><Badge variant={statusVariant[row.status] || 'outline'} className="capitalize">{LICENSE_STATUS_LABELS[row.status as LicenseStatus] || row.status}</Badge></TableCell>
                             <TableCell className="text-sm text-muted-foreground">
-                              {row.valid_until ? new Date(row.valid_until).toLocaleDateString() : 'No expiry'}
+                              {row.valid_until ? formatDateOnly(row.valid_until) : 'No expiry'}
                             </TableCell>
                             <TableCell className="text-xs">
                               <div className="flex flex-col gap-1">
@@ -382,8 +388,8 @@ export default function LicensesList() {
                           return <Badge variant={variant} className="capitalize">{label}</Badge>;
                         })()}
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{new Date(lic.issued_at).toLocaleDateString()}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{lic.valid_until ? new Date(lic.valid_until).toLocaleDateString() : 'No expiry'}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{formatDateOnly(lic.issued_at)}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{lic.valid_until ? formatDateOnly(lic.valid_until) : 'No expiry'}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
                           <Button variant="ghost" size="sm" onClick={() => navigate(`/licenses/${lic.id}`)}>

@@ -1142,6 +1142,34 @@
       "when": 1797853664631,
       "tag": "0162_registrations_read_requires_registration_permission",
       "breakpoints": true
+    },
+    {
+      "idx": 163,
+      "version": "7",
+      "when": 1797856038701,
+      "tag": "0163_licence_decision_records_legal_basis_given_at_decision",
+      "breakpoints": true
+    },
+    {
+      "idx": 164,
+      "version": "7",
+      "when": 1797856268022,
+      "tag": "0164_licence_institution_resolved_through_licence_register",
+      "breakpoints": true
+    },
+    {
+      "idx": 165,
+      "version": "7",
+      "when": 1797856615381,
+      "tag": "0165_institution_users_read_own_supervisory_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 166,
+      "version": "7",
+      "when": 1797857702344,
+      "tag": "0166_licence_lists_show_institution_of_later_licences",
+      "breakpoints": true
     }
   ]
 }

@@ -1276,3 +1276,20 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 **Records left:** REG-2026-000222 approved (c.baptiste@qa.olras.invalid); two unsubmitted registration attempts; QA institution address, owners and identifier as above; Individual Register entry Lucius Emmanuel; qa-s12-employee password reset.
 
 **Undo files:** `.lovable/reviews/licensing/rollback-0160…` (covers 0161), `-0162…`. Tests: 42 pass; build OK.
+
+## Modules 06-07 - run 6 - 2026-12-21
+
+**Status (workbook v7):** Module 06 20 PASS / 4 Partial; Module 07 20 PASS / 1 Partial; none Not tested. Workbook total 149 PASS of 369.
+- Brought in from earlier runs (already PASS above): T06-01-A, T06-06-A/B, T06-08-C, T07-03-A/B/C, T07-05-A, T07-07-B.
+- Newly PASS: T06-01-B, T06-03-B, T06-04-B, T06-05-A/B/C, T06-07-A/B/C, T07-04-A/B/C, T07-05-B, T07-06-A/B/C.
+- Partial: T06-03-A/C, T06-04-A/C (DEF-E3-131), T07-05-C (no F&P request for institution users).
+
+**Defects fixed:** DEF-E3-125 confirm lapse dead end (0163 + `licenseStepBlockers.ts`); -126 institution of a second licence not found (approve-pre-licensee, certificate, 0164, 0166, licence list/page); -127 institution could not see or answer supervisory actions, no receipt (0165, owner approved); -128 application with a later-published form could not be submitted (`applicationFormSet.ts`, verify-and-submit, staff summary, fee lines); -129 return with no forms had no review step; -130 bare BLOCKED on condition refusal.
+**Open:** DEF-E3-124, -131 (owner), -132, -133; -126 remainder (owner).
+
+**Evidence:** APP-2026-002058/59 approved -> LIC-2026-000173 / 174 (Soufriere Credit Services Ltd). 174: revocation review LM-2026-000161, notice, representation, decision LD-2026-000033. 173: grace-period skip, expiry review, lapse LD-2026-000034, late renewal (term #2), condition added and waived, surrender LM-2026-000164 blocked then accepted. FIL-2026-000009-adc9 submitted by the signatory after role change UAR-2026-5689C0A0 (reverted by UAR-2026-8870F2DD); Preparer and others refused 403. PA-2026-000029: response, return, second response, acceptance. Email rows: 34 skipped, 0 sent.
+
+**Limits:** post-licence address/key-person services stop at "No form configured"; enforcement-case representations and the public register entry not checked; the test return had no forms; some typed values generic.
+
+**Undo file:** `.lovable/reviews/licensing/rollback-0163_to_0166_licence_lifecycle_run6.sql`. Tests: 11 new pass; build OK.
+

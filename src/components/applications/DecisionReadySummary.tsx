@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/lib/datetime';
+import { applicationFormTemplateIds } from '@/lib/applicationFormSet';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchProfileName } from '@/lib/profileNames';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -120,7 +121,7 @@ export function DecisionReadySummary({
   onJumpToFormsTab,
 }: Props) {
   const appData = (application.data || {}) as Record<string, any>;
-  const formTemplateIds: string[] = appData.form_template_ids || [];
+  const formTemplateIds: string[] = applicationFormTemplateIds(appData);
   const formsData: Record<string, Record<string, any>> = appData.forms_data || {};
 
   const [applicant, setApplicant] = useState<{ full_name?: string; email?: string } | null>(null);

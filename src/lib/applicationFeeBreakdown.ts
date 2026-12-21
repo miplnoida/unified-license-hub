@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { applicationFormTemplateIds } from '@/lib/applicationFormSet';
 
 export interface ApplicationFeeLine {
   id: string;
@@ -85,8 +86,9 @@ export async function resolveApplicationFeeBreakdownMeta(applicationId: string):
   const selectedSubSector = appData.sub_sector_id as string | undefined;
   const selectedCategory = appData.category_id as string | undefined;
   const selectedService = appData.service_id as string | undefined;
-  const selectedFormIds: string[] = Array.isArray(appData.form_template_ids)
-    ? (appData.form_template_ids as string[])
+  const heldFormIds = applicationFormTemplateIds(appData);
+  const selectedFormIds: string[] = heldFormIds.length > 0
+    ? heldFormIds
     : (appData.form_template_id ? [appData.form_template_id as string] : []);
 
   if (!selectedSector) return { lines: [], isRenewal, hasRenewalFeeConfig: false };

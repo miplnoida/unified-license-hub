@@ -26,6 +26,7 @@ import {
   type LicenseAvailableAction,
   type LicenseActionInputRequirement,
 } from '@/hooks/useLicenseLifecycle';
+import { effectiveStepBlockers } from '@/lib/licenseStepBlockers';
 
 function humanise(message: string): string {
   if (message.includes('REASON_REQUIRED')) return 'A rationale of at least 10 characters is required.';
@@ -62,8 +63,9 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
   const chosen = actions.find((a) => `${a.key}:${a.matter_id ?? ''}` === selected) ?? null;
   const requiresReason = chosen?.requires_reason ?? false;
   const reasonTooShort = requiresReason && reason.trim().length < 10;
-  const chosenBlockers = chosen?.blockers ?? [];
   const requirements: LicenseActionInputRequirement[] = chosen?.input_requirements ?? [];
+  // The step's own Legal basis box settles the "legal basis must be recorded" blocker.
+  const chosenBlockers = effectiveStepBlockers(chosen?.blockers, requirements, fields);
   const missingRequired = requirements.filter((r) => r.required && !(fields[r.key] ?? '').trim());
 
   const submit = async () => {

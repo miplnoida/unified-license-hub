@@ -271,11 +271,13 @@ export default function EntityFilingWorkspace() {
 
 
         {/* ---- Form-level navigator ------------------------------------ */}
-        {currentForms.length === 0 ? (
-          <Card><CardContent className="p-8 text-center text-muted-foreground">No forms are pinned to this filing.</CardContent></Card>
-        ) : (
+        {/* A return with no forms still has a review step: without it the declaration could never be accepted. */}
+        {currentForms.length === 0 && (
+          <Card><CardContent className="p-8 text-center text-muted-foreground">No forms are required for this return. Use the review step below.</CardContent></Card>
+        )}
+        {(
           <>
-            <Card>
+            {currentForms.length > 0 && (<Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">
                   Return filing — {completedRequiredForms} of {requiredForms.length} form
@@ -319,7 +321,7 @@ export default function EntityFilingWorkspace() {
                   <ClipboardCheck className="h-4 w-4" />{reviewLabel}
                 </Button>
               </CardContent>
-            </Card>
+            </Card>)}
 
             <div ref={stepContentRef} className="scroll-mt-20 space-y-6">
             {activeForm && !isReviewStep && (

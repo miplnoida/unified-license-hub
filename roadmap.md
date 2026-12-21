@@ -1,3 +1,11 @@
+# Modules 06–07 — 2026-12-21 (run 6)
+- [x] Module 06: 20 PASS / 4 Partial; Module 07: 20 PASS / 1 Partial; nothing Not tested. Workbook `OLRAS_Master_Certification-E3_v7.xlsx` (149 PASS of 369).
+- [x] Fixed and retested: DEF-E3-125 to DEF-E3-130 (0163-0166). Owner approved: institution users see and answer supervisory actions of their own institution only.
+- [ ] DEF-E3-131 (owner decision): address-change and key-person-change post-licence services cannot be approved - no form can record the change for approval; allowing the QA-B1 test services was not enough. Keeps T06-03-A/C and T06-04-A/C Partial.
+- [ ] DEF-E3-126 remainder (owner decision): four access routines still find an institution through its first licence only; changing them lets institution users reach their later licences everywhere.
+- [ ] T07-05-C: no Fit & Proper assessment request exists for institution users to answer.
+- [ ] Open defects: DEF-E3-124 (false "failed to publish" message), DEF-E3-132 (in-app notices for licence/institution created fail), DEF-E3-133 (minor screen points).
+
 # Modules 01–03 Partial cases — 2026-12-21 (run 3)
 - [x] Propose a change form (address / ownership, with supporting document) on My Institution → Changes and the staff structure page (0160, 0161); staff review unchanged.
 - [x] Module 01: 14 PASS / 1 Partial / 3 Not tested; Module 02: 17 PASS / 1 Partial; Module 03: 18 PASS. Workbook `OLRAS_Master_Certification-E3_v6.xlsx`.

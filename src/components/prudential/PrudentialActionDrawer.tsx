@@ -2,6 +2,7 @@
  * Supervisory action case view: source drill-through, entity response history,
  * supervisor review and the append-only lifecycle log.
  */
+import { formatDateTime } from '@/lib/datetime';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -86,7 +87,7 @@ export function PrudentialActionDrawer({ action, onOpenChange }: Props) {
                     <Badge variant={r.kind === 'supervisor_review' ? 'default' : 'secondary'}>
                       {r.kind === 'supervisor_review' ? `Supervisor review — ${r.decision}` : 'Entity response'}
                     </Badge>
-                    <span className="text-xs text-muted-foreground">{new Date(r.submitted_at).toLocaleString()}</span>
+                    <span className="text-xs text-muted-foreground">{formatDateTime(r.submitted_at)}</span>
                   </div>
                   <div className="mt-1 whitespace-pre-wrap">{r.narrative}</div>
                   {r.evidence_document_ids?.length > 0 && (
@@ -165,7 +166,7 @@ export function PrudentialActionDrawer({ action, onOpenChange }: Props) {
             <div className="space-y-1">
               {events.map((e) => (
                 <div key={e.id} className="text-xs">
-                  <span className="text-muted-foreground">{new Date(e.created_at).toLocaleString()}</span>{' '}
+                  <span className="text-muted-foreground">{formatDateTime(e.created_at)}</span>{' '}
                   <span className="font-medium">{e.event_type}</span>
                   {e.from_status || e.to_status ? ` (${e.from_status ?? '—'} → ${e.to_status ?? '—'})` : ''}
                   {e.reason ? ` — ${e.reason}` : ''}

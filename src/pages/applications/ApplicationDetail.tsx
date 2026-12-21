@@ -43,6 +43,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
 import { isReviewConfirmed } from '@/lib/applicationPaymentStep';
 import { ApplicationSubmissionAction } from '@/components/applications/ApplicationSubmissionAction';
+import { applicationFormTemplateIds } from '@/lib/applicationFormSet';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { applicationRecordAction, applicationDraftSave, applicationClassificationUpdate } from '@/lib/applicationGovernedOps';
@@ -230,7 +231,7 @@ export default function ApplicationDetail() {
 
 
   const appData = app?.data as any || {};
-  const formTemplateIds: string[] = appData?.form_template_ids || [];
+  const formTemplateIds: string[] = applicationFormTemplateIds(appData);
   const formsData: Record<string, Record<string, any>> = appData?.forms_data || {};
   const formVersionIds: Record<string, string> = appData?.form_version_ids || {};
   const originalFormsData: Record<string, Record<string, any>> | undefined = appData?.original_forms_data || undefined;

@@ -109,16 +109,24 @@ export async function handler(req: Request): Promise<Response> {
     if (isRenewal) {
       const { data: rLicense } = await admin
         .from("licenses")
-        .select("id, license_number, valid_from, valid_until")
+        .select("id, license_number, valid_from, valid_until, holder_id")
         .eq("id", appData.renewal_of_license_id)
         .maybeSingle();
       if (!rLicense) return errorResponse(req, 409, "Original license not found for renewal", "RENEWAL_LICENSE_MISSING");
 
-      const { data: rLicensee } = await admin
+      let { data: rLicensee } = await admin
         .from("licensees")
         .select("id, name")
         .eq("license_id", rLicense.id)
         .maybeSingle();
+      if (!rLicensee && (rLicense as { holder_id?: string | null }).holder_id) {
+        const byHolder = await admin
+          .from("licensees")
+          .select("id, name")
+          .eq("id", (rLicense as { holder_id: string }).holder_id)
+          .maybeSingle();
+        rLicensee = byHolder.data;
+      }
       if (!rLicensee) return errorResponse(req, 409, "Licensee not found for renewed license", "NO_LICENSEE");
 
       // Regenerate certificate with updated expiry. Best-effort.
@@ -154,16 +162,26 @@ export async function handler(req: Request): Promise<Response> {
     // License + licensee must already exist (created atomically by the approval RPC).
     const { data: license } = await admin
       .from("licenses")
-      .select("id, license_number")
+      .select("id, license_number, holder_id")
       .eq("application_id", application_id)
       .maybeSingle();
     if (!license) return errorResponse(req, 409, "License not found for approved application", "NO_LICENSE");
 
-    const { data: licensee } = await admin
+    // An institution's record points at its first licence only, so a second or later
+    // licence is found through the licence's recorded holder.
+    let { data: licensee } = await admin
       .from("licensees")
       .select("id, name")
       .eq("license_id", license.id)
       .maybeSingle();
+    if (!licensee && (license as { holder_id?: string | null }).holder_id) {
+      const byHolder = await admin
+        .from("licensees")
+        .select("id, name")
+        .eq("id", (license as { holder_id: string }).holder_id)
+        .maybeSingle();
+      licensee = byHolder.data;
+    }
     if (!licensee) return errorResponse(req, 409, "Licensee not found for approved license", "NO_LICENSEE");
 
 

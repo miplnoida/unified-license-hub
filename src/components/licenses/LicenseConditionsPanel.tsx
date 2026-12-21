@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { licenseConditionErrorMessage } from '@/lib/licenseConditionErrors';
 import { Input } from '@/components/ui/input';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -85,7 +86,7 @@ export default function LicenseConditionsPanel({
       toast.success('Condition review recorded');
       closeReview();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Review failed');
+      toast.error(licenseConditionErrorMessage(e, 'Review failed'));
     }
   };
 
@@ -97,7 +98,7 @@ export default function LicenseConditionsPanel({
       setEvidenceTarget(null);
       setSummary('');
     } catch (e: any) {
-      toast.error(e?.message ?? 'Submission failed');
+      toast.error(licenseConditionErrorMessage(e, 'Submission failed'));
     }
   };
 

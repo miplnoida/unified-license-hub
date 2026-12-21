@@ -70271,6 +70271,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      prudential_action_issued_to_caller: {
+        Args: { _entity_id: string; _entity_owner_user_id: string }
+        Returns: boolean
+      }
       prudential_action_monitor: {
         Args: { _due_soon_days?: number; _entity_id?: string }
         Returns: Json

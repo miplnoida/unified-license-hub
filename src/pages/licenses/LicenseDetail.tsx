@@ -158,6 +158,12 @@ export default function LicenseDetail() {
         .eq('license_id', id)
         .maybeSingle();
       if (linked) setLinkedLicenseeId((linked as any).id);
+      else if ((data as any)?.holder_id) {
+        // An institution's record points at its first licence only; later licences name it as holder.
+        const { data: holder } = await supabase
+          .from('licensees' as any).select('id').eq('id', (data as any).holder_id).maybeSingle();
+        if (holder) setLinkedLicenseeId((holder as any).id);
+      }
       await refreshPendingRenewal(id);
       setLoading(false);
     }
