@@ -1,3 +1,20 @@
+# Modules 10-11 isolated draft run — status after update from the app, 2026-12-21
+- [x] 39 of 45 PASS; workbook v8, tracker v7, 45-case report and checkpoint `.lovable/reviews/m10-m11-checkpoint.md` saved. Draft structure changes renumbered 0167-0179 after the app's 0166.
+- [ ] T10-01-A: no Equity to Assets value on resubmitted CV2-E03-2025-Q4 (expected 12.00); cause not confirmed.
+- [ ] DEF-M11-08 (owner decision): package methodology versus applied methodology. Keeps T11-01-A and T11-01-C Partial.
+- [ ] T11-02-A, T11-03-A, T11-03-C: need a published methodology with a materiality rule and structured facts, and its scoring policy.
+- [ ] Owner decision: institutions seeing their own actions is fixed twice (app 0165 and draft 0175 with a hook change); choose one.
+- [ ] This draft's data has not received the app's changes 0157-0166; run the migration-history check before the next structure change.
+
+# Modules 10-11 isolated draft run — 2026-12-21 (start 11:12 UTC, limit 4 h)
+- [x] Safety: no scheduled jobs registered; QA addresses and unknown-origin emails are held; set-up packs 04 and prudential part of 05 applied.
+- [x] Shared fixtures loaded (20 institutions, 91 filings, group, payment operator, 16 QA staff); files kept outside the repo.
+- [x] T10-01-A/B/C pass (0157-0159, threshold form, formula field).
+- [x] T10-02, T10-03, T10-04 pass (0160-0164, accepted-return picker, escalation link, group scope, exposure currency). T10-01-A set back to Partial.
+- [ ] T10-05 parked mid-way: stress-scenario screen written, not yet opened in the browser. T10-06, T10-07 not started. Checkpoint: `.lovable/reviews/m10-m11-checkpoint.md`. Stopped at the user's request, 2 h 53 min of the window unused.
+- [ ] AML/CFT T11-01..08 (24 cases) not started.
+- [ ] Closure: retests, build, tests, tracker, workbook, 45-case report. No accept/publish.
+
 # Modules 06–07 — 2026-12-21 (run 6)
 - [x] Module 06: 20 PASS / 4 Partial; Module 07: 20 PASS / 1 Partial; nothing Not tested. Workbook `OLRAS_Master_Certification-E3_v7.xlsx` (149 PASS of 369).
 - [x] Fixed and retested: DEF-E3-125 to DEF-E3-130 (0163-0166). Owner approved: institution users see and answer supervisory actions of their own institution only.

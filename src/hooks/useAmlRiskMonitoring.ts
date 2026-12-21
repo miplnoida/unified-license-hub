@@ -71,6 +71,7 @@ export const MONITORING_BLOCKER_LABEL: Record<string, string> = {
 
 export function monitoringErrorMessage(e: unknown): string {
   const raw = e instanceof Error ? e.message : String(e ?? 'The server refused the request.');
+  if (/revised_due_date_in_past/.test(raw)) return 'The revised review date must be today or later.';
   if (/rationale_required/.test(raw)) return 'A written supervisory rationale of at least 20 characters is required.';
   if (/unsupported_disposition/.test(raw)) return `The server does not govern this schedule decision: ${raw}`;
   if (/action_blocked/.test(raw)) return `The server refused this action: ${raw}`;

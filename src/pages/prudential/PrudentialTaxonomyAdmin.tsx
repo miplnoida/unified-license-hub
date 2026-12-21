@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, Loader2 } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { RatingComponentsAdmin } from '@/components/prudential/RatingComponentsAdmin';
 
 const emptyForm = { is_active: true, sort_order: 100 } as any;
 
@@ -136,6 +137,8 @@ export default function PrudentialTaxonomyAdmin() {
             </TableBody>
           </Table>
         </CardContent></Card>
+
+        <RatingComponentsAdmin />
       </div>
     </DashboardLayout>
   );

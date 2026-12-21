@@ -33,6 +33,7 @@ const emptyForm = {
   code: '', name: '', description: '', data_domain_id: NONE,
   data_type: 'NUMERIC', unit: '', aggregation_type: 'POINT_IN_TIME', sensitivity: 'INTERNAL',
   is_calculated: false, calculation_strategy: '', is_active: true,
+  expression: '', savedExpression: '', effective_from: '',
 };
 
 export function RegulatoryMetricsPanel({ canWrite }: { canWrite: boolean }) {
@@ -54,6 +55,9 @@ export function RegulatoryMetricsPanel({ canWrite }: { canWrite: boolean }) {
       aggregation_type: m.aggregation_type, sensitivity: m.sensitivity,
       is_calculated: m.is_calculated, calculation_strategy: m.calculation_strategy ?? '',
       is_active: m.is_active,
+      expression: ruleByMetric.get(m.id)?.expression ?? '',
+      savedExpression: ruleByMetric.get(m.id)?.expression ?? '',
+      effective_from: (m as any).effective_from ?? '',
     });
     setOpen(true);
   };
@@ -61,6 +65,11 @@ export function RegulatoryMetricsPanel({ canWrite }: { canWrite: boolean }) {
   const submit = async () => {
     if (!form.code.trim() || !form.name.trim()) {
       toast({ title: 'Code and name are required', variant: 'destructive' });
+      return;
+    }
+    const formula = form.expression.trim();
+    if (form.is_calculated && !formula) {
+      toast({ title: 'A formula is required for a calculated metric', variant: 'destructive' });
       return;
     }
     try {
@@ -77,6 +86,10 @@ export function RegulatoryMetricsPanel({ canWrite }: { canWrite: boolean }) {
         is_calculated: form.is_calculated,
         calculation_strategy: form.calculation_strategy.trim() || null,
         is_active: form.is_active,
+        // Blank keeps the server default (today for a new metric, unchanged for an existing one).
+        ...(form.effective_from ? { effective_from: form.effective_from } : {}),
+        // A new rule version is recorded only when the formula text changed; the server validates it.
+        ...(form.is_calculated && formula !== form.savedExpression.trim() ? { expression: formula } : {}),
       });
       toast({ title: 'Metric saved' });
       setOpen(false);
@@ -222,6 +235,13 @@ export function RegulatoryMetricsPanel({ canWrite }: { canWrite: boolean }) {
             </div>
             {form.is_calculated && (
               <div className="space-y-1">
+                <Label htmlFor="metric-formula">Formula *</Label>
+                <Input id="metric-formula" className="font-mono" value={form.expression} onChange={(e) => setForm({ ...form, expression: e.target.value })} placeholder="(TOTAL_CAPITAL / RWA) * 100" />
+                <p className="text-xs text-muted-foreground">Use metric codes, numbers and + - * / ( ). It applies to returns submitted after it is saved; earlier results are kept.</p>
+              </div>
+            )}
+            {form.is_calculated && (
+              <div className="space-y-1">
                 <Label>Calculation strategy note</Label>
                 <Textarea rows={2} value={form.calculation_strategy} onChange={(e) => setForm({ ...form, calculation_strategy: e.target.value })} placeholder="Free-text note on the calculation approach" />
               </div>
@@ -233,6 +253,11 @@ export function RegulatoryMetricsPanel({ canWrite }: { canWrite: boolean }) {
                 <strong>NOT_AVAILABLE</strong> — it is never silently treated as zero.
               </AlertDescription>
             </Alert>
+            <div>
+              <Label htmlFor="metric-effective-from">Applies to return periods ending on or after</Label>
+              <Input id="metric-effective-from" type="date" value={form.effective_from} onChange={(e) => setForm({ ...form, effective_from: e.target.value })} />
+              <p className="mt-1 text-xs text-muted-foreground">Leave blank to start today. Returns already accepted keep their calculated values.</p>
+            </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <span className="text-sm font-medium">Active</span>
               <Switch checked={form.is_active} onCheckedChange={(c) => setForm({ ...form, is_active: c })} />

@@ -294,7 +294,9 @@ export function useSaveGroupMember(groupId?: string | null) {
       }
     },
     onSuccess: () => { invalidate(); toast.success('Group structure saved'); },
-    onError: (e: any) => toast.error(e.message || 'Failed to save member'),
+    onError: (e: any) => toast.error(
+      /fgm_unique/.test(String(e?.message)) ? 'This institution is already a member of the group.'
+        : e.message || 'Failed to save member'),
   });
 }
 
@@ -326,7 +328,9 @@ export function useSaveExposure(groupId?: string | null) {
       }
     },
     onSuccess: () => { invalidate(); toast.success('Exposure saved'); },
-    onError: (e: any) => toast.error(e.message || 'Failed to save exposure'),
+    onError: (e: any) => toast.error(
+      /ige_amount_check/.test(String(e?.message)) ? 'The exposure amount must be zero or more.'
+        : e.message || 'Failed to save exposure'),
   });
 }
 

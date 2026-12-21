@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useStressIndicators, useUpsertStressIndicator, useDeleteStressIndicator, useRiskTaxonomy } from '@/hooks/usePrudentialSupervision';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -82,7 +83,10 @@ export default function StressIndicatorsAdmin() {
     <DashboardLayout>
       <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Stress Indicators</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold">Stress Indicators</h1>
+          <Button variant="outline" size="sm" asChild><Link to="/prudential/stress-scenarios">Stress scenarios</Link></Button>
+        </div>
         <Dialog open={open} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild><Button data-rbac="prudential_supervision.create" size="sm" onClick={() => setForm(EMPTY_FORM)}><Plus className="h-4 w-4 mr-2" />New indicator</Button></DialogTrigger>
           <DialogContent>

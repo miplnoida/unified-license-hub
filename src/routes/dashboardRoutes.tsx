@@ -2,6 +2,7 @@ import { Navigate, Route } from 'react-router-dom';
 import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { P } from '@/routes/routeHelpers';
 import { LegacyInspectionRegisterRedirect, LegacyInspectionScheduleRedirect } from '@/routes/LegacyInspectionRedirect';
+import { AmlPortfolioRoute } from '@/routes/AmlPortfolioRoute';
 import { ModuleRoute } from '@/components/auth/RouteGuards';
 import { SupervisoryEnterpriseRoute } from '@/routes/SupervisoryEnterpriseRoute';
 import { PortalRoute, LicensedInstitutionRoute } from '@/components/auth/PortalRoute';
@@ -182,6 +183,7 @@ const AssessmentWorkspace = lazy(() => import('@/pages/prudential/AssessmentWork
 const ActionsList = lazy(() => import('@/pages/prudential/ActionsList'));
 const EscalationsList = lazy(() => import('@/pages/prudential/EscalationsList'));
 const StressIndicatorsAdmin = lazy(() => import('@/pages/prudential/StressIndicatorsAdmin'));
+const StressScenarios = lazy(() => import('@/pages/prudential/StressScenarios'));
 const ExaminationsList = lazy(() => import('@/pages/prudential/ExaminationsList'));
 const ExaminationWorkspace = lazy(() => import('@/pages/prudential/ExaminationWorkspace'));
 const PaymentSystemsOversight = lazy(() => import('@/pages/prudential/PaymentSystemsOversight'));
@@ -429,7 +431,7 @@ export const dashboardRoutes = (
     <Route path="/supervision/aml/heatmap" element={<M module="aml_supervision"><AmlRiskHeatmap /></M>} />
     <Route path="/supervision/aml/examinations" element={<M module="aml_supervision"><AmlExaminations /></M>} />
     <Route path="/supervision/aml/findings" element={<M module="aml_supervision"><AmlFindings /></M>} />
-    <Route path="/supervision/aml/portfolio" element={<M module="aml_supervision"><AmlPortfolio /></M>} />
+    <Route path="/supervision/aml/portfolio" element={<P><AmlPortfolioRoute><AmlPortfolio /></AmlPortfolioRoute></P>} />
 
     {/* Canonical enterprise examination workspace — authorization derives from
         the examination's real supervisory domain (AML/CFT, prudential, conduct).
@@ -467,6 +469,7 @@ export const dashboardRoutes = (
     <Route path="/prudential/payment-systems/:operatorId" element={<M module="prudential_supervision"><PaymentOperatorProfile /></M>} />
     <Route path="/prudential/pfmi-assessments/:assessmentId" element={<M module="prudential_supervision"><PfmiAssessmentWizard /></M>} />
     <Route path="/prudential/stress-indicators" element={<M module="prudential_supervision"><StressIndicatorsAdmin /></M>} />
+    <Route path="/prudential/stress-scenarios" element={<M module="prudential_supervision"><StressScenarios /></M>} />
     <Route path="/admin/prudential-taxonomy" element={<M module="prudential_supervision"><PrudentialTaxonomyAdmin /></M>} />
     <Route path="/correspondence" element={<M module="notification_management"><CorrespondenceDashboard /></M>} />
     <Route path="/correspondence/dashboard" element={<M module="notification_management"><CorrespondenceDashboard /></M>} />

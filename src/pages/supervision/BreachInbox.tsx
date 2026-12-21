@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -20,7 +21,6 @@ import { HistoryButton } from '@/components/audit/HistoryButton';
 import { OverrideReasonDialog } from '@/components/audit/OverrideReasonDialog';
 import {
   prudentialBreachAcknowledge,
-  prudentialBreachLinkEnforcement,
   supervisoryBreachIssueEnforcement,
 } from '@/lib/prudentialGovernedOps';
 
@@ -199,10 +199,8 @@ export default function BreachInbox() {
         enforcementType: 'prudential_breach',
         rationale,
       });
+      // The server command links the cited breach to the new case in the same transaction.
       const caseId = (result as any)?.enforcement_case_id as string | undefined;
-      if (caseId) {
-        await prudentialBreachLinkEnforcement(escTarget.id, caseId, rationale);
-      }
       return caseId ?? null;
     },
     onSuccess: (newId) => {
@@ -324,9 +322,12 @@ export default function BreachInbox() {
                                 <Button data-rbac="prudential_supervision.edit" size="sm" variant="outline" onClick={() => { setAckTarget(b); setAckNote(''); }}>
                                   <ShieldCheck className="h-3 w-3 mr-1" /> Ack
                                 </Button>
-                                <Button data-rbac="prudential_supervision.initiate_supervisory_action" size="sm" variant="destructive" onClick={() => { setEscTarget(b); setEscNote(''); setEscPenalty(''); }}>
-                                  <Gavel className="h-3 w-3 mr-1" /> Escalate
-                                </Button>
+                                {/* The server command requires enforcement_management.create, so the button follows the same permission. */}
+                                <PermissionGate module="enforcement_management" action="create">
+                                  <Button data-rbac="enforcement_management.create" size="sm" variant="destructive" onClick={() => { setEscTarget(b); setEscNote(''); setEscPenalty(''); }}>
+                                    <Gavel className="h-3 w-3 mr-1" /> Escalate
+                                  </Button>
+                                </PermissionGate>
                               </>
                             )}
                           </div>

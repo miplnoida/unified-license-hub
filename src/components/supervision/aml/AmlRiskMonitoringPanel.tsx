@@ -82,6 +82,9 @@ export function AmlRiskMonitoringPanel({
   const rescheduleAction = view.permitted_actions.find((a) => a.action === 'RESCHEDULE_REVIEW') ?? null;
   const selectedEvent = view.events.find((e) => `${e.event_type}:${e.source_id}` === eventKey) ?? null;
 
+  const todayIso = new Date().toLocaleDateString('en-CA');
+  const revisedInPast = !!revisedDate && revisedDate < todayIso;
+
   const run = async (label: string, fn: () => Promise<unknown>) => {
     try {
       const res = (await fn()) as Record<string, unknown> | undefined;
@@ -358,8 +361,14 @@ export function AmlRiskMonitoringPanel({
             </Select>
 
             <Label htmlFor="mon-revised">Revised review date</Label>
-            <Input id="mon-revised" type="date" value={revisedDate}
+            <Input id="mon-revised" type="date" value={revisedDate} min={todayIso}
+              aria-invalid={revisedInPast} aria-describedby={revisedInPast ? 'mon-revised-error' : undefined}
               onChange={(ev) => setRevisedDate(ev.target.value)} />
+            {revisedInPast ? (
+              <p id="mon-revised-error" className="text-xs text-destructive">
+                The revised review date must be today or later.
+              </p>
+            ) : null}
 
             <Label htmlFor="mon-schedule-rationale">Supervisory reasoning (at least 20 characters)</Label>
             <Textarea id="mon-schedule-rationale" rows={3} value={scheduleRationale}
@@ -368,7 +377,7 @@ export function AmlRiskMonitoringPanel({
             <Button
               variant="outline"
               data-rbac="aml_supervision.approve"
-              disabled={!rescheduleAction?.available || !revisedDate
+              disabled={!rescheduleAction?.available || !revisedDate || revisedInPast
                 || scheduleRationale.trim().length < 20 || reschedule.isPending}
               onClick={() => void run('The schedule decision was recorded.', () =>
                 reschedule.mutateAsync({

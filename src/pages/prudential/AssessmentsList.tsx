@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useAssessments, useUpsertAssessment, usePrudentialEntities } from '@/hooks/usePrudentialSupervision';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -24,6 +26,23 @@ export default function AssessmentsList() {
   const [periodStart, setPeriodStart] = useState('');
   const [periodEnd, setPeriodEnd] = useState('');
   const [returnId, setReturnId] = useState(returnParam || '');
+  // Accepted filings of the chosen institution; the server still decides whether the filing may be bound.
+  const { data: acceptedFilings = [], isError: filingsError } = useQuery({
+    queryKey: ['prudential_assessment_accepted_filings', entityId],
+    enabled: !!entityId && open,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('return_filings')
+        .select('id, filing_reference, accepted_at, reporting_periods(period_label, period_start, period_end)')
+        .eq('entity_id', entityId)
+        .not('accepted_version_id', 'is', null)
+        .order('accepted_at', { ascending: false })
+        .order('id')
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
 
   return (
     <DashboardLayout>
@@ -36,8 +55,8 @@ export default function AssessmentsList() {
             <DialogHeader><DialogTitle>New assessment</DialogTitle></DialogHeader>
             <div className="space-y-3">
               <div><Label>Entity</Label>
-                <Select value={entityId} onValueChange={setEntityId}>
-                  <SelectTrigger><SelectValue placeholder="Choose entity" /></SelectTrigger>
+                <Select value={entityId} onValueChange={(v) => { setEntityId(v); setReturnId(''); }}>
+                  <SelectTrigger aria-label="Entity"><SelectValue placeholder="Choose entity" /></SelectTrigger>
                   <SelectContent>{entities.map((e: any) => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
@@ -45,8 +64,32 @@ export default function AssessmentsList() {
                 <div><Label>Period start</Label><Input type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} /></div>
                 <div><Label>Period end</Label><Input type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} /></div>
               </div>
-              <div><Label>Linked return id (optional)</Label>
-                <Input value={returnId} onChange={(e) => setReturnId(e.target.value)} placeholder="Prefills signals from this return" /></div>
+              <div><Label>Accepted return relied on (optional)</Label>
+                <Select value={returnId || 'none'} disabled={!entityId} onValueChange={(v) => {
+                  const next = v === 'none' ? '' : v;
+                  setReturnId(next);
+                  const f = acceptedFilings.find((x) => x.id === next);
+                  if (f?.reporting_periods?.period_start && !periodStart) setPeriodStart(f.reporting_periods.period_start);
+                  if (f?.reporting_periods?.period_end && !periodEnd) setPeriodEnd(f.reporting_periods.period_end);
+                }}>
+                  <SelectTrigger aria-label="Accepted return relied on"><SelectValue placeholder="No return selected" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No return selected</SelectItem>
+                    {returnId && !acceptedFilings.some((f) => f.id === returnId) ? <SelectItem value={returnId}>Selected return</SelectItem> : null}
+                    {acceptedFilings.map((f) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.filing_reference ?? 'Return'} · {f.reporting_periods?.period_label ?? f.reporting_periods?.period_end ?? 'period not stated'}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {!entityId ? 'Choose the entity first.'
+                    : filingsError ? 'Accepted returns could not be loaded.'
+                    : acceptedFilings.length === 0 ? 'This institution has no accepted return you can read.'
+                    : 'The figures of the accepted version become the evidence of the assessment.'}
+                </p>
+              </div>
             </div>
             <DialogFooter>
               <Button disabled={!entityId || upsert.isPending} onClick={async () => {

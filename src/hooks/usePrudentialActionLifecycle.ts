@@ -237,10 +237,8 @@ export function useMySupervisoryActions() {
   return useQuery({
     queryKey: ['my_supervisory_actions'],
     queryFn: async () => {
-      const { data, error } = await sb
-        .from('prudential_actions')
-        .select('*, licensees(name)')
-        .order('due_date', { ascending: true, nullsFirst: false });
+      // Institution users have no table access: the list comes from the scoped server routine.
+      const { data, error } = await sb.rpc('my_supervisory_actions');
       if (error) throw error;
       return (data ?? []) as any[];
     },

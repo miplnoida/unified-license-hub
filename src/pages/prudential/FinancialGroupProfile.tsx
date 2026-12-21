@@ -297,7 +297,8 @@ export default function FinancialGroupProfile() {
               </p>
             </CardHeader>
             <CardContent>
-              <GroupMemberMetricsPanel metrics={data?.member_metrics ?? []} period={activePeriod} />
+              <GroupMemberMetricsPanel metrics={data?.member_metrics ?? []} period={activePeriod}
+                memberNames={Object.fromEntries(members.map((m) => [m.licensee_id, m.name]))} />
             </CardContent>
           </Card>
           <Card>
@@ -587,7 +588,11 @@ export default function FinancialGroupProfile() {
                 exposureDialog?.from_entity_id === exposureDialog?.to_entity_id ||
                 !exposureDialog?.period_key || saveExposure.isPending
               }
-              onClick={async () => { await saveExposure.mutateAsync(exposureDialog); setExposureDialog(null); }}
+              onClick={async () => {
+                // The currency shown in the field is the one saved, also when the user did not retype it.
+                await saveExposure.mutateAsync({ ...exposureDialog, currency: exposureDialog.currency || baseCurrency() || null });
+                setExposureDialog(null);
+              }}
             >Save</Button>
           </DialogFooter>
         </DialogContent>

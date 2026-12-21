@@ -510,14 +510,20 @@ export default function FindingWorkspace() {
               </div>
               <div>
                 <Label>Target date</Label>
-                <Input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
+                <Input type="date" value={targetDate} min={new Date().toLocaleDateString('en-CA')}
+                  aria-invalid={!!targetDate && targetDate < new Date().toLocaleDateString('en-CA')}
+                  onChange={(e) => setTargetDate(e.target.value)} />
+                {targetDate && targetDate < new Date().toLocaleDateString('en-CA') ? (
+                  <p className="mt-1 text-xs text-destructive">The target date must be today or later.</p>
+                ) : null}
               </div>
             </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={reset}>Cancel</Button>
             <Button data-rbac={`${domainModule}.edit`}
-              disabled={description.trim().length < 10 || openRemediation.isPending}
+              disabled={description.trim().length < 10 || openRemediation.isPending
+                || (!!targetDate && targetDate < new Date().toLocaleDateString('en-CA'))}
               onClick={async () => {
                 try {
                   await openRemediation.mutateAsync({

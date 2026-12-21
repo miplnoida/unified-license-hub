@@ -25,6 +25,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertTriangle, Plus } from 'lucide-react';
 import { AmlActionDialog } from '@/components/supervision/aml/AmlActionDialog';
+import { AmlPerimeterRecord } from '@/components/supervision/aml/AmlPerimeterRecord';
 import { useResolvedAmlMethodology } from '@/hooks/useAmlLifecycle';
 import { useAmlPortfolio } from '@/hooks/useAmlSupervision';
 import { useCan } from '@/hooks/useCan';
@@ -153,6 +154,10 @@ export function AmlNewAssessmentDialog({ entityId, label = 'New AML/CFT assessme
                   'AML/CFT supervisory applicability has not been established for this entity.'}
               </AlertDescription>
             </Alert>
+          ) : null}
+          {/* Shown only to officers the server says may record applicability; the command re-checks. */}
+          {targetEntity && perimeterBlocked && eligibility.data?.can_manage_perimeter && eligibility.data?.state !== 'DOMAIN_NOT_APPLICABLE' ? (
+            <AmlPerimeterRecord entityId={targetEntity} />
           ) : null}
 
           {targetEntity && !perimeterBlocked ? (

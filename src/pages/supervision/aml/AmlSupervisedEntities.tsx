@@ -14,6 +14,8 @@ import { useAmlPortfolioPage, useAmlPortfolioRatings } from '@/hooks/useAmlSuper
 import { useListingState, useServerPageGuard } from '@/components/shared/listing';
 import { AmlNewAssessmentDialog } from '@/components/supervision/aml/AmlNewAssessmentDialog';
 import { AmlDueReviewList } from '@/components/supervision/aml/AmlDueReviewList';
+import { AmlApplicabilityDialog } from '@/components/supervision/aml/AmlApplicabilityDialog';
+import { AmlMonitoringDialog } from '@/components/supervision/aml/AmlMonitoringDialog';
 import { AMBER, EMERALD, NEUTRAL, RED, fmtDate, ratingTone, titleCase, trendTone } from '@/lib/amlLabels';
 
 export default function AmlSupervisedEntities() {
@@ -259,6 +261,8 @@ export default function AmlSupervisedEntities() {
                         No assessment
                       </Badge>
                     )}
+                    <AmlApplicabilityDialog entityId={r.entity_id} entityName={r.entity_name || 'institution'} />
+                    <AmlMonitoringDialog entityId={r.entity_id} entityName={r.entity_name || 'institution'} />
                     <AmlNewAssessmentDialog
                       entityId={r.entity_id}
                       label={r.last_assessment_id ? 'New assessment' : 'Start assessment'}

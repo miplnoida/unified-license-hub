@@ -38,10 +38,21 @@ function formatValue(value: number | null, unit?: string | null): string {
   return u ? `${num} ${u}` : num;
 }
 
-export function GroupMemberMetricsPanel({ metrics, period }: {
+export function GroupMemberMetricsPanel({ metrics: rawMetrics, period, memberNames }: {
   metrics: GroupMemberMetric[];
   period?: string | null;
+  /** Member names by institution id, used when the server line carries only the id. */
+  memberNames?: Record<string, string>;
 }) {
+  // The server may return the shorter ratio line (ratio_key, label, display_format); show it fully labelled.
+  const metrics: GroupMemberMetric[] = (rawMetrics ?? []).map((m: any) => ({
+    ...m,
+    name: m.name ?? memberNames?.[m.licensee_id] ?? null,
+    metric_code: m.metric_code ?? m.ratio_key ?? '',
+    metric_name: m.metric_name ?? m.label ?? null,
+    unit: m.unit ?? (m.display_format === 'percent' ? '%' : null),
+    period: m.period ?? period ?? null,
+  }));
   if (!metrics?.length) {
     return (
       <p className="text-sm text-muted-foreground">

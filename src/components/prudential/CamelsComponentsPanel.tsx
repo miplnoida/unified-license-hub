@@ -10,6 +10,8 @@
  * Ratings are frozen from submission until the assessment is returned.
  */
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -45,6 +47,18 @@ export function CamelsComponentsPanel({ assessmentId, sectorId, status }: Props)
   const final = isAssessmentFinal(status);
   // Read-only from submission until returned, and after approval.
   const locked = !isAssessmentEditable(status);
+
+  // Weighted component score, calculated by the server from the saved ratings and configured weights.
+  const scoreKey = ratings.map((r) => `${r.component_code}:${r.rating ?? ''}`).join('|');
+  const { data: score, isError: scoreError } = useQuery({
+    queryKey: ['prudential_assessment_component_score', assessmentId, scoreKey, components.length],
+    enabled: !!assessmentId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('prudential_assessment_component_score', { _assessment_id: assessmentId });
+      if (error) throw error;
+      return data as { components_total: number; components_rated: number; weight_total: number; complete: boolean; score: number | null };
+    },
+  });
 
   const [draft, setDraft] = useState<Record<string, { rating: string; narrative: string; justification: string }>>({});
 
@@ -93,6 +107,17 @@ export function CamelsComponentsPanel({ assessmentId, sectorId, status }: Props)
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
+        <div className="rounded-md border bg-muted/40 p-3 text-sm" data-testid="component-score">
+          <p className="font-medium">
+            Weighted component score:{' '}
+            {scoreError ? 'unavailable' : score?.score != null ? <span className="font-mono">{Number(score.score).toFixed(2)}</span> : 'not yet available'}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {scoreError
+              ? 'The score could not be read. Component ratings are unaffected.'
+              : `${score?.components_rated ?? 0} of ${score?.components_total ?? components.length} components rated · total weight ${score?.weight_total ?? '—'}. Scale 1 (strong) to 5 (unsatisfactory); the score is shown once every component is rated and does not set the overall rating.`}
+          </p>
+        </div>
         {components.map((c) => {
           const saved = byCode[c.code];
           const suggestion = saved?.auto_suggested_rating ?? null;
@@ -107,7 +132,7 @@ export function CamelsComponentsPanel({ assessmentId, sectorId, status }: Props)
             <div key={c.id} className="space-y-2 rounded-md border p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-medium">{c.code} — {c.label}</p>
+                  <p className="font-medium">{c.code} — {c.label} <span className="text-xs font-normal text-muted-foreground">· weight {Number((c as any).weight ?? 0)}</span></p>
                   {c.description && <p className="text-xs text-muted-foreground">{c.description}</p>}
                 </div>
                 {suggestion && (

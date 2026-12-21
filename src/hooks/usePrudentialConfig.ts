@@ -67,13 +67,13 @@ export function useThresholds(configId?: string | null) {
 export function useUpsertThreshold() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (row: Partial<PrudentialThreshold> & { return_config_id: string }) => {
+    mutationFn: async (row: Partial<PrudentialThreshold> & { return_config_id?: string }) => {
       const { id, ...payload } = row as any;
       // Governed operation: authority checks and audit trail run server-side.
       await prudentialThresholdSave(payload, id ?? null, id ? 'Threshold updated' : 'Threshold created');
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['prudential_thresholds'] }); toast.success('Threshold saved'); },
-    onError: (e: any) => toast.error(e.message || 'Failed to save threshold'),
+    onError: (e: any) => toast.error(String(e?.message || 'Failed to save threshold').replace(/^THRESHOLD_(INVALID|DUPLICATE):\s*/, '').replace(/^./, (c) => c.toUpperCase())),
   });
 }
 

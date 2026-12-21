@@ -172,6 +172,7 @@ export const breadcrumbRouteRegistry: BreadcrumbRule[] = [
   { pattern: '/prudential/actions', label: 'Supervisory actions', parent: '/prudential' },
   { pattern: '/prudential/escalations', label: 'Escalations', parent: '/prudential' },
   { pattern: '/prudential/stress-indicators', label: 'Stress indicators', parent: '/prudential' },
+  { pattern: '/prudential/stress-scenarios', label: 'Stress scenarios', parent: '/prudential' },
   { pattern: '/supervision/risk', label: 'Risk scoring', parent: '/prudential' },
   { pattern: '/supervision/breaches', label: 'Breaches', parent: '/prudential' },
   { pattern: '/supervision/early-warnings', label: 'Early warnings', parent: '/prudential' },

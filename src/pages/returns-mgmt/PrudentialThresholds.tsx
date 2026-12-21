@@ -48,12 +48,25 @@ function useThresholdVersions(thresholdId?: string | null) {
 
 const empty: Partial<PrudentialThreshold> = { comparator: '>=', is_active: true };
 
+function useSectorOptions() {
+  return useQuery({
+    queryKey: ['prudential_threshold_sectors'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('sectors').select('id,name').order('name');
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string }[];
+    },
+  });
+}
+
 export default function PrudentialThresholds() {
   const qc = useQueryClient();
   const [selected, setSelected] = useState<string | undefined>();
   const [editing, setEditing] = useState<Partial<PrudentialThreshold> | null>(null);
   const [historyThreshold, setHistoryThreshold] = useState<PrudentialThreshold | null>(null);
   const { data: configs = [] } = useConfigs();
+  const { data: sectors = [] } = useSectorOptions();
+  const sectorName = (id?: string | null) => (id ? sectors.find((x) => x.id === id)?.name ?? 'Selected sector' : 'All sectors');
   const { data: rows = [], isLoading } = useThresholds(selected);
   const upsert = useUpsertThreshold();
   const del = useDeleteThreshold();
@@ -119,6 +132,7 @@ export default function PrudentialThresholds() {
     { key: 'warn_value', label: 'Warn' },
     { key: 'breach_value', label: 'Breach' },
     { key: 'unit', label: 'Unit' },
+    { key: 'sector_id', label: 'Applies to', render: (r: any) => sectorName(r.sector_id) },
     { key: 'current_version', label: 'v', render: (r: any) => <Badge variant="outline">v{r.current_version ?? 1}</Badge> },
     { key: 'is_active', label: 'Status', render: (r) => <Badge variant={r.is_active ? 'default' : 'outline'}>{r.is_active ? 'active' : 'archived'}</Badge> },
     { key: 'actions', label: '', render: (r) => (
@@ -138,14 +152,22 @@ export default function PrudentialThresholds() {
         }} title="Delete"><Trash2 className="h-4 w-4" /></Button>
       </div>
     )},
-  ], [del]);
+  ], [del, sectors]);
 
   const save = async () => {
-    if (!editing?.return_config_id || !editing.metric_key || !editing.label) {
-      Swal.fire({ icon: 'error', text: 'Configuration, key, and label are required' }); return;
+    if (!editing?.metric_key?.trim() || !editing.label?.trim()) {
+      Swal.fire({ icon: 'error', text: 'Metric key and label are required' }); return;
     }
-    await upsert.mutateAsync(editing as any);
-    setEditing(null);
+    if (editing.breach_value === null || editing.breach_value === undefined) {
+      Swal.fire({ icon: 'error', text: 'A breach value is required' }); return;
+    }
+    try {
+      // The server repeats every check (bands, sector, duplicates); a refusal keeps the form open.
+      await upsert.mutateAsync(editing as any);
+      setEditing(null);
+    } catch {
+      /* the refusal is shown by the save hook */
+    }
   };
 
   return (
@@ -154,7 +176,7 @@ export default function PrudentialThresholds() {
         <PageHeader
           title="Prudential Thresholds"
           description="Configure warning and breach limits per prudential metric."
-          actions={<Button data-rbac="prudential_supervision.edit" disabled={!selected} onClick={() => setEditing({ ...empty, return_config_id: selected })}><Plus className="h-4 w-4 mr-2" />Add Threshold</Button>}
+          actions={<Button data-rbac="prudential_supervision.edit" onClick={() => setEditing({ ...empty, return_config_id: selected })}><Plus className="h-4 w-4 mr-2" />Add Threshold</Button>}
         />
         <div className="min-w-[280px]">
           <Label>Return Configuration</Label>
@@ -175,15 +197,29 @@ export default function PrudentialThresholds() {
           {editing && (
             <div className="space-y-3">
               <div>
-                <Label>Return Configuration *</Label>
-                <Select value={editing.return_config_id ?? ''} onValueChange={(v) => setEditing({ ...editing, return_config_id: v })}>
-                  <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
-                  <SelectContent>{configs.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                <Label>Return Configuration</Label>
+                <Select value={editing.return_config_id ?? 'none'} onValueChange={(v) => setEditing({ ...editing, return_config_id: v === 'none' ? undefined : v })}>
+                  <SelectTrigger aria-label="Return Configuration"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">All returns (reported measurement)</SelectItem>
+                    {configs.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  </SelectContent>
                 </Select>
               </div>
+              <div>
+                <Label>Applies to sector</Label>
+                <Select value={(editing as any).sector_id ?? 'all'} onValueChange={(v) => setEditing({ ...editing, sector_id: v === 'all' ? undefined : v } as any)} disabled={!!editing.id && !!(editing as any).sector_id}>
+                  <SelectTrigger aria-label="Applies to sector"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All sectors</SelectItem>
+                    {sectors.map((x) => <SelectItem key={x.id} value={x.id}>{x.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground mt-1">A sector threshold takes precedence over the all-sectors threshold for the same measurement.</p>
+              </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Metric key *</Label><Input value={editing.metric_key ?? ''} onChange={(e) => setEditing({ ...editing, metric_key: e.target.value })} /></div>
-                <div><Label>Label *</Label><Input value={editing.label ?? ''} onChange={(e) => setEditing({ ...editing, label: e.target.value })} /></div>
+                <div><Label htmlFor="thr-key">Metric key *</Label><Input id="thr-key" value={editing.metric_key ?? ''} onChange={(e) => setEditing({ ...editing, metric_key: e.target.value })} /></div>
+                <div><Label htmlFor="thr-label">Label *</Label><Input id="thr-label" value={editing.label ?? ''} onChange={(e) => setEditing({ ...editing, label: e.target.value })} /></div>
               </div>
               <div>
                 <Label>Comparator</Label>
@@ -197,11 +233,16 @@ export default function PrudentialThresholds() {
                 </Select>
               </div>
               <div className="grid grid-cols-3 gap-3">
-                <div><Label>Warn value</Label><Input type="number" value={editing.warn_value ?? ''} onChange={(e) => setEditing({ ...editing, warn_value: e.target.value === '' ? null : Number(e.target.value) })} /></div>
-                <div><Label>Breach value</Label><Input type="number" value={editing.breach_value ?? ''} onChange={(e) => setEditing({ ...editing, breach_value: e.target.value === '' ? null : Number(e.target.value) })} /></div>
-                <div><Label>Upper (between)</Label><Input type="number" value={editing.upper_value ?? ''} onChange={(e) => setEditing({ ...editing, upper_value: e.target.value === '' ? null : Number(e.target.value) })} /></div>
+                <div><Label htmlFor="thr-warn">Warn value</Label><Input id="thr-warn" type="number" value={editing.warn_value ?? ''} onChange={(e) => setEditing({ ...editing, warn_value: e.target.value === '' ? null : Number(e.target.value) })} /></div>
+                <div><Label htmlFor="thr-breach">Breach value *</Label><Input id="thr-breach" type="number" value={editing.breach_value ?? ''} onChange={(e) => setEditing({ ...editing, breach_value: e.target.value === '' ? null : Number(e.target.value) })} /></div>
+                <div><Label htmlFor="thr-upper">Upper (between)</Label><Input id="thr-upper" type="number" value={editing.upper_value ?? ''} onChange={(e) => setEditing({ ...editing, upper_value: e.target.value === '' ? null : Number(e.target.value) })} /></div>
               </div>
-              <div><Label>Unit</Label><Input value={editing.unit ?? ''} onChange={(e) => setEditing({ ...editing, unit: e.target.value })} /></div>
+              <div>
+                <Label htmlFor="thr-from">Effective from</Label>
+                <Input id="thr-from" type="date" value={(editing as any).effective_from ?? ''} onChange={(e) => setEditing({ ...editing, effective_from: e.target.value || undefined } as any)} />
+                <p className="text-xs text-muted-foreground mt-1">Applies to reporting periods ending on or after this date. Left blank, a new threshold starts today.</p>
+              </div>
+              <div><Label htmlFor="thr-unit">Unit</Label><Input id="thr-unit" value={editing.unit ?? ''} onChange={(e) => setEditing({ ...editing, unit: e.target.value })} /></div>
               <div className="flex items-center gap-2"><Switch checked={!!editing.is_active} onCheckedChange={(v) => setEditing({ ...editing, is_active: v })} /><Label>Active</Label></div>
             </div>
           )}
