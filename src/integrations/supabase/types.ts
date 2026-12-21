@@ -61347,6 +61347,10 @@ export type Database = {
         Returns: boolean
       }
       can_manage_financial_group: { Args: { _user: string }; Returns: boolean }
+      can_manage_financial_group_in_scope: {
+        Args: { _group_id: string; _user: string }
+        Returns: boolean
+      }
       can_manage_fp_config: { Args: { _user: string }; Returns: boolean }
       can_manage_prudential_config: {
         Args: { _user: string }
@@ -67679,6 +67683,10 @@ export type Database = {
         Args: { _group_id: string; _period_key: string }
         Returns: Json
       }
+      group_consolidated_recompute_internal: {
+        Args: { _group_id: string; _period_key: string }
+        Returns: Json
+      }
       group_consolidation_compute: {
         Args: { _group_id: string; _period_key: string }
         Returns: Json
@@ -69058,6 +69066,10 @@ export type Database = {
         Args: { _payload: Json; _reason?: string; _regulator_id?: string }
         Returns: Json
       }
+      my_supervisory_actions: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       my_work_queue: { Args: { _limit?: number }; Returns: Json }
       next_establishment_reference: {
         Args: Record<PropertyKey, never>
@@ -70355,6 +70367,32 @@ export type Database = {
         Returns: Json
       }
       prudential_assessment_case: {
+        Args: { _assessment_id: string }
+        Returns: Json
+      }
+      prudential_assessment_component_save: {
+        Args: { _component_id?: string; _payload: Json; _reason?: string }
+        Returns: {
+          code: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          label: string
+          sector_id: string | null
+          sort_order: number
+          updated_at: string
+          weight: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "prudential_assessment_components"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      prudential_assessment_component_score: {
         Args: { _assessment_id: string }
         Returns: Json
       }
