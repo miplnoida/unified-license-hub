@@ -157,6 +157,9 @@ export default function ManageWebUsers() {
 
       if (res.data?.user) {
         toast.success('Web user created successfully');
+        if (res.data?.access_request?.reference) {
+          toast.success(`Access request ${res.data.access_request.reference} completed. Role applied: ${res.data.access_request.role_label}.`);
+        }
         setDialogOpen(false);
         void primaryStatus.refetch();
         fetchData();

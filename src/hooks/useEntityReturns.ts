@@ -21,6 +21,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { EntityCalendarRow, FilingDetail } from '@/hooks/useWaveC';
 import { resolveMembershipCapabilities } from '@/lib/returns/membershipCapabilities';
 import { resolveInstitutionName } from '@/lib/returns/institutionName';
+import { isMembershipCurrent } from '@/lib/returns/membershipCurrent';
 
 const db = () => supabase as unknown as {
   from: (table: string) => any;
@@ -67,7 +68,7 @@ export function useMyApprovedMemberships() {
       const { data, error } = await db()
         .from('entity_user_memberships')
         .select(`
-          id, entity_id, status, effective_to,
+          id, entity_id, status, effective_from, effective_to,
           licensees:entity_id ( name ),
           entity_membership_roles:membership_role_id (
             id, key, label, is_primary_representative
@@ -76,9 +77,10 @@ export function useMyApprovedMemberships() {
         .eq('user_id', user!.id)
         .eq('status', 'APPROVED');
       if (error) throw new Error(error.message);
+      // Started and not ended, as the server decides it: access that begins on
+      // a later date is not listed until that date.
       const now = Date.now();
-      const current = (data ?? [])
-        .filter((row: any) => !row.effective_to || new Date(row.effective_to).getTime() > now);
+      const current = (data ?? []).filter((row: any) => isMembershipCurrent(row, now));
       return Promise.all(current.map(async (row: any): Promise<ApprovedMembership> => {
           const role = row.entity_membership_roles ?? {};
           // A primary representative implicitly holds every capability

@@ -1,3 +1,4 @@
+import { isMembershipCurrent } from '@/lib/returns/membershipCurrent';
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -90,12 +91,12 @@ export function ApplicationWithdrawalPanel({
     (async () => {
       const { data } = await supabase
         .from('entity_user_memberships')
-        .select('id')
+        .select('id, status, effective_from, effective_to')
         .eq('entity_id', entityId)
         .eq('user_id', user.id)
-        .eq('status', 'APPROVED')
-        .maybeSingle();
-      if (!cancelled) setIsEntityMember(!!data);
+        .eq('status', 'APPROVED');
+      // Access that has ended or has not started yet does not count (the server decides the same way).
+      if (!cancelled) setIsEntityMember(((data as any[]) ?? []).some((m) => isMembershipCurrent(m)));
     })();
     return () => {
       cancelled = true;

@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { secondPrimaryRefusal, PRIMARY_USER_EXISTS_MESSAGE } from "./primaryUserRule.ts";
 import { requestSetupEmail, type SetupEmailOutcome } from "./setupEmail.ts";
+import { matchPendingAddUserRequest, roleForNewSecondaryUser, type MembershipRoleRow, type PendingAddUserRequest } from "./pendingAccessRequest.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -231,9 +232,11 @@ Deno.serve(async (req) => {
       });
     }
 
+    let completedAccessRequest: { reference: string; role_label: string } | null = null;
     // Update profile with additional fields
     if (userData.user) {
       const isEntityWebUser = (user_type === 'primary' || user_type === 'secondary') && !!licensee_id;
+      // Set when this creation completes an approved add-user request (reported to the screen).
 
       const updates: Record<string, any> = { force_password_change: true };
       if (primaryRoleId) updates.role_id = primaryRoleId;
@@ -287,30 +290,61 @@ Deno.serve(async (req) => {
             });
           if (accessError) throw accessError;
 
-          const membershipRoleKey = user_type === 'primary' ? 'PRIMARY_REPRESENTATIVE' : 'FILING_USER';
-          const { data: membershipRole } = await supabaseAdmin
+          const { data: roleRows, error: roleRowsError } = await supabaseAdmin
             .from('entity_membership_roles')
-            .select('id')
-            .eq('key', membershipRoleKey)
-            .maybeSingle();
-          if (!(membershipRole as any)?.id) {
-            throw new Error(`Entity membership role ${membershipRoleKey} not configured`);
+            .select('id, key, label, is_active, is_primary_representative');
+          if (roleRowsError) throw roleRowsError;
+          const membershipRoles = (roleRows ?? []) as MembershipRoleRow[];
+
+          // DEF-E3-86: an approved add-user request waiting for this person decides the role
+          // and is completed by this account creation.
+          let pendingRequest: PendingAddUserRequest | null = null;
+          let membershipRole: MembershipRoleRow | null = null;
+          if (user_type === 'primary') {
+            membershipRole = membershipRoles.find((r) => r.key === 'PRIMARY_REPRESENTATIVE') ?? null;
+            if (!membershipRole) throw new Error('Entity membership role PRIMARY_REPRESENTATIVE not configured');
+          } else {
+            const { data: pendingRows, error: pendingError } = await supabaseAdmin
+              .from('entity_user_access_requests')
+              .select('id, reference, subject_email, requested_role_id, submitted_by, decided_by, decided_at')
+              .eq('entity_id', licensee_id)
+              .eq('request_type', 'ADD_USER')
+              .eq('status', 'APPROVED_PENDING_PROVISIONING');
+            if (pendingError) throw pendingError;
+            pendingRequest = matchPendingAddUserRequest(pendingRows as PendingAddUserRequest[], email);
+            const chosen = roleForNewSecondaryUser(pendingRequest, membershipRoles);
+            if (!chosen.role) throw new Error(chosen.refusal ?? 'Entity membership role not configured');
+            membershipRole = chosen.role;
           }
 
-          const { error: membershipError } = await supabaseAdmin
+          const { data: membershipRow, error: membershipError } = await supabaseAdmin
             .from('entity_user_memberships')
             .insert({
               user_id: userData.user.id,
               entity_id: licensee_id,
-              membership_role_id: (membershipRole as any).id,
+              membership_role_id: membershipRole.id,
               status: 'APPROVED',
               requested_at: nowIso,
               verified_at: nowIso,
               approved_at: nowIso,
               effective_from: nowIso,
-              authority_evidence_reference: 'Admin-provisioned entity web user',
-            });
+              requested_by: pendingRequest?.submitted_by ?? null,
+              approved_by: pendingRequest?.decided_by ?? null,
+              authority_evidence_reference: pendingRequest ? pendingRequest.reference : 'Admin-provisioned entity web user',
+            })
+            .select('id')
+            .single();
           if (membershipError) throw membershipError;
+
+          if (pendingRequest) {
+            const { error: completeError } = await supabaseAdmin.rpc('entity_access_request_complete_provisioning', {
+              _request_id: pendingRequest.id,
+              _membership_id: (membershipRow as { id: string }).id,
+              _actor: callerId,
+            });
+            if (completeError) throw completeError;
+            completedAccessRequest = { reference: pendingRequest.reference, role_label: membershipRole.label };
+          }
         } catch (linkErr: any) {
           console.error('Failed to provision entity membership/access:', linkErr?.message || linkErr);
           // DEF-E4-26: never leave a half-created account. Remove what this request wrote.
@@ -471,7 +505,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ user: userData.user, setup_email: setupEmail }), {
+    return new Response(JSON.stringify({ user: userData.user, setup_email: setupEmail, access_request: completedAccessRequest }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

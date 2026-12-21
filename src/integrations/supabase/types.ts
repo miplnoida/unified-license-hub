@@ -65570,6 +65570,10 @@ export type Database = {
         Args: { _actor: string; _id: string; _stage: string }
         Returns: undefined
       }
+      entity_access_request_complete_provisioning: {
+        Args: { _actor: string; _membership_id: string; _request_id: string }
+        Returns: string
+      }
       entity_access_request_decide: {
         Args: { _approve: boolean; _id: string; _notes: string }
         Returns: string

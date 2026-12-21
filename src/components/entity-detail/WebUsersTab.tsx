@@ -123,6 +123,10 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
         // create-web-user function (client inserts were blocked by RLS and
         // failed silently, leaving users without Returns access).
         toast.success(`${userType === 'primary' ? 'Primary' : 'Secondary'} user created. Credentials sent to ${email.trim()}`);
+        // The account completed an approved add-user request: say which one and which role was applied.
+        if (data?.access_request?.reference) {
+          toast.success(`Access request ${data.access_request.reference} completed. Role applied: ${data.access_request.role_label}.`);
+        }
         resetForm();
         setOpen(false);
         await loadUsers();
