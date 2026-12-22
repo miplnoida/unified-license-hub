@@ -1,47 +1,61 @@
-# Reconcile the certification workbook, then finish the remaining open cases
+# Reconcile the certification workbook, then complete the 49 remaining cases
 
 ## Confirmed starting position (read today)
 
 - Workbook v16 case rows: 287 PASS, 14 Partial, 3 Blocked, 65 Not tested, of 369.
-- Module 08 in v16: 1 PASS, 2 Partial, 12 Not tested. Workbook v12 and the Module 08 report record all 15 as PASS. The 14 lost results are T08-01-A/B/C, T08-02-A/C, T08-03-A/B/C, T08-04-A/B/C, T08-05-A/B/C.
-- After restoring them: 301 PASS, 12 Partial, 3 Blocked, 53 Not tested.
+- Documented results missing from v16, each with saved evidence:
+  - Module 08: 14 cases, PASS in workbook v12 and the Module 08 report.
+  - Module 05: 13 cases, recorded as all 18 passing in the isolated draft run of 21 December (roadmap and functional tracker).
+  - Module 10: T10-01-A, PASS in the Modules 10–11 45-case report (12.00% and 12.50%).
+  - Module 11: T11-01-A/C, T11-02-A, T11-03-A/C, PASS in the same isolated draft report.
+- 287 + 14 + 13 + 1 + 5 = 320 combined functional PASS, leaving 49. This matches your figure.
+- Not yet confirmed: the split of 213 main-recorded and 107 isolated-draft. It is counted in Step 1 from the evidence, and any difference is reported, not forced.
 
-## Step 1 — Workbook reconciliation (5–10 minutes, no retesting)
+## Step 1 — Workbook reconciliation (maximum 10 minutes, no retesting)
 
-1. Build workbook v17 from v16. Copy only the 14 Module 08 rows (status, actual result, evidence, tester, date) from v12. Every other row stays exactly as v16 has it, so other developers' results are preserved.
-2. Recalculate the Status Summary, Dashboard and Modules totals from the case rows, so module totals and the overall total agree.
-3. Add an "Environment" column to Test Cases with two values: "Main environment" and "Isolated draft". Modules 14–15 results accepted from the draft are marked "Isolated draft"; the summary shows the two PASS counts separately and does not add a main-environment claim for them.
-4. Add a short "Reconciliation 22 Dec" sheet listing the 14 restored rows and their source.
-5. Update the functional tracker and roadmap to the same figures. Save.
+1. Build workbook v17 from v16. Restore only the 33 rows above from their source records (status, actual result, evidence reference, tester, date). Every other row stays exactly as v16 has it.
+2. Check each restored row against its saved evidence file. A row whose evidence is missing or contradicts the result is not restored and is listed as a discrepancy.
+3. Add an "Environment" column: "Main environment" or "Isolated draft". The summary shows main-recorded PASS, additional isolated-draft PASS and combined functional PASS as three separate figures.
+4. Recalculate Status Summary, Dashboard and Modules totals from the case rows so every total agrees.
+5. Add a "Reconciliation 22 Dec" sheet listing each restored row and its source. Update the functional tracker and roadmap to the same figures. Save.
 
-## Step 2 — Remaining open cases, business functionality first
+The AML/CFT freeze stays in place: the five Module 11 rows are restored as records only, with no AML testing, configuration or certification run.
 
-Each group follows the same routine: read the cases, run them through the normal screens with QA-B1 test accounts, fix what fails, retest, then save the workbook, tracker and a commit before the next group. Cases that already pass are not rerun unless a fix touches them.
+## Step 2 — The 49 remaining cases, business functionality first
 
-| Order | Module | Open cases |
+| Order | Group | Cases |
 |---|---|---|
-| 1 | 05 | 13 (T05-01-A/C, T05-03-A/B/C, T05-04-A/C, T05-05-A/B/C, T05-06-A/B/C) |
-| 2 | 16 | 13 (T16-02 to T16-05 all, T16-06-C) |
-| 3 | 17 | 13 (T17-01-A/C, T17-02 all, T17-03-A/C, T17-04 all, T17-05 all) |
-| 4 | 19 | 17 (T19-01-A/B/C, T19-03-A/C, T19-05 to T19-08 all) |
-| 5 | 01 | 4 (T01-04-A/B/C, T01-05-A) |
-| 6 | Single leftovers | T02-06-B, T10-01-A, T15-03-B |
+| 1 | Module 16 — Notifications and correspondence | 13 (T16-02 to T16-05 all, T16-06-C) |
+| 2 | Module 17 — Document management | 13 (T17-01-A/C, T17-02 all, T17-03-A/C, T17-04 all, T17-05 all) |
+| 3 | Module 01 | 4 (T01-04-A/B/C, T01-05-A) |
+| 4 | T02-06-B account recovery; T15-03-B independent redress verification | 2 |
+| 5 | Module 19 — business cases (configuration, workflows, governance) | 8 of 17 |
+| 6 | Module 19 — technical and release-readiness cases | 9 of 17 |
 
-Module 11 (AML/CFT, 5 Partial) is not included: the standing AML freeze says no AML certification runs without a separate owner instruction. Those 5 stay as recorded and are listed in the report as waiting on that instruction.
+Which nine Module 19 cases are technical is settled when the case texts are read at the start of group 5; all other 40 cases run first.
 
-## Rules for the run
+Each group: read the cases, run related ones together as connected browser journeys with existing QA accounts and fixtures, fix a shared cause once, retest, then save code, workbook and a checkpoint before the next group. No pause for approval between groups.
 
-- Test accounts and the QA-B1 test regulator only; no real emails or charges.
-- A decision only the owner can make is asked as a question while work continues on other cases; the affected case is held, not guessed.
-- Any change to who can see or do something is noted in the report with what changed.
-- Nothing is merged or published.
+## Execution rules
 
-## Step 3 — One consolidated report
+- At most 5–8 minutes without progress on one defect; then record the blocker and move on.
+- No rerun of cases already passed unless a fix touches them.
+- PASS needs browser evidence, the result still there after reload, and the relevant permission and refusal checks.
+- Security, regulator isolation and approval steps are never loosened to make a case pass.
+- Migration numbering is checked against the latest main branch before each database change.
+- QA-B1 test scope only: no real emails, payments or changes to real records. Nothing merged or published.
+- A decision only the owner can make is asked as a question while other cases continue; the affected case is held, not guessed.
 
-At the end: one PDF and the final workbook, showing per module the before and after counts, issues found and fixed, what is still open and why, what was not checked, and main-environment versus isolated-draft PASS counts.
+## Step 3 — Final deliverables
+
+- Reconciled workbook (final version) and updated functional tracker.
+- Defect register with fixed, open and blocked items.
+- Build and test results.
+- One consolidated remaining-case report, stating functional completion separately from comprehensive certification and production readiness.
 
 ## Technical details
 
-- Workbook built with a script from v16 (openpyxl), written to the Files folder as `OLRAS_Master_Certification-E3_v17.xlsx`; later saves bump the version per feature group.
-- Database changes go through migrations with a saved rollback note under `.lovable/reviews/`; focused tests added for each rule fixed.
-- An independent code review runs once before the final report.
+- Workbook built by script from v16 (openpyxl) and saved to Files as `OLRAS_Master_Certification-E3_v17.xlsx`; later saves bump the version per group.
+- Sources for restored rows: workbook v12 (Module 08), `.lovable/reviews/functional-tracker.md` (Module 05), `OLRAS_Modules_10_11_Consolidated_45_Case_Report_2026-12-22.md` (T10-01-A, Module 11).
+- Database changes go through migrations with a rollback note under `.lovable/reviews/`; a focused test is added for each rule fixed.
+- One independent code review before the final report.
