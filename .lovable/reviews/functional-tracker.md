@@ -1304,3 +1304,9 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 - Changes 0180-0192; build OK; 9 focused tests pass; independent review clean.
 - **Limits:** determinations used the permissioned override (no screening, no committee); final approver was the certification Super Admin; fees zero-rated; no branch/establishment change; no obligation effect observed; reports not opened; declarations completed in a supervisor browser session because qa-e3-applicant is inactive.
 - **Open:** DEF-E3-124, -132, -133; -126 remainder (owner).
+
+## Manual-verification credentials - 2026-12-22
+
+- Owner requested reset of the four previously named test accounts.
+- Reset `qa-e3-primary@qa.olras.invalid` through the QA institution Web Users action, as the certification Super Admin. The temporary password was delivered only in chat, not stored in this tracker. Handler confirmed QA identity/no email; normal browser sign-in accepted the new password and reached mandatory password change. No role or scope change.
+- `licensing_officer@mishainfotech.com`, `licensing_supervisor@mishainfotech.com`, and `read_only@mishainfotech.com` were NOT reset: the supported handler discards staff-set passwords for real-domain addresses and requires private reset-link delivery. No emails requested. Owner must use private reset links, or separately authorise reserved-domain QA replacements and appropriate QA-B1 scope before those manual tests.
