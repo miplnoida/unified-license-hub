@@ -24,7 +24,9 @@ const REQUEST_LABELS: Record<string, string> = { INITIAL: 'New application', POS
  * amounts in different currencies are never added together.
  */
 export function FeeArrearsPanel() {
-  const { regulators } = useRegulator();
+  // Only the regulators this officer's fee rights cover are offered; the server still decides.
+  const { managedRegulatorsFor } = useRegulator();
+  const regulators = managedRegulatorsFor('fee_management');
   const today = new Date().toISOString().slice(0, 10);
   const [regulator, setRegulator] = useState<string>(ALL);
   const [dateInput, setDateInput] = useState('');
@@ -223,7 +225,7 @@ export function FeeArrearsPanel() {
               <CardTitle className="text-base">Collections by currency</CardTitle>
               <CardDescription>
                 Money confirmed by Finance and applied to fees, with its value in the regulator's base and reporting
-                currency at the exchange rate recorded when it was applied.
+                currency at the exchange rate recorded when it was applied. Base and reporting values are shown before refunds.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -234,13 +236,15 @@ export function FeeArrearsPanel() {
                     <TableHead>Currency</TableHead>
                     <TableHead className="text-right">Payments applied</TableHead>
                     <TableHead className="text-right">Collected</TableHead>
+                    <TableHead className="text-right">Refunded</TableHead>
+                    <TableHead className="text-right">Net kept</TableHead>
                     <TableHead className="text-right">In base currency</TableHead>
                     <TableHead className="text-right">In reporting currency</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {r.collections.length === 0 && (
-                    <TableRow><TableCell colSpan={6} className="text-sm text-muted-foreground">No collections recorded.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-sm text-muted-foreground">No collections recorded.</TableCell></TableRow>
                   )}
                   {r.collections.map((c, i) => (
                     <TableRow key={`${c.regulator_name}-${c.currency}-${i}`}>
@@ -248,6 +252,8 @@ export function FeeArrearsPanel() {
                       <TableCell className="font-mono text-xs">{c.currency}</TableCell>
                       <TableCell className="text-right text-xs">{c.allocations}</TableCell>
                       <TableCell className="text-right font-mono text-xs">{money(c.collected, c.currency)}</TableCell>
+                      <TableCell className="text-right font-mono text-xs">{money(c.refunded ?? 0, c.currency)}</TableCell>
+                      <TableCell className="text-right font-mono text-xs">{money(c.net_collected ?? c.collected, c.currency)}</TableCell>
                       <TableCell className="text-right font-mono text-xs">{c.base_currency ? money(c.base_amount, c.base_currency) : '—'}</TableCell>
                       <TableCell className="text-right font-mono text-xs">
                         {c.reporting_currency ? money(c.reporting_amount, c.reporting_currency) : '—'}

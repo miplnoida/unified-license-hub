@@ -1,0 +1,5 @@
+fee_after_config_back_to_15 APPLICANT: Fee summary   - text: Registered office notice processing EC$ 20.00 (XCD) Total fee EC$ 20.00 (XCD) Amount left to pay EC$ 20.00 (XCD)   - img   - paragraph: Payment needed   - paragraph: Choose Pay online, or use Record offline payment if you have already paid by bank, cheque or cash.   - paragraph: Amount left to pay   - parag
+STAFF AFTER CONFIG CHANGE: tabpanel "Assessment":       - paragraph: Assessed       - paragraph: EC$ 20.00 (XCD)       - paragraph: Paid       - paragraph: EC$ 0.00 (XCD)       - paragraph: Waived       - paragraph: EC$ 0.00 (X
+request toasts ['Waiver request submitted']
+approve toasts ['Waiver approved']
+after_waiver APPLICANT: Fee summary   - text: Registered office notice processing EC$ 20.00 (XCD) Total fee EC$ 20.00 (XCD) Waived EC$ 5.00 (XCD) Amount left to pay EC$ 15.00 (XCD)   - img   - paragraph: Payment needed   - paragraph: Choose Pay online, or use Record offline payment if you have already paid by bank, cheque or cash.   - paragraph: Amount

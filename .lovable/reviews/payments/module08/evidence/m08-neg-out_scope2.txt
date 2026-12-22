@@ -1,0 +1,23 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+qa-m08-feemaker@qa.olras.invalid | waivers visible: 2
+  own-scope overview: 200
+  other regulator overview: (403, '{"code":"42501","details":"This record is not available to you, or belongs to a regulator outside your assignment.","hint":null,"message":"FEE_FORBIDDEN"}')
+  record fee other regulator: (403, '{"code":"42501","details":"This record is not available to you, or belongs to a regulator outside your assignment.","hint":null,"message":"FEE_FORBIDDEN"}')
+  record fee QA-B1 app without a fee: skipped
+qa-m04-finverify@qa.olras.invalid | waivers visible: 2
+  own-scope overview: 200
+  other regulator overview: (403, '{"code":"42501","details":"This record is not available to you, or belongs to a regulator outside your assignment.","hint":null,"message":"FEE_FORBIDDEN"}')
+  record fee other regulator: (403, '{"code":"42501","details":"This record is not available to you, or belongs to a regulator outside your assignment.","hint":null,"message":"FEE_FORBIDDEN"}')
+  record fee QA-B1 app without a fee: skipped
+qa-m04-primary@qa.olras.invalid | waivers visible: 0
+  own-scope overview: 200
+  other regulator overview: (403, '{"code":"42501","details":"You do not have access to the financial record of this application.","hint":null,"message":"FEE_FORBIDDEN"}')
+  record fee other regulator: (403, '{"code":"42501","details":"You do not have access to the financial record of this application.","hint":null,"message":"FEE_FORBIDDEN"}')
+  record fee QA-B1 app without a fee: skipped
+c.baptiste@qa.olras.invalid | waivers visible: 0
+  own-scope overview: 403
+  other regulator overview: (403, '{"code":"42501","details":"You do not have access to the financial record of this application.","hint":null,"message":"FEE_FORBIDDEN"}')
+  record fee other regulator: (403, '{"code":"42501","details":"You do not have access to the financial record of this application.","hint":null,"message":"FEE_FORBIDDEN"}')
+  record fee QA-B1 app without a fee: skipped
+OPERATIONS PANEL: Refresh | Waivers & exemptions |  | Maker-checker: the requester can never approve their own waiver. |  | Kind	Requested	Approved	Status	Justification	Decision | WAIVER	EC$ 5.00 (XCD)	EC$ 5.00 (XCD)	Approved	Fee increase took effect after the notice was prepared; difference waived.	 | WAIVER	EC$ 4.00 (XCD)	EC$ 4.00 (XCD)	Approved	Hardship relief agreed for a community credit union start-up.	 | Refunds |  | A different officer decides each request; an approved refund is then recorded as paid out with its payout reference. |  | Payment	Amount	Status	Reference	Action | 6ed6e389	EC$ 1.00 (XCD)	Rejected	—	 |  | ac3e565b	EC$ 10.00 (XCD)	Paid out	QAB1-RFD-20261222-01	 | Reconciliation |  | Load a bank or provider statement. Each line
+reviewer financial record opens: yes

@@ -1352,3 +1352,12 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 - 45 focused tests passed. Independent high finding fixed (shared preparers); final consolidated policies retested with other preparer and denied other-institution caller. Temporary QA-B1 Operating Structure assignment ended.
 - Open DEF-E3-168 notice wording (no deadline/decision impact); DEF-E3-169 staff declaration accepted unchanged by owner. Limits: manual entry only, not import/online payment/all optional dashboard or exemption variants; no real email-delivery proof. Monthly filing without matching workflow refused. Earliest v1 metrics remain missing and historical record unchanged.
 - Evidence: .lovable/reviews/returns-module09/evidence; reports: OLRAS_Master_Certification-E3_v11.xlsx, OLRAS_Module_09_Test_Report_2026-12-22.pdf. AML/CFT freeze unchanged.
+
+## Module 08 — Fees, payments & reconciliation — 2026-12-22
+- Workbook v12: 15/15 cases PASS in QA-B1 (was 1 PASS / 2 Partial / 12 Not tested). Master: 199 PASS / 19 Partial / 5 Blocked / 122 Not tested / 24 Frozen of 369. Only Module 08 case statuses changed; defect summary recounted from the sheet.
+- Fixed/retested DEF-E3-170–181 and -184; changes 0222–0229 (each with rollback). DEF-E3-82 closed. Incident: 0224 broke the financial record panel for ~2 minutes, fixed by 0225.
+- Fees FA-2026-000331 (waiver 4.00, paid 6.00) and FA-2026-000332 (assessed 20.00, kept after setting change, waiver 5.00, paid 15.00); refund 10.00 on APP-2026-002067; statements QAB1-BANK-2026-12-22-A/B; rate XCD-USD 0.37 (payment recorded as USD 5.55).
+- New view Unpaid Fees & Collections (owner approved). Exchange rates page stays for settings-access staff (owner decision).
+- Open: DEF-E3-179 (one screen not re-read), DEF-E3-183, -185, -186 (owner decisions), DEF-E3-20 not re-tested. Limits: offline payments only, no real bank feed or email proof, ageing read on other regulators' existing fees.
+- 32 focused tests passed. Independent review: 2 high findings fixed and retested.
+- Evidence: .lovable/reviews/payments/module08/evidence; reports: OLRAS_Master_Certification-E3_v12.xlsx, OLRAS_Module_08_Test_Report_2026-12-22.pdf. AML/CFT freeze unchanged.

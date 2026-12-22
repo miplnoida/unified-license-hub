@@ -1,0 +1,22 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+waiver on settled fee: (400, '{"code":"22023","details":"The waiver amount must be positive and cannot exceed the outstanding balance.","hint":null,"message":"INVALID_AMOUNT"}')
+waiver zero: (400, '{"code":"22023","details":"The waiver amount must be positive and cannot exceed the outstanding balance.","hint":null,"message":"INVALID_AMOUNT"}')
+waiver no reason: (400, '{"code":"22023","details":"A written waiver justification of at least 10 characters is required.","hint":null,"message":"REASON_REQUIRED"}')
+re-decide waiver (maker): (400, '{"code":"22023","details":null,"hint":null,"message":"ALREADY_DECIDED"}')
+refund over paid: (400, '{"code":"22023","details":"The refund amount must be positive and cannot exceed the refundable balance.","hint":null,"message":"INVALID_AMOUNT"}')
+refund negative: (400, '{"code":"22023","details":"The refund amount must be positive and cannot exceed the refundable balance.","hint":null,"message":"INVALID_AMOUNT"}')
+refund short reason: (400, '{"code":"22023","details":null,"hint":null,"message":"REASON_REQUIRED"}')
+re-execute refund: (400, '{"code":"22023","details":"Only an approved refund can be executed.","hint":null,"message":"INVALID_FROM_STATE"}')
+re-decide refund: (400, '{"code":"22023","details":null,"hint":null,"message":"Refund decision must be approved or rejected"}')
+fee config direct edit: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.fee_configurations TO authenticated;","message":"permission denied for table fee_configurations"}')
+ledger direct insert: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.fee_ledger_entries TO authenticated;","message":"permission denied for table fee_ledger_entries"}')
+assessment direct edit: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.fee_assessments TO authenticated;","message":"permission denied for table fee_assessments"}')
+reviewer re-decide waiver: (400, '{"code":"22023","details":null,"hint":null,"message":"ALREADY_DECIDED"}')
+AUDIT: []
+qa-m04-primary@qa.olras.invalid waiver request: (400, '{"code":"22023","details":"The waiver amount must be positive and cannot exceed the outstanding balance.","hint":null,"message":"INVALID_AMOUNT"}')
+qa-m04-primary@qa.olras.invalid refund request: (200, '{"ok": true, "status": "pending", "eligible": 15.00, "refund_id": "41e1cc42-d4d8-43f6-be08-eff74d925738"}')
+qa-m04-primary@qa.olras.invalid other application waivers visible: []
+qa-m04-finverify@qa.olras.invalid waiver request: (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+qa-m04-finverify@qa.olras.invalid refund request: (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+qa-m04-finverify@qa.olras.invalid other application waivers visible: [{"id":"f415589d-d99f-4491-9556-4d372bc8454c"}, 
+ {"id":"8458671e-01c0-4594-8076

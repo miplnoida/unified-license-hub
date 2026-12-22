@@ -1,0 +1,23 @@
+APPLICANT FEE AFTER WAIVER: ragraph: Complete payment to proceed with submission.
+  - img
+  - text: Pending Application ID
+  - paragraph: 466B045E
+  - text: Applicant
+  - paragraph: c.baptiste@qa.olras.invalid
+  - img
+  - text: Fee Breakdown Application Fee EC$ 10.00 (XCD) Total Amount EC$ 10.00 (XCD)
+  - paragraph: Choose how you want to pay
+  - img
+  - text: Pay Online
+  - paragraph: Online payment is not available at the moment. Please use Pay Offline.
+  - button "Online payment unavailable" [disabled]:
+    - img
+    - text: Online payment unavailable
+  - img
+  - text: Pay Offline
+  - paragraph: Bank transfer, wire transfer, cheque, manager's cheque, demand draft or cash. Proof of payment is required.
+  - button "Pa
+OFFLINE DIALOG: Record offline payment |  | Declare a payment made outside the portal and attach proof of payment. Finance will verify it. |  | Reading outstanding balance… | Payment method | Bank transfer | Payment date | 2026-12-22 | Bank / institution * | Reference / cheque number * |  | 6 to 35 characters: letters, digits, hyphen (-) or slash (/), with at least 3 digits. |  | The payment must be for the full amount payable shown above. |  | Remarks | Proof of payment * |  | Deposit slip, cheque image or tra
+offline payment declared
+application: (200, '[{"application_number":"APP-2026-002071","status":"submitted"}]')
+payment: (200, '[{"id":"68c8a74a-ffd6-4383-bbe3-d599999876c6","amount":6.00,"currency":"XCD","status":"pending_verification","finance_status":"pending","transaction_ref":"QAB1-APP-20261222-W1"}]')

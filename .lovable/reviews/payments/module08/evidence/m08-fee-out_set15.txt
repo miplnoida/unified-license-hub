@@ -1,0 +1,3 @@
+before: Registered office notice processing	application	Fixed Amount	EC$ 20.00 (XCD)	QA-B1 Sector	QA-B1 Sub-Sector	—	QA-B1 Registered Address Change	—	Active	
+save toasts ['1 fee configuration(s) saved']
+after reload: Registered office notice processing	application	Fixed Amount	EC$ 15.00 (XCD)	QA-B1 Sector	QA-B1 Sub-Sector	—	QA-B1 Registered Address Change	—	Active	

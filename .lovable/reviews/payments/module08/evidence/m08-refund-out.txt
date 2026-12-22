@@ -1,0 +1,110 @@
+ROW before: 12/22/2026	APP-2026-002067	Pre-Licensee	 | - | 	 | QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited | 	 | QA-B1 Sector / QA-B1 Category Edited | 	EC$ 10.00 (XCD)	Awaiting Finance verification	Offline	 | QAB1-APP-20261222-R1 | 	
+menu ['Verify', 'View Application']
+verify toasts ['Offline payment verified and invoice issued.']
+ROW after: 12/22/2026	APP-2026-002067	Pre-Licensee	 | - | 	 | QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited | 	 | QA-B1 Sector / QA-B1 Category Edited | 	EC$ 10.00 (XCD)	Paid	Offline	 | QAB1-APP-20261222-R1 | 	
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Payments":
+          - /url: /payments
+      - listitem:
+        - link "Payment" [disabled]
+  - button:
+    - img
+  - heading "Payment Details" [level=1]
+  - paragraph: Transaction QAB1-APP-20261222-R1
+  - text: Pre-Licensee Fee
+  - heading "Payment Information" [level=3]:
+    - img
+    - text: Payment Information
+  - paragraph:
+    - img
+    - text: Transaction Ref
+  - paragraph: QAB1-APP-20261222-R1
+  - paragraph:
+    - img
+    - text: "Receipt #"
+  - paragraph: RCT-2026-000136
+  - paragraph:
+    - img
+    - text: Amount
+  - paragraph: EC$ 10.00 (XCD)
+  - paragraph: Status
+  - text: Paid
+  - paragraph:
+    - img
+    - text: Payment Method
+  - paragraph: offline
+  - paragraph:
+    - img
+    - text: Created
+  - paragraph: 2026-12-22
+  - paragraph:
+    - img
+    - text: Paid At
+  - paragraph: 12/22/2026, 10:14:24 AM
+  - paragraph:
+    - img
+    - text: Application
+  - text: APP-2026-002067 Pre-Licensee · QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited
+  - heading "Status History" [level=3]
+  - text: "Created: 2026-12-22 Paid: 2026-12-22"
+  - heading "Financial record FA-2026-000327 SETTLED" [level=3]
+  - paragraph: Server assessment of record, append-only ledger and governed financial operations.
+  - button "Refresh":
+    - img
+    - text: Refresh
+  - tablist:
+    - tab "Assessment" [selected]
+    - tab "Payments"
+    - tab "Waivers"
+    - tab "Refunds"
+    - tab "Ledger"
+    - tab "Reconciliation"
+    - tab "Audit"
+  - tabpanel "Assessment":
+    - paragraph: Assessed
+    - paragraph: EC$ 10.00 (XCD)
+    - paragraph: Paid
+    - paragraph: EC$ 10.00 (XCD)
+    - paragraph: Waived
+    - paragraph: EC$ 0.00 (XCD)
+    - paragraph: Refunded
+    - paragraph: EC$ 0.00 (XCD)
+    - paragraph: Reversed
+    - paragraph: EC$ 0.00 (XCD)
+    - paragraph: Outstanding
+    - paragraph: EC$ 0.00 (XCD)
+    - text: "Basis: ASSESSEDSource: FEE_CONFIGURATIONSAssessed: 12/22/2026, 7:23:38 AM"
+    - table:
+      - rowgroup:
+        - row "Line Code Payable Amount":
+          - columnheader "Line"
+          - columnheader "Code"
+          - columnheader "Payable"
+          - columnheader "Amount"
+      - rowgroup:
+        - row "QA-B1 Application Fee Application Fee payable EC$ 10.00 (XCD)":
+          - cell "QA-B1 Application Fee"
+          - cell "Application Fee"
+          - cell "payable"
+          - cell "EC$ 10.00 (XCD)"
+    - group: Configuration / provenance snapshot
+  - heading "Supporting Documents" [level=3]
+  - heading "Supporting Documents" [level=4]
+  - img
+  - button "Open preview of transfer-advice.pdf": transfer-advice.pdf
+  - paragraph: 1.8 KB · 2026-12-22
+  - button "Preview transfer-advice.pdf":
+    - img
+  - button "Download transfer-advice.pdf":
+    - img
+refundable options ['Choose a payment…', 'QAB1-APP-20261222-R1 — EC$ 10.00 (XCD)']
+over-amount toasts ['The amount must be above zero and cannot be more than the balance available.']
+request toasts ['Refund request submitted', 'The amount must be above zero and cannot be more than the balance available.']
+refund row: ac3e565b	EC$ 10.00 (XCD)	Pending	—	 | Approve | Reject
+self-approval toasts ['The person who made this request cannot also decide or pay it out. Ask another fee officer.']

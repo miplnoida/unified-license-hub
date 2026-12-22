@@ -1,0 +1,3 @@
+before: Current setup: base XCD, reporting USD.
+toasts ['Monetary configuration updated.']
+after reload: Current setup: base XCD, reporting XCD.

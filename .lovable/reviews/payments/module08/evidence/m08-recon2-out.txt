@@ -1,0 +1,45 @@
+check ok: second fee officer of the same regulator sees the statement lines
+resolve toasts ['Statement line resolved']
+after reload: QAB1-UNKNOWN-77	EC$ 30.00 (XCD)	—	Resolved	Bank confirmed the credit belongs to another account holder; returned to sender.	—
+FAILED http://localhost:8080/admin/fees
+6-12-22"
+          - cell "Matched"
+          - cell "—"
+          - cell "Open payment":
+            - link "Open payment":
+              - /url: /payments/ac3e565b-9627-4a23-8e61-6efd94afdda7
+        - row "QAB1-APP-20261222-R2 EC$ 12.00 (XCD) 2026-12-22 Needs review Amount differs from the recorded payment Open payment":
+          - cell "QAB1-APP-20261222-R2"
+          - cell "EC$ 12.00 (XCD)"
+          - cell "2026-12-22"
+          - cell "Needs review"
+          - cell "Amount differs from the recorded payment"
+          - cell "Open payment":
+            - link "Open payment":
+              - /url: /payments/a130e3ba-cc30-4b81-b623-ccc5f081c006
+        - row "qab1 app 20261222 r1 EC$ 10.00 (XCD) 2026-12-22 Needs review Reference repeated in this statement Open payment":
+          - cell "qab1 app 20261222 r1"
+          - cell "EC$ 10.00 (XCD)"
+          - cell "2026-12-22"
+          - cell "Needs review"
+          - cell "Reference repeated in this statement"
+          - cell "Open payment":
+            - link "Open payment":
+              - /url: /payments/ac3e565b-9627-4a23-8e61-6efd94afdda7
+        - row "QAB1-UNKNOWN-77 EC$ 30.00 (XCD) — Resolved Bank confirmed the credit belongs to another account holder; returned to sender. —":
+          - cell "QAB1-UNKNOWN-77"
+          - cell "EC$ 30.00 (XCD)"
+          - cell "—"
+          - cell "Resolved"
+          - cell "Bank confirmed the credit belongs to another account holder; returned to sender."
+          - cell "—"
+Traceback (most recent call last):
+    asyncio.run(main())
+    return runner.run(main)
+    return self._loop.run_until_complete(task)
+    return future.result()
+    items=json.loads(t); print('items',[(x['external_reference'],x['status'],x['exception_code']) for x in items])
+    return _default_decoder.decode(s)
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 3 column 169 (char 593)

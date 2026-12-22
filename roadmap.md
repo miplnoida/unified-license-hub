@@ -491,11 +491,15 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - Module 09 completion: 21/21 scenario cases checked in QA-B1; 45 regression tests passed. Fresh overdue notice reached institution; day-30 escalation read in prudential list. Temporary Regulatory Returns assignment ended through admin screen. Known limits and non-blocking issues recorded in report.
 
 ## Module 08 — Fees, payments & reconciliation, 2026-12-22 (14 open cases: all but T08-02-B)
-- [ ] Test personas: applicant c.baptiste, Finance verifier qa-m04-finverify, two QA-B1 fee officers (maker, reviewer) with a QA fee-operations role.
-- [ ] Fee assessment: new, renewal, variation; version kept after a fee change; negatives; persistence — T08-01-A/B/C.
-- [ ] Payment and receipt: offline payment, Finance verification, receipt/invoice, repeat-safe; persistence — T08-02-A/C.
-- [ ] Reconciliation: statement match, mismatch, unknown, duplicate line; resolve; negatives; persistence — T08-03-A/B/C.
-- [ ] Waiver and refund: request, independent decision, execution, ledger and gate; negatives; persistence — T08-04-A/B/C.
-- [ ] Owner approved 10:00 UTC: read-only unpaid-fees-by-age and totals-per-currency view under Fee Management, limited to each officer's regulators — T08-05-A/B/C.
-- [ ] Check and fix: financial decisions limited to the officer's regulators; totals function open to any signed-in user; duplicate statement lines.
-- [ ] Workbook v12, report, tracker, commit.
+- [x] Test personas: applicant c.baptiste, Finance verifier qa-m04-finverify, two QA-B1 fee officers (maker, reviewer) with a QA fee-operations role.
+- [x] Fee assessment: new, renewal, variation; version kept after a fee change; negatives; persistence — T08-01-A/B/C.
+- [x] Payment and receipt: offline payment, Finance verification, receipt/invoice, repeat-safe; persistence — T08-02-A/C.
+- [x] Reconciliation: statement match, mismatch, unknown, duplicate line; resolve; negatives; persistence — T08-03-A/B/C.
+- [x] Waiver and refund: request, independent decision, execution, ledger and gate; negatives; persistence — T08-04-A/B/C.
+- [x] Owner approved 10:00 UTC: read-only unpaid-fees-by-age and totals-per-currency view under Fee Management, limited to each officer's regulators — T08-05-A/B/C.
+- [x] Check and fix: financial decisions limited to the officer's regulators; totals function open to any signed-in user; duplicate statement lines.
+- [x] Workbook v12, report, tracker, commit.
+- [x] Independent review: two high findings (waiver list, financial record and fee recording open across regulators) fixed and retested — changes 0228, 0229.
+- [x] Owner decided 10:50 UTC: Currency & Exchange Rates page stays for staff with settings access.
+- [ ] Waiting on the owner: DEF-E3-183 (fee amounts editable across regulators), DEF-E3-185 (statement lines can match unconfirmed payments), DEF-E3-186 (Super Administrator deciding own refund or rate).
+- [ ] Waiting on a free QA applicant: re-read the waiver line on the new-application payment step (DEF-E3-179).

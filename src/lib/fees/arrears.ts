@@ -63,6 +63,9 @@ export interface CollectionsRow {
   currency: string;
   allocations: number;
   collected: number;
+  /** Money paid back out of those payments, in the same currency. */
+  refunded?: number;
+  net_collected?: number;
   base_currency: string | null;
   reporting_currency: string | null;
   base_amount: number;

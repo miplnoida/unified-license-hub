@@ -1,0 +1,21 @@
+API other regulator -> (403, '{"code":"42501","details":null,"hint":null,"message":"FX_FORBIDDEN"}')
+API shared rate -> (403, '{"code":"42501","details":null,"hint":null,"message":"FX_FORBIDDEN"}')
+API same currency -> (400, '{"code":"22023","details":null,"hint":null,"message":"FX_SAME_CURRENCY"}')
+API unknown currency -> (400, '{"code":"22023","details":null,"hint":null,"message":"FX_CURRENCY_UNSUPPORTED"}')
+API zero rate -> (400, '{"code":"22023","details":null,"hint":null,"message":"FX_RATE_INVALID"}')
+API negative rate -> (400, '{"code":"22023","details":null,"hint":null,"message":"FX_RATE_INVALID"}')
+API end before start -> (400, '{"code":"22023","details":null,"hint":null,"message":"FX_EFFECTIVE_RANGE_INVALID"}')
+API backdated -> (403, '{"code":"42501","details":"Backdated exchange rates require explicit configuration authority.","hint":null,"message":"FX_BACKDATING_NOT_AUTHORISED"}')
+url http://localhost:8080/settings/currency
+scope options: ['QA-B1 Regulator']
+propose toasts ['Rate proposed — it must be approved by a different officer.']
+ROW QA-B1 Regulator	XCD → USD	0.37	2026-12-22	EFFECTIVE_UNTIL_CHANGED	PROPOSED	 | Approve | Reject
+self-approve toasts ['You proposed this rate, so a different officer must approve it.', 'Rate proposed — it must be approved by a different officer.']
+approve toasts ['Decision recorded.']
+AFTER RELOAD QA-B1 Regulator	XCD → USD	0.37	2026-12-22	EFFECTIVE_UNTIL_CHANGED	APPROVED	 | Supersede
+rates [{'id': '0a37d803-5def-48c9-9399-ac7c716758ec', 'status': 'APPROVED', 'regulator_id': '7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece', 'rate': 0.37}]
+re-decide: (400, '{"code":"22023","details":null,"hint":null,"message":"FX_RATE_ALREADY_DECIDED"}')
+direct write: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.fx_rates TO authenticated;","message":"permission denied for table fx_rates"}')
+after direct write: [{"rate":0.3700000000,"status":"APPROVED"}]
+qa-m04-finverify@qa.olras.invalid propose: (403, '{"code":"42501","details":null,"hint":null,"message":"FX_FORBIDDEN"}')
+c.baptiste@qa.olras.invalid propose: (403, '{"code":"42501","details":null,"hint":null,"message":"FX_FORBIDDEN"}')

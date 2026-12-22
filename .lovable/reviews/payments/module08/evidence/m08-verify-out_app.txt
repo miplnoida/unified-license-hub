@@ -1,0 +1,227 @@
+FAILED http://localhost:8080/applications/466b045e-78e9-4114-9117-1fc059c43388?tab=fees
+ are submitted
+  - list:
+    - listitem:
+      - img
+      - img
+      - text: QA-B1 Form 1.0 Submitted
+  - heading "Fit & Proper" [level=3]:
+    - img
+    - text: Fit & Proper
+  - text: Not required
+  - paragraph: This application does not require a Fit & Proper assessment.
+  - heading "Application Progress" [level=3]
+  - img
+  - text: Submitted Step 2 of 4
+  - progressbar
+  - text: Draft Submitted In Progress Approved
+  - tablist:
+    - tab "Details"
+    - tab "Submitted Forms"
+    - tab "Documents"
+    - tab "Payment" [selected]
+    - tab "Activity"
+    - tab "RFI"
+    - tab "Communications"
+  - tabpanel "Payment":
+    - heading "Payment FA-2026-000331" [level=3]:
+      - img
+      - text: Payment FA-2026-000331
+    - paragraph: Check your fee, the amount paid, and anything left to pay.
+    - paragraph: Fee summary
+    - text: QA-B1 Application Fee EC$ 10.00 (XCD) Total fee EC$ 10.00 (XCD) Paid EC$ 6.00 (XCD) Waived EC$ 4.00 (XCD) Amount left to pay EC$ 0.00 (XCD)
+    - img
+    - paragraph: Payment complete
+    - paragraph: Your fee is paid. There is nothing left to pay.
+    - text: Paid
+    - paragraph: Amount paid
+    - paragraph: EC$ 6.00 (XCD)
+    - paragraph: Payment method
+    - paragraph: offline
+    - paragraph: Payment date
+    - paragraph: 2026-12-22, 10:21 am
+    - paragraph: Payment reference
+    - link "QAB1-APP-20261222-W1":
+      - /url: /payments/68c8a74a-ffd6-4383-bbe3-d599999876c6
+    - button "Download invoice":
+      - img
+      - text: Download invoice
+Traceback (most recent call last):
+    asyncio.run(main())
+    return runner.run(main)
+    return self._loop.run_until_complete(task)
+    return future.result()
+    await expect(page.get_by_role('tabpanel',name='Fees')).to_be_visible()
+    await self._impl_obj.to_be_visible(
+        timeout=to_milliseconds(timeout), visible=visible
+    )
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+    _record_soft_or_raise(
+        AssertionError(
+    ...<2 lines>...
+        self._is_soft,
+    )
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_role("tabpanel", name="Fees") with timeout 20000ms
+  - waiting for get_by_role("tabpanel", name="Fees")
+
+Aria snapshot:
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation" [expanded]:
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications" [expanded]:
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Notifications, 11 unread":
+    - img
+    - text: "11"
+  - button "C Corinne Baptiste Pre-Licensee Applicant":
+    - text: C
+    - paragraph: Corinne Baptiste
+    - paragraph: Pre-Licensee Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Applications":
+          - /url: /applications
+      - listitem:
+        - link "APP-2026-002071" [disabled]
+  - link "Back to Applications":
+    - /url: /applications
+    - img
+    - text: Back to Applications
+  - heading "Application APP-2026-002071" [level=1]
+  - paragraph: QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited
+  - text: Pre-Licensee Application Submitted APP-2026-002071 QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited
+  - heading "Soufriere Credit Services Ltd" [level=1]:
+    - link "Soufriere Credit Services Ltd":
+      - /url: /entities/911010eb-9221-4d60-98de-7ea697d8b108
+      - text: Soufriere Credit Services Ltd
+      - img
+  - text: Stage Submitted Intake Status Submitted Owner
+  - img
+  - text: "Unassigned Team — Waiting on — Last activity 2026-12-22, 10:19 am Next required action: Await regulator review"
+  - img
+  - text: All required forms are submitted
+  - list:
+    - listitem:
+      - img
+      - img
+      - text: QA-B1 Form 1.0 Submitted
+  - heading "Fit & Proper" [level=3]:
+    - img
+    - text: Fit & Proper
+  - text: Not required
+  - paragraph: This application does not require a Fit & Proper assessment.
+  - heading "Application Progress" [level=3]
+  - img
+  - text: Submitted Step 2 of 4
+  - progressbar
+  - text: Draft Submitted In Progress Approved
+  - tablist:
+    - tab "Details"
+    - tab "Submitted Forms"
+    - tab "Documents"
+    - tab "Payment" [selected]
+    - tab "Activity"
+    - tab "RFI"
+    - tab "Communications"
+  - tabpanel "Payment":
+    - heading "Payment FA-2026-000331" [level=3]:
+      - img
+      - text: Payment FA-2026-000331
+    - paragraph: Check your fee, the amount paid, and anything left to pay.
+    - paragraph: Fee summary
+    - text: QA-B1 Application Fee EC$ 10.00 (XCD) Total fee EC$ 10.00 (XCD) Paid EC$ 6.00 (XCD) Waived EC$ 4.00 (XCD) Amount left to pay EC$ 0.00 (XCD)
+    - img
+    - paragraph: Payment complete
+    - paragraph: Your fee is paid. There is nothing left to pay.
+    - text: Paid
+    - paragraph: Amount paid
+    - paragraph: EC$ 6.00 (XCD)
+    - paragraph: Payment method
+    - paragraph: offline
+    - paragraph: Payment date
+    - paragraph: 2026-12-22, 10:21 am
+    - paragraph: Payment reference
+    - link "QAB1-APP-20261222-W1":
+      - /url: /payments/68c8a74a-ffd6-4383-bbe3-d599999876c6
+    - button "Download invoice":
+      - img
+      - text: Download invoice

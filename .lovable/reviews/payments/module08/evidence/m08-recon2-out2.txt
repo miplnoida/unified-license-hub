@@ -1,0 +1,73 @@
+items [('QAB1-APP-20261222-R1', 'MATCHED'), ('QAB1-APP-20261222-R2', 'EXCEPTION'), ('qab1 app 20261222 r1', 'EXCEPTION'), ('QAB1-UNKNOWN-77', 'RESOLVED')]
+NEG resolve again (400, '{"code":"22023","details":null,"hint":null,"message":"ALREADY_RESOLVED"}')
+NEG resolve matched (400, '{"code":"22023","details":"A matched statement line has nothing to resolve.","hint":null,"message":"NOTHING_TO_RESOLVE"}')
+NEG short resolution (400, '{"code":"22023","details":null,"hint":null,"message":"RESOLUTION_REQUIRED"}')
+NEG unknown item (403, '{"code":"42501","details":"This record is not available to you, or belongs to a regulator outside your assignment.","hint":null,"message":"FEE_FORBIDDEN"}')
+NEG ingest no lines (400, '{"code":"22023","details":null,"hint":null,"message":"NO_ITEMS"}')
+NEG ingest no statement ref (400, '{"code":"22023","details":null,"hint":null,"message":"STATEMENT_REFERENCE_REQUIRED"}')
+NEG ingest bad source (400, '{"code":"22023","details":null,"hint":null,"message":"INVALID_SOURCE"}')
+NEG ingest no currency (400, '{"code":"22023","details":"line 1","hint":null,"message":"CURRENCY_REQUIRED"}')
+NEG ingest unknown currency (400, '{"code":"22023","details":"line 1","hint":null,"message":"INVALID_ITEM_CURRENCY"}')
+NEG ingest negative amount (400, '{"code":"22023","details":"line 1","hint":null,"message":"INVALID_ITEM_AMOUNT"}')
+NEG ingest text amount (400, '{"code":"22023","details":"line 1","hint":null,"message":"INVALID_ITEM_AMOUNT"}')
+NEG ingest blank reference (400, '{"code":"22023","details":"line 2","hint":null,"message":"INVALID_ITEM_REFERENCE"}')
+NEG ingest bad date (400, '{"code":"22023","details":"line 1","hint":null,"message":"INVALID_ITEM_DATE"}')
+NEG ingest future date (400, '{"code":"22023","details":"line 1","hint":null,"message":"INVALID_ITEM_DATE"}')
+NEG ingest same statement again (400, '{"code":"22023","details":null,"hint":null,"message":"STATEMENT_ALREADY_INGESTED"}')
+runs after negatives [{"statement_reference":"QAB1-BANK-2026-12-22-A","total_items":4}]
+statement B (200, '{"run_id": "808c788a-9cd8-4a84-81c6-cca44d572652", "matched": 0, "unmatched": 1, "exceptions": 2}')
+statement B lines [{"external_reference":"QAB1-APP-20261222-R1","status":"EXCEPTION","exception_code":"ALREADY_RECONCILED"}, 
+ {"external_reference":"EIR-2026-1218-01","status":"UNMATCHED","exception_code":"NO_MATCHING_PAYMENT"}, 
+ {"external_reference":"QAB1-APP-20261222-R3","status":"EXCEPTION","exception_code":"CURRENCY_MISMATCH"}]
+NEG waiver request other regulator (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+NEG refund request other regulator (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+NEG reverse other regulator (403, '{"code":"42501","details":"This record is not available to you, or belongs to a regulator outside your assignment.","hint":null,"message":"FEE_FORBIDDEN"}')
+NEG supersede other regulator (403, '{"code":"42501","details":"This record is not available to you, or belongs to a regulator outside your assignment.","hint":null,"message":"FEE_FORBIDDEN"}')
+NEG arrears other regulator (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+totals (own scope only) (200, '[{"currency":"XCD","assessed":155.00,"collected":2615.00}]')
+NEG collected without regulator (403, '{"code":"42501","details":"Choose one of your own regulators.","hint":null,"message":"FEE_FORBIDDEN"}')
+== qa-m04-finverify@qa.olras.invalid
+ ingest (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+ resolve (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+ read items 200 7
+ read runs 200 2
+ direct insert 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ direct update 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ totals (200, '[{"currency":"XCD","assessed":155.00,"collected":2615.00}]')
+ arrears {"rows": [], "as_of": "2026-12-22", "row_count": 0, "collections": [{"currency": "XCD", "collected": 2615.00, "allocatio
+== c.baptiste@qa.olras.invalid
+ ingest (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+ resolve (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+ read items 200 0
+ read runs 200 0
+ direct insert 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ direct update 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ totals (200, '[]')
+ arrears {"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}
+== system_administrator@mishainfotech.com
+ ingest (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+ resolve (403, '{"code":"42501","details":"This record is not available to you, or belongs to a regulator outside your assignment.","hint":null,"message":"FEE_FORBIDDEN"}')
+ read items 200 0
+ read runs 200 0
+ direct insert 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ direct update 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ totals (200, '[]')
+ arrears {"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}
+== read_only@mishainfotech.com
+ ingest (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+ resolve (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+ read items 200 0
+ read runs 200 0
+ direct insert 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ direct update 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ totals (200, '[]')
+ arrears {"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}
+== None
+ ingest (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function fee_reconciliation_ingest"}')
+ resolve (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function fee_reconciliation_resolve"}')
+ read items 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.fe
+ read runs 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.fe
+ direct insert 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ direct update 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+ totals (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function fee_totals_by_currency"}')
+ arrears {"code":"42501","details":null,"hint":null,"message":"permission denied for function fee_arrears_report"}

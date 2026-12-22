@@ -1,0 +1,53 @@
+MAKER tab visible: 1 url http://localhost:8080/admin/fees
+regulators offered:
+  selected: All my regulators
+  options: ['All my regulators', 'Apex Commercial Bank Regulatory Authority', 'International Bank Regulators', 'QA-B1 Regulator', 'Saint Lucia Financial Services Regulatory Authority']
+as-at 22-12-2026 -> Show enabled: False | ['Enter the date as yyyy-mm-dd.']
+as-at 2026-13-40 -> Show enabled: False | ['Enter the date as yyyy-mm-dd.']
+as-at 2027-01-15 -> Show enabled: False | ['The date cannot be in the future.']
+AS AT 2026-12-21:
+ Regulator
+All my regulators
+Position as at (blank = today)
+Show
+Unpaid fees by age — as at 2026-12-21
+
+Age is counted from the date a fee fell due. Application fees fall due when they are assessed; renewal and other licence fees fall due after their payment period. Each currency is totalled on its own.
+
+Currency	Fees	Not overdue	1–30 days	31–60 days	61–90 days	Over 90 days	Total unpaid
+No unpaid fees.
+Balance by payer
+
+What each applicant or institution still owes, per currency.
+
+Applicant / institution	Regulator	Fees	Oldest overdue (days)	Unpaid
+No balances outstanding.
+Unpaid fees (0)
+
+Oldest first.
+
+Fee	Application	Applicant / institution	Type	Due	Age	Assessed	Unpaid	Awaiting Finance
+No unpaid fees.
+Collections by currency
+
+Money confirmed by Finance and applied to fees, with its value in the regulator's base and reporting currency at the exchange rate recorded when it was applied.
+
+Regulator	Currency	Payments applied	Collected	In base currency	In reporting currency
+QA-B1 Regulator	XCD	6	EC$ 105.00 (XCD)	EC$ 105.00 (XCD)	EC$ 105.00 (XCD)
+regs [{"id":"8dd8ac87-4e11-4a6b-8991-bf88cb03d7c3","name":"Saint Lucia Financial Services Regulatory Authority"}, 
+ {"id":"7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece","name":"QA-B1 Regulator"}]
+own: {"rows": [{"bucket": "CURRENT", "currency": "XCD", "due_date": "2026-12-22", "entity_id": "911010eb-9221-4d60-98de-7ea697d8b108", "party_name": "Soufriere Credit Services Ltd", "assessed_at": "2026-12-22T10:39:42.416588+00:00", "matter_kind": null, "outstandin
+other regulator: (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+no regulator: {"rows": [{"bucket": "CURRENT", "currency": "XCD", "due_date": "2026-12-22", "entity_id": "911010eb-9221-4d60-98de-7ea697d8b108", "party_name": "Soufriere Credit Services Ltd", "assessed_at": "2026-12-22T10:39:42.416588+00:00", "matter_kind": null, "outstandin
+future date: {"code":"22023","details":null,"hint":null,"message":"INVALID_AS_OF_DATE"}
+qa-m04-finverify@qa.olras.invalid tab visible: 1 url http://localhost:8080/admin/fees
+qa-m04-finverify@qa.olras.invalid report: (200, '{"rows": [{"bucket": "CURRENT", "currency": "XCD", "due_date": "2026-12-22", "entity_id": "911010eb-9221-4d60-98de-7ea697d8b108", "party_name": "Soufriere Credit Services Ltd", "assessed_at": "2026-12-22T10:39:42.416588+00:00", "matter_kind": null, "outstanding": 15.00, "days_overdue": 0, "request_kind": "POST_LICENSE", "assessment_id": "40bded3c-36f0-4f2d-9cfa-49791e1edf13", "application_id": "eae4078f-9b47-4c4c-80f2-2c5064262c10", "assessed_total": 20.00, "regulator_name": "QA-B1 Regulator", "awaiting_finance": 0, "assessment_number": "FA-2026-000332", "application_number": "APP-2026-002072"')
+qa-m04-finverify@qa.olras.invalid totals: [{"currency":"XCD","assessed":185.00,"collected":131.00}]
+c.baptiste@qa.olras.invalid tab visible: 0 url http://localhost:8080/admin/fees
+c.baptiste@qa.olras.invalid PAGE: Home | Administration | Configuration | Licensing & Registration | Fee Management | Not available for your account |  | This page isn't part of the registration and pre-licence application journey. |  | Back to dashboard
+c.baptiste@qa.olras.invalid report: (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+c.baptiste@qa.olras.invalid totals: []
+qa-m04-primary@qa.olras.invalid tab visible: 0 url http://localhost:8080/admin/fees
+qa-m04-primary@qa.olras.invalid PAGE: Home | Administration | Configuration | Licensing & Registration | Fee Management | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to Dashboard
+qa-m04-primary@qa.olras.invalid report: (403, '{"code":"42501","details":null,"hint":null,"message":"FEE_FORBIDDEN"}')
+qa-m04-primary@qa.olras.invalid totals: []

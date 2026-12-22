@@ -1,0 +1,70 @@
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Administration" [disabled]
+      - listitem:
+        - link "People & Access" [disabled]
+      - listitem:
+        - link "Roles" [disabled]
+  - heading "Role Management" [level=1]
+  - paragraph: Decide what each kind of user can do, in plain language.
+  - tablist:
+    - tab "Roles" [selected]
+    - tab "Permission Catalog"
+  - tabpanel "Roles":
+    - img
+    - textbox "Search roles..."
+    - button "Classify existing roles":
+      - img
+      - text: Classify existing roles
+    - button "Create Role":
+      - img
+      - text: Create Role
+    - heading "Roles" [level=3]
+    - paragraph: Click a role to see what it can do
+    - table:
+      - rowgroup:
+        - row "Role Type Users Permissions Actions":
+          - columnheader "Role"
+          - columnheader "Type"
+          - columnheader "Users"
+          - columnheader "Permissions"
+          - columnheader "Actions"
+      - rowgroup:
+        - row "Super Admin System Role Full system access with all permissions Internal 6 95 permissions Row actions":
+          - cell "Super Admin System Role Full system access with all permissions":
+            - img
+            - paragraph: Super Admin
+            - text: System Role
+            - paragraph: Full system access with all permissions
+          - cell "Internal"
+          - cell "6":
+            - img
+            - text: "6"
+          - cell "95 permissions"
+          - cell "Row actions":
+            - button "Row actions":
+              - img
+        - row "Insurance Regulator Internal 0 30 permissions Row actions":
+          - cell "Insurance Regulator":
+            - img
+            - paragraph: Insurance Regulator
+            - paragraph
+          - cell "Internal"
+          - cell "0":
+            - img
+            - text: "0"
+          - cell "30 permissions"
+          - cell "Row actions":
+            - button "Row actions":
+              - img
+        - row "Consumer / Complainant Public Complaint Portal only - Submit complaints, receive acknowledgements, check status by reference. Internal 0 3 permissions Row actions":
+          - cell "Consumer / Complainant Public Complaint Portal only - Submit complaints, receive acknowledgements, check status by reference.":
+            - img
+            - paragraph: Consumer / Complainant
+            - paragraph: Public Complaint Portal only - Submit comp
+buttons ['Classify existing roles', 'Create Role', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']

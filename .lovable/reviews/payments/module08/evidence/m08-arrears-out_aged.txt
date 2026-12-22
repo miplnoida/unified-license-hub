@@ -1,0 +1,41 @@
+Currency	Fees	Not overdue	1–30 days	31–60 days	61–90 days	Over 90 days	Total unpaid
+XCD	5	EC$ 0.00 (XCD)	EC$ 5,206.00 (XCD)	EC$ 0.00 (XCD)	EC$ 0.00 (XCD)	EC$ 0.00 (XCD)	EC$ 5,206.00 (XCD)
+
+5 unpaid fees on cancelled, withdrawn or rejected applications are not counted.
+
+Balance by payer
+
+What each applicant or institution still owes, per currency.
+
+Applicant / institution	Regulator	Fees	Oldest overdue (days)	Unpaid
+Not recorded	Saint Lucia Financial Services Regulatory Authority	4	13	EC$ 5,156.00 (XCD)
+Not recorded	Apex Commercial Bank Regulatory Authority	1	14	EC$ 50.00 (XCD)
+Unpaid fees (5)
+
+Oldest first.
+
+Fee	Application	Applicant / institution	Type	Due	Age	Assessed	Unpaid	Awaiting Finance
+Unpaid fees (5)
+
+Oldest first.
+
+Fee	Application	Applicant / institution	Type	Due	Age	Assessed	Unpaid	Awaiting Finance
+FA-2026-000305	APP-2026-002033	Not recorded	New application	2026-12-08	1–30 days (14)	EC$ 50.00 (XCD)	EC$ 50.00 (XCD)	EC$ 50.00 (XCD)
+FA-2026-000306	APP-2026-002021	Not recorded	New application	2026-12-09	1–30 days (13)	EC$ 78.00 (XCD)	EC$ 78.00 (XCD)	EC$ 78.00 (XCD)
+FA-2026-000311	APP-2026-002028	Not recorded	New application	2026-12-14	1–30 days (8)	EC$ 2,500.00 (XCD)	EC$ 2,500.00 (XCD)	EC$ 2,500.00 (XCD)
+FA-2026-000312	APP-2026-002024	Not recorded	New application	2026-12-15	1–30 days (7)	EC$ 2,500.00 (XCD)	EC$ 2,500.00 (XCD)	EC$ 2,500.00 (XCD)
+FA-2026-000313	APP-2026-002035	Not recorded	New application	2026-12-15	1–30 days (7)	EC$ 78.00 (XCD)	EC$ 78.00 (XCD)	—
+Collections by currency
+
+Money confirmed by Finance and applied to fees, with its value in the regulator's base and reporting currency at the exchange rate recorded when it was applied. Base and reporting values are shown before refunds.
+
+Regulator	Currency	Payments applied	Collected	Refunded	Net kept	In base currency	In reporting currency
+Apex Commercial Bank Regulatory Authority	XCD	2	EC$ 150.00 (XCD)	EC$ 0.00 (XCD)	EC$ 150.00 (XCD)	EC$ 150.00 (XCD)	EC$ 150.00 (XCD)
+QA-B1 Regulator	XCD	10	EC$ 146.00 (XCD)	EC$ 10.00 (XCD)	EC$ 136.00 (XCD)	EC$ 146.00 (XCD)	EC$ 146.00 (XCD)
+Saint Lucia Financial Services Regulatory Authority	XCD	15	EC$ 13,761.00 (XCD)	EC$ 0.00 (XCD)	EC$ 13,761.00 (XCD)	EC$ 13,761.00 (XC
+ting values are shown before refunds.
+
+Regulator	Currency	Payments applied	Collected	Refunded	Net kept	In base currency	In reporting currency
+Apex Commercial Bank Regulatory Authority	XCD	2	EC$ 150.00 (XCD)	EC$ 0.00 (XCD)	EC$ 150.00 (XCD)	EC$ 150.00 (XCD)	EC$ 150.00 (XCD)
+QA-B1 Regulator	XCD	10	EC$ 146.00 (XCD)	EC$ 10.00 (XCD)	EC$ 136.00 (XCD)	EC$ 146.00 (XCD)	EC$ 146.00 (XCD)
+Saint Lucia Financial Services Regulatory Authority	XCD	15	EC$ 13,761.00 (XCD)	EC$ 0.00 (XCD)	EC$ 13,761.00 (XCD)	EC$ 13,761.00 (XCD)	EC$ 13,761.00 (XCD)

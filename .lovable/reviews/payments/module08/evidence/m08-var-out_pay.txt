@@ -1,0 +1,178 @@
+declared; toasts ['Offline payment submitted. Finance will verify the payment.']
+FAILED http://localhost:8080/post-licensee/applications/eae4078f-9b47-4c4c-80f2-2c5064262c10/forms?service=QA-B1%20Registered%20Address%20Change
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Applications":
+          - /url: /applications
+      - listitem:
+        - link "APP-2026-002072":
+          - /url: /applications/eae4078f-9b47-4c4c-80f2-2c5064262c10
+      - listitem:
+        - link "Application forms" [disabled]
+  - region "Application editing restricted":
+    - alert: This application has already been submitted or paid for and can no longer be edited or cancelled directly. Please contact the relevant department for assistance.
+    - link "View application":
+      - /url: /applications/eae4078f-9b47-4c4c-80f2-2c5064262c10?view=readonly
+    - link "Submit Application":
+      - /url: /applications/eae4078f-9b47-4c4c-80f2-2c5064262c10?mode=complete&tab=fees
+Traceback (most recent call last):
+    asyncio.run(main())
+    return runner.run(main)
+    return self._loop.run_until_complete(task)
+    return future.result()
+    await expect(sub).to_be_enabled(timeout=20000)
+    await self._impl_obj.to_be_enabled(
+        enabled=enabled, timeout=to_milliseconds(timeout)
+    )
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+    _record_soft_or_raise(
+        AssertionError(
+    ...<2 lines>...
+        self._is_soft,
+    )
+    raise error
+AssertionError: Locator expected to be enabled
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_enabled" get_by_role("button", name="Submit Application", exact=True) with timeout 20000ms
+  - waiting for get_by_role("button", name="Submit Application", exact=True)
+
+Aria snapshot:
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - link "My Institution":
+      - /url: /entity/profile
+      - img
+      - text: My Institution
+    - link "My Licences":
+      - /url: /licenses
+      - img
+      - text: My Licences
+    - link "My Returns":
+      - /url: /entity/returns
+      - img
+      - text: My Returns
+    - link "My Appeals":
+      - /url: /appeals
+      - img
+      - text: My Appeals
+    - link "My Correspondence":
+      - /url: /entity/correspondence
+      - img
+      - text: My Correspondence
+    - link "Information Requests":
+      - /url: /entity/complaint-rfis
+      - img
+      - text: Information Requests
+    - link "Supervisory Actions":
+      - /url: /entity/supervisory-actions
+      - img
+      - text: Supervisory Actions
+    - link "My Payments":
+      - /url: /payments
+      - img
+      - text: My Payments
+    - link "Help & Support":
+      - /url: /support
+      - img
+      - text: Help & Support
+    - button "Licensing & Authorisation":
+      - img
+      - text: Licensing & Authorisation
+      - img
+    - button "Applications":
+      - img
+      - text: Applications
+      - img
+    - link "Pre-Licensing":
+      - /url: /applications?type=pre
+      - img
+      - text: Pre-Licensing
+    - link "Post-Licensing":
+      - /url: /applications?type=post
+      - img
+      - text: Post-Licensing
+    - button "Returns & Data":
+      - img
+      - text: Returns & Data
+      - img
+    - link "Reporting Dashboard":
+      - /url: /entity/returns/dashboard
+      - img
+      - text: Reporting Dashboard
+    - button "Correspondence & Cases":
+      - img
+      - text: Correspondence & Cases
+      - img
+    - link "Documents":
+      - /url: /documents
+      - img
+      - text: Documents
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Sector QA-B1 Sector":
+    - img
+    - text: Sector QA-B1 Sector
+  - button "Notifications, 7 unread":
+    - img
+    - text: "7"
+  - button "M Mr. Jerome Alcide Regulated Entity User, Applicant":
+    - text: M
+    - paragraph: Mr. Jerome Alcide
+    - paragraph: Regulated Entity User, Applicant
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Applications":
+          - /url: /applications
+      - listitem:
+        - link "APP-2026-002072":
+          - /url: /applications/eae4078f-9b47-4c4c-80f2-2c5064262c10
+      - listitem:
+        - link "Application forms" [disabled]
+  - region "Application editing restricted":
+    - alert: This application has already been submitted or paid for and can no longer be edited or cancelled directly. Please contact the relevant department for assistance.
+    - link "View application":
+      - /url: /applications/eae4078f-9b47-4c4c-80f2-2c5064262c10?view=readonly
+    - link "Submit Application":
+      - /url: /applications/eae4078f-9b47-4c4c-80f2-2c5064262c10?mode=complete&tab=fees

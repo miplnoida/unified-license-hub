@@ -66725,6 +66725,10 @@ export type Database = {
           currency: string
         }[]
       }
+      fee_waiver_can_read: {
+        Args: { _assessment_id: string }
+        Returns: boolean
+      }
       fee_waiver_decide: {
         Args: {
           _approve: boolean
@@ -67363,6 +67367,10 @@ export type Database = {
           _to: string
         }
         Returns: Json
+      }
+      fx_rate_scope_allows: {
+        Args: { _regulator_id: string; _uid: string }
+        Returns: boolean
       }
       fx_rate_supersede: {
         Args: { _rate_id: string; _reason: string }

@@ -1,0 +1,39 @@
+Select all ordinary actions for Fee Management" [checked]:
+    - img
+  - text: Fee Management
+  - paragraph: Configure application and license fees.
+  - text: Full access Access level
+  - combobox: Contributor
+  - text: Can view, create and edit records. Cannot review, approve, or delete.
+  - checkbox "View" [checked]:
+    - img
+  - text: View
+  - checkbox "Create" [checked]:
+    - img
+  - text: Create
+  - checkbox "Edit" [checked]:
+    - img
+  - text: Edit
+  - checkbox "Select all ordinary actions for Fit & Proper"
+  - text: Fit & Proper
+  - paragraph: Fit & Proper assessment lifecycle.
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View"
+  - text: View
+  - checkbox "Approve"
+  - text: Approve
+  - checkbox "Configure"
+  - text: Configure
+  - checkbox "Execute"
+  - text: Execute
+  - checkbox "M
+dialog buttons ['Cancel', 'Create Role', 'Close']
+role toasts ['Role created successfully']
+qa-m08-feemaker@qa.olras.invalid toasts ['Employee created, but the set-up email was not sent. Use Reset Password to send the link again.']
+ROW AC |  | Anika Charlemagne |  | qa-m08-feemaker@qa.olras.invalid |  | 	 | Finance Officer | QA-M08 Fee Operations Officer | 	Employee	—	QA-B1 Regulator	12/22/2026	Active	
+qa-m08-feemaker@qa.olras.invalid password set; url http://localhost:8080/dashboard
+qa-m08-feereviewer@qa.olras.invalid toasts ['Employee created, but the set-up email was not sent. Use Reset Password to send the link again.']
+ROW DF |  | Delroy Fontenelle |  | qa-m08-feereviewer@qa.olras.invalid |  | 	 | Finance Officer | QA-M08 Fee Operations Officer | 	Employee	—	QA-B1 Regulator	12/22/2026	Active	
+qa-m08-feereviewer@qa.olras.invalid password set; url http://localhost:8080/dashboard

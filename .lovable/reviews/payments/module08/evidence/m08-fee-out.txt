@@ -1,0 +1,42 @@
+search boxes []
+rows 1
+Registered office notice processing	application	Fixed Amount	EC$ 0.00 (XCD)	QA-B1 Sector	QA-B1 Sub-Sector	QA-B1 Category Edited	QA-B1 Registered Address Change	—	Active	
+menu ['Edit', 'Delete']
+- dialog "Edit Fee":
+  - heading "Edit Fee" [level=2]
+  - text: Fee Scope *
+  - combobox: Services
+  - text: Sector
+  - combobox: QA-B1 Sector
+  - text: Sub-Sector
+  - combobox: QA-B1 Sub-Sector
+  - text: Services *
+  - combobox:
+    - text: QA-B1 Registered Address Change
+    - button "Remove QA-B1 Registered Address Change"
+    - img
+  - text: Paid
+  - paragraph: This scope requires payment. Configure fee name, type, and amount below.
+  - switch [checked]
+  - text: Fee Name *
+  - textbox "e.g. Application Fee": Registered office notice processing
+  - text: Fee Type(s) *
+  - combobox:
+    - text: application
+    - button "Remove application"
+    - img
+  - text: Currency
+  - combobox: XCD — East Caribbean Dollar
+  - text: Fee Type Amounts application
+  - button:
+    - img
+  - text: Calc Type
+  - combobox: Fixed
+  - text: Amount *
+  - spinbutton "0.00": "0"
+  - switch [checked]
+  - text: Active
+  - button "Update Fee"
+  - button "Close":
+    - img
+    - text: Close

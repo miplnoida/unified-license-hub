@@ -32,6 +32,7 @@ import type { Json } from '@/integrations/supabase/types';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { formatDateOnly } from '@/lib/datetime';
 import { useRegulator } from '@/contexts/RegulatorContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { regulatorCurrencySetupState, currencySetupErrorMessage, PLATFORM_DEFAULT } from '@/lib/regulatorCurrencySetup';
 
 type Row = Record<string, any>;
@@ -41,6 +42,23 @@ const REGIMES = [
   { value: 'EFFECTIVE_UNTIL_CHANGED', label: 'Effective until changed' },
   { value: 'FIXED', label: 'Fixed / pegged' },
 ];
+
+/** Plain wording for the exchange-rate refusals the server can return. */
+export function fxErrorMessage(e: any, fallback: string): string {
+  const m = String(e?.message ?? '');
+  if (m.includes('FX_MAKER_CHECKER')) return 'You proposed this rate, so a different officer must approve it.';
+  if (m.includes('FX_FORBIDDEN')) return 'You cannot set exchange rates for this regulator. A rate shared by all regulators can be set only by a Super Administrator.';
+  if (m.includes('FX_SAME_CURRENCY')) return 'Choose two different currencies.';
+  if (m.includes('FX_CURRENCY')) return 'Choose two active currencies from the list.';
+  if (m.includes('FX_RATE_INVALID')) return 'Enter a rate greater than 0.';
+  if (m.includes('FX_EFFECTIVE_RANGE_INVALID')) return 'The end date cannot be before the start date.';
+  if (m.includes('FX_EFFECTIVE_DATE_REQUIRED')) return 'Enter the date the rate starts.';
+  if (m.includes('FX_BACKDATING_NOT_AUTHORISED')) return 'A rate starting before today needs settings authority.';
+  if (m.includes('FX_RATE_ALREADY_DECIDED')) return 'This rate has already been decided.';
+  if (m.includes('FX_RATE_NOT_FOUND')) return 'This rate is not available to you.';
+  if (m.includes('FX_RATE_NOT_APPROVED')) return 'Only an approved rate can be replaced.';
+  return fallback;
+}
 
 export default function CurrencySettings() {
   const qc = useQueryClient();
@@ -125,8 +143,12 @@ export default function CurrencySettings() {
   const [base, setBase] = useState('');
   const [reporting, setReporting] = useState('');
   // Which setup the card edits: the platform default, or one regulator's own setup.
-  const { managedRegulatorsFor } = useRegulator();
+  const { managedRegulatorsFor, regulators: allRegulators } = useRegulator();
+  const { user } = useAuth();
+  const isSuperAdmin = String(user?.baseRole ?? user?.role ?? '') === 'super_admin';
   const configRegulators = managedRegulatorsFor('settings');
+  const rateRegulators = managedRegulatorsFor('fee_management');
+  const regulatorNames = new Map(allRegulators.map((r) => [r.id, r.name]));
   const [configScope, setConfigScope] = useState<string>(PLATFORM_DEFAULT);
   const scopeConfig = useQuery({
     queryKey: ['monetary_config_resolved', 'scope', configScope],
@@ -177,6 +199,8 @@ export default function CurrencySettings() {
     from: '', to: '', value: '', effective_from: '', effective_to: '',
     regime: 'EFFECTIVE_UNTIL_CHANGED', reference: '',
   });
+  // Which regulator a new rate is for; a shared rate is a Super Administrator decision.
+  const [rateScope, setRateScope] = useState<string>('');
   const proposeRate = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.rpc('fx_rate_propose', {
@@ -187,7 +211,8 @@ export default function CurrencySettings() {
         _effective_to: rate.effective_to || null,
         _regime: rate.regime,
         _provenance_reference: rate.reference.trim() || null,
-      });
+        _regulator_id: rateScope === PLATFORM_DEFAULT ? null : rateScope,
+      } as any);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -195,7 +220,7 @@ export default function CurrencySettings() {
       setRate({ from: '', to: '', value: '', effective_from: '', effective_to: '', regime: 'EFFECTIVE_UNTIL_CHANGED', reference: '' });
       qc.invalidateQueries({ queryKey: ['fx_rates_admin'] });
     },
-    onError: (e: any) => toast.error(e?.message ?? 'Could not propose the rate.'),
+    onError: (e: any) => toast.error(fxErrorMessage(e, 'Could not propose the rate.')),
   });
 
   const decideRate = useMutation({
@@ -207,7 +232,7 @@ export default function CurrencySettings() {
       toast.success('Decision recorded.');
       qc.invalidateQueries({ queryKey: ['fx_rates_admin'] });
     },
-    onError: (e: any) => toast.error(e?.message ?? 'Could not record the decision.'),
+    onError: (e: any) => toast.error(fxErrorMessage(e, 'Could not record the decision.')),
   });
 
   const supersede = useMutation({
@@ -222,7 +247,7 @@ export default function CurrencySettings() {
       toast.success('Rate superseded — historical conversions are unchanged.');
       qc.invalidateQueries({ queryKey: ['fx_rates_admin'] });
     },
-    onError: (e: any) => toast.error(e?.message ?? 'Could not supersede the rate.'),
+    onError: (e: any) => toast.error(fxErrorMessage(e, 'Could not supersede the rate.')),
   });
 
   const cfg = config.data;
@@ -267,27 +292,37 @@ export default function CurrencySettings() {
               <Card>
                 <CardHeader><CardTitle className="text-base">Propose a rate</CardTitle></CardHeader>
                 <CardContent className="grid gap-3 sm:grid-cols-3">
+                  <div className="space-y-1 sm:col-span-3">
+                    <Label htmlFor="fx-rate-scope">Rate applies to <span className="text-destructive">*</span></Label>
+                    <Select value={rateScope} onValueChange={setRateScope}>
+                      <SelectTrigger id="fx-rate-scope" className="sm:max-w-md"><SelectValue placeholder="Select a regulator" /></SelectTrigger>
+                      <SelectContent>
+                        {isSuperAdmin && <SelectItem value={PLATFORM_DEFAULT}>All regulators (shared rate)</SelectItem>}
+                        {rateRegulators.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <div className="space-y-1">
-                    <Label>From</Label>
+                    <Label htmlFor="fx-rate-from">From</Label>
                     <Select value={rate.from} onValueChange={(v) => setRate((r) => ({ ...r, from: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Currency" /></SelectTrigger>
+                      <SelectTrigger id="fx-rate-from"><SelectValue placeholder="Currency" /></SelectTrigger>
                       <SelectContent>{activeCodes.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1">
-                    <Label>To</Label>
+                    <Label htmlFor="fx-rate-to">To</Label>
                     <Select value={rate.to} onValueChange={(v) => setRate((r) => ({ ...r, to: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Currency" /></SelectTrigger>
+                      <SelectTrigger id="fx-rate-to"><SelectValue placeholder="Currency" /></SelectTrigger>
                       <SelectContent>{activeCodes.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1">
-                    <Label>Units of “to” per one “from”</Label>
-                    <Input inputMode="decimal" value={rate.value} onChange={(e) => setRate((r) => ({ ...r, value: e.target.value }))} />
+                    <Label htmlFor="fx-rate-value">Units of “to” per one “from”</Label>
+                    <Input id="fx-rate-value" inputMode="decimal" value={rate.value} onChange={(e) => setRate((r) => ({ ...r, value: e.target.value }))} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Effective from</Label>
-                    <Input type="date" value={rate.effective_from} onChange={(e) => setRate((r) => ({ ...r, effective_from: e.target.value }))} />
+                    <Label htmlFor="fx-rate-from-date">Effective from</Label>
+                    <Input id="fx-rate-from-date" type="date" value={rate.effective_from} onChange={(e) => setRate((r) => ({ ...r, effective_from: e.target.value }))} />
                   </div>
                   <div className="space-y-1">
                     <Label>Effective to (optional)</Label>
@@ -301,13 +336,13 @@ export default function CurrencySettings() {
                     </Select>
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <Label>Source reference</Label>
-                    <Input value={rate.reference} onChange={(e) => setRate((r) => ({ ...r, reference: e.target.value }))} placeholder="e.g. central bank circular reference" />
+                    <Label htmlFor="fx-rate-reference">Source reference</Label>
+                    <Input id="fx-rate-reference" value={rate.reference} onChange={(e) => setRate((r) => ({ ...r, reference: e.target.value }))} placeholder="e.g. central bank circular reference" />
                   </div>
                   <div className="flex items-end">
                     <Button
                       data-rbac="fee_management.edit"
-                      disabled={proposeRate.isPending || !rate.from || !rate.to || !rate.value || !rate.effective_from}
+                      disabled={proposeRate.isPending || !rateScope || !rate.from || !rate.to || !rate.value || !rate.effective_from}
                       onClick={() => proposeRate.mutate()}
                     >
                       {proposeRate.isPending ? 'Proposing…' : 'Propose rate'}
@@ -328,6 +363,7 @@ export default function CurrencySettings() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b text-left text-xs text-muted-foreground">
+                        <th className="py-2 pr-3">Applies to</th>
                         <th className="py-2 pr-3">Pair</th>
                         <th className="py-2 pr-3 text-right">Rate</th>
                         <th className="py-2 pr-3">Effective</th>
@@ -339,6 +375,7 @@ export default function CurrencySettings() {
                     <tbody>
                       {(rates.data ?? []).map((r) => (
                         <tr key={r.id} className="border-b hover:bg-muted/30">
+                          <td className="py-2 pr-3">{r.regulator_id ? (regulatorNames.get(r.regulator_id) ?? 'Another regulator') : 'All regulators'}</td>
                           <td className="py-2 pr-3 font-mono">{r.from_currency} → {r.to_currency}</td>
                           <td className="py-2 pr-3 text-right font-mono">{r.rate}</td>
                           <td className="py-2 pr-3">

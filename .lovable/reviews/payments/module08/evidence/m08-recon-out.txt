@@ -1,0 +1,102 @@
+check ok: blank statement refused on screen with inline messages
+check ok: zero amount and future date refused on screen
+load toasts ['Statement loaded: 1 matched, 1 unmatched, 2 need review.']
+heading "Reconciliation" [level=3]
+  - paragraph: Load a bank or provider statement. Each line is matched to a recorded payment by its reference; lines that do not match, differ or repeat are listed for review.
+  - text: Statement source *
+  - combobox "Statement source *": Bank statement
+  - text: Statement reference *
+  - textbox "Statement reference *"
+  - paragraph: Statement lines
+  - text: Reference *
+  - textbox "Reference *"
+  - text: Amount *
+  - textbox "Amount *"
+  - text: Currency *
+  - combobox "Currency *": Choose…
+  - text: Value date
+  - textbox "Value date":
+    - /placeholder: yyyy-mm-dd
+  - button "Remove line 1" [disabled]:
+    - img
+  - button "Add line":
+    - img
+    - text: Add line
+  - button "Load statement"
+  - text: "Latest runs: QAB1-BANK-2026-12-22-A: 1 of 4 matched"
+  - table:
+    - rowgroup:
+      - row "External reference Amount Status Exception Resolve":
+        - columnheader "External reference"
+        - columnheader "Amount"
+        - columnheader "Status"
+        - columnheader "Exception"
+        - columnheader "Resolve"
+    - rowgroup:
+      - row "QAB1-APP-20261222-R2 EC$ 12.00 (XCD) Needs review Amount differs from the recorded payment Resolve":
+        - cell "QAB1-APP-20261222-R2"
+        - cell "EC$ 12.00 (XCD)"
+        - cell "Needs review"
+        - cell "Amount differs from the recorded payment"
+        - cell "Resolve":
+          - button "Resolve"
+      - row "QAB1-UNKNOWN-77 EC$ 30.00 (XCD) Unmatched No payment with this reference Resolve":
+        - cell "QAB1-UNKNOWN-77"
+        - cell "EC$ 30.00 (XCD)"
+        - cell "Unmatched"
+        - cell "No payment with this reference"
+        - cell "Resolve":
+          - button "Resolve"
+      - row "qab1 app 20261222 r1 EC$ 10.00 (XCD) Needs review Reference repeated in this statement Resolve":
+        - cell "qab1 app 20261222 r1"
+        - cell "EC$ 10.00 (XCD)"
+        - cell "Needs review"
+        - cell "Reference repeated in this statement"
+        - cell "Resolve":
+          - button "Resolve"
+  - paragraph: Recent statement lines
+  - table:
+    - rowgroup:
+      - row "Reference Amount Value date Result Note Payment":
+        - columnheader "Reference"
+        - columnheader "Amount"
+        - columnheader "Value date"
+        - columnheader "Result"
+        - columnheader "Note"
+        - columnheader "Payment"
+    - rowgroup:
+      - row "QAB1-APP-20261222-R1 EC$ 10.00 (XCD) 2026-12-22 Matched — Open payment":
+        - cell "QAB1-APP-20261222-R1"
+        - cell "EC$ 10.00 (XCD)"
+        - cell "2026-12-22"
+        - cell "Matched"
+        - cell "—"
+        - cell "Open payment":
+          - link "Open payment":
+            - /url: /payments/ac3e565b-9627-4a23-8e61-6efd94afdda7
+      - row "QAB1-APP-20261222-R2 EC$ 12.00 (XCD) 2026-12-22 Needs review Amount differs from the recorded payment Open payment":
+        - cell "QAB1-APP-20261222-R2"
+        - cell "EC$ 12.00 (XCD)"
+        - cell "2026-12-22"
+        - cell "Needs review"
+        - cell "Amount differs from the recorded payment"
+        - cell "Open payment":
+          - link "Open payment":
+            - /url: /payments/a130e3ba-cc30-4b81-b623-ccc5f081c006
+      - row "QAB1-UNKNOWN-77 EC$ 30.00 (XCD) — Unmatched No payment with this reference —":
+        - cell "QAB1-UNKNOWN-77"
+        - cell "EC$ 30.00 (XCD)"
+        - cell "—"
+        - cell "Unmatched"
+        - cell "No payment with this reference"
+        - cell "—"
+      - row "qab1 app 20261222 r1 EC$ 10.00 (XCD) 2026-12-22 Needs review Reference repeated in this statement Open payment":
+        - cell "qab1 app 20261222 r1"
+        - cell "EC$ 10.00 (XCD)"
+        - cell "2026-12-22"
+        - cell "Needs review"
+        - cell "Reference repeated in this statement"
+        - cell "Open payment":
+          - link "Open payment":
+            - /url: /payments/ac3e565b-9627-4a23-8e61-6efd94afdda7
+repeat toasts ['This statement has already been loaded. Use a different statement reference only for a different statement.']

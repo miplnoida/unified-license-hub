@@ -1583,6 +1583,34 @@
       "when": 1797934721193,
       "tag": "0225_m08_financial_record_audit_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797936268329,
+      "tag": "0226_m08_fx_rate_scope_and_refund_totals",
+      "breakpoints": true
+    },
+    {
+      "idx": 227,
+      "version": "7",
+      "when": 1797936775497,
+      "tag": "0227_m08_arrears_payer_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 228,
+      "version": "7",
+      "when": 1797937273995,
+      "tag": "0228_m08_waiver_and_record_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1797937319144,
+      "tag": "0229_m08_fee_record_regulator_scope",
+      "breakpoints": true
     }
   ]
 }

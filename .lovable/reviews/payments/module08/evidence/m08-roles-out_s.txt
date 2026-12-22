@@ -1,0 +1,34 @@
+menu ['Edit', 'Delete']
+rately.
+  - checkbox "Assign permissions to roles"
+  - text: Assign permissions to roles
+  - checkbox "Delete records"
+  - text: Delete records
+  - checkbox "Manage permission catalogue"
+  - text: Manage permission catalogue
+  - checkbox "Reset to defaults"
+  - text: Reset to defaults
+  - checkbox "Select all ordinary actions for System Settings"
+  - text: System Settings
+  - paragraph: Manage system configuration, branding, master data and audit logs.
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View"
+  - text: View
+  - checkbox "Edit"
+  - text: Edit
+  - checkbox "Select all ordinary actions for User Management"
+  - text: User Management
+  - paragraph: Manage internal employees and licensee portal users.
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View"
+  - text: View
+  - checkbox "Create"
+  -
+boxes in section ['Select all ordinary actions for System Settings', '', '']
+view checked True edit checked False
+buttons ['Cancel', 'Save Changes', 'Close']
+toasts ['Role updated successfully']

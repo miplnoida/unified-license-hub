@@ -1,0 +1,5 @@
+before: Registered office notice processing	application	Fixed Amount	EC$ 0.00 (XCD)	QA-B1 Sector	QA-B1 Sub-Sector	QA-B1 Category Edited	QA-B1 Registered Address Change	—	Active	
+negative amount: ['Fix amount errors before saving'] | inline: ['Amount required and > 0']
+blank name: ['Name and at least one fee type are required', 'Fix amount errors before saving']
+save toasts ['1 fee configuration(s) saved', 'Name and at least one fee type are required']
+after reload: Registered office notice processing	application	Fixed Amount	EC$ 15.00 (XCD)	QA-B1 Sector	QA-B1 Sub-Sector	—	QA-B1 Registered Address Change	—	Active	

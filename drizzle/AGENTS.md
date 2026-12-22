@@ -62,3 +62,5 @@
 - An AML/CFT assessment is submitted only through `supervisory_assessment_submit_for_review` (the older transition delegates to it) — so every submission opens a review round.
 
 - AML/CFT incomplete fact provenance blocks both submission and approval only for working/review states through `supervisory_assessment_review_blockers_internal`; sealed assessments are excluded — so legacy drafts use governed correction without rewriting approved history.
+
+- Fee waivers, refunds, reversals, fee recording, reconciliation, the unpaid-fees report and exchange rates are limited to the caller's regulators through `fee_can_administer_regulator` and its helpers (`fx_rate_scope_allows`, `fee_waiver_can_read`, `fee_refund_can_read`); staff reads of a financial record require coverage of `fee_event_regulator` — so a fee permission alone never opens another regulator's money records.

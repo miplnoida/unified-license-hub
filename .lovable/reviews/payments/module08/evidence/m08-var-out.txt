@@ -1,0 +1,39 @@
+landed http://localhost:8080/dashboard
+licences ['LIC-2026-000175 · QA-B1 Sector · QA-B1 Sub-Sector']
+services ['QA-B1 Key Person Change', 'QA-B1 Licence Renewal', 'QA-B1 Registered Address Change']
+REQUEST eae4078f-9b47-4c4c-80f2-2c5064262c10 http://localhost:8080/post-licensee/applications/eae4078f-9b47-4c4c-80f2-2c5064262c10/forms?service=QA-B1%20Registered%20Address%20Change
+PAY STEP url http://localhost:8080/post-licensee/applications/eae4078f-9b47-4c4c-80f2-2c5064262c10/forms?service=QA-B1%20Registered%20Address%20Change
+ to this application — including those uploaded inside form fields.
+  - paragraph: No documents uploaded yet. Documents you attach inside form fields will appear here.
+  - text: "1"
+  - heading "Registered Office Address Notice" [level=3]
+  - img
+  - text: Completed QA-B1 Sector QA-B1 Registered Address Change
+  - button "Review":
+    - img
+    - text: Review
+  - text: Review confirmed. Complete the payment below, then submit your application.
+  - heading "Payment" [level=3]:
+    - img
+    - text: Payment
+  - paragraph: Check your fee, the amount paid, and anything left to pay.
+  - paragraph: Fee summary
+  - text: Registered office notice processing EC$ 15.00 (XCD) Total fee EC$ 15.00 (XCD) Amount left to pay EC$ 15.00 (XCD)
+  - img
+  - paragraph: Payment needed
+  - paragraph: Choose Pay online, or use Record offline payment if you have already paid by bank, cheque or cash.
+  - paragraph: Amount left to pay
+  - paragraph: EC$ 15.00 (XCD)
+  - button "Pay online":
+    - img
+    - text: Pay online
+  - button "Record offline payment":
+    - img
+    - text: Record offline payment
+  - paragraph: Submission becomes available once the outstanding fee is paid.
+  - button "Back to Review":
+    - img
+    - text: Back to Review
+  - button "Submit Application" [disabled]:
+    - img
+    - text: Submit Application

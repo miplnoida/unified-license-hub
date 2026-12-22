@@ -1,0 +1,59 @@
+check ok: second officer sees the pending refund in Financial Operations: ac3e565b	EC$ 10.00 (XCD)	Pending	—	 | Approve | Reject
+approve toasts ['Refund approved']
+payout toasts ['Refund recorded as paid out', 'Refund approved']
+refund row: ac3e565b	EC$ 10.00 (XCD)	Paid out	QAB1-RFD-20261222-01	
+Payment Information" [level=3]:
+    - img
+    - text: Payment Information
+  - paragraph:
+    - img
+    - text: Transaction Ref
+  - paragraph: QAB1-APP-20261222-R1
+  - paragraph:
+    - img
+    - text: "Receipt #"
+  - paragraph: RCT-2026-000136
+  - paragraph:
+    - img
+    - text: Amount
+  - paragraph: EC$ 10.00 (XCD)
+  - paragraph: Status
+  - text: Refunded
+  - paragraph:
+    - img
+    - text: Payment Method
+  - paragraph: offline
+  - paragraph:
+    - img
+    - text: Created
+  - paragraph: 2026-12-22
+  - paragraph:
+    - img
+    - text: Paid At
+  - paragraph: 12/22/2026, 10:14:24 AM
+  - paragraph:
+    - img
+    - text: Application
+  - text: APP-2026-002067 Pre-Licensee · QA-B1 Sector - QA-B1 
+tabpanel "Assessment":
+    - paragraph: Assessed
+    - paragraph: EC$ 10.00 (XCD)
+    - paragraph: Paid
+    - paragraph: EC$ 10.00 (XCD)
+    - paragraph: Waived
+    - paragraph: EC$ 0.00 (XCD)
+    - paragraph: Refunded
+    - paragraph: EC$ 10.00 (XCD)
+    - paragraph: Reversed
+    - paragraph: EC$ 0.00 (XCD)
+    - paragraph: Outstanding
+    - paragraph: EC$ 10.00 (XCD)
+    - text: "Basis: ASSESSEDSource: FEE_CONFIGURATIONSAssessed: 12/22/2026, 7:23:38 AM"
+    - table:
+      - rowgroup:
+        - row "Line Code Paya
+LEDGER: ['When\tEntry\tAmount\tReason', '12/22/2026, 7:23:38 AM\tCHARGE\tEC$ 10.00 (XCD)\tApplicant entered the payment step', '12/22/2026, 10:14:24 AM\tPAYMENT\tEC$ 10.00 (XCD)\tCash received', '12/22/2026, 10:14:24 AM\tALLOCATION\tEC$ -10.00 (XCD)\tPayment allocated to assessment', '12/22/2026, 10:15:11 AM\tREFUND\tEC$ 10.00 (XCD)\tApplication withdrawn before any review started']
+AUDIT: ['payment.completed | 12/22/2026, 10:14:24 AM', 'payment.receipt_generated | 12/22/2026, 10:14:24 AM', 'invoice_issued | 12/22/2026, 10:14:24 AM', 'payment_finance_verified | 12/22/2026, 10:14:24 AM', 'offline_payment_declared | 12/22/2026, 7:23:40 AM', 'payment_proof_uploaded | 12/22/2026, 7:23:40 AM', 'payment.initiated | 12/22/2026, 7:23:39 AM', 'offline_payment_details_saved | 12/22/2026, 7:23:39 AM', 'fee.assessment.created | 12/22/2026, 7:23:38 AM']
+RECON: ['External reference\tAmount\tStatus\tException\tResolve', 'QAB1-APP-20261222-R1\tEC$ 10.00 (XCD)\tNeeds review\tPayment already matched to an earlier statement\tResolve', 'qab1 app 20261222 r1\tEC$ 10.00 (XCD)\tNeeds review\tReference repeated in this statement\tResolve']
+LIST ROW: 12/22/2026	APP-2026-002067	Pre-Licensee	 | - | 	 | QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited | 	 | QA-B1 Sector / QA-B1 Category Edited | 	EC$ 10.00 (XCD)	Refunded	Offline	 | QAB1-APP-20261222-R1 | 	
+cards: ['Manage payments, receipts, and refunds', '11', 'Total Payments', 'EC$\xa0115.00', 'Collected', 'EC$\xa030.00', 'Pending', 'EC$\xa00.00', 'Refunded']

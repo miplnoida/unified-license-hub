@@ -1,0 +1,109 @@
+APPLICANT PAY STEP: Step 5 of 5: Payment & Submit"
+  - text: In Progress · 466B045E
+  - progressbar
+  - 'button "Go to step 1: Select Category"':
+    - img
+    - text: Select Category
+  - 'button "Go to step 2: Required Forms"':
+    - img
+    - text: Required Forms
+  - 'button "Go to step 3: Upload Documents"':
+    - img
+    - text: Upload Documents
+  - 'button "Go to step 4: Review"':
+    - img
+    - text: Review
+  - 'button "Go to step 5: Payment & Submit" [disabled]':
+    - img
+    - text: Payment & Submit
+  - heading "Application Payment" [level=3]:
+    - img
+    - text: Application Payment
+  - paragraph: Complete payment to proceed with submission.
+  - img
+  - text: Pending Application ID
+  - paragraph: 466B045E
+  - text: Applicant
+  - paragraph: c.baptiste@qa.olras.invalid
+  - img
+  - text: Fee Breakdown Application Fee EC$ 10.00 (XCD) Total Amount EC$ 10.00 (XCD)
+  - paragraph: Choose how you want to pay
+  - img
+  - text: Pay Online
+  - paragraph: Online payment is not available at the moment. Please use Pay Offline.
+  - button "Online payment unavailable" [disabled]:
+    - img
+    - text: Online payment unavailable
+  - img
+  - text: Pay Offline
+  - paragraph: Bank transfer, wire transfer, cheque, manager's cheque, demand draft or cash. Proof of payment is required.
+  - button "Pay Offline":
+    - img
+    - text: Pay Offline
+  - paragraph: Payment is mandatory before final submission.
+  - button "Back to Review":
+    - img
+    - text: Back to Review
+  - button "Complete payment first" [disabled]
+STAFF FEES TAB: Financial record" [level=3]
+    - paragraph: Server assessment of record, append-only ledger and governed financial operations.
+    - button "Refresh":
+      - img
+      - text: Refresh
+    - paragraph: No fee has been recorded for this application yet. It is recorded when the applicant reaches payment, or when a fee officer records it to consider a waiver.
+    - button "Record the fee now"
+record toasts ['Fee recorded']
+AFTER RECORD: Financial record FA-2026-000331 ASSESSED" [level=3]
+    - paragraph: Server assessment of record, append-only ledger and governed financial operations.
+    - button "Refresh":
+      - img
+      - text: Refresh
+    - tablist:
+      - tab "Assessment" [selected]
+      - tab "Payments"
+      - tab "Waivers"
+      - tab "Refunds"
+      - tab "Ledger"
+      - tab "Reconciliation"
+      - tab "Audit"
+    - tabpanel "Assessment":
+      - paragraph: Assessed
+      - paragraph: EC$ 10.00 (XCD)
+      - paragraph: Paid
+      - paragraph: EC$ 0.00 (XCD)
+      - paragraph: Waived
+      - paragraph: EC$ 0.00 (XCD)
+      - paragraph: Refunded
+      - paragraph: EC$ 0.00 (XCD)
+      - paragraph: Reversed
+      - paragraph: EC$ 0.00 (XCD)
+      - paragraph: Outstanding
+      - paragraph: EC$ 10.00 (XCD)
+      - text: "Basis: ASSESSEDSource: FEE_CONFIGURATIONSAssessed: 2026-12-22, 10:19 am"
+      - table:
+over-amount toasts ['The amount must be above zero and cannot be more than the balance available.', 'Fee recorded']
+request toasts ['Waiver request submitted', 'The amount must be above zero and cannot be more than the balance available.', 'Fee recorded']
+waiver row: WAIVER	EC$ 4.00 (XCD)	—	Pending	Hardship relief agreed for a community credit union start-up.	 | Approve | Reject
+self-approval toasts ['The person who made this request cannot also decide or pay it out. Ask another fee officer.', 'Waiver request submitted']
+approve toasts ['Waiver approved']
+waiver row after: WAIVER	EC$ 4.00 (XCD)	EC$ 4.00 (XCD)	Approved	Hardship relief agreed for a community credit union start-up.	
+AFTER WAIVER: tabpanel "Assessment":
+      - paragraph: Assessed
+      - paragraph: EC$ 10.00 (XCD)
+      - paragraph: Paid
+      - paragraph: EC$ 0.00 (XCD)
+      - paragraph: Waived
+      - paragraph: EC$ 4.00 (XCD)
+      - paragraph: Refunded
+      - paragraph: EC$ 0.00 (XCD)
+      - paragraph: Reversed
+      - paragraph: EC$ 0.00 (XCD)
+      - paragraph: Outstanding
+      - paragraph: EC$ 6.00 (XCD)
+      - text: "Basis: ASSESSEDSource: FEE_CONFIGURATIONSAssessed: 2026-12-22, 10:19 am"
+      - table:
+        - rowgroup:
+          - row "Line Code Payable Amount":
+
+LEDGER: ['When\tEntry\tAmount\tReason', '2026-12-22, 10:19 am\tCHARGE\tEC$ 10.00 (XCD)\tRecorded by a fee officer', '2026-12-22, 10:19 am\tWAIVER\tEC$ -4.00 (XCD)\tPartial waiver approved under the start-up relief policy for community lenders.']
+AUDIT: ['Fee waiver approved | 2026-12-22, 10:19 am', 'Fee waiver requested | 2026-12-22, 10:19 am', 'Fee assessment created | 2026-12-22, 10:19 am']

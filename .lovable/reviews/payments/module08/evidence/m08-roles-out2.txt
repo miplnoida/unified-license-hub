@@ -1,0 +1,155 @@
+31287
+- dialog "Create New Role":
+  - heading "Create New Role" [level=2]
+  - paragraph: Describe the role, then tick the things people with this role should be able to do.
+  - text: Role Name *
+  - textbox "e.g. Licensing Officer"
+  - text: Description
+  - textbox "Short description of this role"
+  - text: Role Type *
+  - combobox: Internal Regulatory User
+  - paragraph: Staff working inside the regulator office
+  - text: Dashboard Tier
+  - combobox: Operational
+  - paragraph: Sees the standard supervisory dashboard with per-module queues.
+  - text: Status
+  - combobox: Active
+  - paragraph: Available to assign to users.
+  - alert:
+    - img
+    - heading "Start from a template (optional)" [level=5]
+    - combobox: Pick a starting point...
+    - text: You can change anything after applying a template.
+  - text: What can this role do?
+  - img
+  - textbox "Search e.g. 'approve', 'report'"
+  - checkbox "Select all ordinary actions for Admin Dashboard"
+  - text: Admin Dashboard
+  - paragraph: Administration hub tiles and KPIs
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View Admin Hub"
+  - text: View Admin Hub
+  - checkbox "Select all ordinary actions for AI Management"
+  - text: AI Management
+  - paragraph: AI analysis and consolidated report runs
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View AI Panels"
+  - text: View AI Panels
+  - checkbox "Run AI / Consolidated"
+  - text: Run AI / Consolidated
+  - checkbox "Create"
+  - text: Create
+  - checkbox "Edit"
+  - text: Edit
+  - checkbox "Approve"
+  - text: Approve
+  - checkbox "Assure"
+  - text: Assure
+  - checkbox "Select all ordinary actions for AML/CFT Supervision"
+  - text: AML/CFT Supervision
+  - paragraph: AML/CFT risk assessment, examination, findings and remediation supervision.
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View AML/CFT Supervision"
+  - text: View AML/CFT Supervision
+  - checkbox "View Confidential AML Material"
+  - text: View Confidential AML Material
+  - checkbox "Create AML/CFT Assessment"
+  - text: Create AML/CFT Assessment
+  - checkbox "Edit AML/CFT Assessment"
+  - text: Edit AML/CFT Assessment
+  - checkbox "Review AML/CFT Assessment"
+  - text: Review AML/CFT Assessment
+  - checkbox "Approve AML/CFT Assessment"
+  - text: Approve AML/CFT Assessment
+  - checkbox "Assign AML/CFT Work"
+  - text: Assign AML/CFT Work
+  - checkbox "Conduct AML/CFT Examination"
+  - text: Conduct AML/CFT Examination
+  - checkbox "Manage AML/CFT Findings"
+  - text: Manage AML/CFT Findings
+  - checkbox "Manage AML/CFT Remediation"
+  - text: Manage AML/CFT Remediation
+  - checkbox "Configure AML/CFT Methodology"
+  - text: Configure AML/CFT Methodology
+  - checkbox "Select all ordinary actions for Application Management"
+  - text: Application Management
+  - paragraph: Review, process and approve license applications.
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View"
+  - text: View
+  - checkbox "Create"
+  - text: Create
+  - checkbox "Edit"
+  - text: Edit
+  - checkbox "Approve"
+  - text: Approve
+  - checkbox "Reject"
+  - text: Reject
+  - checkbox "Manage Config"
+  - text: Manage Config
+  - checkbox "Workflow Action"
+  - text: Workflow Action
+  - img
+  - text: Sensitive privileges Not included by any access level — tick deliberately.
+  - checkbox "Delete records"
+  - text: Delete records
+  - checkbox "View all institutions (bypass assignments)"
+  - text: View all institutions (bypass assignments)
+  - checkbox "Select all ordinary actions for Audit Management"
+  - text: Audit Management
+  - paragraph: Audit log viewing and exports
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View Audit Logs"
+  - text: View Audit Logs
+  - img
+  - text: Sensitive privileges Not included by any access level — tick deliberately.
+  - checkbox "Export data"
+  - text: Export data
+  - checkbox "Select all ordinary actions for Complaint Handling"
+  - text: Complaint Handling
+  - paragraph: Handle complaints filed against licensees.
+  - text: No access Access level
+  - combobox: No Access
+  - text: Cannot see the menu, open pages, or call APIs for this area.
+  - checkbox "View"
+  - text: View
+  - checkbox "Create"
+  - text: Create
+  - checkbox "Edit"
+  - text: Edit
+  - checkbox "Approve Information Requests"
+  - text: Approve Information Requests
+  - checkbox "Assess Jurisdiction"
+  - text: Assess Jurisdiction
+  - checkbox "Decide Jurisdiction"
+  - text: Decide Jurisdiction
+  - checkbox "Override Triage"
+  - text: Override Triage
+  - checkbox "Refer"
+  - text: Refer
+  - checkbox "Review Vulnerability"
+  - text: Review Vul
+L   - checkbox "Select all ordinary actions for Fee Management"
+L   - text: Fee Management
+L   - paragraph: Configure application and license fees.
+L   - checkbox "Select all ordinary actions for Payment Systems Supervision"
+L   - text: Payment Systems Supervision
+L   - paragraph: PFMI, FMIs, MSBs and payment operator oversight.
+L   - checkbox "Supervise FMIs / Retail Payment Operators"
+L   - text: Supervise FMIs / Retail Payment Operators
+L   - checkbox "Manage Payment System Workflows"
+L   - text: Manage Payment System Workflows
+L   - checkbox "Manage Payment Oversight"
+L   - text: Manage Payment Oversight
+L     - listitem: ✗ Access Fee Management
+L     - listitem: ✗ Access Payment Systems Supervision
