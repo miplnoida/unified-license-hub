@@ -1,6 +1,6 @@
 # Final 49-case run — 2026-12-22 (approved plan: reconcile workbook, then Modules 16, 17, 01, T02-06-B, T15-03-B, 19)
 - [x] Workbook v17 reconciled from saved evidence (33 rows restored, none rerun): 320 PASS of 369 = 213 main-recorded + 107 isolated-draft; 49 remaining. AML freeze unchanged.
-- [ ] Module 16 — 13 cases (T16-02..05 all, T16-06-C)
+- [ ] Module 16 — 13 cases. Stopped 15:26 UTC at credit check-in: T16-02 A/B/C and most of T16-03 evidenced in the browser, 10 problems fixed (changes 0281-0284); workbook not yet updated; T16-04, T16-05, T16-06-C write-up remain. See `.lovable/reviews/correspondence/module16/checkpoint-2026-12-22.md`.
 - [ ] Module 17 — 13 cases
 - [ ] Module 01 — T01-04-A/B/C, T01-05-A
 - [ ] T02-06-B, T15-03-B
