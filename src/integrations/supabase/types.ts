@@ -47875,6 +47875,7 @@ export type Database = {
           data_type: string
           denominator: number | null
           entity_id: string | null
+          evidence_id: string | null
           extraction_timestamp: string | null
           fact_code: string
           fact_requirement_id: string | null
@@ -47895,6 +47896,7 @@ export type Database = {
           source_reference: string | null
           source_timestamp: string | null
           source_type: string
+          source_version: string | null
           system_value: Json | null
           unit: string | null
           updated_at: string
@@ -47902,8 +47904,6 @@ export type Database = {
           value_date: string | null
           value_numeric: number | null
           value_text: string | null
-          source_version: string | null
-          evidence_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -47914,6 +47914,7 @@ export type Database = {
           data_type: string
           denominator?: number | null
           entity_id?: string | null
+          evidence_id?: string | null
           extraction_timestamp?: string | null
           fact_code: string
           fact_requirement_id?: string | null
@@ -47934,6 +47935,7 @@ export type Database = {
           source_reference?: string | null
           source_timestamp?: string | null
           source_type: string
+          source_version?: string | null
           system_value?: Json | null
           unit?: string | null
           updated_at?: string
@@ -47941,9 +47943,7 @@ export type Database = {
           value_date?: string | null
           value_numeric?: number | null
           value_text?: string | null
-          source_version?: string | null
-          evidence_id?: string | null
-}
+        }
         Update: {
           as_of_date?: string | null
           assessment_id?: string
@@ -47952,6 +47952,7 @@ export type Database = {
           data_type?: string
           denominator?: number | null
           entity_id?: string | null
+          evidence_id?: string | null
           extraction_timestamp?: string | null
           fact_code?: string
           fact_requirement_id?: string | null
@@ -47972,6 +47973,7 @@ export type Database = {
           source_reference?: string | null
           source_timestamp?: string | null
           source_type?: string
+          source_version?: string | null
           system_value?: Json | null
           unit?: string | null
           updated_at?: string
@@ -47979,8 +47981,6 @@ export type Database = {
           value_date?: string | null
           value_numeric?: number | null
           value_text?: string | null
-          source_version?: string | null
-          evidence_id?: string | null
         }
         Relationships: [
           {
@@ -47998,17 +47998,17 @@ export type Database = {
             referencedColumns: ["assessment_id"]
           },
           {
-            foreignKeyName: "supervisory_assessment_fact_fact_requirement_id_fkey"
-            columns: ["fact_requirement_id"]
-            isOneToOne: false
-            referencedRelation: "supervisory_methodology_fact_requirement"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "supervisory_assessment_fact_evidence_id_fkey"
             columns: ["evidence_id"]
             isOneToOne: false
             referencedRelation: "supervisory_assessment_evidence_basis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supervisory_assessment_fact_fact_requirement_id_fkey"
+            columns: ["fact_requirement_id"]
+            isOneToOne: false
+            referencedRelation: "supervisory_methodology_fact_requirement"
             referencedColumns: ["id"]
           },
         ]
@@ -70344,6 +70344,10 @@ export type Database = {
         Args: { _due_soon_days?: number; _entity_id?: string }
         Returns: Json
       }
+      prudential_action_staff_can_read: {
+        Args: { _action_id: string; _user: string }
+        Returns: boolean
+      }
       prudential_action_update: {
         Args: { _action_id: string; _patch?: Json; _reason?: string }
         Returns: {
@@ -70385,6 +70389,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      prudential_action_visible_to_institution_user: {
+        Args: { _action_id: string; _user: string }
+        Returns: boolean
       }
       prudential_analytics_metric_context: {
         Args: { _metric_code: string }
@@ -72425,6 +72433,14 @@ export type Database = {
         Args: { _field_definition_id: string; _metric_id: string }
         Returns: undefined
       }
+      returns_bind_form_field_metric: {
+        Args: {
+          _field_name: string
+          _form_template_id: string
+          _metric_id: string
+        }
+        Returns: Json
+      }
       returns_calculate_metrics: {
         Args: { _version_id: string }
         Returns: number
@@ -72697,6 +72713,10 @@ export type Database = {
         Returns: string
       }
       returns_local_today: { Args: Record<PropertyKey, never>; Returns: string }
+      returns_metric_field_links: {
+        Args: { _metric_id: string }
+        Returns: Json
+      }
       returns_metric_series: {
         Args: { _entity_id: string; _limit?: number; _metric_codes?: string[] }
         Returns: {
@@ -74044,6 +74064,10 @@ export type Database = {
         Args: { _assessment_id: string }
         Returns: Json
       }
+      supervisory_assessment_factor_excluded_internal: {
+        Args: { _assessment_id: string; _dimension_code: string }
+        Returns: boolean
+      }
       supervisory_assessment_judgement_policy_internal: {
         Args: { _assessment_id: string }
         Returns: Json
@@ -74074,6 +74098,15 @@ export type Database = {
       }
       supervisory_assessment_policy_basis: {
         Args: { _assessment_id: string }
+        Returns: Json
+      }
+      supervisory_assessment_policy_basis_check_internal: {
+        Args: {
+          _as_of: string
+          _domain_code: string
+          _entity_id: string
+          _methodology_id?: string
+        }
         Returns: Json
       }
       supervisory_assessment_policy_basis_integrity: {
@@ -74575,6 +74608,10 @@ export type Database = {
       supervisory_calculation_bands_set: {
         Args: { _band_kind: string; _config_id: string; _rows: Json }
         Returns: number
+      }
+      supervisory_calculation_config_carry_forward: {
+        Args: { _methodology_id: string }
+        Returns: string
       }
       supervisory_calculation_config_lifecycle: {
         Args: { _config_id: string; _rationale: string; _to_status: string }
@@ -76446,49 +76483,6 @@ export type Database = {
           _user_id: string
         }
         Returns: string
-      }
-      supervisory_calculation_config_carry_forward: {
-        Args: { _methodology_id: string }
-        Returns: string
-      }
-
-      supervisory_assessment_policy_basis_check_internal: {
-        Args: {
-          _as_of: string
-          _domain_code: string
-          _entity_id: string
-          _methodology_id?: string
-        }
-        Returns: Json
-      }
-
-      supervisory_assessment_factor_excluded_internal: {
-        Args: { _assessment_id: string; _dimension_code: string }
-        Returns: boolean
-      }
-
-      returns_metric_field_links: {
-        Args: { _metric_id: string }
-        Returns: Json
-      }
-
-      returns_bind_form_field_metric: {
-        Args: {
-          _field_name: string
-          _form_template_id: string
-          _metric_id: string
-        }
-        Returns: Json
-      }
-
-      prudential_action_visible_to_institution_user: {
-        Args: { _action_id: string; _user: string }
-        Returns: boolean
-      }
-
-      prudential_action_staff_can_read: {
-        Args: { _action_id: string; _user: string }
-        Returns: boolean
       }
     }
     Enums: {
