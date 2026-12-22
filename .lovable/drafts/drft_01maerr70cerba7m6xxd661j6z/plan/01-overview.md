@@ -27,7 +27,8 @@ Because these two records are placed directly rather than reached through their 
 
 ## 4. T15-08-A monetary penalty (6 minutes)
 - Dependency: QA-B1 needs a currency. The plan sets it to XCD, the app's existing default, through the Currency settings screen as an administrator, in this draft only. No amount policy is invented; the penalty amount is a test figure and no payment is taken.
-- If you do not approve setting XCD for QA-B1 in this draft, T15-08-A stays Partial with that dependency recorded, and this section is skipped.
+- Approved by the owner: XCD for QA-B1 in this draft only, fictional penalty amounts and test payment records, no real financial transaction. The app's own currency setup is not changed.
+- If the already-decided fixture case cannot legitimately receive a monetary penalty, an eligible test case is taken through its decision by the independent decision officer on screen. No decision or approval rule is bypassed.
 - With the currency in place: impose a monetary penalty on the fixture case on screen, confirm the obligation and outstanding balance, record a part payment and confirm the balance falls, confirm closure is refused while a balance is outstanding, then record the remainder and close.
 
 ## 5. Compatibility, tests, records (5 minutes)
@@ -36,9 +37,15 @@ Because these two records are placed directly rather than reached through their 
 - Update the workbook (v16, Modules 14–15 rows and totals only), the functional tracker, the defect register and the final report. Save everything to the draft's history.
 - Give the final acceptance verdict. Nothing is accepted or published.
 
+## Owner conditions (2026-12-22)
+- QA-specific settings, accounts and fixture records stay out of the changes that reach the app: they live only in this draft's data and its hand-applied test setup file.
+- The Enforcement Supervisor publication permission is verified with independent authorisation and cross-regulator refusal.
+- Execution follows this plan without another planning cycle.
+
 ## Technical details
 - Fixtures: rows in `complaints` (plus the minimum investigation/readiness rows `complaint_investigation_readiness` requires) and `enforcement_actions` (stage SANCTION, `decision_authority` = decision persona, `referred_by` = supervisor2), added to `db/snapshots/07-m14-m15-prerequisites.sql` and applied with psql; role grants in `sec_user_roles` for `enforcement_supervisor` (QA-B1 and FSRA scope).
 - If the complaint readiness rows prove too many to place safely in 5 minutes, the complaint is created through public intake on screen and only the readiness prerequisites are placed directly.
 - Currency: `monetary_config_regulator_setup` via `/settings/currency`.
 - Screen drivers reuse `/tmp/browser/m1415/lib.py`, `pub.py`, `m15c.py`.
-- No migration is expected. If a defect needs one, it becomes 0280 and is reported.
+- No migration is expected. If a defect needs one, it becomes 0280, contains no QA data, and is reported.
+- The QA-B1 currency row is created only through the settings screen in this draft's database; it is not written to any migration or to `db/seed.sql`.
