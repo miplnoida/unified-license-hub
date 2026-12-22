@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,10 @@ import { useToast } from '@/hooks/use-toast';
 import { runScheduleNow } from '../services/reportService';
 import type { ReportDefinition } from '../types';
 import { useReportOptions, useReportDefinitions } from '../hooks/useReportMetadata';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
+import { useAuth } from '@/contexts/AuthContext';
+import { formatDateOnly } from '@/lib/datetime';
+import { parseRecipients, SCHEDULE_STATUS_LABEL } from '../lib/scheduleErrors';
 
 interface Props {
   scheduleDialogOpen: boolean;
@@ -38,6 +42,12 @@ export function ReportSchedules({ scheduleDialogOpen, setScheduleDialogOpen, pre
   const [search, setSearch] = useState('');
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
+  const { user } = useAuth();
+  const { hasPermission } = useUserDynamicPermissions();
+  // The buttons follow the rights the server checks: create to hold a schedule; create and export to run one.
+  const canManage = hasPermission('report_management', 'create');
+  const canRun = canManage && hasPermission('report_management', 'export');
+  const autoRan = useRef<Set<string>>(new Set());
 
   const [form, setForm] = useState({
     reportId: prefillReportId || '',
@@ -58,9 +68,10 @@ export function ReportSchedules({ scheduleDialogOpen, setScheduleDialogOpen, pre
   }, [data, search]);
 
   const handleCreate = () => {
-    const recipients = form.recipients.split(',').map((e) => e.trim()).filter(Boolean);
+    const { recipients, invalid } = parseRecipients(form.recipients);
     if (!form.reportId) return toast({ title: 'Select a report', variant: 'destructive' });
     if (!recipients.length) return toast({ title: 'Add at least one recipient', variant: 'destructive' });
+    if (invalid) return toast({ title: 'Check the recipients', description: `${invalid} is not a valid email address.`, variant: 'destructive' });
 
     let payload: Parameters<typeof create.mutate>[0];
     if (form.reportId.startsWith('slug:')) {
@@ -104,22 +115,44 @@ export function ReportSchedules({ scheduleDialogOpen, setScheduleDialogOpen, pre
         setScheduleDialogOpen(false);
         setForm({ reportId: '', frequency: 'weekly', recipients: '', exportFormat: 'xlsx' });
       },
-      onError: (e: any) => toast({ title: 'Failed', description: e?.message, variant: 'destructive' }),
+      onError: (e: any) => toast({ title: 'Schedule not created', description: e?.message, variant: 'destructive' }),
     });
   };
 
   const handleRunNow = async (id: string) => {
     setRunningId(id);
     try {
-      await runScheduleNow(id);
-      toast({ title: 'Schedule executed' });
-      invalidate();
+      const result = await runScheduleNow(id);
+      toast({
+        title: 'Report generated',
+        description: `${result.rows ?? 0} rows, read with your own access. Find it under History.`,
+      });
     } catch (e: any) {
       toast({ title: 'Run failed', description: e?.message, variant: 'destructive' });
     } finally {
+      invalidate();
       setRunningId(null);
     }
   };
+
+  // A due schedule is generated here, with the owner's own signed-in access —
+  // the timed job only marks it due and never reads report data itself.
+  useEffect(() => {
+    if (!data || !canRun || !user?.id) return;
+    const due = data.filter((s) => s.isActive && s.createdBy === user.id && s.nextRunAt
+      && new Date(s.nextRunAt).getTime() <= Date.now() && !autoRan.current.has(s.id));
+    if (!due.length) return;
+    due.forEach((s) => autoRan.current.add(s.id));
+    (async () => {
+      let done = 0;
+      for (const s of due) {
+        try { await runScheduleNow(s.id); done += 1; } catch { /* the schedule row shows the reason */ }
+      }
+      invalidate();
+      if (done) toast({ title: `${done} due scheduled report${done === 1 ? '' : 's'} generated`, description: 'Find them under History.' });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, canRun, user?.id]);
 
   if (isLoading) {
     return <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>;
@@ -135,7 +168,7 @@ export function ReportSchedules({ scheduleDialogOpen, setScheduleDialogOpen, pre
       {filtered.length === 0 ? (
         <Card><CardContent className="py-12 text-center text-muted-foreground">
           <Mail className="h-12 w-12 mx-auto mb-3 opacity-50" />
-          <p>No scheduled reports. Click "Schedule Report" to set up automated delivery.</p>
+          <p>{canManage ? 'No scheduled reports. Click "Schedule Report" to set one up.' : 'No scheduled reports. Scheduling needs the report Create permission.'}</p>
         </CardContent></Card>
       ) : (
         <div className="space-y-3">
@@ -147,26 +180,34 @@ export function ReportSchedules({ scheduleDialogOpen, setScheduleDialogOpen, pre
                     <p className="font-medium text-foreground truncate">{s.reportName || 'Unknown Report'}</p>
                     <p className="text-sm text-muted-foreground">
                       {s.frequency} · {s.exportFormat.toUpperCase()} · {s.recipients.length} recipient{s.recipients.length === 1 ? '' : 's'}
-                      {s.nextRunAt && ` · Next: ${new Date(s.nextRunAt).toLocaleDateString()}`}
-                      {s.lastRunAt && ` · Last: ${new Date(s.lastRunAt).toLocaleDateString()}`}
+                      {s.nextRunAt && ` · Next: ${formatDateOnly(s.nextRunAt)}`}
+                      {s.lastRunAt && ` · Last: ${formatDateOnly(s.lastRunAt)}`}
                     </p>
                     {s.lastStatus && (
-                      <Badge variant={s.lastStatus === 'completed' ? 'default' : s.lastStatus === 'failed' ? 'destructive' : 'secondary'} className="mt-1 text-[10px]">
-                        {s.lastStatus.replace(/_/g, ' ')}
+                      <Badge variant={s.lastStatus === 'completed' ? 'default' : (s.lastStatus === 'failed' || s.lastStatus === 'skipped_owner_not_permitted') ? 'destructive' : 'outline'} className="mt-1 text-[10px]">
+                        {SCHEDULE_STATUS_LABEL[s.lastStatus] ?? s.lastStatus.replace(/_/g, ' ')}
                       </Badge>
                     )}
-                    {s.lastError && <p className="mt-1 text-xs text-destructive truncate">{s.lastError}</p>}
+                    {s.lastError && <p className="mt-1 text-xs text-destructive">{s.lastError}</p>}
                   </div>
                   <div className="flex items-center gap-3">
-                    <Badge variant={s.isActive ? 'default' : 'secondary'}>{s.isActive ? 'Active' : 'Paused'}</Badge>
-                    <Switch checked={s.isActive} onCheckedChange={(checked) =>
-                      update.mutate({ id: s.id, patch: { isActive: checked } })
-                    } />
-                    <Button size="sm" variant="outline" disabled={runningId === s.id} onClick={() => handleRunNow(s.id)}>
-                      <Play className={`h-3 w-3 mr-1 ${runningId === s.id ? 'animate-spin' : ''}`} />
-                      {runningId === s.id ? 'Running…' : 'Run Now'}
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setConfirmId(s.id)}><Trash2 className="h-3 w-3" /></Button>
+                    <Badge variant={s.isActive ? 'default' : 'outline'}>{s.isActive ? 'Active' : 'Paused'}</Badge>
+                    {canManage && (
+                      <Switch aria-label={`${s.isActive ? 'Pause' : 'Resume'} ${s.reportName || 'schedule'}`} checked={s.isActive} onCheckedChange={(checked) =>
+                        update.mutate({ id: s.id, patch: { isActive: checked } }, {
+                          onError: (e: any) => toast({ title: 'Schedule not changed', description: e?.message, variant: 'destructive' }),
+                        })
+                      } />
+                    )}
+                    {canRun && s.createdBy === user?.id && (
+                      <Button data-rbac="report_management.export" size="sm" variant="outline" disabled={runningId === s.id || !s.isActive} onClick={() => handleRunNow(s.id)}>
+                        <Play className={`h-3 w-3 mr-1 ${runningId === s.id ? 'animate-spin' : ''}`} />
+                        {runningId === s.id ? 'Running…' : 'Run Now'}
+                      </Button>
+                    )}
+                    {canManage && (
+                      <Button data-rbac="report_management.create" size="sm" variant="ghost" aria-label={`Delete ${s.reportName || 'schedule'}`} onClick={() => setConfirmId(s.id)}><Trash2 className="h-3 w-3" /></Button>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -179,7 +220,7 @@ export function ReportSchedules({ scheduleDialogOpen, setScheduleDialogOpen, pre
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Schedule a Report</DialogTitle>
-            <DialogDescription>Automate generation and email delivery.</DialogDescription>
+            <DialogDescription>The report is generated with your own access each time it falls due.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -211,8 +252,8 @@ export function ReportSchedules({ scheduleDialogOpen, setScheduleDialogOpen, pre
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Recipients (comma-separated)</Label>
-              <Input value={form.recipients} onChange={(e) => setForm((f) => ({ ...f, recipients: e.target.value }))} placeholder="admin@org.com, officer@org.com" />
+              <Label htmlFor="schedule-recipients">Recipients (comma-separated) <span className="text-destructive">*</span></Label>
+              <Input id="schedule-recipients" value={form.recipients} onChange={(e) => setForm((f) => ({ ...f, recipients: e.target.value }))} placeholder="officer@regulator.gov, analyst@regulator.gov" />
             </div>
             <div className="space-y-2">
               <Label>Export Format</Label>
@@ -227,8 +268,8 @@ export function ReportSchedules({ scheduleDialogOpen, setScheduleDialogOpen, pre
               <Mail className="h-4 w-4 mr-2" />{create.isPending ? 'Creating…' : 'Create Schedule'}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Note: email delivery is handled by the platform notification service if configured.
-              When unavailable, schedules show "generated_email_pending" so delivery can be wired by an admin.
+              Recipients must be active staff with report access. They receive a notice with the record count only;
+              the report itself stays in your History. A due report is generated the next time you open this page.
             </p>
           </div>
         </DialogContent>

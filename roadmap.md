@@ -574,3 +574,11 @@ Next: 1) T12-02 on EXM-2026-00002; 2) retest the three unverified items; 3) 0212
 - [x] Create a separate published supplementary form, preserving original quarterly and annual forms.
 - [x] Assign only to the owner's current institution and provide a completed-quarter period.
 - [x] Verify New Return selection and draft form opening; leave answers and submission to the owner.
+
+## Module 18 — Dashboards, reports & intelligence (2026-12-22)
+- [x] All 18 cases PASS in QA-B1 scope (was 4 PASS, 1 Partial, 13 Not tested); workbook v15, report `OLRAS_Module_18_Test_Report_2026-12-22.pdf`
+- [x] Fixed and retested DEF-E3-189 to -199, plus DEF-E3-47, -39b, -78; DEF-E3-73 closed by owner decision (names stay)
+- [x] Migrations 0252–0256; functions run-scheduled-reports, generate-report, generate-supervisory-ai-analysis; rollbacks in `.lovable/reviews/reports/module18/`
+- [x] Independent review: one High finding (AI reports hub) fixed with 0256
+- [ ] Open, Low: DEF-E3-200 (schedule deletion not logged), DEF-E3-201 (fixed "$" in chart tooltips), DEF-E3-202 (browser-supplied briefing staleness key)
+- [ ] Not checked: scheduled-report email delivery, a real AI provider outage, reports outside the QA reporting role's catalogue

@@ -873,6 +873,20 @@ Deno.serve(async (req) => {
   if (!gate.ok) return gate.response;
   const userId: string = gate.userId;
 
+  // The executive briefing screen offers generation only to holders of the AI
+  // run right; the same rule is enforced here so it cannot be bypassed by a direct call.
+  if (module === 'executive') {
+    const { data: canRunAi } = await gate.adminClient.rpc('has_permission', {
+      _user_id: userId, _module: 'ai_management', _action: 'execute',
+    });
+    if (canRunAi !== true) {
+      return json({
+        ok: false,
+        error: 'Your role does not include running AI analysis, so a briefing cannot be generated.',
+      }, 403);
+    }
+  }
+
   const supa = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -921,6 +935,9 @@ Deno.serve(async (req) => {
         .order('generated_at', { ascending: false })
         .limit(1);
       q = scopeId ? q.eq('scope_id', scopeId) : q.is('scope_id', null);
+      // An executive briefing is written from the generating person's own figures, and the
+      // fingerprint comes from the request — so only that person's own briefing may be reused.
+      if (module === 'executive') q = q.eq('generated_by', userId);
       const { data: cachedRows } = await q;
       const cached = cachedRows?.[0];
       // Legacy cross-module rows carry no source metadata — never reuse them.
@@ -1001,7 +1018,10 @@ ${JSON.stringify(facts).slice(0, 28000)}`;
       if (res.status === 402) {
         throw new Error('AI credits exhausted for this workspace');
       }
-      if (!res.ok) throw new Error(`AI gateway ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      if (!res.ok) {
+        console.error('AI gateway failure', res.status, (await res.text()).slice(0, 300));
+        throw new Error('The AI service could not produce this analysis. Please try again shortly.');
+      }
       const raw = (await res.json())?.choices?.[0]?.message?.content ?? '{}';
       const rawParsed = JSON.parse(raw);
       // Model output is never trusted merely because it parses.
@@ -1012,7 +1032,13 @@ ${JSON.stringify(facts).slice(0, 28000)}`;
           ? 'SUCCESS'
           : 'INSUFFICIENT_DATA';
     } catch (e) {
-      failure = (e as Error)?.message ?? String(e);
+      const msg = (e as Error)?.message ?? String(e);
+      // Only the wording written above reaches the screen; anything else (network or
+      // parsing detail) is logged and replaced with a plain message.
+      const known = msg.startsWith('AI service is busy') || msg.startsWith('AI credits exhausted') ||
+        msg.startsWith('The AI service could not');
+      if (!known) console.error('AI analysis failure', msg);
+      failure = known ? msg : 'The AI service could not produce this analysis. Please try again shortly.';
     }
 
     await logIntegration(supa as any, {

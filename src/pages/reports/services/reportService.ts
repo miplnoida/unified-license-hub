@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { scheduleErrorMessage } from '../lib/scheduleErrors';
 import { authorizedExport } from '@/lib/rbac/authorizedExport';
 import type {
   BuilderConfig, ExportFormat, ReportFavorite, ReportFilters, ReportRun,
@@ -96,6 +97,21 @@ export function selectColumns<T extends Record<string, unknown>>(rows: T[], cols
 
 // =========== Edge function entry points ===========
 
+/** Reads the server's own refusal text from a failed backend call. */
+async function functionErrorMessage(error: any, fallback: string): Promise<string> {
+  try {
+    const res = error?.context;
+    if (res && typeof res.clone === 'function') {
+      const body = await res.clone().json().catch(() => null);
+      const text = body?.error ? String(body.error) : '';
+      if (text && text !== 'Forbidden' && text !== 'Unauthorized') return text;
+      if (res.status === 403) return 'You do not have permission to do this.';
+      if (res.status === 401) return 'Your session has ended. Please sign in again.';
+    }
+  } catch { /* fall through */ }
+  return fallback;
+}
+
 async function invokeGenerate(opts: {
   reportSlug?: string;
   reportName?: string;
@@ -111,7 +127,7 @@ async function invokeGenerate(opts: {
   limit?: number;
 }) {
   const { data, error } = await supabase.functions.invoke('generate-report', { body: opts });
-  if (error) throw error;
+  if (error) throw new Error(await functionErrorMessage(error, 'The report could not be generated. Please try again.'));
   if (data && data.ok === false) throw new Error(data.error || 'Report generation failed');
   return data as { run: any; rows: any[]; summary: any; rowCount: number; totalCount: number };
 }
@@ -321,6 +337,7 @@ export async function getReportSchedules(): Promise<ReportSchedule[]> {
     recipientRoles: s.recipient_roles || [],
     exportFormat: s.export_format as ExportFormat,
     isActive: s.is_active,
+    createdBy: s.created_by,
     lastRunAt: s.last_run_at,
     nextRunAt: s.next_run_at,
     lastStatus: s.last_status,
@@ -343,7 +360,6 @@ export async function createReportSchedule(config: {
   recipients: string[];
   exportFormat: ExportFormat;
 }) {
-  const next = calculateNextRunAt(config.frequency);
   // Resolve source: explicit > slug lookup. Never persist an empty source if avoidable.
   const resolvedSource = (config.source && isAllowedSource(config.source))
     ? config.source
@@ -366,42 +382,40 @@ export async function createReportSchedule(config: {
       recipients: config.recipients,
       export_format: config.exportFormat,
       is_active: true,
-      next_run_at: next.toISOString(),
     } as any,
   });
-  if (error) throw error;
+  if (error) throw new Error(scheduleErrorMessage(error));
 }
 
 export async function updateReportSchedule(id: string, patch: Partial<{ isActive: boolean; frequency: ScheduleFrequency; recipients: string[]; exportFormat: ExportFormat }>) {
   const update: Record<string, unknown> = {};
   if (patch.isActive !== undefined) update.is_active = patch.isActive;
-  if (patch.frequency) { update.schedule_type = patch.frequency; update.next_run_at = calculateNextRunAt(patch.frequency).toISOString(); }
+  if (patch.frequency) update.schedule_type = patch.frequency;
   if (patch.recipients) update.recipients = patch.recipients;
   if (patch.exportFormat) update.export_format = patch.exportFormat;
   // Atomic authorization: permission + ownership enforced inside the RPC.
   const { error } = await supabase.rpc('report_schedule_save', { _id: id, _payload: update as any });
-  if (error) throw error;
+  if (error) throw new Error(scheduleErrorMessage(error));
 }
 
 export async function deleteReportSchedule(id: string) {
   // Atomic authorization: permission + ownership enforced inside the RPC.
   const { error } = await supabase.rpc('report_schedule_delete', { _id: id });
-  if (error) throw error;
+  if (error) throw new Error(scheduleErrorMessage(error));
 }
 
 export async function runScheduleNow(scheduleId: string) {
-  const { data: { user } } = await supabase.auth.getUser();
-  await supabase.from('report_logs').insert({
-    schedule_id: scheduleId,
-    action: 'schedule_run_manual',
-    executed_by: user?.id,
-  }).then(() => null, () => null);
   const { data, error } = await supabase.functions.invoke('run-scheduled-reports', {
     body: { scheduleId },
   });
-  if (error) throw error;
-  if (data?.ok === false) throw new Error(data.error || 'Run failed');
-  return data;
+  if (error) throw new Error(await functionErrorMessage(error, 'The schedule could not be run. Please try again.'));
+  if (data?.ok === false) throw new Error(data.error || 'The schedule could not be run.');
+  const result = (data?.results || [])[0] as { status?: string; rows?: number; error?: string; notified?: number; dropped?: number } | undefined;
+  if (!result) throw new Error('The schedule could not be run.');
+  if (result.status === 'failed' || result.status === 'skipped_owner_not_permitted') {
+    throw new Error(result.error || 'The schedule could not be run.');
+  }
+  return result;
 }
 
 // =========== Favorites (backend + localStorage fallback) ===========

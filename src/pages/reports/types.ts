@@ -113,6 +113,7 @@ export interface ReportSchedule {
   recipientRoles?: string[];
   exportFormat: ExportFormat;
   isActive: boolean;
+  createdBy?: string | null;
   lastRunAt: string | null;
   nextRunAt: string | null;
   lastStatus?: string | null;

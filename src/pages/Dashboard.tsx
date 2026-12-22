@@ -30,7 +30,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const ctx = useEffectivePortalContext();
   const { tier } = useDashboardTier();
-  const { hasModuleAccess, isBypassRole } = useUserDynamicPermissions();
+  const { hasModuleAccess, hasPermission, isBypassRole } = useUserDynamicPermissions();
   const [view, setView] = useState<'operational' | 'executive' | 'admin' | null>(null);
 
   if (ctx.loading) return <AuthLoadingScreen />;
@@ -54,12 +54,14 @@ export default function Dashboard() {
   // Which internal views this user may switch between. Super admins (bypass)
   // and executive-tier roles can reach the executive view even when their
   // default landing dashboard is the operational one.
+  // The executive figures are produced only for holders of the administrative
+  // dashboard view right, so the tab follows the same rule as the server.
   const canSeeExecutive = ctx.isInternal
-    && (isBypassRole || tier === 'executive' || hasModuleAccess('report_management'));
+    && (isBypassRole || hasPermission('admin_dashboard', 'view'));
   const canSeeAdmin = ctx.isInternal && (isBypassRole || hasModuleAccess('admin_dashboard'));
   const defaultView: 'operational' | 'executive' | 'admin' = hasAdminOnlyAccess
     ? 'admin'
-    : tier === 'executive'
+    : tier === 'executive' && canSeeExecutive
       ? 'executive'
       : 'operational';
   const activeView = view ?? defaultView;

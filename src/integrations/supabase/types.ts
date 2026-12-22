@@ -72424,6 +72424,18 @@ export type Database = {
         Returns: Json
       }
       report_schedule_delete: { Args: { _id: string }; Returns: undefined }
+      report_schedule_next_run: {
+        Args: { _frequency: string; _from?: string }
+        Returns: string
+      }
+      report_schedule_owner_can_run: {
+        Args: { _owner: string }
+        Returns: boolean
+      }
+      report_schedule_recipient_ok: {
+        Args: { _email: string }
+        Returns: boolean
+      }
       report_schedule_save: {
         Args: { _id: string; _payload: Json }
         Returns: string

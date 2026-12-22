@@ -20,7 +20,10 @@ interface Props {
 export function ReportLibrary({ onPreview, onSchedule }: Props) {
   const { data: definitions = [], isLoading: defsLoading } = useReportDefinitions();
   const { toast } = useToast();
-  const { hasModuleAccess, isLoading: permsLoading } = useUserDynamicPermissions();
+  const { hasModuleAccess, hasPermission, isLoading: permsLoading } = useUserDynamicPermissions();
+  // Saving a generated report needs both rights on the server, so the buttons follow the same rule.
+  const canSchedule = hasPermission('report_management', 'create');
+  const canGenerate = canSchedule && hasPermission('report_management', 'export');
   const { isModuleEnabled, isLoading: packageLoading } = useSubscriptionPackage();
   const [search, setSearch] = useState('');
   const [cat, setCat] = useState<string>('all');
@@ -145,12 +148,18 @@ export function ReportLibrary({ onPreview, onSchedule }: Props) {
                     {d.exportFormats.map((f) => <Badge key={f} variant="outline" className="text-[10px] uppercase">{f}</Badge>)}
                   </div>
                   <div className="flex gap-2">
-                    <Button data-rbac="report_management.create" size="sm" variant="outline" onClick={() => onSchedule(d)}>
-                      <Calendar className="h-3 w-3 mr-1" />Schedule
-                    </Button>
-                    <Button size="sm" onClick={() => handleGenerate(d)} disabled={busyId === d.id}>
-                      <Play className="h-3 w-3 mr-1" />{busyId === d.id ? 'Generating…' : 'Generate'}
-                    </Button>
+                    {canSchedule && (
+                      <Button data-rbac="report_management.create" size="sm" variant="outline" onClick={() => onSchedule(d)}>
+                        <Calendar className="h-3 w-3 mr-1" />Schedule
+                      </Button>
+                    )}
+                    {canGenerate ? (
+                      <Button data-rbac="report_management.export" size="sm" onClick={() => handleGenerate(d)} disabled={busyId === d.id}>
+                        <Play className="h-3 w-3 mr-1" />{busyId === d.id ? 'Generating…' : 'Generate'}
+                      </Button>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">View only</span>
+                    )}
                   </div>
                 </div>
               </CardContent>

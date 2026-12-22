@@ -581,13 +581,22 @@ export async function enrichNames(client: any, source: string, rows: any[]): Pro
 export async function buildStatutoryBulletin(client: any, filters: Record<string, any>): Promise<any[]> {
   const { from, to } = resolveRange(filters || {});
   const rows: any[] = [];
-  const count = async (section: string, metric: string, table: string, dateCol: string | null, apply?: (q: any) => any) => {
-    let q = client.from(table).select('id', { count: 'exact', head: true });
+  // "in period" only when a period was chosen; otherwise the figure covers every recorded event.
+  const periodBasis = from || to ? 'in period' : 'all recorded';
+  const count = async (
+    section: string, metric: string, table: string, dateCol: string | null,
+    apply?: (q: any) => any, keyCol = 'id',
+  ) => {
+    let q = client.from(table).select(keyCol, { count: 'exact', head: true });
+    // An event is counted only when it actually happened (its date is recorded) —
+    // otherwise "approved" and "rejected" would both equal every application.
+    if (dateCol) q = q.not(dateCol, 'is', null);
     if (dateCol && from) q = q.gte(dateCol, from);
     if (dateCol && to) q = q.lte(dateCol, to);
     if (apply) q = apply(q);
     const { count: c, error } = await q;
-    rows.push({ section, metric, value: error ? null : (c ?? 0), basis: error ? 'unavailable' : dateCol ? 'in period' : 'as at report date' });
+    const failed = !!error || c == null;
+    rows.push({ section, metric, value: failed ? null : c, basis: failed ? 'unavailable' : dateCol ? periodBasis : 'as at report date' });
   };
   const sum = async (section: string, metric: string, table: string, col: string, dateCol: string, apply?: (q: any) => any) => {
     let q = client.from(table).select(col).limit(10000);
@@ -595,15 +604,15 @@ export async function buildStatutoryBulletin(client: any, filters: Record<string
     if (to) q = q.lte(dateCol, to);
     if (apply) q = apply(q);
     const { data, error } = await q;
-    rows.push({ section, metric, value: error ? null : (data || []).reduce((t: number, r: any) => t + Number(r[col] || 0), 0), basis: error ? 'unavailable' : 'in period' });
+    rows.push({ section, metric, value: error ? null : (data || []).reduce((t: number, r: any) => t + Number(r[col] || 0), 0), basis: error ? 'unavailable' : periodBasis });
   };
   await count('Regulated population', 'Active licences', 'licenses', null, (q) => q.eq('status', 'active'));
   await count('Regulated population', 'Licences issued', 'licenses', 'issued_at');
   await count('Authorisations', 'Applications received', 'applications', 'submitted_at');
   await count('Authorisations', 'Applications approved', 'applications', 'approved_at');
   await count('Authorisations', 'Applications rejected', 'applications', 'rejected_at');
-  await count('Returns', 'Returns submitted', 'v_return_filing_workflow_state', 'submitted_at');
-  await count('Returns', 'Returns currently overdue', 'v_return_filing_workflow_state', null, (q) => q.eq('is_overdue', true));
+  await count('Returns', 'Returns submitted', 'v_return_filing_workflow_state', 'submitted_at', undefined, 'filing_id');
+  await count('Returns', 'Returns currently overdue', 'v_return_filing_workflow_state', null, (q) => q.eq('is_overdue', true), 'filing_id');
   await count('Supervision', 'Examinations opened', 'examinations', 'created_at');
   await count('Supervision', 'Examinations closed', 'examinations', 'closed_at');
   await count('Supervision', 'Examination findings raised', 'examination_findings', 'created_at');

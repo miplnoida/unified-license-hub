@@ -15,6 +15,7 @@ vi.mock('@/hooks/useSubscriptionPackage', () => ({ useSubscriptionPackage: () =>
 }) }));
 vi.mock('@/hooks/usePermissions', () => ({ useUserDynamicPermissions: () => ({
   isLoading: state.permsLoading, hasModuleAccess: (module: string) => module !== state.deniedModule,
+  hasPermission: () => true,
 }) }));
 vi.mock('@/pages/reports/services/reportService', () => ({
   listFavorites: async () => [], toggleFavorite: vi.fn(), generateReport: vi.fn(),

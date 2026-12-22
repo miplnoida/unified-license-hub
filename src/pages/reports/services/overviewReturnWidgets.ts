@@ -17,3 +17,15 @@ export function canonicalOverviewWidget(widget: ReportDashboardWidget): ReportDa
   };
   return widget;
 }
+
+/**
+ * The list a figure opens must be the records the figure counted: the status
+ * rule of the figure itself wins over a separately stored drill-down filter.
+ */
+export function drilldownFiltersFor(widget: ReportDashboardWidget): Record<string, unknown> {
+  const stored = { ...((widget.drilldownFilters || {}) as Record<string, unknown>) };
+  const metric = ((widget.metricConfig || {}) as any).filter as { status?: string; status_in?: string[] } | undefined;
+  if (metric?.status_in?.length) stored.status = [...metric.status_in];
+  else if (metric?.status) stored.status = metric.status;
+  return stored;
+}

@@ -64,6 +64,14 @@ export function useAdvisoryAiAnalysis({
         .order('generated_at', { ascending: false })
         .limit(1);
       q = scopeId ? q.eq('scope_id', scopeId) : q.is('scope_id', null);
+      if (module === 'executive') {
+        // An executive briefing reflects the figures of the person who generated it,
+        // so only the viewer's own briefing is ever shown as theirs.
+        const { data: session } = await sb.auth.getSession();
+        const me = session?.session?.user?.id;
+        if (!me) return null;
+        q = q.eq('generated_by', me);
+      }
       const { data, error } = await q;
       if (error) throw error;
       const row = data?.[0];

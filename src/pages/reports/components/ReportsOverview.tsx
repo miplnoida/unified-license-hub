@@ -16,7 +16,7 @@ import { generateReport } from '../services/reportService';
 import type { ReportRun } from '../types';
 import { useToast } from '@/hooks/use-toast';
 import type { ReportDashboardWidget } from '../services/reportMetadataService';
-import { canonicalOverviewWidget } from '../services/overviewReturnWidgets';
+import { canonicalOverviewWidget, drilldownFiltersFor } from '../services/overviewReturnWidgets';
 
 interface Props { onDrilldown?: (run: ReportRun) => void; }
 
@@ -34,7 +34,7 @@ export function ReportsOverview({ onDrilldown }: Props = {}) {
         name: w.title,
         category: 'Drilldown',
         source: w.sourceKey as any,
-        filters: (w.drilldownFilters || {}) as any,
+        filters: drilldownFiltersFor(w) as any,
         reportSlug: w.drilldownReportSlug,
       });
       onDrilldown(run);
@@ -54,7 +54,7 @@ export function ReportsOverview({ onDrilldown }: Props = {}) {
   if (!widgets?.length) {
     return (
       <Card><CardContent className="py-12 text-center text-muted-foreground">
-        No dashboard widgets are configured. An administrator can add widgets in <code>report_dashboard_widgets</code>.
+        No overview figures are available for your account yet. Please ask an administrator to set up the reports overview.
       </CardContent></Card>
     );
   }

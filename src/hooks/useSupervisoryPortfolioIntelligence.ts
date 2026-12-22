@@ -6,6 +6,7 @@
  * contract. The client never aggregates supervisory truth, never derives a risk
  * rating and never writes: governed action stays in the canonical spine.
  */
+import { formatDateOnly } from '@/lib/datetime';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -281,7 +282,7 @@ export function usePortfolioThemeDetail(themeKey: string | null, domain: string 
 
 export function formatPortfolioDate(value?: string | null) {
   if (!value) return '—';
-  return new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return formatDateOnly(value, '—');
 }
 
 export const CHANGE_STATE_LABELS: Record<string, string> = {

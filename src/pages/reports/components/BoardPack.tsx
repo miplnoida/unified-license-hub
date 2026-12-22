@@ -1,4 +1,5 @@
 import { PermissionGate } from '@/components/auth/PermissionGate';
+import { formatDateOnly } from '@/lib/datetime';
 import { csvSafeText } from '@/lib/csvSafe';
 import { ReportLetterhead } from './ReportLetterhead';
 import { useQuery } from '@tanstack/react-query';
@@ -106,7 +107,7 @@ export function BoardPack() {
         </div>
       </div>
       <h2 className="hidden print:block text-xl font-semibold">
-        Executive Supervisory Board Pack — {new Date().toLocaleDateString()}
+        Executive Supervisory Board Pack — {formatDateOnly(new Date())}
       </h2>
       {invalidDates ? <p role="alert" className="text-destructive">The end date must not precede the start date.</p> : error ? <p role="alert" className="text-destructive">The Board Pack could not be loaded. No totals are available.</p> : isLoading ? (
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

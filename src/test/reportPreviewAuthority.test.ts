@@ -29,7 +29,8 @@ describe('report preview server authority', () => {
 
   it('does not turn an unavailable server into empty or unfiltered results', async () => {
     mocks.invoke.mockResolvedValue({ data: null, error: new Error('Service unavailable') });
-    await expect(previewReport('examination_findings', {})).rejects.toThrow('Service unavailable');
+    // The outage is surfaced as a plain-language failure, never as an empty result.
+    await expect(previewReport('examination_findings', {})).rejects.toThrow('The report could not be generated');
     expect(mocks.from).not.toHaveBeenCalled();
   });
 });

@@ -12,6 +12,7 @@ import { ReportSchedules } from './components/ReportSchedules';
 import { ReportPreviewDialog } from './components/ReportPreviewDialog';
 import type { ReportDefinition, ReportRun } from './types';
 import { BoardPack } from './components/BoardPack';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 
 export default function ReportsDashboard() {
   const [tab, setTab] = useState('overview');
@@ -39,9 +40,11 @@ export default function ReportsDashboard() {
           description="Generate, schedule, and export reports across all modules."
           actions={
             <div className="flex gap-2">
-              <Button data-rbac="report_management.create" variant="outline" onClick={() => { setTab('schedules'); setScheduleDialogOpen(true); }}>
-                <Mail className="h-4 w-4 mr-2" />Schedule Report
-              </Button>
+              <PermissionGate module="report_management" action="create">
+                <Button data-rbac="report_management.create" variant="outline" onClick={() => { setTab('schedules'); setScheduleDialogOpen(true); }}>
+                  <Mail className="h-4 w-4 mr-2" />Schedule Report
+                </Button>
+              </PermissionGate>
               <Button data-rbac="report_management.create" onClick={() => setTab('builder')}>
                 <Plus className="h-4 w-4 mr-2" />New Report
               </Button>

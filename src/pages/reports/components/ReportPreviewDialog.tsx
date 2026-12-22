@@ -1,4 +1,7 @@
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { useMemo, useState } from 'react';
+import { formatDateTime } from '@/lib/datetime';
+import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -49,6 +52,9 @@ function resolveRoute(
 
 export function ReportPreviewDialog({ run, open, onOpenChange }: Props) {
   const { toast } = useToast();
+  const { branding } = useSiteSettings();
+  const { hasPermission } = useUserDynamicPermissions();
+  const canExport = hasPermission('report_management', 'export');
   const [page, setPage] = useState(0);
   const { data: sources = [] } = useReportSources();
   const { data: exportFormats = [] } = useReportOptions('export_format');
@@ -130,12 +136,12 @@ export function ReportPreviewDialog({ run, open, onOpenChange }: Props) {
         <DialogHeader>
           <DialogTitle>{run.name}</DialogTitle>
           <DialogDescription className="sr-only">
-            {run.category} report generated {new Date(run.generatedAt).toLocaleString()} with {run.rowCount} rows.
+            {run.category} report generated {formatDateTime(run.generatedAt)} with {run.rowCount} rows.
           </DialogDescription>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <Badge variant="secondary">{run.category}</Badge>
             {run.source && <Badge variant="outline">{run.source}</Badge>}
-            <span>Generated: {new Date(run.generatedAt).toLocaleString()}</span>
+            <span>Generated: {formatDateTime(run.generatedAt)}</span>
             <span>·</span>
             <span>{run.rowCount} rows</span>
             {run.durationMs != null && <span>· {run.durationMs}ms</span>}
@@ -183,11 +189,12 @@ export function ReportPreviewDialog({ run, open, onOpenChange }: Props) {
             </div>
           )}
 
+          {canExport ? (
           <div className="flex flex-wrap gap-2 print:hidden">
             {exportFormats.map((f) => {
               if (f.value === 'pdf') {
                 return (
-                  <Button data-rbac="report_management.view" key={f.value} size="sm" variant="outline" onClick={() => handleExport('pdf')}>
+                  <Button data-rbac="report_management.export" key={f.value} size="sm" variant="outline" onClick={() => handleExport('pdf')}>
                     <FileText className="h-3 w-3 mr-1" />PDF
                   </Button>
                 );
@@ -199,8 +206,11 @@ export function ReportPreviewDialog({ run, open, onOpenChange }: Props) {
                 </Button>
               );
             })}
-            <Button data-rbac="report_management.view" size="sm" variant="outline" onClick={handlePrint}><Printer className="h-3 w-3 mr-1" />Print</Button>
+            <Button data-rbac="report_management.export" size="sm" variant="outline" onClick={handlePrint}><Printer className="h-3 w-3 mr-1" />Print</Button>
           </div>
+          ) : (
+            <p className="text-xs text-muted-foreground print:hidden">Your role can view this report but not export or print it.</p>
+          )}
 
           <div className="border rounded-md max-h-[50vh] overflow-auto print:max-h-none print:overflow-visible">
             {rows.length === 0 ? (
@@ -247,7 +257,7 @@ export function ReportPreviewDialog({ run, open, onOpenChange }: Props) {
           )}
 
           <div className="hidden print:block text-[10px] text-muted-foreground pt-4 border-t">
-            Unified License Hub · Confidential · Generated {new Date(run.generatedAt).toLocaleString()}
+            {branding.site_name} · Confidential · Generated {formatDateTime(run.generatedAt)}
           </div>
         </div>
       </DialogContent>

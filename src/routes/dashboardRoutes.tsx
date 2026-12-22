@@ -367,7 +367,7 @@ export const dashboardRoutes = (
     <Route path="/supervision/management-assurance" element={<SE><ManagementAssurance /></SE>} />
     <Route path="/supervision/portfolio-intelligence" element={<SE><PortfolioIntelligence /></SE>} />
     <Route path="/supervision/risk" element={<M module="prudential_supervision"><RiskHeatmap /></M>} />
-    <Route path="/executive" element={<M module="report_management"><ExecutiveDashboard /></M>} />
+    <Route path="/executive" element={<M module="admin_dashboard"><ExecutiveDashboard /></M>} />
     <Route path="/alerts" element={<M module="returns_management"><AlertCenter /></M>} />
     <Route path="/admin/correspondence-templates" element={<M module="settings"><CorrespondenceTemplates /></M>} />
     <Route path="/admin/document-intelligence" element={<M module="settings"><DocumentIntelligence /></M>} />

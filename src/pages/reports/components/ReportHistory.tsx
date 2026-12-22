@@ -1,4 +1,6 @@
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { useMemo, useState } from 'react';
+import { formatDateTime } from '@/lib/datetime';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +27,10 @@ interface Props { onPreview: (run: ReportRun) => void; }
 export function ReportHistory({ onPreview }: Props) {
   const { toast } = useToast();
   const { data, isLoading, remove, invalidate } = useReports();
+  const { hasPermission } = useUserDynamicPermissions();
+  // Offered only to roles the server will accept; the server check remains the boundary.
+  const canExport = hasPermission('report_management', 'export');
+  const canRerun = canExport && hasPermission('report_management', 'create');
   const { data: statusOpts = [] } = useReportOptions('report_run_status');
   const { data: exportOpts = [] } = useReportOptions('export_format');
   const [search, setSearch] = useState('');
@@ -157,7 +163,7 @@ export function ReportHistory({ onPreview }: Props) {
                     <div className="min-w-0">
                       <p className="font-medium text-foreground truncate">{r.name}</p>
                       <p className="text-sm text-muted-foreground">
-                        {r.category} · {r.rowCount} rows · {new Date(r.generatedAt).toLocaleString()}
+                        {r.category} · {r.rowCount} rows · {formatDateTime(r.generatedAt)}
                         {r.durationMs != null && ` · ${r.durationMs}ms`}
                       </p>
                       {r.errorMessage && <p className="text-xs text-destructive truncate">{r.errorMessage}</p>}
@@ -166,8 +172,8 @@ export function ReportHistory({ onPreview }: Props) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant={r.status === 'ready' ? 'default' : r.status === 'failed' ? 'destructive' : 'secondary'} className="capitalize">{r.status}</Badge>
                     <Button size="sm" variant="outline" onClick={() => handleView(r)}><Eye className="h-3 w-3 mr-1" />View</Button>
-                    {downloadableFormats.map((f) => (
-                      <Button key={f.value} size="sm" variant="outline" onClick={() => handleExport(r, f.value as any)}>
+                    {canExport && downloadableFormats.map((f) => (
+                      <Button data-rbac="report_management.export" key={f.value} size="sm" variant="outline" onClick={() => handleExport(r, f.value as any)}>
                         {f.value === 'csv' && <FileSpreadsheet className="h-3 w-3 mr-1" />}
                         {f.value === 'xlsx' && <FileDown className="h-3 w-3 mr-1" />}
                         {f.value === 'json' && <FileJson className="h-3 w-3 mr-1" />}
@@ -175,9 +181,11 @@ export function ReportHistory({ onPreview }: Props) {
                         {f.value.toUpperCase()}
                       </Button>
                     ))}
-                    <Button data-rbac="report_management.create" size="sm" variant="outline" disabled={rerunId === r.id} onClick={() => handleRerun(r)}>
-                      <RefreshCw className={`h-3 w-3 mr-1 ${rerunId === r.id ? 'animate-spin' : ''}`} />Re-run
-                    </Button>
+                    {canRerun && (
+                      <Button data-rbac="report_management.create" size="sm" variant="outline" disabled={rerunId === r.id} onClick={() => handleRerun(r)}>
+                        <RefreshCw className={`h-3 w-3 mr-1 ${rerunId === r.id ? 'animate-spin' : ''}`} />Re-run
+                      </Button>
+                    )}
                     <Button size="sm" variant="ghost" onClick={() => setConfirmId(r.id)}><Trash2 className="h-3 w-3" /></Button>
                   </div>
                 </div>

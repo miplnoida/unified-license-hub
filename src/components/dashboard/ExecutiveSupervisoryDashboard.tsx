@@ -196,7 +196,9 @@ export function ExecutiveSupervisoryDashboard() {
       <div className="flex items-center justify-center p-8">
         {error ? (
           <p className="text-sm text-muted-foreground">
-            The executive snapshot could not be produced: {(error as any)?.message ?? 'unknown error'}
+            {/permission denied|not authori[sz]ed/i.test(String((error as any)?.message ?? ''))
+              ? 'The executive dashboard is available to staff with the administrative dashboard view right. Please ask an administrator if you need access.'
+              : 'The executive figures could not be loaded. Please refresh the page or try again shortly.'}
           </p>
         ) : (
           <Loader2 className="h-6 w-6 animate-spin" />

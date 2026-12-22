@@ -1765,6 +1765,41 @@
       "when": 1797940815569,
       "tag": "0251_notification_forward_uses_valid_internal_thread_values",
       "breakpoints": true
+    },
+    {
+      "idx": 252,
+      "version": "7",
+      "when": 1797942591888,
+      "tag": "0252_m18_report_read_rules_and_schedule_controls",
+      "breakpoints": true
+    },
+    {
+      "idx": 253,
+      "version": "7",
+      "when": 1797943232061,
+      "tag": "0253_m18_dashboard_scope_and_executive_unavailable",
+      "breakpoints": true
+    },
+    {
+      "idx": 254,
+      "version": "7",
+      "when": 1797943945275,
+      "tag": "0254_m18_supervisory_signal_read_rule_evaluated_once",
+      "breakpoints": true
+    },
+    {
+      "idx": 255,
+      "version": "7",
+      "when": 1797944190146,
+      "tag": "0255_m18_executive_briefing_private_to_author",
+      "breakpoints": true
+    },
+    {
+      "idx": 256,
+      "version": "7",
+      "when": 1797945499630,
+      "tag": "0256_m18_ai_reports_hub_executive_author_only",
+      "breakpoints": true
     }
   ]
 }

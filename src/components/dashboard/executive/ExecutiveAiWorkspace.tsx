@@ -262,12 +262,18 @@ export function ExecutiveAiWorkspace({
       {payload?.confidence && (
         <Badge variant="outline">{CONFIDENCE_LABEL[payload.confidence] ?? 'Evidence confidence: Limited'}</Badge>
       )}
-      <Badge variant="outline" className={REVIEW_CLASS[reviewState]}>
-        {REVIEW_LABEL[reviewState]}
-      </Badge>
-      <Badge variant="outline" className={isStale ? 'border-amber-300 bg-amber-50 text-amber-900' : ''}>
-        {isStale ? 'Stale — snapshot has moved on' : 'Current for this snapshot'}
-      </Badge>
+      {raw?.generated_at ? (
+        <>
+          <Badge variant="outline" className={REVIEW_CLASS[reviewState]}>
+            {REVIEW_LABEL[reviewState]}
+          </Badge>
+          <Badge variant="outline" className={isStale ? 'border-amber-300 bg-amber-50 text-amber-900' : ''}>
+            {isStale ? 'Stale — snapshot has moved on' : 'Current for this snapshot'}
+          </Badge>
+        </>
+      ) : (
+        <Badge variant="outline">No briefing generated yet</Badge>
+      )}
     </div>
   );
 
@@ -318,9 +324,8 @@ export function ExecutiveAiWorkspace({
             {!canGenerate && (
               <AiReportNotice tone="warning">
                 <span className="inline-flex items-center gap-1">
-                  <Lock className="h-3.5 w-3.5" /> You do not hold the AI execution permission
-                  (<code>ai_management.execute</code>), so narrative generation is unavailable. The figures above are
-                  unaffected.
+                  <Lock className="h-3.5 w-3.5" /> Your role does not include running AI analysis, so a briefing cannot be generated here.
+                  The figures above are unaffected.
                 </span>
               </AiReportNotice>
             )}
@@ -337,7 +342,7 @@ export function ExecutiveAiWorkspace({
                   variant={hasContent ? 'outline' : 'default'}
                   disabled={!canGenerate || busy}
                   onClick={() => generate.mutate({ force: hasContent, question: null, context })}
-                  title={!canGenerate ? 'Requires ai_management.execute' : undefined}
+                  title={!canGenerate ? 'Your role does not include running AI analysis' : undefined}
                 >
                   {busy ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -474,7 +479,7 @@ export function ExecutiveAiWorkspace({
                     <div className="text-xs font-semibold">Human review</div>
                     {!canReview ? (
                       <p className="text-xs text-muted-foreground">
-                        Recording a review decision requires <code>ai_management.approve</code>.
+                        Your role does not include recording a review decision on AI narratives.
                       </p>
                     ) : editing ? (
                       <div className="space-y-2">

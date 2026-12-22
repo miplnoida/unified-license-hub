@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { formatDateTime } from '@/lib/datetime';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { SENSITIVE_COLUMNS } from '../reportDefinitions';
@@ -90,7 +91,7 @@ export function exportToXlsx(
   const rows = relabel(safeRows(data), labels);
   const branding = getCachedBranding();
   const letterhead = branding
-    ? [[branding.authorityName], ...(branding.tagline ? [[branding.tagline]] : []), [`Generated ${new Date().toLocaleString()}`], []]
+    ? [[branding.authorityName], ...(branding.tagline ? [[branding.tagline]] : []), [`Generated ${formatDateTime(new Date())}`], []]
     : [];
   const ws = XLSX.utils.aoa_to_sheet(letterhead);
   XLSX.utils.sheet_add_json(ws, rows, { origin: letterhead.length ? `A${letterhead.length + 1}` : 'A1' });
@@ -115,7 +116,7 @@ export async function exportToPdf(
   provenance?: ExportProvenance,
 ) {
   const rows = relabel(safeRows(data), labels);
-  const doc = new jsPDF({ orientation: rows.length && Object.keys(rows[0]).length > 6 ? 'landscape' : 'portrait' });
+  const doc = new jsPDF({ orientation: rows.length && Object.keys(rows[0]).length > 6 ? 'landscape' : 'portrait', compress: true });
   const branding = await loadReportBranding().catch(() => null);
   const pageW = doc.internal.pageSize.getWidth();
 
@@ -126,7 +127,7 @@ export async function exportToPdf(
     const { w, h } = fitLogo(branding.logoWidth, branding.logoHeight, 45, 16);
     try {
       const fmt = branding.logoDataUrl.includes('image/jpeg') ? 'JPEG' : 'PNG';
-      doc.addImage(branding.logoDataUrl, fmt, 14, head, w, h);
+      doc.addImage(branding.logoDataUrl, fmt, 14, head, w, h, undefined, 'FAST');
       textX = 14 + w + 5;
     } catch { /* unsupported image type — text letterhead only */ }
   }
@@ -148,7 +149,7 @@ export async function exportToPdf(
   doc.text(title, 14, head + 8);
   doc.setFontSize(9);
   doc.setTextColor(120);
-  doc.text(`Generated ${new Date().toLocaleString()} — ${rows.length} record${rows.length === 1 ? '' : 's'}`, 14, head + 14);
+  doc.text(`Generated ${formatDateTime(new Date())} — ${rows.length} record${rows.length === 1 ? '' : 's'}`, 14, head + 14);
 
   let cursor = head + 19;
   if (provenance) {
