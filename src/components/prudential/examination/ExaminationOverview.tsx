@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { CalendarDays, ClipboardList, FileWarning, Inbox, UserCheck } from 'lucide-react';
 import type { BlockerSection, CapturedArea, Guidance } from '@/lib/examinationWorkflow';
-import { examinationWorkLabel, engagementLabel } from '@/lib/supervisoryEngagement';
+import { examinationWorkLabel, engagementLabel, isOffsiteEngagement } from '@/lib/supervisoryEngagement';
+import { OffsiteReviewInformation } from './OffsiteReviewInformation';
 import { NextActionCard } from './NextActionCard';
 import { ExaminationPhaseProgress } from './ExaminationPhaseProgress';
 
@@ -90,6 +91,14 @@ export function ExaminationOverview({
         <Metric icon={ClipboardList} label="Open corrective actions" value={counts.openRemediation}
           tone={counts.openRemediation ? 'warn' : 'ok'} />
       </div>
+
+      {isOffsiteEngagement(exam?.engagement_type ?? exam?.examination_type) && exam?.id && (
+        <OffsiteReviewInformation
+          examinationId={exam.id}
+          periodStart={exam.period_under_review_start}
+          periodEnd={exam.period_under_review_end}
+        />
+      )}
 
       {captured.length > 0 && (
         <Card>

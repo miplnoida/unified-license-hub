@@ -69,6 +69,8 @@ const Penalties = lazy(() => import('@/pages/billing/Penalties'));
 const BreachInbox = lazy(() => import('@/pages/supervision/BreachInbox'));
 const SupervisoryPlansDashboard = lazy(() => import('@/pages/supervision/SupervisoryPlansDashboard'));
 const SupervisoryPlanRecord = lazy(() => import('@/pages/supervision/SupervisoryPlanRecord'));
+const AnnualPlanNew = lazy(() => import('@/pages/supervision/AnnualPlanNew'));
+const PlanSchedule = lazy(() => import('@/pages/supervision/PlanSchedule'));
 const SupervisoryTeamPerformance = lazy(() => import('@/pages/supervision/TeamPerformance'));
 const RiskHeatmap = lazy(() => import('@/pages/supervision/RiskHeatmap'));
 const SupervisoryPortfolio = lazy(() => import('@/pages/supervision/SupervisoryPortfolio'));
@@ -112,6 +114,7 @@ const UserAccessRequests = lazy(() => import('@/pages/admin/UserAccessRequests')
 const MyCorrespondenceDetail = lazy(() => import('@/pages/entity/correspondence/MyCorrespondenceDetail'));
 const MyComplaintRfis = lazy(() => import('@/pages/entity/complaint-rfis/MyComplaintRfis'));
 const MySupervisoryActions = lazy(() => import('@/pages/entity/MySupervisoryActions'));
+const EntityExaminationRequests = lazy(() => import('@/pages/entity/EntityExaminationRequests'));
 const DocumentIntelligence = lazy(() => import('@/pages/admin/DocumentIntelligence'));
 const ApiKeys = lazy(() => import('@/pages/admin/ApiKeys'));
 const AuditExport = lazy(() => import('@/pages/admin/AuditExport'));
@@ -354,6 +357,8 @@ export const dashboardRoutes = (
     <Route path="/inspections/:id" element={<M module="inspection_management"><LegacyInspectionRecordNotice /></M>} />
     <Route path="/supervision/examination-schedule" element={<M module="prudential_supervision"><ExaminationSchedule /></M>} />
     <Route path="/supervision/plans" element={<M module="prudential_supervision"><SupervisoryPlansDashboard /></M>} />
+    <Route path="/supervision/plans/new" element={<M module="prudential_supervision"><AnnualPlanNew /></M>} />
+    <Route path="/supervision/plans/schedule" element={<M module="prudential_supervision"><PlanSchedule /></M>} />
     <Route path="/supervision/plans/:id" element={<M module="prudential_supervision"><SupervisoryPlanRecord /></M>} />
     <Route path="/supervision/team-performance" element={<SE><SupervisoryTeamPerformance /></SE>} />
     <Route path="/supervision/portfolio" element={<SE><SupervisoryPortfolio /></SE>} />
@@ -487,6 +492,7 @@ export const dashboardRoutes = (
     <Route path="/correspondence/thread/:id" element={<LegacyThreadRedirect />} />
     <Route path="/entity/complaint-rfis" element={<P><LicensedInstitutionRoute><MyComplaintRfis /></LicensedInstitutionRoute></P>} />
     <Route path="/entity/supervisory-actions" element={<P><LicensedInstitutionRoute><MySupervisoryActions /></LicensedInstitutionRoute></P>} />
+    <Route path="/entity/examination-requests" element={<P><LicensedInstitutionRoute><EntityExaminationRequests /></LicensedInstitutionRoute></P>} />
 
     {/* RDM-ENTITY-001 Wave A — entity registry, resolution and membership */}
     <Route path="/entities" element={<M module="licensee_management"><EntityDirectory /></M>} />

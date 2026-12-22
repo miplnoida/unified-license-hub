@@ -66,7 +66,8 @@ export function ThematicClosurePanel({ reviewId, review, findings, actions, onCh
   const [rejectReason, setRejectReason] = useState('');
 
   const rows = reports.data || [];
-  const selected = useMemo(() => rows.find(r => r.id === selectedId) || rows[0] || null, [rows, selectedId]);
+  // 'new' means the user asked for a new version: no existing report is selected until it is saved.
+  const selected = useMemo(() => (selectedId === 'new' ? null : rows.find(r => r.id === selectedId) || rows[0] || null), [rows, selectedId]);
   const editable = !selected || selected.status === 'draft' || selected.status === 'rejected';
 
   useEffect(() => {
@@ -102,7 +103,7 @@ export function ThematicClosurePanel({ reviewId, review, findings, actions, onCh
 
   const onSave = async () => {
     try {
-      await saveDraft.mutateAsync({
+      const saved: any = await saveDraft.mutateAsync({
         _review_id: reviewId,
         _report_id: selected && editable ? selected.id : null,
         _title: form.title || null,
@@ -114,6 +115,8 @@ export function ThematicClosurePanel({ reviewId, review, findings, actions, onCh
         _regulatory_learning: form.regulatory_learning || null,
       });
       toast.success('Report draft saved');
+      const savedId = typeof saved === 'string' ? saved : saved?.id ?? null;
+      if (selectedId === 'new') setSelectedId(savedId);
       onChange();
     } catch (e: any) { toast.error(e.message); }
   };
@@ -178,7 +181,7 @@ export function ThematicClosurePanel({ reviewId, review, findings, actions, onCh
                 {rows.map(r => <option key={r.id} value={r.id}>v{r.version} · {REPORT_LABEL[r.status]}</option>)}
               </select>
             )}
-            <Button data-rbac="prudential_supervision.create" size="sm" variant="outline" onClick={() => { setSelectedId(null); setForm(EMPTY_FORM); }}>
+            <Button data-rbac="prudential_supervision.create" size="sm" variant="outline" onClick={() => { setSelectedId('new'); setForm(EMPTY_FORM); }}>
               <FileText className="h-4 w-4 mr-1" /> New version
             </Button>
             {selected && <Button data-rbac="prudential_supervision.view" size="sm" variant="outline" onClick={printReport}><Printer className="h-4 w-4 mr-1" /> Print / PDF</Button>}

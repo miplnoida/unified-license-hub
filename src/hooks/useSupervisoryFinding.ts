@@ -292,6 +292,24 @@ async function rpc<T = any>(fn: string, args: Record<string, unknown>): Promise<
   return data as T;
 }
 
+/** Officers who may be made responsible for a non-AML finding (server-decided list). */
+export function useFindingOwnerCandidates(findingId?: string, enabled = true) {
+  return useQuery({
+    queryKey: [FINDING_KEY, findingId, 'owner-candidates'],
+    enabled: !!findingId && enabled,
+    queryFn: () => rpc<{ user_id: string; full_name: string }[]>('supervisory_finding_owner_candidates', { _finding_id: findingId }),
+  });
+}
+
+export function useAssignFindingOwner(findingId?: string) {
+  return useFindingMutation<{ ownerId: string }>(
+    (i) => rpc('supervisory_finding_update', {
+      _finding_id: findingId, _patch: { owner_id: i.ownerId }, _rationale: 'Responsible officer assigned',
+    }),
+    findingId,
+  );
+}
+
 export function useFindingLifecycle(findingId?: string) {
   return useFindingMutation<{ toStatus: string; rationale: string }>(
     (i) => rpc('supervisory_finding_lifecycle', {

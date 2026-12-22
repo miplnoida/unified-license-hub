@@ -15,10 +15,11 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertTriangle, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  closureReadiness, useFindingLifecycle, type SupervisoryFindingModel,
+  closureReadiness, useAssignFindingOwner, useFindingLifecycle, useFindingOwnerCandidates, type SupervisoryFindingModel,
 } from '@/hooks/useSupervisoryFinding';
 import { AMBER, EMERALD, RED, titleCase } from '@/lib/amlLabels';
 
@@ -50,6 +51,24 @@ export function FindingClosurePanel({ model, canManage }: { model: SupervisoryFi
   const status = String(model.finding.status ?? '').toUpperCase();
   const lifecycle = useFindingLifecycle(findingId);
   const readiness = closureReadiness(model);
+
+  const isAml = ['AML_CFT', 'AML'].includes(String(model.finding.domain_code ?? '').toUpperCase());
+  const open = !['CLOSED', 'WITHDRAWN', 'SUPERSEDED'].includes(status);
+  const candidates = useFindingOwnerCandidates(findingId, canManage && !isAml && open);
+  const assignOwner = useAssignFindingOwner(findingId);
+  const [ownerPick, setOwnerPick] = useState<string>('none');
+  const assign = async () => {
+    if (ownerPick === 'none') return;
+    try {
+      await assignOwner.mutateAsync({ ownerId: ownerPick });
+      toast.success('Responsible officer assigned');
+      setOwnerPick('none');
+    } catch (e: any) {
+      toast.error(String(e?.message ?? '').startsWith('owner_not_eligible')
+        ? 'This officer cannot be made responsible: they must be able to issue findings and be responsible for this institution.'
+        : (e?.message ?? 'The responsible officer could not be assigned'));
+    }
+  };
 
   const [target, setTarget] = useState<string | null>(null);
   const [rationale, setRationale] = useState('');
@@ -99,6 +118,31 @@ export function FindingClosurePanel({ model, canManage }: { model: SupervisoryFi
             </ul>
           </div>
         )}
+
+        {canManage && !isAml && open ? (
+          <div className="space-y-2 border-t pt-3" data-testid="finding-owner">
+            <p className="text-sm">
+              <span className="text-muted-foreground">Responsible officer: </span>
+              <span className="font-medium">{model.ownerName ?? 'Not assigned'}</span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              The responsible officer reviews and issues the finding. A confidential finding is readable only by its author and this officer.
+            </p>
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="min-w-[240px]">
+                <Label htmlFor="finding_owner">Assign responsible officer</Label>
+                <Select value={ownerPick} onValueChange={setOwnerPick}>
+                  <SelectTrigger id="finding_owner"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Select an officer</SelectItem>
+                    {(candidates.data ?? []).map((c) => <SelectItem key={c.user_id} value={c.user_id}>{c.full_name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button size="sm" variant="outline" disabled={ownerPick === 'none' || assignOwner.isPending} onClick={assign}>Assign</Button>
+            </div>
+          </div>
+        ) : null}
 
         {canManage && options.length > 0 ? (
           <div className="flex flex-wrap gap-2 border-t pt-3">

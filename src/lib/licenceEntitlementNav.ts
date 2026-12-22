@@ -35,6 +35,7 @@ export function pathRequiresLicenceEntitlement(href?: string | null): boolean {
 const LICENSED_INSTITUTION_ONLY_PREFIXES = [
   '/entity/complaint-rfis',
   '/entity/supervisory-actions',
+  '/entity/examination-requests',
 ];
 
 export function pathRequiresLicensedInstitution(href?: string | null): boolean {

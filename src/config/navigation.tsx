@@ -419,6 +419,7 @@ export const mainNavSections: NavSection[] = [
       { label: 'My Correspondence', href: '/entity/correspondence', icon: <Mail className="h-5 w-5" />, roles: [...LICENSEE_ALL, ...PRE_LICENSEE] },
       { label: 'Information Requests', href: '/entity/complaint-rfis', icon: <Mail className="h-5 w-5" />, roles: [...LICENSEE_ALL] },
       { label: 'Supervisory Actions', href: '/entity/supervisory-actions', icon: <ShieldCheck className="h-5 w-5" />, roles: [...LICENSEE_ALL] },
+      { label: 'Examination Requests', href: '/entity/examination-requests', icon: <ShieldCheck className="h-5 w-5" />, roles: [...LICENSEE_ALL] },
     ],
   },
   {

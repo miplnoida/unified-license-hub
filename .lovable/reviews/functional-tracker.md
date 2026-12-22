@@ -1361,3 +1361,23 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 - Open: DEF-E3-179 (one screen not re-read), DEF-E3-183, -185, -186 (owner decisions), DEF-E3-20 not re-tested. Limits: offline payments only, no real bank feed or email proof, ageing read on other regulators' existing fees.
 - 32 focused tests passed. Independent review: 2 high findings fixed and retested.
 - Evidence: .lovable/reviews/payments/module08/evidence; reports: OLRAS_Master_Certification-E3_v12.xlsx, OLRAS_Module_08_Test_Report_2026-12-22.pdf. AML/CFT freeze unchanged.
+
+
+## Modules 12–13 — Supervisory planning, thematic reviews, examination & inspection — 2026-12-22
+
+**Where these results come from.** Isolated draft "Prudential Examination Readiness" only: its own separate data, invented QA institutions (Meridian, Coral Harbour, Windward) and `m1213-*@qa.olras.invalid` accounts. **Main-environment verification: not performed.** Nothing was accepted, published or run against the app's data; no real email was sent.
+
+| Module | Isolated-draft result | Main-environment verification |
+|---|---|---|
+| 12 — Supervisory planning & thematic reviews | 15 of 15 PASS | Not performed |
+| 13 — Examination & inspection | 18 of 18 PASS | Not performed |
+
+- Workbook v14: Module 12 15/15, Module 13 18/18 (26 cases moved to PASS in this draft; 7 passed on 2026-12-01). Case detail: OLRAS_Modules_12_13_Consolidated_33_Case_Report_2026-12-22.md.
+- The 33 screen journeys were run before the draft was updated from the app; that update cleared the draft's data, so the journey records no longer exist in the draft. Later rechecks used three placed test examinations (EXM-2026-00001 to -00003).
+- Fixed and retested: DEF-E3-169 to -188. Draft changes 0226–0246 (the app's 0000–0225 unchanged).
+- Merge-readiness run (10:20–10:57 UTC): final-report prerequisites on the server (0243), stage change limited to responsible officers (0244, DEF-E3-187), issued final reports for institutions, information-request notice on the institution portal (in-app, no email), findings regression.
+- Final acceptance checks (10:58–11:20 UTC): reports issued for management response now visible to the institution with issued final reports (0245); read-only officer confirmed against its existing role (no examination or supervision view right; no permission added); institution overview examination figures follow the read rules (0246, DEF-E3-188, new, High, fixed); findings report checked for supervisor, read-only officer and out-of-scope officers.
+- Tests: 35 of 35 server rule checks (`scripts/verify-m1213-examination-rules.sql`, rolled back), 18 of 18 focused tests, build OK.
+- **Limits:** no independent review; AML/CFT findings not exercised (no AML/CFT records in the draft; AML/CFT rules untouched); other overview sections are permission-only and were not examined; findings report checked in preview only; the newest state of the app could not be re-downloaded for the migration comparison (compared with the saved copy 78a3d5734).
+- Evidence: `.lovable/reviews/m12-m13-2026-12-22/` (harness, undo files a–t). EV-E3-M1213-R2, -R3.
+

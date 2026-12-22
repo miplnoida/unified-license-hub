@@ -62,7 +62,11 @@ export default function FindingWorkspace() {
   const { data: model, isLoading, error } = useSupervisoryFinding(id);
 
   const domainModule = moduleForSupervisoryDomain(model?.finding?.domain_code ?? null);
-  const canManage = useCan(domainModule, 'edit');
+  const canManageDomain = useCan(domainModule, 'edit');
+  // Examination staff: the server accepts inspection_management.edit for non-AML finding work.
+  const canManageInspection = useCan('inspection_management', 'edit');
+  const isAmlFinding = ['AML_CFT', 'AML'].includes(String(model?.finding?.domain_code ?? '').toUpperCase());
+  const canManage = canManageDomain || (!isAmlFinding && canManageInspection);
   // Hooks must run unconditionally: evaluate both permissions, then combine.
   const canReferEnforcement = useCan('enforcement_management', 'refer');
   const canApproveDomain = useCan(domainModule, 'approve');

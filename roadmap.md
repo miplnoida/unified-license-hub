@@ -1,3 +1,16 @@
+## Latest draft refresh (2026-12-22)
+- [x] Updated to app revision 2927e071ca55; preserved Module 08/09 work and all draft changes.
+- [x] App migrations 0000–0229 preserved; draft migrations relocated to 0230–0250; compatibility check and 14 focused tests passed.
+- [ ] Main-environment verification and independent review remain unperformed; no acceptance or publication.
+
+## M12-M13 final acceptance checks (2026-12-22, 10:58-11:20 UTC) - 33/33 in the isolated draft
+- [x] Reports issued for management response visible to the institution (0245); working drafts and other institutions hidden
+- [x] Read-only officer checked against existing role and scope; no permission added
+- [x] Institution overview findings (DEF-E3-188 fixed, 0246) and findings report regression
+- [x] Compatibility with the saved copy of the app (0000-0225 unchanged, draft 0226-0246), build OK, 35/35 server checks, 18/18 focused tests
+- [x] Functional tracker, workbook v14, consolidated report, architecture notes
+- [ ] Independent review and main-environment verification (after the owner accepts; not done here)
+
 ## M10-M11 final closure (2026-12-22, 06:50 UTC) - 45/45
 - [x] T11-02-A (0201), T11-03-A (0202), DEF-M11-10 (0203), regulator review of SA-M1011-001, tests, tracker, workbook v10, report
 - [x] Updated from main 604f85ed5671; draft changes renumbered 0193–0203; legacy correction protection 0204 and skipped-main restoration 0205 verified.
@@ -503,3 +516,56 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Owner decided 10:50 UTC: Currency & Exchange Rates page stays for staff with settings access.
 - [ ] Waiting on the owner: DEF-E3-183 (fee amounts editable across regulators), DEF-E3-185 (statement lines can match unconfirmed payments), DEF-E3-186 (Super Administrator deciding own refund or rate).
 - [ ] Waiting on a free QA applicant: re-read the waiver line on the new-application payment step (DEF-E3-179).
+
+## Modules 12–13 — accelerated functional completion, 2026-12-22 (plan approved 08:12 UTC; target 150 min, max 180)
+Owner instructions: Prudential risk-of-record only (no AML, freeze untouched); setup ≤15 min; one shared dataset, plan→examination journey; priority scope approval, information requests, thematic reviews, closure; check latest main migration number before adding (0212 not assumed); save after each feature group; last 25 min for regression, report, migration reconciliation; no pause between groups; 7 passed cases not restarted.
+- [x] Setup done: QA email hold in place; 20 harness institutions (Windward, Coral Harbour, Meridian used; Old Road under QA-B1); m1213-* accounts (pa1, pa2, ps1-3, ex1-2, is1-2, oos, ro, inst1-2); 88 accepted returns; Prudential ratings published on screen (Windward 4, Coral 3, Meridian 2). Fixtures: /mnt/documents/.lovable/qa-fixtures/12-14. Fixed: component rating selection wiped before save (CamelsComponentsPanel).
+- [ ] T12-01-A/B/C annual plan (DEF-E3-81, -83).
+- [x] T12-02-A/B/C off-site review.
+- [ ] T12-03-A/B/C thematic programme.
+- [ ] T12-04-A/B/C plan changes.
+- [ ] T12-05-A/B/C calendar and follow-up.
+- [ ] T13-01-A scope approval (DEF-E3-55, -64, -76).
+- [ ] T13-02-A/C team and work programme.
+- [ ] T13-03-A/B/C information request and response (DEF-E3-51).
+- [ ] T13-05-B/C exit meeting.
+- [ ] T13-06-A/B/C closure (DEF-E3-60, -62, -69).
+- [ ] Regression, workbook v11, tracker, checkpoint, consolidated report, commit.
+
+**PARKED again at user's request (credit check-in), 2026-12-22 ~09:05 UTC. Workbook, tracker and report NOT yet updated.**
+Browser-verified in this run (results to be written into workbook v11): T12-01-A/B/C, T12-04-A/B/C, T12-05-A/B/C (plans SP-2026-00001 for 2027 and SP-2026-00002 for 2026), T13-01-A, T13-02-A/C (EXM-2026-00003 Coral Harbour, opened from the plan).
+Not finished: T13-03-A/B/C (request RFI-001 sent, RFI-002 draft; institution response NOT yet seen working - 0217 just applied, rerun `t13b.py respond verify`), T13-05-B/C, T13-06-A/B/C, T12-02 (use EXM-2026-00002 Meridian offsite review), T12-03 thematic (not started).
+Migrations in this draft: 0212-0217 (undo files in .lovable/reviews/m12-m13-2026-12-22/sql; 0212 undo still to write). Main was at 0211 when checked.
+Known points: EXM-2026-00001 (Windward) scope was approved by an out-of-scope officer through a refusal test before fix 0216 - keep as defect evidence, cancel it through the screen, do not use for PASS. Plan record "Approve plan" button is shown to officers who cannot approve (server refuses). Team member picker lists institution users and out-of-scope staff (server refuses).
+Next: 1) t13b.py respond verify; 2) fieldwork, workpaper, finding, exit meeting negatives, reports, closure gates on EXM-2026-00003; 3) T12-02 on EXM-2026-00002; 4) T12-03; 5) tests, build, workbook v11, tracker, 33-case report.
+Browser harness: .lovable/reviews/m12-m13-2026-12-22/harness (copy to /tmp/browser/m1213; lib.py needs the chromium 1255 executable_path).
+
+**PARKED a third time at user's request (credit check-in), 2026-12-22 ~10:00 UTC. Workbook, tracker and report still NOT updated.**
+Browser-verified in this run: T13-03-A/B/C (institution answers request with documents, officer partial/full receipt, isolation), T13-05-B/C (exit meeting refusals, reload, second user), T13-06-A/B/C (EXM-2026-00003 closed after final report, hidden confidential draft finding, missing follow-up and unsent request each refused; follow-up RA-2026-00001 stays open), T12-03-A/B/C (TR-2026-0002 closed by second officer; TR-2026-0001 kept as defect evidence - closed by a direct status change before fix 0224). T13-01-A evidence = EXM-2026-00003 only.
+Not done: T12-02-A/B/C off-site review (EXM-2026-00002 Meridian still Planned; not started). Earlier "11 passed" was a miscount: 12 cases were listed (T12-01 x3, T12-04 x3, T12-05 x3, T13-01-A, T13-02-A/C).
+Migrations added this run: 0218 (staff open response documents), 0219 (child records read/write scope), 0220 (finding responsible officer), 0221 (closed examination read-only), 0222 (team candidates), 0223 (thematic report independent approval), 0224 (thematic close needs approved closure), 0225 (closed thematic review read-only). Undo files e-l in .lovable/reviews/m12-m13-2026-12-22/sql; 0212 undo STILL missing.
+Not browser-retested: plan "Approve plan" button hidden for non-approvers; team picker limited to eligible staff; closed thematic review refusing new findings (0225); closed examination refusing edits was retested.
+Open observations: prudential supervisor role can start but not progress a thematic review (test supervisors given conduct_supervisor, fixture 15); thematic reviews readable by any market-conduct viewer regardless of regulator; no screen route to reopen a closed thematic review; institution notice for an information request not seen (RFI-001 was sent before 0217); examination overview counts 0 open corrective actions while RA-2026-00001 is open.
+Next: 1) T12-02 on EXM-2026-00002; 2) retest the three unverified items; 3) 0212 undo; 4) tests, build, workbook v11, tracker, 33-case report.
+
+**Final closure run, 2026-12-22 ~10:05–10:30 UTC — stopped at the user's credit check-in.**
+- [x] T12-02-A/B/C off-site review on EXM-2026-00002 (Meridian), closed; finding SF-PRU-2026-00002, action RA-2026-00002.
+- [x] Thematic scope (0226), single-role retest TR-2026-0003, open corrective action count, institution notice (in record), Approve plan hidden, team picker, closed review refuses findings.
+- [x] Prudential finding read scope (0227, 0228). Undo files a (0212), m, n written. Workbook v12 and 33-case report in Files. 14 focused tests pass.
+- [ ] NOT merge-ready: app already has 0212–0221; update draft from the app and renumber draft changes 0212–0228 to 0222–0238.
+- [ ] Open: DEF-E3-185 (server allows final-report step with a draft finding lacking an action), DEF-E3-186 (institutions cannot open issued examination reports), no independent review, findings screens outside Modules 12–13 not rechecked after 0227/0228, drizzle/AGENTS.md rules for thematic scope and finding scope not yet written.
+
+## Modules 12-13 final merge preparation (2026-12-22, in progress)
+- [x] Draft updated from the app; all draft work restored and shared files reconciled (2026-12-22).
+- [x] Renumber draft database changes 0212–0228 → 0226–0242; app migrations 0000–0225 preserved byte-exact. Historical undo scripts retained; mapping in .lovable/reviews/m12-m13-2026-12-22/refresh-reconciliation.md. Final workbook/report updates remain open.
+- [x] Server rule: final-report step refused while a finding is in draft or lacks corrective action / management response
+- [x] Institution users read officially issued examination reports of their own institution only
+- [x] Institution information-request notice confirmed on screen (no real email)
+- [x] Regression: findings and corrective actions under regulator-scope rules
+- [x] Focused automated tests; build, typecheck, migration validation
+- [x] Architecture notes, workbook v13, tracker, 33-case report, merge-readiness report
+- Approved by owner: examiners authorised on an institution's examination may see its published risk rating read-only.
+- Do not accept the draft.
+- Merge-readiness run (2026-12-22): migrations 0243 (final-report prerequisites, institution issued reports) and 0244 (stage change needs institution responsibility, DEF-E3-187). Server tests `bun run verify:m1213` 21/21. The update from the app cleared the draft's data: m1213 accounts recreated, fixtures 01-14, 16, 17 re-applied (snapshot 02 forms failed to load, not needed); earlier evidence records (plans, EXM/TR from the 33-case run) are gone.
+- [ ] Not rechecked: Entity 360 findings list and findings report under the finding scope rule; independent review.
+- [ ] Owner to confirm: institutions see issued Final reports only (not the draft report circulated for management response).

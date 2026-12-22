@@ -51,7 +51,7 @@ export default function ThematicReviewDetail() {
   const [overrideOpen, setOverrideOpen] = useState(false);
 
   const load = async () => {
-    setLoading(true);
+    // Only the first load shows the loader; later refreshes keep the open tab and form in place.
     const [rv, ent, prod, fnd, evd, act, hist, mr] = await Promise.all([
       supabase.from('thematic_reviews' as any).select('*').eq('id', id).maybeSingle(),
       supabase.from('thematic_review_entities' as any).select('*, licensees(id,name,status)').eq('review_id', id),
@@ -87,7 +87,7 @@ export default function ThematicReviewDetail() {
   const runTransition = async (targetStatus: string, override_id?: string, reason?: string) => {
     try {
       const { authorizedAction } = await import('@/lib/rbac/authorizedAction');
-      await authorizedAction('market_conduct', 'edit', { review_id: id, target_status: targetStatus });
+      await authorizedAction('market_conduct', 'initiate_thematic_review', { review_id: id, target_status: targetStatus });
       await thematicReviewSetStatus(id!, targetStatus, reason || null, override_id || null);
       await logAction('thematic_review.status_changed', 'thematic_review', id, {
         before: { status: review.status }, after: { status: targetStatus },
@@ -97,12 +97,27 @@ export default function ThematicReviewDetail() {
       setTransition(null); setTransitionReason('');
       load();
     } catch (e: any) {
-      toast.error(e.message);
+      const msg = String(e?.message ?? '');
+      toast.error(msg.startsWith('closure_approval_required')
+        ? 'This review cannot be closed here. Request closure on the Report & Closure tab; it closes when a second officer approves.'
+        : msg);
     }
   };
 
-  if (loading || !review) {
+  if (loading) {
     return <DashboardLayout><div className="p-10 text-center"><Loader2 className="h-5 w-5 animate-spin inline" /></div></DashboardLayout>;
+  }
+  if (!review) {
+    return (
+      <DashboardLayout>
+        <div className="p-10 text-center space-y-2" data-testid="thematic-review-unavailable">
+          <p className="font-medium">This thematic review is not available to you.</p>
+          <p className="text-sm text-muted-foreground">
+            It may not exist, or it is outside the regulator scope you are authorised for.
+          </p>
+        </div>
+      </DashboardLayout>
+    );
   }
 
   const forwardStatus = THEMATIC_STATUSES[currentIdx + 1];
@@ -355,6 +370,7 @@ function EvidenceTab({ reviewId, rows, findings, onChange }: any) {
   const [form, setForm] = useState({ source_type: 'document', source_ref: '', notes: '', finding_id: '' });
   const [saving, setSaving] = useState(false);
   const add = async () => {
+    if (!form.source_ref.trim() && !form.notes.trim()) { toast.error('Enter a reference or a note for the evidence.'); return; }
     setSaving(true);
     const { error } = await supabase.from('thematic_review_evidence' as any).insert({
       review_id: reviewId,
@@ -424,7 +440,7 @@ function FindingsTab({ reviewId, rows, entities, onChange }: any) {
   const [form, setForm] = useState({ title: '', severity: 'medium', detail: '', root_cause: '', licensee_id: '' });
   const [saving, setSaving] = useState(false);
   const add = async () => {
-    if (!form.title.trim()) return;
+    if (!form.title.trim()) { toast.error('Enter a title for the finding.'); return; }
     setSaving(true);
     const { authorizedAction } = await import('@/lib/rbac/authorizedAction');
     try { await authorizedAction('market_conduct', 'initiate_thematic_review', { review_id: reviewId, finding_title: form.title }); }
@@ -447,13 +463,14 @@ function FindingsTab({ reviewId, rows, entities, onChange }: any) {
   };
   const issue = async (f: any) => {
     const { authorizedAction } = await import('@/lib/rbac/authorizedAction');
-    try { await authorizedAction('market_conduct', 'edit', { finding_id: f.id, action: 'issue' }); }
+    try { await authorizedAction('market_conduct', 'initiate_thematic_review', { finding_id: f.id, action: 'issue' }); }
     catch (e: any) { toast.error(e?.message || 'Not authorized'); return; }
     let error: any = null;
     try { await thematicReviewFindingIssue(f.id); } catch (e: any) { error = e; }
     if (error) toast.error(error.message);
     else {
       await logAction('thematic_review.finding_issued', 'thematic_review_finding', f.id, { before: { status: f.status }, after: { status: 'issued' } });
+      toast.success('Finding issued');
       onChange();
     }
   };
@@ -519,7 +536,7 @@ function ActionsTab({ reviewId, rows, findings, entities, onChange }: any) {
   const [waiveTarget, setWaiveTarget] = useState<any | null>(null);
 
   const add = async () => {
-    if (!form.title.trim()) return;
+    if (!form.title.trim()) { toast.error('Enter a title for the required action.'); return; }
     setSaving(true);
     let data: any = null; let error: any = null;
     try {
@@ -537,6 +554,7 @@ function ActionsTab({ reviewId, rows, findings, entities, onChange }: any) {
     else {
       await logAction('thematic_review.action_created', 'thematic_review_action', (data as any).id, { after: form, meta: { review_id: reviewId } });
       setForm({ title: '', description: '', action_type: 'remediation', finding_id: '', licensee_id: '', due_date: '' });
+      toast.success('Required action added');
       onChange();
     }
     setSaving(false);
@@ -546,6 +564,7 @@ function ActionsTab({ reviewId, rows, findings, entities, onChange }: any) {
     try { await thematicReviewActionComplete(a.id, evidence || null); }
     catch (e: any) { return toast.error(e.message); }
     await logAction('thematic_review.action_completed', 'thematic_review_action', a.id, { before: { status: a.status }, after: { status: 'completed' }, meta: { evidence } });
+    toast.success('Action marked completed');
     onChange();
   };
 

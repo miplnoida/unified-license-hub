@@ -10,7 +10,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { AlertTriangle, ChevronDown, Loader2, Plus, Trash2, UserRound } from 'lucide-react';
 import { TEAM_ROLES, useExaminationTeam, useTeamMutations } from '@/hooks/useExaminations';
-import { useStaffProfiles } from '@/hooks/useOperatingStructure';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { StageActions, type StageActionsMode } from './ExaminationStageActions';
 import { engagementPhrasing } from '@/lib/supervisoryEngagement';
 import { useExaminationEngagement } from '@/hooks/useExaminationEngagement';
@@ -21,7 +22,16 @@ export function TeamPanel({ examinationId, readOnly, mode = 'supporting' }: { ex
   const { data: rows = [], isLoading } = useExaminationTeam(examinationId);
   const engagement = useExaminationEngagement(examinationId);
   const { save, remove } = useTeamMutations(examinationId);
-  const staff = useStaffProfiles();
+  // Only staff the server would accept on this team (active internal staff responsible for the institution).
+  const staff = useQuery({
+    queryKey: ['examination-team-candidates', examinationId],
+    enabled: !!examinationId && !readOnly,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('examination_team_candidates', { _examination_id: examinationId });
+      if (error) throw error;
+      return ((data ?? []) as { user_id: string; full_name: string }[]).map(r => ({ id: r.user_id, full_name: r.full_name }));
+    },
+  });
   const [showForm, setShowForm] = useState(false);
   const [details, setDetails] = useState(false);
   const [form, setForm] = useState({

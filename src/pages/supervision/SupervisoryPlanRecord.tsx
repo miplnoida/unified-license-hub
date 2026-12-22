@@ -21,6 +21,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supervisoryPlanDecision } from '@/lib/prudentialGovernedOps';
+import { PlanActivitiesPanel } from '@/components/supervision/PlanActivitiesPanel';
+import { useCan } from '@/hooks/useCan';
+import { useAuth } from '@/contexts/AuthContext';
 import { planDecisionsFor, describePlanDecisionRefusal, type PlanDecision } from '@/lib/supervisoryPlanDecisions';
 
 const sb = supabase as any;
@@ -49,13 +52,21 @@ export default function SupervisoryPlanRecord() {
         : { data: [] };
       const { data: ev } = await sb
         .from('supervisory_plan_event')
-        .select('id, event_type, from_status, to_status, rationale, created_at')
+        .select('id, event_type, from_status, to_status, rationale, created_at, actor_id')
         .eq('plan_id', id)
         .order('created_at', { ascending: true });
       return { plan, entities: (ls ?? []) as any[], events: (ev ?? []) as any[] };
     },
   });
   const queryClient = useQueryClient();
+  // Mirrors supervisory_plan_lifecycle: approval authority, and never the person who prepared or submitted the plan.
+  const { user } = useAuth();
+  const approveSpine = useCan('supervisory_spine', 'approve');
+  const approvePrudential = useCan('prudential_supervision', 'workflow_action');
+  const approveConduct = useCan('market_conduct', 'approve');
+  const approveAml = useCan('aml_supervision', 'approve');
+  const canApprovePlan = (plan: any) => (approveSpine || approvePrudential || approveConduct || approveAml)
+    && !!user?.id && plan?.submitted_by !== user.id && plan?.created_by !== user.id;
   const [pending, setPending] = useState<PlanDecision | null>(null);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
@@ -116,11 +127,13 @@ export default function SupervisoryPlanRecord() {
             </CardContent>
           </Card>
 
+          <PlanActivitiesPanel plan={data.plan} />
+
           {planDecisionsFor(data.plan.status).length > 0 && (
             <Card className="mt-4">
               <CardHeader><CardTitle className="text-base">Next step</CardTitle></CardHeader>
               <CardContent className="flex flex-wrap gap-2">
-                {planDecisionsFor(data.plan.status).map(d => (
+                {planDecisionsFor(data.plan.status).filter(d => d.decision !== 'approve' || canApprovePlan(data.plan)).map(d => (
                   <Button
                     key={d.decision}
                     data-rbac={d.decision === 'approve' ? 'prudential_supervision.workflow_action' : 'prudential_supervision.record_camels_assessment'}

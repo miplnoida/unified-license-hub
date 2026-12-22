@@ -151,6 +151,7 @@ export const breadcrumbRouteRegistry: BreadcrumbRule[] = [
   { pattern: '/entity/returns/:id/fill', resolver: 'legacyReturn', param: 'id', parent: '/entity/returns' },
   { pattern: '/entity/returns/:id/view', resolver: 'legacyReturn', param: 'id', parent: '/entity/returns' },
   { pattern: '/entity/supervisory-actions', label: 'Supervisory actions', parent: '/dashboard' },
+  { pattern: '/entity/examination-requests', label: 'Examination requests', parent: '/dashboard' },
 
   // ------------------------------------------------------------- prudential
   { pattern: '/prudential', label: 'Prudential supervision', parent: '/dashboard' },

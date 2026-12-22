@@ -59,8 +59,9 @@ export function examinationErrorMessage(err: any): string {
   const raw = String(err?.message ?? err ?? '');
   if (raw.includes('scoping_memo_not_approved')) return 'The scoping memo must be approved before fieldwork can start.';
   if (raw.includes('lead_examiner_not_assigned')) return 'Assign a lead examiner before starting fieldwork.';
+  if (raw.includes('not_authorised_for_this_examination')) return 'You are not responsible for this institution, so you cannot change this examination.';
   if (raw.includes('workpapers_pending_review')) return 'Every workpaper needs reviewer sign-off before the final report.';
-  if (raw.includes('findings_without_remediation')) return 'All open findings need a remediation action before the final report.';
+  if (raw.includes('findings_without_remediation')) return 'Every finding that is not closed needs a corrective action before the final report.';
   if (raw.includes('open_remediation_actions')) return 'The examination cannot close while remediation actions remain open.';
   if (raw.includes('workpaper_reviewer_must_differ_from_preparer')) return 'A workpaper cannot be reviewed by the person who prepared it.';
   if (raw.includes('report_approver_must_differ_from_preparer')) return 'A report cannot be approved by the person who prepared it.';
@@ -74,7 +75,31 @@ export function examinationErrorMessage(err: any): string {
   if (raw.includes('scope_dimension_not_in_examination')) return 'That risk area is not within this examination’s scope.';
   if (raw.includes('scope_entity_mismatch')) return 'That risk area belongs to a different entity.';
   if (raw.includes('provenance_mismatch')) return raw.replace(/^.*provenance_mismatch:\s*/, 'Source record mismatch: ');
+  if (raw.includes('request_already_issued: an issued')) return 'A request that has been sent cannot be deleted; it stays on the examination record.';
   if (raw.includes('request_already_issued')) return 'This request has already been issued to the entity.';
+  if (raw.includes('member_out_of_scope')) return 'Only staff responsible for this institution can join its examination team.';
+  if (raw.includes('conflict_restricts_role')) return 'A member with a declared conflict of interest cannot lead or review this examination.';
+  if (raw.includes('conflict_details_required')) return 'Describe the declared conflict of interest (at least 10 characters).';
+  if (raw.includes('scope_already_approved')) return 'The approved scope cannot be changed.';
+  if (raw.includes('scope_changed_on_approval')) return 'Save the scope first. A different officer then approves it without changing it.';
+  if (raw.includes('did not prepare or edit it')) return 'The scope must be approved by an officer who did not prepare or edit it.';
+  if (raw.includes('scope_incomplete')) return 'Record the objectives and at least one risk focus area before the scope is approved.';
+  if (raw.includes('exit_meeting_not_open')) return 'The exit meeting can be recorded from fieldwork until the management response.';
+  if (raw.includes('meeting_date_required')) return 'Record when the exit meeting took place.';
+  if (raw.includes('meeting_date_future')) return 'The exit meeting date cannot be in the future.';
+  if (raw.includes('attendees_required')) return 'Record at least one regulator attendee and one institution attendee.';
+  if (raw.includes('matters_required')) return 'Record the matters discussed (at least 10 characters).';
+  if (raw.includes('exit_meeting_not_recorded')) return 'Record the exit meeting before moving to the draft report.';
+  if (raw.includes('final_report_not_issued')) return 'The final report must be approved and issued before the examination can move on or close.';
+  if (raw.includes('findings_not_finalised')) return `The examination cannot close: ${raw.match(/findings_not_finalised:\s*(\d+)/)?.[1] ?? 'some'} finding(s) are still in draft or review, including any you cannot see. Issue or withdraw them first.`;
+  if (raw.includes('findings_without_follow_up')) return 'The examination cannot close: every issued finding needs a follow-up action first.';
+  if (raw.includes('open_information_requests')) return `The examination cannot close: ${raw.match(/open_information_requests:\s*(\d+)/)?.[1] ?? 'some'} information request(s) are unsent or not yet fully received. Delete unsent drafts and record the responses first.`;
+  if (raw.includes('request_incomplete')) return 'Give the request a title and say what is needed before sending it.';
+  if (raw.includes('due_date_invalid')) return 'Set a due date of today or later before sending the request.';
+  if (raw.includes('examination_closed')) return 'No information request can be sent on a closed examination.';
+  if (raw.includes('lead_examiner_not_eligible')) return 'The lead examiner must be an examiner responsible for this institution.';
+  if (raw.includes('invalid_initial_stage')) return 'A new examination always starts at the planned stage.';
+  if (raw.includes('outside your supervisory scope')) return 'This institution is outside your supervisory responsibilities.';
   if (raw.includes('request_not_issued')) return 'Issue the request to the entity before recording a response.';
   if (raw.includes('governed finding requires an authoritative origin')) return 'A finding must be raised from a workpaper, examination, assessment or risk area.';
   if (raw.includes('invalid_stage_transition')) return 'That stage change is not allowed from the current stage.';
@@ -689,6 +714,7 @@ export function useRaiseExaminationFinding(examinationId?: string) {
       due_date?: string | null;
       workpaper_id?: string | null;
       assessment_dimension_id?: string | null;
+      confidentiality?: string;
     }): Promise<string> => {
       const { data, error } = await sb.rpc('supervisory_finding_create', {
         _payload: {

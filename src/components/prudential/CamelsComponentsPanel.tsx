@@ -34,6 +34,8 @@ export const COMPONENT_RATINGS = [
   '5 - Unsatisfactory',
 ] as const;
 
+const NO_RATINGS: never[] = [];
+
 interface Props {
   assessmentId: string;
   sectorId?: string | null;
@@ -42,7 +44,9 @@ interface Props {
 
 export function CamelsComponentsPanel({ assessmentId, sectorId, status }: Props) {
   const { data: components = [], isLoading } = useAssessmentComponents(sectorId ?? null);
-  const { data: ratings = [] } = useComponentRatings(assessmentId);
+  // Stable empty list: a new array on every render would re-run the effect below and wipe unsaved selections.
+  const { data: ratingsData } = useComponentRatings(assessmentId);
+  const ratings = ratingsData ?? NO_RATINGS;
   const upsert = useUpsertComponentRating();
   const final = isAssessmentFinal(status);
   // Read-only from submission until returned, and after approval.

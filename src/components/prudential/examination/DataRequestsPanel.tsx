@@ -21,6 +21,8 @@ import {
 } from '@/hooks/useExaminations';
 import { StageActions, type StageActionsMode } from './ExaminationStageActions';
 import { RecordDocumentLinks } from '@/components/supervision/RecordDocumentLinks';
+import { ResponseDocuments } from '@/components/supervision/ResponseDocuments';
+import { formatDate } from '@/lib/datetime';
 import { engagementPhrasing } from '@/lib/supervisoryEngagement';
 import { useExaminationEngagement } from '@/hooks/useExaminationEngagement';
 
@@ -40,6 +42,7 @@ const statusLabel = (r: any) =>
   r.status === 'received' ? 'Received'
     : r.status === 'partially_received' ? 'Partially received'
       : isOverdue(r) ? 'Overdue'
+        : r.status === 'responded' ? 'Answered – to verify'
         : r.status === 'issued' ? 'Awaiting response'
           : 'Not yet sent';
 
@@ -47,6 +50,7 @@ const tone = (r: any) => {
   if (r.status === 'received') return 'bg-emerald-500/10 text-emerald-700 border-emerald-200';
   if (isOverdue(r)) return 'bg-destructive/10 text-destructive border-destructive/20';
   if (r.status === 'partially_received') return 'bg-warning/10 text-warning border-warning/20';
+  if (r.status === 'responded') return 'bg-warning/10 text-warning border-warning/20';
   if (r.status === 'issued') return 'bg-primary/10 text-primary border-primary/20';
   return 'bg-muted text-muted-foreground';
 };
@@ -105,10 +109,11 @@ export function DataRequestsPanel({
     awaiting: rows.filter((r: any) => ['issued', 'partially_received'].includes(r.status) && !isOverdue(r)).length,
     overdue: rows.filter(isOverdue).length,
     draft: rows.filter((r: any) => r.status === 'draft').length,
+    responded: rows.filter((r: any) => r.status === 'responded').length,
   };
 
   const filters: { key: FilterKey; label: string; count: number }[] = [
-    { key: 'attention', label: 'Needs attention', count: counts.draft + counts.overdue },
+    { key: 'attention', label: 'Needs attention', count: counts.draft + counts.overdue + counts.responded },
     { key: 'overdue', label: 'Overdue', count: counts.overdue },
     { key: 'draft', label: 'Not yet sent', count: counts.draft },
     { key: 'issued', label: 'Awaiting response', count: counts.awaiting },
@@ -118,10 +123,10 @@ export function DataRequestsPanel({
 
   const visible = rows.filter((r: any) => {
     switch (filter) {
-      case 'attention': return r.status === 'draft' || isOverdue(r);
+      case 'attention': return r.status === 'draft' || r.status === 'responded' || isOverdue(r);
       case 'overdue': return isOverdue(r);
       case 'draft': return r.status === 'draft';
-      case 'issued': return ['issued', 'partially_received'].includes(r.status);
+      case 'issued': return ['issued', 'partially_received', 'responded'].includes(r.status);
       case 'received': return r.status === 'received';
       default: return true;
     }
@@ -207,6 +212,10 @@ export function DataRequestsPanel({
                     {r.entity_response && (
                       <p className="text-xs"><span className="text-muted-foreground">Entity response: </span>{r.entity_response}</p>
                     )}
+                    {r.responded_at && (
+                      <p className="text-xs text-muted-foreground">Answered by the institution on {formatDate(r.responded_at)}</p>
+                    )}
+                    <ResponseDocuments groupIds={r.response_document_ids} />
                     {r.outstanding_items && (
                       <p className="text-xs"><span className="text-muted-foreground">Still outstanding: </span>{r.outstanding_items}</p>
                     )}
@@ -313,7 +322,7 @@ export function DataRequestsPanel({
                 <Input id="dr_format" value={form.data_format} onChange={set('data_format')} placeholder="Excel" />
               </div>
               <div>
-                <Label htmlFor="dr_due">Response due</Label>
+                <Label htmlFor="dr_due">Response due <span className="text-destructive">*</span></Label>
                 <Input id="dr_due" type="date" value={form.due_date} onChange={set('due_date')} />
               </div>
               <div className="md:col-span-2">
@@ -333,7 +342,7 @@ export function DataRequestsPanel({
               </div>
             </div>
             <div>
-              <Label htmlFor="dr_desc">Detail (optional)</Label>
+              <Label htmlFor="dr_desc">What is needed <span className="text-destructive">*</span></Label>
               <Textarea id="dr_desc" rows={2} value={form.description} onChange={set('description')} />
             </div>
             <div className="flex gap-2">

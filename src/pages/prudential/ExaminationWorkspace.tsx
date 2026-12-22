@@ -44,6 +44,8 @@ import { ExaminationResolveBanner } from '@/components/prudential/examination/Ex
 import { ExaminationOverview } from '@/components/prudential/examination/ExaminationOverview';
 import { SupervisoryAiPanel } from '@/components/ai/SupervisoryAiPanel';
 import { AiReportsTab } from '@/components/ai/report/AiReportsTab';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 
 
@@ -174,14 +176,30 @@ export default function ExaminationWorkspace() {
     [exam?.stage, scoping, team, dataRequests, workpapers, findings, reports, exitMeeting],
   );
 
+  // Open corrective actions are counted by the server so that actions on findings the
+  // viewer may not open (confidential) are still counted; only the number is returned.
+  const { data: serverOpenActions } = useQuery({
+    queryKey: ['examination-open-corrective-actions', id, canonicalFindings.length],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('examination_open_corrective_action_count', { _examination_id: id });
+      if (error) throw new Error(error.message);
+      return (data ?? null) as number | null;
+    },
+  });
   const counts = useMemo(() => ({
     openFindings: findings.filter((f: any) => f.status !== 'closed').length,
     outstandingRequests: dataRequests.filter((r: any) => r.status !== 'received').length,
     workpapersPendingReview: workpapers.filter((w: any) => !w.reviewed_at).length,
-    openRemediation: findings.filter(
-      (f: any) => f.action && f.action.status !== 'completed' && f.action.status !== 'closed',
-    ).length,
-  }), [findings, dataRequests, workpapers]);
+    openRemediation: Math.max(
+      findings.filter(
+        (f: any) => f.action && !['completed', 'closed', 'effective'].includes(f.action.status),
+      ).length,
+      (serverOpenActions ?? 0) + (legacyFindings as any[]).filter(
+        (f: any) => f.action && f.action.status !== 'completed' && f.action.status !== 'closed',
+      ).length,
+    ),
+  }), [findings, dataRequests, workpapers, serverOpenActions, legacyFindings]);
 
   /**
    * Marker of the examination record as currently displayed. Used only to flag

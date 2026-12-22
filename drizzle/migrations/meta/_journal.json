@@ -1611,6 +1611,153 @@
       "when": 1797937319144,
       "tag": "0229_m08_fee_record_regulator_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1797937529467,
+      "tag": "0230_annual_supervisory_plan_and_plan_changes",
+      "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1797937529468,
+      "tag": "0231_plan_activity_officer_eligibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1797937529469,
+      "tag": "0232_examination_from_plan_scope_requests_closure",
+      "breakpoints": true
+    },
+    {
+      "idx": 233,
+      "version": "7",
+      "when": 1797937529470,
+      "tag": "0233_examination_team_conflict_restriction",
+      "breakpoints": true
+    },
+    {
+      "idx": 234,
+      "version": "7",
+      "when": 1797937529471,
+      "tag": "0234_examination_child_records_need_institution_responsibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 235,
+      "version": "7",
+      "when": 1797937529472,
+      "tag": "0235_examination_requests_use_institution_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1797937529473,
+      "tag": "0236_examination_staff_open_institution_response_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
+      "when": 1797937529474,
+      "tag": "0237_examination_records_scope_for_read_and_remaining_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1797937529475,
+      "tag": "0238_finding_responsible_officer_assignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1797937529476,
+      "tag": "0239_closed_examination_records_read_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1797937529477,
+      "tag": "0240_examination_team_candidates",
+      "breakpoints": true
+    },
+    {
+      "idx": 241,
+      "version": "7",
+      "when": 1797937529478,
+      "tag": "0241_thematic_report_independent_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 242,
+      "version": "7",
+      "when": 1797937529479,
+      "tag": "0242_thematic_review_close_needs_approved_closure",
+      "breakpoints": true
+    },
+    {
+      "idx": 243,
+      "version": "7",
+      "when": 1797937529480,
+      "tag": "0243_closed_thematic_review_read_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 244,
+      "version": "7",
+      "when": 1797937529481,
+      "tag": "0244_offsite_review_information_thematic_scope_open_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 245,
+      "version": "7",
+      "when": 1797937529482,
+      "tag": "0245_prudential_findings_limited_to_institution_responsibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 246,
+      "version": "7",
+      "when": 1797937529483,
+      "tag": "0246_prudential_findings_scope_without_spine_exception",
+      "breakpoints": true
+    },
+    {
+      "idx": 247,
+      "version": "7",
+      "when": 1797937529484,
+      "tag": "0247_final_report_prerequisites_and_institution_issued_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 248,
+      "version": "7",
+      "when": 1797937529485,
+      "tag": "0248_examination_stage_change_needs_institution_responsibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 249,
+      "version": "7",
+      "when": 1797937529486,
+      "tag": "0249_institution_reads_reports_released_for_management_response",
+      "breakpoints": true
+    },
+    {
+      "idx": 250,
+      "version": "7",
+      "when": 1797937529487,
+      "tag": "0250_overview_examinations_follow_read_rules",
+      "breakpoints": true
     }
   ]
 }

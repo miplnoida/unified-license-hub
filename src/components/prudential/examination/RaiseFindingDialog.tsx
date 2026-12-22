@@ -42,7 +42,7 @@ interface Props {
 const EMPTY = {
   title: '', observation: '', finding_category: '', severity: 'MEDIUM',
   root_cause: '', risk_impact: '', regulatory_criterion: '', required_action: '',
-  recommendation: '', due_date: '',
+  recommendation: '', due_date: '', confidentiality: 'STANDARD',
 };
 
 export function RaiseFindingDialog({
@@ -72,6 +72,7 @@ export function RaiseFindingDialog({
       required_action: form.required_action || null,
       recommendation: form.recommendation || null,
       due_date: form.due_date || null,
+      confidentiality: form.confidentiality,
       workpaper_id: workpaper?.id ?? null,
       assessment_dimension_id: workpaper?.assessment_dimension_id ?? null,
     });
@@ -147,6 +148,16 @@ export function RaiseFindingDialog({
               <SelectTrigger id="fnd_sev"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {SEVERITIES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="sm:col-span-2">
+            <Label htmlFor="fnd_conf">Who may read this finding</Label>
+            <Select value={form.confidentiality} onValueChange={v => setForm(f => ({ ...f, confidentiality: v }))}>
+              <SelectTrigger id="fnd_conf"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="STANDARD">Standard - officers responsible for the institution</SelectItem>
+                <SelectItem value="CONFIDENTIAL">Confidential - you and officers cleared for confidential findings</SelectItem>
               </SelectContent>
             </Select>
           </div>

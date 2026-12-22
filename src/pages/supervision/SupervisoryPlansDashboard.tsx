@@ -6,6 +6,7 @@ import { CanonicalSupervisoryPlans } from '@/components/supervision/CanonicalSup
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -239,7 +240,11 @@ export default function SupervisoryPlansDashboard() {
 
   return (
     <DashboardLayout>
-      <PageHeader title="Supervisory plan execution" description="Cross-entity workload for supervisory plan actions" />
+      <PageHeader title="Supervisory plan execution" description="Cross-entity workload for supervisory plan actions"
+        actions={<div className="flex gap-2">
+          <Button size="sm" variant="outline" asChild><Link to="/supervision/plans/schedule">Calendar and follow-up</Link></Button>
+          <GuardedButton module="prudential_supervision" action="record_camels_assessment" size="sm" asChild><Link to="/supervision/plans/new">New annual plan</Link></GuardedButton>
+        </div>} />
       <CanonicalSupervisoryPlans />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
