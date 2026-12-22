@@ -1392,3 +1392,8 @@ Isolated draft only (QA-B1, `m1415-*@qa.olras.invalid`). Main-environment verifi
 | 15 — Complaints, investigations & enforcement | 22 of 24 PASS; Partial: T15-03-B (full screen redress journey not re-run), T15-08-A (no QA-B1 penalty currency) |
 
 Owner decisions built: independent publication authorisation for enforcement outcomes; redress needs outcome review (server); institutions see and answer their own enforcement notices; assigned investigator progresses own case; appeal status after determination. Defects DEF-E3-203 to -218 (workbook v16). Evidence: `.lovable/reviews/m14-m15-2026-12-22/`. Report: `OLRAS_Modules_14_15_Consolidated_42_Case_Report_2026-12-22.md`.
+
+### 22 Dec 2026, 14:55 UTC - Workbook reconciliation (v17)
+- No case rerun. 33 results restored from saved evidence: Module 08 x14 (workbook v12, Module 08 report), Module 05 x13 (isolated draft run above), T10-01-A and T11-01-A/C, T11-02-A, T11-03-A/C (Modules 10-11 45-case report, isolated draft). No evidence discrepancy found.
+- Position: 369 cases; main-recorded PASS 213; additional isolated-draft PASS 107; combined functional PASS 320; remaining 49 (Partial 4, Blocked 2, Not tested 43).
+- Isolated-draft PASS (Modules 05 x13, 10 x20, 11 x24, 12 x15, 13 x11, 14 x12, 15 x12) is functional evidence, not main-environment certification. AML/CFT freeze unchanged.

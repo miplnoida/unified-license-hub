@@ -1,3 +1,12 @@
+# Final 49-case run — 2026-12-22 (approved plan: reconcile workbook, then Modules 16, 17, 01, T02-06-B, T15-03-B, 19)
+- [x] Workbook v17 reconciled from saved evidence (33 rows restored, none rerun): 320 PASS of 369 = 213 main-recorded + 107 isolated-draft; 49 remaining. AML freeze unchanged.
+- [ ] Module 16 — 13 cases (T16-02..05 all, T16-06-C)
+- [ ] Module 17 — 13 cases
+- [ ] Module 01 — T01-04-A/B/C, T01-05-A
+- [ ] T02-06-B, T15-03-B
+- [ ] Module 19 — business cases, then technical/release cases (17)
+- [ ] Consolidated report, defect register, build/test results. No merge, no publish.
+
 ## Latest draft refresh (2026-12-22)
 - [x] Updated to app revision 2927e071ca55; preserved Module 08/09 work and all draft changes.
 - [x] App migrations 0000–0229 preserved; draft migrations relocated to 0230–0250; compatibility check and 14 focused tests passed.
