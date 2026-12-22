@@ -595,4 +595,4 @@ Owner decisions: finding issue needs independent approval; corrective-action ver
 - [ ] Workbook v15, tracker, defect register, consolidated Modules 14–15 report
 - [x] Final preparation: draft updated from the app; changes 0257–0278 run cleanly on the rebuilt draft database; appeal deadline for staff, dedicated publication permission, institution rationale and dialog wording built (server-checked, not on screen)
 - [ ] T15-03-B and T15-08-A on screen — waits on re-creating the test complaints and enforcement cases removed by the update, and a QA-B1 currency setup
-- [ ] Assign the publication permission to the approved roles — waits on the owner naming them
+- [x] Publication permission assigned to the Enforcement Supervisor role only (change 0279)
