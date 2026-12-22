@@ -1,3 +1,4 @@
+import { formatDateOnly } from '@/lib/datetime';
 import { paymentStatusText } from '@/lib/paymentStatusDisplay';
 import { formatBaseMoney, formatRecordMoney } from '@/lib/money';
 import { paymentStats } from '@/lib/paymentStats';
@@ -452,7 +453,7 @@ export default function PaymentHistory() {
                         const category = hasApp ? getApplicationCategory(p.application?.data) : null;
                         return (
                         <TableRow key={p.id}>
-                          <TableCell className="text-sm whitespace-nowrap">{new Date(p.created_at).toLocaleDateString()}</TableCell>
+                          <TableCell className="text-sm whitespace-nowrap">{formatDateOnly(p.created_at)}</TableCell>
                           <TableCell className="font-mono text-sm whitespace-nowrap">{appNo || <span className="text-muted-foreground italic">Not linked</span>}</TableCell>
                           <TableCell>
                             {category ? (
@@ -518,7 +519,7 @@ export default function PaymentHistory() {
                         <TableCell className="font-mono font-medium">{r.receipt_number}</TableCell>
                         <TableCell>{r.issued_to_name}</TableCell>
                         <TableCell className="font-mono">{formatRecordMoney(r.amount, r.currency)}</TableCell>
-                        <TableCell className="text-sm">{new Date(r.issued_at).toLocaleDateString()}</TableCell>
+                        <TableCell className="text-sm">{formatDateOnly(r.issued_at)}</TableCell>
                         <TableCell><Badge variant={r.voided_at ? 'destructive' : 'default'}>{r.voided_at ? 'Voided' : 'Valid'}</Badge></TableCell>
                         <TableCell className="text-right">
                           <Button variant="ghost" size="sm" onClick={() => viewReceipt(r)}><FileText className="h-3 w-3 mr-1" />View</Button>
@@ -550,7 +551,7 @@ export default function PaymentHistory() {
                       <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No refunds</TableCell></TableRow>
                     ) : refunds.map(r => (
                       <TableRow key={r.id}>
-                        <TableCell className="text-sm">{new Date(r.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell className="text-sm">{formatDateOnly(r.created_at)}</TableCell>
                         <TableCell className="font-mono">{formatBaseMoney(r.amount)}</TableCell>
                         <TableCell className="text-sm max-w-[200px] truncate">{r.reason}</TableCell>
                         <TableCell>
@@ -603,7 +604,7 @@ export default function PaymentHistory() {
                   <div><span className="text-muted-foreground">Issued To:</span><p className="font-medium">{selectedReceipt.issued_to_name}</p></div>
                   <div><span className="text-muted-foreground">Email:</span><p className="font-medium">{selectedReceipt.issued_to_email || '—'}</p></div>
                   <div><span className="text-muted-foreground">Amount:</span><p className="font-mono font-bold text-lg">{formatRecordMoney(selectedReceipt.amount, selectedReceipt.currency)}</p></div>
-                  <div><span className="text-muted-foreground">Date:</span><p className="font-medium">{new Date(selectedReceipt.issued_at).toLocaleDateString()}</p></div>
+                  <div><span className="text-muted-foreground">Date:</span><p className="font-medium">{formatDateOnly(selectedReceipt.issued_at)}</p></div>
                 </div>
                 {selectedReceipt.fee_breakdown && selectedReceipt.fee_breakdown.length > 0 && (
                   <div className="border-t pt-3">

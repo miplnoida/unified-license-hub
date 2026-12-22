@@ -10,7 +10,8 @@ interface AmountRow { status?: string | null; amount: unknown; currency?: unknow
 const COLLECTED = ['completed', 'success', 'paid', 'verified'];
 /** Started or declared, but not yet settled: includes payments waiting for Finance. */
 const PENDING = ['pending', 'pending_verification', 'processing', 'initiated'];
-const REFUNDED = ['processed', 'approved'];
+/** Approved for return or already paid out (`executed` is the recorded payout). */
+const REFUNDED = ['processed', 'approved', 'executed'];
 
 /** Keeps each amount on one line; a mixed total may only wrap between amounts. */
 const unbroken = (text: string) => text.split(' + ').map((part) => part.replace(/ /g, '\u00a0')).join('\u00a0+ ');

@@ -66624,6 +66624,11 @@ export type Database = {
       fail:
         | { Args: Record<PropertyKey, never>; Returns: string }
         | { Args: { "": string }; Returns: string }
+      fee_age_bucket: { Args: { _days_overdue: number }; Returns: string }
+      fee_arrears_report: {
+        Args: { _as_of?: string; _regulator_id?: string }
+        Returns: Json
+      }
       fee_assessment_ensure: {
         Args: { _application_id: string; _reason?: string }
         Returns: Json
@@ -66650,6 +66655,10 @@ export type Database = {
         Returns: Json
       }
       fee_can_administer: { Args: { _uid: string }; Returns: boolean }
+      fee_can_administer_regulator: {
+        Args: { _regulator_id: string; _uid: string }
+        Returns: boolean
+      }
       fee_can_view_application_finance: {
         Args: { _application_id: string; _uid: string }
         Returns: boolean
@@ -66674,9 +66683,18 @@ export type Database = {
         Args: { _data: Json; _line: Json }
         Returns: Json
       }
+      fee_payment_regulator: { Args: { _payment_id: string }; Returns: string }
       fee_payment_reverse: {
         Args: { _payment_id: string; _reason: string }
         Returns: Json
+      }
+      fee_reconciliation_can_read: {
+        Args: { _payment_id: string; _run_id: string }
+        Returns: boolean
+      }
+      fee_reconciliation_in_scope: {
+        Args: { _payment_id: string; _run_id: string; _uid: string }
+        Returns: boolean
       }
       fee_reconciliation_ingest: {
         Args: { _items: Json; _source: string; _statement_reference: string }
@@ -66686,6 +66704,7 @@ export type Database = {
         Args: { _item_id: string; _note?: string; _resolution: string }
         Returns: Json
       }
+      fee_refund_can_read: { Args: { _payment_id: string }; Returns: boolean }
       fee_refund_execute: {
         Args: { _method?: string; _reference: string; _refund_id: string }
         Returns: Json

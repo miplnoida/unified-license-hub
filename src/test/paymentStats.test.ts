@@ -44,5 +44,7 @@ describe('payment page totals', () => {
     primeConfiguredCurrencies({ baseCurrency: 'XCD' });
     expect(paymentStats([], []).collected).toBe('XCD 0.00');
     expect(paymentStats([], [{ status: 'approved', amount: 10, currency: 'XCD' }, { status: 'requested', amount: 7, currency: 'XCD' }]).refunded).toBe('XCD 10.00');
+    // A refund recorded as paid out counts; a pending or rejected one does not.
+    expect(paymentStats([], [{ status: 'executed', amount: 10, currency: 'XCD' }, { status: 'pending', amount: 4, currency: 'XCD' }, { status: 'rejected', amount: 3, currency: 'XCD' }]).refunded).toBe('XCD 10.00');
   });
 });

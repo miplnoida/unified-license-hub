@@ -489,3 +489,13 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - Owner approval (2026-12-22): run the overdue check for today now; one reminder email to entity_ppoc@mishainfotech.com accepted. Done.
 
 - Module 09 completion: 21/21 scenario cases checked in QA-B1; 45 regression tests passed. Fresh overdue notice reached institution; day-30 escalation read in prudential list. Temporary Regulatory Returns assignment ended through admin screen. Known limits and non-blocking issues recorded in report.
+
+## Module 08 — Fees, payments & reconciliation, 2026-12-22 (14 open cases: all but T08-02-B)
+- [ ] Test personas: applicant c.baptiste, Finance verifier qa-m04-finverify, two QA-B1 fee officers (maker, reviewer) with a QA fee-operations role.
+- [ ] Fee assessment: new, renewal, variation; version kept after a fee change; negatives; persistence — T08-01-A/B/C.
+- [ ] Payment and receipt: offline payment, Finance verification, receipt/invoice, repeat-safe; persistence — T08-02-A/C.
+- [ ] Reconciliation: statement match, mismatch, unknown, duplicate line; resolve; negatives; persistence — T08-03-A/B/C.
+- [ ] Waiver and refund: request, independent decision, execution, ledger and gate; negatives; persistence — T08-04-A/B/C.
+- [ ] Owner approved 10:00 UTC: read-only unpaid-fees-by-age and totals-per-currency view under Fee Management, limited to each officer's regulators — T08-05-A/B/C.
+- [ ] Check and fix: financial decisions limited to the officer's regulators; totals function open to any signed-in user; duplicate statement lines.
+- [ ] Workbook v12, report, tracker, commit.

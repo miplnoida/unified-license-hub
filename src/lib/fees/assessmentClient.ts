@@ -258,12 +258,35 @@ export const feeErrorMessage = (e: unknown): string => {
   if (/FEE_MALFORMED_STATE/i.test(msg)) {
     return 'Financial record unavailable — the server returned an incomplete financial state.';
   }
-  if (/FEE_FORBIDDEN|permission denied|42501/i.test(msg)) {
-    return 'You do not have permission to perform this financial action.';
+  if (/MAKER_CHECKER/i.test(msg)) return 'The person who made this request cannot also decide or pay it out. Ask another fee officer.';
+  if (/FEE_FORBIDDEN|permission denied|permission required|42501/i.test(msg)) {
+    return 'You do not have permission for this financial action, or the record belongs to a regulator outside your assignment.';
   }
 
-  if (/CURRENCY_REQUIRED/i.test(msg)) return 'Every statement item must state its currency.';
-  if (/MAKER_CHECKER/i.test(msg)) return 'The requester of this action cannot approve it.';
+  if (/INVALID_AS_OF_DATE/i.test(msg)) return 'The date cannot be in the future.';
+  const line = /line (\d+)/i.exec(msg)?.[1];
+  const where = line ? `Line ${line}: ` : '';
+  if (/CURRENCY_REQUIRED|INVALID_ITEM_CURRENCY/i.test(msg)) return `${where}choose a currency that is set up in Currency settings.`;
+  if (/INVALID_ITEM_REFERENCE/i.test(msg)) return `${where}enter the bank or provider reference.`;
+  if (/INVALID_ITEM_AMOUNT/i.test(msg)) return `${where}enter an amount above zero.`;
+  if (/INVALID_ITEM_DATE/i.test(msg)) return `${where}enter a date as yyyy-mm-dd that is not in the future.`;
+  if (/STATEMENT_ALREADY_INGESTED/i.test(msg)) return 'This statement has already been loaded. Use a different statement reference only for a different statement.';
+  if (/STATEMENT_REFERENCE_REQUIRED/i.test(msg)) return 'Enter the statement reference.';
+  if (/INVALID_SOURCE/i.test(msg)) return 'Choose where the statement came from.';
+  if (/NO_ITEMS/i.test(msg)) return 'Add at least one statement line.';
+  if (/TOO_MANY_ITEMS/i.test(msg)) return 'A statement can hold at most 500 lines. Load it in parts.';
+  if (/ALREADY_RESOLVED/i.test(msg)) return 'This statement line has already been resolved.';
+  if (/NOTHING_TO_RESOLVE/i.test(msg)) return 'A matched statement line has nothing to resolve.';
+  if (/RESOLUTION_REQUIRED/i.test(msg)) return 'Explain how the line was resolved, in at least 10 characters.';
+  if (/ALREADY_DECIDED|already been decided/i.test(msg)) return 'This request has already been decided.';
+  if (/NOTHING_TO_WAIVE/i.test(msg)) return 'Nothing is left to waive on this fee.';
+  if (/INVALID_AMOUNT/i.test(msg)) return 'The amount must be above zero and cannot be more than the balance available.';
+  if (/REASON_REQUIRED|rationale of at least 10/i.test(msg)) return 'Give a reason of at least 10 characters.';
+  if (/REFERENCE_REQUIRED/i.test(msg)) return 'Enter the payout reference.';
+  if (/INVALID_FROM_STATE/i.test(msg)) return 'Only an approved refund can be paid out.';
+  if (/PAYMENT_NOT_SETTLED/i.test(msg)) return 'Only a payment that Finance has confirmed can be refunded.';
+  if (/ALREADY_REVERSED/i.test(msg)) return 'This payment has already been reversed.';
+  if (/NO_ASSESSMENT/i.test(msg)) return 'No fee has been assessed for this application yet.';
   if (/DUPLICATE_PAYMENT_REFERENCE/i.test(msg)) return 'That payment reference has already been recorded.';
   if (/ASSESSMENT_SETTLED/i.test(msg)) return 'This assessment is settled and can no longer be re-itemised.';
   return msg || 'The financial operation could not be completed.';

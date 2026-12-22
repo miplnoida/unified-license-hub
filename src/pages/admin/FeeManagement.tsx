@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FeeOperationsPanel } from '@/components/fees/FeeOperationsPanel';
+import { FeeArrearsPanel } from '@/components/fees/FeeArrearsPanel';
 import { supabase } from '@/integrations/supabase/client';
 import { configRetire, configSave } from '@/lib/configWriter';
 import { useSectors, useSubSectors, useCategories, useServices } from '@/hooks/useMasterConfig';
@@ -544,6 +545,7 @@ export default function FeeManagement() {
             <TabsTrigger value="rules">Rules & Exemptions</TabsTrigger>
             <TabsTrigger value="fee-types">Fee Types</TabsTrigger>
             <TabsTrigger value="operations">Financial Operations</TabsTrigger>
+            <TabsTrigger value="arrears">Unpaid Fees &amp; Collections</TabsTrigger>
           </TabsList>
 
           <TabsContent value="configurations" className="space-y-4">
@@ -1038,6 +1040,9 @@ export default function FeeManagement() {
           </TabsContent>
           <TabsContent value="operations" className="space-y-4">
             <FeeOperationsPanel />
+          </TabsContent>
+          <TabsContent value="arrears" className="space-y-4">
+            <FeeArrearsPanel />
           </TabsContent>
 
         </Tabs>

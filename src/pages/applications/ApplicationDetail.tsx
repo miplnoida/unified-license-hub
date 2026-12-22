@@ -32,6 +32,7 @@ import { DocumentList } from '@/components/documents/DocumentList';
 import { BatchDocumentUpload } from '@/components/shared/BatchDocumentUpload';
 import { StatusTimeline } from '@/components/applications/StatusTimeline';
 import { FeeComponentsPanel } from '@/components/applications/FeeComponentsPanel';
+import { ApplicationFinancePanel } from '@/components/payments/ApplicationFinancePanel';
 import { LicenseePaymentPanel } from '@/components/applications/LicenseePaymentPanel';
 import { WorkflowPanel } from '@/components/applications/WorkflowPanel';
 
@@ -1377,6 +1378,9 @@ export default function ApplicationDetail() {
                       // is irrelevant here (this panel only renders for internal users).
                       editable={!forceReadOnlyView && (app.status === 'draft' || app.status === 'in_progress' || isAwaitingApplicantCorrection(app.status))}
                     />
+                    {/* Ledger, waivers and refunds of this application, also before any payment exists
+                        (a waiver is usually asked for before the fee is paid). The server decides every action. */}
+                    <ApplicationFinancePanel applicationId={app.id} isInternal />
                   </>
                 ) : (
                   <LicenseePaymentPanel

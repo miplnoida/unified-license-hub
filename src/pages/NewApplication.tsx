@@ -48,7 +48,7 @@ import {
   resolvePaymentStep, paymentAlreadyMade, isReviewConfirmed, reviewConfirmedPatch, reviewClearedPatch, wizardStepSave,
   reviewForwardLabel, paymentPageHeading, answersChanged, type ReviewConfirmationRecord,
 } from '@/lib/applicationPaymentStep';
-import { money } from '@/lib/fees/assessmentClient';
+import { fetchFeeAssessmentState, money, num } from '@/lib/fees/assessmentClient';
 import { returnToApplicationsAfterSubmission } from '@/lib/applicationSubmissionNavigation';
 
 type WizardStep = 'selection' | 'forms' | 'filling' | 'documents' | 'payment' | 'review';
@@ -178,6 +178,8 @@ function NewApplicationWizard() {
   const submitButtonRef = useRef<HTMLButtonElement>(null);
   const [feeAmount, setFeeAmount] = useState<number>(0);
   const [feeBreakdown, setFeeBreakdown] = useState<{ name: string; amount: number }[]>([]);
+  // What the server has recorded against the fee (an approved waiver or money already confirmed).
+  const [feeRecorded, setFeeRecorded] = useState<{ waived: number; paid: number; outstanding: number } | null>(null);
   const [isRenewalApp, setIsRenewalApp] = useState(false);
   const [renewalFeeMissing, setRenewalFeeMissing] = useState(false);
   const [showInlineReview, setShowInlineReview] = useState(false);
@@ -635,6 +637,22 @@ function NewApplicationWizard() {
       console.warn('[NewApplication] payment-step hydration failed:', err);
     });
   }, [applicationId, currentStep, hydratePaymentState]);
+
+  // The amount still payable comes from the server's fee record, so an approved waiver or a
+  // confirmed part-payment is shown next to the full fee instead of being left unexplained.
+  useEffect(() => {
+    if (!applicationId || currentStep !== 'payment') { setFeeRecorded(null); return; }
+    let cancelled = false;
+    fetchFeeAssessmentState(applicationId)
+      .then((st) => {
+        if (cancelled) return;
+        setFeeRecorded(st?.found
+          ? { waived: num(st.waived_total), paid: num(st.paid_total), outstanding: num(st.outstanding) }
+          : null);
+      })
+      .catch(() => { if (!cancelled) setFeeRecorded(null); });
+    return () => { cancelled = true; };
+  }, [applicationId, currentStep]);
 
   // Whenever the user is on the payment step, refresh the fee breakdown from
   // Fee Management so reloads / draft resumption show the configured fees
@@ -2339,6 +2357,26 @@ function NewApplicationWizard() {
                           <span className="font-semibold">Total Amount</span>
                           <span className="text-lg font-bold text-primary">{formatFee(feeAmount)}</span>
                         </div>
+                        {feeRecorded && (feeRecorded.waived > 0 || feeRecorded.paid > 0) && (
+                          <>
+                            {feeRecorded.waived > 0 && (
+                              <div className="flex items-center justify-between text-sm">
+                                <span className="text-muted-foreground">Waived by the regulator</span>
+                                <span className="font-medium">− {formatFee(feeRecorded.waived)}</span>
+                              </div>
+                            )}
+                            {feeRecorded.paid > 0 && (
+                              <div className="flex items-center justify-between text-sm">
+                                <span className="text-muted-foreground">Already paid</span>
+                                <span className="font-medium">− {formatFee(feeRecorded.paid)}</span>
+                              </div>
+                            )}
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold">Amount payable now</span>
+                              <span className="text-lg font-bold text-primary">{formatFee(feeRecorded.outstanding)}</span>
+                            </div>
+                          </>
+                        )}
                       </>
                     ) : renewalFeeMissing ? (
                       <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">

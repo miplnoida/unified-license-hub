@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { formatDateOnly, formatDateTime } from '@/lib/datetime';
 import { useEffectivePortalContext } from '@/hooks/useEffectivePortalContext';
 import { PaymentAttachments } from '@/components/payments/PaymentAttachments';
 import { ArrowLeft, Loader2, DollarSign, Calendar, CreditCard, FileText, Hash } from 'lucide-react';
@@ -133,9 +134,9 @@ export default function PaymentDetail() {
                   </Badge>
                 </div>
                 <InfoRow icon={<CreditCard className="h-3.5 w-3.5" />} label="Payment Method" value={payment.payment_method?.replace('_', ' ') || '—'} />
-                <InfoRow icon={<Calendar className="h-3.5 w-3.5" />} label="Created" value={new Date(payment.created_at).toLocaleDateString()} />
+                <InfoRow icon={<Calendar className="h-3.5 w-3.5" />} label="Created" value={formatDateOnly(payment.created_at)} />
                 {payment.paid_at && (
-                  <InfoRow icon={<Calendar className="h-3.5 w-3.5" />} label="Paid At" value={new Date(payment.paid_at).toLocaleString()} />
+                  <InfoRow icon={<Calendar className="h-3.5 w-3.5" />} label="Paid At" value={formatDateTime(payment.paid_at)} />
                 )}
                 {application && (
                   <div className="col-span-2">
@@ -164,12 +165,12 @@ export default function PaymentDetail() {
             <CardContent className="space-y-3 text-sm">
               <div className="flex items-center gap-2">
                 <div className="h-2 w-2 rounded-full bg-primary" />
-                <span>Created: {new Date(payment.created_at).toLocaleDateString()}</span>
+                <span>Created: {formatDateOnly(payment.created_at)}</span>
               </div>
               {payment.paid_at && (
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-primary/70" />
-                  <span>Paid: {new Date(payment.paid_at).toLocaleDateString()}</span>
+                  <span>Paid: {formatDateOnly(payment.paid_at)}</span>
                 </div>
               )}
               {payment.status === 'failed' && (

@@ -1555,6 +1555,34 @@
       "when": 1797932993373,
       "tag": "0221_m09_answer_policy_equivalence",
       "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1797934039490,
+      "tag": "0222_m08_fee_operations_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1797934370500,
+      "tag": "0223_m08_collections_follow_application_regulator",
+      "breakpoints": true
+    },
+    {
+      "idx": 224,
+      "version": "7",
+      "when": 1797934594435,
+      "tag": "0224_m08_refund_audit_trail",
+      "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1797934721193,
+      "tag": "0225_m08_financial_record_audit_fix",
+      "breakpoints": true
     }
   ]
 }
