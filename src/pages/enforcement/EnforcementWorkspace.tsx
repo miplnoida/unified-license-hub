@@ -724,8 +724,8 @@ export default function EnforcementWorkspace() {
           <div className="space-y-4">
             {pending?.requires_maker_checker ? (
               <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
-                Maker/checker applies: the officer who referred this matter cannot also take this decision
-                unless they hold decision authority.
+                Independent decision: the officer who referred this matter cannot take this decision, whatever
+                authority they hold. Another authorised officer must record it.
               </div>
             ) : null}
 

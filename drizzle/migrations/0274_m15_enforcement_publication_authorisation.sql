@@ -9,6 +9,8 @@ ALTER TABLE public.enforcement_actions
   ADD COLUMN IF NOT EXISTS publication_decision_note text;
 
 ALTER TABLE public.enforcement_actions
+  DROP CONSTRAINT IF EXISTS enforcement_actions_publication_state_chk;
+ALTER TABLE public.enforcement_actions
   ADD CONSTRAINT enforcement_actions_publication_state_chk
   CHECK (publication_state IN ('not_published','requested','published','refused','withdrawn'));
 

@@ -1,0 +1,6 @@
+Server check after the draft update (fresh database: the app's changes to 0256, then the draft's 0257-0278). Run inside a transaction that was rolled back; no record kept.
+A  Staff (decision authority) lodging an appeal 10 days after the appeal deadline -> refused: "The appeal period for this decision has ended"
+B  Officer holding decision authority but not the publication permission (decide=true, publish=false) authorising publication -> refused: "You do not hold the publication authority required to authorise publication"
+C  Institution A reads its own case -> decision includes "rationale" (formally issued reasons); no internal assessment, evidence or officer names
+D  Institution B -> empty list
+Not done on screen: the update rebuilt this draft's database, so the earlier test records (complaints, findings, enforcement cases) no longer exist in it.

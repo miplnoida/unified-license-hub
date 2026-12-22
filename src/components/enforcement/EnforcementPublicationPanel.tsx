@@ -126,7 +126,7 @@ export function EnforcementPublicationPanel({ caseId }: { caseId: string }) {
         )}
 
         {state === 'requested' && (
-          <PermissionGate module="enforcement_management" action="decide">
+          <PermissionGate module="enforcement_management" action="publish">
             {conflicted ? (
               <p className="text-sm text-muted-foreground" data-testid="publication-independent-note">
                 You requested publication, referred this case or took its decision, so another authorised officer must decide on publication.
@@ -136,11 +136,11 @@ export function EnforcementPublicationPanel({ caseId }: { caseId: string }) {
                 <Label htmlFor="publication-note-input">Note (required to refuse)</Label>
                 <Textarea id="publication-note-input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" data-rbac="enforcement_management.decide" disabled={run.isPending}
+                  <Button size="sm" data-rbac="enforcement_management.publish" disabled={run.isPending}
                     onClick={() => run.mutate({ action: 'AUTHORISE', payload: { note: note.trim() } })}>
                     Authorise publication
                   </Button>
-                  <Button size="sm" variant="outline" data-rbac="enforcement_management.decide"
+                  <Button size="sm" variant="outline" data-rbac="enforcement_management.publish"
                     disabled={note.trim().length < 10 || run.isPending}
                     onClick={() => run.mutate({ action: 'REFUSE', payload: { note: note.trim() } })}>
                     Refuse publication
@@ -152,11 +152,11 @@ export function EnforcementPublicationPanel({ caseId }: { caseId: string }) {
         )}
 
         {state === 'published' && (
-          <PermissionGate module="enforcement_management" action="decide">
+          <PermissionGate module="enforcement_management" action="publish">
             <div className="space-y-2">
               <Label htmlFor="publication-withdraw-input">Reason for withdrawing publication</Label>
               <Textarea id="publication-withdraw-input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
-              <Button size="sm" variant="outline" data-rbac="enforcement_management.decide"
+              <Button size="sm" variant="outline" data-rbac="enforcement_management.publish"
                 disabled={note.trim().length < 10 || run.isPending}
                 onClick={() => run.mutate({ action: 'WITHDRAW', payload: { note: note.trim() } })}>
                 Withdraw publication

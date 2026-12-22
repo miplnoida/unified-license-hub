@@ -24,7 +24,7 @@ interface InstitutionCase {
   representation_deadline: string | null; can_submit_representation: boolean; can_lodge_appeal: boolean;
   closed_at: string | null;
   decision: null | { decision_at: string; outcome: string | null; sanction_type: string | null; sanction_detail: string | null;
-    directive_detail: string | null; effective_date: string | null; appeal_deadline: string | null };
+    directive_detail: string | null; effective_date: string | null; appeal_deadline: string | null; rationale?: string | null };
   representations: Array<{ received_at: string; summary: string; channel: string | null }>;
   obligations: Array<{ obligation: string; deadline: string | null; status: string }>;
   appeals: Array<{ lodged_at: string; grounds: string; status: string; decision: string | null; decision_at: string | null; effect_on_action: string | null }>;
@@ -113,6 +113,11 @@ export function InstitutionEnforcementPanel() {
                 <Field label="Outcome"><span className="capitalize">{words(c.decision.outcome)}</span></Field>
                 <Field label="Sanction"><span className="capitalize">{words(c.decision.sanction_type)}</span></Field>
                 <Field label="Appeal by">{c.decision.appeal_deadline ? formatDateOnly(c.decision.appeal_deadline) : '—'}</Field>
+                {c.decision.rationale && (
+                  <div className="sm:col-span-2 lg:col-span-4" data-testid="institution-decision-rationale">
+                    <Field label="Reasons for the decision">{c.decision.rationale}</Field>
+                  </div>
+                )}
                 {(c.decision.directive_detail || c.decision.sanction_detail) && (
                   <div className="sm:col-span-2 lg:col-span-4">
                     <Field label="Directive or sanction">{c.decision.directive_detail ?? c.decision.sanction_detail}</Field>
