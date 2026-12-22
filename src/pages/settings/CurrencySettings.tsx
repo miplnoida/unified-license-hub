@@ -31,6 +31,8 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { formatDateOnly } from '@/lib/datetime';
+import { useRegulator } from '@/contexts/RegulatorContext';
+import { regulatorCurrencySetupState, currencySetupErrorMessage, PLATFORM_DEFAULT } from '@/lib/regulatorCurrencySetup';
 
 type Row = Record<string, any>;
 
@@ -122,23 +124,52 @@ export default function CurrencySettings() {
   /* ---------------------------------------------------------------- config */
   const [base, setBase] = useState('');
   const [reporting, setReporting] = useState('');
+  // Which setup the card edits: the platform default, or one regulator's own setup.
+  const { managedRegulatorsFor } = useRegulator();
+  const configRegulators = managedRegulatorsFor('settings');
+  const [configScope, setConfigScope] = useState<string>(PLATFORM_DEFAULT);
+  const scopeConfig = useQuery({
+    queryKey: ['monetary_config_resolved', 'scope', configScope],
+    enabled: configScope !== PLATFORM_DEFAULT,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('monetary_config_resolve', { _regulator_id: configScope });
+      if (error) throw error;
+      return (data ?? null) as Row | null;
+    },
+    retry: false,
+  });
+  const setupState = regulatorCurrencySetupState(
+    configScope, configScope === PLATFORM_DEFAULT ? config.data : scopeConfig.data,
+    configScope !== PLATFORM_DEFAULT && (scopeConfig.isLoading || !!scopeConfig.error));
   const saveConfig = useMutation({
     mutationFn: async () => {
+      if (setupState.kind === 'unknown') throw new Error('The current setup could not be read. Try again.');
+      if (setupState.kind === 'missing') {
+        if (!base || !reporting) throw new Error('Choose both a base and a reporting currency for this regulator.');
+        const { error } = await (supabase as any).rpc('monetary_config_regulator_setup', {
+          _regulator_id: configScope, _base_currency: base, _reporting_currency: reporting,
+          _reason: 'Regulator currency set up from Currency & FX settings',
+        });
+        if (error) throw error;
+        return;
+      }
       const payload: Record<string, unknown> = {};
       if (base) payload.base_currency = base;
       if (reporting) payload.reporting_currency = reporting;
       if (!Object.keys(payload).length) throw new Error('Choose a base or reporting currency first.');
       const { error } = await supabase.rpc('monetary_config_save', {
         _payload: payload as Json,
+        _regulator_id: configScope === PLATFORM_DEFAULT ? null : configScope,
         _reason: 'Monetary configuration updated from Currency & FX settings',
-      });
+      } as any);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success('Monetary configuration updated.');
+      toast.success(setupState.kind === 'missing' ? 'Currency set up for the regulator.' : 'Monetary configuration updated.');
+      setBase(''); setReporting('');
       qc.invalidateQueries({ queryKey: ['monetary_config_resolved'] });
     },
-    onError: (e: any) => toast.error(e?.message ?? 'Could not update the configuration.'),
+    onError: (e: any) => toast.error(currencySetupErrorMessage(e, 'Could not update the configuration.')),
   });
 
   /* ----------------------------------------------------------------- rates */
@@ -420,23 +451,47 @@ export default function CurrencySettings() {
               <Card>
                 <CardHeader><CardTitle className="text-base">Base & reporting currency</CardTitle></CardHeader>
                 <CardContent className="grid gap-3 sm:grid-cols-3">
+                  <div className="space-y-1 sm:col-span-3">
+                    <Label htmlFor="currency-config-scope">Applies to</Label>
+                    <Select value={configScope} onValueChange={(v) => { setConfigScope(v); setBase(''); setReporting(''); }}>
+                      <SelectTrigger id="currency-config-scope" className="sm:max-w-md"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={PLATFORM_DEFAULT}>Platform default</SelectItem>
+                        {configRegulators.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    {setupState.kind === 'missing' && (
+                      <p className="text-sm text-destructive" role="status" data-testid="regulator-currency-missing">
+                        This regulator has no currency setup yet. Its institutions cannot start returns until a base
+                        and a reporting currency are saved here.
+                      </p>
+                    )}
+                    {setupState.kind === 'own' && (
+                      <p className="text-xs text-muted-foreground" data-testid="regulator-currency-own">
+                        Current setup: base {setupState.base}, reporting {setupState.reporting}.
+                      </p>
+                    )}
+                    {setupState.kind === 'unknown' && (
+                      <p className="text-xs text-muted-foreground">Reading the current setup…</p>
+                    )}
+                  </div>
                   <div className="space-y-1">
                     <Label>Base currency</Label>
                     <Select value={base} onValueChange={setBase}>
-                      <SelectTrigger><SelectValue placeholder={cfg?.base_currency ?? 'Not configured'} /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={setupState.kind === 'own' ? setupState.base : setupState.kind === 'missing' ? 'Select' : cfg?.base_currency ?? 'Not configured'} /></SelectTrigger>
                       <SelectContent>{activeCodes.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1">
                     <Label>Reporting currency</Label>
                     <Select value={reporting} onValueChange={setReporting}>
-                      <SelectTrigger><SelectValue placeholder={cfg?.reporting_currency ?? 'Not configured'} /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={setupState.kind === 'own' ? setupState.reporting : setupState.kind === 'missing' ? 'Select' : cfg?.reporting_currency ?? 'Not configured'} /></SelectTrigger>
                       <SelectContent>{activeCodes.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="flex items-end">
-                    <Button data-rbac="fee_management.edit" disabled={saveConfig.isPending} onClick={() => saveConfig.mutate()}>
-                      {saveConfig.isPending ? 'Saving…' : 'Save configuration'}
+                    <Button data-rbac="fee_management.edit" disabled={saveConfig.isPending || setupState.kind === 'unknown'} onClick={() => saveConfig.mutate()}>
+                      {saveConfig.isPending ? 'Saving…' : setupState.kind === 'missing' ? 'Set up currency' : 'Save configuration'}
                     </Button>
                   </div>
                   <p className="sm:col-span-3 text-xs text-muted-foreground">

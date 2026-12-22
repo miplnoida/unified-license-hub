@@ -467,3 +467,25 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] Preserve app migrations 0000–0198 byte-exact; relocate draft changes to 0199–0211 and reconcile journal timestamps/snapshot links.
 - [x] Check recent main/draft SQL and frontend overlaps; no conflicting definitions or shared frontend edits.
 - [ ] Latest journal replay confirmation is pending the platform; database newest applied timestamp remains 1797923824564. No acceptance or publication.
+
+## Module 09 — Returns & regulatory obligations, 2026-12-22 (20 open cases: all but T09-02-B)
+- [x] Set up a QA-B1 return (definition, form, checks, applicability rule) through the configuration screens — T09-01-A/B/C.
+- [x] Obligation and reporting periods for a QA-B1 institution — T09-02-A/C.
+- [x] Filing: save, validate, declaration, submit; negatives; persistence — T09-03-A/B/C.
+- [x] Reviewer request, institution correction, resubmission, versions — T09-04-A/B/C.
+- [x] Overdue sweep: reminder, breach, escalation once — T09-05-A/B/C.
+- [x] Amendment and extension requests and decisions — T09-06-A/B/C.
+- [x] Field-to-metric mapping, ratios and lineage — T09-07-A/B/C.
+- [x] Workbook v11, tracker, status report, commit.
+- [x] Owner decision 08:48 UTC: refuse submission of a return that has no form (every route: institution submit, validation, resubmission, review acceptance, upload/legacy paths). Save to memory.
+- [x] Return setup fixes (0212): returns staff can pick return forms; plain messages for duplicate code etc.; screen wiring + test.
+- [x] Owner approved 09:03 UTC: Currency settings lets administrators with settings rights choose a regulator and set its base and reporting currency (new regulators had no currency setup and no screen).
+- [x] Monthly returns: New Return period picker (done, verify by filing); plain message when a return cannot be started.
+
+- Owner decision (2026-12-22): regulator staff with return filing rights keep submitting on an institution's behalf — no change; list as an open item in the Module 09 report.
+
+- QA access change (2026-12-22, temporary): Soufriere Credit Services Ltd assigned to the Returns Officer for Regulatory Returns via Operating Structure → Sector Coverage → Entity ownership; remove when Module 09 testing ends.
+
+- Owner approval (2026-12-22): run the overdue check for today now; one reminder email to entity_ppoc@mishainfotech.com accepted. Done.
+
+- Module 09 completion: 21/21 scenario cases checked in QA-B1; 45 regression tests passed. Fresh overdue notice reached institution; day-30 escalation read in prudential list. Temporary Regulatory Returns assignment ended through admin screen. Known limits and non-blocking issues recorded in report.

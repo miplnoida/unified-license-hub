@@ -1,0 +1,4 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+AS_REPORTED: five unique accepted-v4 money rows, loans 8550000; percentage excluded
+REGULATOR_BASE: five unique accepted-v4 money rows, loans 8550000; percentage excluded
+CONSOLIDATED_REPORTING: five unique accepted-v4 money rows, loans 8550000; percentage excluded

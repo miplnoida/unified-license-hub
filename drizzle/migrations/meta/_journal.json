@@ -1485,6 +1485,76 @@
       "when": 1797924731060,
       "tag": "0211_restore_post_license_appointment_projection_after_refresh",
       "breakpoints": true
+    },
+    {
+      "idx": 212,
+      "version": "7",
+      "when": 1797929283243,
+      "tag": "0212_m09_return_configuration_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 213,
+      "version": "7",
+      "when": 1797929426969,
+      "tag": "0213_m09_refuse_returns_without_a_form",
+      "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1797930219860,
+      "tag": "0214_m09_regulator_currency_setup",
+      "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1797930677696,
+      "tag": "0215_m09_measures_from_builder_forms",
+      "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1797930888592,
+      "tag": "0216_m09_correction_keeps_answers",
+      "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1797931298662,
+      "tag": "0217_m09_review_scope_alignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1797932133966,
+      "tag": "0218_m09_return_notice_wording_and_recipients",
+      "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1797932180512,
+      "tag": "0219_m09_shared_return_answers",
+      "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1797932946113,
+      "tag": "0220_m09_monetary_current_values",
+      "breakpoints": true
+    },
+    {
+      "idx": 221,
+      "version": "7",
+      "when": 1797932993373,
+      "tag": "0221_m09_answer_policy_equivalence",
+      "breakpoints": true
     }
   ]
 }

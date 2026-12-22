@@ -1343,3 +1343,12 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 - **Limits:** officer/supervisor test accounts also hold Super Admin (refusals proven with non-admin accounts); offline payment only; no Fit & Proper gate in the QA-B1 category; AI text quality not judged; refunds on withdrawn/rejected applications not run; test licences are visible on the public register (shared database).
 - **Open:** DEF-E3-149 (owner 2026-12-22: leave as it is), DEF-E3-150 (minor), APP-2026-002059 AI assessment pending; earlier DEF-E3-124, -132, -133, -126 remainder.
 - Evidence: `.lovable/reviews/licensing/module04-2026-12-22/`. Undo files: `.lovable/reviews/licensing/rollback-0193...0198`. Report: OLRAS_Module_04_Certification_Report_2026-12-22.pdf.
+
+
+## Module 09 — Returns & regulatory obligations — 2026-12-22
+- Workbook v11: 21/21 scenario cases PASS in QA-B1 (was 1 PASS / 2 Blocked / 18 Not tested). Master: 185 PASS / 21 Partial / 5 Blocked / 134 Not tested / 24 Frozen of 369. Only Module 09 case statuses changed.
+- Fixed/retested DEF-E3-151–167; changes 0212–0221. Filing FIL-2026-000001-e478 accepted v4, loans 8550000, NPL 352000, NPL ratio 4.116959...%; monthly FIL-2026-000002-7e42 draft with granted extension.
+- Full correction and two-level approval; query answer; immutable versions; extension and amendment; fresh overdue notice/day-30 escalation; all three monetary modes show five unique accepted-v4 monetary rows, no ratios or earlier duplicates.
+- 45 focused tests passed. Independent high finding fixed (shared preparers); final consolidated policies retested with other preparer and denied other-institution caller. Temporary QA-B1 Operating Structure assignment ended.
+- Open DEF-E3-168 notice wording (no deadline/decision impact); DEF-E3-169 staff declaration accepted unchanged by owner. Limits: manual entry only, not import/online payment/all optional dashboard or exemption variants; no real email-delivery proof. Monthly filing without matching workflow refused. Earliest v1 metrics remain missing and historical record unchanged.
+- Evidence: .lovable/reviews/returns-module09/evidence; reports: OLRAS_Master_Certification-E3_v11.xlsx, OLRAS_Module_09_Test_Report_2026-12-22.pdf. AML/CFT freeze unchanged.

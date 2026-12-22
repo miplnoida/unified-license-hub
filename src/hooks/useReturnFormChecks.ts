@@ -44,11 +44,16 @@ export function useReturnFormChecks() {
         .select('id, form_template_id, rule_code, label, message_template, lhs_field, rhs_fields, tolerance, severity, is_active, updated_at, form_templates(name, regulator_id)')
         .order('rule_code');
       if (error) throw new Error(error.message);
+      // Configuration staff cannot read the form tables directly, so the form's
+      // name and regulator come from the server lookup; the joined row is only a fallback.
+      const owners = new Map<string, { name: string; regulator_id: string | null }>();
+      const lookup = await db().rpc('returns_form_template_options', {});
+      if (!lookup.error) for (const o of (lookup.data ?? []) as any[]) owners.set(o.id, o);
       return ((data ?? []) as any[]).map((r) => ({
         id: r.id,
         form_template_id: r.form_template_id,
-        form_name: r.form_templates?.name ?? 'Form',
-        regulator_id: r.form_templates?.regulator_id ?? null,
+        form_name: owners.get(r.form_template_id)?.name ?? r.form_templates?.name ?? 'Form',
+        regulator_id: owners.get(r.form_template_id)?.regulator_id ?? r.form_templates?.regulator_id ?? null,
         rule_code: r.rule_code,
         label: r.label,
         message_template: r.message_template,
@@ -69,12 +74,7 @@ export function useReturnFormOptions(regulatorId: string | null) {
     queryKey: [...KEY, 'forms', regulatorId],
     enabled: !!regulatorId,
     queryFn: async (): Promise<ReturnFormOption[]> => {
-      const { data, error } = await db()
-        .from('form_templates')
-        .select('id, name, regulator_id')
-        .in('form_type', ['return', 'returns'])
-        .eq('regulator_id', regulatorId)
-        .order('name');
+      const { data, error } = await db().rpc('returns_form_template_options', { _regulator_id: regulatorId });
       if (error) throw new Error(error.message);
       return (data ?? []) as ReturnFormOption[];
     },

@@ -1,0 +1,27 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Q5 correction with no reason: ['Reason required | Provide at least 10 characters of rationale.']
+Q6 request correction: ['Filing updated | Request correction recorded.']
+Stage
+  - text: Correction
+  - paragraph: Status
+  - text: Correction requested
+  - paragraph: Owner
+  - text: Unassigned
+  - paragraph: Service level
+  - text: On track Due 2027-01-31, 12:00 am
+  - p
+Q7 v3 opens with earlier answers: Marcia Joseph ['12500000', '9800000', '2700000', '8400000', '352000']
+What is complete?
+  - paragraph: 0 of 1 required forms complete
+  - progressbar
+  - paragraph:
+    - img
+    - text: What is blocking submission?
+  - list:
+    - listitem: 1 required form(s) not yet complete
+    - listitem: Declaration not yet accepted
+    - listitem: 2 open request(s) from the regulator awaiting your response
+  - paragraph:
+    - img
+    - text: What is the regulator waiting for?
+  - paragraph: Your

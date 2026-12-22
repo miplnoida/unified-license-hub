@@ -69011,6 +69011,15 @@ export type Database = {
         Args: { _payload: Json; _reason?: string; _regulator_id?: string }
         Returns: Json
       }
+      monetary_config_regulator_setup: {
+        Args: {
+          _base_currency: string
+          _reason?: string
+          _regulator_id: string
+          _reporting_currency: string
+        }
+        Returns: Json
+      }
       monetary_config_resolve: {
         Args: { _regulator_id?: string }
         Returns: {
@@ -72455,6 +72464,10 @@ export type Database = {
         Args: { _obligation_id: string }
         Returns: boolean
       }
+      returns_can_prepare_requirement: {
+        Args: { _requirement_id: string }
+        Returns: boolean
+      }
       returns_can_view_filing_scope: {
         Args: { _entity_id: string }
         Returns: boolean
@@ -72690,6 +72703,25 @@ export type Database = {
           field_type: string
           form_version_id: string
           label: string
+        }[]
+      }
+      returns_form_template_options: {
+        Args: { _regulator_id?: string }
+        Returns: {
+          id: string
+          latest_published_version: number
+          name: string
+          regulator_id: string
+        }[]
+      }
+      returns_form_version_fields: {
+        Args: { _form_version_id: string }
+        Returns: {
+          field_name: string
+          form_field_definition_id: string
+          id: string
+          section_order: number
+          sort_order: number
         }[]
       }
       returns_generate_periods: {

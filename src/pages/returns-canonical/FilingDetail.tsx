@@ -335,7 +335,7 @@ export default function FilingDetail() {
           </TabsContent>
 
           <TabsContent value="answers">
-            <FilingSubmittedAnswers versions={data.versions} forms={data.forms} />
+            <FilingSubmittedAnswers versions={data.versions} forms={data.version_forms ?? data.forms} />
           </TabsContent>
 
           <TabsContent value="forms">

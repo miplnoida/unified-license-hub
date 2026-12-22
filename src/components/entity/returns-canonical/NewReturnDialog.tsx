@@ -24,7 +24,7 @@ import { formatDateOnly } from '@/lib/datetime';
 import {
   useNewReturnOptions, useEntityReturnsMutations, type NewReturnOption, type ApprovedMembership,
 } from '@/hooks/useEntityReturns';
-import { isCorrectionStatus, isSubmittedStatus, quarterOfPeriod } from '@/lib/returns/filingStatusLabels';
+import { isCorrectionStatus, isSubmittedStatus, needsPeriodChoice, periodChoiceLabel } from '@/lib/returns/filingStatusLabels';
 import { useLicenseEntitlements } from '@/hooks/useLicenseEntitlements';
 import { objectRoute } from '@/lib/routes/objectRoutes';
 
@@ -81,7 +81,8 @@ export function NewReturnDialog({
   }, [options, sectorId, year, definitionId]);
 
   const selectedDefinition = definitions.find((d) => d.id === definitionId);
-  const needsQuarter = !!selectedDefinition && isQuarterly(selectedDefinition.frequency) && periods.length > 1;
+  const needsPeriod = !!selectedDefinition && needsPeriodChoice(periods.length);
+  const periodFieldLabel = selectedDefinition && isQuarterly(selectedDefinition.frequency) ? 'Quarter' : 'Reporting period';
   const resolved = periods.find((p) => p.period_id === periodId) ?? null;
 
   /* --- cascade resets + auto-selection --------------------------------- */
@@ -244,15 +245,15 @@ export function NewReturnDialog({
                   </Field>
                 )}
 
-                {/* Step 5 — Quarter (configured quarterly periods only) */}
-                {needsQuarter && (
-                  <Field label="Quarter">
+                {/* Step 5 — Period (whenever the year holds more than one period for the return) */}
+                {needsPeriod && (
+                  <Field label={periodFieldLabel}>
                     <Select value={periodId ?? undefined} onValueChange={setPeriodId}>
-                      <SelectTrigger><SelectValue placeholder="Select quarter" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={periodFieldLabel === 'Quarter' ? 'Select quarter' : 'Select reporting period'} /></SelectTrigger>
                       <SelectContent>
                         {periods.map((p) => (
                           <SelectItem key={p.period_id} value={p.period_id}>
-                            Q{quarterOfPeriod(p.period_start)} — {p.period_label}
+                            {periodChoiceLabel(selectedDefinition?.frequency, p)}
                           </SelectItem>
                         ))}
                       </SelectContent>

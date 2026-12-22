@@ -7,6 +7,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { returnsConfigErrorMessage } from '@/lib/returnsConfigErrors';
 
 const db = () => supabase as unknown as {
   from: (table: string) => any;
@@ -15,7 +16,7 @@ const db = () => supabase as unknown as {
 
 async function rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await db().rpc(fn, args ?? {});
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(returnsConfigErrorMessage(error.message));
   return data as T;
 }
 
@@ -71,19 +72,11 @@ export function useFormTemplateOptions() {
   return useQuery({
     queryKey: [...KEY, 'lookup', 'form_templates'],
     queryFn: async (): Promise<FormTemplateOption[]> => {
-      const { data: templates, error } = await db().from('form_templates')
-        .select('id, name').order('name');
-      if (error) throw new Error(error.message);
-      const { data: versions, error: vErr } = await db().from('form_versions')
-        .select('template_id, version, status').eq('status', 'published');
-      if (vErr) throw new Error(vErr.message);
-      const latest = new Map<string, number>();
-      for (const v of versions ?? []) {
-        const cur = latest.get(v.template_id);
-        if (!cur || v.version > cur) latest.set(v.template_id, v.version);
-      }
-      return (templates ?? []).map((t: any) => ({
-        id: t.id, name: t.name, latest_published_version: latest.get(t.id) ?? null,
+      // Return forms only, from the server lookup: configuration staff have no
+      // direct read of the form tables, and other form types never belong here.
+      const rows = await rpc<any[]>('returns_form_template_options', {});
+      return (rows ?? []).map((t) => ({
+        id: t.id, name: t.name, latest_published_version: t.latest_published_version ?? null,
       }));
     },
     staleTime: 30_000,

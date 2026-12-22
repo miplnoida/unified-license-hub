@@ -1,3 +1,4 @@
+import { newestWorkingVersion } from '@/lib/returns/submittedAnswers';
 /**
  * RDM-ENTITY-001 Wave C (external) — single filing preparation + submit.
  * Reads `returns_filing_detail`; renders pinned forms via the canonical
@@ -73,7 +74,9 @@ export default function EntityFilingWorkspace() {
     return <DashboardLayout><div className="py-20 text-center text-muted-foreground">Filing not found or not visible to you.</div></DashboardLayout>;
   }
 
-  const current = data.versions.find((v) => v.id === data.filing.accepted_version_id) ?? data.versions[0];
+  // The working version is always the newest one: after an approved amendment a new
+  // draft sits above the accepted version, and that draft is what the filer edits.
+  const current = newestWorkingVersion(data.versions);
   const currentVersionId = current?.id ?? null;
   const isEditableVersion = !!current && EDITABLE_STATUSES.has(current.status) && !current.is_immutable;
   const canEdit = capabilities.canOpenOrEdit && isEditableVersion;
@@ -191,7 +194,7 @@ export default function EntityFilingWorkspace() {
           completedRequiredForms={completedRequiredForms}
           blockingIssues={blockingFindings}
           warningIssues={warningFindings}
-          openRequests={openRequests.length}
+          openRequests={openRequests.filter((r) => r.status === 'OPEN').length}
           isEditable={canEdit}
           isReadOnly={capabilities.isViewer}
         />

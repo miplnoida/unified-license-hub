@@ -1,0 +1,65 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+monthly filing d0368b90-5c5f-4053-8c7e-af5db4583ad3
+X0 amendment on an unfinished return: (400, '{"code":"P0001","details":null,"hint":null,"message":"Only a completed return can be amended; correct the open version instead"}')
+X1 empty extension request: ['Provide the requested date and a reason of at least 10 characters.']
+X2 date before the deadline: ['The requested date must be later than the current deadline', 'Provide the requested date and a reason of at least 10 characters.']
+X3 valid request: ['Extension requested. The original deadline stands until a decision is recorded.', 'The requested date must be later than the current deadline']
+Deadline extensions" [level=3]
+  - paragraph: The original regulatory due date is never overwritten. A granted extension sets the effective deadline used for late and overdue assessment.
+  - button "Request extension"
+  - paragraph: Original due date
+  - text: 2026-12-22
+  - paragraph: Effective deadline
+  - text: 2026-12-22
+  - table:
+    - rowgroup:
+      - row "Original Requested Granted Status Reason Decision":
+        - columnheader "Original"
+        - columnheader "Requested"
+        - columnheader "Granted"
+        - columnheader "Status"
+        - columnheader "Reason"
+        - columnheader "Decision"
+    - rowgroup:
+      - row "2026-12-22 2027-01-05 — Awaiting decision Core banking migration delayed the month-end lending extract. Pending":
+        - cell "2026-12-22"
+        - 
+ext 3735c9aa-0a96-4261-ae7c-df0f68a93e7e
+X4 requester decides own extension: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+ACCEPTED VIEW: Where this return stands" [level=3]
+  - text: v3
+  - img
+  - text: Due 2027-01-30
+  - paragraph:
+    - img
+    - text: What do I need to do?
+  - paragraph: Nothing — this return has been accepted. No further action is required.
+  - paragraph:
+    - img
+    - text: What is complete?
+  - paragraph: 1 of 1 required forms complete
+  - progressbar
+  - paragraph:
+    - img
+    - text: What is blocking submission?
+  - paragraph: Nothing is blocking submission.
+  - paragraph:
+    - img
+    - text: What is the regulator wai
+A1 short reason - confirm disabled: True
+A2 amendment requested: ['Amendment requested. The regulator will decide.']
+A3 second amendment request: (400, '{"code":"P0001","details":null,"hint":null,"message":"An amendment request is already open for this return"}')
+A4 requester decides own amendment: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+[signed-out] request extension: (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function returns_request_extension"}')
+[signed-out] grant extension: (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function returns_decide_extension"}')
+[signed-out] approve amendment: (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function returns_decide_amendment"}')
+[licensee_primary_user] request extension: (403, '{"code":"42501","details":null,"hint":null,"message":"You are not authorised to request an extension for this entity"}')
+[licensee_primary_user] grant extension: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+[licensee_primary_user] approve amendment: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+[read_only] request extension: (403, '{"code":"42501","details":null,"hint":null,"message":"You are not authorised to request an extension for this entity"}')
+[read_only] grant extension: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+[read_only] approve amendment: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+[returns_officer] request extension: (409, '{"code":"23505","details":"Key (reporting_period_id)=(83fd7111-5de6-4e14-96ec-e857bb428815) already exists.","hint":null,"message":"duplicate key value violates unique constraint \\"return_filing_extensions_one_open\\""}')
+[returns_officer] grant extension: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+[returns_officer] approve amendment: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+REQUESTED|2026-12-22|2027-01-05| | OPEN

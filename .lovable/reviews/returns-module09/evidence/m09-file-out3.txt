@@ -1,0 +1,56 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+F1 mark complete with blank fields: ['Please complete or correct the highlighted fields before continuing.']
+F2 save draft: ['Draft saved', 'Please complete or correct the highlighted fields before continuing.']
+F3 after reload: Marcia Joseph ['12500000', '9800000', '2600000', '8400000', '336000']
+F4 mark complete: ['Form marked as complete']
+F5 validate (assets differ from liabilities + equity): ['1 error(s), 0 warning(s)', 'Form marked as complete']
+REVIEW STEP:
+Return filing — 1 of 1 form completed" [level=3]
+  - button "1. Credit Institution Quarterly Financial Return 1":
+    - img
+    - text: 1. Credit Institution Quarterly Financial Return 1
+  - button "Review & submit":
+    - img
+    - text: Review & submit
+  - heading "Review & submit" [level=3]
+  - table:
+    - rowgroup:
+      - row "Form Required Completion Validation":
+        - columnheader "Form"
+        - columnheader "Required"
+        - columnheader "Completion"
+        - columnheader "Validation"
+        - columnheader
+    - rowgroup:
+      - row "1. Credit Institution Quarterly Financial Return Yes Complete 1 issue Open form":
+        - cell "1. Credit Institution Quarterly Financial Return"
+        - cell "Yes"
+        - cell "Complete"
+        - cell "1 issue"
+        - cell "Open form":
+          - button "Open form"
+  - alert:
+    - img
+    - heading "1 issue must be fixed before submission" [level=5]
+    - button "Credit Institution Quarterly Financial Return — Total assets (12,500,000.00) must equal total liabilities plus total equity (12,400,000.00); the difference is 100,000.00."
+  - text: 1 blocking error(s), 0 warning(s) — not yet ready to submit.
+  - table:
+    - rowgroup:
+      - row "Severity Message Blocking":
+        - columnheader "Severity"
+        - columnheader "Message"
+        - columnheader "Blocking"
+    - rowgroup:
+      - row "ERROR Total assets (12,500,000.00) must equal total liabilities plus total equity (12,400,000.00); the difference is 100,000.00. Yes":
+        - cell "ERROR"
+        - cell "Total assets (12,500,000.00) must equal total liabilities plus total equity (12,400,000.00); the difference is 100,000.00."
+        - cell "Yes"
+  - paragraph: I declare that the information in this return is complete and accurate and agrees with the books and records of the institution.
+  - checkbox "I confirm the above declaration on behalf of the entity."
+  - text: I confirm the above declaration on behalf of the entity.
+  - button "Validate return":
+    - img
+    - text: Validate return
+  - button "Submit return" [disabled]:
+    - img
+    - text: Submit return

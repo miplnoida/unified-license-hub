@@ -310,7 +310,7 @@ function DefinitionRow({
       <TableCell className="whitespace-nowrap">{definition.effective_to ? formatDateOnly(definition.effective_to) : '—'}</TableCell>
       {canWrite && (
         <TableCell>
-          <DropdownMenu>
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
             </DropdownMenuTrigger>

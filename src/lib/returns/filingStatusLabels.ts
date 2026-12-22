@@ -35,3 +35,18 @@ export function quarterOfPeriod(periodStart: string): number {
   const month = new Date(periodStart).getUTCMonth();
   return Math.floor(month / 3) + 1;
 }
+
+/**
+ * New Return period choice: whenever a return has more than one period in the
+ * chosen year the filer must pick one, whatever the frequency (a monthly return
+ * has up to twelve). Quarterly periods are named by quarter; others by their label.
+ */
+export function needsPeriodChoice(periodCount: number): boolean {
+  return periodCount > 1;
+}
+
+export function periodChoiceLabel(frequency: string | null | undefined, period: { period_start: string; period_label: string }): string {
+  return (frequency ?? '').toUpperCase() === 'QUARTERLY'
+    ? `Q${quarterOfPeriod(period.period_start)} — ${period.period_label}`
+    : period.period_label;
+}

@@ -1,0 +1,33 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+ext|GRANTED|2026-12-22|2027-01-05|2027-01-05
+1:SUPERSEDED, 2:SUPERSEDED, 3:ACCEPTED, 4:DRAFT|CORRECTION_REQUESTED
+ENTITY EXT: equest extension"
+  - paragraph: Original due date
+  - text: 2026-12-22
+  - paragraph: Effective deadline
+  - text: 2027-01-05
+  - table:
+    - rowgroup:
+      - row "Original Requested Granted Status Reason Decision":
+        - columnheader "Original"
+        - columnh
+Where this return stands" [level=3]
+  - text: v1
+  - img
+  - text: Due 2027-01-05
+  - paragraph:
+    - img
+   
+M3 v4 opens with accepted answers: ['12500000', '9850000', '2650000', '8400000', '352000']
+M4 complete: ['Form marked as complete']
+M5 validate: ['0 error(s), 0 warning(s)', 'Form marked as complete']
+M6 submit v4: ['Filing submitted', '0 error(s), 0 warning(s)']
+returns_officer : ['Filing updated | Approve Level 1 - Returns officer review recorded.']
+returns_supervisor : ['Filing updated | Approve Level 2 - Returns supervisor decision & accept filing recorded.']
+METRICS v4: Code	Metric	Value	Unit	Availability	Source | GROSS_LOANS	Gross Loans and Advances	8,550,000	XCD	AVAILABLE	REPORTED | NON_PERFORMING_LOANS	Non-Performing Loans	352,000	XCD	AVAILABLE	REPORTED | NPL_RATIO	Non-Performing Loan Ratio	4.117	%	AVAILABLE	CALCULATED | TOTAL_ASSETS	Total Assets	12,650,000	XCD	AVAILABLE	REPORTED | TOTAL_EQUITY	Total Equity	2,650,000	XCD	AVAILABLE	REPORTED | TOTAL_LIABILITIES	Total Liabilities	10,000,000	XCD	AVAILABLE	REPORTED
+VERSIONS: Version	Status	Immutable	Submitted	Accepted	Rejected	Reason | v4	ACCEPTED	Yes	2026-12-22, 09:31 am	2026-12-22, 09:31 am	—	— | v3	SUPERSEDED	Yes	2026-12-22, 09:24 am	2026-12-22, 09:25 am	—	— | v2	SUPERSEDED	Yes	2026-12-22, 09:15 am	—	—	— | v1	SUPERSEDED	Yes	2026-12-22, 09:08 am	—	—	—
+1|SUPERSEDED|t|
+2|SUPERSEDED|t|GROSS_LOANS=8400000.00, NON_PERFORMING_LOANS=352000.00, NPL_RATIO=4.19, TOTAL_ASSETS=12500000.00, TOTAL_EQUITY=2700000.00, TOTAL_LIABILITIES=9800000.00
+3|SUPERSEDED|t|GROSS_LOANS=8400000.00, NON_PERFORMING_LOANS=352000.00, NPL_RATIO=4.19, TOTAL_ASSETS=12500000.00, TOTAL_EQUITY=2650000.00, TOTAL_LIABILITIES=9850000.00
+4|ACCEPTED|t|GROSS_LOANS=8550000.00, NON_PERFORMING_LOANS=352000.00, NPL_RATIO=4.12, TOTAL_ASSETS=12650000.00, TOTAL_EQUITY=2650000.00, TOTAL_LIABILITIES=10000000.00
+t|ACCEPTED

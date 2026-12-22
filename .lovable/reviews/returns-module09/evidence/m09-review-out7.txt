@@ -1,0 +1,39 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+N1 officer approves at level 2: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns approve"}')
+N2 officer actions at level 2: Actions available to you
+  - button "Re-run validation"
+  - button "Assign owner"
+  - heading "Filing summary" [level=3]
+  - paragraph: Return
+  - text: CI_FIN_Q — Credit Institution Quarterly Financi
+N3 supervisor sends back: ['Filing updated | Send back to Level 1 - Returns officer review recorded.']
+N4 officer approves level 1 on screen: ['Filing updated | Approve Level 1 - Returns officer review recorded.']
+N5 final approval without rationale: ['Reason required | Provide at least 10 characters of rationale.']
+N6 final approval: ['Filing updated | Approve Level 2 - Returns supervisor decision & accept filing recorded.']
+Stage
+  - text: Closed
+  - paragraph: Status
+  - text: Accepted
+  - paragraph: Owner
+  - text: Unassigned
+  - paragraph: Service level
+  - text: Not applicable
+  - paragraph: Waiting on
+  - text: No one — closed
+  - heading "Current step — Level 2 - Returns su
+Actions available to you
+  - button "Assign owner"
+  - alert:
+    - img
+    - heading "Filing closed" [level=5]
+    - text: This filing is accepted and immutable.
+    - button "View submitted answers"
+  - heading "Filing summary" [level=3]
+  - paragraph: Return
+  - text: CI_FIN_Q — Credit Institution Quarterly Financial Return
+  - paragraph: Frequency
+  - text: Quarterly
+  - paragraph: Reporting period
+  - text: 2026
+ACCEPTED|09:25:39|1:SUPERSEDED:true, 2:SUPERSEDED:true, 3:ACCEPTED:true|completed
+approve by licensing_officer > request_resubmission by licensing_officer > request_resubmission by returns_officer > approve by returns_officer > send_back by returns_supervisor > approve by returns_officer > approve by returns_supervisor

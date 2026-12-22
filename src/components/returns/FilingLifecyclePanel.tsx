@@ -1,3 +1,4 @@
+import { originalReturnDeadline } from '@/lib/returns/submittedAnswers';
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { acceptUploadFiles, uploadAccept } from '@/lib/uploadRules';
 /**
@@ -79,6 +80,9 @@ export function FilingLifecyclePanel({
     !regulator && canAct && versionOpen && !e.withdrawn_at && e.return_filing_version_id === versionId
     && (canSubmit || (canPrepare && !!user?.id && e.uploaded_by === user.id));
   const { data: extensions = [], isLoading: loadingExt } = useFilingExtensions(filingId, periodId);
+  // A granted extension moves the period's deadline, so the original date is the one
+  // recorded on the earliest extension request, not the period's current deadline.
+  const firstDueDate = originalReturnDeadline(extensions.map((x) => x.original_due_date), originalDueDate);
   const { data: evidence = [], isLoading: loadingEvi } = useFilingEvidence(filingId);
   const {
     raiseRfi, requestAmendment, decideAmendment, requestExtension, decideExtension,
@@ -275,7 +279,7 @@ export function FilingLifecyclePanel({
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Fact label="Original due date" value={originalDueDate ? formatDateOnly(originalDueDate) : '—'} />
+            <Fact label="Original due date" value={firstDueDate ? formatDateOnly(firstDueDate) : '—'} />
             <Fact label="Effective deadline" value={effectiveDueDate ? formatDateOnly(effectiveDueDate) : (originalDueDate ? formatDateOnly(originalDueDate) : '—')} />
           </div>
           {loadingExt ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : extensions.length === 0 ? (
@@ -451,7 +455,7 @@ export function FilingLifecyclePanel({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <Fact label="Original due date" value={originalDueDate ? formatDateOnly(originalDueDate) : '—'} />
+            <Fact label="Original due date" value={firstDueDate ? formatDateOnly(firstDueDate) : '—'} />
             <div className="space-y-1.5">
               <Label htmlFor="ext-date">Requested due date</Label>
               <Input id="ext-date" type="date" value={extDate} onChange={(e) => setExtDate(e.target.value)} />

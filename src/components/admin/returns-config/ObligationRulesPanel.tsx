@@ -298,8 +298,7 @@ function TestRuleDialog({ rule, onClose }: { rule: { id: string; name: string };
         <DialogHeader>
           <DialogTitle>Test "{rule.name}"</DialogTitle>
           <DialogDescription>
-            Runs the governed <code>returns_test_obligation_rule</code> evaluation on the server — this dialog never
-            re-implements matching logic.
+            Checks on the server whether this rule applies to the chosen institution, and why.
           </DialogDescription>
         </DialogHeader>
 

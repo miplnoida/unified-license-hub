@@ -1,0 +1,17 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+forms offered: 26 | fields offered: ['Gross loans and advances', 'Non-performing loans', 'Total assets', 'Total equity', 'Total liabilities']
+TOTAL_ASSETS -> Total assets : ['Form field linked'] | linked list: Credit Institution Quarterly Financial Return — Total assets
+TOTAL_LIABILITIES -> Total liabilities : ['Form field linked'] | linked list: Credit Institution Quarterly Financial Return — Total liabilities
+TOTAL_EQUITY -> Total equity : ['Form field linked'] | linked list: Credit Institution Quarterly Financial Return — Total equity
+GROSS_LOANS -> Gross loans and advances : ['Form field linked'] | linked list: Credit Institution Quarterly Financial Return — Gross loans and advances
+NON_PERFORMING_LOANS -> Non-performing loans : ['Form field linked'] | linked list: Credit Institution Quarterly Financial Return — Non-performing loans
+B1 text field to a number measure: (400, '{"code":"22023","details":null,"hint":null,"message":"FIELD_TYPE_MISMATCH: a number measure needs a number field"}')
+B2 same measure on a second field: (409, '{"code":"23505","details":null,"hint":null,"message":"MEASURE_ALREADY_LINKED: this measure is already reported by another field of the same form (total_assets)"}')
+B3 calculated measure: (400, '{"code":"22023","details":null,"hint":null,"message":"MEASURE_CALCULATED: a calculated measure takes its value from its formula, not from a form field"}')
+B4 unknown field: (400, '{"code":"22023","details":null,"hint":null,"message":"FIELD_NOT_FOUND: this field is not on the published version of the form"}')
+K1 empty check, inline problems: ['A form is required', 'Code must be 3 to 64 characters: capital letters, digits and underscores, starting with a letter', 'Name must be between 3 and 200 characters', 'A total field is required', 'At least one field to add up is required', 'Message must be between 10 and 1000 characters']
+K2 forms offered: ['Select a return form', 'Credit Institution Quarterly Financial Return']
+K3 save check: ['Form check added'] | problems: 
+K4 list: Working regulator | QA-B1 Regulator | Form checks belong to the regulator that owns the form. |  | Checks applied when a return is submitted: one number field must equal the sum of other number fields, within a tolerance. |  | Add form check |  | No form checks for this regulator yet.
+B5 returns officer (no setup rights) links a field: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns manage_config"}')
+B6 returns officer saves a check: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised for returns manage_config"}')

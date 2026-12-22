@@ -22,6 +22,7 @@ import type { EntityCalendarRow, FilingDetail } from '@/hooks/useWaveC';
 import { resolveMembershipCapabilities } from '@/lib/returns/membershipCapabilities';
 import { resolveInstitutionName } from '@/lib/returns/institutionName';
 import { isMembershipCurrent } from '@/lib/returns/membershipCurrent';
+import { returnFilingErrorMessage } from '@/lib/returns/filingErrors';
 
 const db = () => supabase as unknown as {
   from: (table: string) => any;
@@ -30,7 +31,7 @@ const db = () => supabase as unknown as {
 
 async function rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await db().rpc(fn, args ?? {});
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(returnFilingErrorMessage(error.message));
   return data as T;
 }
 
@@ -263,13 +264,17 @@ export function useEntityReturnsMutations() {
         if (!user?.id) throw new Error('Not authenticated');
         let responseId = v.existingResponseId;
         if (responseId) {
-          const { error } = await db().from('form_responses').update({
+          const { data: saved, error } = await db().from('form_responses').update({
             version_id: v.formVersionId,
             user_id: user.id,
             response_data: v.data,
             status: 'draft',
-          }).eq('id', responseId);
-          if (error) throw new Error(error.message);
+          }).eq('id', responseId).select('id');
+          if (error) throw new Error(returnFilingErrorMessage(error));
+          // A save that changes no row must never be reported as saved.
+          if (!saved || saved.length === 0) {
+            throw new Error('Your answers could not be saved. Please reload the page and try again.');
+          }
         } else {
           const { data: inserted, error } = await db().from('form_responses').insert({
             template_id: v.templateId,

@@ -1,0 +1,105 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+[signed-out] submit: (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function returns_submit_filing"}')
+[signed-out] validate: (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function returns_validate_filing"}')
+[signed-out] read detail: (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function returns_filing_detail"}')
+[signed-out] change the answers directly: (200, '[]')
+[signed-out] mark requirement complete directly: (401, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.return_filing_form_requirements TO anon;","message":"permission denied for table return_filing_form_requirements"}')
+[signed-out] set filing accepted directly: (401, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.return_filings TO anon;","message":"permission denied for table return_filings"}')
+[licensee_primary_user] submit: (403, '{"code":"42501","details":null,"hint":null,"message":"You are not authorised to submit returns for this entity"}')
+[licensee_primary_user] validate: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised to validate this filing"}')
+[licensee_primary_user] read detail: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised to view this filing"}')
+[licensee_primary_user] change the answers directly: (200, '[]')
+[licensee_primary_user] mark requirement complete directly: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_form_requirements TO authenticated;","message":"permission denied for table return_filing_form_requirements"}')
+[licensee_primary_user] set filing accepted directly: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filings TO authenticated;","message":"permission denied for table return_filings"}')
+[licensee_primary_user] opens the filing page: http://localhost:8080/entity/returns/filings/0b90ca13-0151-41da-8446-7fc582e21c63 | ion | Returns & Data | Reporting Dashboard | Correspondence & Cases | Documents | Administration | Search... | ⌘K | SECTOR | Commercial Bank | 99+ | C |  | Certification - Licensee Primary User |  | Regulated Entity User, Applicant |  | Home | Returns | Filing
+[read_only] submit: (403, '{"code":"42501","details":null,"hint":null,"message":"You are not authorised to submit returns for this entity"}')
+[read_only] validate: (403, '{"code":"42501","details":null,"hint":null,"message":"Not authorised to validate this filing"}')
+[read_only] read detail: (200, '{"forms": [{"id": "99761af6-b1fb-4cdc-ab3d-1fa2cebd9a20", "sequence": 1, "tab_name": "Financial Position", "is_required": true, "form_version": 2, "template_name": "Credit Institution Quarterly Financial Return", "form_vers
+[read_only] change the answers directly: (200, '[]')
+[read_only] mark requirement complete directly: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_form_requirements TO authenticated;","message":"permission denied for table return_filing_form_requirements"}')
+[read_only] set filing accepted directly: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filings TO authenticated;","message":"permission denied for table return_filings"}')
+[read_only] opens the filing page: http://localhost:8080/returns/filings/0b90ca13-0151-41da-8446-7fc582e21c63 | ncy |  | CURRENCY FIXED AS AT |  | 2026-12-31 | Versions (1) | Submitted answers | Forms (1) | Metrics (0) | Validation (1) | Compare | Lifecycle | Requests (0) | Related cases | Version	Status	Immutable	Submitted	Accepted	Rejected	Reason | v1	DRAFT	No	—	—	—	—
+[returns_officer] submit: (200, '{"submitted": false, "validation": {"errors": 1, "sealed": false, "warnings": 0, "can_submit": false, "results_on_record": true}}')
+[returns_officer] validate: (200, '{"errors": 1, "sealed": false, "warnings": 0, "can_submit": false, "results_on_record": true}')
+[returns_officer] read detail: (200, '{"forms": [{"id": "99761af6-b1fb-4cdc-ab3d-1fa2cebd9a20", "sequence": 1, "tab_name": "Financial Position", "is_required": true, "form_version": 2, "template_name": "Credit Institution Quarterly Financial Return", "form_vers
+[returns_officer] change the answers directly: (200, '[]')
+[returns_officer] mark requirement complete directly: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_form_requirements TO authenticated;","message":"permission denied for table return_filing_form_requirements"}')
+[returns_officer] set filing accepted directly: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filings TO authenticated;","message":"permission denied for table return_filings"}')
+[returns_officer] opens the filing page: http://localhost:8080/returns/filings/0b90ca13-0151-41da-8446-7fc582e21c63 | ncy |  | CURRENCY FIXED AS AT |  | 2026-12-31 | Versions (1) | Submitted answers | Forms (1) | Metrics (0) | Validation (1) | Compare | Lifecycle | Requests (0) | Related cases | Version	Status	Immutable	Submitted	Accepted	Rejected	Reason | v1	DRAFT	No	—	—	—	—
+P1 owner submits with the imbalance: (200, '{"submitted": false, "validation": {"errors": 1, "sealed": false, "warnings": 0, "can_submit": false, "results_on_record": true}}')
+P2 corrected equity, mark complete: ['Form marked as complete']
+P3 owner submits without the declaration: (400, '{"code":"P0001","details":null,"hint":null,"message":"The declaration must be accepted before submission"}')
+P4 validate: ['0 error(s), 0 warning(s)', 'Form marked as complete']
+P5 submit button before declaration - disabled: True
+P6 submit: ['Filing submitted', '0 error(s), 0 warning(s)']
+Where this return stands" [level=3]
+  - text: v1
+  - img
+  - text: Due 2027-01-30
+  - paragraph:
+    - img
+    - text: What do I need to do?
+  - paragraph: Nothing right now — your submission is with the regulator.
+  - paragraph:
+    - img
+    - text: What is complete?
+  - paragraph: 1 of 1 required forms complete
+  - progressbar
+  - paragraph:
+    - img
+    - text: What is blocking submission?
+  - paragraph: Nothing is blocking submission.
+  - paragraph:
+    - img
+    - text: What is the regulator waiting for?
+  - paragraph: Nothing. The regulator has your submission and will come back to you if anything is needed.
+  - heading "Filing summary" [level=3]
+  - paragraph: Status
+  - text: Under review
+  - paragraph: Return
+  - text: CI_FIN_Q — Credit Institution Quarterly Financial Return
+  - paragraph: Frequency
+  - text: Quarterly
+  - paragraph: Period
+  - text: 2026-10-01 – 2026-12-31
+  - paragraph: Due date
+  - text: 2027-01-30
+  - paragraph: Current version
+  - text: v1
+  - paragraph: Submitted
+  - text: 2026-12-22, 09:08 am
+  - paragraph: Reporting currency
+  - text: XCD Inherited from regulator base currency
+  - paragraph: Currency fixed as at
+  - text: 2026-12-31
+  - heading "Information requests" [level=3]
+  - paragraph: Queries raised by the regulator on your filing. Respond in the Requests tab.
+  - paragraph: No information requests raised.
+  - heading "Deadline extensions" [level=3]
+  - paragraph: The original regulatory due date is never overwritten. A granted extension sets the effective deadline used for late and overdue assessment.
+  - button "Request extension"
+  - paragraph: Original due date
+  - text: 2027-01-30
+  - paragraph: Effective deadline
+  - text: 2027-01-30
+  - paragraph: No extension has been requested.
+  - heading "Amendments" [level=3]
+  - paragraph: An accepted filing is immutable. Approved amendments generate a new version for resubmission and leave the earlier accepted version intact.
+  - button "Request amendment"
+  - paragraph: No amendment has been requested.
+  - heading "Supporting evidence" [level=3]:
+    - img
+    - text: Supporting evidence
+  - paragraph: Evidence is bound to the exact filing version it was provided for, so historical versions keep their own supporting record.
+  - paragraph: No evidence attached.
+  - heading "Return filing — 1 of 1 form completed" [level=3]
+  - button "1. Credit Institution Quarterly Financial Return":
+    - img
+    - text: 1. Credit Institution Quarterly Financial Return
+  - button "Review submission":
+    - img
+    - text: Review submission
+  - heading "Review submission" [level=3]
+P7 submit again: (400, '{"code":"P0001","details":null,"hint":null,"message":"This filing version has already been submitted"}')
+P8 edit answers after submission: (403, '{"code":"42501","details":null,"hint":null,"message":"RETURN_LOCKED: This return has been submitted and its answers can no longer be changed."}')
+P9 open the same period again: 

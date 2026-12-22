@@ -7,6 +7,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { returnFilingErrorMessage } from '@/lib/returns/filingErrors';
 
 const db = () => supabase as unknown as {
   from: (t: string) => any;
@@ -15,7 +16,7 @@ const db = () => supabase as unknown as {
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await db().rpc(fn, args ?? {});
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(returnFilingErrorMessage(error));
   return data as T;
 }
 

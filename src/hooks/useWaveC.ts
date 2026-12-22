@@ -178,6 +178,8 @@ export interface FilingDetail {
     form_response_id: string | null; completion_status: string;
     return_filing_version_id: string;
   }>;
+  /** Forms of every version of the filing (forms lists the current version only). */
+  version_forms?: FilingDetail['forms'];
   metrics: Array<{
     code: string; name: string; unit: string | null;
     value_numeric: number | null; value_text: string | null;

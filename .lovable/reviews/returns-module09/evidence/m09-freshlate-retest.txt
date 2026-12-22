@@ -1,0 +1,4 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+fresh November period has deadline 2026-12-21
+today: (200, '{"as_of": "2026-12-22", "notices": 1, "baseline": 0, "recorded": 1, "first_run": false, "escalations": 0}')
+repeat: (200, '{"as_of": "2026-12-22", "notices": 0, "baseline": 0, "recorded": 0, "first_run": false, "escalations": 0}')
