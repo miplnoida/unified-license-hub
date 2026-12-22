@@ -65728,6 +65728,10 @@ export type Database = {
         Args: { _id: string }
         Returns: undefined
       }
+      entity_appointment_recheck_application: {
+        Args: { _appointment_id: string }
+        Returns: Json
+      }
       entity_appointment_resolve_fp_bridge: {
         Args: { _appointment_id: string }
         Returns: Json
@@ -67846,6 +67850,10 @@ export type Database = {
         }[]
       }
       in_todo: { Args: Record<PropertyKey, never>; Returns: boolean }
+      institution_fp_requests: {
+        Args: { _entity_id: string; _limit?: number; _offset?: number }
+        Returns: Json
+      }
       integration_alert_rule_save: { Args: { _payload: Json }; Returns: string }
       integration_alert_sweep: {
         Args: Record<PropertyKey, never>
@@ -70062,9 +70070,37 @@ export type Database = {
         }
         Returns: string
       }
+      post_license_answer_payload: {
+        Args: { _data_type: string; _value: Json }
+        Returns: Json
+      }
       post_license_applicability_message: {
         Args: { _code: string }
         Returns: string
+      }
+      post_license_appointment_approval_internal: {
+        Args: {
+          _application_id: string
+          _entity_id: string
+          _individual_id: string
+          _requires_fp: boolean
+        }
+        Returns: string
+      }
+      post_license_appointment_approval_label: {
+        Args: {
+          _in_force: boolean
+          _is_current: boolean
+          _outcome: string
+          _pre_licensing_outstanding: number
+          _requires_fp: boolean
+          _scope_matches: boolean
+        }
+        Returns: string
+      }
+      post_license_appointment_row: {
+        Args: { _columns: Json; _row: Json }
+        Returns: Json
       }
       post_license_change_items: {
         Args: { _application_id: string }

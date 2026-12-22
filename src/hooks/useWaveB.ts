@@ -7,6 +7,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fieldConceptDecision } from '@/lib/fieldConceptDecision';
 
 const db = () => supabase as unknown as {
   from: (table: string) => any;
@@ -157,7 +158,7 @@ export function useDataConceptMutations() {
         rpc('rdm_migration_decide', {
           _target_type: 'form_field_definition',
           _target_id: v.definitionId,
-          _decision: 'BIND_CONCEPT',
+          _decision: fieldConceptDecision(v.conceptId),
           _canonical: { data_concept_id: v.conceptId },
           _reason: v.reason ?? 'Bound logical field to canonical concept',
           _evidence: {},
@@ -380,6 +381,20 @@ export function useEntityAppointments(entityId?: string | null) {
     queryKey: ['wave-b', 'entity-appointments', entityId],
     enabled: !!entityId,
     queryFn: () => rpc<Array<Record<string, any>>>('entity_structure_appointments', { _entity_id: entityId }),
+  });
+}
+
+export function useRecheckAppointmentApproval(entityId?: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (appointmentId: string) => rpc<{ id: string; status: string; changed: boolean }>(
+      'entity_appointment_recheck_application', { _appointment_id: appointmentId },
+    ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['wave-b', 'entity-appointments', entityId] });
+      qc.invalidateQueries({ queryKey: ['entity-self-profile', entityId] });
+      qc.invalidateQueries({ queryKey: ['entity360'] });
+    },
   });
 }
 

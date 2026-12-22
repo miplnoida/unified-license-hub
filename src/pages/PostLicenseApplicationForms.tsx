@@ -14,6 +14,7 @@ import { applicationDraftSave } from '@/lib/applicationGovernedOps';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { returnToApplicationsAfterSubmission } from '@/lib/applicationSubmissionNavigation';
+import { paymentSubmissionAllowed } from '@/lib/paymentSubmissionAllowed';
 import { toast } from 'sonner';
 import { isReviewConfirmed, paymentAlreadyMade, reviewConfirmedPatch, reviewClearedPatch, reviewForwardLabel, answersChanged } from '@/lib/applicationPaymentStep';
 import { ApplicationReviewBuilder } from '@/components/applications/ApplicationReviewBuilder';
@@ -245,7 +246,7 @@ export default function PostLicenseApplicationForms() {
         const { data: respRows } = await supabase
           .from('form_responses' as any)
           .select('template_id, version_id, response_data, submitted_at, updated_at')
-          .eq('entity_type', 'post_license_application')
+          .in('entity_type', ['application', 'post_license_application'])
           .eq('entity_id', applicationId)
           .in('template_id', missing as any);
         const byTpl: Record<string, any> = {};
@@ -357,7 +358,7 @@ export default function PostLicenseApplicationForms() {
 
         const submissionEligible = stateRes?.data?.ok === true && stateRes.data.submission_eligible === true;
 
-        setPaymentReady(totalDue <= 0 || hasSuccessfulPayment || submissionEligible);
+        setPaymentReady(paymentSubmissionAllowed(stateRes?.data));
         setPaymentMade(hasSuccessfulPayment || paymentAlreadyMade(stateRes?.data));
       } catch {
         // A fee that could not be read is never treated as nothing to pay.
@@ -453,26 +454,36 @@ export default function PostLicenseApplicationForms() {
   const handleFormSaveDraft = async (data: Record<string, any>, versionId: string | null) => {
     if (!activeFormTemplateId) return;
     setSaving(true);
-    setFormProgressMap(prev => ({
-      ...prev,
-      [activeFormTemplateId]: { ...prev[activeFormTemplateId], status: 'in_progress', data, versionId },
-    }));
-    await persistFormsData(activeFormTemplateId, data, versionId);
-    toast.success('Draft saved');
-    setSaving(false);
+    try {
+      await persistFormsData(activeFormTemplateId, data, versionId);
+      setFormProgressMap(prev => ({
+        ...prev,
+        [activeFormTemplateId]: { ...prev[activeFormTemplateId], status: 'in_progress', data, versionId },
+      }));
+      toast.success('Draft saved');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'The form could not be saved. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleFormSubmit = async (data: Record<string, any>, versionId: string | null) => {
     if (!activeFormTemplateId) return;
     setSaving(true);
-    setFormProgressMap(prev => ({
-      ...prev,
-      [activeFormTemplateId]: { ...prev[activeFormTemplateId], status: 'completed', data, versionId },
-    }));
-    await persistFormsData(activeFormTemplateId, data, versionId);
-    toast.success('Form completed!');
-    setActiveFormTemplateId(null);
-    setSaving(false);
+    try {
+      await persistFormsData(activeFormTemplateId, data, versionId);
+      setFormProgressMap(prev => ({
+        ...prev,
+        [activeFormTemplateId]: { ...prev[activeFormTemplateId], status: 'completed', data, versionId },
+      }));
+      toast.success('Form completed!');
+      setActiveFormTemplateId(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'The form could not be completed. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSubmitApplication = async () => {

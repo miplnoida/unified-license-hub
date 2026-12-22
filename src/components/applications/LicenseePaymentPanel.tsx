@@ -12,6 +12,7 @@ import { logAudit } from '@/hooks/useAuditLog';
 import { OfflinePaymentDialog } from '@/components/payments/OfflinePaymentDialog';
 import { downloadInvoiceForPayment } from '@/lib/invoice';
 import { formatDateTime } from '@/lib/datetime';
+import { zeroFeeNeedsConfirmation } from '@/lib/paymentSubmissionAllowed';
 import {
   ensureFeeAssessment,
   feeErrorMessage,
@@ -381,10 +382,30 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
                 </div>
               </div>
             ) : outstanding <= 0 ? (
-              <div className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">
-                {basis === 'BUSINESS_CONFIGURATION_ABSENT'
+              <div className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground space-y-3">
+                {basis === 'BUSINESS_CONFIGURATION_ABSENT' || basis === 'NO_FEE_RESOLVED'
                   ? 'No fee schedule is configured for this matter. The regulator must configure the fee before any payment can be assessed.'
                   : 'No payment is required for this application. You may continue with the next steps.'}
+                {canPay && zeroFeeNeedsConfirmation(basis, lines, !!state?.found) && (
+                  <Button disabled={processing} onClick={async () => {
+                    setProcessing(true);
+                    try {
+                      const assessment = await enterPaymentStep();
+                      if (!assessment.found || num(assessment.assessed_total) > 0) {
+                        await loadData();
+                        toast.info('The fee has changed. Please review the current amount.');
+                        return;
+                      }
+                      await loadData();
+                      onPaid?.();
+                      toast.success('Zero-fee assessment confirmed. You can submit the application.');
+                    } catch (err) {
+                      toast.error(feeErrorMessage(err));
+                    } finally {
+                      setProcessing(false);
+                    }
+                  }}>Confirm no payment required</Button>
+                )}
               </div>
 
             ) : (

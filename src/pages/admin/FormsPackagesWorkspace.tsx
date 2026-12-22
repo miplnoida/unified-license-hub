@@ -125,6 +125,7 @@ function FieldSemanticsTab({ canWrite }: { canWrite: boolean }) {
                         {canWrite ? (
                           <Select
                             value={d.data_concept_id ?? NONE}
+                            disabled={d.is_published || bindField.isPending}
                             onValueChange={(v) => bindField.mutate(
                               { definitionId: d.id, conceptId: v === NONE ? null : v },
                               { onSuccess: () => toast.success('Concept binding saved'), onError: (e: any) => toast.error(e.message) },

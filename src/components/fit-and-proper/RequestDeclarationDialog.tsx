@@ -241,16 +241,18 @@ export function RequestDeclarationDialog({
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <Label className="text-xs">Date of Birth <span className="text-red-500">*</span></Label>
+                    <Label htmlFor="declaration-manual-dob" className="text-xs">Date of Birth <span className="text-red-500">*</span></Label>
                     <Input
+                      id="declaration-manual-dob"
                       type="date"
                       value={manualDob}
                       onChange={(e) => handleManualVerifChange(e.target.value, manualLast4)}
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Last 4 of National ID / Passport <span className="text-red-500">*</span></Label>
+                    <Label htmlFor="declaration-manual-last4" className="text-xs">Last 4 of National ID / Passport <span className="text-red-500">*</span></Label>
                     <Input
+                      id="declaration-manual-last4"
                       type="text"
                       maxLength={4}
                       placeholder="e.g. 5993"

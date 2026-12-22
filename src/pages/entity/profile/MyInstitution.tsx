@@ -24,6 +24,7 @@ import { formatDateOnly } from '@/lib/datetime';
 import { useAuth } from '@/contexts/AuthContext';
 import { AccessRequestsPanel } from '@/components/entity/AccessRequestsPanel';
 import { InstitutionChangesPanel } from '@/components/entity/InstitutionChangesPanel';
+import { InstitutionFitProperRequests } from '@/components/entity/InstitutionFitProperRequests';
 
 interface SelfProfile {
   entity: { id: string; name: string; status: string | null; created_at: string; sector: string | null; sub_sector: string | null; lead_regulator: string | null } | null;
@@ -116,6 +117,7 @@ export default function MyInstitution() {
                     <TabsTrigger value="persons">Key persons ({data.appointments.length})</TabsTrigger>
                     <TabsTrigger value="users">Authorised users ({data.members.length})</TabsTrigger>
                     <TabsTrigger value="changes">Changes</TabsTrigger>
+                    <TabsTrigger value="fit-proper">Fit &amp; Proper requests</TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="licences" className="mt-4">
@@ -206,6 +208,9 @@ export default function MyInstitution() {
 
                   <TabsContent value="changes" className="mt-4">
                     {entityId && <InstitutionChangesPanel entityId={entityId} entityName={data.entity.name} />}
+                  </TabsContent>
+                  <TabsContent value="fit-proper" className="mt-4">
+                    {entityId && <InstitutionFitProperRequests key={entityId} entityId={entityId} />}
                   </TabsContent>
                 </Tabs>
               </>

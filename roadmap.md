@@ -1,3 +1,10 @@
+# Modules 06–07 — close five Partial cases, 2026-12-22
+- [x] Address and key-person change services and the Fit & Proper request gap reproduced in QA-B1, fixed (changes 0180–0192) and retested in the browser.
+- [x] T06-03-A/C, T06-04-A/C, T07-05-C now PASS; Module 06 24/24, Module 07 21/21; workbook v9 and tracker updated. DEF-E3-131 closed.
+- [x] Owner decision: institutions answer institutional Fit & Proper requests only; personal declarations stay private.
+- [ ] Limits not yet exercised: branch/establishment change, obligation effects, real screening and committee decision, a separate supervisor as final approver, connected reports.
+- [ ] Still open: DEF-E3-124, -132, -133; DEF-E3-126 remainder (owner). qa-e3-applicant account is inactive.
+
 # Modules 10-11 isolated draft run — status after update from the app, 2026-12-21
 - [x] 39 of 45 PASS; workbook v8, tracker v7, 45-case report and checkpoint `.lovable/reviews/m10-m11-checkpoint.md` saved. Draft structure changes renumbered 0167-0179 after the app's 0166.
 - [ ] T10-01-A: no Equity to Assets value on resubmitted CV2-E03-2025-Q4 (expected 12.00); cause not confirmed.

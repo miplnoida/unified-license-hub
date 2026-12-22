@@ -1261,6 +1261,97 @@
       "when": 1797862424698,
       "tag": "0179_review_and_target_dates_not_in_past",
       "breakpoints": true
+    },
+    {
+      "idx": 180,
+      "version": "7",
+      "when": 1797912715855,
+      "tag": "0180_post_license_pinned_answers_normalization",
+      "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1797912945810,
+      "tag": "0181_post_license_snapshot_field_identities",
+      "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1797913051291,
+      "tag": "0182_field_concept_capture_only_clears_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1797913345954,
+      "tag": "0183_post_license_normalization_repeat_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1797913558000,
+      "tag": "0184_post_license_catalogue_fee_resolution",
+      "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1797913683750,
+      "tag": "0185_post_license_pin_form_requirements_and_preserve_corrections",
+      "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1797913994033,
+      "tag": "0186_post_license_correction_response_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1797914217855,
+      "tag": "0187_post_license_effect_permission_readiness",
+      "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1797914325452,
+      "tag": "0188_entity_changes_use_verified_workflow_actor",
+      "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1797914642773,
+      "tag": "0189_institution_fit_proper_request_discovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1797914825001,
+      "tag": "0190_post_license_appointment_table_projection",
+      "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1797914880431,
+      "tag": "0191_fp_application_inherits_institution",
+      "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1797916659324,
+      "tag": "0192_post_license_appointments_use_cleared_application",
+      "breakpoints": true
     }
   ]
 }

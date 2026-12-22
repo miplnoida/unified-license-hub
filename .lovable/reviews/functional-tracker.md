@@ -1293,3 +1293,14 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 
 **Undo file:** `.lovable/reviews/licensing/rollback-0163_to_0166_licence_lifecycle_run6.sql`. Tests: 11 new pass; build OK.
 
+
+## Modules 06-07 - run 7 - 2026-12-22
+
+**Status (workbook v9):** Module 06 24 PASS of 24; Module 07 21 PASS of 21.
+- Newly PASS: T06-03-A, T06-03-C, T06-04-A, T06-04-C, T07-05-C. DEF-E3-131 closed.
+- Address: APP-2026-002060 submitted by the Primary User, officer review, final approval; address applied (ECS-2026-615163); shown to officer and institution after fresh sign-ins.
+- Key person: APP-2026-002062 (Anselm Darius) clean run - automatic required F&P link, private declaration through identity-checked invitation, Fit, officer review, final approval, appointment Approved on My Institution and staff Governance with no recheck. APP-2026-002061 (Lucius Emmanuel): final approval refused 422 while a required assessment was undetermined; one duplicate QA link (69ac3615) set to not required; approved; status rechecked to Approved through the new officer button.
+- F&P requests: My Institution tab; COR-2026-000022 answered, kept after reload; other institution 403, signed-out 401; recheck command refused for institution users.
+- Changes 0180-0192; build OK; 9 focused tests pass; independent review clean.
+- **Limits:** determinations used the permissioned override (no screening, no committee); final approver was the certification Super Admin; fees zero-rated; no branch/establishment change; no obligation effect observed; reports not opened; declarations completed in a supervisor browser session because qa-e3-applicant is inactive.
+- **Open:** DEF-E3-124, -132, -133; -126 remainder (owner).

@@ -88,6 +88,8 @@ export interface TableColumn {
   id: string;
   label: string;
   type: 'text' | 'number' | 'date' | 'select' | 'file';
+  /** Explicit register projection for a concept-bound appointment table; never inferred from its label. */
+  dataKey?: 'full_name' | 'person_party_id' | 'fp_individual_id' | 'role_type_key' | 'appointment_date' | 'is_executive';
   options?: string[];        // For select columns
   validation?: ValidationRules; // Per-column validation
 }

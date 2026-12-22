@@ -22,6 +22,7 @@ interface Props {
   licenseeId?: string | null;
   title?: string;
   readOnly?: boolean;
+  capturedInbound?: boolean;
 }
 
 function Row({ t, onOpen }: { t: FeedThread; onOpen: () => void }) {
@@ -63,7 +64,7 @@ function Row({ t, onOpen }: { t: FeedThread; onOpen: () => void }) {
  * Case-screen embed of the Communication Thread Manager. Shows only the threads
  * linked to this case that the signed-in user is authorised to see.
  */
-export function CaseThreadsPanel({ sourceType, sourceId, sourceReference, licenseeId, title, readOnly = false }: Props) {
+export function CaseThreadsPanel({ sourceType, sourceId, sourceReference, licenseeId, title, readOnly = false, capturedInbound = true }: Props) {
   const isInternal = useIsInternal();
   const [openId, setOpenId] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = useThreadFeed(
@@ -87,6 +88,7 @@ export function CaseThreadsPanel({ sourceType, sourceId, sourceReference, licens
           {isInternal && !readOnly && (
             <IntakeForm
               caseContext={{ sourceType, sourceId, sourceReference, licenseeId }}
+              capturedInbound={capturedInbound}
               triggerLabel="New thread"
               triggerVariant="outline"
               onCreated={(id) => { setOpenId(id); refetch(); }}

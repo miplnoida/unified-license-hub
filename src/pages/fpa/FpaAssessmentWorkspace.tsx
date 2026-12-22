@@ -40,6 +40,7 @@ import { canRequestDeclaration } from '@/lib/fpaAssessmentStatus';
 import { toast } from 'sonner';
 import { caseActionHint, COMMITTEE_ASSIGN_NOTE } from '@/lib/fp/caseActionHints';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
+import { CaseThreadsPanel } from '@/components/correspondence/CaseThreadsPanel';
 
 type SectionKey =
   | 'current' | 'overview' | 'declaration' | 'screening' | 'findings' | 'committee'
@@ -716,6 +717,7 @@ export default function FpaAssessmentWorkspace() {
 
           {/* ---------------------------------------------- communications */}
           <TabsContent value="communications">
+            <CaseThreadsPanel sourceType="fp_assessment" sourceId={id!} sourceReference={header.reference} title="Institution requests" capturedInbound={false} />
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Communications</CardTitle>

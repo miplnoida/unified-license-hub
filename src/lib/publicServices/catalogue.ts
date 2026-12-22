@@ -296,7 +296,7 @@ export const PUBLIC_SERVICES: PublicService[] = [
     ctaLabel: 'Sign In to Manage Fit & Proper',
     authorityNote:
       'Fit and proper requirements are raised by the regulator or as part of an application. Individuals may also be invited to complete a declaration directly through a secure personal link.',
-    gap: 'There is no self-service entity workspace listing all fit and proper requirements for an organisation. Individual declarations are collected through secure invitation links, and entity-facing requests arrive via correspondence and the application journey.',
+    gap: 'Institution-facing requests appear under My Institution → Fit & Proper requests. Personal declarations remain individual-only through secure invitations; this list does not expose every internal assessment.',
   },
   {
     slug: 'regulatory-requests',

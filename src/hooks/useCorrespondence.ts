@@ -320,6 +320,7 @@ export function correspondenceMutationKeys(id?: string): unknown[][] {
     ['correspondence-threads'],
     ['correspondence-feed'],
     ['correspondence-work-queue'],
+    ['institution-fp-requests'],
   ];
   if (id) keys.push(['correspondence-thread', id], ['correspondence-thread-case', id]);
   return keys;

@@ -30,6 +30,7 @@ import {
   useEntityAppointments, useEntityOwnershipNetwork, useEntityRegisteredAddress,
   useEntityChangeSets, useEntityOwnership, useEntityPartyRelationships, useEntityStructureOverview,
   usePublicationPolicies, useRegulatoryRequestMutations, useRegulatoryRequests, useSetPublicationPolicy,
+  useRecheckAppointmentApproval,
 } from '@/hooks/useWaveB';
 import { OwnershipTreePanel } from '@/components/entity-detail/OwnershipTreePanel';
 import { ProposeChangeCard } from '@/components/entity-detail/ProposeChangeCard';
@@ -62,6 +63,7 @@ export default function EntityStructureHub() {
   const { transition } = useChangeSetMutations();
   const { start } = useRegulatoryRequestMutations();
   const setPolicy = useSetPublicationPolicy();
+  const recheckAppointment = useRecheckAppointmentApproval(entityId);
 
   const [openChangeSet, setOpenChangeSet] = useState<string | null>(null);
   const [newRequestType, setNewRequestType] = useState<string>('');
@@ -274,7 +276,19 @@ export default function EntityStructureHub() {
                       <TableCell className="text-xs">{a.appointment_date || '—'}</TableCell>
                       <TableCell className="text-xs">{a.is_executive ? 'Yes' : 'No'}</TableCell>
                       <TableCell><Badge variant="outline" className="text-xs">{a.status || '—'}</Badge></TableCell>
-                      <TableCell className="text-xs">{a.regulatory_approval_status || '—'}</TableCell>
+                      <TableCell className="text-xs">
+                        {a.regulatory_approval_status || '—'}
+                        {a.regulatory_approval_status === 'PENDING' && <GuardedButton
+                          module="entity_structure" action="apply" size="sm" variant="outline"
+                          className="ml-2" disabled={recheckAppointment.isPending}
+                          onClick={() => recheckAppointment.mutate(a.id, {
+                            onSuccess: (result) => result.status === 'APPROVED'
+                              ? toast.success('Appointment approval confirmed')
+                              : toast.info('The linked Fit & Proper clearance is not current or complete.'),
+                            onError: (e: Error) => toast.error(e.message),
+                          })}
+                        >Recheck approval</GuardedButton>}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

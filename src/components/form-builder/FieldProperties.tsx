@@ -348,9 +348,9 @@ export function FormBuilderFieldProperties({ selectedField, allFields, rowColumn
               return (
                 <div key={col.id} className="space-y-1.5 p-2 rounded border bg-muted/30">
                   <div className="flex gap-1">
-                    <Input value={col.label} onChange={e => updateTableColumn(i, { label: e.target.value })} className="h-7 text-xs flex-1" placeholder="Column label" />
+                    <Input aria-label={`Table column ${i + 1} label`} value={col.label} onChange={e => updateTableColumn(i, { label: e.target.value })} className="h-7 text-xs flex-1" placeholder="Column label" />
                     <Select value={col.type} onValueChange={(v: any) => updateTableColumn(i, { type: v })}>
-                      <SelectTrigger className="h-7 w-20 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label={`${col.label} column type`} className="h-7 w-20 text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="text">Text</SelectItem>
                         <SelectItem value="number">Number</SelectItem>
@@ -364,10 +364,27 @@ export function FormBuilderFieldProperties({ selectedField, allFields, rowColumn
                     </Button>
                   </div>
 
+                  <div className="space-y-1">
+                    <Label htmlFor={`column-register-${col.id}`} className="text-[10px] text-muted-foreground">Appointment register field (optional)</Label>
+                    <Select value={col.dataKey || 'none'} onValueChange={(v) => updateTableColumn(i, { dataKey: v === 'none' ? undefined : v as TableColumn['dataKey'] })}>
+                      <SelectTrigger id={`column-register-${col.id}`} className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Not mapped</SelectItem>
+                        <SelectItem value="full_name">Person name</SelectItem>
+                        <SelectItem value="person_party_id">Person record identifier</SelectItem>
+                        <SelectItem value="fp_individual_id">Fit &amp; Proper individual identifier</SelectItem>
+                        <SelectItem value="role_type_key">Position</SelectItem>
+                        <SelectItem value="appointment_date">Appointment date</SelectItem>
+                        <SelectItem value="is_executive">Executive position</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
                   {col.type === 'select' && (
                     <div className="space-y-1">
                       <Label className="text-[10px] text-muted-foreground">Options (one per line)</Label>
                       <Textarea
+                        aria-label={`${col.label} choices`}
                         value={(col.options || []).join('\n')}
                         onChange={e => updateTableColumn(i, { options: e.target.value.split('\n').filter(Boolean) })}
                         rows={2}

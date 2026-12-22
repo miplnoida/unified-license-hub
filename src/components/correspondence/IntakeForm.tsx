@@ -33,11 +33,13 @@ export function IntakeForm({
   triggerLabel,
   triggerVariant,
   onCreated,
+  capturedInbound = true,
 }: {
   caseContext?: IntakeCaseContext;
   triggerLabel?: string;
   triggerVariant?: 'default' | 'outline' | 'secondary';
   onCreated?: (threadId: string) => void;
+  capturedInbound?: boolean;
 } = {}) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -156,7 +158,7 @@ export function IntakeForm({
         source_id: caseContext?.sourceId ?? applicationMatch?.id ?? null,
         source_reference: applicationMatch?.application_number ?? (normalizedSourceReference || null),
         is_entity_facing: threadType !== 'internal_discussion',
-        captured_inbound: threadType !== 'internal_discussion',
+        captured_inbound: capturedInbound && threadType !== 'internal_discussion',
       });
 
       for (const f of files) {
