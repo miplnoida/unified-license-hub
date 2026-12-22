@@ -45,7 +45,14 @@ export function ForwardNotificationDialog({ notification, open, onOpenChange }: 
     } as never);
     setSaving(false);
     if (error) {
-      toast.error(error.message || 'Could not forward this notification');
+      const reason = error.message || '';
+      toast.error(
+        reason.includes('forward_not_allowed') ? 'Only internal staff can forward a notification.'
+          : reason.includes('recipient_not_internal') || reason.includes('recipient_not_found')
+            ? 'Choose an internal staff colleague to forward this to.'
+          : reason.includes('notification_not_found') ? 'This notification is no longer available to forward.'
+          : 'Could not forward this notification. Please try again.',
+      );
       return;
     }
     const result = data as { reference?: string } | null;
