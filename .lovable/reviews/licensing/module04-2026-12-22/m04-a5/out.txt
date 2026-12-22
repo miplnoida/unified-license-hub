@@ -1,0 +1,13 @@
+1:AFTER FORM: http://localhost:8080/applications/new?draft=e404565d-3814-4ae6-8a8f-f1b09ff955f9&step=forms
+3:    - img
+4:    - text: Review
+6:    - img
+7:    - text: Payment & Submit
+16:    - img
+17:    - text: Continue
+19:    - img
+20:    - text: Review Entered Data
+22:    - img
+23:    - text: Back
+25:    - text: Continue
+26:    - img

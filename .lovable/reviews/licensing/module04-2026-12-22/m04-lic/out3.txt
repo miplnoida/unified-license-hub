@@ -1,0 +1,47 @@
+1:C1 blank description -> Add disabled: False
+2:   toasts: ['Description must be at least 5 characters'] dialog open: 1
+3:C2 condition added: License Conditions | 1 | Add condition | Compliance | open | Due 2027-03-31 | · Supervision Division |  | Submit audited financial statements within 90 days of each financial year end.
+4:C3 licence page: Licence Conditions | Reference	Condition	Owner	Effective	Due	Evidence	Review	Status	Actions | —	 |  | Submit audited financial statements within 90 days of each financial year end. |  | Compliance |  | 	Supervision Division	—	2027-03-31	0 submitted	not submitted	open	 | Mark satisfied | Return for evidence | Vary condition | Waive condition | Record breach | Adverse matters & due process |  | No suspension, revocation, reinstatement, surrender or expiry matter has been opened for this licence. Adverse action is started from Cu
+5:   term row: Term	Basis	Effective from	Effective until	Decision	Decided by	Conditions	State | #1	Original issue	2026-12-22	2027-12-22	INITIAL_ISSUANCE	— | 2026-12-22 | 	0	Current | Licence Conditions | Reference	Condition	Owner	Effective	Due	Evidence	Re
+6:URL http://localhost:8080/admin/licensees/911010eb-9221-4d60-98de-7ea697d8b108?tab=web-users
+7:   - text: Documents
+8:    - tab "Products & Channels":
+9:      - img
+10:      - text: Products & Channels
+11:    - tab "Risk Ratings":
+12:      - img
+13:      - text: Risk Ratings
+14:    - tab "Supervisory Plan":
+15:      - img
+16:      - text: Supervisory Plan
+17:    - tab "Audit":
+18:      - img
+19:      - text: Audit
+20:    - tab "Web Users" [selected]:
+21:      - img
+22:      - text: Web Users
+23:    - tab "PPOC":
+24:      - img
+25:      - text: PPOC
+27:    - alert:
+28:      - img
+29:      - heading "Primary User required" [level=5]
+30:      - text: This institution has no Primary User. It cannot use post-licence services, returns or information requests until one is created.
+31:      - button "Create Primary User":
+32:        - img
+33:        - text: Create Primary User
+34:    - heading "Active Primary User Assign" [level=3]:
+35:      - img
+36:      - text: Active Primary User
+37:      - button "Assign":
+38:        - img
+39:        - text: Assign
+40:    - paragraph: No active Primary User assigned to this entity.
+41:    - paragraph: Each entity can have only one active Primary User at a time. PPOC and Employee mappings are managed separately.
+42:    - heading "Web Portal Users" [level=3]:
+43:      - img
+44:      - text: Web Portal Users
+45:    - img
+46:    - textbox "Search users..."
+47:    - img
+48:    - paragraph: No web users linked to this entity.

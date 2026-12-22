@@ -1,0 +1,6 @@
+1:L1 URL http://localhost:8080/licenses
+3:L2 URL http://localhost:8080/licenses
+5:COND: no Conditions text
+6:L3 conditions readable by the Primary User: 200 [{"description":"Submit the audited opening balance sheet to the Authority within 60 days of the licence being issued.","status":"waived","due_date":"2027-02-19","license_id":"b7452902-97ba-4484-80b3-c1745a4abfd0"}, 
+8:L4 licences readable: [{"license_number":"LIC-2026-000174","status":"revoked"}, 
+11:R1 URL http://localhost:8080/public-register

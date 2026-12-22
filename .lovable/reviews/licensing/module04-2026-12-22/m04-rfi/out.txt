@@ -1,0 +1,14 @@
+5:    - img
+6:    - text: Raise RFI
+13:    - /placeholder: Brief context shown to the applicant
+16:    - /placeholder: yyyy-mm-dd
+18:    - img
+21:    - img
+22:    - text: Add item
+25:    - img
+28:    - /placeholder: What information do you need from the applicant?
+33:    - /placeholder: yyyy-mm-dd
+35:    - img
+37:    - img
+42:    - img
+43:    - text: Close

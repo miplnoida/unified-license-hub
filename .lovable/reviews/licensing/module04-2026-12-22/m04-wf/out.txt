@@ -1,0 +1,57 @@
+3:    - img
+4:    - text: Builder
+6:    - img
+8:    - img
+10:    - button "QA-E3 Application Approval Active Pre Application QA-B1 Regulator QA-B1 Sector Click to collapse" [expanded]:
+11:      - paragraph: QA-E3 Application Approval
+12:      - text: Active Pre Application QA-B1 Regulator QA-B1 Sector Click to collapse
+14:    - img
+15:    - text: Builder
+17:    - img
+19:    - img
+21:    - paragraph: Pre Application · 2 steps · Anyone in the chosen role can approve
+22:    - button "Turn Off"
+23:    - button "Save as Template":
+24:      - img
+25:      - text: Save as Template
+26:    - button "Edit Steps":
+27:      - img
+28:      - text: Edit Steps
+29:    - heading "Workflow Version" [level=3]:
+30:      - img
+31:      - text: Workflow Version
+32:    - paragraph: In-progress submissions stay pinned to the version they started on. Only new submissions use the latest published version.
+33:    - button "History (1)":
+34:      - img
+35:      - text: History (1)
+36:    - button "Publish New Version":
+37:      - img
+38:      - text: Publish New Version
+39:    - text: "Current: v1"
+40:    - img
+41:    - text: "Published Last published: 12/1/2026, 4:50:44 AM Total versions: 1 Notes: QA certification E3: officer review then approver decision"
+42:    - img
+43:    - text: Saving step / action / notification changes mutates the live workflow definition. Click
+44:    - strong: Publish New Version
+45:    - text: when ready — that snapshot becomes the version pinned to all future submissions.
+46:    - img
+47:    - paragraph: Request Submitted
+48:    - paragraph: The journey begins here
+49:    - text: "1 QA Officer Review Approver Type Role Based User Allowed Roles (1 selected) Licensing Officer SLA hours: 48 hours Allowed actions: Approve 2 QA Approver Decision Approver Type Role Based User Allowed Roles (1 selected) Approver/Decision-Maker SLA hours: 48 hours Allowed actions: Approve"
+50:    - img
+51:    - paragraph: Final Approval
+52:    - paragraph: Request is approved and completed
+54:    - button "QA-E1 Workflow Active Registration QA-B1 Regulator Click to expand":
+55:      - paragraph: QA-E1 Workflow
+56:      - text: Active Registration QA-B1 Regulator Click to expand
+58:    - img
+59:    - text: Builder
+61:    - img
+63:    - img
+65:    - button "Enhanced Post-License Approval Active Post Application Saint Lucia Financial Services Regulatory Authority Building Society Click to expand":
+66:      - paragraph: Enhanced Post-License Approval
+67:      - text: Active Post Application Saint Lucia Financial Services Regulatory Authority Building Society Click to expand
+69:    - img
+70:    - text: Builder
+72:    - img
+74:    - img

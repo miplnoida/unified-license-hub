@@ -1,0 +1,12 @@
+1:B1 ok: short override justification refused on screen
+2:B2 server: override without justification: (400, '{"code":"22023","details":null,"hint":null,"message":"AI_DECISION_JUSTIFICATION_REQUIRED: A justification of at least 10 characters is required to override or escalate."}')
+3:B3 server: unknown decision value: (400, '{"code":"22023","details":null,"hint":null,"message":"AI_DECISION_INVALID: The decision must be Accept, Override or Escalate."}')
+4:B4 server: edit AI findings: (403, '{"code":"42501","details":null,"hint":null,"message":"AI_ASSESSMENT_READ_ONLY: The AI assessment itself cannot be edited. Record your decision on it instead."}')
+5:B5 server: mark own status completed: (403, '{"code":"42501","details":null,"hint":null,"message":"AI_ASSESSMENT_READ_ONLY: The status of an AI assessment is set by the system."}')
+6:B6 server: decide on an unfinished assessment: (400, '{"code":"22023","details":null,"hint":null,"message":"AI_ASSESSMENT_NOT_READY: A decision can be recorded only once the AI assessment is complete."}')
+7:B7 server: audit written from browser: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.audit_logs TO authenticated;","message":"permission denied for table audit_logs"}')
+8:A1 ok: override recorded: Recorded by Certification - Licensing Officer on 2026-12-22, 06:55 am
+9:C1 ok: decision and justification kept after reload
+10:B8 server: name another officer as decider: (200, '[{"analyst_decision":"escalated","analyst_decision_by":"f557d3f4-1cad-4050-872b-5fd9353739cb"}]')
+11:A2 ok: cleared, then accepted through the screen
+12:C2 ok: supervisor sees: Recorded by … on 2026-12-22, 06:55 am

@@ -1,0 +1,15 @@
+1:URL http://localhost:8080/applications/new?draft=e404565d-3814-4ae6-8a8f-f1b09ff955f9
+4:    - list:
+5:      - listitem:
+6:        - link "Home":
+7:          - /url: /dashboard
+8:      - listitem:
+9:        - link "Applications":
+10:          - /url: /applications
+11:      - listitem:
+12:        - link "New application" [disabled]
+14:    - alert: This application has already been submitted or paid for and can no longer be edited or cancelled directly. Please contact the relevant department for assistance.
+15:    - link "View application":
+16:      - /url: /applications/e404565d-3814-4ae6-8a8f-f1b09ff955f9?view=readonly
+17:    - link "Submit Application":
+18:      - /url: /applications/e404565d-3814-4ae6-8a8f-f1b09ff955f9?mode=complete&tab=fees

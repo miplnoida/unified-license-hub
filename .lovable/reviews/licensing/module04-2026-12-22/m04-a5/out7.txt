@@ -1,0 +1,21 @@
+1:URL http://localhost:8080/applications/e404565d-3814-4ae6-8a8f-f1b09ff955f9?mode=complete&tab=fees
+6:    - img
+7:    - text: Review & Acknowledge
+11:    - button "01 QA-B1 Form — Section 1 2/2 complete" [expanded]:
+12:      - text: "01"
+13:      - img
+14:      - text: QA-B1 Form — Section 1 2/2 complete
+15:      - img
+18:    - button "02 QA-B1 Form — QA Import 1/1 complete" [expanded]:
+19:      - text: "02"
+20:      - img
+21:      - text: QA-B1 Form — QA Import 1/1 complete
+22:      - img
+25:    - button "03 QA-B1 Form — QA Import 2/2 complete" [expanded]:
+26:      - text: "03"
+27:      - img
+28:      - text: QA-B1 Form — QA Import 2/2 complete
+29:      - img
+33:    - img
+38:    - img
+39:    - text: Close

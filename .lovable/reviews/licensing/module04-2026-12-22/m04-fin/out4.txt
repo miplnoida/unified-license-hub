@@ -1,0 +1,7 @@
+1:F0 applicant tries to verify own payment: (200, '{"ok": false, "code": "FORBIDDEN", "message": "You are not authorised to verify this payment."}')
+2:F1 not received without a reason: (200, '{"ok": false, "code": "REASON_REQUIRED", "message": "Give a reason of at least 10 characters."}')
+3:F2 unknown decision: (200, '{"ok": false, "code": "INVALID", "message": "Choose Verify Payment or Mark as Not Received."}')
+4:F3 payments readable by the QA-B1 Finance officer: 7 | regulators: ['7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece']
+5:F4 verify a payment that is not in scope: (200, '{"ok": false, "code": "FORBIDDEN", "message": "You are not authorised to verify this payment."}')
+6:menu: ['Verify', 'View Application']
+7:URL http://localhost:8080/payments

@@ -1,0 +1,7 @@
+1:check ok: Confirm & Proceed disabled before declaration
+13:    - img
+14:    - text: Online payment unavailable
+19:    - img
+20:    - text: Pay Offline
+23:    - img
+24:    - text: Back to Review

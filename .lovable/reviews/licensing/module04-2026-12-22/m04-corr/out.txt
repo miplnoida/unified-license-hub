@@ -1,0 +1,32 @@
+3:ROW: APP-2026-002063	Corinne Baptiste	Pre Licensee	QA-B1 Sector	QA-B1 Sub-Sector	QA-B1 Category Edited	 | EC$ 10.00 (XCD) | Awaiting verification | 	Information Requested	Not yet licensed	 | No SLA | 	 | Total SLA: — | · Elapsed: — | 	2026-12-22, 06:41 am	—	
+4:menu: ['View', 'Edit', 'Withdraw Application']
+5:URL http://localhost:8080/applications/e404565d-3814-4ae6-8a8f-f1b09ff955f9/continue?draft=e404565d-3814-4ae6-8a8f-f1b09ff955f9&mode=continue&step=payment
+8:    - list:
+9:      - listitem:
+10:        - link "Home":
+11:          - /url: /dashboard
+12:      - listitem:
+13:        - link "Applications":
+14:          - /url: /applications
+15:      - listitem:
+16:        - link "APP-2026-002063":
+17:          - /url: /applications/e404565d-3814-4ae6-8a8f-f1b09ff955f9
+18:      - listitem:
+19:        - link "Continue" [disabled]
+21:    - img
+29:    - img
+30:    - text: Select Category
+32:    - img
+33:    - text: Required Forms
+35:    - img
+36:    - text: Upload Documents
+38:    - img
+39:    - text: Review
+41:    - img
+42:    - text: Payment & Submit
+44:    - img
+45:    - text: Submit Application
+57:    - img
+58:    - text: Back to Review
+60:    - img
+61:    - text: Submit Application

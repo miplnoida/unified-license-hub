@@ -1,0 +1,70 @@
+4:    - list:
+5:      - listitem:
+6:        - link "Home":
+7:          - /url: /dashboard
+8:      - listitem:
+9:        - link "Payments" [disabled]
+13:    - /url: /help/user-manual#fees-payments
+14:    - img
+15:    - text: Learn about fees & payments
+29:    - img
+30:    - textbox "Search by reference, application no, applicant..."
+31:    - combobox "Show payments": All payments
+32:    - table:
+33:      - rowgroup:
+34:        - row "Date Application No Type Applicant License Type Sector / Category Amount Status Method Reference Actions":
+35:          - columnheader "Date"
+36:          - columnheader "Application No"
+37:          - columnheader "Type"
+38:          - columnheader "Applicant"
+39:          - columnheader "License Type"
+40:          - columnheader "Sector / Category"
+41:          - columnheader "Amount"
+42:          - columnheader "Status"
+43:          - columnheader "Method"
+44:          - columnheader "Reference"
+45:          - columnheader "Actions"
+46:      - rowgroup:
+47:        - row "12/22/2026 APP-2026-002063 Pre-Licensee - QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited QA-B1 Sector / QA-B1 Category Edited EC$ 10.00 (XCD) Awaiting Finance verification offline QAB1-APP-20261222-63 Row actions":
+48:          - cell "12/22/2026"
+49:          - cell "APP-2026-002063"
+50:          - cell "Pre-Licensee"
+51:          - cell "-"
+52:          - cell "QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited"
+53:          - cell "QA-B1 Sector / QA-B1 Category Edited"
+54:          - cell "EC$ 10.00 (XCD)"
+55:          - cell "Awaiting Finance verification"
+56:          - cell "offline"
+57:          - cell "QAB1-APP-20261222-63"
+58:          - cell "Row actions":
+59:            - button "Row actions":
+60:              - img
+61:        - row "12/21/2026 APP-2026-002059 Pre-Licensee - QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited QA-B1 Sector / QA-B1 Category Edited EC$ 10.00 (XCD) Paid offline QAB1-APP-20261221-59 Row actions":
+62:          - cell "12/21/2026"
+63:          - cell "APP-2026-002059"
+64:          - cell "Pre-Licensee"
+65:          - cell "-"
+66:          - cell "QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited"
+67:          - cell "QA-B1 Sector / QA-B1 Category Edited"
+68:          - cell "EC$ 10.00 (XCD)"
+69:          - cell "Paid"
+70:          - cell "offline"
+71:          - cell "QAB1-APP-20261221-59"
+72:          - cell "Row actions":
+73:            - button "Row actions":
+74:              - img
+75:        - row "12/21/2026 APP-2026-002058 Pre-Licensee - QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited QA-B1 Sector / QA-B1 Category Edited EC$ 10.00 (XCD) Paid offline QAB1-APP-20261221-58 Row actions":
+76:          - cell "12/21/2026"
+77:          - cell "APP-2026-002058"
+78:          - cell "Pre-Licensee"
+79:          - cell "-"
+80:          - cell "QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited"
+81:          - cell "QA-B1 Sector / QA-B1 Category Edited"
+82:          - cell "EC$ 10.00 (XCD)"
+83:          - cell "Paid"
+84:          - cell "offline"
+85:          - cell "QAB1-APP-20261221-58"
+86:          - cell "Row actions":
+87:            - button "Row actions":
+88:              - img
+89:        - row "12/21/2026 APP-2026-002056 Post-Licensee Ms. Marcia Joseph QA-

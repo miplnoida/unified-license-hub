@@ -1310,3 +1310,15 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 - Owner requested reset of the four previously named test accounts.
 - Reset `qa-e3-primary@qa.olras.invalid` through the QA institution Web Users action, as the certification Super Admin. The temporary password was delivered only in chat, not stored in this tracker. Handler confirmed QA identity/no email; normal browser sign-in accepted the new password and reached mandatory password change. No role or scope change.
 - `licensing_officer@mishainfotech.com`, `licensing_supervisor@mishainfotech.com`, and `read_only@mishainfotech.com` were NOT reset: the supported handler discards staff-set passwords for real-domain addresses and requires private reset-link delivery. No emails requested. Owner must use private reset links, or separately authorise reserved-domain QA replacements and appropriate QA-B1 scope before those manual tests.
+
+
+## Module 04 - Pre-licensing & new licence - 2026-12-22
+
+**Status (workbook v10):** Module 04 21 PASS of 21 (was 10 PASS / 2 Partial / 9 Not tested). Summary sheet: 165 PASS / 21 Partial / 7 Blocked / 152 Not tested / 24 frozen of 369 (v9 convention kept: only the Module 04 row changed).
+- Newly PASS: T04-01-B, T04-01-C, T04-03-B, T04-04-C, T04-05-A, T04-06-A/B/C, T04-07-A/B/C.
+- Records: APP-2026-002063 approved -> LIC-2026-000175 (Soufriere Credit Services Ltd, term #1, one condition); APP-2026-002067 and -070 withdrawn; -068 rejected at step 1, -069 at step 2; appeal APL-2026-000004 lodged, not decided.
+- Fixed and retested: DEF-E3-134 to -148 (two-click Proceed to Forms, server start rules 0193, refusal wording, AI assessment start, AI decision rules/audit 0195, fee prerequisite reason 0194, Licence Prerequisites settings screen - owner approved, RFI answer from View, RFI raise rules 0196, staff account creation with newer roles, institution header licence, term history for institution users 0197, public register holder/sector/dates, withdrawal refresh, rejection notice/reasons/appeal 0198).
+- QA access: created `qa-m04-finverify@qa.olras.invalid` (Finance Officer, QA-B1 only) and `qa-m04-primary@qa.olras.invalid` (Primary User, Soufriere Credit Services Ltd); `qa-m04-finance@qa.olras.invalid` created incomplete (DEF-E3-143) and deactivated. QA-E3 workflow v2 published with Reject on both steps. No emails sent; no passwords stored here.
+- **Limits:** officer/supervisor test accounts also hold Super Admin (refusals proven with non-admin accounts); offline payment only; no Fit & Proper gate in the QA-B1 category; AI text quality not judged; refunds on withdrawn/rejected applications not run; test licences are visible on the public register (shared database).
+- **Open:** DEF-E3-149 (owner 2026-12-22: leave as it is), DEF-E3-150 (minor), APP-2026-002059 AI assessment pending; earlier DEF-E3-124, -132, -133, -126 remainder.
+- Evidence: `.lovable/reviews/licensing/module04-2026-12-22/`. Undo files: `.lovable/reviews/licensing/rollback-0193...0198`. Report: OLRAS_Module_04_Certification_Report_2026-12-22.pdf.

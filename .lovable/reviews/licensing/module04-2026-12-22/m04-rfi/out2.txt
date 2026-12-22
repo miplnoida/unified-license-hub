@@ -1,0 +1,6 @@
+1:N1 ok: Raise RFI disabled with no item text
+2:N2 past due date -> button enabled? True | alerts: ['Overall due date cannot be in the past. Select today or a future date.'] | text: ['Overall due date cannot be in the past. Select today or a future date.', '*', '*']
+7:    - img
+8:    - text: Raise RFI
+10:    - img
+11:    - text: RFI · less than a minute ago

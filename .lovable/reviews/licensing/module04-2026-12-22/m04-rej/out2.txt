@@ -1,0 +1,11 @@
+1:A0 approve after rejection (workflow action): (409, '{"error":"Application is in \'rejected\' status","code":"INVALID_STATUS"}')
+2:A1 staff: lodge-appeal control offered: 1 ['Appeals']
+3:A2 applicant list row: APP-2026-002068	Corinne Baptiste	Pre Licensee	QA-B1 Sector	QA-B1 Sub-Sector	QA-B1 Category Edited	 | EC$ 10.00 (XCD) | Awaiting verification | 	Rejected | Appeal available | 	No licence	 | No SLA | 	 | Total SLA: — | · Elapsed: — | 	2026-12-22, 07:28 am	—	
+4:   menu: ['View', 'Lodge an appeal']
+5:A3 applicant detail: Home | Applications | APP-2026-002068 | Back to Applications | Application APP-2026-002068 |  | QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited |  | Pre-Licensee Application | Rejected | APP-2026-002068 | QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited | Soufriere Credit Services Ltd  | STAGE | Closed | STATUS | Rejected | OWNER | Unassigned | TEAM | — | WAITING ON | — | LAST ACTIVITY | 2026-12-22, 07:29 am | Next required action: No action required | Appeal this decision |  | If you believe this refusal was incorrect, you may lodge an appeal within 30 days of the decision. |  | 30 days left — deadline 2027-01-21. | Fit & Proper | Not required |  | This application does not require a Fit & Proper assessment. |  | Application Progress | Rejected | Draft | Submitted | In Progress | Approved | Rejected | Details | Submitted Forms | Documents | Payment 
+6:   refusal reason visible to applicant: False | officer name visible: False
+7:A4 applicant notices: []
+8:A5 licence for the rejected application: []
+9:A6 edit after rejection: (403, '{"code":"42501","details":null,"hint":null,"message":"APPLICATION_NOT_EDITABLE: This application has already been submitted or paid for and can no longer be edited or cancelled directly. Please contact the relevant department for assistance."}')
+10:A7 withdraw after rejection: (200, '{"code": "INVALID_STATUS", "http": 409, "error": "Cannot withdraw an application in \'rejected\' status"}')
+11:A8 applicant appeal controls: []

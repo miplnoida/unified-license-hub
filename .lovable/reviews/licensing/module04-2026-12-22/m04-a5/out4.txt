@@ -1,0 +1,4 @@
+5:    - img
+6:    - text: Record offline payment
+28:    - img
+29:    - text: Close

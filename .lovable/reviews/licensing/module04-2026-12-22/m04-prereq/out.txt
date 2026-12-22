@@ -1,0 +1,7 @@
+1:1 ok: screen lists existing QA-B1 settings
+3:2 ok: blank prerequisite and blank reason refused on screen
+4:3 ok: fee setting added: Fees	Required before approval	Sector: QA-B1 Sector › Sub-sector: QA-B1 Sub-Sector › Category: QA-B1 Category Edited	An application fee is payable for this category under the QA-B1 fee schedule.	2026-12-22	 | Edit | Retire
+5:4 ok: duplicate scope refused on screen
+6:4b duplicate via server: (409, '{"code":"23505","details":"Key (gate_key, COALESCE(regulator_id, \'00000000-0000-0000-0000-000000000000\'::uuid), COALESCE(sector_id, \'00000000-0000-0000-0000-000000000000\'::uuid), COALESCE(sub_sector_id, \'00000000-0000-0000-0000-000000000000\'::uuid), COALESCE(category_id, \'00000000-0000-0000-0000-000000000000\'::uuid), lower(COALESCE(license_type, \'\'::text)), COALESCE(service_id, \'\'::text))=(fees, 7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece, 44a3fe78-346a-4252-885b-cd6fac61f59d, 385f7e12-318b-42a6-ae90-68801ea59069, 4d8f044c-2eab-48d1-8cbf-0602747f4aa3, , ) already exists.","hint":null,"message":"dupli')
+7:4c invalid value via server: (400, '{"code":"23514","details":"Failing row contains (98d89cdd-41be-4a5a-ad62-257b5ce1a4ba, fees, MAYBE, 7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece, null, null, null, null, null, null, t, null, null, null, 2026-12-22 06:53:29.042013+00, 2026-12-22 06:53:29.042013+00).","hint":null,"message":"new row for relation \\"licensing_gate_configs\\" violates check constraint \\"licensing_gate_configs_applicability_check\\""}')
+8:5 ok: setting kept after reload

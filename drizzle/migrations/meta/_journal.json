@@ -1380,6 +1380,20 @@
       "when": 1797922840224,
       "tag": "0196_rfi_raise_server_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1797924059272,
+      "tag": "0197_licence_term_history_follows_licence_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1797924731047,
+      "tag": "0198_rejection_in_app_notice",
+      "breakpoints": true
     }
   ]
 }

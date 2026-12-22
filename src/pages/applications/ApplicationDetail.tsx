@@ -1,5 +1,5 @@
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
-import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly, applicationRfiCanRespond, applicationShouldLeaveStaffTab, applicationReviewUnavailableMessage } from '@/lib/applicationViewMode';
+import { applicationCanInitiatePayment, applicationCanLodgeAppeal, applicationCanViewReview, applicationIsClosed, applicationIsReadOnly, applicationRfiCanRespond, applicationShouldLeaveStaffTab, applicationReviewUnavailableMessage } from '@/lib/applicationViewMode';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -79,7 +79,7 @@ import { useFormTemplates } from '@/hooks/useFormTemplates';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CaseThreadsPanel } from '@/components/correspondence/CaseThreadsPanel';
 import { CommunicationTimeline } from '@/components/notifications/CommunicationTimeline';
-import { formatDateTime } from '@/lib/datetime';
+import { formatDateOnly, formatDateTime } from '@/lib/datetime';
 import { ApplicationCaseHeader } from '@/components/applications/ApplicationCaseHeader';
 import { ApplicationWithdrawalPanel } from '@/components/applications/ApplicationWithdrawalPanel';
 import { ApplicationFitAndProperPanel } from '@/components/applications/ApplicationFitAndProperPanel';
@@ -309,7 +309,7 @@ export default function ApplicationDetail() {
         .single();
       if (refreshed) setApp(refreshed as any);
       queryClient.invalidateQueries({ queryKey: ['application', app.id] });
-      queryClient.invalidateQueries({ queryKey: ['application_case', app.id] });
+      queryClient.invalidateQueries({ queryKey: ['application-case', app.id] });
     } catch (e: any) {
       toast.error(e?.message || 'Failed to update sector details');
     } finally {
@@ -342,8 +342,16 @@ export default function ApplicationDetail() {
     }
   }, []);
 
+  const loadedOnceRef = useRef<string | null>(null);
   const loadData = async () => {
     if (!id) return;
+    // The case header and the applicant's allowed actions are separate reads: refresh them with
+    // the record, otherwise a withdrawal, rejection or approval leaves the old stage on screen.
+    if (loadedOnceRef.current === id) {
+      queryClient.invalidateQueries({ queryKey: ['application-case', id] });
+      queryClient.invalidateQueries({ queryKey: ['application-action-states'] });
+    }
+    loadedOnceRef.current = id;
     // Note: do NOT reset workflowChecked to false here. Doing so unmounts
     // <WorkflowPanel/> (and its open dialogs — e.g. signature upload) whenever
     // loadData refetches (window focus after OS file picker, realtime updates).
@@ -901,7 +909,8 @@ export default function ApplicationDetail() {
         />
 
         {isOwner && <LicenseStatusBanner />}
-        {!isInternal && !forceReadOnlyView && applicantActionState && !applicantActionState.can_edit && (
+        {!isInternal && !forceReadOnlyView && applicantActionState && !applicantActionState.can_edit
+          && !applicationIsClosed(app.status) && (
           <p role="alert" className="rounded-md border bg-muted p-4 text-sm">{APPLICATION_LOCKED_MESSAGE}</p>
         )}
         {isOwner && !isInternal && !['approved', 'rejected', 'cancelled', 'withdrawn'].includes(app.status) && (
@@ -920,12 +929,37 @@ export default function ApplicationDetail() {
         <ReinstatedAfterAppealBanner applicationId={app.id} status={app.status} />
 
         {app.status === 'rejected' && (
+          <Card className="border-destructive/40 bg-destructive/5" data-testid="application-rejected-state">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2 text-destructive">
+                <XCircle className="h-4 w-4" />
+                Application Not Approved
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1 text-sm">
+              <p className="text-muted-foreground">
+                The Authority has completed its assessment and this application has not been approved. No licence has been issued.
+              </p>
+              {(app as any).rejected_at && (
+                <p><span className="text-muted-foreground">Decision date: </span>{formatDateOnly((app as any).rejected_at)}</p>
+              )}
+              {(app as any).decision_rationale && (
+                <p className="whitespace-pre-wrap">
+                  <span className="text-muted-foreground">Reasons recorded by the Authority: </span>
+                  {(app as any).decision_rationale}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {app.status === 'rejected' && (
           <LicenseAppealPanel
             applicationId={app.id}
             applicationNumber={app.application_number}
             rejectedAt={(app as any).rejected_at || (app as any).updated_at}
             regulatorId={(app as any).regulator_id ?? null}
-            canLodge={!forceReadOnlyView && isOwner}
+            canLodge={applicationCanLodgeAppeal(searchParams, isOwner)}
           />
         )}
 

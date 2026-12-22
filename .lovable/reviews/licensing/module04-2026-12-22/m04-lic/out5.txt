@@ -1,0 +1,4 @@
+1:P0 institution header: Soufriere Credit Services Ltd | LIC-2026-000175 | Active
+2:P1 web users panel: Active Primary User | Change |  | Mr. Jerome Alcide |  | qa-m04-primary@qa.olras.invalid |  | Primary User |  | Each entity can have only one active Primary User at a time. PPOC and Employee mappings are managed separately. |  | Web Portal Users | Create Secondary User | Full Name	Email	Type	Status	Actions | Mr. Jerome Alcide	qa-m04-primary@qa.olras.invalid	Primary	active	
+3:menu: ['View', 'Edit', 'Deactivate', 'Reset Password', 'Delete']
+5:P2 URL http://localhost:8080/dashboard

@@ -1,3 +1,4 @@
+import { institutionHeaderLicence } from '@/lib/institutionHeaderLicence';
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { licenseeTabFromParam } from '@/lib/licenseeDetailTab';
@@ -92,16 +93,15 @@ export default function LicenseeDetail() {
     setLicensee(licRes.data);
     setHasReinsurance(((reinsRes.data as any[]) || []).length > 0);
 
-    if (licRes.data?.license_id) {
-      const { data: licenseData } = await supabase
-        .from('licenses')
-        .select('id, license_number, status')
-        .eq('id', licRes.data.license_id)
-        .maybeSingle();
-      setLicense(licenseData);
-    } else {
-      setLicense(null);
-    }
+    // An institution may hold several licences over time: show the one in force, not the first issued.
+    const licenceFilter = licRes.data?.license_id
+      ? `holder_id.eq.${id},id.eq.${licRes.data.license_id}`
+      : `holder_id.eq.${id}`;
+    const { data: licenceRows } = await supabase
+      .from('licenses')
+      .select('id, license_number, status, created_at')
+      .or(licenceFilter);
+    setLicense(institutionHeaderLicence((licenceRows as any[]) || []));
     setLoading(false);
   }, [id]);
 

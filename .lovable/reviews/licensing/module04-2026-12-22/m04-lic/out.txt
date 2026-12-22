@@ -1,0 +1,8 @@
+1:COND TAB: tab "Conditions" [selected]
+3:    - heading "License Conditions 0" [level=3]:
+4:      - img
+5:      - text: License Conditions 0
+6:    - button "Add condition":
+7:      - img
+8:      - text: Add condition
+9:    - paragraph: No conditions.

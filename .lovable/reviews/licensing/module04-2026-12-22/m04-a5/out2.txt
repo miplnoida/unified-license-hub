@@ -1,0 +1,10 @@
+4:    - img
+5:    - text: Add Document
+12:    - img
+13:    - text: Add files
+15:    - img
+16:    - text: Upload
+20:    - img
+21:    - text: Back to Forms
+23:    - text: Continue to Review
+24:    - img

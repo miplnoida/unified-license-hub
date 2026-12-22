@@ -1,0 +1,4 @@
+1:V0 before: in-progress notice shown: 1
+2:V1 ok: header refreshed without reload: STAGE | Closed | STATUS | Withdrawn | OWNER | Unassigned | TEAM | — | WAITING ON | — | LAST ACTIVITY | 2026-12-22, 07:35 am | Next required action: No action requir
+3:V2 "cannot be edited" notice on the withdrawn application: 0
+4:V3 applicant reads internal fields of own approved application: 200 [{"decision_rationale":"Officer recommendation accepted; fee verified by Finance; licence approved for QA-B1 Category.","assessment_notes":null,"review_notes":null}]

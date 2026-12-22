@@ -1,0 +1,29 @@
+1:COND DIALOG: - dialog "Add License Condition":
+16:    - img
+17:    - text: Close
+35:    - img
+36:    - text: Close
+39:    asyncio.run(main())
+40:    ~~~~~~~~~~~^^^^^^^^
+42:    return runner.run(main)
+43:           ~~~~~~~~~~^^^^^^
+45:    return self._loop.run_until_complete(task)
+46:           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+48:    return future.result()
+49:           ~~~~~~~~~~~~~^^
+51:    s=red(await page.get_by_role('tabpanel',name='Conditions').aria_snapshot()); print('PANEL:',s[:2500])
+52:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+54:    await self._impl_obj.aria_snapshot(
+55:        boxes=boxes, depth=depth, mode=mode, timeout=to_milliseconds(timeout)
+56:    )
+58:    return await self._frame._channel.send(
+59:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+60:    ...<6 lines>...
+61:    )
+62:    ^
+64:    return await self._connection.wrap_api_call(
+65:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+66:    ...<3 lines>...
+67:    )
+68:    ^
+70:    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None

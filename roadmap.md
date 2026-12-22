@@ -423,8 +423,9 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 
 ## Module 04 — Pre-licensing & new licence, 2026-12-22 (open cases: T04-01-B/C, T04-03-B, T04-04-C, T04-05-A, T04-06-A/B/C, T04-07-A/B/C)
 - [x] T04-01-B/C draft negatives and persistence run on APP-2026-002063 (c.baptiste); fixes: Proceed to Forms needed two clicks (ApplicationEditGate), server accepted duplicate/invalid new applications (0193), technical refusal wording (applicationDraftErrors), AI assessment never started after submission (generate-application-ai-assessment + verify-and-submit), fee prerequisite gave wrong reason (0194).
-- [ ] Owner approved 06:46 UTC: add a settings screen for licence prerequisites (fee / Fit & Proper / conditions applicability per regulator, sector, category) for administrators with settings rights only; needs table privileges for signed-in users (row rules already restrict).
-- [ ] T04-07 AI assessment: analyst decision server rules + server audit, negatives, persistence.
-- [ ] T04-03-B scrutiny/correction negatives; T04-04-C gate before Finance verification; T04-05-A licence + conditions in registry and portal.
-- [ ] T04-06-A/B/C rejection and withdrawal (needs Reject on a QA workflow step), appeal eligibility.
-- [ ] Workbook v10, tracker, report PDF, commit.
+- [x] Owner approved 06:46 UTC: add a settings screen for licence prerequisites (fee / Fit & Proper / conditions applicability per regulator, sector, category) for administrators with settings rights only; needs table privileges for signed-in users (row rules already restrict).
+- [x] T04-07 AI assessment: analyst decision server rules + server audit, negatives, persistence.
+- [x] T04-03-B scrutiny/correction negatives; T04-04-C gate before Finance verification; T04-05-A licence + conditions in registry and portal.
+- [x] T04-06-A/B/C rejection and withdrawal (needs Reject on a QA workflow step), appeal eligibility.
+- [x] Workbook v10, tracker, report PDF, commit.
+- Open after the run: DEF-E3-149 (reviewer remark readable in the applicant's own record; owner 2026-12-22: leave as it is), DEF-E3-150 (minor screen items), APP-2026-002059 AI assessment still pending (pre-fix record).

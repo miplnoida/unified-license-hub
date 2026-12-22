@@ -1,0 +1,18 @@
+1:O1 server: past overall due date: (400, '{"code":"22023","details":null,"hint":null,"message":"RFI_DUE_DATE_PAST: Overall due date cannot be in the past. Select today or a future date."}')
+2:O2 server: past item due date: (400, '{"code":"22023","details":null,"hint":null,"message":"RFI_DUE_DATE_PAST: Item due date cannot be in the past. Select today or a future date."}')
+3:O3 server: request on an approved application: (400, '{"code":"22023","details":null,"hint":null,"message":"RFI_NOT_ALLOWED: Information can be requested only on an application that has been submitted and is still under review."}')
+4:O4 ok: request raised in error closed through the screen
+5:A1 ok: read-only View shows no answer box but points to it
+6:A2 RFI panel: - tabpanel "RFI 1":
+11:    - img
+12:    - text: RFI · 4 minutes ago
+19:    - img
+20:    - text: RFI · 5 minutes ago
+26:A3 blank answer -> toasts: ['Please enter a response'] | still pending: 1
+27:A4 ok: answer submitted; panel: - tabpanel "RFI 1":
+31:    - img
+32:    - text: RFI · 4 minutes ago
+39:    - img
+40:    - text: RFI · 5 minutes ago
+45:A5 server: second answer to the same item: (400, '{"code":"P0001","details":null,"hint":null,"message":"This question has already been answered"}')
+46:A6 ok: answer kept after reload

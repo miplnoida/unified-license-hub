@@ -1,0 +1,15 @@
+1:== licensing_officer@mishainfotech.com Approve
+2:ACTION RESPONSE 200 {"http":200,"success":true,"new_status":"in_progress","action_type":"approve","new_step_id":"0485f889-ca4f-4469-ba1e-61110160b6a1","application_id":"ca58c213-9bf9-4344-bd16-b5b6d2ad7246","instance_paused":null,"application_number":"APP-2026-002069","used_action_config":true}
+3:== licensing_supervisor@mishainfotech.com Reject
+4:J1 Reject clicked with no remarks -> toasts: ['Remarks are required to reject this application.'] | preview opened: 0
+5:ACTION RESPONSE 200 {"http":200,"success":true,"new_status":"rejected","action_type":"reject","new_step_id":"0485f889-ca4f-4469-ba1e-61110160b6a1","application_id":"ca58c213-9bf9-4344-bd16-b5b6d2ad7246","instance_paused":false,"application_number":"APP-2026-002069","used_action_config":true}
+6:J2 another applicant lodges an appeal: (403, '{"code":"42501","details":null,"hint":null,"message":"Permission denied: license_appeals.create"}')
+7:J3 applicant in-app notices: [{"title":"Determination issued | APP-2026-002069","message":"A determination has been issued on application APP-2026-002069: the application has not been approved. Reasons recorded by the Authority: The business plan does not show how the Choiseul office will meet the minimum liquidity requirement; the application is refused. Open the application to read the decision and the period within which an appeal may be lodged."}]
+8:J4 read-only View: lodge button count = 0
+9:J5 refusal card: Application Not Approved |  | The Authority has completed its assessment and this application has not been approved. No licence has been issued. |  | Decision date: 2026-12-22 |  | Reasons recorded by the Authority: The business plan does not show how the Choiseul office will meet the minimum liquidity requirement; the application is refused.
+10:   officer names shown to applicant: False
+11:J6 appeal with no grounds -> toasts: ['Please describe your grounds of appeal in at least 20 characters.'] | dialog open: 1
+12:J7 appeal panel: Appeal this decision | APL-2026-000004 | Pending decision |  | Lodged on |  | 2026-12-22 |  | Hearing date |  | — |  | Your grounds of appeal |  | The liquidity projections on pages 14 to 17 of the business plan were not considered; they show the minimum requirement is met from month one. |  | Appeal history |  | Appeal lodged (APL-2026-000004) |  | 2026-12-22, 07:34 am
+13:J8 second appeal on the same refusal: (400, '{"code":"P0001","details":null,"hint":null,"message":"appeal_already_open_for_application"}')
+14:J9 licence for the rejected application: []
+15:J10 My Appeals: Home | My appeals | My Appeals |  | Appeals you have lodged against licensing decisions, and how they are progressing. |  | Current (2) | History (1) | Applications you can appeal |  | APP-2026-002068 |  | Refused on 2026-12-22 |  | 30 days left — deadline 2027-01-21 |  | View application | Lodge an appeal | APL-2026-000004 | Pending decision | View details |  | Application |  | APP-2026-002069 |  | Lodged |  | 2026-12-22, 07:34 am |  | Hearing |  | — |  | Decided |  | —

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly, applicationRfiCanRespond } from '@/lib/applicationViewMode';
+import { applicationCanInitiatePayment, applicationCanViewReview, applicationCanLodgeAppeal, applicationIsClosed, applicationIsReadOnly, applicationRfiCanRespond } from '@/lib/applicationViewMode';
 
 describe('application View mode', () => {
   it('opens applicant detail links read-only by default', () => {
@@ -49,5 +49,24 @@ describe('Answering an information request', () => {
     expect(applicationRfiCanRespond(new URLSearchParams('tab=rfi'), false, true)).toBe(false);
     expect(applicationRfiCanRespond(new URLSearchParams('tab=rfi'), true, false)).toBe(false);
     expect(applicationRfiCanRespond(new URLSearchParams('tab=rfi'), true, undefined)).toBe(false);
+  });
+});
+
+describe('Closed applications', () => {
+  it.each(['approved', 'rejected', 'withdrawn', 'cancelled', 'Withdrawn'])('%s is closed, so the cannot-edit notice is not repeated', status => {
+    expect(applicationIsClosed(status)).toBe(true);
+  });
+  it.each(['draft', 'submitted', 'in_progress', 'info_requested', null])('%s is still in progress', status => {
+    expect(applicationIsClosed(status)).toBe(false);
+  });
+});
+
+describe('Lodging an appeal against a refusal', () => {
+  it.each(['', 'tab=details'])('is offered to the owner from an ordinary link: %s', query => {
+    expect(applicationCanLodgeAppeal(new URLSearchParams(query), true)).toBe(true);
+  });
+  it('is not offered from an explicit read-only View or to anyone else', () => {
+    expect(applicationCanLodgeAppeal(new URLSearchParams('view=readonly'), true)).toBe(false);
+    expect(applicationCanLodgeAppeal(new URLSearchParams(''), false)).toBe(false);
   });
 });

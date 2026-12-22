@@ -1,0 +1,5 @@
+1:F1 ok: one click on Proceed to Forms opened Required Forms; url http://localhost:8080/applications/new?draft=ca58c213-9bf9-4344-bd16-b5b6d2ad7246&step=forms
+2:F2 ok: form completed
+3:F3 ok: review declaration accepted
+4:F4 ok: offline payment declared
+5:F5 submitted: [{"application_number":"APP-2026-002069","status":"submitted"}]

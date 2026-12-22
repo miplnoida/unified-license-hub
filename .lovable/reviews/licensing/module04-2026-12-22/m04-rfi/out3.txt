@@ -1,0 +1,34 @@
+18:      - /url: /entities/911010eb-9221-4d60-98de-7ea697d8b108
+19:      - text: Soufriere Credit Services Ltd
+20:      - img
+27:    - listitem:
+28:      - img
+29:      - img
+30:      - text: QA-B1 Form 1.0 Submitted
+32:    - img
+33:    - text: Fit & Proper
+42:    - tab "Details" [selected]
+43:    - tab "Submitted Forms"
+44:    - tab "Documents"
+45:    - tab "Payment"
+46:    - tab "Activity"
+47:    - tab "RFI 2"
+48:    - tab "Communications"
+50:    - heading "Submission Acknowledgement" [level=3]:
+51:      - img
+52:      - text: Submission Acknowledgement
+53:    - paragraph: Application Reference
+54:    - paragraph: APP-2026-002063
+55:    - paragraph: Submitted Date & Time
+56:    - paragraph: 2026-12-22, 06:41 am
+57:    - button "Download Submission Acknowledgement":
+58:      - img
+59:      - text: Download Submission Acknowledgement
+60:    - paragraph: This acknowledgement confirms receipt of your submission only. It is not a decision, approval or licence.
+61:    - paragraph: Application Number
+62:    - paragraph: APP-2026-002063
+63:    - paragraph: License
+68:    - img
+69:    - text: RFI · less than a minute ago
+74:    - img
+75:    - text: RFI · 1 minute ago

@@ -1,0 +1,38 @@
+1:P1 list row: APP-2026-002063	Corinne Baptiste	Pre Licensee	QA-B1 Sector	QA-B1 Sub-Sector	QA-B1 Category Edited	—	In Progress	Not yet licensed	 | No SLA | 	 | Total SLA: — | · Elapsed: — | 	2026-12-22, 06:27 am	—	
+2:P2 ok: answers kept after fresh sign-in (Yes / notes / 3)
+3:P3 ok: answers kept after reload
+4:N1 second draft same category (API): (200, '{"id":"e6645f1a-090f-4579-a81e-35349180844f","application_number":"APP-2026-002064","applicant_id":"30ce9f5d-0fd6-4c4b-b4d2-f18582cc2182","license_type":"QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited","status":"draft","current_step_id":null,"workflow_id":null,"submitted_at":null,"approved_at":null,"rejected_at":null,"data":{"sector_id": "44a3fe78-346a-4252-885b-cd6fac61f59d", "category_id": "4d8f044c-2eab-48d1-8cbf-0602747f4aa3", "sub_sector_id": "385f7e12-318b-42a6-ae90-68801ea59069", "registration_id": "c4de1766-b0d8-4603-ae20-231a64ec85e0", "client_request_id": "7b0e1c1e-0000-4000')
+5:N2 unknown category (API): (200, '{"id":"7eb959f6-c973-4475-a022-5e10fa5d00ae","application_number":"APP-2026-002065","applicant_id":"30ce9f5d-0fd6-4c4b-b4d2-f18582cc2182","license_type":"X","status":"draft","current_step_id":null,"workflow_id":null,"submitted_at":null,"approved_at":null,"rejected_at":null,"data":{"sector_id": "44a3fe78-346a-4252-885b-cd6fac61f59d", "category_id": "11111111-1111-4111-8111-111111111111", "sub_sector_id": "385f7e12-318b-42a6-ae90-68801ea59069", "registration_id": "c4de1766-b0d8-4603-ae20-231a64ec85e0", "client_request_id": "7b0e1c1e-0000-4000-8000-000000000002"},"created_at":"2026-12-22T06:34:02')
+6:N3 no classification (API): (200, '{"id":"5d8688a2-5d50-4e35-afe3-03257772bfef","application_number":"APP-2026-002066","applicant_id":"30ce9f5d-0fd6-4c4b-b4d2-f18582cc2182","license_type":"Application","status":"draft","current_step_id":null,"workflow_id":null,"submitted_at":null,"approved_at":null,"rejected_at":null,"data":{"registration_id": "c4de1766-b0d8-4603-ae20-231a64ec85e0", "client_request_id": "7b0e1c1e-0000-4000-8000-000000000003"},"created_at":"2026-12-22T06:34:02.748311+00:00","updated_at":"2026-12-22T06:34:02.748311+00:00","regulator_id":"7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece","search_vector":"\'-002066\':3 \'-2026\':2')
+7:N4 direct status write by owner: (403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.applications TO authenticated;","message":"permission denied for table applications"}')
+8:N5 reclassify to unknown category: (200, '{"code": "INVALID_CATEGORY", "error": "Unknown or inactive category"}')
+9:N6 signed-out create: (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function create_application_draft"}')
+10:N7 signed-out read: (401, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.applications TO anon;","message":"permission denied for table applications"}')
+11:B1 other applicant read: (200, '[]')
+12:B2 other applicant save: (403, '{"code":"42501","details":null,"hint":null,"message":"APPLICATION_EDIT_FORBIDDEN: You do not have permission to edit this application."}')
+13:B3 other applicant cancel: (200, '{"code": "FORBIDDEN", "http": 403, "error": "You cannot cancel this application"}')
+14:B4 other applicant withdraw: (200, '{"code": "FORBIDDEN", "http": 403, "error": "You cannot withdraw this application"}')
+15:B5 other applicant draft URL -> http://localhost:8080/applications/new?draft=e404565d-3814-4ae6-8a8f-f1b09ff955f9
+18:    - list:
+19:      - listitem:
+20:        - link "Home":
+21:          - /url: /dashboard
+22:      - listitem:
+23:        - link "Applications":
+24:          - /url: /applications
+25:      - listitem:
+26:        - link "New application" [disabled]
+28:    - alert: This application has already been submitted or paid for and can no longer be edited or cancelled directly. Please contact the relevant department for assistance.
+29:    - link "View application":
+30:      - /url: /applications/e404565d-3814-4ae6-8a8f-f1b09ff955f9?view=readonly
+31:B6 other applicant detail URL -> http://localhost:8080/applications/e404565d-3814-4ae6-8a8f-f1b09ff955f9
+34:    - list:
+35:      - listitem:
+36:        - link "Home":
+37:          - /url: /dashboard
+38:      - listitem:
+39:        - link "Applications":
+40:          - /url: /applications
+41:      - listitem:
+42:        - link "Application" [disabled]
+44:B7 refusal on screen: You can start a licence application only after your registration has been approved. Please complete your registration, or wait for the decision on it, and then try again.
