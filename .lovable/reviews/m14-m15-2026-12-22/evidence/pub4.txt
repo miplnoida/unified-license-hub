@@ -1,0 +1,29 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in supervisor: http://localhost:8080/dashboard
+publication withdrawn on screen by the QA-B1 Enforcement Supervisor
+PUBLIC[before request]: 0 total · showing 0–0 | payload: {"rows":[],"total":0}
+signed in supervisor2: http://localhost:8080/dashboard
+requester screen: authorise buttons: 0
+requester (also referrer) AUTHORISE: 403 {"code":"42501","details":null,"hint":null,"message":"You do not hold the publication authority required to authorise publication"}
+HTTP 403 /rest/v1/rpc/enforcement_publication_action | {"code":"42501","details":null,"hint":null,"message":"You do not hold the publication authority required to authorise publication"}
+signed in decision: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/communication_timeline | {"code":"42501","details":null,"hint":null,"message":"not authorized for communications of enforcement_action 00000000-0000-4000-8000-0000000014e3"}
+decision maker (Enforcement Supervisor) screen: note: 1 authorise buttons: 0
+decision maker AUTHORISE: 403 {"code":"42501","details":null,"hint":null,"message":"Independent authorisation: the officer who requested publication, referred the case or took the decision cannot authorise its publication"}
+HTTP 403 /rest/v1/rpc/enforcement_publication_action | {"code":"42501","details":null,"hint":null,"message":"Independent authorisation: the officer who requested publication, referred the case or took the decision cannot authorise its publication"}
+signed in readonly: http://localhost:8080/dashboard
+officer without the permission AUTHORISE: 403 {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+HTTP 403 /rest/v1/rpc/enforcement_publication_action | {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+signed in conduct-sup: http://localhost:8080/dashboard
+officer with other authority, no publication permission AUTHORISE: 403 {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+HTTP 403 /rest/v1/rpc/enforcement_publication_action | {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+signed in outofscope: http://localhost:8080/dashboard
+Enforcement Supervisor of another regulator AUTHORISE: 403 {"code":"42501","details":null,"hint":null,"message":"This enforcement case belongs to a regulator outside your scope"}
+HTTP 403 /rest/v1/rpc/enforcement_publication_action | {"code":"42501","details":null,"hint":null,"message":"This enforcement case belongs to a regulator outside your scope"}
+signed in institution-a: http://localhost:8080/dashboard
+institution user AUTHORISE: 403 {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+HTTP 403 /rest/v1/rpc/enforcement_publication_action | {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+PUBLIC[requested, not authorised]: 0 total · showing 0–0 | payload: {"rows":[],"total":0}
+signed in supervisor: http://localhost:8080/dashboard
+independent Enforcement Supervisor authorised on screen; after reload: Published
+PUBLIC[after authorisation]: 1 total · showing 1–1 | payload: {"rows":[{"id":"00000000-0000-4000-8000-0000000014e3","enforcement_type":"monetary_penalty","decision_outcome":"breach_established","decision_at":"2026-12-22T14:29:48.956471+00:00","public_summary":"The Authority found that the institution continued to publish an incorrect fee schedule and imposed a monetary penalty, which has been settled.","licensee_name":"Soufriere Credit Services Ltd"}],"total":1}

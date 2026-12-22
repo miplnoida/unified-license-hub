@@ -1,0 +1,66 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in decision: http://localhost:8080/dashboard
+TOASTS: ['Case moved to closed']
+HEADER: text: ENF-2026-00003 monetary_penalty - heading "Regulated entity" [level=1]: - link "Regulated entity": - text: Regulated entity - text: high priority - text: SLA paused - text: Examination finding Stage Closed Status closed Owner - text: Unassigned Team — Waiting on system Last activity 2026-12-22, 02:34 pm 
+PANEL:
+- tabpanel "Current step":
+  - heading "Current step — Closed" [level=3]
+  - paragraph: The enforcement case is closed.
+  - list:
+    - listitem:
+      - text: Referral
+    - listitem:
+      - text: Assessment
+    - listitem:
+      - text: Notice issued
+    - listitem:
+      - text: Representations
+    - listitem:
+      - text: Decision
+    - listitem:
+      - text: Sanction / directive
+    - listitem:
+      - text: Remediation monitoring
+    - listitem:
+      - text: Appeal
+    - listitem:
+      - text: Closed
+  - paragraph: This case is closed. No further lifecycle actions are available; the record remains for audit and supervisory history.
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in decision: http://localhost:8080/dashboard
+HEADER: text: ENF-2026-00003 monetary_penalty - heading "Regulated entity" [level=1]: - link "Regulated entity": - text: Regulated entity - text: high priority - text: SLA paused - text: Examination finding Stage Closed Status closed Owner - text: Unassigned Team — Waiting on system Last activity 2026-12-22, 02:34 pm 
+PANEL:
+- tabpanel "Sanction & obligations":
+  - heading "Monetary penalty" [level=3]
+  - text: Imposed EC$ 5,000.00 (XCD) Settled EC$ 5,000.00 (XCD) Waived — Outstanding EC$ 0.00 (XCD)
+  - heading "Compliance obligations" [level=3]
+  - table:
+    - rowgroup:
+      - row "Obligation Deadline Status Detail Action":
+        - columnheader "Obligation"
+        - columnheader "Deadline"
+        - columnheader "Status"
+        - columnheader "Detail"
+        - columnheader "Action"
+    - rowgroup:
+      - row "No obligations recorded.":
+        - cell "No obligations recorded."
+  - heading "Penalty settlement record" [level=3]
+  - table:
+    - rowgroup:
+      - row "Date Kind Amount Reference":
+        - columnheader "Date"
+        - columnheader "Kind"
+        - columnheader "Amount"
+        - columnheader "Reference"
+    - rowgroup:
+      - row "2026-12-22 payment EC$ 2,000.00 (XCD) RCPT-2026-0457":
+        - cell "2026-12-22"
+        - cell "payment"
+        - cell "EC$ 2,000.00 (XCD)"
+        - cell "RCPT-2026-0457"
+      - row "2026-12-22 payment EC$ 3,000.00 (XCD) RCPT-2026-0462":
+        - cell "2026-12-22"
+        - cell "payment"
+        - cell "EC$ 3,000.00 (XCD)"
+        - cell "RCPT-2026-0462"

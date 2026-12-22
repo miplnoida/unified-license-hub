@@ -90,3 +90,22 @@ SELECT u, '7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece', '4a3492aa-c0c6-41e8-b4b0-04bae
        'QA-B1 complaints portfolio for certification testing'
   FROM (VALUES ('00000000-0000-4000-8000-000000001406'::uuid), ('00000000-0000-4000-8000-000000001407'::uuid)) v(u)
  WHERE NOT EXISTS (SELECT 1 FROM public.staff_portfolios sp WHERE sp.user_id = v.u);
+
+-- Final acceptance check 2026-12-22: starting records placed directly (test fixtures, this draft only).
+-- A second QA-B1 Enforcement Supervisor (independent publication authoriser) and one for another regulator.
+INSERT INTO public.sec_user_roles (user_id, role_id, status, assigned_by)
+SELECT u, r.id, 'active', '00000000-0000-4000-8000-000000000001'
+FROM (VALUES ('00000000-0000-4000-8000-000000001402'::uuid), ('00000000-0000-4000-8000-000000001404'::uuid)) AS x(u)
+JOIN public.sec_roles r ON r.key = 'enforcement_supervisor'
+ON CONFLICT (user_id, role_id) DO NOTHING;
+-- An enforcement case awaiting its decision (notice issued, representations and evidence review complete).
+INSERT INTO public.enforcement_actions (id, entity_id, case_number, enforcement_type, date_opened, status, stage, severity, description, findings,
+  source_kind, source_reference, referred_by, referred_at, referral_reason, opened_by, legal_basis,
+  notice_issued_at, notice_reference, notice_recipient, notice_dispatch_method, representation_deadline, representations_closed_at,
+  evidence_review_at, evidence_review_note)
+VALUES ('00000000-0000-4000-8000-0000000014e3','00000000-0000-4000-8000-0000000014b1','ENF-2026-00003','monetary_penalty','2026-11-20','response_received','DECISION','high',
+  'Late correction of the published fee schedule after a supervisory finding.','The institution continued to publish an incorrect fee schedule after the remediation date.',
+  'EXAMINATION_FINDING','SF-2026-00003','00000000-0000-4000-8000-000000001403','2026-11-20T10:00:00Z','Remediation action overdue and escalated without correction.','00000000-0000-4000-8000-000000001403','Financial Services Regulations, section on disclosure of fees',
+  '2026-11-25T10:00:00Z','EN-2026-0003','Soufriere Credit Services Ltd','registered post','2026-12-10','2026-12-11T09:00:00Z',
+  '2026-12-15T09:00:00Z','Representations considered; the published schedule remained incorrect on the review date.')
+ON CONFLICT (id) DO NOTHING;

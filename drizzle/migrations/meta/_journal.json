@@ -1961,6 +1961,13 @@
       "when": 1797948691823,
       "tag": "0279_m15_publication_permission_enforcement_supervisor",
       "breakpoints": true
+    },
+    {
+      "idx": 280,
+      "version": "7",
+      "when": 1797950005592,
+      "tag": "0280_m15_publication_regulator_scope",
+      "breakpoints": true
     }
   ]
 }

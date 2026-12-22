@@ -1,0 +1,153 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in decision: http://localhost:8080/dashboard
+TOASTS: ['Recorded on the case']
+HEADER: text: ENF-2026-00003 monetary_penalty - heading "Regulated entity" [level=1]: - link "Regulated entity": - text: Regulated entity - text: high priority - text: On track · 2027-01-21, 02:31 pm - text: Examination finding Stage Remediation monitoring Status active Owner - text: "Unassigned Team — Waiting on entity Last activity 2026-12-22, 02:31 pm Next required action: Lodge appeal" - text: "Before this case can progr
+PANEL:
+Lifecycle decisions
+  - button "Lodge appeal"
+  - button "Close case"
+  - text: Record on this step
+  - button "Record obligation"
+  - button "Review remediation"
+  - button "Record penalty payment"
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in decision: http://localhost:8080/dashboard
+decision close with balance outstanding: 400 {"code":"22023","details":null,"hint":null,"message":"The monetary penalty is not fully settled or waived"}
+HTTP 400 /rest/v1/rpc/enforcement_case_action | {"code":"22023","details":null,"hint":null,"message":"The monetary penalty is not fully settled or waived"}
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in decision: http://localhost:8080/dashboard
+TOASTS: ['Recorded on the case']
+HEADER: text: ENF-2026-00003 monetary_penalty - heading "Regulated entity" [level=1]: - link "Regulated entity": - text: Regulated entity - text: high priority - text: On track · 2027-01-21, 02:31 pm - text: Examination finding Stage Remediation monitoring Status active Owner - text: "Unassigned Team — Waiting on entity Last activity 2026-12-22, 02:31 pm Next required action: Lodge appeal" 
+PANEL:
+Lifecycle decisions
+  - button "Lodge appeal"
+  - button "Close case"
+  - text: Record on this step
+  - button "Record obligation"
+  - button "Review remediation"
+  - button "Record penalty payment"
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in decision: http://localhost:8080/dashboard
+FAILED at http://localhost:8080/enforcement/00000000-0000-4000-8000-0000000014e3
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Market conduct":
+          - /url: /conduct
+      - listitem:
+        - link "Enforcement":
+          - /url: /enforcement
+      - listitem:
+        - link "Enforcement action" [disabled]
+  - link "Enforcement queue":
+    - /url: /enforcement
+    - img
+    - text: Enforcement queue
+  - button "History":
+    - img
+    - text: History
+  - text: ENF-2026-00003 monetary_penalty
+  - heading "Regulated entity" [level=1]:
+    - link "Regulated entity":
+      - /url: /entities/00000000-0000-4000-8000-0000000014b1
+      - text: Regulated entity
+      - img
+  - text: high priority
+  - img
+  - text: On track · 2027-01-21, 02:31 pm
+  - img
+  - text: Examination finding Stage Remediation monitoring Status active Owner
+  - img
+  - text: "Unassigned Team — Waiting on entity Last activity 2026-12-22, 02:31 pm Next required action: Lodge appeal"
+  - tablist:
+    - tab "Current step" [selected]
+    - tab "Case overview"
+    - tab "Notice & representations"
+    - tab "Sanction & obligations"
+    - tab "Appeals"
+    - tab "AI analysis"
+    - tab "History"
+  - tabpanel "Current step":
+    - heading "Current step — Remediation monitoring" [level=3]
+    - paragraph: Obligations, remediation evidence and penalty settlement are monitored.
+    - list:
+      - listitem:
+        - img
+        - text: Referral
+      - listitem:
+        - img
+        - text: Assessment
+      - listitem:
+        - img
+        - text: Notice issued
+      - listitem:
+        - img
+        - text: Representations
+      - listitem:
+        - img
+        - text: Decision
+      - listitem:
+        - img
+        - text: Sanction / directive
+      - listitem:
+        - img
+        - text: Remediation monitoring
+      - listitem:
+        - img
+        - text: Appeal
+      - listitem:
+        - img
+        - text: Closed
+    - text: Lifecycle decisions
+    - button "Lodge appeal"
+    - button "Close case"
+    - text: Record on this step
+    - button "Record obligation"
+    - button "Review remediation"
+    - button "Record penalty payment"
+Traceback (most recent call last):
+  File "/tmp/browser/m1415/enf.py", line 42, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1415/lib.py", line 40, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m1415/enf.py", line 9, in main
+    await page.get_by_role("tab",name=re.compile(tab)).click()
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 11018, in click
+    await self._impl_obj.click(
+    ...<11 lines>...
+    )
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_locator.py", line 174, in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/lovable_playwright_defaults.py", line 1141, in action
+    return await original(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 598, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+Call log:
+  - waiting for get_by_role("tab", name=re.compile(r"Obligations"))
+
