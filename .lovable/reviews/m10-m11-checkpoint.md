@@ -150,3 +150,110 @@ Further observations: prudential analyst with cross-domain view receives the AML
 - T10-01-A still Partial: after resubmission no Equity to Assets value is recorded for the new version (only v1 reported figures, 135,000,000 / 1,125,000,000, expected 12.00). Next: check whether version 2 carries reported values and why the calculation did not run on resubmission, then accept as rs and compare.
 - Workbook v8 and report still describe the earlier state of DEF-M10-16 (submit step did not open); that part is now fixed, the missing ratio is the open point.
 - Not started: DEF-M11-08 decision, methodology with facts and a materiality rule (T11-01-A/C, T11-02-A, T11-03-A/C).
+
+# Final closure run - 2026-12-22 (start 05:23 UTC, limit 120 min, new isolated draft)
+## Readiness (05:23-05:30)
+- This draft's data was empty. Restored without recreating: set-up pack 04, prudential/PFMI rows of 05, saved fixtures 01-09 (20 institutions, 91 filings, 15 QA staff with the same ids), return form versions and fields from pack 02 (53 published). New fixture 10 (return approver role for rs and ps2; default "Applicant" role removed from invented staff). Nothing added to db/seed.sql.
+- App's latest structure change is 0179; new changes start at 0180.
+## T10-01-A PASS (05:30-05:40)
+- Cause confirmed: the calculation pipeline was sound; no screen could link a return form field to a measure, so no portal-entered figure ever reached a formula, and the fixture return had no forms, so a corrected version carried no figures. Fix 0180: governed link between a published return form field and a reported measure + "Collected from return form" on the measure dialog.
+- Administrator linked Total Equity and Total Assets to the International Banks - Balance Sheet form, created EQUITY_ASSETS_RATIO = (TOTAL_EQUITY / TOTAL_ASSETS) * 100 (from 2026-01-01), assigned the form to the capital return.
+- inst1 filed FIL-2026-000010 (Windward, 2026-Q4): 135,000,000 / 1,125,000,000 -> 12.00 (unbalanced balance sheet refused first; liabilities 990,000,000 entered). rs requested correction; inst1 resubmitted 140,000,000 / 1,120,000,000 -> 12.50; rs approved level 1, ps2 approved level 2 -> Accepted.
+- Verified: v1 Superseded keeps 12.00, v2 Accepted 12.50; rule version 1 and resolved inputs stored with each value; pa1 after reload sees the same; institution view locked; second submit refused; 0 duplicate values; link refused for inst1/ro/pa1 (403), signed-out (401), calculated measure, unknown field, second field for the same measure.
+- Notes: a returns supervisor without form-management view sees no return forms in the pickers (administrator did the set-up); a form assigned today is not pinned to periods that ended earlier (no start-date field on the assignment; 2026-Q3 draft FIL-2026-000009 has no forms); a corrected version starts with blank answers.
+
+# AML/CFT closure run (five cases) - 2026-12-22, started 05:58 UTC, stopped at the 90-minute limit
+Result: no case status changed. AML/CFT stays 19 PASS / 5 Partial (T11-01-A, T11-01-C, T11-02-A, T11-03-A, T11-03-C); Prudential 21/21. Total 40/45.
+
+## Found at the start
+- This draft holds none of yesterday's AML/CFT records (0 assessments, 0 applicability records, 0 programme packages, 0 package bindings). Everything below was built through the screens with the existing QA accounts.
+
+## Done on screen (browser evidence in /tmp/browser/m1011, scripts a1-f1)
+- Programme package FSRA-AML-PROG-2027 1.0: created by amlcfg, maker approval refused by the server (403), approved and activated by amlhead.
+- Policy package FSRA-AML-CFT-POLICY 1.1: bound to AML-CFT-RBA 1.0, its scoring set-up v1 and the programme package; submitted by amlcfg (Approve disabled for the maker), approved and activated by amlhead; 1.0 Superseded.
+- Applicability: officer refused without a record; amlsup recorded Sandy Point Merchant Bank Limited as applicable.
+- Baseline assessment SUP-AML_CFT-2026-00001 (id 69308f4e-3ba0-44f7-b79e-aa22a0bf6235) created by amloff. The dialog showed: "Approved policy package FSRA-AML-CFT-POLICY 1.1 governs this assessment with methodology AML-CFT-RBA v1.0." (consistent side of DEF-M11-08).
+- Methodology AML-CFT-RBA 2.0 (id in r_m20.txt) created with the new "New version" action; two facts defined on screen (CROSS_BORDER_TRANSFER_SHARE percentage, sources RETURN/FORM; HIGH_RISK_CUSTOMER_COUNT integer, sources RETURN/MANUAL).
+- Scoring set-up for 2.0: "Copy from previous version" carried 26 weights, 9 bands, 20 matrix cells, 4 response scores; materiality rule GEO_CROSS_BORDER_MATERIALITY (Geographic Risk material when the share is at least 5%, otherwise left out) and a fact transformation rule added; submitted by amlcfg, approved and published by amlhead (config 567dcf3d-1acd-4e1a-9537-e007ad9c7367 ACTIVE).
+
+## Fixed
+- 0183: activation of a methodology version needs a current approval by someone other than its author and submitter (server refuses otherwise; reason required); "Activate" and "New version" actions added to the methodology header.
+- Materiality editor could not author a rule that decides whether a risk factor is material (no factor, no not-material outcome) and offered two choices the server refuses; now it can, and offers only accepted values.
+- Fact transformation editor offered direction, missing-value and data-type values the server refuses, so no rule could be saved; corrected.
+
+## Blocked (parked under the 10-minute rule) - DEF-M11-09
+- AML-CFT-RBA 2.0 cannot be submitted for review: the content inherited from 1.0 fails four structural checks (control weights do not total 100; 6 dimensions without a question; 2 duplicate question codes; 41 questions without a response meaning profile). Version 1.0 was activated before these checks existed.
+- Therefore not done: independent approval and activation of 2.0, the direct-call refusal tests for activation, before/after comparison across activation (baseline hashes saved in snap_before.txt), the mismatch refusal on screen, fact configuration and source binding components, package 1.2, the second assessment (materiality, facts with sources).
+
+## Not changed - supervisory action access overlap
+- Institution users read actions two ways: the table rule (0165) and the scoped list (0175). The table rule also exposes fields the scoped list hides (completion notes, waiver reason, assignee) and cancelled, monitoring and enforcement-referral actions.
+- Removing the institution part of the table rule would break response and event history, because their read rules look the action up through that same table rule (par_read, pae_read). Fix needed in one change: point par_read and pae_read at is_prudential_action_entity_user, then make prudential_actions_read staff-only. This draft has 0 supervisory actions, so the institution journey must be run again after the change. Nothing was changed.
+
+## Exact continuation point
+1. Decide how AML-CFT-RBA 2.0 becomes valid: correct the four inherited faults in the studio (create one response meaning profile and attach it to the 41 questions; retire or populate the 6 empty dimensions; rename the 2 duplicate codes; set control weights to total 100), or use a smaller methodology.
+2. Then run f1_meth.py (submit, refusals, approval by amlhead, activation by amlcfg, before/after hashes, mismatch on screen).
+3. Author and approve FACT_CONFIG and SOURCE_BINDING components; package 1.2 (new version of df8d1d5a-0d62-43e4-a989-077f657f49dd) bound to 2.0, its scoring set-up, the programme package and both components; approve and activate.
+4. Second assessment for Sandy Point: record the two facts with sources, show Geographic Risk left out below 5% and brought back at 5% or more, refusals, reload as amlsup.
+5. Supervisory action overlap as described above, with the institution journey.
+6. Baseline assessment has no answers or approved score; an approved, published assessment under 1.0 is still needed to prove approved scores are untouched by activation.
+
+# Certification-methodology run - 2026-12-22, 06:17-06:45 UTC (stopped at the user's credit check-in; nothing accepted or published)
+Proposed result, pending the three open points below: T11-01-A PASS, T11-01-C PASS, T11-03-C PASS; T11-02-A and T11-03-A Partial. Prudential 21/21, AML/CFT 22/24 (43 of 45). Workbook, 45-case report and tracker rows NOT yet reissued.
+
+## Cause of the four validation failures (DEF-M11-09)
+- AML-CFT-RBA 2.0 is identical to 1.0 on all four checks (control weights 117, 6 factors without a question, 2 duplicate codes, 41 questions without a response meaning): the source is incomplete, the checks are right, nothing was weakened. Still open against the larger methodology.
+- Separate copy defects found and fixed: 0186 "New version" dropped fact definitions, question-fact links, question rules and parameters (v12 kept 1 of 8 facts, v13 none); 0187 "Copy from previous version" dropped the score bands of fact rules. Shown on screen: v15 carries the fact from v14. Versions 12 and 13 were created before the fix and keep their reduced fact lists.
+
+## Supervisory-action access (0184, 0185) - done
+- Full action record: staff only. Response history: staff, or the institution for actions in its own list. Event log: staff, or the institution's own entries. Institution can respond only to listed actions (found during the test: it could respond to an internal monitoring action by direct request).
+- Test records SA-M1011-001..004 (fixture 11, outside db/seed.sql). inst1 (Windward): list shows only 001; 002 cancelled, 003 internal monitoring and 004 other institution absent from list and by direct request; no completion notes, cancellation reason or assignee reachable; response with evidence file submitted on screen, history shown after reload. Staff see all four. Read-only staff and signed-out see none.
+- Not rerun: the regulator's review of the response. Leftover: one test response on SA-M1011-003 (table is append-only).
+
+## AML/CFT chain on AML_TECH_CERT_METHOD (all on screen, QA accounts)
+- v12 (from v11): author amlcfg, approved amlhead, activated; maker approval/activation, officer, read-only and signed-out refused by the server; v11 superseded and still opens.
+- Details editor gained "Applies to sector"; v13 set to Merchant Bank, approved by amlhead, activated; scoring set-ups for v12/v13/v14/v15 copied, approved and published by amlhead.
+- Consistency (DEF-M11-08): package 1.2 with a scoring set-up of another version was refused at approval (CALCULATION_METHODOLOGY_MISMATCH; still in Review). With package 1.1 active and v13 applicable, the new-assessment dialog showed the mismatch and Continue was disabled; again after v15 with package 1.4. Packages 1.3, 1.4, 1.5, 1.6 each approved and activated by amlhead, then "governs this assessment" shown.
+- SUP-AML_CFT-2026-00002 (v13): answered, not calculable (factor C has no mandatory question), left in draft.
+- v14 = v13 + fact CROSS_BORDER_TRANSFER_SHARE (expects RETURN, FORM) + materiality rule (factor C material at 5% or more, otherwise left out, missing waits) + fact scoring bands.
+- SUP-AML_CFT-2026-00003 (v14, package 1.4): fact missing -> "Information pending"; 8% -> Material, included (result withheld); 3% with source reference -> Not material, excluded from the calculation -> CALCULATED, residual HIGH. Reviewer amlsup saw the same fact and source. Approved and published by amlsup (maker, read-only, config officer, signed-out refused): HIGH, lineage shows round 1, run 3, methodology 14, facts 1.
+- History: v15 created, approved by amlhead, activated. Hashes of the policy snapshot, 3 calculation runs, approval decision, publication, fact, 4 responses, 4 ratings, review round, assessment row, risk of record and v14 content identical before and after; only the v14 status label changed to SUPERSEDED. Screen still shows v14 and HIGH.
+- Source binding FSRA-AML-FACT-SOURCES 1.0 (fact -> Return, "Quarterly AML/CFT return, schedule 3 (transfers)"): authored by amlcfg (no Approve offered to the maker), approved and activated by amlhead, bound in package 1.6. SUP-AML_CFT-2026-00005 (id in r_a5.txt) shows it under Governing configuration and the entry form now offers only "Regulatory return".
+
+## Open points (exact continuation)
+1. T11-03-A: on SUP-AML_CFT-2026-00005 the entry form changed to a source list, so u4_pkg16.py stopped at the first refusal test. Next: adapt the helper (combobox instead of textbox), then test no source reference -> refused or not, valid reference -> saved with the binding kept. Without a bound source binding a fact with no source reference is accepted, shown as "Ready to submit" and SUP-AML_CFT-2026-00004 was submitted that way (DEF-M11-11 candidate; decide whether a source reference must always be required). No registered document was linked as evidence in this draft; no fact-configuration component was authored.
+2. T11-02-A: materiality decides the factor and the rating, but the question list still shows the excluded factor's question as "Included Core". Decide whether that meets "relevant questions only" or the plan must mark it out of scope.
+3. DEF-M11-10: the header button "Submit for supervisory review" uses the older route and opens no review round, so the assessment cannot be approved until it is returned and resubmitted from Review & decision. Not fixed.
+4. Close-out not done: rule tests for 0184-0187 and the sector field, verification script, workbook reissue, 45-case report, tracker rows, AGENTS note for 0184-0187.
+5. Leftovers: SUP-AML_CFT-2026-00001/00002 drafts, 00004 submitted without a fact source, 00005 draft; package 1.2 in Review; AML-CFT-RBA 2.0 draft.
+
+# Final closure run - 2026-12-22, 06:50-07:10 UTC (nothing accepted or published)
+Result: T11-02-A PASS, T11-03-A PASS. Prudential 21/21, AML/CFT 24/24 (45 of 45), on screen with QA accounts on SUP-AML_CFT-2026-00005 (methodology 15, package 1.6, source binding FSRA-AML-FACT-SOURCES 1.0). Browser scripts and output: `.lovable/reviews/m10-m11/browser-2026-12-22c/`.
+
+## T11-02-A (0188)
+- Cause: question scope read the stored plan only; the materiality outcome reached the calculation but not the question list, the mandatory-question check or the required-fact check.
+- Fix: scope state is derived. A question whose risk factor the pinned scoring set-up leaves out (not material with "leave out", or not applicable) is Not Applicable: not mandatory, not answerable (direct call refused 403), no evidence, not scored. Stored plan rows and answers are never rewritten.
+- Screen: 8% -> AML-TC-IR-03 Included Core, answered "Partially"; 3% -> Not Applicable after reload, answer kept (same timestamp), readiness complete with 3 mandatory questions, calculation CALCULATED with factor C "Excluded (not in denominator)"; 8% again -> Included Core with the earlier answer; 3% final. Reviewer amlsup sees the same.
+- A question belongs to one risk factor in this data model, so "shared with an applicable factor" is covered by the rule (only the excluded factor's own questions change) but had no separate record to exercise.
+
+## T11-03-A (0189)
+- Cause: fact entry required only a source kind; reference, version and evidence were optional and readiness only warned.
+- Fix: AML/CFT sourced fact needs source reference (must start with the approved binding's reference where one is bound), source version, and an evidence record of the same assessment and institution; manual entry only where the approved configuration lists it, with a reason of 10+ characters; officer, time, basis stored. Incomplete provenance now blocks submission. New fields on the fact: source_version, evidence_id.
+- Refused (direct, as amloff): manual source 400; no reference 400; wrong reference 400; no version 400; no evidence 400; unknown evidence 400; read-only 403; officer who is not the case owner 403; signed out 401. On screen: no reference and no evidence each shown in the dialog.
+- Another institution's record (Windward return) as evidence: refused on screen and directly (403). The fact-level "evidence of another institution" branch had no existing record to exercise (no other institution has an AML/CFT assessment here); unknown evidence id refused.
+- Linked on screen: Sandy Point's accepted return CV2-E06-2025-Q4 as evidence, then the fact (8%, later 3%) with reference "Quarterly AML/CFT return, schedule 3 (transfers), 2027-Q4", version, evidence; same after reload and for amlsup; lineage shows Facts 1, Evidence 1.
+- Not exercised: a permitted manual fact (no fact in the approved configuration allows manual entry). Evidence shows by record id in the fact line (title not set at linking).
+
+## DEF-M11-10 fixed (0190 + header button)
+- Header "Submit for supervisory review" now calls the governed submission; the older route delegates to it for AML/CFT. Screen: header submit -> round 1 opened, run bound; maker's approval refused 403; amlsup approved and published HIGH; status approved, no return-and-resubmit.
+
+## Supervisory action
+- ps1 reviewed and accepted the response on SA-M1011-001 on screen (read-only, AML officer, institution user refused; signed out 401). Found: once closed, the institution's page showed only the title. Fixed: closed actions show the institution's response history and the regulator's review. inst1 sees its response (1 document), "Regulator review - Accepted"; can open its evidence document; 002/003/004 absent on screen and by direct request; no internal notes.
+
+## Checks
+- 84 tests in 5 files pass (m10m11RulesMigration 19, question plan 18, evidence/facts readiness 20, methodology admin 25, policies 2); verify-m10-m11-rules.sql passes incl. new check 5; build OK 07:04:20Z.
+
+## MERGE BLOCKER - numbering
+- The app now has structure changes 0180-0192 (added after this draft was created; this draft branched at 0179). This draft holds its own 0180-0190. Before acceptance the draft must be updated from the app and its eleven structure changes renumbered after the app's newest. Nothing was renamed or overwritten here.
+
+## Left as is
+- DEF-M11-09 (AML-CFT-RBA 2.0 content, 41 questions) open by instruction. SUP-AML_CFT-2026-00004 was submitted earlier with a fact lacking a source and now cannot be approved until returned and corrected. Drafts 00001/00002, package 1.2 in Review, test response on SA-M1011-003 remain. Refusal text for an out-of-scope answer reads "not applicables" (older wording fault).

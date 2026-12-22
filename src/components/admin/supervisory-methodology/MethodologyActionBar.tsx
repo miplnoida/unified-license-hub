@@ -5,10 +5,13 @@
  * no role name, no `is_super_admin` shortcut, no status inference in the
  * browser. A refused action stays visible but disabled with the server's own
  * business reason, so an officer learns why rather than losing the control.
- * Operational activation is deliberately absent from this wave.
+ * Activation and a new version are offered only when the server allows them;
+ * the server itself refuses activation without an independent approval.
  */
 import { useState } from 'react';
-import { CheckCircle2, Building2, RotateCcw, Send } from 'lucide-react';
+import { CheckCircle2, Building2, CopyPlus, Power, RotateCcw, Send } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -22,6 +25,7 @@ import { toast } from '@/hooks/use-toast';
 import {
   useAdoptMethodologyReference,
   useMethodologyLifecycleTransition,
+  useMethodologyNewVersion,
   useSupervisoryMethodologyValidation,
   useSupervisoryMethodologyAdoptionTargets,
   type MethodologyCapabilities,
@@ -75,7 +79,10 @@ export function MethodologyActionBar({
   capabilities?: MethodologyCapabilities;
   isLoading: boolean;
 }) {
-  const [dialog, setDialog] = useState<null | 'adopt' | 'review' | 'draft' | 'approve'>(null);
+  const [dialog, setDialog] = useState<null | 'adopt' | 'review' | 'draft' | 'approve' | 'activate' | 'version'>(null);
+  const [newVersion, setNewVersion] = useState('');
+  const navigate = useNavigate();
+  const createVersion = useMethodologyNewVersion();
   const [rationale, setRationale] = useState('');
   const [regulatorId, setRegulatorId] = useState<string>('');
 
@@ -83,7 +90,18 @@ export function MethodologyActionBar({
   const adopt = useAdoptMethodologyReference();
   const lifecycle = useMethodologyLifecycleTransition();
 
-  const close = () => { setDialog(null); setRationale(''); setRegulatorId(''); };
+  const close = () => { setDialog(null); setRationale(''); setRegulatorId(''); setNewVersion(''); };
+
+  const submitNewVersion = async () => {
+    try {
+      const id = await createVersion.mutateAsync({ methodologyId: methodology.id, newVersion: newVersion.trim(), rationale });
+      toast({ title: 'New draft version created', description: `Version ${newVersion.trim()} is a draft. This version is unchanged.` });
+      close();
+      if (id) navigate(`/admin/supervisory-methodology/${id}`);
+    } catch (e) {
+      toast({ title: 'New version refused', description: errorMessage(e), variant: 'destructive' });
+    }
+  };
 
   const submitAdopt = async () => {
     try {
@@ -95,7 +113,7 @@ export function MethodologyActionBar({
     }
   };
 
-  const submitLifecycle = async (to: 'REVIEW' | 'DRAFT' | 'APPROVED', successTitle: string) => {
+  const submitLifecycle = async (to: 'REVIEW' | 'DRAFT' | 'APPROVED' | 'ACTIVE', successTitle: string) => {
     try {
       await lifecycle.mutateAsync({ methodologyId: methodology.id, toStatus: to, rationale });
       toast({ title: successTitle });
@@ -162,6 +180,18 @@ export function MethodologyActionBar({
           label="Approve Methodology"
           icon={<CheckCircle2 className="h-4 w-4" />}
           onClick={() => setDialog('approve')}
+        />
+        <GuardedAction
+          capability={capabilities?.can_activate}
+          label="Activate"
+          icon={<Power className="h-4 w-4" />}
+          onClick={() => setDialog('activate')}
+        />
+        <GuardedAction
+          capability={capabilities?.can_create_version}
+          label="New version"
+          icon={<CopyPlus className="h-4 w-4" />}
+          onClick={() => setDialog('version')}
         />
       </div>
 
@@ -320,6 +350,57 @@ export function MethodologyActionBar({
             <Button disabled={rationale.trim().length < 10 || lifecycle.isPending}
               onClick={() => submitLifecycle('APPROVED', 'Methodology approved')}>
               {lifecycle.isPending ? 'Recording…' : 'Record approval'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={dialog === 'activate'} onOpenChange={(o) => (o ? null : close())}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Activate methodology version</DialogTitle>
+            <DialogDescription>
+              This version becomes the one applied to new assessments. The version in force until now is marked
+              superseded and stays readable; assessments already created keep the version they were created with.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="activate-rationale">Reason for activation</Label>
+            <Textarea id="activate-rationale" rows={3} value={rationale} onChange={(e) => setRationale(e.target.value)} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={close}>Cancel</Button>
+            <Button disabled={rationale.trim().length < 10 || lifecycle.isPending}
+              onClick={() => submitLifecycle('ACTIVE', 'Methodology version activated')}>
+              {lifecycle.isPending ? 'Activating…' : 'Activate version'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={dialog === 'version'} onOpenChange={(o) => (o ? null : close())}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Start a new version</DialogTitle>
+            <DialogDescription>
+              A draft copy of {methodology.code} {methodology.version} is created with its dimensions and questions.
+              This version is not changed.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="new-version-number">New version number</Label>
+              <Input id="new-version-number" value={newVersion} onChange={(e) => setNewVersion(e.target.value)} placeholder="e.g. 2.0" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="new-version-rationale">Reason for the new version</Label>
+              <Textarea id="new-version-rationale" rows={3} value={rationale} onChange={(e) => setRationale(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={close}>Cancel</Button>
+            <Button disabled={!newVersion.trim() || rationale.trim().length < 10 || createVersion.isPending} onClick={submitNewVersion}>
+              {createVersion.isPending ? 'Creating…' : 'Create draft version'}
             </Button>
           </DialogFooter>
         </DialogContent>

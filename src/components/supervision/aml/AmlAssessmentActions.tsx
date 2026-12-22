@@ -30,6 +30,7 @@ import {
   useTransitionAmlAssessment,
 } from '@/hooks/useAmlLifecycle';
 import { useCan } from '@/hooks/useCan';
+import { useSubmitAssessmentForReview } from '@/hooks/useAmlAssessmentReview';
 import { useAssessmentReadiness } from '@/hooks/useAssessmentEvidenceBasis';
 import type { AssessmentReadiness } from '@/lib/amlAssessmentReadiness';
 
@@ -77,6 +78,8 @@ export function AmlAssessmentActions({
   const [attentionTarget, setAttentionTarget] = useState<string | null>(null);
 
   const transition = useTransitionAmlAssessment();
+  // Submission always uses the governed review submission, so a review round is opened.
+  const submitForReview = useSubmitAssessmentForReview();
   const openAttention = useOpenAmlAttention();
   const confirmPriority = useConfirmAmlAttentionPriority();
   const openPlan = useOpenAmlPlan();
@@ -275,7 +278,7 @@ export function AmlAssessmentActions({
         fields={[{ name: 'rationale', label: 'Submission note', kind: 'textarea', required: true }]}
         submitLabel="Submit"
         onSubmit={async (v) =>
-          transition.mutateAsync({ assessmentId, toStatus: 'submitted', rationale: v.rationale })
+          submitForReview.mutateAsync({ assessmentId, rationale: v.rationale })
         }
         onDone={() => done('Assessment submitted for supervisory review.')}
       />

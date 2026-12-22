@@ -1,0 +1,14 @@
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Supervisory actions" [disabled]
+  - heading "Supervisory Actions" [level=1]
+  - paragraph: Remediation actions issued by your regulator. Submit your response and evidence before the due date.
+  - heading "Outstanding (0)" [level=3]
+  - paragraph: No outstanding supervisory actions.
+  - heading "Closed (1)" [level=3]
+  - text: SA-M1011-001Strengthen liquidity contingency funding plan completed Responses on SA-M1011-001 (2) Your response - received 2026-12-22, 06:22 am The board approved the revised contingency funding plan on 2026-12-18; the plan and stress assumptions are attached. 1 supporting document(s) attached Regulator review - Accepted 2026-12-22, 07:01 am Board-approved contingency funding plan reviewed; stress assumptions are adequate and the action is completed.

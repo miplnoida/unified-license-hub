@@ -22,6 +22,7 @@ import { Info, Loader2, Plus } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { useRegulatoryMetrics, useMetricCalculationRules, useWaveCMutations } from '@/hooks/useWaveC';
 import { useDataDomainOptions } from '@/hooks/useWaveCConfig';
+import { MetricFieldLinks } from './MetricFieldLinks';
 
 const NONE = 'none';
 const DATA_TYPES = ['NUMERIC', 'PERCENTAGE', 'CURRENCY', 'TEXT', 'BOOLEAN', 'DATE'];
@@ -246,6 +247,7 @@ export function RegulatoryMetricsPanel({ canWrite }: { canWrite: boolean }) {
                 <Textarea rows={2} value={form.calculation_strategy} onChange={(e) => setForm({ ...form, calculation_strategy: e.target.value })} placeholder="Free-text note on the calculation approach" />
               </div>
             )}
+            {form.id && !form.is_calculated && <MetricFieldLinks metricId={form.id} />}
             <Alert>
               <Info className="h-4 w-4" />
               <AlertDescription>

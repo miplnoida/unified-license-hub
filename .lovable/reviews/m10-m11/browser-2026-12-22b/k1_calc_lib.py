@@ -1,0 +1,22 @@
+from lib import *
+async def finish(page,ver,materiality):
+    await page.get_by_role("tab",name="Parameters").click()
+    await page.get_by_role("tabpanel").locator("input[type=date]").first.fill("2026-12-22")
+    await page.get_by_role("button",name="Save parameters").click()
+    await page.locator("#calc-rationale").fill(f"Scoring set-up for version {ver} carried from the previous version"+(" with one materiality rule." if materiality else "."))
+    await page.get_by_role("button",name="Check completeness").click()
+    await page.get_by_role("button",name="Submit for approval").click()
+    await expect(page.locator("#calc-rationale")).to_have_count(0,timeout=20000)
+    print("calc config submitted for",ver)
+async def approve(page,ver):
+    await page.goto(BASE+"/admin/supervisory-calculation/approvals",wait_until="domcontentloaded")
+    await expect(page.get_by_role("row").filter(has_text="Review").first).to_be_visible()
+    print("ROWS",[r.replace("\n"," | ")[:160] for r in await page.get_by_role("row").all_inner_texts()])
+    await page.get_by_role("row").filter(has_text=re.compile(r"CERT")).get_by_role("button",name="Review").first.click()
+    await page.locator("#approval-rationale").fill("Reviewed independently of the author: carried values equal the previous version; the rule is complete.")
+    await page.get_by_role("button",name="Approve",exact=True).click()
+    await expect(page.get_by_role("button",name="Publish")).to_be_visible(timeout=20000)
+    await page.locator("#approval-rationale").fill(f"Published as the scoring set-up of methodology version {ver}.")
+    await page.get_by_role("button",name="Publish").click()
+    await expect(page.get_by_role("button",name="Publish")).to_have_count(0,timeout=20000)
+    print("calc config published for",ver)

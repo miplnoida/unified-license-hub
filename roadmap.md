@@ -1,3 +1,35 @@
+## M10-M11 final closure (2026-12-22, 06:50 UTC) - 45/45
+- [x] T11-02-A (0201), T11-03-A (0202), DEF-M11-10 (0203), regulator review of SA-M1011-001, tests, tracker, workbook v10, report
+- [x] Updated from main 604f85ed5671; draft changes renumbered 0193–0203; legacy correction protection 0204 and skipped-main restoration 0205 verified.
+- [ ] DEF-M11-09 larger methodology content (not in scope by instruction)
+
+## M10-M11 closure - certification-methodology run (2026-12-22, parked at credit check-in)
+- [x] Cause of the four validation failures; copy defects fixed (0199, 0200)
+- [x] Supervisory-action access (0197, 0198) verified with an institution account
+- [x] Methodology versioning, independent approval, activation, mismatch refusal, history unchanged (on screen)
+- [x] T11-03-A: finish source-reference tests on SUP-AML_CFT-2026-00005 (entry form now a source list)
+- [x] T11-02-A: owner decision on the question list for an excluded factor
+- [x] DEF-M11-10 header submit button opens no review round
+- [x] Rule tests for 0197-0200, workbook, 45-case report, tracker rows
+
+## AML/CFT final closure (five cases) — 2026-12-22, started 05:58 UTC, max 90 min
+- [x] Scoring "Copy from previous version" checked on screen; policy-basis consistent case seen; refusal case NOT reached (blocked by DEF-M11-09)
+- [x] Methodology New version / Activate added; server rule 0196 in place (rule test only; browser activation blocked by DEF-M11-09)
+- [ ] DEF-M11-09: AML-CFT-RBA 2.0 fails four inherited structural checks, cannot be submitted - needs owner direction (fix content in studio or use another methodology)
+- [ ] One shared version (facts, materiality rule and published scoring done; approval, activation, package 1.2 open): materiality rule, structured facts, source mappings; approve, activate, scoring copy, package
+- [ ] History untouched by activation (pinned versions, fingerprints, runs, approved ratings, risk of record compared before/after)
+- [ ] T11-01-A/C, T11-02-A, T11-03-A/C on one connected assessment
+- [ ] Supervisory actions (not changed; response/event read rules must move to the scoped check first, then retest with a new action): unissued actions and internal notes not exposed to institution users
+- [x] Tests, checkpoint, tracker, save (workbook unchanged: no case status changed)
+
+# Modules 10-11 final closure — 2026-12-22 (start 05:25 UTC, limit 120 min, this draft only)
+- [ ] 1 Readiness: apply saved fixtures (outside db/seed.sql), sign-ins, numbering check against the app.
+- [ ] 2 T10-01-A: ratio on submitted and corrected return through the existing pipeline (expected 12.00).
+- [ ] 3 DEF-M11-08: one server rule for methodology, policy package, calculation configuration and pinned basis.
+- [ ] 4 One AML/CFT configuration cycle and connected journey: T11-01-A/C, T11-02-A, T11-03-A/C.
+- [ ] 5 0165/0175 overlap: one mechanism for institutions' supervisory actions; response, history, evidence keep working.
+- [ ] 6 Closure: tests, rule verification, build, checkpoint, tracker, workbook, 45-case report, commit. No accept/publish.
+
 # Modules 06–07 — close five Partial cases, 2026-12-22
 - [x] Address and key-person change services and the Fit & Proper request gap reproduced in QA-B1, fixed (changes 0180–0192) and retested in the browser.
 - [x] T06-03-A/C, T06-04-A/C, T07-05-C now PASS; Module 06 24/24, Module 07 21/21; workbook v9 and tracker updated. DEF-E3-131 closed.
@@ -429,3 +461,9 @@ Work for EV-E4-39 runs in the draft "QA Certification EV-E4-39 (resume)" (drft_0
 - [x] T04-06-A/B/C rejection and withdrawal (needs Reject on a QA workflow step), appeal eligibility.
 - [x] Workbook v10, tracker, report PDF, commit.
 - Open after the run: DEF-E3-149 (reviewer remark readable in the applicant's own record; owner 2026-12-22: leave as it is), DEF-E3-150 (minor screen items), APP-2026-002059 AI assessment still pending (pre-fix record).
+
+## Modules 10–11 refresh reconciliation — 2026-12-22 07:42 UTC
+- [x] Restore all draft-only work using the draft reconciliation tool; preserve both tracker/roadmap sections.
+- [x] Preserve app migrations 0000–0198 byte-exact; relocate draft changes to 0199–0211 and reconcile journal timestamps/snapshot links.
+- [x] Check recent main/draft SQL and frontend overlaps; no conflicting definitions or shared frontend edits.
+- [ ] Latest journal replay confirmation is pending the platform; database newest applied timestamp remains 1797923824564. No acceptance or publication.

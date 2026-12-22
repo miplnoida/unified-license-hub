@@ -34,6 +34,8 @@ export interface QuestionPlanSummary {
   included_enhanced: number;
   not_triggered: number;
   out_of_scope: number;
+  /** Questions of a risk factor the scoring set-up in force leaves out (derived, never stored). */
+  not_applicable?: number;
   answered: number;
   unanswered_in_scope: number;
 }

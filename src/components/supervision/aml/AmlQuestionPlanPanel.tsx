@@ -213,7 +213,8 @@ export function AmlQuestionPlanPanel({
               <Tile label="In scope" value={s?.included_total ?? 0}
                     hint={`${s?.included_core ?? 0} core · ${s?.included_conditional ?? 0} conditional · ${s?.included_enhanced ?? 0} enhanced`} />
               <Tile label="Not triggered" value={s?.not_triggered ?? 0} />
-              <Tile label="Out of scope" value={s?.out_of_scope ?? 0} />
+              <Tile label="Out of scope" value={(s?.out_of_scope ?? 0) + (s?.not_applicable ?? 0)}
+                    hint={s?.not_applicable ? `${s.not_applicable} not applicable (risk factor left out)` : undefined} />
               <Tile label="Answered" value={s?.answered ?? 0} />
               <Tile label="Still to answer" value={s?.unanswered_in_scope ?? 0} />
             </div>

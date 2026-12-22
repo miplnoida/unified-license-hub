@@ -1,0 +1,185 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+PKG12 72efcc22-357c-4518-ac64-b3154fabe176
+ options for Methodology : ['AML-CFT-RBA 1.0 (ACTIVE)', 'AML_TECH_CERT_METHOD 11 (ACTIVE)', 'AML_TECH_CERT_METHOD 12 (APPROVED)']
+ bound Methodology -> Methodology | 	 | Required |  | Domain requirement — An AML/CFT policy profile has no meaning without the exact methodology version it applies. |  | 	 | AML_TECH_CERT_METHOD · 11 | Bound 22 Dec 2026, 
+ options for Calculation policy : ['AML-CFT-RBA 1.0 calculation v1 (ACTIVE)', 'AML-CFT-RBA 2.0 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 2 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 6 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 8 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 11 calculation v1 (ACTIVE)']
+ bound Calculation policy -> Calculation policy | 	 | Required |  | Domain requirement — AML/CFT risk ratings cannot be produced without an approved calculation policy version; the requirement is an architecture floor, not a scor
+Policy components
+
+3 of 3 required components satisfied. This profile is ready for the approval decision.
+
+Component	Requirement	Bound version	State	Action
+
+Methodology
+	
+Required
+
+Domain requirement — An AML/CFT policy profile has no meaning without the exact methodology version it applies.
+
+	
+AML_TECH_CERT_METHOD · 11
+Bound 22 Dec 2026, 06:22
+	Configured	
+Change
+Remove
+Configure
+
+
+Calculation policy
+	
+Required
+
+Domain requirement — AML/CFT risk ratings cannot be produced without an approved calculation policy version; the requirement is an architecture floor, not a scoring value.
+
+	
+AML_TECH_CERT_METHOD/calc · 1
+Bound 22 Dec 2026, 06:22
+	Configured	
+Change
+Remove
+Configure
+
+
+Assessment programme
+	
+Required
+
+Domain requirement — An AML/CFT policy profile must state which assessment programmes the regulator runs and how their periods and triggers are governed.
+
+	
+FSRA-AML-PROG-2027 · 1.0
+Bound 22 Dec 2026, 06:22
+	Configured	
+Change
+Remove
+Configure
+
+
+Sector overlay
+No component version is bound.
+	
+Optional
+	Nothing bound	Not configured (optional)	
+Bind
+Configure
+
+
+Fact configuration
+No component version is bound.
+	
+Optional
+	Nothing bound	Not configured (optional)	
+Bind
+Configure
+
+
+Source bindings
+No component version is bound.
+	
+Optional
+	Nothing bound	Not configured (optional)	
+Bind
+Configure
+
+
+Evidence policy
+No component version is bound.
+	
+Optional
+	Nothing bound	Not configured (optional)	
+Bind
+Configure
+
+
+Materiality policy
+No component version is bound.
+	
+Optional
+	Not
+submitted; maker Approve disabled
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+HTTP 400 /rest/v1/rpc/supervisory_policy_profile_lifecycle
+HTTP 400 /rest/v1/rpc/supervisory_policy_profile_lifecycle
+FAILED at http://localhost:8080/admin/supervisory-policy-profiles/72efcc22-357c-4518-ac64-b3154fabe176
+- region "Notifications alt+T"
+- dialog "Approve this policy profile":
+  - heading "Approve this policy profile" [level=2]
+  - paragraph: This is the regulator's substantive configuration decision. Once approved the profile's components cannot be changed — issue a new version instead.
+  - term: Prepared by
+  - definition: Methodology Officer One
+  - term: Submitted for review by
+  - definition: Methodology Officer One · 22 Dec 2026, 06:22
+  - term: Your eligibility
+  - definition: Eligible as an independent approver
+  - text: Approval rationale
+  - textbox "Approval rationale": "Independently reviewed: bound components are approved versions and agree with each other."
+  - button "Cancel"
+  - button "Record approval"
+  - button "Close":
+    - img
+    - text: Close
+Traceback (most recent call last):
+  File "/tmp/browser/m1011/i1_pkg12.py", line 22, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1011/lib.py", line 31, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m1011/i1_pkg12.py", line 19, in main
+    await approve_activate(page,pid); print("package 1.2 activated"); await page.screenshot(path=str(SHOTS/"i1_pkg12.png"))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/browser/m1011/pkg.py", line 34, in approve_activate
+    await expect(page.get_by_role("dialog")).to_be_hidden(timeout=20000)
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 14633, in to_be_hidden
+    await self._impl_obj.to_be_hidden(timeout=to_milliseconds(timeout))
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 828, in to_be_hidden
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be hidden
+Actual value: visible 
+Call log:
+  - Expect "to_be_hidden" get_by_role("dialog") with timeout 20000ms
+  - waiting for get_by_role("dialog")
+    44 × locator resolved to <div role="dialog" tabindex="-1" id="radix-:rh:" data-state="open" aria-labelledby="radix-:ri:" aria-describedby="radix-:rj:" data-tsd-source="/src/components/admin/supervisory-policy-profile/PolicyProfileActionBar.tsx:273:9" class="fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-1rem)] max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-4 sm:p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out dat…>…</div>
+       - unexpected value "visible"
+
+Aria snapshot:
+- dialog "Approve this policy profile":
+  - heading "Approve this policy profile" [level=2]
+  - paragraph: This is the regulator's substantive configuration decision. Once approved the profile's components cannot be changed — issue a new version instead.
+  - term: Prepared by
+  - definition: Methodology Officer One
+  - term: Submitted for review by
+  - definition: Methodology Officer One · 22 Dec 2026, 06:22
+  - term: Your eligibility
+  - definition: Eligible as an independent approver
+  - text: Approval rationale
+  - textbox "Approval rationale": "Independently reviewed: bound components are approved versions and agree with each other."
+  - button "Cancel"
+  - button "Record approval"
+  - button "Close"

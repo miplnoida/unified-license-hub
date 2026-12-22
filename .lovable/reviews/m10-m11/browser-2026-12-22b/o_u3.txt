@@ -1,0 +1,14 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+DIALOG: Submitted this version |  | The server checks your authority, the maker/checker rule and the configuration itself before recording this. |  | Reason | Cancel | Confirm | Close
+MAKER VIEW: heading "Source bindings · FSRA-AML-FACT-SOURCES 1.0" [level=1]   - paragraph: States which filed return supplies each structured fact.   - text: Submitted   - button "Return to draft"   - heading "What this area sets" [level=3]   - paragraph: Where each fact is expected to come from — a return, a form, or manual entry.   - paragraph: "Used live: a fact can only be recorded with a source kind bound to it, and the binding is kept with the fact. Values are not yet pre-filled automatically."   - he
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+HEAD BUTTONS: ['Return to draft', 'Approve']
+DIALOG: Approved this version |  | The server checks your authority, the maker/checker rule and the configuration itself before recording this. |  | Reason | Cancel | Confirm | Close
+did Approve
+HEAD BUTTONS: ['Activate', 'Retire', 'New version']
+DIALOG: Active this version |  | The server checks your authority, the maker/checker rule and the configuration itself before recording this. |  | Reason | Cancel | Confirm | Close
+did Activate
+HEAD VIEW: heading "Source bindings · FSRA-AML-FACT-SOURCES 1.0" [level=1]   - paragraph: States which filed return supplies each structured fact.   - text: Active   - button "Retire"   - button "New version"   - heading "What this area sets" [level=3]   - paragraph: Where each fact is expected to come from — a return, a form, or manual entry.   - paragraph: "Used live: a fact can only be recorded with a sou

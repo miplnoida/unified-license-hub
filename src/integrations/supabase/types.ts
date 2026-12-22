@@ -47902,6 +47902,8 @@ export type Database = {
           value_date: string | null
           value_numeric: number | null
           value_text: string | null
+          source_version: string | null
+          evidence_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -47939,7 +47941,9 @@ export type Database = {
           value_date?: string | null
           value_numeric?: number | null
           value_text?: string | null
-        }
+          source_version?: string | null
+          evidence_id?: string | null
+}
         Update: {
           as_of_date?: string | null
           assessment_id?: string
@@ -47975,6 +47979,8 @@ export type Database = {
           value_date?: string | null
           value_numeric?: number | null
           value_text?: string | null
+          source_version?: string | null
+          evidence_id?: string | null
         }
         Relationships: [
           {
@@ -47996,6 +48002,13 @@ export type Database = {
             columns: ["fact_requirement_id"]
             isOneToOne: false
             referencedRelation: "supervisory_methodology_fact_requirement"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supervisory_assessment_fact_evidence_id_fkey"
+            columns: ["evidence_id"]
+            isOneToOne: false
+            referencedRelation: "supervisory_assessment_evidence_basis"
             referencedColumns: ["id"]
           },
         ]
@@ -76433,6 +76446,49 @@ export type Database = {
           _user_id: string
         }
         Returns: string
+      }
+      supervisory_calculation_config_carry_forward: {
+        Args: { _methodology_id: string }
+        Returns: string
+      }
+
+      supervisory_assessment_policy_basis_check_internal: {
+        Args: {
+          _as_of: string
+          _domain_code: string
+          _entity_id: string
+          _methodology_id?: string
+        }
+        Returns: Json
+      }
+
+      supervisory_assessment_factor_excluded_internal: {
+        Args: { _assessment_id: string; _dimension_code: string }
+        Returns: boolean
+      }
+
+      returns_metric_field_links: {
+        Args: { _metric_id: string }
+        Returns: Json
+      }
+
+      returns_bind_form_field_metric: {
+        Args: {
+          _field_name: string
+          _form_template_id: string
+          _metric_id: string
+        }
+        Returns: Json
+      }
+
+      prudential_action_visible_to_institution_user: {
+        Args: { _action_id: string; _user: string }
+        Returns: boolean
+      }
+
+      prudential_action_staff_can_read: {
+        Args: { _action_id: string; _user: string }
+        Returns: boolean
       }
     }
     Enums: {

@@ -20,11 +20,26 @@ const RUN_KEY = ['aml-calculation-run'] as const;
 export const PARTICIPATION_OPTIONS = ['SCORED', 'EXCLUDED', 'INFORMATIONAL'] as const;
 export const CONTRIBUTES_TO_OPTIONS = ['INHERENT_RISK', 'CONTROL_EFFECTIVENESS'] as const;
 export const DIMENSION_AGGREGATION_OPTIONS = ['UNWEIGHTED_MEAN', 'WEIGHTED_MEAN', 'WORST_RESPONSE'] as const;
-export const FACT_DATA_TYPE_OPTIONS = ['NUMBER', 'PERCENTAGE', 'MONEY', 'RATIO', 'COUNT'] as const;
-export const FACT_DIRECTION_OPTIONS = ['HIGHER_IS_RISKIER', 'LOWER_IS_RISKIER'] as const;
-export const FACT_MISSING_OPTIONS = ['NOT_CALCULABLE', 'EXCLUDE', 'TREAT_AS_WORST'] as const;
-export const MATERIALITY_COMPARATOR_OPTIONS = ['GTE', 'GT', 'LTE', 'LT', 'EQ'] as const;
-export const MATERIALITY_ADJUSTMENT_OPTIONS = ['FLOOR_AT_BAND', 'FLAG_ONLY'] as const;
+// Mirror the values the server accepts for a fact transformation rule (table check constraints).
+export const FACT_DATA_TYPE_OPTIONS = ['NUMERIC', 'PERCENTAGE', 'AMOUNT', 'RATIO', 'COUNT', 'BOOLEAN'] as const;
+export const FACT_DIRECTION_OPTIONS = ['HIGHER_IS_HIGHER_RISK', 'LOWER_IS_HIGHER_RISK'] as const;
+export const FACT_MISSING_OPTIONS = ['NOT_CALCULABLE', 'EXCLUDE', 'TREAT_AS_HIGHEST_RISK'] as const;
+// Mirrors the values the server accepts for a materiality rule (table check constraints).
+export const MATERIALITY_COMPARATOR_OPTIONS = ['GTE', 'GT', 'LTE', 'LT'] as const;
+export const MATERIALITY_ADJUSTMENT_OPTIONS = ['FACTOR_MATERIALITY', 'FLOOR_AT_BAND', 'NO_ADJUSTMENT'] as const;
+export const MATERIALITY_ADJUSTMENT_LABEL: Record<string, string> = {
+  FACTOR_MATERIALITY: 'Decide whether a risk factor is material',
+  FLOOR_AT_BAND: 'Floor the rating at a band',
+  NO_ADJUSTMENT: 'Record only, no adjustment',
+};
+export const MATERIALITY_NOT_MATERIAL_LABEL: Record<string, string> = {
+  EXCLUDE: 'Leave the factor out',
+  RETAIN: 'Keep the factor in',
+};
+export const MATERIALITY_MISSING_LABEL: Record<string, string> = {
+  PENDING_INFORMATION: 'Wait for the information',
+  MATERIAL: 'Treat as material',
+};
 
 export const OVERRIDE_STATUS_LABEL: Record<string, string> = {
   PROPOSED: 'Awaiting an independent decision',
@@ -84,6 +99,10 @@ export interface MaterialityRuleRow {
   adjustment_kind: string;
   adjustment_band: string | null;
   rationale: string;
+  /** Risk factor decided by a FACTOR_MATERIALITY rule. */
+  dimension_code?: string | null;
+  when_not_material?: string | null;
+  when_missing?: string | null;
 }
 
 export interface CalculationRunSummary {
@@ -309,7 +328,7 @@ export function useCalculationPolicyLayers(configId?: string) {
           .select('id, fact_code, data_type, unit, direction, missing_handling, requires_period, requires_ratio_provenance, target_dimension_code, weight, notes')
           .eq('config_id', configId!).order('fact_code'),
         supabase.from('supervisory_calculation_materiality_rule')
-          .select('parameter_code, fact_code, comparator, threshold_value, unit, adjustment_kind, adjustment_band, rationale')
+          .select('parameter_code, fact_code, comparator, threshold_value, unit, adjustment_kind, adjustment_band, rationale, dimension_code, when_not_material, when_missing')
           .eq('config_id', configId!).order('parameter_code'),
       ]);
       const err = qw.error ?? dw.error ?? fr.error ?? mat.error;

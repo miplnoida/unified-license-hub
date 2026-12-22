@@ -1,0 +1,989 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in pa1: http://localhost:8080/dashboard
+CONSOLE ERROR: Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s EQUITY_ASSETS_RATIO 
+  
+CONSOLE ERROR: Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s TOTAL_ASSETS 
+    at tb
+CONSOLE ERROR: Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s TOTAL_EQUITY 
+    at tb
+PASS focused smoke return
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlsup: http://localhost:8080/dashboard
+FAILED legacy http://localhost:8080/supervision/aml/assessments/aa5898ee-fd14-431f-8c88-f0bb7ad67a1c
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - button "Supervision" [expanded]:
+      - img
+      - text: Supervision
+      - img
+    - link "Continuous Monitoring":
+      - /url: /supervision/monitoring
+      - img
+      - text: Continuous Monitoring
+    - link "Portfolio & Sector Supervision":
+      - /url: /supervision/portfolio
+      - img
+      - text: Portfolio & Sector Supervision
+    - link "Portfolio & Thematic Intelligence":
+      - /url: /supervision/portfolio-intelligence
+      - img
+      - text: Portfolio & Thematic Intelligence
+    - link "Detection & Trigger Governance":
+      - /url: /supervision/detection
+      - img
+      - text: Detection & Trigger Governance
+    - link "Management Assurance":
+      - /url: /supervision/management-assurance
+      - img
+      - text: Management Assurance
+    - button "Supervisory Planning":
+      - img
+      - text: Supervisory Planning
+      - img
+    - link "Supervisory Plans":
+      - /url: /supervision/plans
+      - img
+      - text: Supervisory Plans
+    - link "Risk Heatmap":
+      - /url: /supervision/risk
+      - img
+      - text: Risk Heatmap
+    - link "Breach Inbox":
+      - /url: /supervision/breaches
+      - img
+      - text: Breach Inbox
+    - link "Early Warning Indicators":
+      - /url: /supervision/early-warnings
+      - img
+      - text: Early Warning Indicators
+    - button "AML/CFT" [expanded]:
+      - img
+      - text: AML/CFT
+      - img
+    - link "AML/CFT Overview":
+      - /url: /supervision/aml
+      - img
+      - text: AML/CFT Overview
+    - link "AML/CFT Work Queue":
+      - /url: /supervision/aml/work-queue
+      - img
+      - text: AML/CFT Work Queue
+    - link "Supervised Entities":
+      - /url: /supervision/aml/entities
+      - img
+      - text: Supervised Entities
+    - link "Risk Assessments":
+      - /url: /supervision/aml/assessments
+      - img
+      - text: Risk Assessments
+    - link "Risk Heatmap":
+      - /url: /supervision/aml/heatmap
+      - img
+      - text: Risk Heatmap
+    - link "Examinations":
+      - /url: /supervision/aml/examinations
+      - img
+      - text: Examinations
+    - link "Findings & Remediation":
+      - /url: /supervision/aml/findings
+      - img
+      - text: Findings & Remediation
+    - button "Prudential":
+      - img
+      - text: Prudential
+      - img
+    - link "Overview":
+      - /url: /prudential/dashboard
+      - img
+      - text: Overview
+    - link "Work Queue":
+      - /url: /prudential/work
+      - img
+      - text: Work Queue
+    - link "Supervised Entities":
+      - /url: /prudential/entities
+      - img
+      - text: Supervised Entities
+    - link "Financial Groups":
+      - /url: /prudential/groups
+      - img
+      - text: Financial Groups
+    - link "Assessments":
+      - /url: /prudential/assessments
+      - img
+      - text: Assessments
+    - link "Onsite Examinations":
+      - /url: /prudential/examinations
+      - img
+      - text: Onsite Examinations
+    - link "Actions Ledger":
+      - /url: /prudential/actions
+      - img
+      - text: Actions Ledger
+    - link "Early Warnings":
+      - /url: /prudential/escalations
+      - img
+      - text: Early Warnings
+    - link "Stress Indicators":
+      - /url: /prudential/stress-indicators
+      - img
+      - text: Stress Indicators
+    - link "Team Performance":
+      - /url: /supervision/team-performance
+      - img
+      - text: Team Performance
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Notifications":
+    - img
+  - button "S Supervision Supervisor One Supervisor":
+    - text: S
+    - paragraph: Supervision Supervisor One
+    - paragraph: Supervisor
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "AML/CFT supervision":
+          - /url: /supervision/aml
+      - listitem:
+        - link "Assessments":
+          - /url: /supervision/aml/assessments
+      - listitem:
+        - link "SUP-AML_CFT-2026-00004" [disabled]
+  - link "Back to AML/CFT assessments":
+    - /url: /supervision/aml/assessments
+    - img
+    - text: Back to AML/CFT assessments
+  - heading "Sandy Point Merchant Bank Limited" [level=1]
+  - text: "SUP-AML_CFT-2026-00004 Submitted Residual: —"
+  - button "Refresh assessment":
+    - img
+  - heading "Assessment header" [level=3]
+  - text: Methodology TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICYv15 Assessment type Periodic Trigger Periodic Review period Jan 01, 2027 → Jun 30, 2027 Inherent rating Medium High calculated Control effectiveness Needs Improvement calculated Next review — Confidentiality Confidential
+  - heading "Supervisory actions" [level=3]
+  - button "Mark reviewed"
+  - button "Return for revision"
+  - paragraph: "Actions available to you depend on the lifecycle state and on maker/checker separation: the officer who records the ratings cannot approve them, and the assessment must be approved before it can drive attention, a plan or an examination. Ratings are recorded in the working file against the methodology's own dimensions."
+  - tablist:
+    - tab "Working file"
+    - tab "Question scope"
+    - tab "Policy basis"
+    - tab "Inherent risk (3)"
+    - tab "Control effectiveness (1)"
+    - tab "Calculation"
+    - tab "Review & decision" [selected]
+    - tab "Supervisory consequence"
+    - tab "Attention, plan & examination"
+    - tab "Findings (0)"
+    - tab "Approval history"
+  - tabpanel "Review & decision":
+    - heading "Lifecycle state and permitted actions" [level=3]
+    - paragraph: The state, the actions available to you and every blocking condition below are the server's decision. This screen does not reconstruct the workflow.
+    - text: Submitted for review Round 1 Editing closed Publication not permitted
+    - table:
+      - rowgroup:
+        - row "Canonical server status submitted":
+          - cell "Canonical server status"
+          - cell "submitted"
+        - row "Preparer (owner) 626f2f66-4b33-4417-81f2-7b3a2d80214e":
+          - cell "Preparer (owner)"
+          - cell "626f2f66-4b33-4417-81f2-7b3a2d80214e"
+        - row "Submitted by (current round) 626f2f66-4b33-4417-81f2-7b3a2d80214e":
+          - cell "Submitted by (current round)"
+          - cell "626f2f66-4b33-4417-81f2-7b3a2d80214e"
+        - row "Assigned reviewer —":
+          - cell "Assigned reviewer"
+          - cell "—"
+        - row "Assigned team —":
+          - cell "Assigned team"
+          - cell "—"
+        - 'row "Submitted calculation run #1 · a8fdb5a3ca3edb04a633791177cb18aa"':
+          - cell "Submitted calculation run"
+          - cell "#1 · a8fdb5a3ca3edb04a633791177cb18aa"
+    - heading "Blocking conditions" [level=4]
+    - list:
+      - listitem: READINESS_INCOMPLETE — Assessment work is not complete The server readiness contract still reports blocking checks.
+      - listitem: FACT_PROVENANCE_INCOMPLETE — Fact sources require correction Return the assessment for correction, complete its source reference, version and evidence, then recalculate and resubmit for independent review.
+    - heading "Permitted actions" [level=4]
+    - table:
+      - rowgroup:
+        - row "Action Available Permission Server reason":
+          - columnheader "Action"
+          - columnheader "Available"
+          - columnheader "Permission"
+          - columnheader "Server reason"
+      - rowgroup:
+        - row "Submit for review No aml_supervision.submit Not available in the current lifecycle state":
+          - cell "Submit for review"
+          - cell "No"
+          - cell "aml_supervision.submit"
+          - cell "Not available in the current lifecycle state"
+        - row "Raise a review challenge Yes aml_supervision.review Available":
+          - cell "Raise a review challenge"
+          - cell "Yes"
+          - cell "aml_supervision.review"
+          - cell "Available"
+        - row "Return for correction Yes aml_supervision.review Available":
+          - cell "Return for correction"
+          - cell "Yes"
+          - cell "aml_supervision.review"
+          - cell "Available"
+        - row "Approve the assessment No aml_supervision.approve Blocked by an outstanding condition":
+          - cell "Approve the assessment"
+          - cell "No"
+          - cell "aml_supervision.approve"
+          - cell "Blocked by an outstanding condition"
+        - row "Close without approval Yes aml_supervision.approve Available":
+          - cell "Close without approval"
+          - cell "Yes"
+          - cell "aml_supervision.approve"
+          - cell "Available"
+        - row "Publish risk-of-record No aml_supervision.approve Not available in the current lifecycle state":
+          - cell "Publish risk-of-record"
+          - cell "No"
+          - cell "aml_supervision.approve"
+          - cell "Not available in the current lifecycle state"
+        - row "Reassign case owner Yes aml_supervision.approve Available":
+          - cell "Reassign case owner"
+          - cell "Yes"
+          - cell "aml_supervision.approve"
+          - cell "Available"
+        - row "Assign or reassign reviewer Yes aml_supervision.approve Available":
+          - cell "Assign or reassign reviewer"
+          - cell "Yes"
+          - cell "aml_supervision.approve"
+          - cell "Available"
+    - heading "Case assignment" [level=3]
+    - paragraph: Only the assigned case owner can work this assessment. Supervisors can reassign the owner or reviewer; every change keeps the previous holder, the reason and who made it.
+    - text: Submitted without an assigned reviewer Assignment
+    - combobox "Assignment": Case owner
+    - text: Assign to
+    - combobox "Assign to": Choose an eligible person
+    - text: Reason (at least 10 characters)
+    - textbox "Reason (at least 10 characters)"
+    - button "Reassign case owner" [disabled]
+    - heading "Submission for review" [level=3]
+    - paragraph: Submission binds the exact immutable calculation run the reviewer will see. The server rechecks readiness on the committed record, so an obsolete screen cannot submit.
+    - text: Submission rationale (at least 10 characters)
+    - textbox "Submission rationale (at least 10 characters)"
+    - text: What changed since the last round (optional)
+    - textbox "What changed since the last round (optional)"
+    - button "Submit for review" [disabled]
+    - paragraph: Not available in the current lifecycle state · requires aml_supervision.submit
+    - heading "Reviewer challenges" [level=3]
+    - paragraph: A challenge records the reviewer's objection against the exact record it concerns. Approval stays blocked while any challenge is open.
+    - paragraph: No challenge has been raised on this assessment.
+    - text: Challenge code
+    - textbox "Challenge code"
+    - text: Category
+    - combobox: EVIDENCE
+    - text: Referenced question code (optional)
+    - textbox "Referenced question code (optional)"
+    - text: Challenge narrative (at least 10 characters)
+    - textbox "Challenge narrative (at least 10 characters)"
+    - button "Raise challenge" [disabled]
+    - heading "Review rounds" [level=3]
+    - paragraph: Every round keeps its own submitted snapshot and bound calculation run. Returning or resubmitting never rewrites an earlier round.
+    - table:
+      - rowgroup:
+        - row "Round Submitted Bound run Computed rating Outcome Reason What changed":
+          - columnheader "Round"
+          - columnheader "Submitted"
+          - columnheader "Bound run"
+          - columnheader "Computed rating"
+          - columnheader "Outcome"
+          - columnheader "Reason"
+          - columnheader "What changed"
+      - rowgroup:
+        - 'row "#1 626f2f66-4b33-4417-81f2-7b3a2d80214e 12/22/2026, 6:40:23 AM #1 a8fdb5a3ca3edb04a633791177cb18aa HIGH PENDING — —"':
+          - cell "#1"
+          - cell "626f2f66-4b33-4417-81f2-7b3a2d80214e 12/22/2026, 6:40:23 AM"
+          - cell "#1 a8fdb5a3ca3edb04a633791177cb18aa"
+          - cell "HIGH"
+          - cell "PENDING"
+          - cell "—"
+          - cell "—"
+    - text: Written reason for returning the assessment (at least 10 characters)
+    - textbox "Written reason for returning the assessment (at least 10 characters)"
+    - button "Return for correction" [disabled]
+    - button "Close without approval" [disabled]
+    - heading "Calculated, approved and published results" [level=3]
+    - paragraph: These are three different things and are never shown as one. The server decides which of the calculated result and an approved override becomes the approved assessment result.
+    - table:
+      - rowgroup:
+        - row "CALCULATED RESULT (bound run) HIGH":
+          - cell "CALCULATED RESULT (bound run)"
+          - cell "HIGH"
+        - row "Proposed override rating —":
+          - cell "Proposed override rating"
+          - cell "—"
+        - row "APPROVED ASSESSMENT RESULT — —":
+          - cell "APPROVED ASSESSMENT RESULT"
+          - cell "— —"
+        - row "PUBLISHED RISK-OF-RECORD Not published":
+          - cell "PUBLISHED RISK-OF-RECORD"
+          - cell "Not published"
+    - paragraph: No approval decision has been recorded for this assessment.
+    - text: Decision rationale (at least 10 characters)
+    - textbox "Decision rationale (at least 10 characters)"
+    - checkbox "Also publish as the official risk-of-record now" [checked]
+    - text: Also publish as the official risk-of-record now
+    - button "Approve assessment" [disabled]
+    - paragraph: Blocked by an outstanding condition · requires aml_supervision.approve
+    - heading "Risk-of-record publication" [level=3]
+    - paragraph: "Publication is governed, atomic and idempotent: repeating it never creates a second current risk record."
+    - alert:
+      - img
+      - heading "Risk-of-record not published" [level=5]
+      - text: "A calculated result, a draft assessment or a pending override is never the entity risk-of-record. Server reason: Not available in the current lifecycle state."
+    - text: Publication reason
+    - textbox "Publication reason"
+    - button "Publish risk-of-record" [disabled]
+    - paragraph: Not available in the current lifecycle state · requires aml_supervision.approve
+    - heading "End-to-end lineage" [level=3]
+    - paragraph: Risk-of-record → publication → approval decision → review round → calculation run → calculation policy → methodology → programme → question plan → responses → facts → evidence. Sources you may not see are withheld by the server.
+    - table:
+      - rowgroup:
+        - row "Risk-of-record —":
+          - cell "Risk-of-record"
+          - cell "—"
+        - row "Publication —":
+          - cell "Publication"
+          - cell "—"
+        - row "Approval decision —":
+          - cell "Approval decision"
+          - cell "—"
+        - row "Review round —":
+          - cell "Review round"
+          - cell "—"
+        - row "Calculation run — · —":
+          - cell "Calculation run"
+          - cell "— · —"
+        - row "Calculation policy —":
+          - cell "Calculation policy"
+          - cell "—"
+        - row "Methodology 15":
+          - cell "Methodology"
+          - cell "15"
+        - row "Programme 1.0":
+          - cell "Programme"
+          - cell "1.0"
+        - row "Question plan rows 4":
+          - cell "Question plan rows"
+          - cell "4"
+        - row "Responses 4":
+          - cell "Responses"
+          - cell "4"
+        - row "Facts 1":
+          - cell "Facts"
+          - cell "1"
+        - row "Evidence you may see 0":
+          - cell "Evidence you may see"
+          - cell "0"
+    - heading "AML/CFT risk-of-record history" [level=3]
+    - paragraph: The current rating below is the published risk-of-record. Working results on an unapproved assessment never replace it.
+    - text: "Current published risk: HIGH Inherent — Controls —"
+    - table:
+      - rowgroup:
+        - row "Effective / as-of 12/22/2026, 7:00:01 AM":
+          - cell "Effective / as-of"
+          - cell "12/22/2026, 7:00:01 AM"
+        - row "Last review / next review 12/22/2026 → —":
+          - cell "Last review / next review"
+          - cell "12/22/2026 → —"
+        - row "Source assessment bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c":
+          - cell "Source assessment"
+          - cell "bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c":
+            - link "bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c":
+              - /url: /supervision/aml/assessments/bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c
+        - row "Publication actor / time 5a663c0b-b890-4823-8f2a-61124b3e48e6 · 12/22/2026, 7:00:01 AM":
+          - cell "Publication actor / time"
+          - cell "5a663c0b-b890-4823-8f2a-61124b3e48e6 · 12/22/2026, 7:00:01 AM"
+        - row "Approval decision 31558042-0513-47dc-ac01-7303147936cd":
+          - cell "Approval decision"
+          - cell "31558042-0513-47dc-ac01-7303147936cd"
+        - row "Publication reason Risk-of-record published on approval of SUP-AML_CFT-2026-00005":
+          - cell "Publication reason"
+          - cell "Risk-of-record published on approval of SUP-AML_CFT-2026-00005"
+    - heading "Superseded ratings" [level=4]
+    - table:
+      - rowgroup:
+        - row "Previous → new Effective Source assessment Calculation run Methodology / programme Approved result Reason Actor":
+          - columnheader "Previous → new"
+          - columnheader "Effective"
+          - columnheader "Source assessment"
+          - columnheader "Calculation run"
+          - columnheader "Methodology / programme"
+          - columnheader "Approved result"
+          - columnheader "Reason"
+          - columnheader "Actor"
+      - rowgroup:
+        - 'row "HIGH → HIGH STABLE 12/22/2026 bd2ed74c #2 15 / 1.0 HIGH Calculated result Risk-of-record published on approval of SUP-AML_CFT-2026-00005 5a663c0b-b890-4823-8f2a-61124b3e48e6 12/22/2026, 7:00:01 AM"':
+          - cell "HIGH → HIGH STABLE"
+          - cell "12/22/2026"
+          - cell "bd2ed74c":
+            - link "bd2ed74c":
+              - /url: /supervision/aml/assessments/bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c
+          - cell "#2"
+          - cell "15 / 1.0"
+          - cell "HIGH Calculated result"
+          - cell "Risk-of-record published on approval of SUP-AML_CFT-2026-00005"
+          - cell "5a663c0b-b890-4823-8f2a-61124b3e48e6 12/22/2026, 7:00:01 AM"
+        - 'row "— → HIGH NEW 12/22/2026 d9c4b4fe #3 14 / 1.0 HIGH Calculated result Risk-of-record published on approval of SUP-AML_CFT-2026-00003 5a663c0b-b890-4823-8f2a-61124b3e48e6 12/22/2026, 6:36:50 AM"':
+          - cell "— → HIGH NEW"
+          - cell "12/22/2026"
+          - cell "d9c4b4fe":
+            - link "d9c4b4fe":
+              - /url: /supervision/aml/assessments/d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb
+          - cell "#3"
+          - cell "14 / 1.0"
+          - cell "HIGH Calculated result"
+          - cell "Risk-of-record published on approval of SUP-AML_CFT-2026-00003"
+          - cell "5a663c0b-b890-4823-8f2a-61124b3e48e6 12/22/2026, 6:36:50 AM"
+  - alert:
+    - img
+    - heading "Not yet approved" [level=5]
+    - text: Ratings shown are provisional until the assessment is approved by a checker other than its maker.
+Traceback (most recent call last):
+  File "/tmp/browser/m1011-merge/focused.py", line 30, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1011-merge/focused.py", line 22, in main
+    tp=page.get_by_role('tabpanel'); await expect(tp.get_by_text('Fact sources require correction',exact=True)).to_be_visible()
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 14711, in to_be_visible
+    await self._impl_obj.to_be_visible(
+        timeout=to_milliseconds(timeout), visible=visible
+    )
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_role("tabpanel").get_by_text("Fact sources require correction", exact=True) with timeout 20000ms
+  - waiting for get_by_role("tabpanel").get_by_text("Fact sources require correction", exact=True)
+
+Aria snapshot:
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - button "Supervision" [expanded]:
+      - img
+      - text: Supervision
+      - img
+    - link "Continuous Monitoring":
+      - /url: /supervision/monitoring
+      - img
+      - text: Continuous Monitoring
+    - link "Portfolio & Sector Supervision":
+      - /url: /supervision/portfolio
+      - img
+      - text: Portfolio & Sector Supervision
+    - link "Portfolio & Thematic Intelligence":
+      - /url: /supervision/portfolio-intelligence
+      - img
+      - text: Portfolio & Thematic Intelligence
+    - link "Detection & Trigger Governance":
+      - /url: /supervision/detection
+      - img
+      - text: Detection & Trigger Governance
+    - link "Management Assurance":
+      - /url: /supervision/management-assurance
+      - img
+      - text: Management Assurance
+    - button "Supervisory Planning":
+      - img
+      - text: Supervisory Planning
+      - img
+    - link "Supervisory Plans":
+      - /url: /supervision/plans
+      - img
+      - text: Supervisory Plans
+    - link "Risk Heatmap":
+      - /url: /supervision/risk
+      - img
+      - text: Risk Heatmap
+    - link "Breach Inbox":
+      - /url: /supervision/breaches
+      - img
+      - text: Breach Inbox
+    - link "Early Warning Indicators":
+      - /url: /supervision/early-warnings
+      - img
+      - text: Early Warning Indicators
+    - button "AML/CFT" [expanded]:
+      - img
+      - text: AML/CFT
+      - img
+    - link "AML/CFT Overview":
+      - /url: /supervision/aml
+      - img
+      - text: AML/CFT Overview
+    - link "AML/CFT Work Queue":
+      - /url: /supervision/aml/work-queue
+      - img
+      - text: AML/CFT Work Queue
+    - link "Supervised Entities":
+      - /url: /supervision/aml/entities
+      - img
+      - text: Supervised Entities
+    - link "Risk Assessments":
+      - /url: /supervision/aml/assessments
+      - img
+      - text: Risk Assessments
+    - link "Risk Heatmap":
+      - /url: /supervision/aml/heatmap
+      - img
+      - text: Risk Heatmap
+    - link "Examinations":
+      - /url: /supervision/aml/examinations
+      - img
+      - text: Examinations
+    - link "Findings & Remediation":
+      - /url: /supervision/aml/findings
+      - img
+      - text: Findings & Remediation
+    - button "Prudential":
+      - img
+      - text: Prudential
+      - img
+    - link "Overview":
+      - /url: /prudential/dashboard
+      - img
+      - text: Overview
+    - link "Work Queue":
+      - /url: /prudential/work
+      - img
+      - text: Work Queue
+    - link "Supervised Entities":
+      - /url: /prudential/entities
+      - img
+      - text: Supervised Entities
+    - link "Financial Groups":
+      - /url: /prudential/groups
+      - img
+      - text: Financial Groups
+    - link "Assessments":
+      - /url: /prudential/assessments
+      - img
+      - text: Assessments
+    - link "Onsite Examinations":
+      - /url: /prudential/examinations
+      - img
+      - text: Onsite Examinations
+    - link "Actions Ledger":
+      - /url: /prudential/actions
+      - img
+      - text: Actions Ledger
+    - link "Early Warnings":
+      - /url: /prudential/escalations
+      - img
+      - text: Early Warnings
+    - link "Stress Indicators":
+      - /url: /prudential/stress-indicators
+      - img
+      - text: Stress Indicators
+    - link "Team Performance":
+      - /url: /supervision/team-performance
+      - img
+      - text: Team Performance
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Notifications":
+    - img
+  - button "S Supervision Supervisor One Supervisor":
+    - text: S
+    - paragraph: Supervision Supervisor One
+    - paragraph: Supervisor
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "AML/CFT supervision":
+          - /url: /supervision/aml
+      - listitem:
+        - link "Assessments":
+          - /url: /supervision/aml/assessments
+      - listitem:
+        - link "SUP-AML_CFT-2026-00004" [disabled]
+  - link "Back to AML/CFT assessments":
+    - /url: /supervision/aml/assessments
+    - img
+    - text: Back to AML/CFT assessments
+  - heading "Sandy Point Merchant Bank Limited" [level=1]
+  - text: "SUP-AML_CFT-2026-00004 Submitted Residual: —"
+  - button "Refresh assessment":
+    - img
+  - heading "Assessment header" [level=3]
+  - text: Methodology TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICYv15 Assessment type Periodic Trigger Periodic Review period Jan 01, 2027 → Jun 30, 2027 Inherent rating Medium High calculated Control effectiveness Needs Improvement calculated Next review — Confidentiality Confidential
+  - heading "Supervisory actions" [level=3]
+  - button "Mark reviewed"
+  - button "Return for revision"
+  - paragraph: "Actions available to you depend on the lifecycle state and on maker/checker separation: the officer who records the ratings cannot approve them, and the assessment must be approved before it can drive attention, a plan or an examination. Ratings are recorded in the working file against the methodology's own dimensions."
+  - tablist:
+    - tab "Working file"
+    - tab "Question scope"
+    - tab "Policy basis"
+    - tab "Inherent risk (3)"
+    - tab "Control effectiveness (1)"
+    - tab "Calculation"
+    - tab "Review & decision" [selected]
+    - tab "Supervisory consequence"
+    - tab "Attention, plan & examination"
+    - tab "Findings (0)"
+    - tab "Approval history"
+  - tabpanel "Review & decision":
+    - heading "Lifecycle state and permitted actions" [level=3]
+    - paragraph: The state, the actions available to you and every blocking condition below are the server's decision. This screen does not reconstruct the workflow.
+    - text: Submitted for review Round 1 Editing closed Publication not permitted
+    - table:
+      - rowgroup:
+        - row "Canonical server status submitted":
+          - cell "Canonical server status"
+          - cell "submitted"
+        - row "Preparer (owner) 626f2f66-4b33-4417-81f2-7b3a2d80214e":
+          - cell "Preparer (owner)"
+          - cell "626f2f66-4b33-4417-81f2-7b3a2d80214e"
+        - row "Submitted by (current round) 626f2f66-4b33-4417-81f2-7b3a2d80214e":
+          - cell "Submitted by (current round)"
+          - cell "626f2f66-4b33-4417-81f2-7b3a2d80214e"
+        - row "Assigned reviewer —":
+          - cell "Assigned reviewer"
+          - cell "—"
+        - row "Assigned team —":
+          - cell "Assigned team"
+          - cell "—"
+        - 'row "Submitted calculation run #1 · a8fdb5a3ca3edb04a633791177cb18aa"':
+          - cell "Submitted calculation run"
+          - cell "#1 · a8fdb5a3ca3edb04a633791177cb18aa"
+    - heading "Blocking conditions" [level=4]
+    - list:
+      - listitem: READINESS_INCOMPLETE — Assessment work is not complete The server readiness contract still reports blocking checks.
+      - listitem: FACT_PROVENANCE_INCOMPLETE — Fact sources require correction Return the assessment for correction, complete its source reference, version and evidence, then recalculate and resubmit for independent review.
+    - heading "Permitted actions" [level=4]
+    - table:
+      - rowgroup:
+        - row "Action Available Permission Server reason":
+          - columnheader "Action"
+          - columnheader "Available"
+          - columnheader "Permission"
+          - columnheader "Server reason"
+      - rowgroup:
+        - row "Submit for review No aml_supervision.submit Not available in the current lifecycle state":
+          - cell "Submit for review"
+          - cell "No"
+          - cell "aml_supervision.submit"
+          - cell "Not available in the current lifecycle state"
+        - row "Raise a review challenge Yes aml_supervision.review Available":
+          - cell "Raise a review challenge"
+          - cell "Yes"
+          - cell "aml_supervision.review"
+          - cell "Available"
+        - row "Return for correction Yes aml_supervision.review Available":
+          - cell "Return for correction"
+          - cell "Yes"
+          - cell "aml_supervision.review"
+          - cell "Available"
+        - row "Approve the assessment No aml_supervision.approve Blocked by an outstanding condition":
+          - cell "Approve the assessment"
+          - cell "No"
+          - cell "aml_supervision.approve"
+          - cell "Blocked by an outstanding condition"
+        - row "Close without approval Yes aml_supervision.approve Available":
+          - cell "Close without approval"
+          - cell "Yes"
+          - cell "aml_supervision.approve"
+          - cell "Available"
+        - row "Publish risk-of-record No aml_supervision.approve Not available in the current lifecycle state":
+          - cell "Publish risk-of-record"
+          - cell "No"
+          - cell "aml_supervision.approve"
+          - cell "Not available in the current lifecycle state"
+        - row "Reassign case owner Yes aml_supervision.approve Available":
+          - cell "Reassign case owner"
+          - cell "Yes"
+          - cell "aml_supervision.approve"
+          - cell "Available"
+        - row "Assign or reassign reviewer Yes aml_supervision.approve Available":
+          - cell "Assign or reassign reviewer"
+          - cell "Yes"
+          - cell "aml_supervision.approve"
+          - cell "Available"
+    - heading "Case assignment" [level=3]
+    - paragraph: Only the assigned case owner can work this assessment. Supervisors can reassign the owner or reviewer; every change keeps the previous holder, the reason and who made it.
+    - text: Submitted without an assigned reviewer Assignment
+    - combobox "Assignment": Case owner
+    - text: Assign to
+    - combobox "Assign to": Choose an eligible person
+    - text: Reason (at least 10 characters)
+    - textbox "Reason (at least 10 characters)"
+    - button "Reassign case owner" [disabled]
+    - heading "Submission for review" [level=3]
+    - paragraph: Submission binds the exact immutable calculation run the reviewer will see. The server rechecks readiness on the committed record, so an obsolete screen cannot submit.
+    - text: Submission rationale (at least 10 characters)
+    - textbox "Submission rationale (at least 10 characters)"
+    - text: What changed since the last round (optional)
+    - textbox "What changed since the last round (optional)"
+    - button "Submit for review" [disabled]
+    - paragraph: Not available in the current lifecycle state · requires aml_supervision.submit
+    - heading "Reviewer challenges" [level=3]
+    - paragraph: A challenge records the reviewer's objection against the exact record it concerns. Approval stays blocked while any challenge is open.
+    - paragraph: No challenge has been raised on this assessment.
+    - text: Challenge code
+    - textbox "Challenge code"
+    - text: Category
+    - combobox: EVIDENCE
+    - text: Referenced question code (optional)
+    - textbox "Referenced question code (optional)"
+    - text: Challenge narrative (at least 10 characters)
+    - textbox "Challenge narrative (at least 10 characters)"
+    - button "Raise challenge" [disabled]
+    - heading "Review rounds" [level=3]
+    - paragraph: Every round keeps its own submitted snapshot and bound calculation run. Returning or resubmitting never rewrites an earlier round.
+    - table:
+      - rowgroup:
+        - row "Round Submitted Bound run Computed rating Outcome Reason What changed":
+          - columnheader "Round"
+          - columnheader "Submitted"
+          - columnheader "Bound run"
+          - columnheader "Computed rating"
+          - columnheader "Outcome"
+          - columnheader "Reason"
+          - columnheader "What changed"
+      - rowgroup:
+        - 'row "#1 626f2f66-4b33-4417-81f2-7b3a2d80214e 12/22/2026, 6:40:23 AM #1 a8fdb5a3ca3edb04a633791177cb18aa HIGH PENDING — —"':
+          - cell "#1"
+          - cell "626f2f66-4b33-4417-81f2-7b3a2d80214e 12/22/2026, 6:40:23 AM"
+          - cell "#1 a8fdb5a3ca3edb04a633791177cb18aa"
+          - cell "HIGH"
+          - cell "PENDING"
+          - cell "—"
+          - cell "—"
+    - text: Written reason for returning the assessment (at least 10 characters)
+    - textbox "Written reason for returning the assessment (at least 10 characters)"
+    - button "Return for correction" [disabled]
+    - button "Close without approval" [disabled]
+    - heading "Calculated, approved and published results" [level=3]
+    - paragraph: These are three different things and are never shown as one. The server decides which of the calculated result and an approved override becomes the approved assessment result.
+    - table:
+      - rowgroup:
+        - row "CALCULATED RESULT (bound run) HIGH":
+          - cell "CALCULATED RESULT (bound run)"
+          - cell "HIGH"
+        - row "Proposed override rating —":
+          - cell "Proposed override rating"
+          - cell "—"
+        - row "APPROVED ASSESSMENT RESULT — —":
+          - cell "APPROVED ASSESSMENT RESULT"
+          - cell "— —"
+        - row "PUBLISHED RISK-OF-RECORD Not published":
+          - cell "PUBLISHED RISK-OF-RECORD"
+          - cell "Not published"
+    - paragraph: No approval decision has been recorded for this assessment.
+    - text: Decision rationale (at least 10 characters)
+    - textbox "Decision rationale (at least 10 characters)"
+    - checkbox "Also publish as the official risk-of-record now" [checked]
+    - text: Also publish as the official risk-of-record now
+    - button "Approve assessment" [disabled]
+    - paragraph: Blocked by an outstanding condition · requires aml_supervision.approve
+    - heading "Risk-of-record publication" [level=3]
+    - paragraph: "Publication is governed, atomic and idempotent: repeating it never creates a second current risk record."
+    - alert:
+      - img
+      - heading "Risk-of-record not published" [level=5]
+      - text: "A calculated result, a draft assessment or a pending override is never the entity risk-of-record. Server reason: Not available in the current lifecycle state."
+    - text: Publication reason
+    - textbox "Publication reason"
+    - button "Publish risk-of-record" [disabled]
+    - paragraph: Not available in the current lifecycle state · requires aml_supervision.approve
+    - heading "End-to-end lineage" [level=3]
+    - paragraph: Risk-of-record → publication → approval decision → review round → calculation run → calculation policy → methodology → programme → question plan → responses → facts → evidence. Sources you may not see are withheld by the server.
+    - table:
+      - rowgroup:
+        - row "Risk-of-record —":
+          - cell "Risk-of-record"
+          - cell "—"
+        - row "Publication —":
+          - cell "Publication"
+          - cell "—"
+        - row "Approval decision —":
+          - cell "Approval decision"
+          - cell "—"
+        - row "Review round —":
+          - cell "Review round"
+          - cell "—"
+        - row "Calculation run — · —":
+          - cell "Calculation run"
+          - cell "— · —"
+        - row "Calculation policy —":
+          - cell "Calculation policy"
+          - cell "—"
+        - row "Methodology 15":
+          - cell "Methodology"
+          - cell "15"
+        - row "Programme 1.0":
+          - cell "Programme"
+          - cell "1.0"
+        - row "Question plan rows 4":
+          - cell "Question plan rows"
+          - cell "4"
+        - row "Responses 4":
+          - cell "Responses"
+          - cell "4"
+        - row "Facts 1":
+          - cell "Facts"
+          - cell "1"
+        - row "Evidence you may see 0":
+          - cell "Evidence you may see"
+          - cell "0"
+    - heading "AML/CFT risk-of-record history" [level=3]
+    - paragraph: The current rating below is the published risk-of-record. Working results on an unapproved assessment never replace it.
+    - text: "Current published risk: HIGH Inherent — Controls —"
+    - table:
+      - rowgroup:
+        - row "Effective / as-of 12/22/2026, 7:00:01 AM":
+          - cell "Effective / as-of"
+          - cell "12/22/2026, 7:00:01 AM"
+        - row "Last review / next review 12/22/2026 → —":
+          - cell "Last review / next review"
+          - cell "12/22/2026 → —"
+        - row "Source assessment bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c":
+          - cell "Source assessment"
+          - cell "bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c":
+            - link "bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c":
+              - /url: /supervision/aml/assessments/bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c
+        - row "Publication actor / time 5a663c0b-b890-4823-8f2a-61124b3e48e6 · 12/22/2026, 7:00:01 AM":
+          - cell "Publication actor / time"
+          - cell "5a663c0b-b890-4823-8f2a-61124b3e48e6 · 12/22/2026, 7:00:01 AM"
+        - row "Approval decision 31558042-0513-47dc-ac01-7303147936cd":
+          - cell "Approval decision"
+          - cell "31558042-0513-47dc-ac01-7303147936cd"
+        - row "Publication reason Risk-of-record published on approval of SUP-AML_CFT-2026-00005":
+          - cell "Publication reason"
+          - cell "Risk-of-record published on approval of SUP-AML_CFT-2026-00005"
+    - heading "Superseded ratings" [level=4]
+    - table:
+      - rowgroup:
+        - row "Previous → new Effective Source assessment Calculation run Methodology / programme Approved result Reason Actor":
+          - columnheader "Previous → new"
+          - columnheader "Effective"
+          - columnheader "Source assessment"
+          - columnheader "Calculation run"
+          - columnheader "Methodology / programme"
+          - columnheader "Approved result"
+          - columnheader "Reason"
+          - columnheader "Actor"
+      - rowgroup:
+        - 'row "HIGH → HIGH STABLE 12/22/2026 bd2ed74c #2 15 / 1.0 HIGH Calculated result Risk-of-record published on approval of SUP-AML_CFT-2026-00005 5a663c0b-b890-4823-8f2a-61124b3e48e6 12/22/2026, 7:00:01 AM"':
+          - cell "HIGH → HIGH STABLE"
+          - cell "12/22/2026"
+          - cell "bd2ed74c":
+            - link "bd2ed74c":
+              - /url: /supervision/aml/assessments/bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c
+          - cell "#2"
+          - cell "15 / 1.0"
+          - cell "HIGH Calculated result"
+          - cell "Risk-of-record published on approval of SUP-AML_CFT-2026-00005"
+          - cell "5a663c0b-b890-4823-8f2a-61124b3e48e6 12/22/2026, 7:00:01 AM"
+        - 'row "— → HIGH NEW 12/22/2026 d9c4b4fe #3 14 / 1.0 HIGH Calculated result Risk-of-record published on approval of SUP-AML_CFT-2026-00003 5a663c0b-b890-4823-8f2a-61124b3e48e6 12/22/2026, 6:36:50 AM"':
+          - cell "— → HIGH NEW"
+          - cell "12/22/2026"
+          - cell "d9c4b4fe":
+            - link "d9c4b4fe":
+              - /url: /supervision/aml/assessments/d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb
+          - cell "#3"
+          - cell "14 / 1.0"
+          - cell "HIGH Calculated result"
+          - cell "Risk-of-record published on approval of SUP-AML_CFT-2026-00003"
+          - cell "5a663c0b-b890-4823-8f2a-61124b3e48e6 12/22/2026, 6:36:50 AM"
+  - alert:
+    - img
+    - heading "Not yet approved" [level=5]
+    - text: Ratings shown are provisional until the assessment is approved by a checker other than its maker.

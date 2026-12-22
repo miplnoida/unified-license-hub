@@ -1311,6 +1311,27 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 - Reset `qa-e3-primary@qa.olras.invalid` through the QA institution Web Users action, as the certification Super Admin. The temporary password was delivered only in chat, not stored in this tracker. Handler confirmed QA identity/no email; normal browser sign-in accepted the new password and reached mandatory password change. No role or scope change.
 - `licensing_officer@mishainfotech.com`, `licensing_supervisor@mishainfotech.com`, and `read_only@mishainfotech.com` were NOT reset: the supported handler discards staff-set passwords for real-domain addresses and requires private reset-link delivery. No emails requested. Owner must use private reset links, or separately authorise reserved-domain QA replacements and appropriate QA-B1 scope before those manual tests.
 
+## Modules 10-11 - 2026-12-22 closure runs
+- T10-01-A: PASS (return 12.00%, corrected 12.50%, two approvers). Prudential 21/21.
+- AML/CFT: 19 PASS / 5 Partial, unchanged. T11-01-A, T11-01-C, T11-02-A, T11-03-A, T11-03-C remain Partial: methodology AML-CFT-RBA 2.0 is drafted with facts and a materiality rule and its scoring set-up is published, but the version cannot be submitted because content inherited from 1.0 fails four structural checks (DEF-M11-09). Details and continuation point: m10-m11-checkpoint.md.
+- DEF-M11-08: server consistency rule in place; the consistent case was seen on screen; the refusal case was not reached on screen. Not certified.
+- New defects fixed: materiality editor could not author factor rules; fact transformation editor offered values the server refuses; no Activate / New version action for methodologies (activation now needs independent approval on the server).
+- Open: DEF-M11-09 (inherited methodology content invalid); supervisory action access overlap (two read routes for institutions; table route exposes more than the scoped list) - not changed.
+
+## Modules 10-11 - final closure run (2026-12-22, 06:50-07:10 UTC, isolated draft)
+- **Result: 45 of 45 PASS - Prudential 21/21, AML/CFT 24/24.** T11-02-A and T11-03-A moved to PASS on screen (SUP-AML_CFT-2026-00005); T11-01-A, T11-01-C, T11-03-C confirmed PASS from the previous run.
+- T11-02-A: questions of a risk factor left out by materiality are Not Applicable, not mandatory, not scored; answers kept; scope returns at 8%. Fix 0201.
+- T11-03-A: sourced facts need reference, version and same-assessment evidence; manual only where configured, with reason; refusals shown; real return linked as evidence. Fix 0202.
+- DEF-M11-10 fixed (0203): header submit opens the review round; approved by a different officer without resubmission.
+- Supervisory action: regulator review completed on screen; closed actions now show the institution its response history and the review.
+- Open: DEF-M11-09 (larger methodology content); merge blocker - the app has its own 0193-0192, this draft's 0193-0203 must be renumbered after an update from the app. Detail: m10-m11-checkpoint.md.
+
+
+## Modules 10–11 merge readiness — 2026-12-22
+- Functional result remains 45/45; no suite rerun. Main 604f85ed5671 preserved, last migration 0192. Draft 0180–0190 mapped to 0193–0203, original order and SQL unchanged.
+- Readiness repairs 0204 (legacy provenance correction) and 0205 (restore skipped main post-licence projection) verified; historical hashes unchanged.
+- 120 targeted tests in 8 files pass; integrity, production build and rule verifiers pass, documented skips retained. Browser smoke complete; evidence and mapping: m10-m11-merge-readiness.md. DEF-M11-09 deferred. Nothing accepted or published.
+
 
 ## Module 04 - Pre-licensing & new licence - 2026-12-22
 

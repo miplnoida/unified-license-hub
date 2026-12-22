@@ -1,0 +1,91 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+PKG16 08acc4e3-15f2-41b4-a0fa-020bc221b46e
+ options for re.compile('Source binding') : ['FSRA-AML-FACT-SOURCES 1.0 (ACTIVE)']
+ bound re.compile('Source binding') -> Source bindings | 	 | Optional | 	 | FSRA-AML-FACT-SOURCES · 1.0 | Bound 22 Dec 2026, 06:42 | 	Configured	 | Change | Remove | Configure
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+package 1.6 activated
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/supervisory_assessment_orphan_cases
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <button> button 
+    at button
+    at _c (http://localhost:8080/src/components/ui/button.tsx:35:41)
+    at CopyReferenceButton (http://localhost:8080/src/components/supervision/SupervisoryRegister.tsx:36:39)
+    at div
+   
+BASIS OK: Approved policy package FSRA-AML-CFT-POLICY 1.6 governs this assessment with methodology AML_TECH_CERT_METHOD v15.
+A5 bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c
+GOVERNING: Governing configuration" [level=3]   - paragraph: Fixed when the assessment was created from policy package FSRA-AML-CFT-POLICY 1.6. Later configuration changes do not alter it.   - text: Sector overlay Not part of this assessment’s policy   - paragraph: The policy package pinned by this assessment binds no component of this family.   - paragraph: "Entity sector: INTERNATIONAL_BANKING"   - text: Fact configuration Not part of this assessment’s policy   - paragraph: The policy package pinned by this assessment binds no component of this family.   - text: Source binding FSRA-AML-FACT-SOURCES v1.0   - table:     - rowgroup:       - row "Fact May be recorded Mandatory Accepted sources Status":         - columnheader "Fact"         - columnheader "May be recorded"         - columnheader "Mandatory"         - columnheader "Accepted sources"         - columnheader "Status"     - rowgroup:       - row "CROSS_BORDER_TRANSFER_SHARE Cross-border transfers as a share of total transfers Yes Yes RETURN · Quarterly AML/CFT return, schedule 3 (transfers) Missing":         - cell "CROSS_BORDER_TRANSFER_SHARE Cross-border transfers as a share of total transfers"         - cell "Yes"         - cell "Yes"         - cell "RETURN · Quarterly AML/CFT return, schedule 3 (transfers)"         - cell "Missing"   - 
+FAILED at http://localhost:8080/supervision/aml/assessments/bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c
+- region "Notifications alt+T"
+- dialog "Cross-border transfers as a share of total transfers":
+  - heading "Cross-border transfers as a share of total transfers" [level=2]
+  - paragraph: Enter a percentage between 0 and 100. State where the value comes from — a fact without a source cannot support a supervisory judgement.
+  - text: Value (%)
+  - textbox "Value (%)": "8"
+  - text: Numerator — Value of cross-border transfers
+  - textbox "Numerator — Value of cross-border transfers": "80"
+  - text: Denominator — Value of all transfers
+  - textbox "Denominator — Value of all transfers": "1000"
+  - text: Where the value comes from
+  - combobox "Where the value comes from": Regulatory return
+  - paragraph: The governing source settings accept only these sources for this fact.
+  - text: Source reference
+  - textbox "Source reference"
+  - text: As at
+  - textbox "As at"
+  - text: Note
+  - textbox "Note"
+  - button "Record fact"
+  - button "Close":
+    - img
+    - text: Close
+Traceback (most recent call last):
+  File "/tmp/browser/m1011/u4_pkg16.py", line 35, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1011/lib.py", line 31, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m1011/u4_pkg16.py", line 23, in main
+    await rec(page,tp,"Record","8","80","1000","MANUAL","Officer estimate","2027-12-31","Attempt with a source kind that is not bound to this fact.")
+  File "/tmp/browser/m1011/q1_fact.py", line 10, in rec
+    await d.get_by_role("textbox",name="Where the value comes from").fill(src)
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 11621, in fill
+    await self._impl_obj.fill(
+    ...<4 lines>...
+    )
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_locator.py", line 228, in fill
+    return await self._frame.fill(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 641, in fill
+    await self._fill(**locals_to_params(locals()))
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/lovable_playwright_defaults.py", line 1141, in action
+    return await original(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 653, in _fill
+    await self._channel.send("fill", self._timeout, locals_to_params(locals()))
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.fill: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+Call log:
+  - waiting for get_by_role("dialog").get_by_role("textbox", name="Where the value comes from")
+

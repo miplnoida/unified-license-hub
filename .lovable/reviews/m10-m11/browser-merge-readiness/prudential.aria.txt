@@ -1,0 +1,28 @@
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Prudential supervision":
+          - /url: /prudential
+      - listitem:
+        - link "Assessments" [disabled]
+  - heading "Supervisory Assessments" [level=1]
+  - button "New assessment":
+    - img
+    - text: New assessment
+  - heading "Assessments (0)" [level=3]
+  - table:
+    - rowgroup:
+      - row "Entity Period Rating Status Updated":
+        - columnheader "Entity"
+        - columnheader "Period"
+        - columnheader "Rating"
+        - columnheader "Status"
+        - columnheader "Updated"
+        - columnheader
+    - rowgroup:
+      - row "No assessments.":
+        - cell "No assessments."

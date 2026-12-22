@@ -1,0 +1,53 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+calc config submitted for 15
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+ROWS ['Methodology\tVersion\tStatus\tEffective from\tSubmitted\t', 'AML_CFT — TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICY v15\tv1\tREVIEW\t2026-12-22\t12/22/2026, 6:39:36 AM\tReview']
+calc config published for 15
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+PKG15 24d04493-8e83-46c4-a263-f5cd1dc2602a
+ options for Methodology : ['AML-CFT-RBA 1.0 (ACTIVE)', 'AML_TECH_CERT_METHOD 12 (ACTIVE)', 'AML_TECH_CERT_METHOD 15 (ACTIVE)']
+ bound Methodology -> Methodology | 	 | Required |  | Domain requirement — An AML/CFT policy profile has no meaning without the exact methodology version it applies. |  | 	 | AML_TECH_CERT_METHOD · 15 | Bound 22 Dec 2026, 
+ options for Calculation policy : ['AML-CFT-RBA 2.0 calculation v1 (ACTIVE)', 'AML-CFT-RBA 1.0 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 6 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 8 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 11 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 12 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 15 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 13 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 14 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 2 calculation v1 (ACTIVE)']
+ bound Calculation policy -> Calculation policy | 	 | Required |  | Domain requirement — AML/CFT risk ratings cannot be produced without an approved calculation policy version; the requirement is an architecture floor, not a scor
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+package 1.5 activated
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/supervisory_assessment_orphan_cases
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <button> button 
+    at button
+    at _c (http://localhost:8080/src/components/ui/button.tsx:35:41)
+    at CopyReferenceButton (http://localhost:8080/src/components/supervision/SupervisoryRegister.tsx:36:39)
+    at div
+   
+BASIS OK: Approved policy package FSRA-AML-CFT-POLICY 1.5 governs this assessment with methodology AML_TECH_CERT_METHOD v15.
+A4 aa5898ee-fd14-431f-8c88-f0bb7ad67a1c
+fact save supervisory_assessment_fact_set 200 {"fact_id": "a43715aa-9508-4c21-957e-c96377fbb49b", "fact_code": "CROSS_BORDER_TRANSFER_SHARE", "governance": {"checked_at": "2026-12-22T06:39:52.43425+00:00", "fact_config": {"code": null, "status": "NOT_GOVERNED", "is_required": false, "component_id": null, "content_hash": null, "component_version": null}, "sector_overlay": {"code": null, "status": "NOT_GOVERNED", "sector_code": "INTERNATIONAL_B
+TEST ONLY control dimension response options ['Yes', 'Partially', 'No']
+TEST ONLY control dimension response save 200 
+TEST ONLY control dimension judgment options ['Strong', 'Satisfactory', 'Needs improvement', 'Weak']
+TEST ONLY control dimension residual options ['Low', 'Moderate', 'Medium-high', 'High']
+TEST ONLY control dimension dimension save 200 
+AML_TECH_CERT_INHERENT response options ['Yes', 'Partially', 'No']
+AML_TECH_CERT_INHERENT response save 200 
+AML_TECH_CERT_INHERENT judgment options ['Low', 'Moderate', 'Medium-high', 'High']
+AML_TECH_CERT_INHERENT residual options ['Low', 'Moderate', 'Medium-high', 'High']
+AML_TECH_CERT_INHERENT dimension save 200 
+AML_TECH_CERT_INHERENT_B response options ['Yes', 'Partially', 'No']
+AML_TECH_CERT_INHERENT_B response save 200 
+AML_TECH_CERT_INHERENT_B judgment options ['Low', 'Moderate', 'Medium-high', 'High']
+AML_TECH_CERT_INHERENT_B residual options ['Low', 'Moderate', 'Medium-high', 'High']
+AML_TECH_CERT_INHERENT_B dimension save 200 
+AML_TECH_CERT_INHERENT_C response options ['Yes', 'Partially', 'No']
+AML_TECH_CERT_INHERENT_C response save 200 
+AML_TECH_CERT_INHERENT_C judgment options ['Low', 'Moderate', 'Medium-high', 'High']
+AML_TECH_CERT_INHERENT_C residual options ['Low', 'Moderate', 'Medium-high', 'High']
+AML_TECH_CERT_INHERENT_C dimension save 200 
+READINESS: Fact provenance and officer changes       - paragraph: 1 recorded fact(s) without a source reference; 0 officer change(s) on prefilled values.     - listitem:       - img       - paragraph: Risk facto
+BLOCKING: Blocking conditions" [level=4]   - list:     - listitem: CALCULATION_RUN_MISSING — No successful calculation run An approved calculation policy applies, so a successful immutable calculation run must be recorded before review.   - heading "Permitted actions" [level=4]   - table:     - rowgroup:       - row "Action Available Permission Server reason":         - columnheader "Action"         - columnheader "Available"         - columnheader "Permission"         - columnheader "Server reason"     - rowgroup:       - row "Submit for review No aml_supervision.submit Blocked by an outstanding condit
+SUBMIT WITHOUT SOURCE: button disabled on screen

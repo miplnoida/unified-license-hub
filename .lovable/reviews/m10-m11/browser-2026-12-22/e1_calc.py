@@ -1,0 +1,38 @@
+from lib import *
+async def sel(page,label,opt,exact=True):
+    await page.get_by_label(label,exact=True).click()
+    lb=page.get_by_role("listbox"); await expect(lb).to_be_visible()
+    await lb.get_by_role("option",name=opt,exact=exact).first.click()
+async def main(b):
+    ctx,page=await login(b,"amlcfg")
+    try:
+        await page.goto(BASE+"/admin/supervisory-calculation",wait_until="domcontentloaded")
+        await page.locator("main").get_by_role("combobox").first.click()
+        lb=page.get_by_role("listbox"); await expect(lb).to_be_visible()
+        print("METHS",await lb.get_by_role("option").all_inner_texts())
+        await lb.get_by_role("option",name=re.compile(r"residual risk determination v2\.0")).click()
+        await page.get_by_role("button",name="Copy from previous version").click()
+        await expect(page.get_by_role("tab",name="Materiality")).to_be_visible(timeout=30000)
+        await page.get_by_role("tab",name="Materiality").click()
+        await page.get_by_role("button",name="Add rule").click()
+        await page.get_by_label("Parameter code 1").fill("GEO_CROSS_BORDER_MATERIALITY")
+        await sel(page,"Fact 1","CROSS_BORDER_TRANSFER_SHARE")
+        await sel(page,"Comparator 1","GTE")
+        await page.get_by_label("Threshold value 1").fill("5")
+        await page.get_by_label("Unit 1").fill("%")
+        await sel(page,"Consequence 1","Decide whether a risk factor is material")
+        await sel(page,"Risk factor 1","Geographic Risk")
+        await sel(page,"If not material 1","Leave the factor out")
+        await sel(page,"If the fact is missing 1","Wait for the information")
+        await page.get_by_label("Rationale 1").fill("Geographic risk is assessed only where cross-border transfers reach 5% of all transfers; below that the factor is not material for the institution.")
+        await page.get_by_role("button",name="Save materiality rules").click()
+        await expect(page.get_by_text("Materiality rules saved.")).to_be_visible()
+        await page.locator("#calc-rationale").fill("Scoring set-up carried from version 1.0 with one materiality rule for geographic risk.")
+        await page.get_by_role("button",name="Check completeness").click()
+        await page.get_by_role("button",name="Submit for approval").click()
+        await expect(page.locator("#calc-rationale")).to_have_count(0,timeout=20000)
+        print("calc config submitted")
+        await page.screenshot(path=str(SHOTS/"e1_calc.png"))
+    except Exception:
+        await fail(page); raise
+asyncio.run(run(main))

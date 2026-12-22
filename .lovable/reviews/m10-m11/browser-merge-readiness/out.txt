@@ -1,0 +1,13 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in pa1: http://localhost:8080/dashboard
+PASS smoke prudential http://localhost:8080/prudential/assessments
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlsup: http://localhost:8080/dashboard
+PASS smoke aml http://localhost:8080/supervision/aml/assessments/bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in inst1: http://localhost:8080/dashboard
+PASS smoke actions http://localhost:8080/entity/supervisory-actions
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in inst1: http://localhost:8080/dashboard
+PASS smoke post http://localhost:8080/post-license/new

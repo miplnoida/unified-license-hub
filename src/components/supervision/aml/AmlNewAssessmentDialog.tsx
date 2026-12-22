@@ -86,6 +86,10 @@ export function AmlNewAssessmentDialog({ entityId, label = 'New AML/CFT assessme
   // this only stops offering the action and explains why.
   const eligibility = useAssessmentCreationEligibility(targetEntity || null, 'AML_CFT');
   const perimeterBlocked = Boolean(targetEntity) && (eligibility.isError || eligibility.data?.allowed === false);
+  // The server decides whether the methodology, the approved policy package and its calculation
+  // set-up agree; creation is refused there too. This only explains it before the officer continues.
+  const policyBasis = eligibility.data?.policy_basis ?? null;
+  const basisBlocked = Boolean(targetEntity) && policyBasis?.consistent === false;
 
 
   const entityOptions = useMemo(
@@ -254,6 +258,18 @@ export function AmlNewAssessmentDialog({ entityId, label = 'New AML/CFT assessme
             )
           ) : null}
 
+          {basisBlocked ? (
+            <Alert variant="destructive" data-testid="aml-policy-basis-mismatch">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription className="text-sm">{policyBasis?.message}</AlertDescription>
+            </Alert>
+          ) : policyBasis?.consistent && policyBasis.package && methodology ? (
+            <p className="text-xs text-muted-foreground" data-testid="aml-policy-basis-ok">
+              Approved policy package {policyBasis.package.code} {policyBasis.package.version} governs this assessment
+              with methodology {methodology.code} v{methodology.version}.
+            </p>
+          ) : null}
+
           {/* Calculation readiness is stated plainly: the assessment may still be
               created, but the platform does not pretend a calculated
               recommendation will exist. */}
@@ -278,7 +294,7 @@ export function AmlNewAssessmentDialog({ entityId, label = 'New AML/CFT assessme
               Cancel
             </Button>
             <Button
-              disabled={!targetEntity || perimeterBlocked || eligibility.isLoading || !programme || programme.selectable === false || !methodology || ambiguous || resolving || programmeOptions.isLoading}
+              disabled={!targetEntity || perimeterBlocked || basisBlocked || eligibility.isLoading || !programme || programme.selectable === false || !methodology || ambiguous || resolving || programmeOptions.isLoading}
               onClick={() => {
                 setPickerOpen(false);
                 setOpen(true);

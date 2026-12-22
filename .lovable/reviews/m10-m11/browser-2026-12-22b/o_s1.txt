@@ -1,0 +1,53 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+BEFORE
+supervisory_assessment_policy_snapshot|1|bc8cadb214c4ab69d2bd32bb345d5092
+supervisory_assessment_calculation_run|3|08208d7179c6316d3f4849337b5fa269
+supervisory_assessment_approval_decision|1|f3e3c9111d80a467c6d62a690b9ab5e4
+supervisory_assessment_risk_publication|1|b0fed7cc22ce97ee2670a701191ab9a9
+supervisory_assessment_fact|1|c49b8d63682fb4e2892ad9f175606180
+supervisory_assessment_question_response|4|6717fb6c40cb8249c36926cdfe0436cd
+supervisory_assessment_dimension|4|1975b01855d5cff11ecb87e521d85e16
+supervisory_assessment_review_round|1|964a225374dadf28c6a7ddaa06045e89
+assessment|edb638b2bd9f2470c0e6b600a2b87e83|approved|5c6b847d-f902-4839-9368-9c8366224d88
+risk_state|26d15501e7fc26e4d0b60cd51ae737e8
+pinned|AML_TECH_CERT_METHOD|14|ACTIVE
+v14 content|097eadc9a24a1d5e007984b2b0355a58
+
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+NEW15 34df6c54-49c8-4cfa-b4e4-91eb6fe73eb3
+copy fix on screen: v15 carries the fact definition from v14
+NEG maker activates unapproved v15: (400, 'transition_not_permitted: REVIEW -> ACTIVE')
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+v15 approved by head
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+v15 activated
+v14 superseded, still opens
+AFTER
+supervisory_assessment_policy_snapshot|1|bc8cadb214c4ab69d2bd32bb345d5092
+supervisory_assessment_calculation_run|3|08208d7179c6316d3f4849337b5fa269
+supervisory_assessment_approval_decision|1|f3e3c9111d80a467c6d62a690b9ab5e4
+supervisory_assessment_risk_publication|1|b0fed7cc22ce97ee2670a701191ab9a9
+supervisory_assessment_fact|1|c49b8d63682fb4e2892ad9f175606180
+supervisory_assessment_question_response|4|6717fb6c40cb8249c36926cdfe0436cd
+supervisory_assessment_dimension|4|1975b01855d5cff11ecb87e521d85e16
+supervisory_assessment_review_round|1|964a225374dadf28c6a7ddaa06045e89
+assessment|edb638b2bd9f2470c0e6b600a2b87e83|approved|5c6b847d-f902-4839-9368-9c8366224d88
+risk_state|26d15501e7fc26e4d0b60cd51ae737e8
+pinned|AML_TECH_CERT_METHOD|14|SUPERSEDED
+v14 content|097eadc9a24a1d5e007984b2b0355a58
+
+HISTORY UNCHANGED BY ACTIVATION: False
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/supervisory_assessment_orphan_cases
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <button> button 
+    at button
+    at _c (http://localhost:8080/src/components/ui/button.tsx:35:41)
+    at CopyReferenceButton (http://localhost:8080/src/components/supervision/SupervisoryRegister.tsx:36:39)
+    at div
+   
+MISMATCH SHOWN AGAIN: The approved policy package FSRA-AML-CFT-POLICY 1.4 is bound to methodology AML_TECH_CERT_METHOD v14, but the methodology that applies to this institution is AML_TECH_CERT_METHOD v15. No assessment can be created until an approved package is bound to the applicable methodology version.
+A3 ON SCREEN AFTER ACTIVATION: SUP-AML_CFT-2026-00003 | Back to AML/CFT assessments | Sandy Point Merchant Bank Limited | SUP-AML_CFT-2026-00003 | Approved | Residual: High | Current | Assessment header | METHODOLOGY | TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICYv14 | ASSESSMENT TYPE | Periodic | TRIGGER | Periodic | REVIEW PERIOD | Jul 01, 2026 → Dec 31, 2026 | INHERENT RATING | Medium High | calculated | CONTROL EFFECTIVENESS | Needs Improvement | calculated | NEXT REV

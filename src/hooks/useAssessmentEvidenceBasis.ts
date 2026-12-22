@@ -86,6 +86,12 @@ export interface AssessmentFactRow {
   override_reason: string | null;
   overridden_at: string | null;
   note: string | null;
+  source_version?: string | null;
+  evidence_id?: string | null;
+  evidence_title?: string | null;
+  recorded_by_name?: string | null;
+  provenance_basis?: string | null;
+  updated_at?: string | null;
 }
 
 export interface ReadinessCheckRow {
@@ -272,6 +278,8 @@ export interface FactInput {
   unit?: string | null;
   sourceType: string;
   sourceReference?: string | null;
+  sourceVersion?: string | null;
+  evidenceId?: string | null;
   periodStart?: string | null;
   periodEnd?: string | null;
   asOfDate?: string | null;
@@ -294,6 +302,8 @@ export function useSetAssessmentFact(assessmentId?: string) {
           unit: input.unit ?? null,
           source_type: input.sourceType,
           source_reference: input.sourceReference ?? null,
+          source_version: input.sourceVersion ?? null,
+          evidence_id: input.evidenceId ?? null,
           period_start: input.periodStart ?? null,
           period_end: input.periodEnd ?? null,
           as_of_date: input.asOfDate ?? null,

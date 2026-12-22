@@ -1,0 +1,7 @@
+A=d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb
+for t in supervisory_assessment_policy_snapshot supervisory_assessment_calculation_run supervisory_assessment_approval_decision supervisory_assessment_risk_publication supervisory_assessment_fact supervisory_assessment_question_response supervisory_assessment_dimension supervisory_assessment_review_round; do
+ psql -At -c "select '$t', count(*), md5(coalesce(string_agg(row_to_json(x)::text,'|' order by x.id::text),'')) from $t x where assessment_id='$A'"; done
+psql -At -c "select 'assessment', md5(row_to_json(a)::text), a.status, a.methodology_id from supervisory_assessment a where id='$A'"
+psql -At -c "select 'risk_state', md5(coalesce(string_agg(row_to_json(e)::text,'|' order by e.id::text),'')) from entity_risk_state e where driving_assessment_id='$A'"
+psql -At -c "select 'pinned', m.code, m.version, m.status from supervisory_assessment a join supervisory_methodology m on m.id=a.methodology_id where a.id='$A'"
+for M in 5c6b847d-f902-4839-9368-9c8366224d88; do psql -At -c "select 'v14 content', md5(coalesce((select string_agg(row_to_json(q)::text,'|' order by q.id::text) from supervisory_methodology_question q where methodology_id='$M'),'')||coalesce((select string_agg(row_to_json(q)::text,'|' order by q.id::text) from supervisory_methodology_dimension q where methodology_id='$M'),'')||coalesce((select string_agg(row_to_json(q)::text,'|' order by q.id::text) from supervisory_methodology_fact_requirement q where methodology_id='$M'),''))"; done

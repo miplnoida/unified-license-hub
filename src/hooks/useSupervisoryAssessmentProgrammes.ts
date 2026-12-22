@@ -362,6 +362,15 @@ export interface AssessmentCreationEligibility {
   reason?: string | null;
   determined_at?: string | null;
   can_manage_perimeter?: boolean;
+  /** Server answer on whether methodology, approved policy package and calculation set-up agree. */
+  policy_basis?: {
+    consistent: boolean;
+    code: string;
+    message?: string | null;
+    package?: { code: string; version: string } | null;
+    methodology_code?: string | null;
+    methodology_version?: string | null;
+  } | null;
 }
 
 /**

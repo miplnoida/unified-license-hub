@@ -1,0 +1,9 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+fact save supervisory_assessment_fact_set 200 {"fact_id": "a43715aa-9508-4c21-957e-c96377fbb49b", "fact_code": "CROSS_BORDER_TRANSFER_SHARE", "governance": {"checked_at": "2026-12-22T06:40:22.111181+00:00", "fact_config": {"code": null, "status": "NOT_GOVERNED", "is_required": false, "component_id": null, "content_hash": null, "component_version": null}, "sector_overlay": {"code": null, "status": "NOT_GOVERNED", "sector_code": "INTERNATIONAL_
+CALC: CALCULATED
+WORKING FILE CHECK: Submission readiness" [level=3]   - text: Ready to submit Governed question plan   - list:     - listitem:       - img       - paragraph: Methodology version at
+Fact provenance and officer changes       - paragraph: 1 recorded fact(s) without a source reference; 0 officer change(s) on prefilled values.     - l
+BLOCKING: Blocking conditions" [level=4]   - paragraph: The server reports no blocking condition.   - heading "Permitted actions" [level=4]   - table:     - rowgroup:       - row "Action Available Permission Server reason":         - columnheader "Action"         - columnheader "Available"         - columnheader "Permission"         - columnheader "Server reason"     - rowgroup:       - row "Submit for review Yes aml_supervision.submit Available":         - cell "Submit for review"         - cell "Yes"   
+SUBMIT WITHOUT SOURCE: 200 {"round_id": "f0a9e200-9a8d-40fd-95c4-a2bf69245b79", "round_seq": 1, "to_status": "submitted", "assessment_id": "aa5898ee-fd14-431f-8c88-f0bb7ad67a1c", "calculation_basis": "CALCULATED", "calculation_run_id": "05364198-ed92-44f4-abfd-2802859f0d83"}

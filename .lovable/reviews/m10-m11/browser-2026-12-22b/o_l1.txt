@@ -1,0 +1,121 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+calc config submitted for 13
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+ROWS ['Methodology\tVersion\tStatus\tEffective from\tSubmitted\t', 'AML_CFT — TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICY v13\tv1\tREVIEW\t2026-12-22\t12/22/2026, 6:27:57 AM\tReview']
+calc config published for 13
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+v13 activated
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/supervisory_assessment_orphan_cases
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <button> button 
+    at button
+    at _c (http://localhost:8080/src/components/ui/button.tsx:35:41)
+    at CopyReferenceButton (http://localhost:8080/src/components/supervision/SupervisoryRegister.tsx:36:39)
+    at div
+   
+MISMATCH SHOWN: The approved policy package FSRA-AML-CFT-POLICY 1.1 is bound to methodology AML-CFT-RBA v1.0, but the methodology that applies to this institution is AML_TECH_CERT_METHOD v13. No assessment can be created until an approved package is bound to the applicable methodology version.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+PKG13 75578705-307a-4c47-b762-7a2da661e2bf
+ options for Methodology : ['AML-CFT-RBA 1.0 (ACTIVE)', 'AML_TECH_CERT_METHOD 12 (ACTIVE)', 'AML_TECH_CERT_METHOD 13 (ACTIVE)']
+ bound Methodology -> Methodology | 	 | Required |  | Domain requirement — An AML/CFT policy profile has no meaning without the exact methodology version it applies. |  | 	 | AML_TECH_CERT_METHOD · 13 | Bound 22 Dec 2026, 
+ options for Calculation policy : ['AML-CFT-RBA 1.0 calculation v1 (ACTIVE)', 'AML-CFT-RBA 2.0 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 6 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 8 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 13 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 11 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 12 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 2 calculation v1 (ACTIVE)']
+ bound Calculation policy -> Calculation policy | 	 | Required |  | Domain requirement — AML/CFT risk ratings cannot be produced without an approved calculation policy version; the requirement is an architecture floor, not a scor
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+package 1.3 activated
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/supervisory_assessment_orphan_cases
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <button> button 
+    at button
+    at _c (http://localhost:8080/src/components/ui/button.tsx:35:41)
+    at CopyReferenceButton (http://localhost:8080/src/components/supervision/SupervisoryRegister.tsx:36:39)
+    at div
+   
+BASIS OK: Approved policy package FSRA-AML-CFT-POLICY 1.3 governs this assessment with methodology AML_TECH_CERT_METHOD v13.
+A2 ed2a02c8-c990-4cf7-92dc-9df3699d3831
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "AML/CFT supervision":
+          - /url: /supervision/aml
+      - listitem:
+        - link "Assessments":
+          - /url: /supervision/aml/assessments
+      - listitem:
+        - link "SUP-AML_CFT-2026-00002" [disabled]
+  - link "Back to AML/CFT assessments":
+    - /url: /supervision/aml/assessments
+    - img
+    - text: Back to AML/CFT assessments
+  - heading "Sandy Point Merchant Bank Limited" [level=1]
+  - text: "SUP-AML_CFT-2026-00002 Draft Residual: —"
+  - button "Refresh assessment":
+    - img
+  - heading "Assessment header" [level=3]
+  - text: Methodology TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICYv13 Assessment type Periodic Trigger Periodic Review period Jul 01, 2026 → Dec 31, 2026 Inherent rating — Control effectiveness — Next review — Confidentiality Confidential
+  - heading "Supervisory actions" [level=3]
+  - text: Submission readiness 0 / 0 dimensions assessed
+  - list:
+    - listitem:
+      - img
+      - text: All mandatory inherent risk dimensions completed— Complete
+    - listitem:
+      - img
+      - text: All mandatory control effectiveness dimensions completed— Complete
+    - listitem:
+      - img
+      - text: Required supervisory rationale recorded— Complete
+    - listitem:
+      - img
+      - text: Required evidence supplied— Complete
+    - listitem:
+      - img
+      - text: Data quality considered— Complete
+    - listitem:
+      - img
+      - text: Every departure from the calculated rating is explained— Complete
+    - listitem:
+      - img
+      - text: Mandatory supervisory questions answered— No mandatory questions configured
+  - button "Submit for supervisory review" [disabled]
+  - paragraph: "Actions available to you depend on the lifecycle state and on maker/checker separation: the officer who records the ratings cannot approve them, and the assessment must be approved before it can drive attention, a plan or an examination. Ratings are recorded in the working file against the methodology's own dimensions."
+  - tablist:
+    - tab "Working file" [selected]
+    - tab "Question scope"
+    - tab "Policy basis"
+    - tab "Inherent risk (3)"
+    - tab "Control effectiveness (1)"
+    - tab "Calculation"
+    - tab "Review & decision"
+    - tab "Supervisory consequence"
+    - tab "Attention, plan & examination"
+    - tab "Findings (0)"
+    - tab "Approval history"
+  - tabpanel "Working file":
+    - heading "Submission readiness" [level=3]
+    - heading "Evidence policy" [level=3]
+    - heading "Structured facts" [level=3]
+    - heading "Risk-factor applicability and materiality" [level=3]
+    - paragraph: Loading platform decision…
+    - heading "Working file completion" [level=3]
+    - progressbar
+    - text: 0 / 0 dimensions assessed
+    - progressbar
+    - text: 0 / 0 mandatory questions answered
+    - paragraph: Every dimension and question below is configured on the methodology version attached to this assessment. Dimension codes cannot be invented — you record judgment against the configured methodology, and the database refuses submission while any mandatory question remains outstanding.
+    - paragraph: Loading the methodology working file…
+  - alert:
+    - img
+    - heading "Not yet approved" [level=5]
+    - text: Ratings shown are provisional until the assessment is approved by a checker other than its maker.

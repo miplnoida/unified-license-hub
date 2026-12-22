@@ -1,0 +1,25 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+BEFORE
+e419f7546cade8af1a94fc63705d0384
+05af12e8f09ee5783e9fe545495c1f2c
+SUP-AML_CFT-2026-00001|draft|AML-CFT-RBA|1.0|ACTIVE
+9b1446bedc01b60211f9bc30870c0ef0
+7881aaf9e94391222790f1937da39c05
+
+NEG officer activates approved v12: (403, 'not_authorized: aml_supervision.manage_config required to configure AML_CFT methodology') read-only: (403, 'not_authorized: aml_supervision.manage_config required to configure AML_CFT methodology')
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+v12 activated on screen
+v11 superseded and still opens
+NEW13 6773bfec-7d33-4f31-9661-dea044701fda
+sector set to Merchant Bank
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+v13 approved by head
+AFTER v12 activation
+e419f7546cade8af1a94fc63705d0384
+05af12e8f09ee5783e9fe545495c1f2c
+SUP-AML_CFT-2026-00001|draft|AML-CFT-RBA|1.0|ACTIVE
+9b1446bedc01b60211f9bc30870c0ef0
+7881aaf9e94391222790f1937da39c05
+

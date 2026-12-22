@@ -373,6 +373,7 @@ export interface MethodologyCapabilities {
   can_return_to_draft: MethodologyCapability;
   can_approve: MethodologyCapability;
   can_activate: MethodologyCapability;
+  can_create_version?: MethodologyCapability;
   maker_checker: {
     author_id: string | null;
     author_name: string | null;
@@ -702,13 +703,27 @@ export function useAdoptMethodologyReference() {
 export function useMethodologyLifecycleTransition() {
   const invalidate = useMethodologyInvalidator();
   return useMutation({
-    mutationFn: (vars: { methodologyId: string; toStatus: 'REVIEW' | 'DRAFT' | 'APPROVED'; rationale: string }) =>
+    mutationFn: (vars: { methodologyId: string; toStatus: 'REVIEW' | 'DRAFT' | 'APPROVED' | 'ACTIVE'; rationale: string }) =>
       rpc<Record<string, unknown>>('supervisory_methodology_lifecycle', {
         _methodology_id: vars.methodologyId,
         _to_status: vars.toStatus,
         _rationale: vars.rationale,
       }),
     onSuccess: (_r, vars) => invalidate(vars.methodologyId),
+  });
+}
+
+/** Starts a new draft version from an existing version. Authority is decided server-side. */
+export function useMethodologyNewVersion() {
+  const invalidate = useMethodologyInvalidator();
+  return useMutation({
+    mutationFn: (vars: { methodologyId: string; newVersion: string; rationale: string }) =>
+      rpc<string>('supervisory_methodology_new_version', {
+        _methodology_id: vars.methodologyId,
+        _new_version: vars.newVersion,
+        _rationale: vars.rationale,
+      }),
+    onSuccess: (_id, vars) => invalidate(vars.methodologyId),
   });
 }
 

@@ -182,9 +182,13 @@ export default function MySupervisoryActions() {
         <CardContent className="space-y-2">
           {closed.length === 0 && <p className="text-sm text-muted-foreground">Nothing closed yet.</p>}
           {closed.map((a: any) => (
-            <div key={a.id} className="flex items-center justify-between text-sm border-b pb-1">
-              <span><span className="font-mono text-xs text-muted-foreground mr-2">{a.action_reference}</span>{a.title}</span>
-              <Badge variant="outline">{a.status}</Badge>
+            <div key={a.id} className="space-y-2 border-b pb-2 text-sm">
+              <div className="flex items-center justify-between">
+                <span><span className="font-mono text-xs text-muted-foreground mr-2">{a.action_reference}</span>{a.title}</span>
+                <Badge variant="outline">{a.status}</Badge>
+              </div>
+              {/* A closed action keeps the institution's own responses and the regulator's review on record. */}
+              <ActionResponseHistory actionId={a.id} reference={a.action_reference} />
             </div>
           ))}
         </CardContent>

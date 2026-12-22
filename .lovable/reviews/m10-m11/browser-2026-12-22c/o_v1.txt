@@ -1,0 +1,29 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+manual source (not in approved settings): 400 validation_required: MANUAL is not an accepted source for CROSS_BORDER_TRANSFER_SHARE
+no source reference: 400 source_reference_required: CROSS_BORDER_TRANSFER_SHARE must cite the source record its value was taken from
+reference not the approved one: 400 source_reference_invalid: the approved source settings accept only "Quarterly AML/CFT return, schedule 3 (transfers)" as the source of CROSS_BORDER_TRANSFER_SHARE
+no source version: 400 source_version_required: state which version or period of the source the value was taken from
+no evidence: 400 evidence_required: a source-bound fact must be supported by evidence recorded on this assessment
+unknown evidence: 400 evidence_invalid: the supporting evidence is not a governed evidence record
+read-only officer: 403 not_authorized: aml_supervision.edit required
+other officer (not case owner): 403 not_case_owner: only the assigned case owner may work this assessment; ask a supervisor to reassign it
+signed out: 401 permission denied for function supervisory_assessment_fact_set
+another institution's return as evidence: 403 not_authorized: you are not authorised to use that source as evidence
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/supervisory_assessment_evidence_link
+screen evidence link other institution 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: you are not authorised to use that source as evidence"}
+HTTP 403 /rest/v1/rpc/supervisory_assessment_evidence_link
+  shown: you are not authorised to use that source as evidence
+screen evidence link own institution 200 {"evidence_id": "0b438e65-8050-4eb1-9dc6-edf231ec7a6f", "question_id": "bdbe02c8-4d02-45d9-bfcb-040dadd93874", "dimension_id": null, "assessment_id": "bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c", "evidence_
+HTTP 400 /rest/v1/rpc/supervisory_assessment_fact_set
+fact save val=8 ev=True -> 400 {"code":"22023","details":null,"hint":null,"message":"source_reference_required: CROSS_BORDER_TRANSFER_SHARE must cite the source record its value was taken from"} | evidence options: ['No evidence selected', 'b750bb93-543a-4003-a0de-510a07ffd3f3']
+HTTP 400 /rest/v1/rpc/supervisory_assessment_fact_set
+  shown on screen: CROSS_BORDER_TRANSFER_SHARE must cite the source record its value was taken from
+HTTP 400 /rest/v1/rpc/supervisory_assessment_fact_set
+fact save val=8 ev=False -> 400 {"code":"22023","details":null,"hint":null,"message":"evidence_required: a source-bound fact must be supported by evidence recorded on this assessment"} | evidence options: ['No evidence selected', 'b750bb93-543a-4003-a0de-510a07ffd3f3']
+HTTP 400 /rest/v1/rpc/supervisory_assessment_fact_set
+  shown on screen: a source-bound fact must be supported by evidence recorded on this assessment
+fact save val=8 ev=True -> 200 {"fact_id": "9c1c4922-7474-4efa-9d9a-917645c03047", "fact_code": "CROSS_BORDER_TRANSFER_SHARE", "governance": {"checked_at": "2026-12-22T06:57:48.484629+00:00", "fact_config": {"code": null, "status": "NOT_GOVERNED", "is_required" | evidence options: ['No evidence selected', 'b750bb93-543a-4003-a0de-510a07ffd3f3']
+FACTS after reload: - text: 1 of 1 recorded - paragraph: Cross-border transfers as a share of total transfers - text: CROSS_BORDER_TRANSFER_SHARE percentage % Required 8 (80/1000) - paragraph: "Source: RETURN · Quarterly AML/CFT return, schedule 3 (transfers), 2027-Q4 · as at 2027-12-31 · version 2027-Q4 version 1 · evidence: b750bb93-543a-4003-a0de-510a07ffd3f3 · recorded by Supervision Officer One on 2026-12-22" - paragraph: Facts support supervisory judgement. They are never treated as an answer, a rating or a conclusion. - paragraph: Decided by the platform from calculation settings v1 pinned to this assessment (AML_TECH_CERT_METHOD v15). Later versions do not change it. - text: "Status: Governed"
+READY: submit enabled: False | - text: "All mandatory inherent risk dimensions completed— Outstanding: AML_TECH_CERT_INHERENT, AML_TECH_CERT_INHERENT_B, AML_TECH_CERT_INHERENT_C" - text: "All mandatory control effectiveness dimensions completed— Outstanding: TEST ONLY control dimension" - text: "Required supervisory rationale recorded— Missing on: TEST ONLY control dimension, AML_TECH_CERT_INHERENT, AML_TECH_CERT_INHERENT_B, AML_TECH_CERT_INHERENT_C" - text: Required evidence supplied— Complete - text: "Data quality considered— Not stated on: TEST ONLY control dimension, AML_TECH_CERT_INHERENT, AML_TECH_CERT_INHERENT_B, AML_TECH_CERT_INHERENT_C" - text: Every departure from the calculated rating is explained— Complete - text: "Mandatory supervisory questions answered— 3 outstanding: AML_TECH_CERT_CONTROL AML-TC-CT-01 (no response recorded), AML_TECH_CERT_INHERENT AML-TC-IR-01 (no response recorded), AML_TECH_CERT_INHE

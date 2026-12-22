@@ -1,0 +1,702 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+READY (fact 8, no source ref): submit enabled: True | 
+UPDATE DIALOG: Cross-border transfers as a share of total transfers |  | Enter a percentage between 0 and 100. State where the value comes from — a fact without a source cannot support a supervisory judgement. |  | Value (%) | Numerator — Value of cross-border transfers | Denominator — Value of all transfers | Where the value comes from |  | The methodology expects: RETURN, FORM |  | Source reference | As at | 2026-12-31 | Note | Record fact | Close
+fact save supervisory_assessment_fact_set 200 {"fact_id": "2f6f70c4-3304-4815-8faf-d87b783b2e7d", "fact_code": "CROSS_BORDER_TRANSFER_SHARE", "governance": {"checked_at": "2026-12-22T06:34:20.324948+00:00", "fact_config": {"code": null, "status": "NOT_GOVERNED", "is_required": false, "component_id": null, "content_hash": null, "component_version": null}, "sector_overlay": {"code": null, "status": "NOT_GOVERNED", "sector_code": "INTERNATIONAL_
+FACTS at 3%:
+ heading "Structured facts" [level=3]
+  - text: 1 of 1 recorded
+  - list:
+    - listitem:
+      - paragraph: Cross-border transfers as a share of total transfers
+      - text: CROSS_BORDER_TRANSFER_SHARE percentage % Required 3 (30/1000)
+      - paragraph: "Source: RETURN · Sandy Point Merchant Bank AML/CFT return 2026-Q4, schedule 3 (transfers), version 1 · as at 2026-12-31"
+      - button "Update"
+  - paragraph: Facts support supervisory judgement. They are never treated as an answer, a rating or a conclusion.
+  - heading "Risk-factor applicability and materiality" [level=3]
+  - paragraph: Decided by the platform from calculation settings v1 pinned to this assessment (AML_TECH_CERT_METHOD v14). Later versions do not change it.
+  - text: "Status: Governed"
+  - table:
+    - rowgroup:
+      - row "Factor Applicability Materiality Effect on rating Reason":
+        - columnheader "Factor"
+        - columnheader "Applicability"
+        - columnheader "Materiality"
+        - columnheader "Effect on rating"
+        - columnheader "Reason"
+    - rowgroup:
+      - row "AML_TECH_CERT_INHERENT_C Applicable Not material Excluded — not material No applicability rule is published for this factor, so the methodology applies it to every assessment. · Not material because CROSS_BORDER_TRANSFER_SHARE = 3 does not meet the governed threshold GTE 5 %.":
+        - cell "AML_TECH_CERT_INHERENT_C"
+        - cell "Applicable"
+        - cell "Not material"
+        - cell "Excluded — not material"
+        - cell "No applicability rule is published for this factor, so the methodology applies it to every assessment. · Not material because CROSS_BORDER_TRANSFER_SHARE = 3 does not meet the governed threshold GTE 5 %."
+  - paragraph: "Latest calculation #1: NOT_CALCULABLE (DIMENSION_NOT_CALCULABLE), engine AML06.3 — facts changed since; recalculate."
+  - 
+READY (fact 3, with source): submit enabled: True | - text: All mandatory inherent risk dimensions completed— Complete - text: All mandatory control effectiveness dimensions completed— Complete - text: Required supervisory rationale recorded— Complete - text: Required evidence supplied— Complete - text: Data quality considered— Complete - text: Every departure from the calculated rating is explained— Complete - text: Mandatory supervisory questions answered— All 3 questions answered
+CALC status: CALCULATED | reason: None | keys: ['as_of', 'reason', 'status', 'factors', 'config_id', 'dimensions', 'parameters', 'aggregation', 'materiality', 'reason_code', 'control_band', 'assessment_id', 'control_score', 'inherent_band', 'config_version', 'engine_version', 'inherent_score', 'methodology_id', 'residual_rating', 'dimension_summary', 'recommended_rating', 'methodology_version']
+FAILED at http://localhost:8080/supervision/aml/assessments/d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - button "Supervision" [expanded]:
+      - img
+      - text: Supervision
+      - img
+    - link "Continuous Monitoring":
+      - /url: /supervision/monitoring
+      - img
+      - text: Continuous Monitoring
+    - link "Portfolio & Sector Supervision":
+      - /url: /supervision/portfolio
+      - img
+      - text: Portfolio & Sector Supervision
+    - link "Portfolio & Thematic Intelligence":
+      - /url: /supervision/portfolio-intelligence
+      - img
+      - text: Portfolio & Thematic Intelligence
+    - link "Detection & Trigger Governance":
+      - /url: /supervision/detection
+      - img
+      - text: Detection & Trigger Governance
+    - link "Management Assurance":
+      - /url: /supervision/management-assurance
+      - img
+      - text: Management Assurance
+    - button "Supervisory Planning":
+      - img
+      - text: Supervisory Planning
+      - img
+    - link "Supervisory Plans":
+      - /url: /supervision/plans
+      - img
+      - text: Supervisory Plans
+    - link "Risk Heatmap":
+      - /url: /supervision/risk
+      - img
+      - text: Risk Heatmap
+    - link "Breach Inbox":
+      - /url: /supervision/breaches
+      - img
+      - text: Breach Inbox
+    - link "Early Warning Indicators":
+      - /url: /supervision/early-warnings
+      - img
+      - text: Early Warning Indicators
+    - link "Inspections":
+      - /url: /inspections
+      - img
+      - text: Inspections
+    - link "Inspection Calendar":
+      - /url: /inspections/schedule
+      - img
+      - text: Inspection Calendar
+    - button "AML/CFT" [expanded]:
+      - img
+      - text: AML/CFT
+      - img
+    - link "AML/CFT Overview":
+      - /url: /supervision/aml
+      - img
+      - text: AML/CFT Overview
+    - link "AML/CFT Work Queue":
+      - /url: /supervision/aml/work-queue
+      - img
+      - text: AML/CFT Work Queue
+    - link "Supervised Entities":
+      - /url: /supervision/aml/entities
+      - img
+      - text: Supervised Entities
+    - link "Risk Assessments":
+      - /url: /supervision/aml/assessments
+      - img
+      - text: Risk Assessments
+    - link "Risk Heatmap":
+      - /url: /supervision/aml/heatmap
+      - img
+      - text: Risk Heatmap
+    - link "Examinations":
+      - /url: /supervision/aml/examinations
+      - img
+      - text: Examinations
+    - link "Findings & Remediation":
+      - /url: /supervision/aml/findings
+      - img
+      - text: Findings & Remediation
+    - button "Prudential":
+      - img
+      - text: Prudential
+      - img
+    - link "Overview":
+      - /url: /prudential/dashboard
+      - img
+      - text: Overview
+    - link "Work Queue":
+      - /url: /prudential/work
+      - img
+      - text: Work Queue
+    - link "Supervised Entities":
+      - /url: /prudential/entities
+      - img
+      - text: Supervised Entities
+    - link "Financial Groups":
+      - /url: /prudential/groups
+      - img
+      - text: Financial Groups
+    - link "Assessments":
+      - /url: /prudential/assessments
+      - img
+      - text: Assessments
+    - link "Onsite Examinations":
+      - /url: /prudential/examinations
+      - img
+      - text: Onsite Examinations
+    - link "Actions Ledger":
+      - /url: /prudential/actions
+      - img
+      - text: Actions Ledger
+    - link "Early Warnings":
+      - /url: /prudential/escalations
+      - img
+      - text: Early Warnings
+    - link "Stress Indicators":
+      - /url: /prudential/stress-indicators
+      - img
+      - text: Stress Indicators
+    - link "Team Performance":
+      - /url: /supervision/team-performance
+      - img
+      - text: Team Performance
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Notifications":
+    - img
+  - button "S Supervision Officer One Analyst":
+    - text: S
+    - paragraph: Supervision Officer One
+    - paragraph: Analyst
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "AML/CFT supervision":
+          - /url: /supervision/aml
+      - listitem:
+        - link "Assessments":
+          - /url: /supervision/aml/assessments
+      - listitem:
+        - link "SUP-AML_CFT-2026-00003" [disabled]
+  - link "Back to AML/CFT assessments":
+    - /url: /supervision/aml/assessments
+    - img
+    - text: Back to AML/CFT assessments
+  - heading "Sandy Point Merchant Bank Limited" [level=1]
+  - text: "SUP-AML_CFT-2026-00003 Draft Residual: —"
+  - button "Refresh assessment":
+    - img
+  - heading "Assessment header" [level=3]
+  - text: Methodology TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICYv14 Assessment type Periodic Trigger Periodic Review period Jul 01, 2026 → Dec 31, 2026 Inherent rating Medium High calculated Control effectiveness Needs Improvement calculated Next review — Confidentiality Confidential
+  - heading "Supervisory actions" [level=3]
+  - text: Submission readiness 4 / 4 dimensions assessed
+  - list:
+    - listitem:
+      - img
+      - text: All mandatory inherent risk dimensions completed— Complete
+    - listitem:
+      - img
+      - text: All mandatory control effectiveness dimensions completed— Complete
+    - listitem:
+      - img
+      - text: Required supervisory rationale recorded— Complete
+    - listitem:
+      - img
+      - text: Required evidence supplied— Complete
+    - listitem:
+      - img
+      - text: Data quality considered— Complete
+    - listitem:
+      - img
+      - text: Every departure from
+Traceback (most recent call last):
+  File "/tmp/browser/m1011/q4_work.py", line 36, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1011/lib.py", line 31, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m1011/q4_work.py", line 30, in main
+    await calc(page)
+  File "/tmp/browser/m1011/q4_work.py", line 15, in calc
+    await expect(tp.get_by_text(re.compile(r"Run #\d+ recorded")).first).to_be_visible()
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 14711, in to_be_visible
+    await self._impl_obj.to_be_visible(
+        timeout=to_milliseconds(timeout), visible=visible
+    )
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/nix/store/q319d8a11j5mx7zb19yd9iwg6iyl95vq-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_role("tabpanel").get_by_text(re.compile(r"Run #\d+ recorded")).first with timeout 20000ms
+  - waiting for get_by_role("tabpanel").get_by_text(re.compile(r"Run #\d+ recorded")).first
+
+Aria snapshot:
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+    - img
+  - navigation:
+    - button "Home":
+      - img
+      - text: Home
+      - img
+    - link "Home":
+      - /url: /dashboard
+      - img
+      - text: Home
+    - link "Help & User Manual":
+      - /url: /help/user-manual
+      - img
+      - text: Help & User Manual
+    - button "My Work":
+      - img
+      - text: My Work
+      - img
+    - link "Notifications":
+      - /url: /notifications
+      - img
+      - text: Notifications
+    - button "Supervision" [expanded]:
+      - img
+      - text: Supervision
+      - img
+    - link "Continuous Monitoring":
+      - /url: /supervision/monitoring
+      - img
+      - text: Continuous Monitoring
+    - link "Portfolio & Sector Supervision":
+      - /url: /supervision/portfolio
+      - img
+      - text: Portfolio & Sector Supervision
+    - link "Portfolio & Thematic Intelligence":
+      - /url: /supervision/portfolio-intelligence
+      - img
+      - text: Portfolio & Thematic Intelligence
+    - link "Detection & Trigger Governance":
+      - /url: /supervision/detection
+      - img
+      - text: Detection & Trigger Governance
+    - link "Management Assurance":
+      - /url: /supervision/management-assurance
+      - img
+      - text: Management Assurance
+    - button "Supervisory Planning":
+      - img
+      - text: Supervisory Planning
+      - img
+    - link "Supervisory Plans":
+      - /url: /supervision/plans
+      - img
+      - text: Supervisory Plans
+    - link "Risk Heatmap":
+      - /url: /supervision/risk
+      - img
+      - text: Risk Heatmap
+    - link "Breach Inbox":
+      - /url: /supervision/breaches
+      - img
+      - text: Breach Inbox
+    - link "Early Warning Indicators":
+      - /url: /supervision/early-warnings
+      - img
+      - text: Early Warning Indicators
+    - link "Inspections":
+      - /url: /inspections
+      - img
+      - text: Inspections
+    - link "Inspection Calendar":
+      - /url: /inspections/schedule
+      - img
+      - text: Inspection Calendar
+    - button "AML/CFT" [expanded]:
+      - img
+      - text: AML/CFT
+      - img
+    - link "AML/CFT Overview":
+      - /url: /supervision/aml
+      - img
+      - text: AML/CFT Overview
+    - link "AML/CFT Work Queue":
+      - /url: /supervision/aml/work-queue
+      - img
+      - text: AML/CFT Work Queue
+    - link "Supervised Entities":
+      - /url: /supervision/aml/entities
+      - img
+      - text: Supervised Entities
+    - link "Risk Assessments":
+      - /url: /supervision/aml/assessments
+      - img
+      - text: Risk Assessments
+    - link "Risk Heatmap":
+      - /url: /supervision/aml/heatmap
+      - img
+      - text: Risk Heatmap
+    - link "Examinations":
+      - /url: /supervision/aml/examinations
+      - img
+      - text: Examinations
+    - link "Findings & Remediation":
+      - /url: /supervision/aml/findings
+      - img
+      - text: Findings & Remediation
+    - button "Prudential":
+      - img
+      - text: Prudential
+      - img
+    - link "Overview":
+      - /url: /prudential/dashboard
+      - img
+      - text: Overview
+    - link "Work Queue":
+      - /url: /prudential/work
+      - img
+      - text: Work Queue
+    - link "Supervised Entities":
+      - /url: /prudential/entities
+      - img
+      - text: Supervised Entities
+    - link "Financial Groups":
+      - /url: /prudential/groups
+      - img
+      - text: Financial Groups
+    - link "Assessments":
+      - /url: /prudential/assessments
+      - img
+      - text: Assessments
+    - link "Onsite Examinations":
+      - /url: /prudential/examinations
+      - img
+      - text: Onsite Examinations
+    - link "Actions Ledger":
+      - /url: /prudential/actions
+      - img
+      - text: Actions Ledger
+    - link "Early Warnings":
+      - /url: /prudential/escalations
+      - img
+      - text: Early Warnings
+    - link "Stress Indicators":
+      - /url: /prudential/stress-indicators
+      - img
+      - text: Stress Indicators
+    - link "Team Performance":
+      - /url: /supervision/team-performance
+      - img
+      - text: Team Performance
+- banner:
+  - button "Search navigation":
+    - img
+    - text: Search... ⌘K
+  - button "Notifications":
+    - img
+  - button "S Supervision Officer One Analyst":
+    - text: S
+    - paragraph: Supervision Officer One
+    - paragraph: Analyst
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "AML/CFT supervision":
+          - /url: /supervision/aml
+      - listitem:
+        - link "Assessments":
+          - /url: /supervision/aml/assessments
+      - listitem:
+        - link "SUP-AML_CFT-2026-00003" [disabled]
+  - link "Back to AML/CFT assessments":
+    - /url: /supervision/aml/assessments
+    - img
+    - text: Back to AML/CFT assessments
+  - heading "Sandy Point Merchant Bank Limited" [level=1]
+  - text: "SUP-AML_CFT-2026-00003 Draft Residual: —"
+  - button "Refresh assessment":
+    - img
+  - heading "Assessment header" [level=3]
+  - text: Methodology TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICYv14 Assessment type Periodic Trigger Periodic Review period Jul 01, 2026 → Dec 31, 2026 Inherent rating Medium High calculated Control effectiveness Needs Improvement calculated Next review — Confidentiality Confidential
+  - heading "Supervisory actions" [level=3]
+  - text: Submission readiness 4 / 4 dimensions assessed
+  - list:
+    - listitem:
+      - img
+      - text: All mandatory inherent risk dimensions completed— Complete
+    - listitem:
+      - img
+      - text: All mandatory control effectiveness dimensions completed— Complete
+    - listitem:
+      - img
+      - text: Required supervisory rationale recorded— Complete
+    - listitem:
+      - img
+      - text: Required evidence supplied— Complete
+    - listitem:
+      - img
+      - text: Data quality considered— Complete
+    - listitem:
+      - img
+      - text: Every departure from the calculated rating is explained— Complete
+    - listitem:
+      - img
+      - text: Mandatory supervisory questions answered— All 3 questions answered
+  - button "Submit for supervisory review"
+  - paragraph: "Actions available to you depend on the lifecycle state and on maker/checker separation: the officer who records the ratings cannot approve them, and the assessment must be approved before it can drive attention, a plan or an examination. Ratings are recorded in the working file against the methodology's own dimensions."
+  - tablist:
+    - tab "Working file"
+    - tab "Question scope"
+    - tab "Policy basis"
+    - tab "Inherent risk (3)"
+    - tab "Control effectiveness (1)"
+    - tab "Calculation" [selected]
+    - tab "Review & decision"
+    - tab "Supervisory consequence"
+    - tab "Attention, plan & examination"
+    - tab "Findings (0)"
+    - tab "Approval history"
+  - tabpanel "Calculation":
+    - heading "Calculation / risk result" [level=3]
+    - paragraph: Produced only by the governed server operation, from the approved calculation policy in force on the date the domain's effective-date rule names. Nothing on this screen is calculated in the browser.
+    - button "Recalculate":
+      - img
+      - text: Recalculate
+    - text: "Calculated by the methodology Run #2 recorded 12/22/2026, 6:34:21 AM"
+    - table:
+      - rowgroup:
+        - row "Methodology version 14":
+          - cell "Methodology version"
+          - cell "14"
+        - row "Calculation policy version 1":
+          - cell "Calculation policy version"
+          - cell "1"
+        - row "Programme / version 134d09d8-01a3-423f-9d19-00626d143509 / 1.0":
+          - cell "Programme / version"
+          - cell "134d09d8-01a3-423f-9d19-00626d143509 / 1.0"
+        - row "Question plan version 1.0":
+          - cell "Question plan version"
+          - cell "1.0"
+        - row "Resolved as-of date 12/31/2026":
+          - cell "Resolved as-of date"
+          - cell "12/31/2026"
+        - row "Inherent risk (score / band) 50 / MEDIUM_HIGH":
+          - cell "Inherent risk (score / band)"
+          - cell "50 / MEDIUM_HIGH"
+        - row "Control effectiveness (score / band) 50 / NEEDS_IMPROVEMENT":
+          - cell "Control effectiveness (score / band)"
+          - cell "50 / NEEDS_IMPROVEMENT"
+        - row "Residual rating (matrix) HIGH":
+          - cell "Residual rating (matrix)"
+          - cell "HIGH"
+        - row "Advisory recommendation HIGH":
+          - cell "Advisory recommendation"
+          - cell "HIGH"
+        - row "Calculated rating used for approval and override HIGH":
+          - cell "Calculated rating used for approval and override"
+          - cell "HIGH"
+        - row "Engine version AML06.3":
+          - cell "Engine version"
+          - cell "AML06.3"
+        - row "Inputs hash d861c534a6f2f304f37e675a531b420f":
+          - cell "Inputs hash"
+          - cell "d861c534a6f2f304f37e675a531b420f"
+        - row "Result hash c1d134a582cb89360b1f18d297c075e2":
+          - cell "Result hash"
+          - cell "c1d134a582cb89360b1f18d297c075e2"
+    - heading "Factor contributions (settings v1)" [level=4]
+    - table:
+      - rowgroup:
+        - row "Factor Side Contribution Raw score Score Weight Score × weight Share Band Reason":
+          - columnheader "Factor"
+          - columnheader "Side"
+          - columnheader "Contribution"
+          - columnheader "Raw score"
+          - columnheader "Score"
+          - columnheader "Weight"
+          - columnheader "Score × weight"
+          - columnheader "Share"
+          - columnheader "Band"
+          - columnheader "Reason"
+      - rowgroup:
+        - row "AML_TECH_CERT_CONTROL CONTROL Included 50 50 100 5000 1 NEEDS_IMPROVEMENT —":
+          - cell "AML_TECH_CERT_CONTROL"
+          - cell "CONTROL"
+          - cell "Included"
+          - cell "50"
+          - cell "50"
+          - cell "100"
+          - cell "5000"
+          - cell "1"
+          - cell "NEEDS_IMPROVEMENT"
+          - cell "—"
+        - row "AML_TECH_CERT_INHERENT INHERENT Included 50 50 40 2000 0.5714285714285714 MEDIUM_HIGH —":
+          - cell "AML_TECH_CERT_INHERENT"
+          - cell "INHERENT"
+          - cell "Included"
+          - cell "50"
+          - cell "50"
+          - cell "40"
+          - cell "2000"
+          - cell "0.5714285714285714"
+          - cell "MEDIUM_HIGH"
+          - cell "—"
+        - row "AML_TECH_CERT_INHERENT_B INHERENT Included 50 50 30 1500 0.42857142857142855 MEDIUM_HIGH —":
+          - cell "AML_TECH_CERT_INHERENT_B"
+          - cell "INHERENT"
+          - cell "Included"
+          - cell "50"
+          - cell "50"
+          - cell "30"
+          - cell "1500"
+          - cell "0.42857142857142855"
+          - cell "MEDIUM_HIGH"
+          - cell "—"
+        - 'row "AML_TECH_CERT_INHERENT_C INHERENT Excluded (not in denominator) — — — — — — Excluded from the calculation: the factor applies but is not material under the governed threshold."':
+          - cell "AML_TECH_CERT_INHERENT_C"
+          - cell "INHERENT"
+          - cell "Excluded (not in denominator)"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - 'cell "Excluded from the calculation: the factor applies but is not material under the governed threshold."'
+    - table:
+      - rowgroup:
+        - row "Inherent risk 3500 ÷ 70 = 50 → rounded 50 → band MEDIUM_HIGH":
+          - cell "Inherent risk"
+          - cell "3500 ÷ 70 = 50 → rounded 50 → band MEDIUM_HIGH":
+            - text: 3500 ÷ 70 = 50 → rounded 50 → band
+            - strong: MEDIUM_HIGH
+        - row "Control effectiveness 5000 ÷ 100 = 50 → rounded 50 → band NEEDS_IMPROVEMENT":
+          - cell "Control effectiveness"
+          - cell "5000 ÷ 100 = 50 → rounded 50 → band NEEDS_IMPROVEMENT":
+            - text: 5000 ÷ 100 = 50 → rounded 50 → band
+            - strong: NEEDS_IMPROVEMENT
+        - row "Residual risk matrix(inherent MEDIUM_HIGH, control NEEDS_IMPROVEMENT) = HIGH":
+          - cell "Residual risk"
+          - cell "matrix(inherent MEDIUM_HIGH, control NEEDS_IMPROVEMENT) = HIGH":
+            - text: matrix(inherent MEDIUM_HIGH, control NEEDS_IMPROVEMENT) =
+            - strong: HIGH
+        - row "Weights and rounding RENORMALISED_OVER_CALCULATED_DIMENSIONS_OF_THE_SAME_SIDE · rounding HALF_UP/2 · min_score <= score < max_score; a band whose max_score is 100 also includes 100":
+          - cell "Weights and rounding"
+          - cell "RENORMALISED_OVER_CALCULATED_DIMENSIONS_OF_THE_SAME_SIDE · rounding HALF_UP/2 · min_score <= score < max_score; a band whose max_score is 100 also includes 100"
+    - paragraph: "Materiality treatment: the server's trace publishes no entries."
+    - alert:
+      - img
+      - 'heading "Entity risk-of-record: not published" [level=5]'
+      - text: A calculation run and any approved override are supervisory working results only. They are never published to the entity risk-of-record by this screen or by the calculation itself.
+    - button "Show calculation trace"
+    - heading "Run history" [level=3]
+    - paragraph: Every run is numbered and immutable; a recalculation adds a run rather than rewriting one.
+    - table:
+      - rowgroup:
+        - row "Run When Status Policy version Proposed result Reason Result hash":
+          - columnheader "Run"
+          - columnheader "When"
+          - columnheader "Status"
+          - columnheader "Policy version"
+          - columnheader "Proposed result"
+          - columnheader "Reason"
+          - columnheader "Result hash"
+      - rowgroup:
+        - row "#2 12/22/2026, 6:34:21 AM CALCULATED 1 HIGH CALCULATED c1d134a582cb89360b1f18d297c075e2":
+          - cell "#2"
+          - cell "12/22/2026, 6:34:21 AM"
+          - cell "CALCULATED"
+          - cell "1"
+          - cell "HIGH"
+          - cell "CALCULATED"
+          - cell "c1d134a582cb89360b1f18d297c075e2"
+        - row "#1 12/22/2026, 6:33:40 AM NOT_CALCULABLE 1 — DIMENSION_NOT_CALCULABLE 416e6aafcf691fc6ad7912324f901964":
+          - cell "#1"
+          - cell "12/22/2026, 6:33:40 AM"
+          - cell "NOT_CALCULABLE"
+          - cell "1"
+          - cell "—"
+          - cell "DIMENSION_NOT_CALCULABLE"
+          - cell "416e6aafcf691fc6ad7912324f901964"
+    - heading "Supervisory override" [level=3]
+    - paragraph: A supervisor may propose a different rating with a written rationale. The calculated values are preserved unchanged, and an override takes effect only when a different person decides it.
+    - paragraph: No override has been proposed for this assessment.
+    - heading "Judgement policy applied to this assessment" [level=4]
+    - paragraph: The policy profile governing this assessment binds no judgement policy, so only the platform's own override controls apply.
+    - text: Proposed rating
+    - combobox: Select a published rating
+    - text: Supervisory rationale (at least 10 characters)
+    - textbox "Supervisory rationale (at least 10 characters)"
+    - button "Propose override" [disabled]
+  - alert:
+    - img
+    - heading "Not yet approved" [level=5]
+    - text: Ratings shown are provisional until the assessment is approved by a checker other than its maker.

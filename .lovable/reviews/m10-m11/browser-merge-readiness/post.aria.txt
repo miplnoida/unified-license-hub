@@ -1,0 +1,28 @@
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Applications":
+          - /url: /applications
+      - listitem:
+        - link "New post-licence request" [disabled]
+  - button:
+    - img
+  - heading "New Post-License Application" [level=1]
+  - paragraph: Services available under your issued licences
+  - heading "Select Licence & Service" [level=3]
+  - paragraph: Choose the licence this request relates to. The sector and sub-sector are taken from that licence.
+  - text: Licence *
+  - combobox "Licence *": CV2-E03 · Commercial Bank · Commercial Bank
+  - img
+  - text: CV2-E03
+  - paragraph: "Sector: Commercial Bank · Sub-sector: Commercial Bank · Category: Commercial Bank"
+  - paragraph: "Licensee: Windward Trust Bank Limited"
+  - text: Service *
+  - combobox "Service *": Select Service
+  - button "Proceed to Application" [disabled]:
+    - text: Proceed to Application
+    - img

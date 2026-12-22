@@ -1,0 +1,34 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+comboboxes 4 ['PERCENTAGE', 'Undecided', 'Undecided', 'Whole assessment']
+calc config submitted for 14
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+v14 approved by head
+ROWS ['Methodology\tVersion\tStatus\tEffective from\tSubmitted\t', 'AML_CFT — TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICY v14\tv1\tREVIEW\t2026-12-22\t12/22/2026, 6:31:50 AM\tReview']
+calc config published for 14
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+v14 activated
+v13 superseded, still opens
+PKG14 2f3d777c-eef9-41e5-8571-6bdf812ce19c
+ options for Methodology : ['AML-CFT-RBA 1.0 (ACTIVE)', 'AML_TECH_CERT_METHOD 12 (ACTIVE)', 'AML_TECH_CERT_METHOD 14 (ACTIVE)']
+ bound Methodology -> Methodology | 	 | Required |  | Domain requirement — An AML/CFT policy profile has no meaning without the exact methodology version it applies. |  | 	 | AML_TECH_CERT_METHOD · 14 | Bound 22 Dec 2026, 
+ options for Calculation policy : ['AML-CFT-RBA 1.0 calculation v1 (ACTIVE)', 'AML-CFT-RBA 2.0 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 6 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 8 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 13 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 14 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 11 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 12 calculation v1 (ACTIVE)', 'AML_TECH_CERT_METHOD 2 calculation v1 (ACTIVE)']
+ bound Calculation policy -> Calculation policy | 	 | Required |  | Domain requirement — AML/CFT risk ratings cannot be produced without an approved calculation policy version; the requirement is an architecture floor, not a scor
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+package 1.4 activated
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/supervisory_assessment_orphan_cases
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <button> button 
+    at button
+    at _c (http://localhost:8080/src/components/ui/button.tsx:35:41)
+    at CopyReferenceButton (http://localhost:8080/src/components/supervision/SupervisoryRegister.tsx:36:39)
+    at div
+   
+BASIS OK: Approved policy package FSRA-AML-CFT-POLICY 1.4 governs this assessment with methodology AML_TECH_CERT_METHOD v14.
+A3 d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb
+

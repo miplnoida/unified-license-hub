@@ -1,0 +1,37 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+CALC status: CALCULATED | reason: None | keys: ['as_of', 'reason', 'status', 'factors', 'config_id', 'dimensions', 'parameters', 'aggregation', 'materiality', 'reason_code', 'control_band', 'assessment_id', 'control_score', 'inherent_band', 'config_version', 'engine_version', 'inherent_score', 'methodology_id', 'residual_rating', 'dimension_summary', 'recommended_rating', 'methodology_version']
+CALC HEAD: Calculation / risk result |  | Produced only by the governed server operation, from the approved calculation policy in force on the date the domain's effective-date rule names. Nothing on this screen is calculated in the browser. |  | Recalculate | Calculated by the methodology | Run #2 | recorded 12/22/2026, 6:34:21 AM | Methodology version	14 | Calculation policy version	1 | Programme / version	134d09d8-01a3-423f-9d19-00626d143509 / 1.0 | Question plan version	1.0 | Resolved as-of date	12/31/2026 | Inherent risk (score
+CALC ROWS: ['Methodology version | 14', 'Calculation policy version | 1', 'Inherent risk (score / band) | 50 / MEDIUM_HIGH', 'Control effectiveness (score / band) | 50 / NEEDS_IMPROVEMENT', 'Residual rating (matrix) | HIGH', 'Calculated rating used for approval and override | HIGH', 'Inputs hash | d861c534a6f2f304f37e675a531b420f', 'Result hash | c1d134a582cb89360b1f18d297c075e2', 'AML_TECH_CERT_INHERENT_C | INHERENT | Excluded (not in denominator) | — | — | — | — | — | — | Excluded from the calculation: the factor applies but is not material under ', 'Inherent risk | 3500 ÷ 70 = 50 → rounded 50 → band MEDIUM_HIGH', 'Control effectiveness | 5000 ÷ 100 = 50 → rounded 50 → band NEEDS_IMPROVEMENT', 'Residual risk | matrix(inherent MEDIUM_HIGH, control NEEDS_IMPROVEMENT) = HIGH', 'Run | When | Status | Policy version | Proposed result | Reason | Result hash']
+SCOPE at 3%: Question scope resolved by the server | Structured | Rebuild question plan | IN METHODOLOGY | 4 | IN SCOPE | 4 | 4 core · 0 conditional · 0 enhanced | NOT TRIGGERED | 0 | OUT OF SCOPE | 0 | ANSWERED | 4 | STILL TO ANSWER | 0 |  | Question scope is resolved by the server from the exact methodology version and assessment programme bound to this assessment. |  | Facts the server used | ENTITY SECTOR ID | 87ecc596-e045-4001-ab95-853cc71a9d4b | ENTITY CATEGORY ID | 0be646b8-4479-46f7-9c09-b333bd54319c | ENTITY ENTITY STATUS | active | ENTITY SUB SECTOR ID | 0334a897-1e89-4e87-a918-32c19670e27e | ASSESSMENT TRIGGER TYPE | PERIODIC | ASSESSMENT PROGRAMME CODE | PERIODIC_FULL | ENTITY LIFECYCLE STAGE ID | 6903111e-d403-468c-955d-c49d0ceba7a2 | ASSESSMENT ASSESSMENT TYPE | PERIODIC | ENTITY SYSTEMIC IMPORTANCE | low | Questions (4) | Scope: any | Class: any | Question	Dimension	Class	Scope	Why	Answer	Action |  | AML-TC-CT-01 | TEST ONLY synthetic control-effectiveness question (technical certification, not FSRA policy). | 	AML_TECH_CERT_CONTROL	Core	Included Core	 | CORE_INCLUDED | Core question included: all structural applicability conditions pass. | 	 | Answered | PARTIALLY | 	Adjust scope |  | AML-TC-IR-01 | TEST ONLY synthetic inherent-exposure question (technical certification, not FSRA policy). | 	AML_TECH_CERT_INHERENT	Core	Included Core	 | CORE_INCLUDED | Core question included: all structural applicability conditions pass. | 	 | Answered | PARTIALLY | 	Adjust scope |  | AML-TC-IR-02 | TEST ONLY synthetic inherent-exposure question for AML_TECH_CERT_INHERENT_B — mandatory in v9 (AML-CLOSE-04A, not FSRA policy). | 	AML_TECH_CERT_INHERENT_B	Core	Included Core	 | CORE_INCLUDED | Core question included: all structural applicability conditions pass. | 	 | Answered | PARTIALLY | 	Adjust scope |  | AML-TC-IR-03 | TEST ONLY synthetic inherent-exposure question for AML_TECH_CERT_INHERENT_C (AML MATERIALITY CERTIFICATION, not FSRA policy). | 	AML_TECH_CERT_INHERENT_C	Core	Included Core	 | CORE_INCLUDED | Core question included: all structural applicability conditions pass. | 	 | Answered | PARTIALLY | 	Adjust scope
+READY after calc: submit enabled: True | - text: All mandatory inherent risk dimensions completed— Complete - text: All mandatory control effectiveness dimensions completed— Complete - text: Required supervisory rationale recorded— Complete - text: Required evidence supplied— Complete - text: Data quality considered— Complete - text: Every departure from the calculated rating is explained— Complete - text: Mandatory supervisory questions answered— All 3 questions answered
+SUBMIT supervisory_assessment_transition 200 {"id": "d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb", "reference": "SUP-AML_CFT-2026-00003", "to_status": "submitted", "from_status": "draft"}
+REVIEW TAB (maker):
+ - tabpanel "Review & decision":
+  - paragraph: Loading the governed review record…
+  - heading "AML/CFT risk-of-record history" [level=3]
+HEADER: Supervisory actions" [level=3]
+  - alert:
+    - img
+    - text: This assessment is awaiting a decision from an officer holding the AML/CFT review capability.
+  - paragraph: "Actions available to you depend on the lifecycle state and on maker/checker separation: the officer who records the ratings cannot approve them, and the assessment must be approved before it can drive attention, a plan or an examination. Ratings are recorded in the working file against the methodology's own dimensions."
+  - tablist:
+    - tab "Working file"
+    - tab "Question scope"
+    - tab "Policy basis"
+    - tab "Inherent risk (3)"
+    - tab "Control effectiveness (1)"
+    - tab "Calculation"
+    - tab "Review & decision" [selected]
+    - tab "Supervisory consequence"
+    - tab "Attention, plan & examination"
+    - tab "Findings (0)"
+    - tab "Approval history"
+  - tabpanel "Review & decision":
+    - paragraph: Loading the governed review record…
+    - heading "AML/CFT risk-of-record history" [level=3]
+  - alert:
+    - img
+    - heading "Not yet approved" [level=5]
+    - text: Ratings shown are provisional until the assessment is approved by a checker other than its maker.

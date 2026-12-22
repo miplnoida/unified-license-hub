@@ -1,0 +1,22 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+fact save val=8 ev=True -> 200 {"fact_id": "9c1c4922-7474-4efa-9d9a-917645c03047", "fact_code": "CROSS_BORDER_TRANSFER_SHARE", "governance": {"checked_at": "2026-12-22T06:59:50.847822+00:00", "fact_config": {"code": null, "status": "NOT_GOVERNED", "is_required" | evidence options: ['No evidence selected', 'b750bb93-543a-4003-a0de-510a07ffd3f3']
+SCOPE back at 8%:  not FSRA policy).  | AML_TECH_CERT_INHERENT_C | Core | Included Core |  CORE_INCLUDED Core question included:
+ANSWER IR-03 at 8% again: PARTIALLY / 06:58:18
+fact save val=3 ev=True -> 200 {"fact_id": "9c1c4922-7474-4efa-9d9a-917645c03047", "fact_code": "CROSS_BORDER_TRANSFER_SHARE", "governance": {"checked_at": "2026-12-22T06:59:53.131392+00:00", "fact_config": {"code": null, "status": "NOT_GOVERNED", "is_required" | evidence options: ['No evidence selected', 'b750bb93-543a-4003-a0de-510a07ffd3f3']
+CALC status: CALCULATED | reason: None
+CALC ROWS: ['Calculated rating used for approval and override | HIGH', '#1 | 12/22/2026, 6:58:22 AM | CALCULATED | 1 | HIGH | CALCULATED | 9c08064b3f1aed188e6222174353b85a']
+SCOPE final 3%: HERENT_C (AML MATERIALITY CERTIFICATION, not FSRA policy).  | AML_TECH_CERT_INHERENT_C | Core | Not Applicable |  RISK_FACTOR_EXCLUDED Not applicable:
+ANSWER kept: PARTIALLY / 06:58:18
+READY final: submit enabled: True | - text: All mandatory inherent risk dimensions completed— Complete - text: All mandatory control effectiveness dimensions completed— Complete - text: Required supervisory ration
+HEADER SUBMIT -> supervisory_assessment_submit_for_review 200 {"round_id": "8ac149e3-ac1c-41ca-9fda-fe9e2175bbcc", "round_seq": 1, "to_status": "submitted", "assessment_id": "bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c", "calculation_basis": "CALCULATED", "calculation_run_id": "8b33ddcd-6d04-4d80-bc95-8e4809838610"}
+DB after submit: submitted | review rounds: 1
+maker approves own (direct): 403 not_authorized: aml_supervision.approve or supervisory_spine.approve required
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlsup: http://localhost:8080/dashboard
+REVIEWER FACTS: - paragraph: "Source: RETURN · Quarterly AML/CFT return, schedule 3 (transfers), 2027-Q4 · as at 2027-12-31 · version 2027-Q4 version 2 · evidence: b750bb93-543a-4003-a0de-510a07ffd3f3 · recorded by Supervision Officer One on 2026-12-22"
+REVIEWER SCOPE: HERENT_C (AML MATERIALITY CERTIFICATION, not FSRA policy).  | AML_TECH_CERT_INHERENT_C | Core | Not Applicable |  RISK_FACTOR_EXCLUDED Not applicable:
+APPROVE 200 {"to_status": "approved", "decision_id": "31558042-0513-47dc-ac01-7303147936cd", "publication": {"movement_id": "bcc01fbf-7cd0-4977-a506-dbf207583533", "publication_id": "d13283ea-8df1-4bc4-a301-d520770f0da2", "previous_rating": "HIGH", "published_rating": "HIGH", "already_published": false}, "final_rating": "HIGH", "assessment_id": "bd2ed74c-c612-4f71-8bf5-2828d0a3cf9c", "computed_rating": "HIGH", "override_rating": null, "final_rating_source": "COMPUTED"}
+LINEAGE: - row "Risk-of-record HIGH": - row "Publication d13283ea-8df1-4bc4-a301-d520770f0da2": - row "Approval decision 31558042-0513-47dc-ac01-7303147936cd": - row "Review round 1": - row "Calculation run 2 · 86d5fd0be86df449828b4c8f74cebde4": - row "Calculation policy 1": - row "Methodology 15": - row "Programme 1.0": - row "Question plan rows 4": - row "Responses 4": - row "Facts 1": - row "Evidence you may see 1":
+DB final: approved

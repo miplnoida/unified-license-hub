@@ -284,6 +284,16 @@ export function useUpsertCalculationConfig() {
   });
 }
 
+/** Starts a draft scoring set-up for a new methodology version from the previous version's set-up. */
+export function useCarryForwardCalculationConfig() {
+  const invalidate = useInvalidateCalc();
+  return useMutation({
+    mutationFn: (methodologyId: string) =>
+      rpc<string>('supervisory_calculation_config_carry_forward', { _methodology_id: methodologyId }),
+    onSuccess: invalidate,
+  });
+}
+
 export function useSetResponseScores() {
   const invalidate = useInvalidateCalc();
   return useMutation({

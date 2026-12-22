@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { AlertTriangle } from 'lucide-react';
 import {
   evidenceErrorMessage,
+  useAssessmentEvidenceRegister,
   useAssessmentFactRegister,
   useOverrideAssessmentFact,
   useSetAssessmentFact,
@@ -135,6 +136,11 @@ export function AmlFactRegisterPanel({ assessmentId, editable }: Props) {
                       Source: {r.source_type ?? 'not stated'}
                       {r.source_reference ? ` · ${r.source_reference}` : ''}
                       {r.as_of_date ? ` · as at ${r.as_of_date}` : ''}
+                      {r.source_version ? ` · version ${r.source_version}` : ''}
+                      {r.evidence_title ? ` · evidence: ${r.evidence_title}` : ''}
+                      {r.recorded_by_name ? ` · recorded by ${r.recorded_by_name}` : ''}
+                      {r.updated_at ? ` on ${String(r.updated_at).slice(0, 10)}` : ''}
+                      {r.provenance_basis === 'OFFICER_MANUAL' && r.note ? ` · reason: ${r.note}` : ''}
                     </p>
                   ) : (
                     <p className="mt-1 text-xs text-muted-foreground">{r.description || 'Not recorded yet.'}</p>
@@ -213,6 +219,10 @@ function FactDialog({
     row.source_type ?? (sourceChoices ? sourceChoices[0] : 'OFFICER_ENTERED'),
   );
   const [sourceReference, setSourceReference] = useState(row.source_reference ?? '');
+  const [sourceVersion, setSourceVersion] = useState(row.source_version ?? '');
+  const [evidenceId, setEvidenceId] = useState(row.evidence_id ?? 'none');
+  const evidence = useAssessmentEvidenceRegister(assessmentId);
+  const manual = sourceType === 'MANUAL' || sourceType === 'OFFICER_ENTERED';
   const [asOf, setAsOf] = useState(row.as_of_date ?? '');
   const [note, setNote] = useState(row.note ?? '');
   const [reason, setReason] = useState('');
@@ -246,6 +256,8 @@ function FactDialog({
           unit: row.unit,
           sourceType,
           sourceReference: sourceReference || null,
+          sourceVersion: sourceVersion || null,
+          evidenceId: evidenceId === 'none' ? null : evidenceId,
           asOfDate: asOf || null,
           note: note || null,
         });
@@ -326,11 +338,36 @@ function FactDialog({
           {!overriding ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
+                <Label htmlFor="fact-version">Source version or period</Label>
+                <Input id="fact-version" value={sourceVersion} onChange={(e) => setSourceVersion(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="fact-evidence">Supporting evidence</Label>
+                <Select value={evidenceId} onValueChange={setEvidenceId}>
+                  <SelectTrigger id="fact-evidence" aria-label="Supporting evidence"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No evidence selected</SelectItem>
+                    {((evidence.data ?? []) as any[]).map((e) => (
+                      <SelectItem key={e.id} value={e.id}>{e.title || e.source_reference || e.type_label || 'Evidence'}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="fact-provenance-hint">
+                {manual
+                  ? 'An officer entry is accepted only where the approved configuration allows it, and needs a reason in the note.'
+                  : 'A value taken from a source needs its reference, its version or period, and evidence already recorded on this assessment.'}
+              </p>
+            </div>
+          ) : null}
+          {!overriding ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="fact-asof">As at</Label>
                 <Input id="fact-asof" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="fact-note">Note</Label>
+                <Label htmlFor="fact-note">{manual ? 'Reason for the officer entry' : 'Note'}</Label>
                 <Input id="fact-note" value={note} onChange={(e) => setNote(e.target.value)} />
               </div>
             </div>

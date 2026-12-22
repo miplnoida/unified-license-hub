@@ -1,0 +1,13 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlcfg: http://localhost:8080/dashboard
+NEW 8dd4fe47-30df-42d9-9928-e796481cb4b6
+fact added
+NEG activate while DRAFT (maker): (400, 'transition_not_permitted: DRAFT -> ACTIVE')
+NEG maker approves own version: (403, 'not_authorized: aml_supervision.methodology_approve within the scope of regulator FSRA is the methodology approval authority for AML_CFT; assessment approval and platform administration do not substitute')
+NEG maker activates without approval: (400, 'transition_not_permitted: REVIEW -> ACTIVE')
+NEG second config officer approves: (403, 'not_authorized: aml_supervision.methodology_approve within the scope of regulator FSRA is the methodology approval authority for AML_CFT; assessment approval and platform administration do not substitute')
+NEG officer / read-only / signed-out: (403, 'not_authorized: aml_supervision.manage_config required to configure AML_CFT methodology') (403, 'not_authorized: aml_supervision.manage_config required to configure AML_CFT methodology') 401
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlhead: http://localhost:8080/dashboard
+approved by head

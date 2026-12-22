@@ -70,5 +70,14 @@ BEGIN
     IF _msg NOT LIKE 'not_authorized%' THEN RAISE EXCEPTION 'FAIL 4: unexpected refusal: %', _msg; END IF;
     RAISE NOTICE 'PASS 4: portfolio report refused without a signed-in caller';
   END;
+
+  -- 5. final-closure rules are present in the routines the app calls
+  IF position('supervisory_assessment_factor_excluded_internal' in pg_get_functiondef('public.supervisory_assessment_question_plan_state(uuid,uuid)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'FAIL 5a: question scope does not follow the excluded risk factor'; END IF;
+  IF position('evidence_required' in pg_get_functiondef('public.supervisory_assessment_fact_set(uuid,jsonb)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'FAIL 5b: a sourced fact is accepted without evidence'; END IF;
+  IF position('supervisory_assessment_submit_for_review' in pg_get_functiondef('public.supervisory_assessment_transition(uuid,text,text,text,date)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'FAIL 5c: an AML/CFT submission can bypass the review round'; END IF;
+  RAISE NOTICE 'PASS 5: applicability, fact provenance and review submission rules are in force';
 END $$;
 ROLLBACK;

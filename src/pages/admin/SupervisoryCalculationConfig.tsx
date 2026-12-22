@@ -28,7 +28,7 @@ import { AlertTriangle, CheckCircle2, Plus, Save, ShieldCheck } from 'lucide-rea
 import { useCan } from '@/hooks/useCan';
 import {
   useCalcMethodologies, useCalculationConfigs, useCalculationConfigDetail,
-  useMethodologyResponseOptions, useUpsertCalculationConfig, useSetResponseScores,
+  useMethodologyResponseOptions, useUpsertCalculationConfig, useCarryForwardCalculationConfig, useSetResponseScores,
   useSetBands, useSetMatrix, useCalculationConfigLifecycle, useValidateCalculationConfig,
   useDomainCalculationRules, useSetDomainCalculationRule,
   riskScaleCodes, controlScaleCodes, calcErrorMessage, supervisoryDomainModule,
@@ -78,6 +78,7 @@ export default function SupervisoryCalculationConfig() {
   const { data: domainRules = [] } = useDomainCalculationRules();
 
   const upsert = useUpsertCalculationConfig();
+  const carryForward = useCarryForwardCalculationConfig();
   const setScores = useSetResponseScores();
   const setBands = useSetBands();
   const setMatrix = useSetMatrix();
@@ -163,6 +164,15 @@ export default function SupervisoryCalculationConfig() {
       const id = await upsert.mutateAsync({ methodologyId, payload: {} });
       setConfigId(id);
       toast.success('Draft calculation configuration created.');
+    } catch (e) { fail(e); }
+  };
+
+  const carryForwardDraft = async () => {
+    if (!methodologyId) return;
+    try {
+      const id = await carryForward.mutateAsync(methodologyId);
+      setConfigId(id);
+      toast.success('Draft created from the previous version. Review it before submitting for approval.');
     } catch (e) { fail(e); }
   };
 
@@ -290,11 +300,17 @@ export default function SupervisoryCalculationConfig() {
                 <CardTitle className="text-base">Configuration versions</CardTitle>
                 <CardDescription>Only one version can be active per methodology; superseded versions remain as evidence.</CardDescription>
               </div>
+              <div className="flex flex-wrap gap-2">
+              <Button data-rbac="aml_supervision.manage_config" variant="outline" onClick={carryForwardDraft}
+                disabled={carryForward.isPending || !configModule || !mayManage}>
+                Copy from previous version
+              </Button>
               <Button data-rbac="aml_supervision.manage_config" onClick={createDraft}
                 disabled={upsert.isPending || !configModule || !mayManage}>
 
                 <Plus className="h-4 w-4 mr-2" />New draft version
               </Button>
+              </div>
             </CardHeader>
             <CardContent className="p-4">
               <Table>

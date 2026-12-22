@@ -422,7 +422,8 @@ describe('UI-METH-19 platform administration gets no substantive approval', () =
     wrap(<MethodologyActionBar methodology={FIX.detail} capabilities={capabilitiesOverride} isLoading={false} />);
     const approve = await screen.findByRole('button', { name: /approve/i });
     expect(approve).toBeDisabled();
-    expect(screen.queryByRole('button', { name: /activate/i })).toBeNull();
+    // Activation is offered only when the server allows it; here it does not.
+    expect(screen.getByRole('button', { name: /^activate$/i })).toBeDisabled();
     const code = src('src/components/admin/supervisory-methodology/MethodologyActionBar.tsx')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\/\/.*$/gm, '');

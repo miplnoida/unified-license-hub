@@ -1,0 +1,10 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amloff: http://localhost:8080/dashboard
+GOVERNED SUBMIT 200 {"round_id": "63a86484-c595-4cef-85ec-792d4b7aa7d6", "round_seq": 1, "to_status": "submitted", "assessment_id": "d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb", "calculation_basis": "CALCULATED", "calculation_run_id": "c850abf2-e3a9-4b92-b6fd-86a244e17363"}
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc
+signed in amlsup: http://localhost:8080/dashboard
+APPROVE 200 {"to_status": "approved", "decision_id": "9517d402-5418-4be2-ba51-1b75b55879af", "publication": {"movement_id": "d95bc063-f6d7-417b-a659-aff9e6740796", "publication_id": "eac9c512-650e-4dd1-b9c2-bbc6bbcf2916", "previous_rating": null, "published_rating": "HIGH", "already_published": false}, "final_rating": "HIGH", "assessment_id": "d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb", "computed_rating": "HIGH", "override_rating": null, "final_rating_source": "COMPUTED"}
+- row "CALCULATED RESULT (bound run) HIGH": - row "Proposed override rating —": - row "APPROVED ASSESSMENT RESULT HIGH Calculated result": - row "CALCULATED → FINAL HIGH (calculated) → HIGH (unchanged)": - row "PUBLISHED RISK-OF-RECORD HIGHfrom Calculated result":
+- row "Risk-of-record HIGH": - row "Publication eac9c512-650e-4dd1-b9c2-bbc6bbcf2916": - row "Approval decision 9517d402-5418-4be2-ba51-1b75b55879af": - row "Review round 1": - row "Calculation run 3 · c1d134a582cb89360b1f18d297c075e2": - row "Calculation policy 1": - row "Methodology 14": - row "Programme 1.0": - row "Question plan rows 4": - row "Responses 4": - row "Facts 1": - row "Evidence you may see 0":
+- text: "Current published risk: HIGH Inherent — Controls —" - row "Effective / as-of 12/22/2026, 6:36:50 AM": - row "Last review / next review 12/22/2026 → —": - row "Source assessment d9c4b4fe-bbfa-46ff-a340-a058c4a04ecb":

@@ -1,0 +1,184 @@
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Filing queue":
+          - /url: /returns/queue
+      - listitem:
+        - link "FIL-2026-000010-b2c0" [disabled]
+  - link "Back to filing queue":
+    - /url: /returns/queue
+    - img
+    - text: Back to filing queue
+  - heading "FIL-2026-000010-b2c0" [level=1]
+  - paragraph: Windward Trust Bank Limited — Quarterly Capital Adequacy Return (2026-Q4)
+  - combobox: Assign owner…
+  - paragraph: Regulated entity
+  - link "Windward Trust Bank Limited":
+    - /url: /entities/52112b8b-0f01-4682-a5c7-fc316797dfd8
+  - paragraph: Stage
+  - text: Closed
+  - paragraph: Status
+  - text: Accepted
+  - paragraph: Owner
+  - text: Unassigned
+  - paragraph: Service level
+  - text: Not applicable
+  - paragraph: Waiting on
+  - text: No one — closed
+  - heading "Current step — Level 2" [level=3]
+  - text: Accepted
+  - paragraph: Next required action
+  - paragraph:
+    - img
+    - text: No action required
+  - paragraph: Filing closed
+  - paragraph: Return Workflow
+  - paragraph: Published workflow v1 · 2 levels
+  - text: completed
+  - list "Return approval levels":
+    - listitem:
+      - img
+      - text: Level 1 — Level 1 Complete
+    - listitem:
+      - img
+      - text: Level 2 — Level 2 Complete
+  - paragraph: Completed so far
+  - list:
+    - listitem:
+      - img
+      - text: All required forms complete
+    - listitem:
+      - img
+      - text: Filer declaration accepted 2026-12-22, 05:37 am
+    - listitem:
+      - img
+      - text: Submitted 2026-12-22, 05:35 am
+  - paragraph: Blocking conditions (0)
+  - paragraph: Nothing is blocking progression at this step.
+  - paragraph: Actions available to you
+  - paragraph: You have no action at this step — the filing is closed or outside your authority.
+  - alert:
+    - img
+    - heading "Filing closed" [level=5]
+    - text: This filing is accepted and immutable.
+    - button "View submitted answers"
+  - heading "Filing summary" [level=3]
+  - paragraph: Return
+  - text: PRUD_CAP_Q — Quarterly Capital Adequacy Return
+  - paragraph: Frequency
+  - text: Quarterly
+  - paragraph: Reporting period
+  - text: 2026-10-01 – 2026-12-31
+  - paragraph: Regulatory due date
+  - text: 2027-02-14
+  - paragraph: Version provenance
+  - text: Current v2 — accepted version recorded
+  - paragraph: Submitted
+  - text: 2026-12-22, 05:35 am
+  - paragraph: Accepted
+  - text: 2026-12-22, 05:38 am
+  - paragraph: Rejected
+  - text: —
+  - paragraph: Last activity
+  - text: 2026-12-22, 05:38 am
+  - paragraph: Reporting currency
+  - text: XCD Inherited from regulator base currency
+  - paragraph: Currency fixed as at
+  - text: 2026-12-31
+  - tablist:
+    - tab "Versions (2)"
+    - tab "Submitted answers"
+    - tab "Forms (1)"
+    - tab "Metrics (3)" [selected]
+    - tab "Validation (0)"
+    - tab "Compare"
+    - tab "Lifecycle"
+    - tab "Requests (1)"
+    - tab "Related cases"
+  - tabpanel "Metrics (3)":
+    - heading "Monetary values" [level=3]:
+      - img
+      - text: Monetary values
+    - paragraph: Reported figures stay exactly as filed. Equivalents are derived from the approved exchange rates applicable to this filing.
+    - combobox: As reported
+    - text: Filed in XCD Shown in XCD Rates as at 2026-12-31
+    - table:
+      - rowgroup:
+        - row "Code Metric As reported As reported Status":
+          - columnheader "Code"
+          - columnheader "Metric"
+          - columnheader "As reported"
+          - columnheader "As reported"
+          - columnheader "Status"
+      - rowgroup:
+        - row "EQUITY_ASSETS_RATIO Equity to Assets Ratio XCD 12 EC$ 12.00 (XCD) Converted":
+          - cell "EQUITY_ASSETS_RATIO"
+          - cell "Equity to Assets Ratio"
+          - cell "XCD 12"
+          - cell "EC$ 12.00 (XCD)"
+          - cell "Converted"
+        - row "EQUITY_ASSETS_RATIO Equity to Assets Ratio XCD 12.5 EC$ 12.50 (XCD) Converted":
+          - cell "EQUITY_ASSETS_RATIO"
+          - cell "Equity to Assets Ratio"
+          - cell "XCD 12.5"
+          - cell "EC$ 12.50 (XCD)"
+          - cell "Converted"
+        - row "TOTAL_ASSETS Total Assets XCD 1,125,000,000 EC$ 1,125,000,000.00 (XCD) Converted":
+          - cell "TOTAL_ASSETS"
+          - cell "Total Assets"
+          - cell "XCD 1,125,000,000"
+          - cell "EC$ 1,125,000,000.00 (XCD)"
+          - cell "Converted"
+        - row "TOTAL_ASSETS Total Assets XCD 1,120,000,000 EC$ 1,120,000,000.00 (XCD) Converted":
+          - cell "TOTAL_ASSETS"
+          - cell "Total Assets"
+          - cell "XCD 1,120,000,000"
+          - cell "EC$ 1,120,000,000.00 (XCD)"
+          - cell "Converted"
+        - row "TOTAL_EQUITY Total Equity XCD 135,000,000 EC$ 135,000,000.00 (XCD) Converted":
+          - cell "TOTAL_EQUITY"
+          - cell "Total Equity"
+          - cell "XCD 135,000,000"
+          - cell "EC$ 135,000,000.00 (XCD)"
+          - cell "Converted"
+        - row "TOTAL_EQUITY Total Equity XCD 140,000,000 EC$ 140,000,000.00 (XCD) Converted":
+          - cell "TOTAL_EQUITY"
+          - cell "Total Equity"
+          - cell "XCD 140,000,000"
+          - cell "EC$ 140,000,000.00 (XCD)"
+          - cell "Converted"
+    - table:
+      - rowgroup:
+        - row "Code Metric Value Unit Availability Source":
+          - columnheader "Code"
+          - columnheader "Metric"
+          - columnheader "Value"
+          - columnheader "Unit"
+          - columnheader "Availability"
+          - columnheader "Source"
+      - rowgroup:
+        - row "EQUITY_ASSETS_RATIO Equity to Assets Ratio 12.5 % AVAILABLE CALCULATED":
+          - cell "EQUITY_ASSETS_RATIO"
+          - cell "Equity to Assets Ratio"
+          - cell "12.5"
+          - cell "%"
+          - cell "AVAILABLE"
+          - cell "CALCULATED"
+        - row "TOTAL_ASSETS Total Assets 1,120,000,000 XCD AVAILABLE REPORTED":
+          - cell "TOTAL_ASSETS"
+          - cell "Total Assets"
+          - cell "1,120,000,000"
+          - cell "XCD"
+          - cell "AVAILABLE"
+          - cell "REPORTED"
+        - row "TOTAL_EQUITY Total Equity 140,000,000 XCD AVAILABLE REPORTED":
+          - cell "TOTAL_EQUITY"
+          - cell "Total Equity"
+          - cell "140,000,000"
+          - cell "XCD"
+          - cell "AVAILABLE"
+          - cell "REPORTED"
