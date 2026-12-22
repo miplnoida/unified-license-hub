@@ -569,3 +569,8 @@ Next: 1) T12-02 on EXM-2026-00002; 2) retest the three unverified items; 3) 0212
 - Merge-readiness run (2026-12-22): migrations 0243 (final-report prerequisites, institution issued reports) and 0244 (stage change needs institution responsibility, DEF-E3-187). Server tests `bun run verify:m1213` 21/21. The update from the app cleared the draft's data: m1213 accounts recreated, fixtures 01-14, 16, 17 re-applied (snapshot 02 forms failed to load, not needed); earlier evidence records (plans, EXM/TR from the 33-case run) are gone.
 - [ ] Not rechecked: Entity 360 findings list and findings report under the finding scope rule; independent review.
 - [ ] Owner to confirm: institutions see issued Final reports only (not the draft report circulated for management response).
+
+## Additional Real Estate return (2026-12-22)
+- [x] Create a separate published supplementary form, preserving original quarterly and annual forms.
+- [x] Assign only to the owner's current institution and provide a completed-quarter period.
+- [x] Verify New Return selection and draft form opening; leave answers and submission to the owner.
