@@ -1013,6 +1013,27 @@ async function resolveRecipients(
             if (scope === "external") q = q.eq("is_internal", false);
             const { data } = await q;
             (data || []).forEach((r: any) => r.user_id && out.add(String(r.user_id)));
+            // M16: an institution-facing thread also reaches the institution's current
+            // portal users. A thread opened by staff has no outside participant until the
+            // institution first replies, so without this nobody was told about the request.
+            if (scope !== "internal") {
+              const { data: th } = await admin
+                .from("correspondence_threads")
+                .select("licensee_id, is_entity_facing")
+                .eq("id", String(threadId))
+                .maybeSingle();
+              if (th?.is_entity_facing === true && th?.licensee_id) {
+                // Same people who can open the thread (correspondence_thread_visible reads the
+                // institution from the profile), so nobody is told about a thread they cannot read.
+                const { data: members } = await admin
+                  .from("profiles")
+                  .select("id")
+                  .eq("licensee_id", String(th.licensee_id))
+                  .in("user_type", ["primary", "secondary"])
+                  .eq("status", "active");
+                (members || []).forEach((m: any) => m.id && out.add(String(m.id)));
+              }
+            }
           }
           break;
         }

@@ -1968,6 +1968,34 @@
       "when": 1797950005592,
       "tag": "0280_m15_publication_regulator_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 281,
+      "version": "7",
+      "when": 1797952161223,
+      "tag": "0281_m16_thread_state_needs_dispatch_right",
+      "breakpoints": true
+    },
+    {
+      "idx": 282,
+      "version": "7",
+      "when": 1797952485265,
+      "tag": "0282_m16_template_edit_is_pending_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1797952658288,
+      "tag": "0283_m16_event_configs_readable_with_notification_view",
+      "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1797952756934,
+      "tag": "0284_m16_recipient_rule_vocabulary_matches_engine",
+      "breakpoints": true
     }
   ]
 }

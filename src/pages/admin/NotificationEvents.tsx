@@ -206,12 +206,19 @@ export default function NotificationEvents() {
             ? { after_minutes: form.escalate_after_minutes, notify_role: form.escalate_to_role || 'admin' }
             : {},
         is_active: form.is_active,
-        channel_templates: form.channelTemplates,
+        // The save command takes one entry per channel that has a template chosen.
+        channel_templates: Object.entries(form.channelTemplates)
+          .filter(([channel, templateId]) => !!templateId && form.channels.includes(channel))
+          .map(([channel, templateId]) => ({ channel, template_id: templateId })),
       });
       toast.success('Event configuration saved');
       setOpen(false);
     } catch (e: any) {
-      toast.error(e?.message || 'Save failed');
+      const msg = String(e?.message ?? '');
+      if (msg.includes('forbidden')) toast.error('You do not have permission to change notification events.');
+      else if (msg.includes('notification_event_missing_template')) toast.error('Not saved: every active channel needs a published template.');
+      else if (msg.includes('invalid_recipient_rules')) toast.error('Not saved: one or more recipient rules are invalid.');
+      else toast.error('The event could not be saved. Please try again.');
     }
   };
 

@@ -20,6 +20,7 @@ import { AuditTrailPanel } from './AuditTrailPanel';
 import { ClassificationPanel } from './ClassificationPanel';
 import { AssignmentPanel } from './AssignmentPanel';
 import { useIsInternal } from '@/hooks/useUserPermissions';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import {
   CORRESPONDENCE_MODULE_LABELS,
   THREAD_STATE_LABELS,
@@ -41,6 +42,9 @@ export function ThreadDetail({ threadId, embedded, readOnly = false }: { threadI
   const addParticipant = useAddThreadParticipant(threadId);
   const { data: officers = [] } = useInternalOfficers();
   const isInternalUser = useIsInternal();
+  const { hasPermission } = useUserDynamicPermissions();
+  // Same rule the server enforces in set_correspondence_thread_state.
+  const canChangeState = hasPermission('correspondence_management', 'dispatch') || hasPermission('notification_management', 'dispatch');
   const [closeOpen, setCloseOpen] = useState(false);
   const [reopenOpen, setReopenOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -81,7 +85,9 @@ export function ThreadDetail({ threadId, embedded, readOnly = false }: { threadI
       toast.success('Thread closed');
       setCloseOpen(false); setJustification('');
     } catch (e: any) {
-      if (e?.message?.includes('closure_justification_required')) {
+      if (String(e?.message ?? '').includes('not_authorized')) {
+        toast.error('You do not have permission to close this thread.');
+      } else if (e?.message?.includes('closure_justification_required')) {
         toast.error('A response is still due — please record a justification of at least 10 characters.');
       } else toast.error(e?.message ?? 'Could not close thread');
     }
@@ -141,20 +147,20 @@ export function ThreadDetail({ threadId, embedded, readOnly = false }: { threadI
             <Button size="sm" variant="outline" onClick={doExport} disabled={exporting}>
               <Download className="h-4 w-4 mr-1" />{exporting ? 'Preparing…' : 'Export PDF'}
             </Button>
-            {!readOnly && isInternalUser && !closed && t.thread_state !== 'pending_response' && (
+            {!readOnly && isInternalUser && canChangeState && !closed && t.thread_state !== 'pending_response' && (
               <Button data-rbac="notification_management.dispatch" size="sm" variant="outline" onClick={setPending} disabled={markPending.isPending}>
                 <Clock className="h-4 w-4 mr-1" />Await response
               </Button>
             )}
             {closed ? (
               !readOnly && isInternalUser && (
-                <GuardedButton module="notification_management" action="dispatch" data-rbac="notification_management.dispatch" size="sm" variant="outline" onClick={() => setReopenOpen(true)}>
+                <GuardedButton module="correspondence_management" action="approve" data-rbac="correspondence_management.approve" size="sm" variant="outline" onClick={() => setReopenOpen(true)}>
                   <RotateCcw className="h-4 w-4 mr-1" />Reopen
                 </GuardedButton>
               )
             ) : (
-              !readOnly && isInternalUser && (
-                <GuardedButton module="notification_management" action="dispatch" data-rbac="notification_management.dispatch" size="sm" onClick={() => setCloseOpen(true)}><CheckCircle2 className="h-4 w-4 mr-1" />Close thread</GuardedButton>
+              !readOnly && isInternalUser && canChangeState && (
+                <Button data-rbac="correspondence_management.dispatch" size="sm" onClick={() => setCloseOpen(true)}><CheckCircle2 className="h-4 w-4 mr-1" />Close thread</Button>
               )
             )}
           </div>
@@ -256,7 +262,7 @@ export function ThreadDetail({ threadId, embedded, readOnly = false }: { threadI
           <Textarea rows={4} value={justification} onChange={(e) => setJustification(e.target.value)} placeholder="Justification / closing note" />
           <DialogFooter>
             <Button variant="outline" onClick={() => setCloseOpen(false)}>Cancel</Button>
-            <GuardedButton module="notification_management" action="dispatch" data-rbac="notification_management.dispatch" onClick={close} disabled={setState.isPending}>Close thread</GuardedButton>
+            <Button data-rbac="correspondence_management.dispatch" onClick={close} disabled={setState.isPending || !canChangeState}>Close thread</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

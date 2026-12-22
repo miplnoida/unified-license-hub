@@ -86,6 +86,7 @@ export default function MyCorrespondenceDetail() {
                   threadId={model.id}
                   messages={content?.messages ?? []}
                   replyLabel="Write a reply to the regulator"
+                  canReply={model.thread_state !== 'closed'}
                 />
               </CardContent>
             </Card>

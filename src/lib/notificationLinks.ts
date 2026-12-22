@@ -63,8 +63,15 @@ export function hasNotificationLink(
  */
 export function audienceSafeNotificationLink(link: string | null | undefined, isInternal: boolean): string | null {
   if (!link) return null;
+  // Older notices carry the retired "/correspondence/manager?thread=<id>" address, which only
+  // lands on the work queue. Open the thread itself.
+  const legacy = link.match(/^\/correspondence\/(?:manager|threads?)\/?\?thread=([0-9a-f-]{36})/i);
+  if (legacy) link = `/correspondence/${legacy[1]}`;
   if (isInternal) return link;
   if (link.startsWith('/admin/registrations')) return '/registration-status';
+  // The staff thread workspace is regulator-only; institutions read the same thread in their portal.
+  const thread = link.match(/^\/correspondence\/([0-9a-f-]{36})(?:[/?#].*)?$/i);
+  if (thread) return `/entity/correspondence/${thread[1]}`;
   if (link.startsWith('/admin')) return null;
   return link;
 }

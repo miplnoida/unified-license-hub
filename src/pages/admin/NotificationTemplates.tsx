@@ -77,6 +77,10 @@ const EMPTY_FORM: FormState = {
  * immutable version snapshot per publish, clone for variants, archive instead
  * of delete (history must stay readable), and preview / test-send before use.
  */
+/** A published template whose saved wording has not been published yet. */
+const hasUnpublishedRevision = (row: { status: string; version?: number | null; published_version?: number | null }) =>
+  row.status === 'active' && !!row.published_version && (row.version ?? 0) > row.published_version;
+
 export default function NotificationTemplates() {
   const { data: templates = [], isLoading } = useNotificationTemplateList();
   const { data: events = [] } = useEventConfigs();
@@ -149,7 +153,7 @@ export default function NotificationTemplates() {
         body: form.body,
         variables: declaredVariables,
       });
-      toast.success(form.id ? 'Template updated as a new draft revision' : 'Template created');
+      toast.success(form.id ? 'Saved as an unpublished revision. Publish it to put the new wording into use.' : 'Template created');
       setEditorOpen(false);
     } catch (e: any) {
       toast.error(e?.message || 'Save failed');
@@ -161,7 +165,13 @@ export default function NotificationTemplates() {
       await publish.mutateAsync(row.id);
       toast.success(`Published ${row.name} — version snapshot recorded`);
     } catch (e: any) {
-      toast.error(e?.message || 'Publish failed');
+      const msg = String(e?.message ?? '');
+      const fields = msg.match(/unsupported_placeholder:\s*\[(.*)\]/)?.[1]?.replace(/"/g, '');
+      if (fields) toast.error(`Not published: the wording uses merge fields that are not declared (${fields}). Add them under "Declared merge fields", save, then publish.`);
+      else if (msg.includes('subject_required') || msg.includes('subject_renders_blank')) toast.error('Not published: the subject is empty.');
+      else if (msg.includes('body_required') || msg.includes('body_renders_blank')) toast.error('Not published: the body is empty.');
+      else if (msg.includes('forbidden') || msg.includes('not_authorized')) toast.error('You do not have permission to publish templates.');
+      else toast.error('The template could not be published. Please try again.');
     }
   };
 
@@ -218,6 +228,7 @@ export default function NotificationTemplates() {
           <span className="text-xs text-muted-foreground">
             v{row.version}{row.published_version ? ` (live v${row.published_version})` : ''}
           </span>
+          {hasUnpublishedRevision(row) && <Badge variant="outline">Unpublished changes</Badge>}
         </div>
       ),
     },
@@ -231,7 +242,7 @@ export default function NotificationTemplates() {
             { label: 'Preview / test send', icon: Eye, onClick: () => setPreviewTarget(row) },
             { label: 'Version history', icon: History, onClick: () => setVersionsFor(row) },
             { label: 'Clone', icon: Copy, onClick: () => handleClone(row) },
-            ...(row.status !== 'active'
+            ...(row.status !== 'active' || hasUnpublishedRevision(row)
               ? [{ label: 'Publish', icon: CheckCircle2, onClick: () => handlePublish(row) }]
               : []),
             row.status === 'archived'

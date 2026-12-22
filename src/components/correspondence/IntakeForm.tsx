@@ -155,7 +155,9 @@ export function IntakeForm({
         body: body.trim() || undefined,
         thread_type: threadType,
         source_type: sourceType === 'none' ? null : sourceType,
-        source_id: caseContext?.sourceId ?? applicationMatch?.id ?? null,
+        // An Entity case is the chosen institution itself, so the thread is linked to its record.
+        source_id: caseContext?.sourceId ?? applicationMatch?.id
+          ?? (sourceType === 'licensee' && licenseeId !== 'none' ? licenseeId : null),
         source_reference: applicationMatch?.application_number ?? (normalizedSourceReference || null),
         is_entity_facing: threadType !== 'internal_discussion',
         captured_inbound: capturedInbound && threadType !== 'internal_discussion',
