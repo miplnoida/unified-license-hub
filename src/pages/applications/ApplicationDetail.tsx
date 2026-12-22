@@ -1,5 +1,5 @@
 import { COLLAB_REVIEW_ENABLED } from '@/lib/featureFlags';
-import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly, applicationShouldLeaveStaffTab, applicationReviewUnavailableMessage } from '@/lib/applicationViewMode';
+import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly, applicationRfiCanRespond, applicationShouldLeaveStaffTab, applicationReviewUnavailableMessage } from '@/lib/applicationViewMode';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -1363,7 +1363,9 @@ export default function ApplicationDetail() {
                     applicationId={app.id}
                     currentUserId={user.id}
                     isInternal={!forceReadOnlyView && isInternal}
-                    isApplicant={!forceReadOnlyView && user.id === app.applicant_id && applicantActionState?.can_edit === true}
+                    isApplicant={applicationRfiCanRespond(searchParams, user.id === app.applicant_id, applicantActionState?.can_edit)}
+                    respondHref={!isInternal && user.id === app.applicant_id && applicantActionState?.can_edit === true
+                      && !applicationRfiCanRespond(searchParams, true, true) ? `/applications/${app.id}?tab=rfi` : undefined}
                     workflowTypeKey={(app as any).license_type ?? null}
                     sectorId={(app as any).sector_id ?? null}
                     formData={(app as any).data ?? null}

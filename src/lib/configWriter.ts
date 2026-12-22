@@ -42,7 +42,8 @@ export type GovernedConfigTable =
   | 'registration_form_configs'
   | 'captcha_configurations'
   | 'notification_event_configs'
-  | 'decision_authority_rules';
+  | 'decision_authority_rules'
+  | 'licensing_gate_configs';
 
 export interface ConfigChangeLogEntry {
   id: string;

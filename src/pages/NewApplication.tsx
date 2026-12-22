@@ -1,3 +1,4 @@
+import { applicationDraftCreateMessage } from '@/lib/applicationDraftErrors';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useApplicationSettings } from '@/hooks/useApplicationSettings';
@@ -1192,12 +1193,7 @@ function NewApplicationWizard() {
         _regulator_id: payload.regulator_id,
       });
       if (error) {
-        const message = error.message || 'Unable to create application draft.';
-        const isAuth = (error as any).code === '42501' || /AUTH_REQUIRED|permission|forbidden|row-level security/i.test(message);
-        toast.error(
-          'Failed to create application: ' + message +
-          (isAuth ? ' — please sign out and sign back in, then try again.' : '')
-        );
+        toast.error(applicationDraftCreateMessage(error.message, (error as any).code));
         return null;
       }
       const newId = (data as any).id as string;

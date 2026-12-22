@@ -60826,6 +60826,10 @@ export type Database = {
         Args: { _application_id: string }
         Returns: Json
       }
+      application_new_draft_guard: {
+        Args: { _data: Json; _uid: string }
+        Returns: undefined
+      }
       application_next_action: {
         Args: { _audience?: string; _stage: string }
         Returns: Json

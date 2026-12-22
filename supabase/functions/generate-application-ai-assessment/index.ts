@@ -16,6 +16,7 @@ import { computeDataIntegrity } from "./dataIntegrity.ts";
 import { logIntegration } from "../_shared/integration-log.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { fileScopeDecision } from "../_shared/recordScope.ts";
+import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -209,7 +210,12 @@ Deno.serve(async (req) => {
     let callerIsServiceRole = false;
     let callerUserId: string | null = null;
 
-    if (bearer && bearer === serviceKey) {
+    // The submission service starts the assessment in the background. Depending on the
+    // platform's key format the Authorization header it sends may arrive exchanged for a
+    // short-lived token, so the shared internal-call check (service credential in
+    // Authorization, apikey or the internal marker) decides, not a single header compare.
+    // Without this the call was refused and the assessment stayed "pending" for ever.
+    if ((bearer && bearer === serviceKey) || requireWorkerInvocation(req).ok) {
       callerIsServiceRole = true;
     } else if (authHeader) {
       // Verify the bearer locally against the project JWKS. auth.getUser()

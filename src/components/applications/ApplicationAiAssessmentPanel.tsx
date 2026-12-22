@@ -898,34 +898,17 @@ function AnalystDecisionBar({
     try {
       const routingAction =
         (assessment.routing_recommendation as any)?.recommended_action ?? null;
-      const now = new Date().toISOString();
-
       const { error } = await supabase
         .from('application_ai_assessments' as never)
         .update({
           analyst_decision: mode,
-          analyst_decision_action: routingAction,
           analyst_justification: justification.trim() || null,
-          analyst_decision_by: currentUserId,
-          analyst_decision_at: now,
         } as never)
         .eq('id', assessment.id);
       if (error) throw error;
 
-      await supabase.from('audit_logs').insert({
-        user_id: currentUserId,
-        action: `application.ai_assessment_${mode}`,
-        entity_type: 'applications',
-        entity_id: applicationId,
-        new_value: {
-          assessment_id: assessment.id,
-          decision: mode,
-          justification: justification.trim() || null,
-          ai_recommended_action: routingAction,
-          ai_confidence: assessment.confidence_score,
-          model: assessment.model_name,
-        },
-      });
+      // The audit entry for this decision is written by the server when the decision is saved
+      // (signed-in users cannot write the audit trail themselves).
 
       // Fire notification event on override (per plan). Non-blocking.
       if (mode === 'overridden' || mode === 'escalated') {

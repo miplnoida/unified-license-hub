@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useEffectivePortalContext } from '@/hooks/useEffectivePortalContext';
 import { useApplicationActionStates } from '@/hooks/useApplicationActionStates';
@@ -13,7 +13,18 @@ export function ApplicationEditGate({ children }: { children: ReactNode }) {
   const id = params.id || params.applicationId || search.get('draft');
   const portal = useEffectivePortalContext();
   const state = useApplicationActionStates(id ? [id] : [], !portal.loading && !portal.isInternal);
+  // A draft created inside the open wizard gives the address its first application id. The wizard
+  // stays mounted while that id is checked: unmounting it here used to throw away the step the
+  // applicant had just moved to, so "Proceed to Forms" had to be pressed twice. The server
+  // decision still applies as soon as it arrives, and every save is checked again by the server.
+  const previousIdRef = useRef<string | null>(id ?? null);
+  const createdHereRef = useRef<string | null>(null);
+  if (previousIdRef.current !== (id ?? null)) {
+    if (!previousIdRef.current && id) createdHereRef.current = id;
+    previousIdRef.current = id ?? null;
+  }
   if (!id || (!portal.loading && portal.isInternal)) return <>{children}</>;
+  if ((portal.loading || state.isLoading) && createdHereRef.current === id) return <>{children}</>;
   if (portal.loading || state.isLoading) return <p role="status" className="p-6">Checking application permissions...</p>;
   if (state.data?.[id]?.can_edit === true) return <>{children}</>;
   return (

@@ -5,6 +5,16 @@ export function applicationIsReadOnly(params: URLSearchParams, isInternal: boole
   return !['edit', 'complete'].includes(params.get('mode') ?? '') && params.get('tab') !== 'request-edit';
 }
 
+/**
+ * Answering an information request is not editing the application's answers: the owner may
+ * answer from any link to the application (dashboard, notification, list) unless the page was
+ * opened as an explicit read-only View. The server still decides who may respond.
+ */
+export function applicationRfiCanRespond(params: URLSearchParams, isOwner: boolean, canEdit: boolean | undefined): boolean {
+  if (['submitted', 'readonly'].includes(params.get('view') ?? '')) return false;
+  return isOwner && canEdit === true;
+}
+
 /** The review workspace belongs only to internal staff, never external applicants. */
 export function applicationCanViewReview(isInternal: boolean): boolean {
   return isInternal;

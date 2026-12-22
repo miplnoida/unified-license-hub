@@ -318,6 +318,7 @@ export const breadcrumbRouteRegistry: BreadcrumbRule[] = [
   { pattern: '/settings/captcha', label: 'CAPTCHA', parent: '/settings' },
   { pattern: '/settings/certificate-signatory', label: 'Certificate signatory', parent: '/settings' },
   { pattern: '/settings/license-expiry', label: 'Licence expiry', parent: '/settings' },
+  { pattern: '/settings/licensing-prerequisites', label: 'Licence prerequisites', parent: '/settings' },
   { pattern: '/settings/payments', label: 'Payments', parent: '/settings' },
   { pattern: '/settings/schedule', label: 'Schedule', parent: '/settings' },
 

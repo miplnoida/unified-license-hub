@@ -15,6 +15,7 @@ const IntegrationSettings = lazy(() => import('@/pages/settings/IntegrationSetti
 const DataManagementSettings = lazy(() => import('@/pages/settings/DataManagementSettings'));
 const ApplicationFormSettings = lazy(() => import('@/pages/settings/ApplicationFormSettings'));
 const LicenseExpirySettings = lazy(() => import('@/pages/settings/LicenseExpirySettings'));
+const LicensingPrerequisitesSettings = lazy(() => import('@/pages/settings/LicensingPrerequisitesSettings'));
 const CertificateSignatorySettings = lazy(() => import('@/pages/settings/CertificateSignatorySettings'));
 const CaptchaSettings = lazy(() => import('@/pages/settings/CaptchaSettings'));
 const CurrencySettings = lazy(() => import('@/pages/settings/CurrencySettings'));
@@ -44,6 +45,7 @@ export const settingsRoutes = (
     <Route path="/settings/data" element={<S><DataManagementSettings /></S>} />
     <Route path="/settings/applications" element={<S><ApplicationFormSettings /></S>} />
     <Route path="/settings/license-expiry" element={<S><LicenseExpirySettings /></S>} />
+    <Route path="/settings/licensing-prerequisites" element={<S><LicensingPrerequisitesSettings /></S>} />
     <Route path="/settings/certificate-signatory" element={<S><CertificateSignatorySettings /></S>} />
     <Route path="/settings/captcha" element={<S><CaptchaSettings /></S>} />
     <Route path="/settings/currency" element={<S><CurrencySettings /></S>} />

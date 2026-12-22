@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { uploadContentError } from '@/lib/uploadRules';
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatFileSize as formatBytes } from '@/lib/fileSize';
@@ -30,6 +31,8 @@ interface ApplicationRfiTabProps {
   currentUserId: string;
   isInternal: boolean;
   isApplicant: boolean;
+  /** Set when the owner is looking at a read-only View: where they can answer an open request. */
+  respondHref?: string;
   approvalStepActionId?: string | null;
   workflowTypeKey?: string | null;
   sectorId?: string | null;
@@ -48,6 +51,7 @@ export function ApplicationRfiTab({
   currentUserId,
   isInternal,
   isApplicant,
+  respondHref,
   approvalStepActionId,
   workflowTypeKey,
   sectorId,
@@ -166,6 +170,13 @@ export function ApplicationRfiTab({
           />
         )}
       </div>
+
+      {!isApplicant && respondHref && rfis.some((r) => r.status === 'open') && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-400 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-sm text-amber-900 dark:text-amber-200">
+          <span>This is a read-only view. An information request is waiting for your answer.</span>
+          <Button asChild size="sm"><Link to={respondHref}>Answer the request</Link></Button>
+        </div>
+      )}
 
       {isApplicant && rfis.some((r) => r.status === 'open') && (
         <div className="rounded-md border border-amber-400 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">

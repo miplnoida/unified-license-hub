@@ -1352,6 +1352,34 @@
       "when": 1797916659324,
       "tag": "0192_post_license_appointments_use_cleared_application",
       "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1797921363413,
+      "tag": "0193_new_application_server_start_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1797921899505,
+      "tag": "0194_fee_prerequisite_follows_fee_assessment",
+      "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1797922142638,
+      "tag": "0195_ai_assessment_decision_server_rules_and_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 196,
+      "version": "7",
+      "when": 1797922840224,
+      "tag": "0196_rfi_raise_server_rules",
+      "breakpoints": true
     }
   ]
 }

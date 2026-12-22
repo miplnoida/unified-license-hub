@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly } from '@/lib/applicationViewMode';
+import { applicationCanInitiatePayment, applicationCanViewReview, applicationIsReadOnly, applicationRfiCanRespond } from '@/lib/applicationViewMode';
 
 describe('application View mode', () => {
   it('opens applicant detail links read-only by default', () => {
@@ -36,5 +36,18 @@ describe('Payment from application View', () => {
   });
   it.each(['cancelled', 'withdrawn', 'rejected'])('keeps closed application payment unavailable: %s', status => {
     expect(applicationCanInitiatePayment(true, status)).toBe(false);
+  });
+});
+describe('Answering an information request', () => {
+  it.each(['tab=rfi', '', 'mode=edit&tab=rfi'])('lets the owner answer from an ordinary link: %s', query => {
+    expect(applicationRfiCanRespond(new URLSearchParams(query), true, true)).toBe(true);
+  });
+  it.each(['view=readonly&tab=rfi', 'view=submitted'])('keeps an explicit View read-only: %s', query => {
+    expect(applicationRfiCanRespond(new URLSearchParams(query), true, true)).toBe(false);
+  });
+  it('never offers the answer box to another user or when the server does not allow changes', () => {
+    expect(applicationRfiCanRespond(new URLSearchParams('tab=rfi'), false, true)).toBe(false);
+    expect(applicationRfiCanRespond(new URLSearchParams('tab=rfi'), true, false)).toBe(false);
+    expect(applicationRfiCanRespond(new URLSearchParams('tab=rfi'), true, undefined)).toBe(false);
   });
 });

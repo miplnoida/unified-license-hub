@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import {
   Settings, CreditCard, Bell, Shield, Globe,
-  Database, Mail, Palette, FileText, RefreshCw, PenLine, ShieldCheck, DollarSign,
+  Database, Mail, Palette, FileText, RefreshCw, PenLine, ShieldCheck, DollarSign, ClipboardCheck,
 } from 'lucide-react';
 
 interface SettingsCard {
@@ -91,6 +91,13 @@ const settingsCards: SettingsCard[] = [
     description: 'Validity cycle, expiry reminders, and renewal fee policy.',
     icon: <RefreshCw className="h-6 w-6" />,
     href: '/settings/license-expiry',
+  },
+  {
+    title: 'Licence Prerequisites',
+    description: 'Whether a fee, Fit & Proper check, forms, conditions or an inspection is needed before a licence decision.',
+    icon: <ClipboardCheck className="h-6 w-6" />,
+    href: '/settings/licensing-prerequisites',
+    permission: ['system_settings', 'view'],
   },
   {
     title: 'Certificate Signatory',

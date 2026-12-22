@@ -238,8 +238,19 @@ Deno.serve(async (req) => {
       const isEntityWebUser = (user_type === 'primary' || user_type === 'secondary') && !!licensee_id;
       // Set when this creation completes an approved add-user request (reported to the screen).
 
+      // The profile's role link and the compatibility mirror point at the older role list; roles
+      // that exist only in the current list (Finance Officer and the other newer staff roles)
+      // are held in `sec_user_roles` alone. Sending such a role here used to fail the whole
+      // profile update, leaving a staff account without its account type, regulator or the
+      // forced password change.
+      const { data: legacyRoleRows } = dynamicRoleIds.length
+        ? await supabaseAdmin.from("roles").select("id").in("id", dynamicRoleIds)
+        : { data: [] as { id: string }[] };
+      const legacyRoleIds = new Set(((legacyRoleRows as { id: string }[] | null) ?? []).map((r) => r.id));
+      const profileRoleId = dynamicRoleIds.find((rid) => legacyRoleIds.has(rid)) ?? null;
+
       const updates: Record<string, any> = { force_password_change: true };
-      if (primaryRoleId) updates.role_id = primaryRoleId;
+      if (profileRoleId) updates.role_id = profileRoleId;
       if (gender) updates.gender = gender;
       if (licensee_id) updates.licensee_id = licensee_id;
       if (user_type === 'employee' && regulator_id) updates.regulator_id = regulator_id;
@@ -267,7 +278,15 @@ Deno.serve(async (req) => {
         .eq("id", userData.user.id);
 
       if (updateError) {
+        // Never leave an account that skipped the forced password change or carries the wrong
+        // account type: remove the account just created and report the failure.
         console.error("Failed to update profile:", updateError.message);
+        const { error: removeError } = await supabaseAdmin.auth.admin.deleteUser(userData.user.id);
+        if (removeError) console.error("Failed to remove the incomplete account:", removeError.message);
+        return new Response(JSON.stringify({
+          error: "The account could not be set up, so it was not created. Please try again.",
+          code: "ACCOUNT_SETUP_FAILED",
+        }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
       // Provision the entity link. Returns/portal server-side rules read
@@ -413,9 +432,10 @@ Deno.serve(async (req) => {
         if (securError) {
           console.error("Failed to insert sec_user_roles:", securError.message);
         }
-        const { error: udrError } = await supabaseAdmin
-          .from("user_dynamic_roles")
-          .upsert(rows, { onConflict: "user_id,role_id" });
+        const mirrorRows = rows.filter((r) => legacyRoleIds.has(r.role_id));
+        const { error: udrError } = mirrorRows.length
+          ? await supabaseAdmin.from("user_dynamic_roles").upsert(mirrorRows, { onConflict: "user_id,role_id" })
+          : { error: null };
         if (udrError) {
           console.error("Failed to mirror user_dynamic_roles:", udrError.message);
         }
@@ -438,6 +458,8 @@ Deno.serve(async (req) => {
           systemRoles = ((roleRows as any[]) || [])
             .map((r) => (r?.system_role && String(r.system_role).trim()) || effectiveRole)
             .filter((v: any) => typeof v === 'string' && v.length > 0);
+          // Roles held only in the current role list have no older label: keep the safe baseline.
+          if (systemRoles.length === 0 && effectiveRole) systemRoles = [effectiveRole];
         } else if (effectiveRole) {
           systemRoles = [effectiveRole];
         }

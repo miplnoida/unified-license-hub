@@ -1,6 +1,7 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAuthenticatedUser } from "../_shared/authz.ts";
+import { internalInvokeHeaders } from "../_shared/notification-dispatch.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -565,6 +566,7 @@ Deno.serve(async (req) => {
 
     const dispatchAiAssessment = adminClient.functions
       .invoke("generate-application-ai-assessment", {
+        headers: internalInvokeHeaders(),
         body: { application_id, assessment_id: assessmentId },
       })
       .then(({ error }: { error: unknown }) => {
