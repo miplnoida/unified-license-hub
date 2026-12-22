@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { useEmployeeApprovers } from '@/hooks/useEmployeeApprovers';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   useInvestigationClosures, useClosureReadiness, useSaveClosureDraft, useSubmitClosure,
   useApproveClosure, useRejectClosure, useLinkEnforcement, useClosureBreaches,
@@ -83,6 +84,9 @@ export function ClosurePanel({
 
   const editable = !current || current.status === 'draft' || current.status === 'rejected';
   const pending = current?.status === 'pending_approval';
+  // Independent approval: whoever prepared or submitted the determination cannot decide it (server-enforced).
+  const { user } = useAuth();
+  const ownDetermination = !!user?.id && (current?.submitted_by === user.id || current?.prepared_by === user.id);
   const approved = current?.status === 'approved';
   const r = readiness.data;
   const blockers: string[] = [];
@@ -401,7 +405,12 @@ export function ClosurePanel({
               </>
             )}
 
-            {pending && (
+            {pending && ownDetermination && (
+              <p className="text-xs text-muted-foreground" data-testid="closure-independent-note">
+                You submitted this determination, so another supervisor must approve or return it.
+              </p>
+            )}
+            {pending && !ownDetermination && (
               <>
                 <Button data-rbac="market_conduct.approve" size="sm" variant="outline"
                   onClick={onReject} disabled={reject.isPending}>

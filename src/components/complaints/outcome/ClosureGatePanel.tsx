@@ -186,7 +186,7 @@ export function ClosureGatePanel({ complaintId, complaintUpdatedAt, onOpenOutcom
               Closing records the closure decision and moves the case to its final step. Where a quality review is required, the
               officer who prepared the outcome cannot approve the closure.
             </p>
-            <GuardedButton module="complaint_management" action="edit" data-rbac="complaint_management.edit" size="sm" disabled={!ready} onClick={() => { setRationale(''); setMode('close'); }}>
+            <GuardedButton module="complaint_management" action="approve" data-rbac="complaint_management.approve" size="sm" disabled={!ready} onClick={() => { setRationale(''); setMode('close'); }}>
               Approve and close
             </GuardedButton>
             {!ready && <p className="text-xs text-muted-foreground">Closure becomes available once the checks above are clear.</p>}

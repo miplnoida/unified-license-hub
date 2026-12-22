@@ -1,0 +1,32 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in institution-a: http://localhost:8080/dashboard
+T14-02-A institution A sees SF-PRU-2026-00001 RA-2026-00001 due 2027-02-05
+root cause shown to institution: False
+institution A notices: 200 [{"title":"Corrective action requested","message":"A corrective action was requested on finding SF-PRU-2026-00001, due 2027-02-05. Open Supervisory Actions to submit your action plan."}, 
+ {"title":"Supervisory finding issued","message":"Finding SF-PRU-2026-00001 (Loans over 90 days in arrears classified as performing) has been issued to your institution. Open Supervisory Actions to read it."}]
+A short response: 400 {"code":"22023","details":null,"hint":null,"message":"response_required: write a response of at least 10 characters"}
+HTTP 400 /rest/v1/rpc/supervisory_remediation_transition | {"code":"22023","details":null,"hint":null,"message":"response_required: write a response of at least 10 characters"}
+A regulator step: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: this step is reserved to the regulator, or the corrective ac
+HTTP 403 /rest/v1/rpc/supervisory_remediation_transition | {"code":"42501","details":null,"hint":null,"message":"not_authorized: this step is reserved to the regulator, or the corrective action is not addressed to your institution"}
+A validates itself: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or am
+HTTP 403 /rest/v1/rpc/supervisory_remediation_validate | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or aml_supervision.approve or supervisory_spine.approve or prudential_supervision.manage_remediation or market_conduct.approve or inspection_management.edit required"}
+A direct table read: 200 []
+screen: Submit action plan disabled while empty
+T14-03-A first action plan submitted
+signed in institution-b: http://localhost:8080/dashboard
+institution B list: 200 []
+B answers A's action: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: this step is reserved to the regulator, or the corrective action is not addresse
+HTTP 403 /rest/v1/rpc/supervisory_remediation_transition | {"code":"42501","details":null,"hint":null,"message":"not_authorized: this step is reserved to the regulator, or the corrective action is not addressed to your institution"}
+signed in examiner: http://localhost:8080/dashboard
+return without reason: 400 {"code":"22023","details":null,"hint":null,"message":"reason_required: give the institution a reason of at least 10 characters for returning its respo
+HTTP 400 /rest/v1/rpc/supervisory_remediation_transition | {"code":"22023","details":null,"hint":null,"message":"reason_required: give the institution a reason of at least 10 characters for returning its response"}
+T14-03-A response returned for correction
+signed in institution-a: http://localhost:8080/dashboard
+T14-03-A resubmitted; history: History of RA-2026-00001 (3) | Your action plan - received | 2026-12-22, 12:00 pm | We will review the seven accounts by 15 January 2027. | Regulator - returned for correction | 2026-12-22, 12:00 pm | The plan does not say how the monthly review will be evidenced or who signs it. Please add both. | Your action plan - received | 2026-12-22, 12:00 pm | The Credit Manager will sign a monthly arrears classification review, filed with the month-end pack. The seven accounts will be reclassified and provisioned by 15 January 2027.
+signed in examiner: http://localhost:8080/dashboard
+plan accepted, implementing
+signed in institution-a: http://localhost:8080/dashboard
+evidence without document: 400 {"code":"22023","details":null,"hint":null,"message":"evidence_required: attach at least one supporting document"}
+HTTP 400 /rest/v1/rpc/supervisory_remediation_transition | {"code":"22023","details":null,"hint":null,"message":"evidence_required: attach at least one supporting document"}
+screen: Submit evidence disabled without a document
+T14-03-A evidence submitted with document

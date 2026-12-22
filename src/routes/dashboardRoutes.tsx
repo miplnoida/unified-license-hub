@@ -92,6 +92,7 @@ const AmlFindings = lazy(() => import('@/pages/supervision/aml/AmlFindings'));
 const AmlPortfolio = lazy(() => import('@/pages/supervision/aml/AmlPortfolio'));
 // Canonical, domain-neutral finding workspace shared by every supervisory domain.
 const FindingWorkspace = lazy(() => import('@/pages/supervision/FindingWorkspace'));
+const FindingsRegister = lazy(() => import('@/pages/supervision/FindingsRegister'));
 
 const ExecutiveDashboard = lazy(() => import('@/pages/analytics/ExecutiveDashboard'));
 const AlertCenter = lazy(() => import('@/pages/analytics/AlertCenter'));
@@ -448,6 +449,7 @@ export const dashboardRoutes = (
 
     {/* Canonical enterprise finding workspace — one screen for every domain;
         authorization derives from the finding's own supervisory domain. */}
+    <Route path="/supervision/findings" element={<SE><FindingsRegister /></SE>} />
     <Route
       path="/supervision/findings/:id"
       element={<FindingDomainRoute><FindingWorkspace /></FindingDomainRoute>}

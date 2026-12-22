@@ -1,0 +1,14 @@
+before assignment (investigator not yet assigned):
+403 {"code":"42501","details":null,"hint":null,"message":"Permission denied: market_conduct.initiate_investigation"}
+OFFICERS: ['Bianca Serieux', 'Celia Modeste', 'Demo Administrator', 'Draft Licensing Officer One', 'Draft Licensing Officer Two', 'Draft Regulator Administrator', 'Dwayne Hippolyte', 'Garvin Mathurin', 'Kervin Daniel', 'Leon Augustin', 'Marcia Joseph', 'Nadia Edward', 'Odette Charles', 'Rohan St. Cl
+TOASTS: ['Assign investigating officer recorded']
+opened|00000000-0000-4000-8000-000000001408
+readonly officer:
+403 {"code":"42501","details":null,"hint":null,"message":"Permission denied: market_conduct.initiate_investigation"}
+institution user:
+403 {"code":"42501","details":null,"hint":null,"message":"Permission denied: market_conduct.initiate_investigation"}
+STEPS: ['Record scope, legal basis and plan', 'Begin evidence gathering (blocked)']
+TOASTS: ['Record scope, legal basis and plan recorded']
+opened|Early settlement fee quotations issued to borrowers between |2027-02-26|00000000-0000-4000-8000-000000001408
+TOASTS: ['Begin evidence gathering recorded']
+evidence_gathering

@@ -1,0 +1,140 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in examiner: http://localhost:8080/dashboard
+T14-04 screen: maker sees independence note, no Validate button
+maker (progressed) validates: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or aml_supervision.approve or supervisory_spine.approve or pruden
+HTTP 403 /rest/v1/rpc/supervisory_remediation_validate | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or aml_supervision.approve or supervisory_spine.approve or prudential_supervision.manage_remediation or market_conduct.approve or inspection_management.edit required"}
+signed in supervisor: http://localhost:8080/dashboard
+validate as supervisor: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: validation is recorded by an independent officer who did not raise, own or progress this corrective 
+HTTP 403 /rest/v1/rpc/supervisory_remediation_validate | {"code":"42501","details":null,"hint":null,"message":"not_authorized: validation is recorded by an independent officer who did not raise, own or progress this corrective action"}
+close action before validation as supervisor: 400 {"code":"22023","details":null,"hint":null,"message":"transition_not_permitted: VALIDATION -> CLOSED"}
+HTTP 400 /rest/v1/rpc/supervisory_remediation_transition | {"code":"22023","details":null,"hint":null,"message":"transition_not_permitted: VALIDATION -> CLOSED"}
+close finding before validation as supervisor: 400 {"code":"22023","details":null,"hint":null,"message":"closure_blocked: a governed remediation validation is required before closure"}
+HTTP 400 /rest/v1/rpc/supervisory_finding_lifecycle | {"code":"22023","details":null,"hint":null,"message":"closure_blocked: a governed remediation validation is required before closure"}
+before closure: examination shows open findings=1 open corrective actions=1
+before closure: Entity 360 has no 'Open findings' on first view: Home | Entity directory | Soufriere Credit Services Ltd | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to Dashboard
+signed in outofscope: http://localhost:8080/dashboard
+validate as outofscope: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+HTTP 403 /rest/v1/rpc/supervisory_remediation_validate | {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+close action before validation as outofscope: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+HTTP 403 /rest/v1/rpc/supervisory_remediation_transition | {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+close finding before validation as outofscope: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+HTTP 403 /rest/v1/rpc/supervisory_finding_lifecycle | {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+signed in readonly: http://localhost:8080/dashboard
+validate as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or aml_supervision.approve or supervisory_spine.approve or pruden
+HTTP 403 /rest/v1/rpc/supervisory_remediation_validate | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or aml_supervision.approve or supervisory_spine.approve or prudential_supervision.manage_remediation or market_conduct.approve or inspection_management.edit required"}
+close action before validation as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: this step is reserved to the regulator, or the corrective action is not addresse
+HTTP 403 /rest/v1/rpc/supervisory_remediation_transition | {"code":"42501","details":null,"hint":null,"message":"not_authorized: this step is reserved to the regulator, or the corrective action is not addressed to your institution"}
+close finding before validation as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.i
+HTTP 403 /rest/v1/rpc/supervisory_finding_lifecycle | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required"}
+signed in supervisor2: http://localhost:8080/dashboard
+validation dialog textareas: 3
+action read-back: [{"reference":"RA-2026-00001","status":"CLOSED","effectiveness":"EFFECTIVE","closed_by":"00000000-0000-4000-8000-000000001403","created_by":"00000000-0000-4000-8000-000000001402","closed_at":"2026-12-22T12:01:31.579154+00:00"}]
+validation read-back: [{"conclusion":"EFFECTIVE","validated_by":"00000000-0000-4000-8000-000000001403"}]
+signed in examiner: http://localhost:8080/dashboard
+author closes own finding: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: a finding cannot be closed by the officer who raised it; an independent officer must close it"}
+HTTP 403 /rest/v1/rpc/supervisory_finding_lifecycle | {"code":"42501","details":null,"hint":null,"message":"not_authorized: a finding cannot be closed by the officer who raised it; an independent officer must close it"}
+signed in supervisor: http://localhost:8080/dashboard
+Task was destroyed but it is pending!
+task: <Task pending name='Task-3240' coro=<BrowserContext._on_route() running at /nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[AsyncIOEventEmitter._emit_run.<locals>.callback() at /nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/pyee/asyncio.py:97]>
+FAILED at http://localhost:8080/supervision/findings/ab7f7f2a-27e7-4185-9a25-59325d73a8c5
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Prudential supervision":
+          - /url: /prudential
+      - listitem:
+        - link "Finding" [disabled]
+  - link "Findings register":
+    - /url: /supervision/work
+    - img
+    - text: Findings register
+  - heading "Loans over 90 days in arrears classified as performing" [level=1]
+  - text: SF-PRU-2026-00001 Validation Prudential Medium severity Next action Complete outstanding remediation
+  - link "Soufriere Credit Services Ltd":
+    - /url: /entities/00000000-0000-4000-8000-0000000014b1/360
+    - img
+    - text: Soufriere Credit Services Ltd
+  - tablist:
+    - tab "Overview"
+    - tab "Provenance"
+    - tab "Management response"
+    - tab "Corrective actions (1)"
+    - tab "Closure" [selected]
+    - tab "Reassessment (0)"
+    - tab "History (17)"
+  - tabpanel "Closure":
+    - heading "Closure readiness" [level=3]
+    - list:
+      - listitem:
+        - img
+        - text: Finding issued to the entity
+      - listitem:
+        - img
+        - text: Management response received No management response has been recorded.
+      - listitem:
+        - img
+        - text: Corrective actions raised 1 corrective action(s)
+      - listitem:
+        - img
+        - text: RA-2026-00001 validated effective
+      - listitem:
+        - img
+        - text: Governed remediation validation on record
+    - paragraph: Cannot close finding
+    - list:
+      - listitem: No management response has been recorded.
+    - paragraph: "Responsible officer: Not assigned"
+    - paragraph: The responsible officer reviews and issues the finding. A confidential finding is readable only by its author and this officer.
+    - text: Assign responsible officer
+    - combobox "Assign responsible officer": Select an officer
+    - button "Assign" [disabled]
+    - button "Require remediation"
+    - paragraph: Close finding is unavailable until the outstanding conditions above are satisfied.
+Traceback (most recent call last):
+  File "/tmp/browser/m1415/m14d.py", line 72, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1415/lib.py", line 40, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m1415/m14d.py", line 55, in main
+    await lifecycle(page,"Close finding","Corrective action RA validated as effective by an independent officer and closed; no residual weakness.","Closed")
+  File "/tmp/browser/m1415/m14lib.py", line 16, in lifecycle
+    await page.get_by_role("button",name=button).click()
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 11018, in click
+    await self._impl_obj.click(
+    ...<11 lines>...
+    )
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_locator.py", line 174, in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/lovable_playwright_defaults.py", line 1141, in action
+    return await original(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 598, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+Call log:
+  - waiting for get_by_role("button", name="Close finding")
+

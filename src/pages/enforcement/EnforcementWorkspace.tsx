@@ -39,6 +39,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { HistoryButton } from '@/components/audit/HistoryButton';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { CaseHeader } from '@/components/cases/CaseHeader';
+import { EnforcementPublicationPanel } from '@/components/enforcement/EnforcementPublicationPanel';
 import { CommunicationTimeline } from '@/components/notifications/CommunicationTimeline';
 import { SupervisoryAiPanel } from '@/components/ai/SupervisoryAiPanel';
 import { AiReportsTab } from '@/components/ai/report/AiReportsTab';
@@ -427,6 +428,8 @@ export default function EnforcementWorkspace() {
                 </div>
               </CardContent>
             </Card>
+
+            <EnforcementPublicationPanel caseId={kase.id} />
 
             <CommunicationTimeline objectType="enforcement_action" objectId={kase.id} />
           </TabsContent>

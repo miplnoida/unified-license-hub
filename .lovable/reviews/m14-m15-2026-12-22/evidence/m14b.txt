@@ -1,0 +1,78 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in supervisor: http://localhost:8080/dashboard
+action read-back: [{"id":"733eab28-4c67-4059-830f-f87cbdffaef9","reference":"RA-2026-00001","status":"OPEN","target_date":"2027-02-05","created_by":"00000000-0000-4000-8000-000000001402"}]
+finding read-back: [{"reference":"SF-PRU-2026-00001","status":"REMEDIATION_REQUIRED","issued_by":"00000000-0000-4000-8000-000000001402","created_by":"00000000-0000-4000-8000-000000001401","issued_at":"2026-12-22T11:59:36.210218+00:00","severity":"MEDIUM","source_kind":"EXAMINATION","examination_id":"00000000-0000-4000-8000-0000000014f1","workpaper_id":"00000000-0000-4000-8000-0000000014f2"}]
+signed in institution-a: http://localhost:8080/dashboard
+FAILED at http://localhost:8080/entity/supervisory-actions
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Supervisory actions" [disabled]
+  - heading "Supervisory Actions" [level=1]
+  - paragraph: Remediation actions issued by your regulator. Submit your response and evidence before the due date.
+  - heading "Outstanding (0)" [level=3]
+  - paragraph: No outstanding supervisory actions.
+  - heading "Closed (0)" [level=3]
+  - paragraph: Nothing closed yet.
+  - heading "Findings and corrective actions (1)" [level=3]
+  - text: SF-PRU-2026-00001 Loans over 90 days in arrears classified as performing Open MEDIUM
+  - paragraph: Seven of 40 sampled loan accounts were more than 90 days in arrears at 30 September 2026 but remained classified as performing, with no specific provision raised.
+  - paragraph: "Required action: Reclassify the affected accounts, raise the required provisions and introduce a monthly arrears classification review signed by the Credit Manager."
+  - text: Issued 2026-12-22 RA-2026-00001 Action plan required
+  - paragraph: Reclassify the seven identified accounts and introduce a monthly arrears classification review signed by the Credit Manager.
+  - paragraph: "Required outcome: All loans over 90 days in arrears are classified as non-performing and provisioned at each month end."
+  - text: Due 2027-02-05
+  - button "Submit action plan for RA-2026-00001"
+Traceback (most recent call last):
+  File "/tmp/browser/m1415/m14b.py", line 52, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1415/lib.py", line 40, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m1415/m14b.py", line 34, in main
+    await expect(card).to_be_visible(); await expect(card.get_by_text(st["action_ref"])).to_be_visible()
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 14711, in to_be_visible
+    await self._impl_obj.to_be_visible(
+        timeout=to_milliseconds(timeout), visible=visible
+    )
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: strict mode violation: get_by_test_id("institution-finding-SF-PRU-2026-00001").get_by_text("RA-2026-00001") resolved to 2 elements:
+    1) <span class="font-mono text-xs" data-tsd-source="/src/components/entity/InstitutionFindingsSection.tsx:142:21">RA-2026-00001</span> aka get_by_text("RA-2026-00001", exact=True)
+    2) <button data-tsd-source="/src/components/entity/InstitutionFindingsSection.tsx:177:21" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-…>Submit action plan for RA-2026-00001</button> aka get_by_role("button", name="Submit action plan for RA-2026-")
+ 
+Call log:
+  - Expect "to_be_visible" get_by_test_id("institution-finding-SF-PRU-2026-00001").get_by_text("RA-2026-00001") with timeout 20000ms
+  - waiting for get_by_test_id("institution-finding-SF-PRU-2026-00001").get_by_text("RA-2026-00001")
+

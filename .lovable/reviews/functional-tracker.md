@@ -1381,3 +1381,14 @@ Final-approval closure decision (2026-12-21): the owner chose **Defer to main en
 - **Limits:** no independent review; AML/CFT findings not exercised (no AML/CFT records in the draft; AML/CFT rules untouched); other overview sections are permission-only and were not examined; findings report checked in preview only; the newest state of the app could not be re-downloaded for the migration comparison (compared with the saved copy 78a3d5734).
 - Evidence: `.lovable/reviews/m12-m13-2026-12-22/` (harness, undo files a–t). EV-E3-M1213-R2, -R3.
 
+
+## Modules 14–15 — Findings, remediation, complaints, investigations & enforcement — 2026-12-22
+
+Isolated draft only (QA-B1, `m1415-*@qa.olras.invalid`). Main-environment verification: not performed. Nothing accepted or published.
+
+| Module | Result |
+|---|---|
+| 14 — Findings, remediation & actions | 18 of 18 PASS |
+| 15 — Complaints, investigations & enforcement | 22 of 24 PASS; Partial: T15-03-B (full screen redress journey not re-run), T15-08-A (no QA-B1 penalty currency) |
+
+Owner decisions built: independent publication authorisation for enforcement outcomes; redress needs outcome review (server); institutions see and answer their own enforcement notices; assigned investigator progresses own case; appeal status after determination. Defects DEF-E3-203 to -218 (workbook v16). Evidence: `.lovable/reviews/m14-m15-2026-12-22/`. Report: `OLRAS_Modules_14_15_Consolidated_42_Case_Report_2026-12-22.md`.

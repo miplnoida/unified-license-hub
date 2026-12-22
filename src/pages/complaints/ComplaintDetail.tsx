@@ -273,20 +273,19 @@ export default function ComplaintDetail() {
   // link mutation all live in <ComplaintEntityCard>. This query only supplies
   // the linked entity's display name to other panels.
   const linkedLicenseeQ = useQuery({
-    queryKey: ['complaint_linked_licensee', complaint?.licensee_id],
+    queryKey: ['complaint_linked_licensee', complaint?.id, complaint?.licensee_id],
     enabled: !!complaint?.licensee_id,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('licensees')
-        .select('id, name, license_id, licenses:license_id(license_number)')
-        .eq('id', complaint!.licensee_id)
-        .maybeSingle();
+      // Complaint staff do not hold the institution-register view right, so the name comes from a
+      // complaint-scoped read (allowed only for complaints the caller may open).
+      const { data, error } = await (supabase.rpc as any)('complaint_linked_institution', { _complaint_id: complaint!.id });
       if (error) throw error;
       if (!data) return null;
       return {
-        id: (data as any).id,
-        name: (data as any).name,
-        license_number: (data as any).licenses?.license_number ?? null,
+        id: (data as any).id as string,
+        name: (data as any).name as string,
+        license_number: ((data as any).license_number ?? null) as string | null,
       };
     },
   });

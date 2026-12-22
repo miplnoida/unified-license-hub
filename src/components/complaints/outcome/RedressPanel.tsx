@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Loader2, Plus, Pencil, Check, ShieldCheck, Ban, Lock } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import { formatDateTime, formatDateOnly } from '@/lib/datetime';
 import { QueryErrorState } from '@/components/complaints/QueryErrorState';
 import {
@@ -51,6 +52,7 @@ const EMPTY: Draft = {
 };
 
 export function RedressPanel({ complaintId }: Props) {
+  const { user } = useAuth();
   const { outcomeQ, redressQ, redressTypesQ, saveRedress, completeRedress, verifyRedress, cancelRedress } =
     useComplaintOutcome(complaintId);
 
@@ -79,6 +81,7 @@ export function RedressPanel({ complaintId }: Props) {
       redress_not_completed: 'The item must be marked complete before it can be verified.',
       redress_locked: 'This item is already verified or cancelled and cannot be changed.',
       reason_required: 'A reason is required.',
+      'verified by an officer other than': 'You recorded this item as completed, so another officer must verify it.',
       stale_state: 'This item changed elsewhere. Reload before continuing.',
     };
     const hit = Object.keys(map).find((k) => m.includes(k));
@@ -205,7 +208,8 @@ export function RedressPanel({ complaintId }: Props) {
                         onClick={() => { setNote(''); setNoteFor({ row: r, mode: 'complete' }); }}>
                         <Check className="mr-1 h-3 w-3" />Mark completed
                       </Button>
-                      <Button data-rbac="complaint_management.edit" size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={r.status !== 'COMPLETED'}
+                      <Button data-rbac="complaint_management.edit" size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={r.status !== 'COMPLETED' || (!!user?.id && (r as { completed_by?: string | null }).completed_by === user.id)}
+                        title={!!user?.id && (r as { completed_by?: string | null }).completed_by === user.id ? 'Another officer must verify an item you marked completed.' : undefined}
                         onClick={() => { setNote(''); setNoteFor({ row: r, mode: 'verify' }); }}>
                         <ShieldCheck className="mr-1 h-3 w-3" />Verify
                       </Button>

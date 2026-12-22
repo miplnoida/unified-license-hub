@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     if (action === "stats") {
       const [lic, enf, sect] = await Promise.all([
         admin.from("licenses").select("id", { count: "exact", head: true }).eq("status", "active"),
-        admin.from("enforcement_actions").select("id", { count: "exact", head: true }).in("status", ["closed", "decided"]),
+        admin.from("enforcement_actions").select("id", { count: "exact", head: true }).eq("publication_state", "published"),
         admin.from("sectors").select("id", { count: "exact", head: true }),
       ]);
       return json({
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
         .from("enforcement_actions")
         .select("id", { count: "exact", head: true })
         .eq("entity_id", licensee_id)
-        .in("status", ["closed", "decided"]);
+        .eq("publication_state", "published");
       return json({
         license: {
           id: lic.id,
@@ -136,19 +136,19 @@ Deno.serve(async (req) => {
       const offset = Math.max(parseInt(url.searchParams.get("offset") || "0"), 0);
       const { data, error, count } = await admin
         .from("enforcement_actions")
-        .select("id, enforcement_type, status, decision_outcome, decision_rationale, decision_at, closed_at, penalty_amount, licensees(name)", { count: "exact" })
-        .in("status", ["closed", "decided"])
+        .select("id, enforcement_type, decision_outcome, decision_at, closed_at, public_summary, licensees(name)", { count: "exact" })
+        .eq("publication_state", "published")
         .order("decision_at", { ascending: false, nullsFirst: false })
         .range(offset, offset + limit - 1);
       if (error) return json({ error: error.message }, 500);
+      // Only the independently authorised public fields leave the server: never the internal
+      // rationale, evidence, representations, penalty workings or officer identities.
       const rows = (data || []).map((r: any) => ({
         id: r.id,
         enforcement_type: r.enforcement_type,
-        status: r.status,
         decision_outcome: r.decision_outcome,
-        decision_rationale: r.decision_rationale,
         decision_at: r.decision_at || r.closed_at,
-        penalty_amount: r.penalty_amount,
+        public_summary: r.public_summary,
         licensee_name: r.licensees?.name || null,
       }));
       return json({ rows, total: count || 0 });

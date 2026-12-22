@@ -541,13 +541,17 @@ export function closureReadiness(model?: SupervisoryFindingModel): {
     detail: f.issued_at ? undefined : 'The finding has not been issued yet.',
   });
   const source = String(f.response_source ?? '').toUpperCase();
+  // An action plan the institution itself sent through the portal puts its position on record.
+  const institutionPlan = model.remediation.some((a) => a.events.some(
+    (e) => (e as { detail?: { submitted_by?: string } | null }).detail?.submitted_by === 'INSTITUTION'));
   checks.push({
-    ok: !!f.response_at,
+    ok: !!f.response_at || institutionPlan,
     label: 'Management response received',
     detail: f.response_at
       ? `Response state ${f.response_state ?? '—'}${
         source === 'OFFICER_RECORDED' ? ' · officer-recorded from an external receipt' : source === 'ENTITY_SUBMITTED' ? ' · submitted by the entity' : ''}`
-      : 'No management response has been recorded.',
+      : institutionPlan ? 'The institution answered through the portal with its action plan.'
+        : 'No management response has been recorded.',
   });
   checks.push({
     ok: model.remediation.length > 0,

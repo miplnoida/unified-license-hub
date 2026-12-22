@@ -1,0 +1,1 @@
+DROP FUNCTION IF EXISTS public.enforcement_institution_submit(uuid,text,jsonb); DROP FUNCTION IF EXISTS public.enforcement_institution_cases(); DROP FUNCTION IF EXISTS public.enforcement_institution_is_member(uuid,uuid);

@@ -28,6 +28,7 @@ import {
   useRequireReassessment, useTransitionRemediation, useValidateRemediation,
   type RemediationAction, type SupervisoryFindingModel,
 } from '@/hooks/useSupervisoryFinding';
+import { useAuth } from '@/contexts/AuthContext';
 import { AMBER, EMERALD, NEUTRAL, RED, fmtDate, statusTone, titleCase } from '@/lib/amlLabels';
 
 
@@ -137,7 +138,19 @@ export function RemediationActionCard({ action, model, canManage, canRefer }: Pr
   const lastValidation = action.validations[action.validations.length - 1];
 
   // A partially effective action cannot be closed until the residual weakness is accepted.
-  const options = (NEXT_STATUSES[status] ?? []).filter((s) => !(s === 'CLOSED' && residualOutstanding));
+  // Verification and closure belong to an independent officer: the server refuses anyone who raised, owns or progressed this action.
+  const { user } = useAuth();
+  const uid = user?.id;
+  const involved = !!uid && (
+    (action as { created_by?: string | null }).created_by === uid
+    || action.owner_id === uid
+    || action.events.some((e) => (e as { actor_id?: string | null }).actor_id === uid
+        && ['CREATED', 'STATUS_CHANGE'].includes(e.event_type)
+        && !['EFFECTIVE', 'PARTIALLY_EFFECTIVE', 'INEFFECTIVE', 'CLOSED', 'REOPENED'].includes(e.to_status ?? '')));
+  const options = (NEXT_STATUSES[status] ?? [])
+    .filter((s) => !(s === 'CLOSED' && residualOutstanding))
+    .filter((s) => !(s === 'CLOSED' && involved));
+  const independentStepWithheld = involved && (status === 'VALIDATION' || (NEXT_STATUSES[status] ?? []).includes('CLOSED'));
 
 
   return (
@@ -233,6 +246,12 @@ export function RemediationActionCard({ action, model, canManage, canRefer }: Pr
           </div>
         ) : null}
 
+        {canManage && independentStepWithheld ? (
+          <p className={`rounded-md border p-2 text-xs ${AMBER}`} data-testid={`independent-note-${action.reference}`}>
+            You raised or progressed {action.reference}, so you cannot verify or close it. An independent officer must do that.
+          </p>
+        ) : null}
+
         {canManage ? (
           <div className="flex flex-wrap gap-2 border-t pt-3">
 
@@ -241,7 +260,7 @@ export function RemediationActionCard({ action, model, canManage, canRefer }: Pr
                 <ArrowUpRight className="mr-1.5 h-3.5 w-3.5" />Progress {action.reference}
               </Button>
             ) : null}
-            {status === 'VALIDATION' ? (
+            {status === 'VALIDATION' && !involved ? (
               <Button data-rbac="supervisory_spine.edit" size="sm" onClick={() => setDialog('validate')}>
                 <FileCheck2 className="mr-1.5 h-3.5 w-3.5" />Validate {action.reference}
               </Button>

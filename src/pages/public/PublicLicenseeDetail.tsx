@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Building2, Gavel } from 'lucide-react';
 import { PublicInfoBadge, SecureServiceBadge, SignInCta } from '@/components/public/AccessBadges';
 
-const FN_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/public-registry`;
+const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/public-registry`;
 
 const STATUS_TONE: Record<string, string> = {
   active: 'bg-green-600 text-white',

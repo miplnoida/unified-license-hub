@@ -1,4 +1,4 @@
-import { formatBaseMoney } from '@/lib/money';
+import { formatDate } from '@/lib/datetime';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LandingNav } from '@/components/landing/LandingNav';
@@ -7,16 +7,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
-const FN_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/public-registry`;
+const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/public-registry`;
 
 type Row = {
   id: string;
   enforcement_type: string;
-  status: string;
   decision_outcome: string | null;
-  decision_rationale: string | null;
   decision_at: string | null;
-  penalty_amount: number | null;
+  public_summary: string | null;
   licensee_name: string | null;
 };
 
@@ -47,7 +45,7 @@ export default function PublicEnforcement() {
           <ArrowLeft className="h-3 w-3" /> Back to Registry
         </Link>
         <h1 className="text-2xl font-bold mb-1">Published Enforcement Outcomes</h1>
-        <p className="text-sm text-muted-foreground mb-6">Decisions and penalties from closed enforcement cases.</p>
+        <p className="text-sm text-muted-foreground mb-6">Enforcement outcomes authorised for publication.</p>
 
         <div className="space-y-3">
           {rows.length === 0 && !loading && <p className="text-sm text-muted-foreground">No published outcomes.</p>}
@@ -57,21 +55,14 @@ export default function PublicEnforcement() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <Badge variant="outline">{r.enforcement_type}</Badge>
-                    <Badge className="bg-slate-600">{r.status}</Badge>
                     {r.decision_outcome && <Badge variant="secondary">{r.decision_outcome}</Badge>}
-                    {r.decision_at && <span className="text-xs text-muted-foreground">{new Date(r.decision_at).toLocaleDateString()}</span>}
+                    {r.decision_at && <span className="text-xs text-muted-foreground">{formatDate(r.decision_at)}</span>}
                   </div>
                   <div className="font-medium">{r.licensee_name || 'Unnamed licensee'}</div>
-                  {r.decision_rationale && (
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-3">{r.decision_rationale}</p>
+                  {r.public_summary && (
+                    <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{r.public_summary}</p>
                   )}
                 </div>
-                {r.penalty_amount != null && r.penalty_amount > 0 && (
-                  <div className="text-right shrink-0">
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Penalty</div>
-                    <div className="text-lg font-semibold text-destructive">{formatBaseMoney(r.penalty_amount)}</div>
-                  </div>
-                )}
               </div>
             </Card>
           ))}

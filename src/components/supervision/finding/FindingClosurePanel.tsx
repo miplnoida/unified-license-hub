@@ -6,6 +6,8 @@
  * failed toast. The database remains the final authority — this panel only
  * refuses to offer an action the platform would reject.
  */
+import { useAuth } from '@/contexts/AuthContext';
+import { useCan } from '@/hooks/useCan';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +33,7 @@ const NEXT_STATUSES: Record<string, string[]> = {
   MANAGEMENT_RESPONSE: ['REMEDIATION_REQUIRED', 'CLOSED', 'WITHDRAWN'],
   REMEDIATION_REQUIRED: ['VALIDATION', 'CLOSED'],
   VALIDATION: ['CLOSED', 'REMEDIATION_REQUIRED'],
+  CLOSED: ['REOPENED'],
   REOPENED: ['REMEDIATION_REQUIRED', 'VALIDATION'],
 };
 
@@ -42,6 +45,7 @@ const LABEL: Record<string, string> = {
   REMEDIATION_REQUIRED: 'Require remediation',
   VALIDATION: 'Move to validation',
   CLOSED: 'Close finding',
+  REOPENED: 'Reopen finding',
   WITHDRAWN: 'Withdraw finding',
   SUPERSEDED: 'Supersede finding',
 };
@@ -73,7 +77,21 @@ export function FindingClosurePanel({ model, canManage }: { model: SupervisoryFi
   const [target, setTarget] = useState<string | null>(null);
   const [rationale, setRationale] = useState('');
 
-  const options = (NEXT_STATUSES[status] ?? []).filter((s) => s !== 'CLOSED' || readiness.eligible);
+  // Issue and closure belong to an independent officer: the server refuses the officer who raised the finding.
+  const { user } = useAuth();
+  const isAuthor = !!user?.id && model.finding.created_by === user.id;
+  // Issue, closure, withdrawal, supersession and reopening need the decision authority the server enforces.
+  const decidePrudential = useCan('prudential_supervision', 'initiate_supervisory_action');
+  const decideSpine = useCan('supervisory_spine', 'approve');
+  const decideAml = useCan('aml_supervision', 'approve');
+  const decideConduct = useCan('market_conduct', 'approve');
+  const canDecide = decidePrudential || decideSpine || decideAml || decideConduct;
+  const DECISIONS = ['ISSUED', 'CLOSED', 'WITHDRAWN', 'SUPERSEDED', 'REOPENED'];
+  const options = (NEXT_STATUSES[status] ?? [])
+    .filter((s) => s !== 'CLOSED' || readiness.eligible)
+    .filter((s) => canDecide || !DECISIONS.includes(s))
+    .filter((s) => !(isAuthor && (s === 'ISSUED' || s === 'CLOSED')));
+  const independentStepWithheld = isAuthor && (NEXT_STATUSES[status] ?? []).some((s) => s === 'ISSUED' || s === 'CLOSED');
 
   const submit = async () => {
     if (!target) return;
@@ -158,6 +176,12 @@ export function FindingClosurePanel({ model, canManage }: { model: SupervisoryFi
               </Button>
             ))}
           </div>
+        ) : null}
+
+        {canManage && independentStepWithheld ? (
+          <p className={`rounded-md border p-2 text-xs ${AMBER}`} data-testid="finding-independent-note">
+            You raised this finding, so you cannot issue or close it. An independent officer must take that decision.
+          </p>
         ) : null}
 
         {!readiness.eligible && canManage && (NEXT_STATUSES[status] ?? []).includes('CLOSED') ? (

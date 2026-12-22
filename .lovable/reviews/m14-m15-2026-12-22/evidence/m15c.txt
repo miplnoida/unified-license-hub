@@ -1,0 +1,27 @@
+signed in complaints: http://localhost:8080/dashboard
+FAILED at http://localhost:8080/complaints/2b556e9c-7d67-4f87-9bd3-06e7bb3c9253?section=casework&sub=redress
+- main:
+  - navigation "breadcrumb":
+  - heading "Complaint CMP-2026-000002" [level=1]
+  - paragraph: Loan statement fees not explained on request
+  - button "Audit details":
+  - button "Reprint acknowledgement":
+  - link "Back to Complaints":
+  - paragraph: Status
+  - text: Under Investigation
+  - paragraph: Severity
+  - text: Low
+  - paragraph: Days Open
+  - paragraph: 0/ 20
+  - paragraph: SLA
+  - text: On track
+  - img
+  - text: "Total SLA: — · Elapsed: 15m"
+  - tablist:
+  - tabpanel "Case work":
+Traceback (most recent call last):
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+Call log:
+  - waiting for get_by_role("button", name="Add redress")
+  - attempting click action
+

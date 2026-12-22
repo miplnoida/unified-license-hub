@@ -19,6 +19,8 @@ import { Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDateTime } from '@/lib/datetime';
 import { supabase } from '@/integrations/supabase/client';
+import { InstitutionFindingsSection } from '@/components/entity/InstitutionFindingsSection';
+import { InstitutionEnforcementPanel } from '@/components/entity/InstitutionEnforcementPanel';
 import { uploadVersionedDocument } from '@/lib/documentVersioning';
 import {
   useMySupervisoryActions,
@@ -193,6 +195,9 @@ export default function MySupervisoryActions() {
           ))}
         </CardContent>
       </Card>
+
+      <InstitutionFindingsSection />
+      <InstitutionEnforcementPanel />
     </DashboardLayout>
   );
 }

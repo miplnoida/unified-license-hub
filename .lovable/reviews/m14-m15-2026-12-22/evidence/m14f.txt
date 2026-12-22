@@ -1,0 +1,18 @@
+signed in institution-a: http://localhost:8080/dashboard
+institution view before: SF-PRU-2026-00002 | No provisions raised for restructured loans | Open | HIGH |  | Three restructured loans in the sample carried no specific provision although repayments were more than 180 days in arrears before restructuring. |  | Required action: Raise the
+institution: Submit action plan done
+signed in examiner: http://localhost:8080/dashboard
+signed in institution-a: http://localhost:8080/dashboard
+institution view before: SF-PRU-2026-00002 | No provisions raised for restructured loans | Open | HIGH |  | Three restructured loans in the sample carried no specific provision although repayments were more than 180 days in arrears before restructuring. |  | Required action: Raise the
+institution: Submit evidence done
+signed in examiner: http://localhost:8080/dashboard
+signed in supervisor2: http://localhost:8080/dashboard
+validator closes high-severity finding: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: the validator of a high or critical finding cannot also close it"}
+escalated action after closure (escalation history kept): [{"reference":"RA-2026-00002","status":"CLOSED","target_date":"2026-12-12","escalated_at":"2026-12-22T12:21:03.869298+00:00","closed_at":"2026-12-22T12:23:02.717323+00:00"}]
+signed in supervisor: http://localhost:8080/dashboard
+signed in readonly: http://localhost:8080/dashboard
+Traceback (most recent call last):
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+Call log:
+  - waiting for get_by_role("tab", name=re.compile(r"^Closure"))
+

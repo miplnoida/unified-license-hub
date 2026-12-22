@@ -1,0 +1,36 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in examiner: http://localhost:8080/dashboard
+T14-01-B no origin: 400 {"code":"22023","details":null,"hint":null,"message":"a governed finding requires an authoritative origin (examination, assessment, dimensio
+HTTP 400 /rest/v1/rpc/supervisory_finding_create | {"code":"22023","details":null,"hint":null,"message":"a governed finding requires an authoritative origin (examination, assessment, dimension or workpaper)"}
+T14-01-B other institution's examination: 400 {"code":"22023","details":null,"hint":null,"message":"provenance_mismatch: examination belongs to a different entity"}
+HTTP 400 /rest/v1/rpc/supervisory_finding_create | {"code":"22023","details":null,"hint":null,"message":"provenance_mismatch: examination belongs to a different entity"}
+T14-01-B invalid domain: 400 {"code":"22023","details":null,"hint":null,"message":"invalid_domain: NOT_A_DOMAIN"}
+HTTP 400 /rest/v1/rpc/supervisory_finding_create | {"code":"22023","details":null,"hint":null,"message":"invalid_domain: NOT_A_DOMAIN"}
+T14-01-B wrong domain for examination: 400 {"code":"22023","details":null,"hint":null,"message":"provenance_mismatch: examination domain PRUDENTIAL does not match finding domain AML_C
+HTTP 400 /rest/v1/rpc/supervisory_finding_create | {"code":"22023","details":null,"hint":null,"message":"provenance_mismatch: examination domain PRUDENTIAL does not match finding domain AML_CFT"}
+T14-01-B no institution: 400 {"code":"22023","details":null,"hint":null,"message":"entity_id required"}
+HTTP 400 /rest/v1/rpc/supervisory_finding_create | {"code":"22023","details":null,"hint":null,"message":"entity_id required"}
+T14-01-B screen: Raise finding disabled while required fields are empty
+finding raised: SF-PRU-2026-00004 fe440665-be35-454e-9e75-942d1c5a013c
+T14-02 screen: author sees the independence note and no Issue button
+author issues own finding: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: a finding cannot be issued by the officer who raised it; an independent officer must approve the iss
+HTTP 403 /rest/v1/rpc/supervisory_finding_lifecycle | {"code":"42501","details":null,"hint":null,"message":"not_authorized: a finding cannot be issued by the officer who raised it; an independent officer must approve the issue"}
+signed in readonly: http://localhost:8080/dashboard
+T14-01-B create as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.finding_manage or supervisory_spine.edit or prudential_supervisi
+HTTP 403 /rest/v1/rpc/supervisory_finding_create | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.finding_manage or supervisory_spine.edit or prudential_supervision.manage_remediation or market_conduct.approve or inspection_management.edit required"}
+issue as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.i
+HTTP 403 /rest/v1/rpc/supervisory_finding_lifecycle | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required"}
+read as readonly: 200 []
+signed in outofscope: http://localhost:8080/dashboard
+T14-01-B create as outofscope: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+HTTP 403 /rest/v1/rpc/supervisory_finding_create | {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+issue as outofscope: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+HTTP 403 /rest/v1/rpc/supervisory_finding_lifecycle | {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+read as outofscope: 200 []
+signed in institution-a: http://localhost:8080/dashboard
+T14-01-B create as institution-a: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.finding_manage or supervisory_spine.edit or prudential_supervisi
+HTTP 403 /rest/v1/rpc/supervisory_finding_create | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.finding_manage or supervisory_spine.edit or prudential_supervision.manage_remediation or market_conduct.approve or inspection_management.edit required"}
+issue as institution-a: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.i
+HTTP 403 /rest/v1/rpc/supervisory_finding_lifecycle | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required"}
+read as institution-a: 200 []
+exit 0

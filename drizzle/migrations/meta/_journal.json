@@ -1800,6 +1800,153 @@
       "when": 1797945499630,
       "tag": "0256_m18_ai_reports_hub_executive_author_only",
       "breakpoints": true
+    },
+    {
+      "idx": 257,
+      "version": "7",
+      "when": 1797947559656,
+      "tag": "0257_m14_independent_issue_closure_and_institution_response",
+      "breakpoints": true
+    },
+    {
+      "idx": 258,
+      "version": "7",
+      "when": 1797947560656,
+      "tag": "0258_m14_reopen_authority_and_action_notice",
+      "breakpoints": true
+    },
+    {
+      "idx": 259,
+      "version": "7",
+      "when": 1797947561656,
+      "tag": "0259_m14_no_super_admin_independence_bypass",
+      "breakpoints": true
+    },
+    {
+      "idx": 260,
+      "version": "7",
+      "when": 1797947562656,
+      "tag": "0260_m15_complaint_investigation_timeline_fix",
+      "breakpoints": true
+    },
+    {
+      "idx": 261,
+      "version": "7",
+      "when": 1797947563656,
+      "tag": "0261_m15_rfi_response_readiness_recheck",
+      "breakpoints": true
+    },
+    {
+      "idx": 262,
+      "version": "7",
+      "when": 1797947564656,
+      "tag": "0262_m15_redress_independent_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 263,
+      "version": "7",
+      "when": 1797947565656,
+      "tag": "0263_m15_rfi_raise_scope_and_closed",
+      "breakpoints": true
+    },
+    {
+      "idx": 264,
+      "version": "7",
+      "when": 1797947566656,
+      "tag": "0264_m15_conduct_signal_scope_by_held_permission",
+      "breakpoints": true
+    },
+    {
+      "idx": 265,
+      "version": "7",
+      "when": 1797947567656,
+      "tag": "0265_m15_conduct_signal_scope_required",
+      "breakpoints": true
+    },
+    {
+      "idx": 266,
+      "version": "7",
+      "when": 1797947568656,
+      "tag": "0266_m15_complaint_route_by_institution_and_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 267,
+      "version": "7",
+      "when": 1797947569656,
+      "tag": "0267_m15_complaints_read_portfolio_narrowing",
+      "breakpoints": true
+    },
+    {
+      "idx": 268,
+      "version": "7",
+      "when": 1797947570656,
+      "tag": "0268_m15_get_complaint_portfolio_narrowing",
+      "breakpoints": true
+    },
+    {
+      "idx": 269,
+      "version": "7",
+      "when": 1797947571656,
+      "tag": "0269_m15_investigation_open_starts_at_intake",
+      "breakpoints": true
+    },
+    {
+      "idx": 270,
+      "version": "7",
+      "when": 1797947572656,
+      "tag": "0270_m15_conduct_evidence_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1797947573656,
+      "tag": "0271_m15_investigation_closure_independent_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 272,
+      "version": "7",
+      "when": 1797947574656,
+      "tag": "0272_m15_conduct_finding_raise_no_duplicate",
+      "breakpoints": true
+    },
+    {
+      "idx": 273,
+      "version": "7",
+      "when": 1797947575656,
+      "tag": "0273_m15_enforcement_appeal_independent_reviewer",
+      "breakpoints": true
+    },
+    {
+      "idx": 274,
+      "version": "7",
+      "when": 1797947576656,
+      "tag": "0274_m15_enforcement_publication_authorisation",
+      "breakpoints": true
+    },
+    {
+      "idx": 275,
+      "version": "7",
+      "when": 1797947577656,
+      "tag": "0275_m15_redress_prerequisite_and_assigned_investigator",
+      "breakpoints": true
+    },
+    {
+      "idx": 276,
+      "version": "7",
+      "when": 1797947578656,
+      "tag": "0276_m15_institution_enforcement_view_and_response",
+      "breakpoints": true
+    },
+    {
+      "idx": 277,
+      "version": "7",
+      "when": 1797947579656,
+      "tag": "0277_m15_institution_enforcement_own_institution_rule",
+      "breakpoints": true
     }
   ]
 }

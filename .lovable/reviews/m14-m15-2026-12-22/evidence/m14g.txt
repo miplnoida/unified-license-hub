@@ -1,0 +1,20 @@
+signed in admin: http://localhost:8080/dashboard
+Super Administrator who raised the finding: note shown: You raised this finding, so you cannot issue or close it. An independent officer must take that decision. | Issue button offered: no
+Super Administrator issues own finding: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: a finding cannot be issued by the officer who raised it; an independent officer must approve the iss
+status check only - RA-3 creator: 00000000-0000-4000-8000-000000001402
+signed in supervisor: http://localhost:8080/dashboard
+independent supervisor issued the Super Administrator's finding
+records: findings: SF-PRU-2026-00001=VALIDATION, SF-PRU-2026-00002=REOPENED, SF-PRU-2026-00003=ISSUED
+records: actions: RA-2026-00002=CLOSED due 2026-12-12 escalated  | all: RA-2026-00001=CLOSED due 2027-02-05, RA-2026-00002=CLOSED due 2026-12-12, RA-2026-00003=INEFFECTIVE due 2027-01-21
+signed in supervisor: http://localhost:8080/dashboard
+register summary: Open findings: 3 | Overdue corrective actions: 0 | Open findings
+  row: SF-PRU-2026-00003 | Soufriere Credit Services Ltd | Credit committee minutes not signed | Low | Issued | 0 | 0 | 0 | 2026-12-22
+  row: SF-PRU-2026-00002 | Soufriere Credit Services Ltd | No provisions raised for restructured loans | High | Reopened | 0 | 0 | 1 | 2026-12-22
+  row: SF-PRU-2026-00001 | Soufriere Credit Services Ltd | Loans over 90 days in arrears classified as performing | Medium | Validation | 1 | 0 | 0 | 2026-12-22
+closed filter rows: 0 url: http://localhost:8080/supervision/findings?show=closed
+signed in outofscope: http://localhost:8080/dashboard
+register as outofscope: Home | Supervision | Findings | Findings register |  | Supervisory findings you are responsible for, with their outstanding corrective actions. |  | Open findings: - | Overdue corrective actions: - | Open findings |  | Loading findings... | url: http://localhost:8080/supervision/findings
+signed in institution-a: http://localhost:8080/dashboard
+register as institution-a: Home | Supervision | Findings | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to Dashboard | url: http://localhost:8080/supervision/findings
+signed in admin: http://localhost:8080/dashboard
+Entity 360 tabs: []

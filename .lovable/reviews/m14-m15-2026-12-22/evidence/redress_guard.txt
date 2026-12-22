@@ -1,0 +1,6 @@
+complaint e8295488-dfc3-4923-8755-7b8e0c543ce7:
+400 {"code":"22023","details":null,"hint":"Redress can be recorded only once the complaint is ready for outcome review.","message":"outcome_review_required"}
+complaint 2b556e9c-7d67-4f87-9bd3-06e7bb3c9253:
+400 {"code":"22023","details":null,"hint":"Redress can be recorded only once the complaint is ready for outcome review.","message":"outcome_review_required"}
+CMP-2026-000002|VERIFIED|2026-12-22
+CMP-2026-000003|VERIFIED|2026-12-22

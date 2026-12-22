@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/tmp/browser/m1415/m14e.py", line 151, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1415/lib.py", line 40, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m1415/m14e.py", line 105, in main
+    fid=st["finding"]; aid=st["action3"]; aref=st["action3_ref"]
+                           ~~^^^^^^^^^^^
+KeyError: 'action3'

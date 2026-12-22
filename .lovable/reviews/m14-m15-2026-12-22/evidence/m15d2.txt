@@ -1,0 +1,166 @@
+signed in complaints: http://localhost:8080/dashboard
+T15-01-C staff list call: 200 ['closed', 'submitted']
+CONSOLE ERROR: Warning: Each child in a list should have a unique "key" prop.%s%s See https://reactjs.org/link/warning-keys for more information.%s 
+
+Check the render method of `ComplaintsList`.  
+staff list row on screen:  |  CMP-2026-000002 Loan statement fees not explained on request Public |  m1415-complainant@qa.olras.invalid m1415-complainant@qa.olras.invalid  |  —  |  Low Medium  |  — Odette Charles  |  Resolved on time Due 2027-01-11 Total SLA: — · Elapsed: 0h  | Closed 
+T15-03-C history after sign-in as the officer: Progress so far |  | Where this complaint sits today, and what comes next. |  | Current stage |  | Closed |  | Being handled by |  | supervisor |  | Under jurisdiction assessment | Done | Under assessment | Done | Under assessment | Done | Under investigation | Done | Under review | Done | Finalising | Done | Closed | You are here | Referred | Not started | What has happened on this case |  | Every recorded action, newest first — including intake, triage, assignment and decisions. |  | Loading activity…
+T15-03-B change after closure (redress): 404 {"code":"PGRST202","details":"Searched for the function public.complaint_redress_save with parameters _complaint_id, _payload or with a sing
+T15-03-B request after closure: 200 "f7b5ba29-3967-4b32-9197-1fde4df3b85c"
+signed in institution-a: http://localhost:8080/dashboard
+T15-03-C institution Closed tab: Complaint information request |  | Issued 2026-12-22, 12:37 pm · response due 2027-01-05 |  | Closed |  | The complainant disputes an administration fee shown on loan statements for July to October 2026. |  | Q1Provide the signed loan agreement, the fee schedule in force from July 2026 and your reply to the complainant's letter of 3 November 2026. |  | Mandatory | Submitted |  | Written answer required |  | The admin
+complainant identity shown to institution: False
+institution direct read of redress records: 200 []
+institution notices: [{"title":"Information required | CMP-2026-000002"}, 
+ {"title":"Supervisory finding issued"}, 
+ {"title":"Corrective action plan accepted"}, 
+ {"title":"Corrective action requested"}]
+signed in admin: http://localhost:8080/dashboard
+FAILED at http://localhost:8080/entities/00000000-0000-4000-8000-0000000014b1
+tity=00000000-0000-4000-8000-0000000014b1&type=EXAMINATION
+  - text: Next required supervisory action
+  - link "Open current examination step":
+  - text: 2026 targeted examination of lending and arrears management · Due 2027-01-21 Medium priority
+  - link "Open all prudential work for this entity":
+  - region "Supervisory summary":
+  - heading "Entity identity" [level=3]
+  - paragraph: Canonical registration and regulatory classification.
+  - term: Registered name
+  - definition: Soufriere Credit Services Ltd
+  - term: Entity status
+  - definition: Active
+  - term: Lifecycle stage
+  - definition: —
+  - term: Identity verification
+  - definition: —
+  - term: Systemic importance
+  - definition: —
+  - term: Sector
+  - definition: Qa b1 sector
+  - term: Sub-sector
+  - definition: —
+  - term: Category
+  - definition: —
+  - term: Structure version
+  - definition: "0"
+  - term: Public register
+  - definition:
+  - heading "Authorisations held" [level=3]
+  - paragraph: No licences recorded for this entity.
+  - paragraph: Authorisations will appear here once a licence is issued.
+  - paragraph: Supporting evidence for every domain is held under Records & provenance.
+Traceback (most recent call last):
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_text("COMPLAINTS", exact=True).first with timeout 20000ms
+  - waiting for get_by_text("COMPLAINTS", exact=True).first
+
+Aria snapshot:
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- complementary:
+  - img "OLRAS"
+  - button:
+  - navigation:
+- banner:
+  - button "Search navigation":
+  - button "Notifications":
+  - button "D Demo Administrator Super Admin":
+- main:
+  - navigation "breadcrumb":
+  - text: Regulated entity
+  - heading "Soufriere Credit Services Ltd" [level=1]
+  - text: Active
+  - paragraph: Qa b1 sector
+  - link "Structure workspace":
+  - link "Public register":
+  - paragraph: Risk band
+  - text: Not rated
+  - paragraph: Supervisor
+  - paragraph: Leon Augustin
+  - paragraph: Supervisory cycle
+  - paragraph: Not set
+  - paragraph: Reporting
+  - paragraph: 0 filings · 0 obligations
+  - paragraph: Nothing overdue
+  - navigation "Entity profile sections":
+  - heading "Enterprise supervisory state" [level=3]:
+  - paragraph: One supervisory view of Soufriere Credit Services Ltd across all risk domains. Every rating, count and action is read from the authoritative supervisory record.
+  - text: Highest material risk — 0 of 6 domains assessed Domains of concern 0 No domain currently rated materially elevated Open findings 3 0 critical · 0 overdue remediation Open supervisory work 4 1 overdue · 1 active enforcement QA-B1 Sector Active No licence of record
+  - img
+  - text: "What must happen next Highest-priority supervisory obligation Priority confirmation Critical Unresolved remediation: SF-PRU-2026-00002 (RA-2026-00002) Priority confirmation is outstanding (priority CRITICAL)"
+  - link "Open record":
+  - heading "Risk domains" [level=3]:
+  - paragraph: Each domain keeps its own approved assessment, findings and remediation. Joint supervision does not merge domain judgments.
+  - text: Prudential — Inherent — · Control — Previous — · Last review — · Next review —
+  - paragraph: No approved assessment drives this domain’s risk state.
+  - text: What we are doing
+  - list:
+  - text: What remains open
+  - list:
+  - text: "Next action in this domain Priority confirmation Critical Unresolved remediation: SF-PRU-2026-00002 (RA-2026-00002) Priority confirmation outstanding on SA-2026-00001"
+  - link "Open record":
+  - text: AML/CFT Not assessed
+  - paragraph: No approved assessment and no supervisory activity in this domain. Absence of an assessment is not a low-risk judgment.
+  - text: Market conduct Not assessed
+  - paragraph: No approved assessment and no supervisory activity in this domain. Absence of an assessment is not a low-risk judgment.
+  - text: Operational resilience Not assessed
+  - paragraph: No approved assessment and no supervisory activity in this domain. Absence of an assessment is not a low-risk judgment.
+  - text: Governance Not assessed
+  - paragraph: No approved assessment and no supervisory activity in this domain. Absence of an assessment is not a low-risk judgment.
+  - text: Cross-domain Not assessed
+  - paragraph: No approved assessment and no supervisory activity in this domain. Absence of an assessment is not a low-risk judgment.
+  - heading "Supervisory state" [level=3]:
+  - paragraph: Detection-to-action position as at 2026-12-22, 12:52 pm. Every figure is derived from canonical returns, detection runs and governed decisions.
+  - link "Filings awaiting review 0 0 filings on record":
+  - link "Overdue filings 0 No future period scheduled":
+  - link "Unacknowledged signals 0 0 breaches · 0 early warnings":
+  - link "Open conduct work 0 1 open complaints · 0 open alerts":
+  - paragraph: Decision artefacts issued
+  - paragraph: "0"
+  - paragraph: No artefact issued
+  - heading "Prudential state" [level=3]:
+  - paragraph: Supervisory position from canonical prudential truth · as at 2026-12-22, 12:52 pm
+  - text: Overall supervisory rating Not rated No approved assessment on record Latest accepted reporting period No accepted filing Assigned supervisor Leon Augustin Current assessment None
+  - link "Current breaches 0":
+  - link "Early warnings 0":
+  - link "Open actions 0":
+  - link "Overdue actions 0":
+  - link "Escalations 0":
+  - link "Stress events 0":
+  - link "Plan actions 0":
+  - link "Active examinations 1":
+  - text: Next required supervisory action
+  - link "Open current examination step":
+  - text: 2026 targeted examination of lending and arrears management · Due 2027-01-21 Medium priority
+  - link "Open all prudential work for this entity":
+  - region "Supervisory summary":
+  - heading "Entity identity" [level=3]
+  - paragraph: Canonical registration and regulatory classification.
+  - term: Registered name
+  - definition: Soufriere Credit Services Ltd
+  - term: Entity status
+  - definition: Active
+  - term: Lifecycle stage
+  - definition: —
+  - term: Identity verification
+  - definition: —
+  - term: Systemic importance
+  - definition: —
+  - term: Sector
+  - definition: Qa b1 sector
+  - term: Sub-sector
+  - definition: —
+  - term: Category
+  - definition: —
+  - term: Structure version
+  - definition: "0"
+  - term: Public register
+  - definition:
+  - heading "Authorisations held" [level=3]
+  - paragraph: No licences recorded for this entity.
+  - paragraph: Authorisations will appear here once a licence is issued.
+  - paragraph: Supporting evidence for every domain is held under Records & provenance.

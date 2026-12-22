@@ -1,0 +1,84 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in examiner: http://localhost:8080/dashboard
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Prudential supervision":
+          - /url: /prudential
+      - listitem:
+        - link "Examinations":
+          - /url: /prudential/examinations
+      - listitem:
+        - link "Examination" [disabled]
+  - link "Examinations":
+    - /url: /prudential/examinations
+    - img
+    - text: Examinations
+  - heading "2026 targeted examination of lending and arrears management" [level=1]
+  - paragraph: EXM-2026-00001 · Soufriere Credit Services Ltd · TARGETED ONSITE
+  - text: Examination Fieldwork
+  - button "View full examination workspace":
+    - img
+    - text: View full examination workspace
+  - tablist:
+    - tab "Overview" [selected]
+    - tab "Current step"
+    - tab "Findings"
+    - tab "Documents & reports"
+    - tab "AI analysis reports"
+    - tab "History"
+  - tabpanel "Overview":
+    - list "Examination progress":
+      - listitem:
+        - img
+        - text: Preparation
+        - paragraph: Plan, scope and request information
+      - listitem:
+        - text: Examination
+        - paragraph: Perform fieldwork and hold the exit meeting
+      - listitem:
+        - text: Reporting
+        - paragraph: Draft, issue and finalise the report
+      - listitem:
+        - text: Remediation
+        - paragraph: Track corrective actions to completion
+      - listitem:
+        - text: Complete
+        - paragraph: Examination closed
+    - paragraph: "Stage: Fieldwork"
+    - heading "Your next task" [level=3]
+    - text: Examination · Fieldwork
+    - paragraph: "Current step: Workpapers"
+    - paragraph: Document examination procedures and evidence, and obtain independent review.
+    - list:
+      - listitem:
+        - img
+        - text: Workpapers recorded
+      - listitem:
+        - img
+        - text: All workpapers independently reviewed
+    - button "Go to workpapers":
+      - text: Go to workpapers
+      - img
+    - img
+    - text: Open findings
+    - paragraph: "0"
+    - img
+    - text: Outstanding data requests
+    - paragraph: "0"
+    - img
+    - text: Workpapers awaiting review
+    - paragraph: "1"
+    - img
+    - text: Open corrective actions
+    - paragraph: "0"
+    - heading "What has been captured so far" [level=3]
+    - paragraph: A read-only summary of the information already recorded on this examination.
+    - paragraph: Scoping memo
+    - paragraph: Nothing recorded yet.
+    - button "View /
+no workpapers tab; buttons: ['', 'Home', 'My Work', 'Entities & Registry', 'Supervision', 'Supervisory Planning', 'Prudential', 'Returns & Data', 'Insights & Reporting', 'Administration', 'AI Governance', 'Search...\n⌘K', '', 'M\n\nMarcia Joseph\n\nAnalyst', 'View full examination workspace', 'Go to workpapers', 'View / edit', 'View / edit', 'View / edit', 'View / edit', 'View / edit', 'View / edit', 'View / edit']

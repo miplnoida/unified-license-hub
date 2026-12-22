@@ -1,0 +1,58 @@
+signed in conduct-other: http://localhost:8080/dashboard
+SCREEN: Raise finding disabled until title and description are given
+LINKED on investigation: Findings from this investigation | Raise finding | CF-2026-00001Administration fee charged without contract variation notice | Medium | Under Analysis
+duplicate finding: 409 {"code":"23505","details":null,"hint":null,"message":"duplicate_finding: a finding with this title has already been raised from this case"}
+finding with no source: 400 {"code":"22023","details":null,"hint":null,"message":"A finding must record its exact source (source_type and source_id)"}
+signed in conduct: http://localhost:8080/dashboard
+raise as conduct: 200 {"id": "4984bb73-792e-4faf-980f-30ce16a45dd7"}
+signed in readonly: http://localhost:8080/dashboard
+raise as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"Permission denied: market_conduct.edit"}
+signed in institution-a: http://localhost:8080/dashboard
+raise as institution-a: 403 {"code":"42501","details":null,"hint":null,"message":"Permission denied: market_conduct.edit"}
+signed in conduct-sup: http://localhost:8080/dashboard
+SECOND ROLE finding page:
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+      - listitem:
+        - link "Supervision" [disabled]
+      - listitem:
+        - link "Market Conduct" [disabled]
+      - listitem:
+        - link "Conduct Findings":
+      - listitem:
+        - link "Conduct finding" [disabled]
+  - text: CF-2026-00001 Conduct finding
+  - heading "Administration fee charged without contract variation notice" [level=1]:
+    - link "Administration fee charged without contract variation notice":
+      - text: Administration fee charged without contract variation notice
+  - text: medium priority
+  - text: On track Stage under analysis Status under analysis Owner
+  - text: Bianca Serieux Team — Waiting on Conduct officer Last activity 2026-12-22, 01:21 pm
+  - heading "Current step under analysis" [level=3]
+  - paragraph: Evidence
+  - paragraph: 0 item(s)
+  - paragraph: Remediation
+  - paragraph: 0 requirement(s)
+  - combobox: Select the next step
+  - heading "Finding" [level=3]
+  - paragraph: Description
+  - paragraph: From July 2026 the institution charged a monthly administration fee on personal loans that is not in the signed agreements and gave no variation notice.
+  - paragraph: Legal / regulatory basis
+  - paragraph: Fee disclosure and contract variation requirements
+  - heading "Remediation requirements" [level=3]
+  - paragraph: No remediation requirement has been issued from this finding.
+  - heading "Provenance" [level=3]
+  - paragraph: Source
+  - link "conduct investigation":
+  - paragraph: Entity
+  - link "Soufriere Credit Services Ltd":
+  - paragraph: Opened
+  - paragraph: 2026-12-22, 01:21 pm
+  - heading "Evidence" [level=3]
+  - paragraph: No evidence is linked to this finding.
+register lists the finding
+records: CF-2026-00001|under_analysis|src=conduct_investigation|inv=true|entity=Soufriere Credit Services Ltd
+CF-2026-00002|under_analysis|src=conduct_investigation|inv=true|entity=Soufriere Credit Services Ltd

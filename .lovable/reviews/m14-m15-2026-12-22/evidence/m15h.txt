@@ -1,0 +1,8 @@
+signed in complaints: http://localhost:8080/dashboard
+redress item saved: 200 "3535ae78-2347-4832-9877-670d3ce12415"
+SCREEN: officer who recorded completion sees Verify disabled; title: Another officer must verify an item you marked completed.
+SERVER same officer verifies: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: redress is verified by an officer other than the one who recorded its completion"}
+HTTP 403 /rest/v1/rpc/complaint_redress_verify | {"code":"42501","details":null,"hint":null,"message":"not_authorized: redress is verified by an officer other than the one who recorded its completion"}
+signed in complaints-sup: http://localhost:8080/dashboard
+after reload (second officer): Service action or reinstatement | Completed and verified | For | Deborah Charlemagne | Allegation | Not linked | Amount | — | Responsible | Soufriere Credit Services Ltd | Due | 2027-01-15 | Verified | 2026-12-22, 01:09 pm |  | Action required |  | Provide the early settlement figure in writing within five working days. |  | Evidence of completion |  | Settlement letter dated 2026-12-22 received f
+records: VERIFIED completed_by=1406 verified_by=1407

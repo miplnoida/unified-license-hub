@@ -106,7 +106,7 @@ export default function FindingWorkspace() {
   const f = model.finding;
   const p = model.provenance;
   const status = String(f.status ?? '').toUpperCase();
-  const registerHref = domainModule === 'aml_supervision' ? '/supervision/aml/findings' : '/supervision/work';
+  const registerHref = domainModule === 'aml_supervision' ? '/supervision/aml/findings' : '/supervision/findings';
 
   const reset = () => {
     setDialog(null); setManagementResponse(''); setProposedAction(''); setResponsiblePerson('');

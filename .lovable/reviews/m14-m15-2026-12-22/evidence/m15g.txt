@@ -1,0 +1,88 @@
+signed in complaints: http://localhost:8080/dashboard
+FAILED at http://localhost:8080/complaints/e8295488-dfc3-4923-8755-7b8e0c543ce7?section=casework&sub=redress
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+      - listitem:
+        - link "Complaints":
+      - listitem:
+        - link "CMP-2026-000003" [disabled]
+  - heading "Complaint CMP-2026-000003" [level=1]
+  - paragraph: Early settlement figure refused in writing
+  - button "Audit details":
+    - text: Audit details
+  - button "Reprint acknowledgement":
+    - text: Reprint acknowledgement
+  - link "Back to Complaints":
+    - text: Back to Complaints
+  - paragraph: Status
+  - text: Submitted
+  - paragraph: Severity
+  - text: Medium
+  - paragraph: Days Open
+  - paragraph: 0/ 20
+  - paragraph: SLA
+  - text: On track
+  - text: "Total SLA: — · Elapsed: 4m"
+  - tablist:
+    - tab "Overview"
+    - tab "Current step"
+    - tab "Case work" [selected]
+    - tab "Evidence & communications"
+    - tab "AI analysis reports"
+    - tab "History"
+  - tabpanel "Case work":
+    - paragraph:
+      - text: Supporting case work. Lifecycle progression stays on the
+      - strong: Current step
+      - text: tab.
+    - button "Return to current step"
+    - tablist:
+      - tab "Jurisdiction"
+      - tab "Triage"
+      - tab "Investigation"
+      - tab "Information requests"
+      - tab "Classification & case setup"
+      - tab "Outcome"
+      - tab "Redress" [selected]
+      - tab "Closure & QA"
+      - tab "Review history"
+    - tabpanel "Redress":
+      - heading "Consumer redress" [level=3]
+      - paragraph: Remedies for the affected consumer. Required items must be completed and verified before the complaint can be closed.
+      - button "Add redress" [disabled]:
+        - text: Add redress
+      - paragraph: Redress can be recorded once outcome review is open for this complaint.
+      - paragraph: No redress has been recorded for this complaint. Where no redress is required, record the reason on the outcome.
+Traceback (most recent call last):
+           ~~~~~~~~~~^^^^^^
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+           ~~~~~~~~~~~~~^^
+         ^^^^^^^^^^^
+    ...<11 lines>...
+    )
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+Call log:
+  - waiting for get_by_role("button", name="Add redress")
+    - locator resolved to <button disabled data-rbac="complaint_management.create" data-tsd-source="/src/components/complaints/outcome/RedressPanel.tsx:142:13" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground…>…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+

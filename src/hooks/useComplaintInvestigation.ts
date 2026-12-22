@@ -251,6 +251,30 @@ export interface TimelineEvent {
   detail: string | null;
 }
 
+/** Words worth showing from an event's detail; ids and other machine values are left out. */
+const TIMELINE_DETAIL_KEYS = ['rationale', 'reason', 'subject', 'note', 'summary', 'title', 'decision', 'outcome'];
+
+/** The server sends `{ occurred_at, event_type, source, detail }` with `detail` as a record; the screen needs text. */
+export function toTimelineEvent(row: Record<string, unknown>): TimelineEvent {
+  const detail = row.detail;
+  let text: string | null = null;
+  if (typeof detail === 'string') text = detail || null;
+  else if (detail && typeof detail === 'object') {
+    const parts = TIMELINE_DETAIL_KEYS
+      .map((k) => (detail as Record<string, unknown>)[k])
+      .filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+    text = parts.length ? parts.join(' - ') : null;
+  }
+  const type = String(row.event_type ?? row.label ?? '');
+  const label = type ? type.replace(/^complaint\./, '').replace(/[._]/g, ' ').replace(/^./, (c) => c.toUpperCase()) : 'Activity';
+  return {
+    at: String(row.occurred_at ?? row.at ?? ''),
+    source: String(row.source ?? '').toLowerCase(),
+    label,
+    detail: text,
+  };
+}
+
 export function useInvestigationTimeline(complaintId?: string, limit = 100) {
   return useQuery({
     queryKey: investigationKeys.timeline(complaintId ?? ''),
@@ -262,7 +286,7 @@ export function useInvestigationTimeline(complaintId?: string, limit = 100) {
         _limit: limit,
       });
       if (error) throw new Error(error.message);
-      return (data ?? []) as TimelineEvent[];
+      return ((data ?? []) as Record<string, unknown>[]).map(toTimelineEvent);
     },
   });
 }

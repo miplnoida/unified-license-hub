@@ -1,0 +1,8 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in examiner: http://localhost:8080/dashboard
+second finding raised and sent for review: SF-PRU-2026-00002
+signed in supervisor: http://localhost:8080/dashboard
+action due today: {'id': '752c8990-cdfc-4011-890e-8a041aa63999', 'reference': 'RA-2026-00002', 'status': 'OPEN', 'target_date': '2026-12-22'}
+T14-05-B escalate when not overdue: 400 {"code":"22023","details":null,"hint":null,"message":"escalation_not_available: the action is neither materially overdue nor ineffective"}
+HTTP 400 /rest/v1/rpc/supervisory_remediation_escalate | {"code":"22023","details":null,"hint":null,"message":"escalation_not_available: the action is neither materially overdue nor ineffective"}
+screen: no Escalate button while the action is on time

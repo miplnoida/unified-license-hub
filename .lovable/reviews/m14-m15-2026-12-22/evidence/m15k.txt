@@ -1,0 +1,12 @@
+signed in conduct-other: http://localhost:8080/dashboard
+SCREEN submitter: You submitted this determination, so another supervisor must approve or return it. | Approve buttons: 0
+signed in conduct-sup: http://localhost:8080/dashboard
+supervisor queue: Awaiting approval (1)
+TOASTS: ['Closure approved']
+text: Stage Closed Status closed Owner
+  - img
+  - text: Nadia Edward Team Soufriere Credit Services Ltd Waiting on — Last activity 2026-12-22, 01:19 pm
+  - heading "Case scope" [level=3]
+  - text: "Source: complaint Severity: medium Target completion: 2027-02
+TIMELINE: Case timeline | 2026-12-22, 01:10 pm | Investigation opened | 2026-12-22, 01:15 pm | Evidence: Institution fee schedule effective July 2026 | 2026-12-22, 01:16 pm | Closure determination approved
+records: closed closed_by=1409 | closure approved submitted_by=1413 approved_by=1409

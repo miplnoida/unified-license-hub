@@ -1,0 +1,81 @@
+signed in conduct: http://localhost:8080/dashboard
+T15-04-B signal with no institution or sector: 200 {"id": "1e4931bf-d089-43a5-bd64-f4e7a1ac8072", "reference": "CS-2026-00001"}
+screen: Raise signal disabled until an institution or sector is chosen
+toasts: ['Signal raised'] url: http://localhost:8080/conduct/signals/8dcaeb1a-5888-496d-aa11-bf5f3f7ca45d
+T15-04-A (DEF-E3-67 retest) signal saved: 8dcaeb1a-5888-496d-aa11-bf5f3f7ca45d|CS-2026-00002|new
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+      - listitem:
+        - link "Market conduct":
+      - listitem:
+        - link "Conduct signals":
+      - listitem:
+        - link "CS-2026-00002" [disabled]
+  - link "Signals":
+    - text: Signals
+  - heading "Fees charged outside signed loan agreements" [level=1]
+  - paragraph: Supervisory intelligence item CS-2026-00002 — assessed separately from the alerts and consumer complaints it relates to.
+  - button "Validate"
+  - button "Dismiss"
+  - button "Link existing alert"
+  - heading "Summary" [level=3]
+  - paragraph: An upheld complaint (CMP-2026-000002) shows an administration fee introduced by a fee schedule without a variation notice.
+  - paragraph: Entity
+  - paragraph: Soufriere Credit Services Ltd
+  - paragraph: Product
+  - paragraph: —
+  - paragraph: Channel
+  - paragraph: —
+  - paragraph: Conduct risk category
+  - paragraph: —
+  - paragraph: Where it came from
+  - paragraph: Supervisory observation
+  - paragraph: Raised
+  - paragraph: 2026-12-22, 12:55 pm
+  - paragraph: Supervisory rationale
+  - paragraph: The fee may have been applied to every personal loan account since July 2026, not only the complainant's.
+  - heading "Risk & ownership" [level=3]
+  - text: Status New Severity Medium
+  - paragraph: Risk score
+  - paragraph: Not scored
+  - paragraph: Systemic potential
+  - paragraph: Not yet assessed
+  - paragraph: Owner
+  - paragraph: Unassigned
+  - paragraph: Assigned
+  - paragraph: —
+  - paragraph: Validated
+  - paragraph: —
+  - paragraph: Escalated
+  - paragraph: —
+  - paragraph: Dismissed
+  - paragraph: —
+  - heading "Sources" [level=3]
+  - paragraph: Where this intelligence originated. Source records keep their own lifecycle.
+  - paragraph: No sources have been linked to this signal.
+  - heading "Linked alerts" [level=3]:
+    - text: Linked alerts
+  - paragraph: An alert is the attention mechanism that puts a matter in front of a supervisor. It remains a separate record with its own disposition — linking never merges it into this signal.
+  - paragraph: No alerts are linked to this signal.
+  - heading "Evidence" [level=3]:
+    - text: Evidence
+  - paragraph: Items held in the conduct evidence repository. Evidence is stored once and attached where it is relevant.
+  - button "Attach evidence"
+  - paragraph: No evidence is attached to this signal.
+  - heading "History" [level=3]
+  - table:
+    - rowgroup:
+      - row "Activity Status change Reason / note When":
+        - columnheader "Activity"
+        - columnheader "Status change"
+        - columnheader "Reason / note"
+        - columnheader "When"
+    - rowgroup:
+      - row "Signal raised — → New The fee may have been applied to every personal loan account since July 2026, not only the complainant's. 2026-12-22, 12:55 pm":
+        - cell "Signal raised"
+        - cell "— → New"
+        - cell "The fee may have been applied to every personal loan account since July 2026, not only the complainant's."
+        - cell "2026-12-22, 12:55 pm"

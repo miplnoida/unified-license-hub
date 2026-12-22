@@ -1,0 +1,9 @@
+signed in institution-a: http://localhost:8080/dashboard
+A sees: ENF-2026-00002 | Regulatory Action | Soufriere Credit Services Ltd | Notice reference | EN-2026-0002 | Notice issued | 2026-12-22, 01:51 pm | Representations due | 2027-01-12 | Legal basis | Prudential Guideline on Asset Classification and Provisioning, section 6 |  | No decision has been issued yet. |  | Your representation * | Submit representation
+internal text leaked: False
+A appeal before decision: 400 {"code":"22023","details":null,"hint":null,"message":"An appeal cannot be lodged at this point of the case"}
+A after reload: ENF-2026-00002 | Regulatory Action | Soufriere Credit Services Ltd | Notice reference | EN-2026-0002 | Notice issued | 2026-12-22, 01:51 pm | Representations due | 2027-01-12 | Legal basis | Prudential Guideline on Asset Classification and Provisioning, section 6 |  | No decision has been issued yet. |  | Representations on record | 2026-12-22, 01:52 pm: We accept the December 2026 finding and ask that a compliance directive with a 60-day period be considered instead of a penalty. | Your representation * | Submit representation
+A direct table read: 200 []
+signed in institution-b: http://localhost:8080/dashboard
+B sees: no notices
+B submit: 403 {"code":"42501","details":null,"hint":null,"message":"Enforcement case not found"}

@@ -582,3 +582,14 @@ Next: 1) T12-02 on EXM-2026-00002; 2) retest the three unverified items; 3) 0212
 - [x] Independent review: one High finding (AI reports hub) fixed with 0256
 - [ ] Open, Low: DEF-E3-200 (schedule deletion not logged), DEF-E3-201 (fixed "$" in chart tooltips), DEF-E3-202 (browser-supplied briefing staleness key)
 - [ ] Not checked: scheduled-report email delivery, a real AI provider outage, reports outside the QA reporting role's catalogue
+
+## Modules 14–15 accelerated completion (2026-12-22, 3-hour window)
+Owner decisions: finding issue needs independent approval; corrective-action verification/closure needs an independent authorised officer; screen and server both enforce permission and regulator scope; enforcement, penalty and appeal policies unchanged.
+- [x] Preparation: email suppression, QA personas, prerequisite examination records
+- [x] Module 14: 18 of 18 PASS (workbook v16)
+- [ ] Module 15: 22 of 24 PASS. Open: T15-03-B (redress journey to be re-run fully on screen from outcome review; server rule fixed and refusals checked), T15-08-A (monetary penalty tracking - waits on an approved QA-B1 penalty currency)
+- [x] Owner decisions 2026-12-22 built: enforcement publication needs independent authorisation; institutions see and answer their own enforcement notices; assigned investigator progresses own case; appeal status corrected; redress needs outcome review (server)
+- [ ] Existing investigations stuck at opening: correction plan awaits owner review (.lovable/reviews/m14-m15-2026-12-22/investigation-open-status-correction-plan.md)
+- [x] Tests (24 focused) and build clean; rollback scripts for every change
+- [x] Migration reconciliation: draft changes renumbered 0257-0277 after the app's 0251-0256 (done in the draft update; integrity check clean)
+- [ ] Workbook v15, tracker, defect register, consolidated Modules 14–15 report

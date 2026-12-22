@@ -1,0 +1,25 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+clock simulation: RA-2026-00002|2026-12-12
+UPDATE 1
+signed in readonly: http://localhost:8080/dashboard
+T14-05-B escalate as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or supervisory_spine.edit or pruden
+HTTP 403 /rest/v1/rpc/supervisory_remediation_escalate | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or supervisory_spine.edit or prudential_supervision.manage_remediation or market_conduct.approve required"}
+signed in outofscope: http://localhost:8080/dashboard
+T14-05-B escalate as outofscope: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+HTTP 403 /rest/v1/rpc/supervisory_remediation_escalate | {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+signed in institution-a: http://localhost:8080/dashboard
+T14-05-B escalate as institution-a: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or supervisory_spine.edit or pruden
+HTTP 403 /rest/v1/rpc/supervisory_remediation_escalate | {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.remediation_manage or supervisory_spine.edit or prudential_supervision.manage_remediation or market_conduct.approve required"}
+signed in supervisor: http://localhost:8080/dashboard
+T14-05-B short basis: 400 {"code":"22023","details":null,"hint":null,"message":"an escalation basis of at least 20 characters is required"}
+HTTP 400 /rest/v1/rpc/supervisory_remediation_escalate | {"code":"22023","details":null,"hint":null,"message":"an escalation basis of at least 20 characters is required"}
+screen: action shows 10 days overdue
+T14-05-A escalated on screen; Escalate button no longer offered
+T14-05-A second escalation: 400 {"code":"22023","details":null,"hint":null,"message":"already_escalated: this corrective action was already escalated on 2026-12-22"}
+HTTP 400 /rest/v1/rpc/supervisory_remediation_escalate | {"code":"22023","details":null,"hint":null,"message":"already_escalated: this corrective action was already escalated on 2026-12-22"}
+action read-back: {'reference': 'RA-2026-00002', 'escalated_attention_id': '7a725ff6-f719-4073-a7bb-55f1b3737139', 'escalated_at': '2026-12-22T12:21:03.869298+00:00', 'escalation_reason': 'The corrective action is ten days past its due date and the institution has not submitted an action plan. Requested supervisory response: Enhanced monitoring.'}
+escalation records for this action: 1 [{"id":"7a725ff6-f719-4073-a7bb-55f1b3737139","reference":"SA-2026-00001","title":"Unresolved remediation: SF-PRU-2026-00002 (RA-2026-00002)","origin_kind":"UNRESOLVED_REMEDIATION","materiality":"high","urgency":"urgent","entity_ids":["00000000-0000-4000-8000-0000000014b1"]}]
+signed in supervisor2: http://localhost:8080/dashboard
+T14-05-C second officer sees the escalation and its reason after sign-in
+escalation record page: Search... | ⌘K | Home | Market conduct | Supervisory attention | Attention item
+examination counts: Open findings  1 | Open corrective actions  1

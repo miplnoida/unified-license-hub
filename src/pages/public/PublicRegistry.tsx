@@ -4,7 +4,7 @@ import { LandingNav } from '@/components/landing/LandingNav';
 import { Card } from '@/components/ui/card';
 import { Search, Building2, Gavel, Shield, ChevronRight } from 'lucide-react';
 
-const FN_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/public-registry`;
+const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/public-registry`;
 
 export default function PublicRegistry() {
   const [stats, setStats] = useState<{ active_licenses: number; published_enforcements: number; sectors: number } | null>(null);

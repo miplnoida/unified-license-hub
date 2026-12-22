@@ -1,0 +1,13 @@
+signed in decision: http://localhost:8080/dashboard
+HTTP 403 /rest/v1/rpc/communication_timeline | {"code":"42501","details":null,"hint":null,"message":"not authorized for communications of enforcement_action 0c035bea-e443-439d-83fa-6fa3c9d1cb85"}
+decision maker sees note: 1 authorise buttons: 0
+decision maker AUTHORISE: 403 {"code":"42501","details":null,"hint":null,"message":"Independent authorisation: the officer who requested publication, referred the case or took the decision cannot authorise its publication"}
+HTTP 403 /rest/v1/rpc/enforcement_publication_action | {"code":"42501","details":null,"hint":null,"message":"Independent authorisation: the officer who requested publication, referred the case or took the decision cannot authorise its publication"}
+signed in admin: http://localhost:8080/dashboard
+duplicate REQUEST (admin): 400 {"code":"22023","details":null,"hint":null,"message":"Publication is already requested for this case"}
+HTTP 400 /rest/v1/rpc/enforcement_publication_action | {"code":"22023","details":null,"hint":null,"message":"Publication is already requested for this case"}
+signed in supervisor: http://localhost:8080/dashboard
+after reload: Published
+HISTORY has publication: True ['- text: publication authorise 2026-12-22, 01:48 pm · Leon Augustin publication request 2026-12-22, 01:48 pm · Tessa Poli']
+PAGE: - main: | - link "Back to Registry": | - text: Back to Registry | - heading "Published Enforcement Outcomes" [level=1] | - paragraph: Enforcement outcomes authorised for publication. | - text: regulatory_action undertaking_accepted 2026-12-22 Soufriere Credit Services Ltd | - paragraph: The Authority accepted an undertaking from the institution to correct its published fee schedule and issued a directive, which the institution has complied with. | - text: 1 total · showing 1–1 | - button "Previo
+PUBLIC[after authorisation]: 1 total · showing 1–1 | payload: {"rows":[{"id":"0c035bea-e443-439d-83fa-6fa3c9d1cb85","enforcement_type":"regulatory_action","decision_outcome":"undertaking_accepted","decision_at":"2026-12-22T13:26:11.934512+00:00","public_summary":"The Authority accepted an undertaking from the institution to correct its published fee schedule and issued a directive, which the institution has complied with.","licensee_name":"Soufriere Credit Services Ltd"}],"total":1}

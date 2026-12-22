@@ -304,6 +304,14 @@ export function useComplaintRfiQueue() {
         complaint_subject: r.complaints?.subject ?? null,
         licensee_name: r.licensees?.name ?? null,
       }));
+      // Staff without the institution-register view right get the name per complaint instead.
+      const missing = [...new Set(rows.filter((r) => !r.licensee_name && r.licensee_id).map((r) => r.complaint_id as string))];
+      const names = new Map<string, string>();
+      await Promise.all(missing.map(async (cid) => {
+        const { data: inst } = await (supabase.rpc as any)('complaint_linked_institution', { _complaint_id: cid });
+        if (inst?.name) names.set(cid, inst.name as string);
+      }));
+      for (const r of rows) if (!r.licensee_name) r.licensee_name = names.get(r.complaint_id) ?? null;
       return hydrate(rows);
     },
   });

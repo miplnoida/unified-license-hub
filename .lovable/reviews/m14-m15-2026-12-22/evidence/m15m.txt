@@ -1,0 +1,18 @@
+signed in supervisor: http://localhost:8080/dashboard
+close with outstanding obligation: 400 {"code":"22023","details":null,"hint":null,"message":"All compliance obligations must be discharged or waived before closure"}
+HTTP 400 /rest/v1/rpc/enforcement_case_action | {"code":"22023","details":null,"hint":null,"message":"All compliance obligations must be discharged or waived before closure"}
+TOASTS: ['Obligation recorded as complied']
+after reload: Apply the revised arrears procedure to all delinquent accounts | 2027-02-20 | Complied | Monthly compliance report signed by the Managing Director | —
+signed in outofscope: http://localhost:8080/dashboard
+change obligation as outofscope: 403 {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+HTTP 403 /rest/v1/rpc/enforcement_obligation_set_status | {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+signed in readonly: http://localhost:8080/dashboard
+change obligation as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+HTTP 403 /rest/v1/rpc/enforcement_obligation_set_status | {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+signed in institution-a: http://localhost:8080/dashboard
+change obligation as institution-a: 403 {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+HTTP 403 /rest/v1/rpc/enforcement_obligation_set_status | {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+signed in enforcement: http://localhost:8080/dashboard
+change obligation as enforcement: 403 {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+HTTP 403 /rest/v1/rpc/enforcement_obligation_set_status | {"code":"42501","details":null,"hint":null,"message":"You are not authorised for this enforcement case"}
+records: complied completed_by=1402

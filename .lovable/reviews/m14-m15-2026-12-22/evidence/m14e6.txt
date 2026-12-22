@@ -1,0 +1,24 @@
+signed in examiner: http://localhost:8080/dashboard
+T14-06-B reopen by maker: 400 {"code":"22023","details":null,"hint":null,"message":"transition_not_permitted: REOPENED -> REOPENED"}
+screen: maker is not offered Reopen finding
+signed in readonly: http://localhost:8080/dashboard
+T14-06-B reopen as readonly: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: aml_supervision.approve or supervisory_spine.appro
+signed in outofscope: http://localhost:8080/dashboard
+T14-06-B reopen as outofscope: 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: entity outside your supervisory scope"}
+signed in supervisor: http://localhost:8080/dashboard
+T14-06-B reopen without reason: 400 {"code":"22023","details":null,"hint":null,"message":"transition_not_permitted: REOPENED -> REOPENED"}
+T14-06-B reopen an open finding: 400 {"code":"22023","details":null,"hint":null,"message":"transition_not_permitted: REOPENED -> REOPENED"}
+T14-06-A after reopen, earlier closure kept: [{"status":"REOPENED","closed_at":"2026-12-22T12:02:43.305673+00:00","closed_by":"00000000-0000-4000-8000-000000001402","closure_rationale":"Corrective action validated as effective by an independent officer and closed; no residual weakness remains."}]
+repeat corrective action: {'id': 'fc22d068-a0d8-4ae3-9849-405b9f160116', 'reference': 'RA-2026-00003', 'status': 'OPEN'}
+signed in examiner: http://localhost:8080/dashboard
+T14-06-B referral by officer without referral authority: 403 {"code":"42501","details":null,"hint":null,"message":"Enforcement referral authority is required to refer a supervisory finding"}
+signed in supervisor2: http://localhost:8080/dashboard
+repeat action validated as Ineffective by an independent officer
+T14-06-B referral with short reason: 400 {"code":"22023","details":null,"hint":null,"message":"A referral reason of at least 20 characters is required"}
+T14-06-B close with ineffective action: 400 {"code":"22023","details":null,"hint":null,"message":"closure_blocked: unresolved corrective action(s): RA-2026-00003 (INEFFECTIVE)"}
+T14-06-A linked enforcement case(s): 1 [{"id":"0c035bea-e443-439d-83fa-6fa3c9d1cb85","case_number":"ENF-2026-00001","stage":"REFERRAL","source_kind":"SUPERVISORY_REMEDIATION","source_reference":"RA-2026-00003","supervisory_finding_id":"ab7f7f2a-27e7-4185-9a25-59325d73a8c5","entity_id":"00000000-0000-4000-8000-0000000014b1","referred_by":"00000000-0000-4000-8000-000000001403"}]
+T14-06 repeat referral: 409 {"code":"23505","details":null,"hint":null,"message":"An open enforcement case already exists for this source record"}
+T14-06-C history after reload: Finding | Created | — → Draft | Dec 22, 2026 · Marcia Joseph |  | Finding raised |  | Finding | Status Change | Draft → Review | Dec 22, 2026 · Marcia Joseph |  | Evidence complete on WP-001; ready for independent review. |  | Finding | Issue | Review → Issued | Dec 22, 2026 · Leon Augustin |  | Independent review complete: the observation is supported by WP-001 and the required action is proportionate. |  | Finding | Status Change | Issued → Remediation Required | Dec 22, 2026 · Leon Augustin |  | Corrective action required |  | RA-2026-00001 | Created | — → Open | Dec 22, 2026 · Leon Augustin |  | Corrective action opened |  | RA-2026-00001 | Status Change | Open → Action Plan Submitted | Dec 22, 2026 · Anselm Francois | RA-2026-00001 | Status Change | Action Plan Submitted → Under Review | Dec 22, 2026 · Marcia Joseph |  | Plan received from the institution; reviewing. |  | RA-2026-00001 | Status Change | Under Review → Open | Dec 22, 2026 · Marcia Joseph |  | The plan does not say how the monthly review will be evidenced or who signs it. Please add both. |  | RA-2026-00001 | Status Change | Open → Action Plan Submitted | Dec 22, 2026 · Anselm Francois | RA-2026-00001 | Status Change | Action Plan Submitted → Under Review | Dec 22, 2026 · Marcia Joseph |  | Revised plan receiv
+signed in institution-a: http://localhost:8080/dashboard
+T14-06-C institution view: SF-PRU-2026-00001 | Loans over 90 days in arrears classified as performing | Open | MEDIUM |  | Seven of 40 sampled loan accounts were more than 90 days in arrears at 30 September 2026 but remained classified as performing, with n
+enforcement referral reason shown to institution: False

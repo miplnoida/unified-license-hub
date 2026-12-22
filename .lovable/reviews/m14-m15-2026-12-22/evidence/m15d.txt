@@ -1,0 +1,9 @@
+tracking form fields: ['e.g. CMP-2026-000123', 'Given to you when you submitted']
+T15-01 wrong access code: True | ['We could not verify those tracking details. Please check the complaint reference and the tracking access code and try again. After five wrong codes, entry pauses for 30 minutes.']
+T15-01-C tracking with reference and code: Track your complaint |  | Enter your complaint reference and the tracking access code you were given when you submitted it to see the latest status, actions taken and progress. No account is needed. |  | Showing complaint | CMP-2026-000001 | Track a different complaint | CMP-2026-000001 |  | Loan arrears fee charged twice in October 2026 |  | Received |  | Your complaint has been received and is awaiting review. |  | SUBMITTED | Dec 22, 2026, 12:27 PM | ACKNOWLEDGED | — | LAST UPDATE | Dec 22, 2026, 12:27 PM | RESOLVED | — | What your complaint is about | TYPE OF COMPLAINT | — | FIRM CONCERNED | Soufriere Credit Services Ltd | PRODUCT OR SERVICE | — | HOW IT REACHED US | — | YOUR DESCRIPTION
+internal fields on public tracking (email / officer / institution reply): False
+signed in complaints: http://localhost:8080/dashboard
+FAILED at http://localhost:8080/dashboard
+- main
+Traceback (most recent call last):
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4001 (char 4000)

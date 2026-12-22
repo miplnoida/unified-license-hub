@@ -22,6 +22,7 @@ import { InvestigationCaseFilePanel } from '@/components/conduct/InvestigationCa
 import { CommunicationTimeline } from '@/components/notifications/CommunicationTimeline';
 import { CaseThreadsPanel } from '@/components/correspondence/CaseThreadsPanel';
 import { ConductRelatedCasesPanel } from '@/components/conduct/ConductRelatedCasesPanel';
+import { InvestigationFindingsPanel } from '@/components/conduct/InvestigationFindingsPanel';
 import { HistoryButton } from '@/components/audit/HistoryButton';
 import { formatDateTime } from '@/lib/datetime';
 import { Loader2, ArrowLeft } from 'lucide-react';
@@ -149,6 +150,7 @@ export default function InvestigationDetail() {
             </Card>
           </TabsContent>
           <TabsContent value="related">
+            <InvestigationFindingsPanel investigationId={data.id} />
             <ConductRelatedCasesPanel caseType="conduct_investigation" caseId={data.id} />
           </TabsContent>
           <TabsContent value="communications" className="space-y-4">

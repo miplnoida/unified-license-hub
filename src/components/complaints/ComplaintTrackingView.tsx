@@ -88,7 +88,7 @@ interface Props {
   onLookup: (reference: string, email: string, accessCode?: string) => void;
 }
 
-const PUBLIC_FN_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/public-complaint-intake`;
+const PUBLIC_FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/public-complaint-intake`;
 
 export function ComplaintTrackingView({
   reference,

@@ -1,0 +1,2 @@
+RESP 200 8001/functions/v1/public-registry?action=enforcement&limit=25&offset=0
+Back to Registry | Published Enforcement Outcomes |  | Decisions and penalties from closed enforcement cases. |  | regulatory_action | closed | undertaking_accepted | 12/22/2026 | Soufriere Credit Services Ltd |  | The breach is admitted and the repeat corrective action failed; a compliance directive with monitored obligations is proportionate. No monetary penalty is imposed. |  | 1 total · showing 1–1 | Previous | Next

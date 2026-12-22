@@ -1,0 +1,69 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in supervisor: http://localhost:8080/dashboard
+finding read-back: [{"reference":"SF-PRU-2026-00001","status":"CLOSED","closed_by":"00000000-0000-4000-8000-000000001402","closed_at":"2026-12-22T12:02:43.305673+00:00","closure_rationale":"Corrective action validated as effective by an independent officer and closed; no residual weakness remains.","validation_conclusion":"EFFECTIVE","created_by":"00000000-0000-4000-8000-000000001401","issued_by":"00000000-0000-4000-8000-000000001402"}]
+change closed action: 400 {"code":"22023","details":null,"hint":null,"message":"transition_not_permitted: CLOSED -> IMPLEMENTING"}
+HTTP 400 /rest/v1/rpc/supervisory_remediation_transition | {"code":"22023","details":null,"hint":null,"message":"transition_not_permitted: CLOSED -> IMPLEMENTING"}
+amend closed finding: 400 {"code":"22023","details":null,"hint":null,"message":"finding_not_editable: CLOSED"}
+HTTP 400 /rest/v1/rpc/supervisory_finding_update | {"code":"22023","details":null,"hint":null,"message":"finding_not_editable: CLOSED"}
+new action on closed finding: 400 {"code":"22023","details":null,"hint":null,"message":"remediation_not_open: finding is CLOSED"}
+HTTP 400 /rest/v1/rpc/supervisory_remediation_open | {"code":"22023","details":null,"hint":null,"message":"remediation_not_open: finding is CLOSED"}
+history after reload: Finding | Created | — → Draft | Dec 22, 2026 · Marcia Joseph |  | Finding raised |  | Finding | Status Change | Draft → Review | Dec 22, 2026 · Marcia Joseph |  | Evidence complete on WP-001; ready for independent review. |  | Finding | Issue | Review → Issued | Dec 22, 2026 · Leon Augustin |  | Independent review complete: the observation is supported by WP-001 and the required action is proportionate. |  | Finding | Status Change | Issued → Remediation Required | Dec 22, 2026 · Leon Augustin |  | Corrective action required |  | RA-2026-00001 | Created | — → Open | Dec 22, 2026 · Leon Augustin |  | Corrective action opened |  | RA-2026-00001 | Status Change | Open → Action Plan Submitted | Dec 22, 2026 · Anselm Francois | RA-2026-00001 | Status Change | Action Plan Submitted → Under Review | Dec 22, 2026 · Marcia Joseph |  | Plan received from the institution; reviewing. |  | RA-2026-00001 | Status Change | Under Review → Open | Dec 22, 2026 · Marcia Joseph |  | The plan does not say how the monthly review will be evidenced or who signs it. Please add both. |  | RA-2026-00001 | Status Change | Open → Action Plan Submitted | Dec 22, 2026 · Anselm Francois | RA-2026-00001 | Status Change | Action Plan Submitted → Under Review | Dec 22, 2026 · Marcia Joseph |  | Revised plan received; reviewing. |  | RA-2026-00001 | Status Change | Under Review → Accepted | Dec 22, 2026 · Marcia 
+after closure: examination shows open findings=0 open corrective actions=0
+after closure: Entity 360 has no 'Open findings' on first view: Home | Home | Help & User Manual | My Work | Notifications | My Payments | Licensing & Authorisation | Applications | Licence Requests Queue | Licences | Licence Holders | Entity User Access Requests | Licence Lifecycle | Approved Licensees | Supervision | Continuous Monitoring | Portfolio & Sector Supervision | Portfolio & Thematic Intelligence | Detection & Trigger Governance | Management Assurance | Supervisory Planning | Supervisory P
+CONSOLE ERROR: 404 Error: User attempted to access non-existent route: /supervision/work
+FAILED at http://localhost:8080/supervision/work
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- heading "404" [level=1]
+- paragraph: Oops! Page not found
+- link "Return to Home":
+  - /url: /
+Traceback (most recent call last):
+  File "/tmp/browser/m1415/m14d2.py", line 45, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/m1415/lib.py", line 40, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m1415/m14d2.py", line 35, in main
+    await counts(page,"after closure")
+  File "/tmp/browser/m1415/m14d2.py", line 20, in counts
+    t=await page.locator("main").first.inner_text(); print(f"{label}: register does not list the finding on first view:",t[:500].replace("\n"," | "))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 12395, in inner_text
+    await self._impl_obj.inner_text(timeout=to_milliseconds(timeout))
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_locator.py", line 514, in inner_text
+    return await self._frame.inner_text(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 748, in inner_text
+    return await self._channel.send(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+        "innerText", self._timeout, locals_to_params(locals())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.inner_text: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+Call log:
+  - waiting for locator("main").first
+
