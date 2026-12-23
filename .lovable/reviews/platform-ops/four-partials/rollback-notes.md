@@ -11,3 +11,5 @@
 - 11:13:55 current version publish requested (commit 44ac759c4, identical to 2853a4d70); live 11:15:32; checked.
 - Record counts identical throughout: 106 applications, 128 licences, 97 institutions.
 - Lesson: restoring `src` to an older release also removes `.lovable/mcp/manifest.json`; restore it with the roll-forward.
+
+- 0317 narrows the no-retroactive rule to the stage's own due time (on or after 2026-12-23 00:00 UTC). `workflow.step_escalation` is a server-only event in `dispatch-notification-event` (independent review, 2 High findings fixed).

@@ -1156,6 +1156,8 @@ export const TRUSTED_SERVER_ONLY_EVENTS = new Set<string>([
   // Account and portal-access notices are sent only by the account services that make the change.
   "entity.user_access_revoked", "entity.user_role_changed",
   "entity.primary_user_created", "entity.secondary_user_created", "user.invited",
+  // Step escalation names its own recipients; only the overdue job may raise it.
+  "workflow.step_escalation",
 ]);
 
 export function callerScopedTable(entityType: unknown): string | null {

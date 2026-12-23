@@ -75,4 +75,10 @@ describe('licence issue never creates or converts a portal user', () => {
     expect(set?.[1]).toContain('"license.primary_user_required"');
     expect(src).toMatch(/!__workerGate\.ok && TRUSTED_SERVER_ONLY_EVENTS\.has/);
   });
+
+  it('only the overdue job can raise a step escalation notice', () => {
+    const src = read('supabase/functions/dispatch-notification-event/index.ts');
+    const set = src.match(/TRUSTED_SERVER_ONLY_EVENTS = new Set<string>\(\[([\s\S]*?)\]\)/);
+    expect(set?.[1]).toContain('"workflow.step_escalation"');
+  });
 });

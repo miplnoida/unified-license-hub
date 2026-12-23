@@ -39,7 +39,7 @@
   - [x] T19-08-A PASS: live rollback rehearsal 11:09-11:15 UTC (previous screens live 11:12:43, current back 11:15:32); counts unchanged.
   - [ ] T19-07-A still Partial: live runs 18, 19, 15, 17 of 20 within 3 s after 0315; needs more server capacity or deeper restructuring.
   - [ ] T02-06-B: older-link, single-use, refusals and no-portal-entry proven with genuine links (5 owner-approved emails; original password restored). Expiry check runs 12:03 UTC (/tmp/browser/t0206/expiry.txt), then build workbook v24 (/tmp/wb/build_v24.py) and report (/tmp/wb/report24.py), copy v24 to /mnt/documents, update functional tracker.
-  - [ ] Independent code review of 0315/0316 started 11:22 UTC; act on High findings.
+  - [x] Independent code review: 2 High findings fixed and retested (0317; step escalation notice is server-only).
   - [ ] Open: DEF-E3-306 (tier escalation notice goes to all supervisors, shows internal id), DEF-E3-307, DEF-E3-308.
 - [ ] Consolidated report, defect register, build/test results.
 
