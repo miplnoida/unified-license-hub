@@ -1,6 +1,6 @@
 # Final 49-case run — 2026-12-22 (approved plan: reconcile workbook, then Modules 16, 17, 01, T02-06-B, T15-03-B, 19)
 - [x] Workbook v17 reconciled from saved evidence (33 rows restored, none rerun): 320 PASS of 369 = 213 main-recorded + 107 isolated-draft; 49 remaining. AML freeze unchanged.
-- [ ] Module 16 — 13 cases. Stopped 15:26 UTC at credit check-in: T16-02 A/B/C and most of T16-03 evidenced in the browser, 10 problems fixed (changes 0281-0284); workbook not yet updated; T16-04, T16-05, T16-06-C write-up remain. See `.lovable/reviews/correspondence/module16/checkpoint-2026-12-22.md`.
+- [x] Module 16 - 18 of 18 PASS (23 Dec). Workbook v18: 333 PASS of 369 (226 main, 107 isolated draft), 36 remaining. Delivery/bounce evidence is simulated; real provider confirmations not connected (DEF-E3-241). Open: DEF-E3-241..247, DEF-E3-84 retest; email copy of the stage warning and the licence-issued notice fix not re-run.
 - [ ] Module 17 — 13 cases
 - [ ] Module 01 — T01-04-A/B/C, T01-05-A
 - [ ] T02-06-B, T15-03-B

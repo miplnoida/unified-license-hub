@@ -1397,3 +1397,11 @@ Owner decisions built: independent publication authorisation for enforcement out
 - No case rerun. 33 results restored from saved evidence: Module 08 x14 (workbook v12, Module 08 report), Module 05 x13 (isolated draft run above), T10-01-A and T11-01-A/C, T11-02-A, T11-03-A/C (Modules 10-11 45-case report, isolated draft). No evidence discrepancy found.
 - Position: 369 cases; main-recorded PASS 213; additional isolated-draft PASS 107; combined functional PASS 320; remaining 49 (Partial 4, Blocked 2, Not tested 43).
 - Isolated-draft PASS (Modules 05 x13, 10 x20, 11 x24, 12 x15, 13 x11, 14 x12, 15 x12) is functional evidence, not main-environment certification. AML/CFT freeze unchanged.
+
+### 23 Dec 2026, 04:50 UTC - Module 16 complete (workbook v18)
+- T16-02 A/B/C, T16-03 A/B/C, T16-04 A/B/C, T16-05 A/B/C, T16-06-C recorded PASS; J16 PASS. Evidence EV-E3-M16-R1.
+- T16-04 uses simulated signed provider confirmations on two held test notices (no real email). Deadline on COR-2026-000024 set by application command; warning 04:15 and breach 04:45 by the schedule.
+- Fixed DEF-E3-219..240 (migrations 0281-0287; functions dispatch-notification-event, notification-retry, notification-delivery-webhook, sla-escalation-sweep, perform-workflow-action; secret NOTIFICATION_WEBHOOK_SECRET).
+- Not re-run: email copy of the stage warning (DEF-E3-232), no-owner fallback (DEF-E3-234), stored wording on in-app resend, licence-issued notice fix (DEF-E3-245).
+- Open: DEF-E3-241 provider confirmations, -242 routing officer names, -243 Await response right, -244 membership-only institution users (owner decision), -246, -247.
+- Totals: 333 PASS / 4 Partial / 2 Blocked / 30 Not tested of 369 (226 main, 107 isolated draft).
