@@ -663,3 +663,12 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [ ] T19-07-A still Partial: one live run 20 of 20 within 3 s (12:45 UTC); three repeat runs ended in a live-service interruption (DEF-E3-309, database restarted 12:58:19 UTC). No more load runs on the live site at this server size without an owner decision.
 - [x] Workbook v25 issued (362 of 369; no status change). Evidence EV-E3-M19-R5, .lovable/reviews/platform-ops/m19-run5/.
 - [ ] Not done: Applications queue query tuning; cause of the restart.
+
+## Modules 01–02 — policy governance and account lockout (2026-12-23, isolated draft, EV-E3-M0102-R1) — parked
+- [x] T01-04-A/B/C run on a prudential policy (workbook v25: Module 01 18/18, 3 of them isolated draft)
+- [x] Account lockout built and checked (0320, 0321, secure-sign-in)
+- [ ] Observe the 15-minute lock expiry; follow an emailed reset link to unlock
+- [ ] Rerun two-step sign-in and forced password change in the browser
+- [ ] Consolidated report, functional tracker, rollback notes, AGENTS rule, independent review
+- [ ] Owner decision: which role approves prudential policies (no role holds the right today)
+- Notes: `.lovable/reviews/modules-01-02/2026-12-23/evidence.md`. Not merged or published.

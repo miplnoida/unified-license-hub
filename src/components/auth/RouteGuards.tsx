@@ -112,11 +112,14 @@ export function PermissionRoute({
   children,
   module,
   action,
+  anyOf,
   allowedRoles = INTERNAL_ROLES,
 }: {
   children: React.ReactNode;
   module: PermissionModule;
   action: string;
+  /** Other rights that open the same page, when the server accepts them too. */
+  anyOf?: Array<{ module: PermissionModule; action: string }>;
   allowedRoles?: AppRole[];
 }) {
   const { user, session, loading, isFullyAuthenticated, mfaStatus } = useAuth();
@@ -143,6 +146,7 @@ export function PermissionRoute({
   }
 
   if (hasPermission(module, action)) return <>{children}</>;
+  if (anyOf?.some((p) => hasPermission(p.module, p.action))) return <>{children}</>;
   return <AccessDenied />;
 }
 

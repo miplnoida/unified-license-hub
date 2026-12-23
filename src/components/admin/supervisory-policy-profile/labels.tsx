@@ -101,7 +101,7 @@ export function ErrorPanel({ error, title = 'This could not be loaded' }: { erro
   return (
     <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4">
       <p className="text-sm font-medium text-destructive">{title}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{message.replace(/^ERROR:\s*/i, '')}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{plainPolicyRefusal(message)}</p>
     </div>
   );
 }
@@ -117,5 +117,25 @@ export function EmptyPanel({ title, description }: { title: string; description?
 
 export function errorMessage(e: unknown) {
   const m = e instanceof Error ? e.message : String(e ?? '');
-  return m.replace(/^ERROR:\s*/i, '') || 'The server refused this action.';
+  return plainPolicyRefusal(m);
+}
+
+/**
+ * Turns a server refusal into a sentence an officer can act on: the machine
+ * prefix and permission identifiers are dropped, the reason is kept.
+ */
+export function plainPolicyRefusal(raw: string): string {
+  const m = String(raw ?? '').replace(/^ERROR:\s*/i, '').trim();
+  if (!m) return 'The server refused this action.';
+  if (/duplicate key value/i.test(m)) {
+    return 'A version with this label already exists. Choose a different version label.';
+  }
+  const right = m.match(/^not_authorized:\s*[a-z_]+\.[a-z_]+ for regulator (\S+) is required to (.+)$/i);
+  if (right) return `You do not have the right to ${right[2]} for regulator ${right[1]}.`;
+  if (/^not_authorized:\s*[a-z_]+\.[a-z_]+ (required|is held without authority)/i.test(m)) {
+    return 'You do not have the right to do this for the selected regulator.';
+  }
+  if (/permission denied/i.test(m)) return 'You do not have the right to do this.';
+  const body = m.replace(/^[a-z_]+:\s*/, '');
+  return body.charAt(0).toUpperCase() + body.slice(1);
 }

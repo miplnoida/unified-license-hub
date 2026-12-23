@@ -1,3 +1,4 @@
+import { secureSignIn, SIGN_IN_UNAVAILABLE } from '@/lib/secureSignIn';
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { formatDateTime } from '@/lib/datetime';
 import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
@@ -169,8 +170,11 @@ export default function Profile() {
     if (firstError) { document.getElementById(`${firstError}-pw`)?.focus(); return; }
     setChanging(true);
     // Verify current password by re-authenticating
-    const { error: signInErr } = await supabase.auth.signInWithPassword({ email: user!.email, password: currentPassword });
-    if (signInErr) { toast.error('Current password is incorrect'); setChanging(false); return; }
+    const check = await secureSignIn(user!.email, currentPassword, true);
+    if (check.ok === false) {
+      toast.error(check.code === 'invalid_credentials' ? 'Current password is incorrect' : (check.message || SIGN_IN_UNAVAILABLE));
+      setChanging(false); return;
+    }
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     setChanging(false);
     if (error) { toast.error(error.message); return; }

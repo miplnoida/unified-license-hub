@@ -2241,6 +2241,34 @@
       "when": 1798029828890,
       "tag": "0319_m19_fp_read_gate_assignment_and_coverage",
       "breakpoints": true
+    },
+    {
+      "idx": 320,
+      "version": "7",
+      "when": 1798029828891,
+      "tag": "0320_m01_policy_regulator_choices_follow_each_area",
+      "breakpoints": true
+    },
+    {
+      "idx": 321,
+      "version": "7",
+      "when": 1798029828892,
+      "tag": "0321_m01_policy_period_of_effect_must_be_ordered",
+      "breakpoints": true
+    },
+    {
+      "idx": 322,
+      "version": "7",
+      "when": 1798029828893,
+      "tag": "0322_m02_account_lockout_after_repeated_wrong_passwords",
+      "breakpoints": true
+    },
+    {
+      "idx": 323,
+      "version": "7",
+      "when": 1798029828894,
+      "tag": "0323_m02_request_gate_setting_reasserted",
+      "breakpoints": true
     }
   ]
 }

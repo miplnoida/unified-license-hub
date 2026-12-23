@@ -31,8 +31,9 @@ export function safeAuthErrorMessage(message: string | undefined, status?: numbe
   if (/user is banned/i.test(m)) return DEACTIVATED_NOTICE;
   return m;
 }
-import { logLogin, logLogout, logSecurityEvent } from '@/lib/complianceAudit';
+import { logLogin, logLogout } from '@/lib/complianceAudit';
 import { publicSignupRole } from "@/lib/auth/publicSignupRole";
+import { secureSignIn, signInRefusalMessage, SIGN_IN_UNAVAILABLE } from '@/lib/secureSignIn';
 
 export type MfaStatus = 'not_required' | 'pending' | 'verified';
 
@@ -279,11 +280,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, loading]);
 
   const login = useCallback(async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    // The server sign-in step checks the password, counts wrong attempts, enforces the
+    // temporary lock and writes the security log entry itself.
+    const result = await secureSignIn(email, password);
+    if (result.ok === false) {
+      return { error: signInRefusalMessage(result, safeAuthErrorMessage) };
+    }
+    if (!result.access_token || !result.refresh_token) return { error: SIGN_IN_UNAVAILABLE };
+    const { data, error } = await supabase.auth.setSession({
+      access_token: result.access_token, refresh_token: result.refresh_token,
+    });
     if (error) {
-      // Log failed sign-in as a security event (best-effort).
       const status = (error as { status?: number }).status;
-      logSecurityEvent('AUTH_FAILED', { target_resource: 'auth.session', detail: { email, message: error.message, status } }).catch(() => {});
       return { error: safeAuthErrorMessage(error.message, status) };
     }
     const authUserId = data.user?.id;
