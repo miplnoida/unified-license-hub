@@ -641,5 +641,5 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [x] Outage rehearsal (external service unavailable) and recovery; storage outage by automated test only
 - [x] Database changes 0303–0313; function file-scan-worker; rollback notes `.lovable/reviews/documents/module17/rollback-notes.md`
 - [x] Temporary QA role grants removed (four accounts)
-- [ ] Workbook v22, tracker, Module 17 report
+- [x] Workbook v22, tracker, Module 17 report
 - [ ] Open: applicant-side upload screen not re-run; no independent review; registration files read through `registration-file-access` not checked against the file check; any internal staff can read file check metadata of all uploads (Low); no screen to switch the checking mode (Super Administrator command only)
