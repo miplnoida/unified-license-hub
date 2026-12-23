@@ -4,7 +4,7 @@
 - [ ] Module 17 — 13 cases
 - [ ] Module 01 — T01-04-A/B/C, T01-05-A
 - [x] T15-03-B — PASS 2026-12-23 (isolated draft, full redress journey on screen; change 0288). Modules 14-15: 42 of 42. Workbook v19: 334 of 369 (226 main, 108 isolated draft).
-- [ ] T02-06-B
+- [x] T02-06-B (PASS 23 Dec)
 - [x] Modules 14-15 merge preparation (23 Dec): the app's 7 newer database changes (0288-0294) copied in unchanged; this draft's changes renumbered 0295-0297 after them; migration check clean. Refresh reconciliation restored the three changes after the app's newest; affected regression checks are recorded below.
 - [x] DEF-E3-256 (High) closed 23 Dec: all complaint child records, the complaint list and complaint actions follow the complaint's own access (changes 0296, 0297); DEF-E3-260 (High, found in the same run: complaint list and about 20 actions had no regulator limit) closed.
 - [x] DEF-E3-257 complaints part closed 23 Dec (staff without a portfolio limited to their own regulators).
@@ -38,7 +38,7 @@
   - [x] T01-05-A PASS: step escalation settings were never acted on (DEF-E3-305, fixed by 0316 + overdue job); proven by the 11:00 UTC scheduled run on APP-2026-002072 and on screen.
   - [x] T19-08-A PASS: live rollback rehearsal 11:09-11:15 UTC (previous screens live 11:12:43, current back 11:15:32); counts unchanged.
   - [ ] T19-07-A still Partial: live runs 18, 19, 15, 17 of 20 within 3 s after 0315; needs more server capacity or deeper restructuring.
-  - [ ] T02-06-B: older-link, single-use, refusals and no-portal-entry proven with genuine links (5 owner-approved emails; original password restored). Expiry check runs 12:03 UTC (/tmp/browser/t0206/expiry.txt), then build workbook v24 (/tmp/wb/build_v24.py) and report (/tmp/wb/report24.py), copy v24 to /mnt/documents, update functional tracker.
+  - [x] T02-06-B PASS: older link, single use, refusals, no portal entry and expiry (refused at 62 minutes, 12:03 UTC) proven with genuine links (5 owner-approved emails; original password restored). Workbook v24 and report issued.
   - [x] Independent code review: 2 High findings fixed and retested (0317; step escalation notice is server-only).
   - [ ] Open: DEF-E3-306 (tier escalation notice goes to all supervisors, shows internal id), DEF-E3-307, DEF-E3-308.
 - [ ] Consolidated report, defect register, build/test results.
@@ -125,7 +125,7 @@
 - [x] Module 01: 14 PASS / 1 Partial / 3 Not tested; Module 02: 17 PASS / 1 Partial; Module 03: 18 PASS. Workbook `OLRAS_Master_Certification-E3_v6.xlsx`.
 - [x] Fixed and retested: DEF-E3-112 to DEF-E3-119 (0162: registration records readable only with the registration permission - owner approved).
 - [ ] T01-05-A: automatic escalation needs 20 working hours to elapse; recheck APP-2026-002056 path after that time, or owner approves a shorter QA-B1 time limit.
-- [ ] T02-06-B: second use and expiry of a genuine emailed reset link needs an owner-approved test mailbox; lockout after wrong passwords (DEF-E3-122) is an owner decision.
+- [x] T02-06-B: second use and expiry proven 23 Dec with owner-approved mailboxes (PASS); lockout after wrong passwords (DEF-E3-122) remains an owner decision.
 - [ ] T01-04-A/B/C: policy governance not tested - AML/CFT frozen by owner.
 - [ ] Owner decision DEF-E3-121: which staff roles may review institution changes (today Super Admin only); whether a change linked to a regulatory request may be approved by its proposer.
 - [ ] Low, open: DEF-E3-120 (no candidate offered in Identity Resolution Queue), DEF-E3-123 (labels, City/Town check, Read Only person page stays loading).
