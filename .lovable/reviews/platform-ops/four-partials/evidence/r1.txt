@@ -1,0 +1,12 @@
+signed in licensing_supervisor: https://olras.mishainfotech.com/dashboard
+R1_rolled_back bundle: ['assets/index-sH8K0ZuM.js']
+  /dashboard opened in 3.03s
+  /my-work opened in 1.78s
+  /applications/queue opened in 1.83s
+  /admin/licensees opened in 1.82s
+  /documents opened in 1.56s
+  dashboard uses single Fit & Proper summary: False | old list reads: True
+CONSOLE ERROR: 404 Error: User attempted to access non-existent route: /.lovable/oauth/consent
+  agent sign-in approval page shows: 404 |  | Oops! Page not found |  | Return to Home
+  application record opens
+  server errors: []

@@ -1,0 +1,11 @@
+signed in licensing_supervisor: https://olras.mishainfotech.com/dashboard
+R2_current bundle: ['assets/index-Swo2acqU.js']
+  /dashboard opened in 2.81s
+  /my-work opened in 1.65s
+  /applications/queue opened in 2.02s
+  /admin/licensees opened in 1.73s
+  /documents opened in 1.49s
+  dashboard uses single Fit & Proper summary: True | old list reads: False
+  agent sign-in approval page shows: Home | Applicants | For Licensees | Public Register | Guidance | File a Complaint | Track a Complaint | Help / Contact | Help | Sign In | Apply / Register | Home | .lovable | Oauth | Conse
+  application record opens
+  server errors: []

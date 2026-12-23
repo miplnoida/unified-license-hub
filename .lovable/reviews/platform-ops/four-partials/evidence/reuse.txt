@@ -1,0 +1,6 @@
+E1 ok: link requested
+E2 ok: first use opens the new-password form
+E3 ok: second use in another browser is refused
+E4 second use in the same browser shows: refused
+E5 link record cleared on the server: True
+FINAL original password still signs in: True

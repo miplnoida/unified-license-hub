@@ -1,0 +1,8 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+sessions: 20
+signed in licensing_supervisor: https://olras.mishainfotech.com/dashboard
+recorded read requests: 91
+BASELINE {"/dashboard": [2.98, 2.24], "/my-work": [1.86, 1.77], "/applications/queue": [1.97, 1.94], "/complaints": [1.43, 1.41], "/admin/licensees": [1.44, 1.46], "/admin/audit-logs": [0.92, 0.92], "/admin/users": [1.42, 0.94], "/settings/integrations": [0.94, 1.94], "/conduct": [0.92, 0.91], "/admin/registration-review": [1.14, 1.17]}
+UNDERLOAD {"/dashboard": [2.94, 3.47], "/my-work": [1.7, 1.47], "/applications/queue": [2.2, 3.15], "/complaints": [1.03, 1.43], "/admin/licensees": [1.28, 1.52], "/admin/audit-logs": [0.95, 1.42], "/admin/users": [0.95, 12.07], "/settings/integrations": [1.46, 4.46], "/conduct": [0.93, 2.99], "/admin/registration-review": [1.17, 5.25]}
+api calls 680 p50 0.09 p95 2.639 max 12.52 server errors 2 [(500, 'rpc/sec_get_user_context'), (500, 'workflow_instances?select=id%2Cworkflow_id%2Centity_type%2Ce')]
+SCREENS OVER 3s: {'/dashboard': [2.94, 3.47], '/applications/queue': [2.2, 3.15], '/admin/users': [0.95, 12.07], '/settings/integrations': [1.46, 4.46], '/admin/registration-review': [1.17, 5.25]}

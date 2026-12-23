@@ -34,8 +34,13 @@
     - [ ] T19-06-A/B/C remain Blocked: owner must record the newest backup time and time a restore of an exported copy into a separate Postgres project; built-in restore replaces this live database and excludes files.
     - [ ] T19-08-A remains Partial: owner-controlled History rollback and re-publish were not rehearsed; current release unchanged.
     - [ ] No publish, merge, package switch or business-record change in this run.
-- [ ] Four partial cases run (23 Dec, owner request): T01-05-A workflow escalation, T02-06-B reset links, T19-07-A speed at 20 sessions, T19-08-A rollback rehearsal (owner approved a live rehearsal of about 10 minutes, 10:49 UTC). Then workbook v24 and report.
-  - [ ] T02-06-B: owner approved (11:00 UTC) 3 real reset emails to system_administrator@ and licensee_secondary_user@mishainfotech.com; passwords must end unchanged; expiry check about one hour after the first email (sent 11:01 UTC). Owner approved a 4th email (11:04 UTC): temporary password, prove reuse refused, restore the original password.
+- [ ] Four partial cases run (23 Dec, owner request; evidence EV-E3-4P-R1, .lovable/reviews/platform-ops/four-partials/)
+  - [x] T01-05-A PASS: step escalation settings were never acted on (DEF-E3-305, fixed by 0316 + overdue job); proven by the 11:00 UTC scheduled run on APP-2026-002072 and on screen.
+  - [x] T19-08-A PASS: live rollback rehearsal 11:09-11:15 UTC (previous screens live 11:12:43, current back 11:15:32); counts unchanged.
+  - [ ] T19-07-A still Partial: live runs 18, 19, 15, 17 of 20 within 3 s after 0315; needs more server capacity or deeper restructuring.
+  - [ ] T02-06-B: older-link, single-use, refusals and no-portal-entry proven with genuine links (5 owner-approved emails; original password restored). Expiry check runs 12:03 UTC (/tmp/browser/t0206/expiry.txt), then build workbook v24 (/tmp/wb/build_v24.py) and report (/tmp/wb/report24.py), copy v24 to /mnt/documents, update functional tracker.
+  - [ ] Independent code review of 0315/0316 started 11:22 UTC; act on High findings.
+  - [ ] Open: DEF-E3-306 (tier escalation notice goes to all supervisors, shows internal id), DEF-E3-307, DEF-E3-308.
 - [ ] Consolidated report, defect register, build/test results.
 
 ## Latest draft refresh (2026-12-22)
