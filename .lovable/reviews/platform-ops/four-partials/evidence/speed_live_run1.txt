@@ -1,0 +1,8 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+sessions: 20
+signed in licensing_supervisor: https://olras.mishainfotech.com/dashboard
+recorded read requests: 84
+BASELINE {"/dashboard": [3.81, 2.46], "/my-work": [1.99, 1.67], "/applications/queue": [2.21, 2.3], "/complaints": [2.11, 1.48], "/admin/licensees": [2.02, 1.92], "/admin/audit-logs": [1.47, 1.45], "/admin/users": [1.45, 1.47], "/settings/integrations": [1.46, 1.44], "/conduct": [1.43, 1.42], "/admin/registration-review": [1.58, 1.62]}
+UNDERLOAD {"/dashboard": [3.17, 3.0], "/my-work": [1.95, 2.17], "/applications/queue": [3.37, 2.16], "/complaints": [1.57, 1.61], "/admin/licensees": [1.93, 2.02], "/admin/audit-logs": [1.46, 2.48], "/admin/users": [1.45, 1.97], "/settings/integrations": [1.45, 1.95], "/conduct": [1.45, 1.95], "/admin/registration-review": [1.75, 2.0]}
+api calls 728 p50 0.087 p95 0.805 max 3.66 server errors 0 []
+SCREENS OVER 3s: {'/dashboard': [3.17, 3.0], '/applications/queue': [3.37, 2.16]}

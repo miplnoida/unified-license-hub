@@ -143,6 +143,41 @@ Deno.serve(async (req) => {
       }
     }
 
+    // 1b. Step-level escalation: a step may name its own escalation recipient role and the
+    //     hours past the deadline after which that role is told. sla_stage_claim_step_escalations
+    //     records the escalation once per stage and returns the people to tell.
+    let stepEscalated = 0;
+    const { data: stepDue, error: stepErr } = await admin.rpc("sla_stage_claim_step_escalations");
+    if (stepErr) console.warn("[sla-escalation-sweep] step escalation claim failed:", stepErr);
+    for (const s of ((stepDue ?? []) as Record<string, any>[])) {
+      try {
+        const label = await entityLabel(admin, String(s.entity_type), String(s.entity_id));
+        await admin.functions.invoke("dispatch-notification-event", {
+          body: {
+            event_key: "workflow.step_escalation",
+            entity_type: s.entity_type,
+            entity_id: s.entity_id,
+            payload: {
+              process_type: s.process_type,
+              step_name: s.step_name,
+              entity_name: label,
+              hours_overdue: s.hours_overdue,
+              after_hours: s.after_hours,
+              sla_due_at: s.due_at,
+              escalation_role_name: s.escalation_role_name,
+              escalation_user_ids: s.escalation_user_ids,
+              workflow_instance_id: s.workflow_instance_id,
+              stage_instance_id: s.stage_instance_id,
+              cta_url: entityPath(String(s.entity_type), String(s.entity_id)),
+            },
+          },
+        });
+        stepEscalated++;
+      } catch (notifyErr) {
+        console.warn("[sla-escalation-sweep] step escalation notify failed:", notifyErr);
+      }
+    }
+
     // 2. Escalate breached stages by tier.
     const { data: breachedStages, error: breachedErr } = await admin
       .from("sla_stage_instances")
@@ -159,6 +194,7 @@ Deno.serve(async (req) => {
         scanned: 0,
         warned,
         breached,
+        step_escalated: stepEscalated,
         escalated: 0,
         duration_ms: Date.now() - startedAt,
       });
@@ -290,6 +326,7 @@ Deno.serve(async (req) => {
       scanned,
       warned,
       breached,
+      step_escalated: stepEscalated,
       escalated,
       duration_ms: Date.now() - startedAt,
       results,

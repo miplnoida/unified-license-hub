@@ -34,6 +34,8 @@
     - [ ] T19-06-A/B/C remain Blocked: owner must record the newest backup time and time a restore of an exported copy into a separate Postgres project; built-in restore replaces this live database and excludes files.
     - [ ] T19-08-A remains Partial: owner-controlled History rollback and re-publish were not rehearsed; current release unchanged.
     - [ ] No publish, merge, package switch or business-record change in this run.
+- [ ] Four partial cases run (23 Dec, owner request): T01-05-A workflow escalation, T02-06-B reset links, T19-07-A speed at 20 sessions, T19-08-A rollback rehearsal (owner approved a live rehearsal of about 10 minutes, 10:49 UTC). Then workbook v24 and report.
+  - [ ] T02-06-B: owner approved (11:00 UTC) 3 real reset emails to system_administrator@ and licensee_secondary_user@mishainfotech.com; passwords must end unchanged; expiry check about one hour after the first email (sent 11:01 UTC). Owner approved a 4th email (11:04 UTC): temporary password, prove reuse refused, restore the original password.
 - [ ] Consolidated report, defect register, build/test results.
 
 ## Latest draft refresh (2026-12-22)

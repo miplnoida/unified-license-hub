@@ -67707,6 +67707,7 @@ export type Database = {
         Args: { _condition_id: string; _note?: string; _status: string }
         Returns: Json
       }
+      fp_dashboard_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       fp_declaration_invitation_create: {
         Args: {
           _assessment_id: string
@@ -74054,6 +74055,10 @@ export type Database = {
       sla_add_duration: {
         Args: { _calendar_profile_id?: string; _hours: number; _start: string }
         Returns: string
+      }
+      sla_stage_claim_step_escalations: {
+        Args: Record<PropertyKey, never>
+        Returns: Json[]
       }
       sla_stage_claim_warnings: {
         Args: Record<PropertyKey, never>

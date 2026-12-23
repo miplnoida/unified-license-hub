@@ -1,0 +1,65 @@
+signed in licensing_supervisor: https://olras.mishainfotech.com/dashboard
+== /dashboard total 6.37 requests 134
+  start  4.83 end  6.36 dur  1.53 rpc/supervisory_work_queue
+  start  4.83 end  6.24 dur  1.41 fp_individuals?select=*
+  start  4.83 end  6.07 dur  1.24 rpc/sup_dashboard_summary
+  start  4.83 end  6.03 dur  1.20 rpc/supervisory_dashboard_operational_summary
+  start  4.84 end  5.94 dur  1.10 fp_conditions?select=*&status=in.%28open%2Coverdue%29
+  start  4.84 end   5.9 dur  1.06 fp_assessments?select=assessment_type
+  start  5.53 end  5.84 dur  0.31 approval_actions?select=workflow_instance_id%2Cstep_id%2Caction_type%2
+  start  5.53 end  5.77 dur  0.24 applications?select=id%2Csubmitted_at%2Ccreated_at&id=in.%28352bdc3d-b
+  start  5.53 end  5.74 dur  0.21 approval_steps?select=id%2Cworkflow_id%2Cstep_order&workflow_id=in.%28
+  start  5.53 end  5.73 dur  0.20 approval_steps?select=id%2Cworkflow_id%2Cstep_order%2Csla_hours%2Csla_
+  start  5.53 end  5.73 dur  0.20 approval_actions?select=application_id%2Cstep_id%2Caction_type%2Cactio
+  start  5.53 end   5.7 dur  0.17 sla_stage_instances?select=id%2Cprocess_type%2Centity_type%2Centity_id
+  start  4.83 end  5.52 dur  0.69 workflow_instances?select=id%2Cworkflow_id%2Centity_type%2Centity_id%2
+  start  4.84 end  5.52 dur  0.68 fp_findings?select=*&severity=eq.high&resolution_status=not.in.%28%22c
+  static assets: 131 last asset end 6.36 first api start 0.13
+== /dashboard total 2.89 requests 134
+  start  1.37 end  2.87 dur  1.50 rpc/supervisory_dashboard_operational_summary
+  start  1.37 end  2.74 dur  1.37 fp_individuals?select=*
+  start  1.36 end  2.68 dur  1.32 rpc/supervisory_work_queue
+  start  1.37 end  2.38 dur  1.01 fp_assessments?select=assessment_type
+  start  1.37 end   2.2 dur  0.83 fp_findings?select=*&severity=eq.high&resolution_status=not.in.%28%22c
+  start  1.37 end  2.16 dur  0.79 rpc/sup_dashboard_summary
+  start  1.85 end  2.08 dur  0.23 approval_actions?select=application_id%2Cstep_id%2Caction_type%2Cactio
+  start  1.82 end  2.07 dur  0.25 approval_steps?select=id%2Cworkflow_id%2Cstep_order&workflow_id=in.%28
+  start  1.85 end  2.01 dur  0.16 sla_stage_instances?select=id%2Cprocess_type%2Centity_type%2Centity_id
+  start  1.82 end   2.0 dur  0.18 approval_steps?select=id%2Cworkflow_id%2Cstep_order%2Csla_hours%2Csla_
+  start  1.85 end  1.99 dur  0.14 approval_actions?select=workflow_instance_id%2Cstep_id%2Caction_type%2
+  start  1.85 end  1.97 dur  0.12 applications?select=id%2Csubmitted_at%2Ccreated_at&id=in.%28352bdc3d-b
+  start  1.37 end  1.96 dur  0.59 fp_assessments?select=*&status=not.in.%28%22closed%22%2C%22determined%
+  start  1.36 end  1.82 dur  0.46 workflow_instances?select=id%2Cworkflow_id%2Centity_type%2Centity_id%2
+  static assets: 131 last asset end 2.87 first api start 0.11
+== /applications/queue total 2.07 requests 70
+  start  1.17 end  2.05 dur  0.88 rpc/application_work_queue
+  start  1.17 end  1.73 dur  0.56 rpc/application_work_queue_counts
+  start  1.17 end  1.26 dur  0.09 profiles?select=id%2Cfull_name%2Cemail%2Crole&role=in.%28super_admin%2
+  start  1.11 end  1.15 dur  0.04 minus-DXV1lzcx.js
+  start  1.11 end  1.14 dur  0.03 ApplicationQueue-3SvAm51A.js
+  start  1.11 end  1.14 dur  0.03 table-CX3Dzw9C.js
+  start  1.11 end  1.14 dur  0.03 checkbox-C2gyw8a6.js
+  start  1.11 end  1.14 dur  0.03 applicationGovernedOps-ifnCt5Ng.js
+  start  1.11 end  1.13 dur  0.02 useApplicationCaseModels-BFzX3erP.js
+  start  1.11 end  1.13 dur  0.02 formatTaxonomyLabel-KJfrI6oC.js
+  start  1.11 end  1.11 dur  0.00 input-BY5W0Wsd.js
+  start  1.11 end  1.11 dur  0.00 textarea-BAKYfziO.js
+  start  1.11 end  1.11 dur  0.00 label-pMaxWpdZ.js
+  start  1.11 end  1.11 dur  0.00 datetime-CEODf4OE.js
+  static assets: 67 last asset end 2.05 first api start 0.14
+== /applications/queue total 2.05 requests 69
+  start   1.3 end  2.03 dur  0.73 rpc/application_work_queue
+  start   1.3 end  1.36 dur  0.06 profiles?select=id%2Cfull_name%2Cemail%2Crole&role=in.%28super_admin%2
+  start  1.26 end  1.27 dur  0.01 input-BY5W0Wsd.js
+  start  1.27 end  1.27 dur  0.00 checkbox-C2gyw8a6.js
+  start  1.27 end  1.27 dur  0.00 minus-DXV1lzcx.js
+  start  1.27 end  1.27 dur  0.00 table-CX3Dzw9C.js
+  start  1.27 end  1.27 dur  0.00 textarea-BAKYfziO.js
+  start  1.27 end  1.27 dur  0.00 label-pMaxWpdZ.js
+  start  1.27 end  1.27 dur  0.00 applicationGovernedOps-ifnCt5Ng.js
+  start  1.27 end  1.27 dur  0.00 datetime-CEODf4OE.js
+  start  1.27 end  1.27 dur  0.00 formatTaxonomyLabel-KJfrI6oC.js
+  start  1.27 end  1.27 dur  0.00 useApplicationCaseModels-BFzX3erP.js
+  start  1.27 end  1.27 dur  0.00 eye-CjMNwrXc.js
+  start  1.26 end  1.26 dur  0.00 ApplicationQueue-3SvAm51A.js
+  static assets: 66 last asset end 2.03 first api start 0.12

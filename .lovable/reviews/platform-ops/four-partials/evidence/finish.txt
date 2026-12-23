@@ -1,0 +1,103 @@
+D1 ok: link requested
+D2 ok: the current password is refused as the new one
+D3 ok: a too-short password is refused
+D4 ok: mismatched confirmation is refused
+FAILED at https://olras.mishainfotech.com/reset-password#
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T":
+  - list:
+    - listitem:
+      - img
+      - text: Password updated successfully. Please sign in.
+    - listitem:
+      - img
+      - text: This is already your current password. Please choose a different one.
+- navigation:
+  - link "OLRAS":
+    - /url: /
+    - img "OLRAS"
+  - link "Home":
+    - /url: /
+  - link "Applicants":
+    - /url: /applicants
+  - link "For Licensees":
+    - /url: /licensee-services
+  - link "Public Register":
+    - /url: /registry
+  - link "Guidance":
+    - /url: /guidance
+  - link "File a Complaint":
+    - /url: /complaints/file
+  - link "Track a Complaint":
+    - /url: /track/complaint
+  - link "Help / Contact":
+    - /url: /help
+  - link "Help":
+    - /url: /help
+    - img
+    - text: Help
+  - button "Sign In":
+    - img
+    - text: Sign In
+  - button "Apply / Register"
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Sign in":
+          - /url: /login
+      - listitem:
+        - link "Reset password" [disabled]
+- img
+- heading "Password Updated" [level=3]
+- paragraph: Your password has been changed. Please sign in with your new password.
+- button "Sign In"
+FINAL original password signs in: False | temporary password refused: False
+Traceback (most recent call last):
+  File "/tmp/browser/t0206/finish.py", line 61, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/t0206/finish.py", line 38, in main
+    await expect(page.get_by_text("Password Updated")).to_be_visible()
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 14711, in to_be_visible
+    await self._impl_obj.to_be_visible(
+        timeout=to_milliseconds(timeout), visible=visible
+    )
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: strict mode violation: get_by_text("Password Updated") resolved to 2 elements:
+    1) <div class="" data-title="">Password updated successfully. Please sign in.</div> aka get_by_text("Password updated successfully")
+    2) <h3 class="text-2xl font-semibold leading-none tracking-tight">Password Updated</h3> aka get_by_role("heading", name="Password Updated")
+ 
+Call log:
+  - Expect "to_be_visible" get_by_text("Password Updated") with timeout 20000ms
+  - waiting for get_by_text("Password Updated")
+
