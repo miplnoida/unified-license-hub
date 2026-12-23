@@ -854,7 +854,7 @@ export default function ComplaintsList() {
                       <>
                         <TableRow key={c.id} className="align-top">
                           <TableCell>
-                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => toggleRow(c.id)}>
+                            <Button variant="ghost" size="icon" className="h-6 w-6" aria-label={expanded ? 'Hide details' : 'Show details'} aria-expanded={expanded} onClick={() => toggleRow(c.id)}>
                               {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                             </Button>
                           </TableCell>
@@ -923,7 +923,7 @@ export default function ComplaintsList() {
                           <TableCell className="text-right">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button>
+                                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Complaint actions"><MoreHorizontal className="h-4 w-4" /></Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => nav(`/complaints/${c.id}`)}>
@@ -976,14 +976,14 @@ export default function ComplaintsList() {
                 {[25, 50, 100].map(n => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Button variant="outline" size="icon" className="h-8 w-8" disabled={page <= 1}
+            <Button variant="outline" size="icon" className="h-8 w-8" aria-label="First page" disabled={page <= 1}
               onClick={() => updateUrl({ page: '1' })}><ChevronsLeft className="h-4 w-4" /></Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" disabled={page <= 1}
+            <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Previous page" disabled={page <= 1}
               onClick={() => updateUrl({ page: String(page - 1) })}><ChevronLeft className="h-4 w-4" /></Button>
             <span className="text-xs tabular-nums px-2">{page} / {totalPages}</span>
-            <Button variant="outline" size="icon" className="h-8 w-8" disabled={page >= totalPages}
+            <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Next page" disabled={page >= totalPages}
               onClick={() => updateUrl({ page: String(page + 1) })}><ChevronRight className="h-4 w-4" /></Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" disabled={page >= totalPages}
+            <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Last page" disabled={page >= totalPages}
               onClick={() => updateUrl({ page: String(totalPages) })}><ChevronsRight className="h-4 w-4" /></Button>
           </div>
         </div>

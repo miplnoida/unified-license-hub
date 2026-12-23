@@ -1,0 +1,7 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in system_administrator: http://localhost:8080/dashboard
+C1 ok: another administrator sees the completed job and its reason
+signed in read_only: http://localhost:8080/dashboard
+B read_only list 403 replay [403, '{"code":"42501","details":null,"hint":null,"message":"not_authorized_integration_retry"}'] run 403 kick 403 notify 403
+signed in licensee_primary_user: http://localhost:8080/dashboard
+B licensee_primary_user list 403 replay [403, '{"code":"42501","details":null,"hint":null,"message":"not_authorized_integration_retry"}'] run 403 kick 403 notify 403

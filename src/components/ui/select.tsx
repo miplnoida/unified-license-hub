@@ -13,9 +13,32 @@ const SelectValue = SelectPrimitive.Value;
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => {
+  // A dropdown must have a name for screen readers. When the caller gives none
+  // (aria-label, aria-labelledby or a <label for>), fall back to the label beside
+  // it, and failing that to the text it currently shows.
+  const localRef = React.useRef<HTMLButtonElement | null>(null);
+  const [fallbackName, setFallbackName] = React.useState<string | undefined>(undefined);
+  const named = !!(props["aria-label"] || props["aria-labelledby"]);
+  React.useEffect(() => {
+    const el = localRef.current;
+    if (!el || named) return;
+    if (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) { setFallbackName(undefined); return; }
+    const parent = el.parentElement;
+    const beside = parent && parent.querySelectorAll('[role="combobox"]').length === 1
+      ? parent.querySelector("label, [data-field-label]")?.textContent?.trim()
+      : undefined;
+    const next = beside || el.textContent?.trim() || "Choose an option";
+    setFallbackName((prev) => (prev === next ? prev : next));
+  });
+  return (
   <SelectPrimitive.Trigger
-    ref={ref}
+    ref={(node) => {
+      localRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) (ref as React.MutableRefObject<HTMLButtonElement | null>).current = node;
+    }}
+    aria-label={named ? props["aria-label"] : fallbackName}
     className={cn(
       "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
       className,
@@ -27,7 +50,8 @@ const SelectTrigger = React.forwardRef<
       <ChevronDown className="h-4 w-4 opacity-50" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
-));
+  );
+});
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 
 const SelectScrollUpButton = React.forwardRef<

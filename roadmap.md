@@ -4,7 +4,14 @@
 - [ ] Module 17 — 13 cases
 - [ ] Module 01 — T01-04-A/B/C, T01-05-A
 - [ ] T02-06-B, T15-03-B
-- [ ] Module 19 — business cases, then technical/release cases (17)
+- [x] Module 19 - 16 of 24 PASS (23 Dec; was 7). Workbook v19: 342 PASS of 369 (235 main, 107 isolated draft), 27 remaining. Changes 0288-0294; report OLRAS_Module_19_Test_Report_2026-12-23.pdf.
+  - [x] T19-01 My Work (take / pass on / reassign), T19-05 failed-job recovery, T19-07-B/C, T19-08-B
+  - [ ] T19-03-A/C not run: owner declined the live Fit & Proper switch-off; server-side package rule not built untested (DEF-E3-267, G04)
+  - [ ] T19-06 blocked: backup restore is an owner action in the same live project; no approved recovery targets
+  - [ ] T19-07-A partial: 18 of 20 screen openings within 3 s at 20 sessions; Dashboard and Conduct about 4 s once each (DEF-E3-264)
+  - [ ] T19-08-A partial / -C not run: release publish is the owner's action
+  - [ ] Observe the first scheduled Fit & Proper runs (monitoring 12:00 UTC, cycles 03:00 UTC) - DEF-E3-259
+  - [ ] Owner: 33 stopped licence set-up jobs remain; run again from Integration Manager if wanted
 - [ ] Consolidated report, defect register, build/test results. No merge, no publish.
 
 ## Latest draft refresh (2026-12-22)

@@ -14,7 +14,7 @@ import { ArrowUpRight, ListChecks } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDate } from '@/lib/presentation/format';
 import { humanize } from '@/lib/presentation/statusLabels';
 import { useSupervisoryWorkQueue, type SupervisoryWorkItem } from '@/hooks/useSupervisoryWork';
@@ -62,6 +62,7 @@ export function SupervisoryPriorityQueueWidget({ limit = 30 }: { limit?: number 
               <TabsTrigger key={f.key} value={f.key} className="px-2.5 text-xs">{f.label}</TabsTrigger>
             ))}
           </TabsList>
+          {FILTERS.map((f) => <TabsContent key={f.key} value={f.key} forceMount hidden />)}
         </Tabs>
       </CardHeader>
       <CardContent className="space-y-1">

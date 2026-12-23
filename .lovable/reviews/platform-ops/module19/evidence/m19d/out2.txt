@@ -1,0 +1,4 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc | {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.currencies TO anon;","message":"permission denied for table currencies"}
+signed in inspection_supervisor: http://localhost:8080/dashboard
+A5 ok: supervisor took the item back; it is under My work again

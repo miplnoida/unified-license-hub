@@ -1,0 +1,10 @@
+REVOKE EXECUTE ON FUNCTION public.notify_returns_due() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.notify_overdue_complaint_investigations() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.notify_prudential_remediation_due() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.notify_overdue_conduct_actions() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.notify_workflow_sla_events() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.notify_returns_due() TO service_role;
+GRANT EXECUTE ON FUNCTION public.notify_overdue_complaint_investigations() TO service_role;
+GRANT EXECUTE ON FUNCTION public.notify_prudential_remediation_due() TO service_role;
+GRANT EXECUTE ON FUNCTION public.notify_overdue_conduct_actions() TO service_role;
+GRANT EXECUTE ON FUNCTION public.notify_workflow_sla_events() TO service_role;

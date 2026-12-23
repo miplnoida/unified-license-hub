@@ -73,7 +73,7 @@ function TrafficLight({ row }: { row: Health }) {
       ? { dot: 'bg-destructive', label: 'Errors', cls: 'bg-destructive/10 text-destructive border-destructive/30' }
       : row.status === 'active'
         ? { dot: 'bg-success', label: 'Healthy', cls: 'bg-success/10 text-success border-success/30' }
-        : { dot: 'bg-warning', label: 'Untested', cls: 'bg-warning/10 text-warning border-warning/30' };
+        : { dot: 'bg-warning', label: 'Untested', cls: 'bg-warning/10 text-warning-foreground border-warning/30' };
   return (
     <Badge variant="outline" className={`gap-2 ${tone.cls}`}>
       <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
@@ -368,7 +368,7 @@ export default function IntegrationSettings() {
                                     <span className="ml-1">Test</span>
                                   </Button>
                                   <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Configure</Button>
-                                  <Button size="sm" variant="outline" onClick={() => setRotating(r)}>
+                                  <Button size="sm" variant="outline" aria-label="Rotate credentials" onClick={() => setRotating(r)}>
                                     <KeyRound className="h-3.5 w-3.5" />
                                   </Button>
                                   <Button size="sm" variant={r.enabled ? 'outline' : 'default'} onClick={() => setToggling(r)}>
@@ -449,7 +449,7 @@ export default function IntegrationSettings() {
                                 ? 'bg-success/10 text-success border-success/30'
                                 : l.status === 'failure'
                                   ? 'bg-destructive/10 text-destructive border-destructive/30'
-                                  : 'bg-warning/10 text-warning border-warning/30'}>
+                                  : 'bg-warning/10 text-warning-foreground border-warning/30'}>
                                 {l.status}{l.http_status ? ` · ${l.http_status}` : ''}
                               </Badge>
                             </TableCell>

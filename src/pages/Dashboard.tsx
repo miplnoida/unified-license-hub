@@ -10,7 +10,7 @@ import { ExecutiveSupervisoryDashboard } from '@/components/dashboard/ExecutiveS
 import { LicenseeDashboard } from '@/components/dashboard/LicenseeDashboard';
 import { ApplicantDashboard } from '@/components/dashboard/ApplicantDashboard';
 import { AdminOnlyDashboard } from '@/components/dashboard/AdminOnlyDashboard';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 /**
@@ -128,6 +128,8 @@ export default function Dashboard() {
               <TabsTrigger value="admin">Administration</TabsTrigger>
             )}
           </TabsList>
+          {/* Each tab names a panel; the panels are rendered below, so these keep the tab-to-panel link valid. */}
+          {availableViews.map((v) => <TabsContent key={v} value={v} forceMount hidden />)}
         </Tabs>
       )}
       {content}

@@ -2,12 +2,12 @@
  * ADM-INT-001 — Retry Queue / Dead Letter operational console.
  *
  * Read-only views come from the RLS-protected tables; every mutating action
- * goes through a SECURITY DEFINER RPC that re-checks `settings.edit`
+ * goes through a SECURITY DEFINER RPC that re-checks `settings.edit` or `integration_management.manage`
  * server-side, demands a justification and writes a compliance audit row.
  * Manual retries deliberately keep the original idempotency fingerprint, so a
  * retry can never create a second external record.
  */
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { csvSafeText } from '@/lib/csvSafe';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -27,7 +27,9 @@ import {
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
-import { PermissionGate } from '@/components/auth/PermissionGate';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
+import { integrationOperatorMessage } from '@/lib/integrationOperatorMessages';
+import { ProvisioningTasksPanel } from './ProvisioningTasksPanel';
 import { useToast } from '@/hooks/use-toast';
 import { Download, Loader2, RefreshCw, Play, Ban, CheckCircle2 } from 'lucide-react';
 
@@ -171,22 +173,20 @@ export function RetryQueuePanel() {
 
   const runWorker = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke('integration-retry-worker', {
-        body: {},
+      // Started through the logged operator command; the worker itself only
+      // accepts the schedule or the trusted backend.
+      const { data, error } = await (supabase.rpc as any)('integration_operator_run_worker', {
+        _worker: 'integration-retry-worker',
       });
       if (error) throw error;
       return data;
     },
     onSuccess: () => {
-      toast({ title: 'Worker run requested', description: 'Queue drain triggered.' });
+      toast({ title: 'Retry run started', description: 'Due items are being processed now. Refresh in a moment to see the result.' });
       refreshAll();
     },
     onError: (e: unknown) =>
-      toast({
-        title: 'Worker invocation failed',
-        description: e instanceof Error ? e.message : 'Unknown error',
-        variant: 'destructive',
-      }),
+      toast({ title: 'Retry run was not started', description: integrationOperatorMessage(e), variant: 'destructive' }),
   });
 
   function refreshAll() {
@@ -220,7 +220,7 @@ export function RetryQueuePanel() {
     onError: (e: unknown) =>
       toast({
         title: 'Action failed',
-        description: e instanceof Error ? e.message : 'Unknown error',
+        description: integrationOperatorMessage(e),
         variant: 'destructive',
       }),
   });
@@ -245,7 +245,7 @@ export function RetryQueuePanel() {
     onError: (e: unknown) =>
       toast({
         title: 'Batch retry failed',
-        description: e instanceof Error ? e.message : 'Unknown error',
+        description: integrationOperatorMessage(e),
         variant: 'destructive',
       }),
   });
@@ -333,14 +333,14 @@ export function RetryQueuePanel() {
             <Button variant="outline" size="sm" onClick={refreshAll}>
               <RefreshCw className="h-4 w-4 mr-2" />Refresh
             </Button>
-            <PermissionGate module="settings" action="edit">
+            <OperatorGate>
               <Button size="sm" onClick={() => runWorker.mutate()} disabled={runWorker.isPending}>
                 {runWorker.isPending
                   ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   : <Play className="h-4 w-4 mr-2" />}
                 Run worker now
               </Button>
-            </PermissionGate>
+            </OperatorGate>
           </div>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
@@ -414,7 +414,12 @@ export function RetryQueuePanel() {
         <TabsList>
           <TabsTrigger value="queue">Retry queue ({filteredQueue.length})</TabsTrigger>
           <TabsTrigger value="dlq">Dead letter ({filteredDlq.length})</TabsTrigger>
+          <TabsTrigger value="provisioning">Licence set-up jobs</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="provisioning" className="mt-4">
+          <ProvisioningTasksPanel />
+        </TabsContent>
 
         <TabsContent value="queue" className="mt-4">
           <Card>
@@ -431,7 +436,7 @@ export function RetryQueuePanel() {
                   <Download className="h-4 w-4 mr-2" />Export
                 </Button>
                 {selected.length > 0 && (
-                  <PermissionGate module="settings" action="edit">
+                  <OperatorGate>
                     <Button
                       size="sm"
                       onClick={() => setAction({
@@ -441,7 +446,7 @@ export function RetryQueuePanel() {
                     >
                       Retry selected ({selected.length})
                     </Button>
-                  </PermissionGate>
+                  </OperatorGate>
                 )}
               </div>
             </CardHeader>
@@ -510,7 +515,7 @@ export function RetryQueuePanel() {
                             <Button variant="ghost" size="sm" onClick={() => setDetail(r)}>
                               View
                             </Button>
-                            <PermissionGate module="settings" action="edit">
+                            <OperatorGate>
                               <>
                                 <Button
                                   variant="ghost" size="sm"
@@ -529,7 +534,7 @@ export function RetryQueuePanel() {
                                   <Ban className="h-4 w-4" />
                                 </Button>
                               </>
-                            </PermissionGate>
+                            </OperatorGate>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -608,7 +613,7 @@ export function RetryQueuePanel() {
                             <Button variant="ghost" size="sm" onClick={() => setDetail(r)}>
                               View
                             </Button>
-                            <PermissionGate module="settings" action="edit">
+                            <OperatorGate>
                               <>
                                 <Button
                                   variant="ghost" size="sm"
@@ -627,7 +632,7 @@ export function RetryQueuePanel() {
                                   <CheckCircle2 className="h-4 w-4" />
                                 </Button>
                               </>
-                            </PermissionGate>
+                            </OperatorGate>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -750,6 +755,14 @@ export function RetryQueuePanel() {
       </Dialog>
     </div>
   );
+}
+
+/** Operators: settings edit or integration manage — the same rule the server commands enforce. */
+function OperatorGate({ children }: { children: React.ReactNode }) {
+  const { hasPermission, isLoading } = useUserDynamicPermissions();
+  if (isLoading) return null;
+  if (!hasPermission('settings', 'edit') && !hasPermission('integration_management', 'manage')) return null;
+  return <>{children}</>;
 }
 
 function Field({ label, value }: { label: string; value: string | null }) {

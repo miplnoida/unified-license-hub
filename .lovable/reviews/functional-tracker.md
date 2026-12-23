@@ -1405,3 +1405,11 @@ Owner decisions built: independent publication authorisation for enforcement out
 - Not re-run: email copy of the stage warning (DEF-E3-232), no-owner fallback (DEF-E3-234), stored wording on in-app resend, licence-issued notice fix (DEF-E3-245).
 - Open: DEF-E3-241 provider confirmations, -242 routing officer names, -243 Await response right, -244 membership-only institution users (owner decision), -246, -247.
 - Totals: 333 PASS / 4 Partial / 2 Blocked / 30 Not tested of 369 (226 main, 107 isolated draft).
+
+## Module 19 run - 23 Dec 2026 (EV-E3-M19-R1)
+- T19-01-A Partial -> PASS, T19-01-B/C Not tested -> PASS: take / pass on / reassign from My Work, refusals, persistence and audit.
+- T19-05-A/B/C Not tested -> PASS: stopped licence set-up job re-run from the screen; refusals; logs readable. Provider-call replay not exercised (queue empty).
+- T19-07-A Not tested -> Partial (18 of 20 within 3 s at 20 sessions); T19-07-B/C -> PASS.
+- T19-08-A -> Partial (295 changes reconciled; no publish), T19-08-B -> PASS, T19-08-C Not tested.
+- T19-06-A/B/C -> Blocked (owner restore rehearsal and recovery targets). T19-03-A/C Not tested (owner declined live switch-off).
+- Fixed: DEF-E3-248 to -263 (two retest-pending: -254, -259); open: -264 to -269. Module 19: 16 PASS / 2 Partial / 3 Blocked / 3 Not tested. Master: 342 of 369.

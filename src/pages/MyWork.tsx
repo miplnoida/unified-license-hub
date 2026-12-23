@@ -6,7 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertCircle, ArrowRight, Inbox } from 'lucide-react';
+import { AlertCircle, ArrowRight, Inbox, UserPlus } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
+import { fetchProfileNames } from '@/lib/profileNames';
+import { AssignWorkDialog } from '@/components/work/AssignWorkDialog';
 import { formatDate } from '@/lib/datetime';
 import {
   WORK_SCOPES,
@@ -63,6 +67,27 @@ export default function MyWork() {
   });
 
   const items = data?.items ?? [];
+  const { user } = useAuth();
+  const currentUserId = user?.id ?? null;
+  const [assignTarget, setAssignTarget] = useState<SupervisoryWorkItem | null>(null);
+  const ownerIds = useMemo(
+    () => Array.from(new Set(items.map((i) => i.effective_owner_id).filter(Boolean) as string[])).sort(),
+    [items],
+  );
+  const { data: ownerNames } = useQuery({
+    queryKey: ['my-work-owner-names', ownerIds],
+    enabled: ownerIds.length > 0,
+    staleTime: 300_000,
+    queryFn: async () => {
+      const { data: rows, error: nameError } = await fetchProfileNames(ownerIds);
+      if (nameError) throw new Error(nameError.message);
+      return new Map(rows.map((r) => [r.id, r.full_name || r.email || 'Staff member']));
+    },
+  });
+  const ownerLabel = (item: SupervisoryWorkItem) =>
+    !item.effective_owner_id
+      ? (item.effective_team_id ? 'Team' : 'Unassigned')
+      : item.effective_owner_id === currentUserId ? 'Me' : ownerNames?.get(item.effective_owner_id) ?? 'Staff member';
   const counts = data?.counts ?? {};
 
   const workTypeOptions = useMemo(() => {
@@ -131,7 +156,7 @@ export default function MyWork() {
       {error && (
         <Card>
           <CardContent className="flex items-center gap-2 py-4 text-sm text-destructive">
-            <AlertCircle className="h-4 w-4" /> {String((error as Error).message)}
+            <AlertCircle className="h-4 w-4" /> {'The work list could not be loaded. Refresh the page; if it continues, your role may not include supervisory work.'}
           </CardContent>
         </Card>
       )}
@@ -142,6 +167,11 @@ export default function MyWork() {
             <CardTitle className="text-sm font-semibold">
               {WORK_SCOPE_LABELS[scope]} — {items.length} item{items.length === 1 ? '' : 's'}
             </CardTitle>
+            {domain === 'all' && workType === 'all' && (counts[scope] ?? 0) > items.length && (
+              <p className="text-xs text-muted-foreground">
+                Showing the {items.length} most urgent of {counts[scope]}. Use the domain filter to narrow the list.
+              </p>
+            )}
           </CardHeader>
           <CardContent className="pt-0">
             {items.length === 0 ? (
@@ -163,7 +193,8 @@ export default function MyWork() {
                       <TableHead className="whitespace-nowrap">State</TableHead>
                       <TableHead className="whitespace-nowrap">Priority</TableHead>
                       <TableHead className="whitespace-nowrap">Due</TableHead>
-                      <TableHead className="w-16" />
+                      <TableHead className="whitespace-nowrap">Owner</TableHead>
+                      <TableHead className="w-28" />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -212,7 +243,12 @@ export default function MyWork() {
                             '—'
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="whitespace-nowrap text-sm">{ownerLabel(item)}</TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <Button size="sm" variant="ghost" aria-label="Assign item" data-rbac="supervisory_spine.assign"
+                            onClick={() => setAssignTarget(item)}>
+                            <UserPlus className="h-4 w-4" />
+                          </Button>
                           <Button asChild size="sm" variant="ghost">
                             <Link to={item.route} aria-label="Open item">
                               <ArrowRight className="h-4 w-4" />
@@ -228,6 +264,7 @@ export default function MyWork() {
           </CardContent>
         </Card>
       )}
+      <AssignWorkDialog item={assignTarget} currentUserId={currentUserId} onClose={() => setAssignTarget(null)} />
     </div>
   );
 }

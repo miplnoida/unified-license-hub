@@ -507,6 +507,7 @@ export function Sidebar() {
             setTimeout(() => window.dispatchEvent(new Event('sidebar-toggle')), 0);
           }}
           className="h-8 w-8 text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
         >
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </Button>

@@ -30325,6 +30325,10 @@ export type Database = {
           max_attempts: number
           next_attempt_at: string
           payload: NonNullable<Json>
+          replay_count: number
+          replay_note: string | null
+          replayed_at: string | null
+          replayed_by: string | null
           status: string
           succeeded_at: string | null
           task_key: string
@@ -30344,6 +30348,10 @@ export type Database = {
           max_attempts?: number
           next_attempt_at?: string
           payload?: NonNullable<Json>
+          replay_count?: number
+          replay_note?: string | null
+          replayed_at?: string | null
+          replayed_by?: string | null
           status?: string
           succeeded_at?: string | null
           task_key: string
@@ -30362,6 +30370,10 @@ export type Database = {
           max_attempts?: number
           next_attempt_at?: string
           payload?: NonNullable<Json>
+          replay_count?: number
+          replay_note?: string | null
+          replayed_at?: string | null
+          replayed_by?: string | null
           status?: string
           succeeded_at?: string | null
           task_key?: string
@@ -68432,6 +68444,10 @@ export type Database = {
           type: string
         }[]
       }
+      integration_operator_run_worker: {
+        Args: { _worker: string }
+        Returns: Json
+      }
       integration_record_fallback: {
         Args: {
           _actor_id?: string
@@ -69035,6 +69051,10 @@ export type Database = {
           max_attempts: number
           next_attempt_at: string
           payload: NonNullable<Json>
+          replay_count: number
+          replay_note: string | null
+          replayed_at: string | null
+          replayed_by: string | null
           status: string
           succeeded_at: string | null
           task_key: string
@@ -69054,6 +69074,30 @@ export type Database = {
       licensing_provisioning_enqueue: {
         Args: { _application_id: string }
         Returns: Json
+      }
+      licensing_provisioning_replay: {
+        Args: { _id: string; _justification: string }
+        Returns: Json
+      }
+      licensing_provisioning_task_list: {
+        Args: { _status?: string }
+        Returns: {
+          application_id: string
+          application_number: string
+          attempts: number
+          created_at: string
+          id: string
+          last_attempt_at: string
+          last_error: string
+          max_attempts: number
+          next_attempt_at: string
+          replay_count: number
+          replay_note: string
+          replayed_at: string
+          status: string
+          succeeded_at: string
+          task_key: string
+        }[]
       }
       link_complaint_licensee: {
         Args: { _complaint_id: string; _licensee_id: string }
@@ -71489,6 +71533,10 @@ export type Database = {
       prudential_risk_of_record_publish: {
         Args: { _assessment_id: string }
         Returns: string
+      }
+      prudential_scope_entity_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       prudential_sector_risk: {
         Args: { _lookback_days?: number }
@@ -76704,6 +76752,15 @@ export type Database = {
           _assigned_team?: string
           _assigned_to?: string
           _note?: string
+          _work_key: string
+        }
+        Returns: Json
+      }
+      supervisory_work_item_assign_apply: {
+        Args: {
+          _assigned_team: string
+          _assigned_to: string
+          _note: string
           _work_key: string
         }
         Returns: Json

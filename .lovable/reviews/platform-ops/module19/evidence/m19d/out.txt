@@ -1,0 +1,110 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc | {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.currencies TO anon;","message":"permission denied for table currencies"}
+signed in prudential_analyst: http://localhost:8080/dashboard
+C1 ok: after sign-in and reload the analyst owns the item: Cert P10 Onsite Examination 95945283 | EXM-2026-00001 | 	Examination stage decisionDecision	Meridian Commercial Bank Limited	PRUDENTIAL	Awaiting Decision	HIGH	2025-12-31	Me	
+C2 ok: the item opens its examination record
+signed in auditor: http://localhost:8080/dashboard
+auditor sees 244 items; unassigned non-AML: 33
+B auditor take (api): [403, '{"code":"42501","details":null,"hint":null,"message":"not_authorized: you can pass on your own work; taking or assigning other work needs a supervisory right"}']
+B ok: auditor refused on screen in plain words
+signed in read_only: http://localhost:8080/dashboard
+B read_only [500, '{"code":"P0002","details":null,"hint":null,"message":"not_found: this work item is not open or is outside your access"}']
+signed in licensee_primary_user: http://localhost:8080/dashboard
+B licensee_primary_user [403, '{"code":"42501","details":null,"hint":null,"message":"not_authorized: assigning supervisory work is restricted to internal staff"}']
+HTTP 401 /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc | {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.currencies TO anon;","message":"permission denied for table currencies"}
+signed in inspection_supervisor: http://localhost:8080/dashboard
+FAILED at http://localhost:8080/my-work
+CY. AML-CLOSE-06. Journey A 1791242222154 SUP-AML_CFT-2026-01035 Assessment approval Decision Virtual Asset Business Demo Licensee (SAINT-LUCIA-FSRA-DEMO) AML_CFT Awaiting Decision MEDIUM — Certification - AML/CFT Supervision Officer Assign item Open item":
+        - cell "TEST ONLY — TECHNICAL CERTIFICATION — NOT FSRA REGULATORY POLICY. AML-CLOSE-06. Journey A 1791242222154 SUP-AML_CFT-2026-01035"
+        - cell "Assessment approval Decision"
+        - cell "Virtual Asset Business Demo Licensee (SAINT-LUCIA-FSRA-DEMO)":
+          - link "Virtual Asset Business Demo Licensee (SAINT-LUCIA-FSRA-DEMO)":
+            - /url: /entities/9ca17098-001b-2d98-fe0f-b79021972020
+        - cell "AML_CFT"
+        - cell "Awaiting Decision"
+        - cell "MEDIUM"
+        - cell "—"
+        - cell "Certification - AML/CFT Supervision Officer"
+        - cell "Assign item Open item":
+          - button "Assign item":
+            - img
+          - link "Open item":
+            - /url: /supervision/aml/assessments/56c13537-4dff-446b-8a00-fe3da677941e
+            - img
+      - row "AML/CFT transaction monitoring and suspicious transaction reporting weakness SA-2026-00154 Attention disposition Marigot International Bank Ltd (SAINT-LUCIA-FSRA-DEMO) AML_CFT In Progress MEDIUM — Certification - AML/CFT Supervision Officer Assign item Open item":
+        - cell "AML/CFT transaction monitoring and suspicious transaction reporting weakness SA-2026-00154"
+        - cell "Attention disposition"
+        - cell "Marigot International Bank Ltd (SAINT-LUCIA-FSRA-DEMO)":
+          - link "Marigot International Bank Ltd (SAINT-LUCIA-FSRA-DEMO)":
+            - /url: /entities/5c1a0005-0000-4000-8000-000000000005
+        - cell "AML_CFT"
+        - cell "In Progress"
+        - cell "MEDIUM"
+        - cell "—"
+        - cell "Certification - AML/CFT Supervision Officer"
+        - cell "Assign item Open item":
+          - button "Assign item":
+            - img
+          - link "Open item":
+            - /url: /conduct/attention/cb545e5c-ceed-44f3-bb5f-303b4b8d752f
+            - img
+      - row "Targeted AML/CFT examination SI-2026-00124 Intervention delivery Marigot International Bank Ltd (SAINT-LUCIA-FSRA-DEMO) AML_CFT In Progress MEDIUM — Certification - AML/CFT Supervision Officer Assign item Open item":
+        - cell "Targeted AML/CFT examination SI-2026-00124"
+        - cell "Intervention delivery"
+        - cell "Marigot International Bank Ltd (SAINT-LUCIA-FSRA-DEMO)":
+          - link "Marigot International Bank Ltd (SAINT-LUCIA-FSRA-DEMO)":
+            - /url: /entities/5c1a0005-0000-4000-8000-000000000005
+        - cell "AML_CFT"
+        - cell "In Progress"
+        - cell "MEDIUM"
+        - cell "—"
+        - cell "Certification - AML/CFT Supervision Officer"
+        - cell "Assign item Open item":
+          - button "Assign item":
+            - img
+          - link "Open item":
+            - /url: /conduct/interventions/622f8d40-ba64-42b5-b76c-a1ec4a79e328
+            - img
+Traceback (most recent call last):
+  File "/tmp/browser/m19d/check.py", line 102, in <module>
+    asyncio.run(run(main))
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/z7r6bx6w7qkgwpm5n3hf9dbhj79qkglq-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/lib/h.py", line 33, in run
+    try: await fn(b)
+         ^^^^^^^^^^^
+  File "/tmp/browser/m19d/check.py", line 94, in main
+    r=await row(page,"All work"); await r.get_by_role("button",name="Assign item").click()
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 11018, in click
+    await self._impl_obj.click(
+    ...<11 lines>...
+    )
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_locator.py", line 174, in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/lovable_playwright_defaults.py", line 1141, in action
+    return await original(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 598, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/nix/store/k7zl87kj538w0ibb2c4wwdanqnjjrbqb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+Call log:
+  - waiting for get_by_role("row").filter(has_text="Cert P10 Onsite Examination 95945283").get_by_role("button", name="Assign item")
+
