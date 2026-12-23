@@ -18,7 +18,7 @@
 - Executive default return widgets adapt to the canonical workflow-state source and server overdue flag without rewriting historical report definitions; empty denominators and query failures are unavailable, not zero — so current filing KPIs never silently report legacy-only coverage.
 - Legacy examination type aliases are supported only by read filters and labels; creation retains canonical engagement values — so history stays discoverable.
 - Registration upload verification is independently restored from fresh server OTP records; submission OTP placement and historical form markers never authorize capability issuance.
-- Pending file uploads atomically enqueue deduplicated worker scan jobs; scanner failures remain unreleased and retryable, never reported as completed.
+- Pending file uploads atomically enqueue deduplicated check jobs; failures stay unreleased and retryable, never reported as passed; the file store refuses them too.
 - Detection and management-assurance discoverability mirrors the existing cross-domain supervisory route predicate; menu metadata never grants record access.
 - Past-grace renewal is a narrow draft-command exception requiring resolved licence ownership/membership, applicable catalogued renewal service and permitted licence status; ordinary post-licence entitlement remains unchanged.
 - Report letterheads (PDF, Excel, preview, Board Pack) read the logo and authority name only from Settings → Branding via `reportBranding.ts`/`ReportLetterhead`; legacy `compliance_returns` definitions are remapped to `return_filings` at read time without rewriting stored rows — so history stays intact.

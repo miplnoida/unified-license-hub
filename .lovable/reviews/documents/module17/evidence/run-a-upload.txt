@@ -1,0 +1,5 @@
+1 ok: valid PDF added; toast: DOC-2026-000368 added
+2 ok: file check passed: DOC-2026-000368 clean built-in-content-check | filing: applied | entity set: True
+3 ok: renamed program refused on screen: Invalid file format. Please upload a PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX or PDF file.
+4 ok: PDF with script held back: DOC-2026-000369 suspicious True The PDF contains a script or launch action.
+5 ok: register row: DOC-2026-000368 Audited financial statements 2025 audited-financial-statements-2025.pdf · 1.4 KB · version 1 Returns audited_financial_statements Soufriere Credit Services Ltd Regulated entity Entity 

@@ -58,6 +58,12 @@ const dateText = (row: Row | null | undefined, key: string) => {
   return v ? formatDateTime(v) : '—';
 };
 
+const dateOnlyText = (row: Row | null | undefined, key: string) => {
+  const v = s(row, key);
+  return v ? formatDateOnly(v) : '—';
+};
+const PROVIDER_LABEL: Record<string, string> = { 'built-in-content-check': 'the built-in content check' };
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
@@ -381,13 +387,13 @@ export default function DocumentDetail() {
                 {currentVersion ? ` · version ${s(currentVersion, 'version')}` : ''}
               </div>
             </Field>
-            <Field label="Document date">{dateText(doc, 'document_date')}</Field>
-            <Field label="Expires on">{dateText(doc, 'expiry_date')}</Field>
-            <Field label="Effective from">{dateText(doc, 'effective_from')}</Field>
-            <Field label="Effective until">{dateText(doc, 'effective_until')}</Field>
+            <Field label="Document date">{dateOnlyText(doc, 'document_date')}</Field>
+            <Field label="Expires on">{dateOnlyText(doc, 'expiry_date')}</Field>
+            <Field label="Effective from">{dateOnlyText(doc, 'effective_from')}</Field>
+            <Field label="Effective until">{dateOnlyText(doc, 'effective_until')}</Field>
             <Field label="Reporting period">
               {s(doc, 'reporting_period_start') || s(doc, 'reporting_period_end')
-                ? `${dateText(doc, 'reporting_period_start')} – ${dateText(doc, 'reporting_period_end')}`
+                ? `${dateOnlyText(doc, 'reporting_period_start')} – ${dateOnlyText(doc, 'reporting_period_end')}`
                 : '—'}
             </Field>
             <Field label="Created">{dateText(doc, 'created_at')}</Field>
@@ -410,7 +416,7 @@ export default function DocumentDetail() {
                 <DmsBadge presented={presentScan(scanStatus)} />
                 <p className="text-[11px] text-muted-foreground">
                   {fileReleased ? 'Released for use' : 'Not released for use'}
-                  {s(currentFile, 'scan_provider') ? ` · checked by ${s(currentFile, 'scan_provider')}` : ''}
+                  {s(currentFile, 'scan_provider') ? ` · checked by ${PROVIDER_LABEL[s(currentFile, 'scan_provider')!] ?? s(currentFile, 'scan_provider')}` : ''}
                   {s(currentFile, 'scanned_at') ? ` · ${dateText(currentFile, 'scanned_at')}` : ''}
                 </p>
               </div>

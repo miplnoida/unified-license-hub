@@ -2171,6 +2171,34 @@
       "when": 1798017977230,
       "tag": "0309_m17_activity_trail_accepts_records_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 310,
+      "version": "7",
+      "when": 1798018322870,
+      "tag": "0310_m17_document_rows_follow_source_right",
+      "breakpoints": true
+    },
+    {
+      "idx": 311,
+      "version": "7",
+      "when": 1798018635013,
+      "tag": "0311_m17_holds_and_trail_are_regulator_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 312,
+      "version": "7",
+      "when": 1798018717915,
+      "tag": "0312_m17_registered_files_cannot_be_removed",
+      "breakpoints": true
+    },
+    {
+      "idx": 313,
+      "version": "7",
+      "when": 1798018898480,
+      "tag": "0313_m17_unreleased_files_closed_at_the_file_store",
+      "breakpoints": true
     }
   ]
 }

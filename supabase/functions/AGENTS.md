@@ -43,3 +43,6 @@
 - A scheduled function that staff may also run by hand checks `requireWorkerInvocationAsync(req, "<name>")` first and falls back to `requireUserPermission` (see `fp-monitoring-sweep`) - a user-only gate makes every scheduled start fail silently.
 
 - A scheduled function that belongs to a switchable module calls `packageJobRefusal("<job key>")` (`_shared/packageGate.ts`) right after its caller check and returns its answer; an unreadable answer counts as switched off - so a module's jobs stop with the module.
+
+- `file-scan-worker` accepts only the scheduler/trusted-server call, claims one check at a time (`file_scan_claim_jobs`) inside a 40-second budget, and records every outcome through `runScanJob` — a storage or checker failure is `scan_error` plus a retryable job, never `clean`; keep `fileInspection.ts` and `fileScanJob.ts` free of Deno APIs so their tests keep running.
+- File checks: an upload wakes `file-scan-worker` (hourly safety run only, no polling); the verdict comes from `_shared/fileInspection.ts`, the built-in content check chosen in `file_scan_settings` — it is never described as antivirus on any screen.

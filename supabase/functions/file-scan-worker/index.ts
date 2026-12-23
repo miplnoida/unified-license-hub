@@ -6,6 +6,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireWorkerInvocationAsync } from '../_shared/workerAuth.ts';
 import { BUILT_IN_PROVIDER, inspectFile, sha256Hex, type InspectionResult } from '../_shared/fileInspection.ts';
+import { runScanJob } from '../_shared/fileScanJob.ts';
 
 const JOB = 'file-scan-worker';
 const json = (body: unknown, status = 200) =>
@@ -62,58 +63,12 @@ Deno.serve(async (req) => {
     if (claimError) return json({ error: 'Could not read the waiting file checks.', processed: results.length }, 500);
     const job = ((jobs ?? []) as Array<{ id: string; file_upload_id: string }>)[0];
     if (!job) break;
-    let failure: string | null = null;
-    try {
-      const { data: row } = await admin.from('file_uploads')
-        .select('id, file_path, bucket_name, file_name, mime_type, scan_status')
-        .eq('id', job.file_upload_id).maybeSingle();
-      if (!row) {
-        // The upload record no longer exists: nothing to release, nothing to retry.
-        await admin.rpc('file_scan_finish_job', { _job_id: job.id, _ok: true, _error: 'upload record no longer exists' });
-        results.push({ job: job.id, outcome: 'gone' });
-        continue;
-      }
-      if (row.scan_status !== 'pending_scan' && row.scan_status !== 'scanning' && row.scan_status !== 'scan_error') {
-        await admin.rpc('file_scan_finish_job', { _job_id: job.id, _ok: true, _error: null });
-        results.push({ job: job.id, outcome: 'already decided' });
-        continue;
-      }
-
-      await admin.rpc('file_upload_record_scan', {
-        _file_upload_id: row.id, _verdict: 'scanning', _provider: providerName, _detail: null,
-      });
-
-      // A storage read that fails is tried three times before the check is recorded as failed.
-      let bytes: Uint8Array | null = null;
-      for (let attempt = 1; attempt <= 3 && !bytes; attempt++) {
-        const { data: blob, error: downloadError } = await admin.storage
-          .from(row.bucket_name || 'secure-documents').download(row.file_path);
-        if (!downloadError && blob) bytes = new Uint8Array(await blob.arrayBuffer());
-        else if (attempt < 3) await new Promise((r) => setTimeout(r, 1500 * attempt));
-      }
-      if (!bytes) throw new Error('The stored file could not be read.');
-
-      const result = mode === 'external'
-        ? await externalVerdict(bytes, row.mime_type ?? '', row.file_name ?? 'upload')
-        : inspectFile(bytes, row.mime_type, row.file_name);
-
-      if (result.verdict === 'scan_error') throw new Error(result.detail || 'The file could not be checked.');
-
-      const hash = await sha256Hex(bytes);
-      const { error: verdictError } = await admin.rpc('file_upload_record_scan', {
-        _file_upload_id: row.id, _verdict: result.verdict, _provider: providerName,
-        _detail: `${result.detail} [sha256:${hash}]`.slice(0, 500),
-      });
-      if (verdictError) throw new Error('The verdict could not be saved.');
-      results.push({ job: job.id, outcome: result.verdict });
-    } catch (err) {
-      failure = (err instanceof Error ? err.message : 'The file could not be checked.').slice(0, 400);
-      await admin.rpc('file_upload_record_scan', {
-        _file_upload_id: job.file_upload_id, _verdict: 'scan_error', _provider: providerName, _detail: failure,
-      });
-      results.push({ job: job.id, outcome: 'error' });
-    }
-    await admin.rpc('file_scan_finish_job', { _job_id: job.id, _ok: failure === null, _error: failure });
+    const done = await runScanJob(admin, job, {
+      providerName,
+      inspect: (bytes, mime, name) => mode === 'external' ? externalVerdict(bytes, mime, name) : inspectFile(bytes, mime, name),
+      hash: sha256Hex,
+    });
+    results.push({ job: done.job, outcome: done.outcome });
   }
 
   return json({ mode, processed: results.length, results });

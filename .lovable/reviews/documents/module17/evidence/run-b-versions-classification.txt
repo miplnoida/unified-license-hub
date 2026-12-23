@@ -1,0 +1,24 @@
+6 ok: maker downloads v1: audited-financial-statements-2025.pdf identical to the uploaded file: True
+7 ok: held-back file - no Download button; direct request: 400 {"code":"P0001","details":null,"hint":null,"message":"scan_not_clean"}
+   file store direct: 400 {"statusCode":"404","error":"not_found","message":"Object not found","code":"NoS
+9 ok: versions: [(2, 'current', 'clean', '69b309cf1d29', '69b309cf1d29'), (1, 'superseded', 'clean', '504cf74f1c95', '504cf74f1c95')]
+10 ok: after reload both versions download; v1 unchanged: True v2 is the revised file: True
+11 ok: sensitivity changed to Regulator internal
+12 ok: maker is not offered the retention policy; direct request: 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_manage_retention"}
+13 ok: linked records: [('entity', 'Soufriere Credit Services Ltd', 'attached_to'), ('entity', None, 'belongs_to'), ('licence', 'LIC-2026-000173', 'attached_to')]
+14 direct rewrite of v1 fingerprint: 403 {"code":"42501","details":null,"hint":null,"message":"document_version_immutable: the file, fingerprint and nu
+   direct delete of v1: 200 []
+   direct change of retain-until: 403 {"code":"42501","details":null,"hint":null,"message":"document_governed_field: holds, retention, disposal and 
+   direct legal hold flag: 403 {"code":"42501","details":null,"hint":null,"message":"document_governed_field: holds, retention, disposal and 
+   direct hold row: 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON
+   maker dms_verify -> 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_verify"}
+   maker dms_place_hold -> 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_manage_hold"}
+   maker dms_archive -> 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_archive"}
+   maker dms_soft_delete -> 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_delete"}
+   maker dms_disposal_propose -> 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_manage_retention"}
+   maker file_upload_request_recheck -> 403 {"code":"42501","details":null,"hint":null,"message":"forbidden_action_recheck"}
+   maker file_upload_record_scan -> 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: scan verdicts are recorded by 
+   maker file_scan_mode_set -> 403 {"code":"42501","details":null,"hint":null,"message":"not_authorized: only a Super Administrator cha
+   maker dms_classify -> 400 {"code":"P0001","details":null,"hint":null,"message":"invalid_document_category"}
+14 ok: nothing changed after the refused attempts
+15: checker opens the regulator-internal document: refused (no internal-view right)

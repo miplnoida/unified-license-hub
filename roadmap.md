@@ -632,13 +632,14 @@ Owner decisions: finding issue needs independent approval; corrective-action ver
 - [x] Final targeted check: publication authorisation verified on screen (DEF-E3-223 cross-regulator gap fixed, change 0280); T15-08-A PASS with XCD in this draft only
 - [x] T15-03-B on screen — waits on a test complaint at outcome review (needs its earlier journey steps)
 
-## Module 17 — Documents & evidence platform (2026-12-23, in progress)
-Owner decision 09:03 UTC: files are checked by a built-in content check (type matches content; no program, macro or script) — not a full antivirus. Save to memory.
-Owner decisions 09:03 UTC: Document Register stays with administrators only (no standard role gets document rights; QA roles for testing only); approved disposal hides the document and keeps the file, restorable.
-- [ ] File checking: built-in content check worker on a schedule, retry of failed checks, fail closed (T17-01, T17-05)
-- [ ] Run the check over the 235 waiting files (approved)
-- [ ] Access: register search/detail need document view right and institution scope; direct table writes closed (T17-03, DEF-E3-45, -52)
-- [ ] Versions and classification: replace, hash kept, linking (T17-02)
-- [ ] Retention, legal hold, approved disposal: commands and screen controls (T17-04)
-- [ ] QA personas for records administration; browser runs; negative checks
-- [ ] Tests, build, rollback notes, AGENTS rules, workbook v22, tracker, Module 17 report
+## Module 17 — Documents & evidence platform (2026-12-23)
+Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Register stays with administrators only (DEF-E3-45 closed by decision); approved disposal hides the document and keeps the file.
+- [x] File check: built-in content check started on upload, hourly safety run, retry by an authorised person, fail closed (DEF-E3-53 / G05 fixed); 246 waiting files checked — all passed, none held back
+- [x] Access: register and detail follow institution scope and sensitivity; direct record reads follow the source right; holds/trail staff-only (DEF-E3-52 fixed)
+- [x] Versions, fingerprints, classification, linking; stored versions cannot be rewritten or removed
+- [x] Retention dates, legal hold, two-person disposal, reversal; file store refuses held-back, unchecked and disposed files
+- [x] Outage rehearsal (external service unavailable) and recovery; storage outage by automated test only
+- [x] Database changes 0303–0313; function file-scan-worker; rollback notes `.lovable/reviews/documents/module17/rollback-notes.md`
+- [x] Temporary QA role grants removed (four accounts)
+- [ ] Workbook v22, tracker, Module 17 report
+- [ ] Open: applicant-side upload screen not re-run; no independent review; registration files read through `registration-file-access` not checked against the file check; any internal staff can read file check metadata of all uploads (Low); no screen to switch the checking mode (Super Administrator command only)

@@ -1,0 +1,70 @@
+c1: lease-agreement-2019.pdf -> DOC-2026-000370 clean | Type matches content; no script, launch action or attachment found.
+c1: board-resolution.docx -> DOC-2026-000371 clean | Type matches content; no macro, program or script found.
+c1: client-account-reconciliation.xlsx -> DOC-2026-000372 clean | Type matches content; no macro, program or script found.
+c1: office-photo.png -> DOC-2026-000373 clean | Type matches content; no script found.
+c1 ok: lease document date 2019-01-10 -> retention: regulatory_7y 2019-01-10 until 2026-01-10
+   statements retention until: 2033-12-23
+c2: records officer finds it in the register: DOC-2026-000370 Lease agreement 14 Bridge Street lease-agreement-2019.pdf · 1.4 KB · version 1 Other general_document Soufriere Credit Services Ltd Regulated en
+   on hold: dms_archive -> 400 {"code":"P0001","details":null,"hint":null,"message":"document_on_legal_hold"}
+   on hold: dms_disposal_propose -> 400 {"code":"P0001","details":null,"hint":null,"message":"document_on_legal_hold"}
+   on hold: dms_classify -> 400 {"code":"P0001","details":null,"hint":null,"message":"document_on_legal_hold"}
+c2 ok: after reload hold persists: on_hold [('active', 'SLUHCV2026/0412')] | trail: ['downloaded', 'hold_placed', 'metadata_updated']
+c3: approver delete on hold: 400 {"code":"P0001","details":null,"hint":null,"message":"document_on_legal_hold"}
+   approver direct row delete: 200 []
+c3: uploader deletes stored file on hold: 200 []
+   uploader marks version deleted on hold: 403 {"code":"42501","details":null,"hint":null,"message":"document_on_legal_hold"}
+   uploader marks document deleted on hold: 403 {"code":"42501","details":null,"hint":null,"message":"document_on_legal_hold"}
+   uploader direct row delete on hold: 403 {"code":"42501","details":null,"hint":null,"message":"document_on_legal_hold"}
+c3 ok: file still there and identical after the attempts: True
+c4 ok: hold released; disposal can now be proposed
+   proposer decides own request: 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_delete"}
+   second proposal: 400 {"code":"P0001","details":null,"hint":null,"message":"disposal_already_pending"}
+c4 ok: hold during proposal -> [('cancelled', 'Cancelled: a legal hold was placed on the document.')] active
+   decide cancelled request: 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_delete"}
+c4b ok: document whose retention has not ended: button disabled; direct request: 400 {"code":"P0001","details":null,"hint":null,"message":"retention_period_not_ended"}
+c4b: lease requests now: ['pending', 'cancelled'] pending_disposal
+c5 ok: second person approved; the document is now closed to the approver too
+c6: uploader after disposal: row visible: 0 | open: 400 {"code":"P0001","details":null,"hint":null,"message":"forbid
+c6: records officer download of disposed: 400 {"code":"P0001","details":null,"hint":null,"message":"document_disposed"}
+   file store direct: 400 {"statusCode":"404","error":"not_found","message":"Object not found","code":"NoS
+   records officer reverse: 400 {"code":"P0001","details":null,"hint":null,"message":"forbidden_action_delete"}
+c6: record kept: disposed | requests: ['approved', 'cancelled'] | trail: ['disposed', 'disposal_proposed', 'hold_released', 'hold_placed', 'disposal_proposed', 'hold_released']
+c6 ok: gone from the ordinary register; listed only with 'Include archived and deleted'
+c6: Super Administrator file store direct while disposed: 400 {"statusCode":"404","error":"not_found","message":"Object no
+c6 ok: disposal reversed on screen; kept file identical to the original: True
+   state: active available | trail: ['downloaded', 'disposal_reversed', 'disposed', 'disposal_proposed']
+c7 ok: officer with document rights but outside the institution's scope finds none of its documents in the register
+c7 out-of-scope officer: {'open': (400, '{"code":"P0001","details":null,"hint":nu'), 'row': (200, '[]'), 'versions': (200, '[]'), 'holds': (200, '[]'), 'download': (400, 'den"}'), 'file': (400, '{"statusCode":"404","error":"not_found","mess'), 'search': 0}
+c7 ok: Read Only role: Document Register refused
+c7 read-only officer (in scope, no document rights): {'open': (200, '{"type": {"id": "038a4217-b62d-4e2e-999a'), 'row': (200, '[{"id":"00afc75f-e47'), 'versions': (200, '[{"id":"b2ed0819-a35'), 'holds': (200, '[{"id":"bda365d2-0b4'), 'download': (400, 'den_action_download"}'), 'file': (400, '{"statusCode":"404","error":"not_found","mess'), 'search': 1}
+c7 reporting officer (no scope, no rights): {'open': (400, '{"code":"P0001","details":null,"hint":nu'), 'row': (200, '[]'), 'versions': (200, '[]'), 'holds': (200, '[]'), 'download': (400, 'den"}'), 'file': (400, '{"statusCode":"404","error":"not_found","mess'), 'search': 0}
+c7 institution's own Primary User: {'open': (200, '{"type": {"id": "038a4217-b62d-4e2e-999a'), 'row': (200, '[{"id":"00afc75f-e47'), 'versions': (200, '[]'), 'holds': (200, '[{"id":"bda365d2-0b4'), 'download': (400, 'den_action_download"}'), 'file': (400, '{"statusCode":"404","error":"not_found","mess'), 'search': 1}
+c7: institution user sees 5 documents; institutions: {'911010eb-9221-4d60-98de-7ea697d8b108'} | any internal-only: False
+   regulator-internal document of own institution: 400 {"code":"P0001","details":null,"hint":null,"message":"forbid
+   direct rows by institution: {'911010eb-9221-4d60-98de-7ea697d8b108'}
+   institution user dms_place_hold -> 400 den_action_manage_hold"}
+   institution user dms_disposal_propose -> 400 den_action_manage_retention"}
+   institution user dms_soft_delete -> 400 den_action_delete"}
+c7 ok: institution user cannot open the Document Register: http://localhost:8080/documents/registry
+c7 signed out: [401, 200, '[]', 200]
+c8 ok: Super Administrator cannot decide their own proposal: 400 {"code":"P0001","details":null,"hint":null,"message":"disposal_needs_second_person"}
+c8 ok: second person rejected: active ['rejected', 'approved', 'cancelled']
+c8 ok: checker verified and accepted: verified accepted accepted
+   delete accepted evidence: 400 {"code":"P0001","details":null,"hint":null,"message":"accepted_evidence_cannot_be_deleted"}
+c8: uploader deletes stored file of accepted evidence: 200 []
+c8 ok: institution's Documents tab shows: DOC-2026-000371 Board resolution on registered office board-resolution.docx · 35.8 KB · version 1 Corporate & Registration constitutional_documents Entity Regulated entity Entity only Accepted Verified Accepted 2026-12-23, 09:36 a
+c9: invalid mode change: offline 400 d_mode"}
+c9: invalid mode change: external 400 _required"}
+c9: checker switched to the unavailable external service: 200 "external"
+c9 ok: upload during the outage is registered but not released: DOC-2026-000374 scan_error released: False | The external scanning service is not configured.
+   download during outage: 400 ot_clean"}
+c9 ok: retry while the service is still down fails closed again: scan_error False
+c9: checker restored to built-in: 200 "builtin"
+c9 ok: after the service is back, the retry releases the file: clean built-in-content-check fingerprint matches upload: True
+   check history: [('pending_scan', 'scanning'), ('scanning', 'scan_error'), ('scan_error', 'pending_scan'), ('pending_scan', 'scanning'), ('scanning', 'scan_error'), ('scan_error', 'pending_scan'), ('pending_scan', 'scanning'), ('scanning', 'clean')]
+   re-check refused - already passed : 400 k_not_allowed: only a file whose check failed or is waiting can be checked again"}
+   re-check refused - unknown file : 404 pload_not_found"}
+   re-check refused - no reason : 400 _required"}
+   re-check of a held-back file (Super Administrator): 400 k_not_allowed: only a file whose check failed or is waiting can be checked again"}
+c9b ok: nothing lost - uploader downloads the same file after sign-out/in: True
+c9b ok: register row: DOC-2026-000374 Insurance certificate 2026 compliance-policy.pdf · 1.4 KB · version 1 Other general_document Soufriere Credit Services Ltd Regulated entity Entity only Verification not required Acceptance not required File check passed No legal hold licensing_

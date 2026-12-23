@@ -68,10 +68,9 @@ describe('built-in file check', () => {
     expect(zipEntryNames(enc('not an archive at all, far too short'))).toBeNull();
   });
 
-  it('the worker releases only on a positive verdict and records failures as errors', () => {
+  it('the worker is reachable only by the scheduler or a trusted server call', () => {
     const src = readFileSync('supabase/functions/file-scan-worker/index.ts', 'utf8');
-    expect(src).toContain("if (result.verdict === 'scan_error') throw");
-    expect(src).toContain("_verdict: 'scan_error'");
     expect(src).toContain('requireWorkerInvocationAsync');
+    expect(src).toContain('runScanJob');
   });
 });

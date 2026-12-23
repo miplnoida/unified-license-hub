@@ -65893,7 +65893,10 @@ export type Database = {
         Args: { _group_id: string; _reason?: string }
         Returns: string
       }
-      dms_staff_module_reader: { Args: { _user: string }; Returns: boolean }
+      dms_staff_reads_source: {
+        Args: { _entity_type: string; _user: string }
+        Returns: boolean
+      }
       dms_storage_path_disposed: { Args: { _name: string }; Returns: boolean }
       dms_storage_path_protected: { Args: { _name: string }; Returns: boolean }
       dms_update_metadata: {

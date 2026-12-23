@@ -24,11 +24,14 @@ const KIND_BY_MIME: Record<string, Kind> = {
   'application/vnd.ms-excel': 'ole',
   'text/plain': 'text',
   'text/csv': 'text',
+  'application/json': 'text',
+  'application/xml': 'text',
+  'text/xml': 'text',
 };
 
 const KIND_BY_EXTENSION: Record<string, Kind> = {
   pdf: 'pdf', png: 'png', jpg: 'jpeg', jpeg: 'jpeg', webp: 'webp',
-  docx: 'ooxml_word', xlsx: 'ooxml_excel', doc: 'ole', xls: 'ole', txt: 'text', csv: 'text',
+  docx: 'ooxml_word', xlsx: 'ooxml_excel', doc: 'ole', xls: 'ole', txt: 'text', csv: 'text', json: 'text', xml: 'text',
 };
 
 function startsWith(bytes: Uint8Array, sig: number[], offset = 0): boolean {

@@ -143,7 +143,7 @@ export function RecordPicker({
             return (
               <li key={r.recordId} className="flex items-center justify-between gap-3 px-3 py-2">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 truncate text-sm font-medium">
+                  <div className="flex items-center gap-2 truncate text-sm font-medium">
                     {r.reference ? (
                       <span className="font-mono text-xs">{r.reference}</span>
                     ) : null}
@@ -153,7 +153,7 @@ export function RecordPicker({
                         {humanize(r.status)}
                       </Badge>
                     ) : null}
-                  </p>
+                  </div>
                   <p className="truncate text-xs text-muted-foreground">
                     {[r.entityName, r.secondary].filter(Boolean).join(' · ') || activeType.label}
                   </p>
