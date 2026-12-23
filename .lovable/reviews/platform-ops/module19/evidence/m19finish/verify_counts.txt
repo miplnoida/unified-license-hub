@@ -1,0 +1,38 @@
+match licensing_supervisor sector all combined_seconds 0.112 all 71
+match licensing_supervisor sector 0e27dee8-7864-41e5-b726-169e8966bda5 combined_seconds 0.124 all 0
+match licensing_supervisor sector 17a9fbec-5377-4f3d-a7b8-e2c357966d23 combined_seconds 0.102 all 8
+match licensing_supervisor sector 1ea22781-fee7-4a26-b382-09f0477485d5 combined_seconds 0.113 all 0
+whole summary licensing_supervisor seconds [0.36, 0.41] identical True
+match prudential_analyst sector all combined_seconds 0.354 all 26
+match prudential_analyst sector 0e27dee8-7864-41e5-b726-169e8966bda5 combined_seconds 0.322 all 0
+match prudential_analyst sector 17a9fbec-5377-4f3d-a7b8-e2c357966d23 combined_seconds 0.304 all 4
+match prudential_analyst sector 1ea22781-fee7-4a26-b382-09f0477485d5 combined_seconds 0.345 all 0
+whole summary prudential_analyst seconds [1.002, 1.106] identical True
+match auditor sector all combined_seconds 0.074 all 71
+match auditor sector 0e27dee8-7864-41e5-b726-169e8966bda5 combined_seconds 0.1 all 0
+match auditor sector 17a9fbec-5377-4f3d-a7b8-e2c357966d23 combined_seconds 0.087 all 8
+match auditor sector 1ea22781-fee7-4a26-b382-09f0477485d5 combined_seconds 0.089 all 0
+whole summary auditor seconds [0.612, 0.704] identical True
+match complaints_officer sector all combined_seconds 0.333 all 26
+match complaints_officer sector 0e27dee8-7864-41e5-b726-169e8966bda5 combined_seconds 0.438 all 0
+match complaints_officer sector 17a9fbec-5377-4f3d-a7b8-e2c357966d23 combined_seconds 0.562 all 4
+match complaints_officer sector 1ea22781-fee7-4a26-b382-09f0477485d5 combined_seconds 0.441 all 0
+whole summary complaints_officer seconds [1.122, 0.91] identical True
+match returns_officer sector all combined_seconds 0.436 all 0
+match returns_officer sector 0e27dee8-7864-41e5-b726-169e8966bda5 combined_seconds 0.459 all 0
+match returns_officer sector 17a9fbec-5377-4f3d-a7b8-e2c357966d23 combined_seconds 0.397 all 0
+match returns_officer sector 1ea22781-fee7-4a26-b382-09f0477485d5 combined_seconds 0.45 all 0
+whole summary returns_officer seconds [1.221, 0.991] identical True
+match inspector sector all combined_seconds 0.365 all 26
+match inspector sector 0e27dee8-7864-41e5-b726-169e8966bda5 combined_seconds 0.325 all 0
+match inspector sector 17a9fbec-5377-4f3d-a7b8-e2c357966d23 combined_seconds 0.303 all 4
+match inspector sector 1ea22781-fee7-4a26-b382-09f0477485d5 combined_seconds 0.395 all 0
+whole summary inspector seconds [0.754, 0.692] identical True
+match system_administrator sector all combined_seconds 0.087 all 71
+match system_administrator sector 0e27dee8-7864-41e5-b726-169e8966bda5 combined_seconds 0.087 all 0
+match system_administrator sector 17a9fbec-5377-4f3d-a7b8-e2c357966d23 combined_seconds 0.094 all 8
+match system_administrator sector 1ea22781-fee7-4a26-b382-09f0477485d5 combined_seconds 0.125 all 0
+whole summary system_administrator seconds [0.615, 0.704] identical True
+signed out helper status 401
+FAILURES 0
+All counts, priority rows and whole summaries match; signed out refused.

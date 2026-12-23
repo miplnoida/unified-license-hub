@@ -1,0 +1,8 @@
+licensing_supervisor sector None seconds 0.522 apps {'all': 71, 'draft': 0, 'pending': 23, 'approved': 33, 'rejected': 5, 'returned': 0, 'submitted': 21, 'inProgress': 2, 'slaDueSoon': 0, 'slaBreached': 13} returns 0
+prudential_analyst sector None seconds 1.56 apps {'all': 26, 'draft': 0, 'pending': 1, 'approved': 21, 'rejected': 1, 'returned': 0, 'submitted': 1, 'inProgress': 0, 'slaDueSoon': 0, 'slaBreached': 0} returns 109
+auditor sector None seconds 0.948 apps {'all': 71, 'draft': 0, 'pending': 23, 'approved': 33, 'rejected': 5, 'returned': 0, 'submitted': 21, 'inProgress': 2, 'slaDueSoon': 0, 'slaBreached': 13} returns 109
+complaints_officer sector None seconds 2.014 apps {'all': 26, 'draft': 0, 'pending': 1, 'approved': 21, 'rejected': 1, 'returned': 0, 'submitted': 1, 'inProgress': 0, 'slaDueSoon': 0, 'slaBreached': 0} returns 0
+returns_officer sector None seconds 1.887 apps {'all': 0, 'draft': 0, 'pending': 0, 'approved': 0, 'rejected': 0, 'returned': 0, 'submitted': 0, 'inProgress': 0, 'slaDueSoon': 0, 'slaBreached': 0} returns 109
+inspector sector None seconds 1.274 apps {'all': 26, 'draft': 0, 'pending': 1, 'approved': 21, 'rejected': 1, 'returned': 0, 'submitted': 1, 'inProgress': 0, 'slaDueSoon': 0, 'slaBreached': 0} returns 0
+system_administrator sector None seconds 1.184 apps {'all': 71, 'draft': 0, 'pending': 23, 'approved': 33, 'rejected': 5, 'returned': 0, 'submitted': 21, 'inProgress': 2, 'slaDueSoon': 0, 'slaBreached': 13} returns 109
+saved 7 baseline results 1210c37f955f848a12ada5c40cabec56a95fdd9bbc50f3e8bd3cd5df740e36b2

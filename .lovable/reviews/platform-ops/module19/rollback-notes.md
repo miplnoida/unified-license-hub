@@ -23,3 +23,7 @@ QA records touched: assignment overlay on `EXAMINATION_STAGE_DECISION:caaa7361-.
 - 0302 read rules. Rollback: recreate the three read rules as `can_read_application/can_read_licensee/can_read_license(auth.uid(), id)` only; drop `application_read_all`, `licensee_read_all`, `license_read_all`.
 - fp-screening-run: remove the worker branch to return to staff-only starts (re-screening by schedule stops again).
 - Test accounts: Super Admin role removed from licensing_supervisor, licensing_officer, qa-e4-officer via User Management (re-assign there if ever needed).
+
+## 23 Dec remaining-cases run (0314)
+- 0314 dashboard totals. Rollback: restore `supervisory_dashboard_operational_summary` from `.lovable/reviews/platform-ops/module19/sql/m19_dashboard_counts_single_scan.sql`'s preceding definition (also in `supabase/migrations/20261007041152_f5a0819a-1430-44fd-9323-6a9e46debc5f.sql`), then revoke and drop `supervisory_dashboard_application_summary(uuid)`. No business rows changed.
+- Equivalence evidence: `evidence/m19finish/verify_counts.txt` compares all ten totals and the five pending rows with `get_application_list_page` for seven roles and four sector choices, and compares the whole dashboard result with the saved pre-change result. Signed-out calls are refused.
