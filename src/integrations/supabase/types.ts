@@ -3311,6 +3311,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           email_key: string
           failed_at?: string[]
@@ -60418,28 +60419,6 @@ export type Database = {
       }
     }
     Functions: {
-      auth_session_locked: { Args: never; Returns: boolean }
-      auth_lockout_status: { Args: { _email: string }; Returns: Json }
-      auth_lockout_record_success: {
-        Args: { _email: string }
-        Returns: undefined
-      }
-      auth_lockout_record_failure: {
-        Args: { _email: string; _ip?: string; _ua?: string }
-        Returns: Json
-      }
-      auth_lockout_log: {
-        Args: {
-          _detail: Json
-          _event: string
-          _ip: string
-          _ua: string
-          _user_id: string
-        }
-        Returns: undefined
-      }
-      auth_lockout_key: { Args: { _email: string }; Returns: string }
-      auth_lockout_clear_after_reset: { Args: never; Returns: boolean }
       _assert_complaint_fresh: {
         Args: { _expected: string; _id: string }
         Returns: undefined
@@ -61693,6 +61672,34 @@ export type Database = {
         Returns: string
       }
       audit_step_assignee_label: { Args: { _step_id: string }; Returns: string }
+      auth_lockout_clear_after_reset: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      auth_lockout_key: { Args: { _email: string }; Returns: string }
+      auth_lockout_log: {
+        Args: {
+          _detail: Json
+          _event: string
+          _ip: string
+          _ua: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
+      auth_lockout_record_failure: {
+        Args: { _email: string; _ip?: string; _ua?: string }
+        Returns: Json
+      }
+      auth_lockout_record_success: {
+        Args: { _email: string }
+        Returns: undefined
+      }
+      auth_lockout_status: { Args: { _email: string }; Returns: Json }
+      auth_session_locked: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       authorization_class_set_status: {
         Args: { _id: string; _reason: string; _status: string }
         Returns: undefined
@@ -77511,6 +77518,8 @@ export type Database = {
         | "AUTH_FAILED"
         | "PERMISSION_ESCALATION"
         | "INTEGRATION_FAILURE"
+        | "ACCOUNT_LOCKED"
+        | "ACCOUNT_UNLOCKED"
       user_type: "primary" | "secondary" | "employee"
       workflow_notification_recipient:
         | "applicant"
@@ -77759,6 +77768,8 @@ export const Constants = {
         "AUTH_FAILED",
         "PERMISSION_ESCALATION",
         "INTEGRATION_FAILURE",
+        "ACCOUNT_LOCKED",
+        "ACCOUNT_UNLOCKED",
       ],
       user_type: ["primary", "secondary", "employee"],
       workflow_notification_recipient: [
