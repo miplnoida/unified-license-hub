@@ -1,0 +1,8 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+sessions: 20
+signed in licensing_supervisor: http://localhost:8080/dashboard
+recorded read requests: 82
+BASELINE {"/dashboard": [4.42, 3.7], "/my-work": [1.78, 1.65], "/applications/queue": [1.94, 1.97], "/complaints": [1.56, 2.06], "/admin/licensees": [1.91, 2.18], "/admin/audit-logs": [1.55, 1.55], "/admin/users": [1.55, 1.67], "/settings/integrations": [1.54, 1.5], "/conduct": [1.51, 1.53], "/admin/registration-review": [1.57, 1.57]}
+UNDERLOAD {"/dashboard": [5.27, 4.87], "/my-work": [2.18, 2.01], "/applications/queue": [3.11, 2.45], "/complaints": [1.71, 2.1], "/admin/licensees": [2.64, 2.55], "/admin/audit-logs": [2.05, 2.08], "/admin/users": [1.49, 1.5], "/settings/integrations": [2.05, 2.05], "/conduct": [1.53, 7.08], "/admin/registration-review": [2.02, 11.3]}
+api calls 905 p50 0.089 p95 2.575 max 10.631 server errors 4 [(500, 'rpc/supervisory_dashboard_operational_summary'), (500, 'rpc/supervisory_dashboard_operational_summary'), (500, 'rpc/supervisory_dashboard_operational_summary'), (500, 'rpc/supervisory_dashboard_operational_summary')]
+SCREENS OVER 3s: {'/dashboard': [5.27, 4.87], '/applications/queue': [3.11, 2.45], '/conduct': [1.53, 7.08], '/admin/registration-review': [2.02, 11.3]}

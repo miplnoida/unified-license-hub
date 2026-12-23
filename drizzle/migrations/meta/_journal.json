@@ -2115,6 +2115,13 @@
       "when": 1798013856936,
       "tag": "0301_m19_permission_lookup_starts_from_user",
       "breakpoints": true
+    },
+    {
+      "idx": 302,
+      "version": "7",
+      "when": 1798015096939,
+      "tag": "0302_m19_read_rules_whole_list_answer_once",
+      "breakpoints": true
     }
   ]
 }

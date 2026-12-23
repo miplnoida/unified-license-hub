@@ -1436,3 +1436,8 @@ Owner decisions built: independent publication authorisation for enforcement out
 - Dependency: DEF-E3-258 QA-B1 jurisdiction rules exist only as example data in the draft.
 - Nothing accepted, merged, published or deployed.
 
+
+## Module 19 second run - 2026-12-23 (EV-E3-M19-R2)
+- T19-03-A/C PASS (live switch-off of Fit & Proper, server refusal and job stop, changes 0298-0300). T19-08-C PASS (published 08:23 UTC, live checks). T19-07-A Partial (17 of 20 within 3 s; 0301, 0302). T19-08-A Partial (rollback not rehearsed). T19-06 Blocked (owner action; targets 24 h / 4 h approved).
+- Module 19: 19 PASS, 2 Partial, 3 Blocked of 24. Workbook v21: 346 of 369 (238 main, 108 isolated draft).
+- Incident: Licensing Supervisor test account held Super Administrator level; package was A 08:32:33-08:32:45 UTC; restored; level removed from three test accounts with owner approval.

@@ -20,3 +20,6 @@ QA records touched: assignment overlay on `EXAMINATION_STAGE_DECISION:caaa7361-.
 - Functions: remove the `packageJobRefusal` line from the five functions and redeploy.
 - Screens: `--success` back to `152 60% 40%` in `src/index.css`.
 - Live test record: two package history rows at 08:06:18 and 08:07:30 UTC (Fit & Proper off, then restored). The final check run also started the two Fit & Proper jobs by hand once: 5 periodic reassessments were opened; the monitoring run re-screened nobody (DEF-E3-270).
+- 0302 read rules. Rollback: recreate the three read rules as `can_read_application/can_read_licensee/can_read_license(auth.uid(), id)` only; drop `application_read_all`, `licensee_read_all`, `license_read_all`.
+- fp-screening-run: remove the worker branch to return to staff-only starts (re-screening by schedule stops again).
+- Test accounts: Super Admin role removed from licensing_supervisor, licensing_officer, qa-e4-officer via User Management (re-assign there if ever needed).

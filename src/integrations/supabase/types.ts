@@ -61216,6 +61216,7 @@ export type Database = {
         Args: { _application_id: string }
         Returns: Json
       }
+      application_read_all: { Args: { _user: string }; Returns: boolean }
       application_reconcile_form_requirements: {
         Args: { _application_id: string }
         Returns: number
@@ -69004,6 +69005,7 @@ export type Database = {
         Args: { _matter_id: string }
         Returns: Json
       }
+      license_read_all: { Args: { _user: string }; Returns: boolean }
       license_recipients_for_holder: {
         Args: { _license_id: string }
         Returns: {
@@ -69067,6 +69069,7 @@ export type Database = {
         Args: { _license_id: string }
         Returns: string[]
       }
+      licensee_read_all: { Args: { _user: string }; Returns: boolean }
       licensing_audit_record_determination: {
         Args: {
           _effective_date?: string

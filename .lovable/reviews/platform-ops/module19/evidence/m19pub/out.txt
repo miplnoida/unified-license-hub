@@ -1,0 +1,16 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+public home: 200 Financial servic es
+signed-out expiry rules: 200 []
+signed-out /my-work goes to sign-in
+signed in inspection_supervisor: https://olras.mishainfotech.com/dashboard
+live: My Work has Assign item (this release) and focus returns after Escape
+signed in licensing_supervisor: https://olras.mishainfotech.com/dashboard
+live count applications 200 106
+live count licenses 200 128
+live count licensees 200 97
+live count payments 200 63
+live count complaints 200 27
+live count return_filings 200 109
+live: licensing supervisor work queue opens and survives reload
+live: supervisor changing package: [204, '']
+live: supervisor writing migration log: 403

@@ -19,8 +19,17 @@
   - [ ] T19-08-A partial / -C not run: release publish is the owner's action
   - [ ] Observe the first scheduled Fit & Proper runs (monitoring 12:00 UTC, cycles 03:00 UTC) - DEF-E3-259
   - [ ] Owner: 33 stopped licence set-up jobs remain; run again from Integration Manager if wanted
-  - [ ] 23 Dec open-items run (owner: resolve the nine open Module 19 items): server-side module switch-off + live 10-minute Fit & Proper test (owner approved 07:58 UTC); DEF-E3-264, -265, -266, -268 fixes; DEF-E3-269 hide expiry rules from signed-out visitors (owner approved); DEF-E3-68 closed as owner decision (leave as is); recovery targets approved (24 h data, 4 h service) - backup evidence to gather; publish approved by owner (07:59 UTC) after fixes are tested; workbook v21 must re-apply the Module 19 results (v19/v20 were rebuilt from the draft copy and lost them)
-- [ ] Consolidated report, defect register, build/test results. No merge, no publish.
+  - [x] 23 Dec open-items run (second run, evidence EV-E3-M19-R2): Module 19 now 19 of 24 PASS, 2 Partial, 3 Blocked. Workbook v21: 346 PASS of 369 (238 main, 108 isolated draft), 23 remaining; v21 restores the Module 19 results lost from v19/v20. Report OLRAS_Module_19_Open_Items_Report_2026-12-23.pdf. Changes 0298-0302.
+    - [x] Switched-off modules refused by the server and their jobs stopped; live Fit & Proper test 08:06-08:07 UTC (T19-03-A/C PASS)
+    - [x] Expiry rules hidden from signed-out visitors; not-found answers; focus; contrast; DEF-E3-68 closed by owner decision
+    - [x] Published 08:23 UTC and checked live (T19-08-C PASS; T19-08-A Partial - rollback not rehearsed)
+    - [x] Super Administrator level removed from licensing_supervisor, licensing_officer, qa-e4-officer (it had let a refusal check switch the package to A for 12 s; restored)
+    - [ ] T19-07-A Partial: 17 of 20 openings within 3 s; Dashboard 4.6-8.7 s - operational summary needs restructuring or more capacity (workbook DEF-E3-279)
+    - [ ] T19-06 Blocked: targets approved (24 h / 4 h); owner to give newest backup time and time a restore of an export into a separate project
+    - [ ] Fit & Proper re-screening fix deployed (workbook DEF-E3-285): observe the 12:00 UTC scheduled run
+    - [ ] Closed-while-off record rule exists for Fit & Proper tables only; other modules rely on permission checks and job stops
+    - [ ] Not yet published: change 0302 is live (database), fp-screening-run is live; no screen change is waiting
+- [ ] Consolidated report, defect register, build/test results.
 
 ## Latest draft refresh (2026-12-22)
 - [x] Updated to app revision 2927e071ca55; preserved Module 08/09 work and all draft changes.

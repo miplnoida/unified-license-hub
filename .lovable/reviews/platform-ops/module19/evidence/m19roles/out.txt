@@ -1,0 +1,11 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in super_admin: http://localhost:8080/dashboard
+removed Super Admin from licensing_supervisor@mishainfotech.com
+removed Super Admin from licensing_officer@mishainfotech.com
+removed Super Admin from qa-e4-officer@qa.olras.invalid
+signed in licensing_supervisor: http://localhost:8080/dashboard
+licensing_supervisor super admin now: false | change package: 403
+licensing_supervisor work queue opens; applications readable: 106
+signed in licensing_officer: http://localhost:8080/dashboard
+licensing_officer super admin now: false | change package: 403
+licensing_officer work queue opens; applications readable: 106

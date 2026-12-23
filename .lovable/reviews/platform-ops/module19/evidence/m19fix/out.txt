@@ -1,0 +1,43 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in inspection_supervisor: http://localhost:8080/dashboard
+focus ok: after Escape, focus is back on the row's Assign item button
+focus ok: same after Cancel
+signed in licensing_supervisor: http://localhost:8080/dashboard
+contrast /dashboard 0 []
+contrast /my-work 0 []
+contrast /applications/queue 0 []
+CONSOLE ERROR: [oj] Internal Server Error
+compile error:
+parse error in /dev-server/src/pages/complaints/ComplaintsList.tsx:
+OxcDiagnostic { inner: OxcDiagnosticInner { message: "Expected corresponding closing tag for JSX fragment.", labels: [LabeledSpan { label: Some("Expected `</>`"), span: Span { start: 45139, 
+CONSOLE ERROR: [oj] Internal Server Error
+compile error:
+parse error in /dev-server/src/pages/complaints/ComplaintsList.tsx:
+OxcDiagnostic { inner: OxcDiagnosticInner { message: "Expected corresponding closing tag for JSX fragment.", labels: [LabeledSpan { label: Some("Expected `</>`"), span: Span { start: 45139, 
+CONSOLE ERROR: [oj] Internal Server Error
+compile error:
+parse error in /dev-server/src/pages/complaints/ComplaintsList.tsx:
+OxcDiagnostic { inner: OxcDiagnosticInner { message: "Expected corresponding closing tag for JSX fragment.", labels: [LabeledSpan { label: Some("Expected `</>`"), span: Span { start: 45139, 
+CONSOLE ERROR: [oj] Internal Server Error
+compile error:
+parse error in /dev-server/src/pages/complaints/ComplaintsList.tsx:
+OxcDiagnostic { inner: OxcDiagnosticInner { message: "Expected corresponding closing tag for JSX fragment.", labels: [LabeledSpan { label: Some("Expected `</>`"), span: Span { start: 45139, 
+PAGEERROR: Failed to fetch dynamically imported module: http://localhost:8080/src/pages/complaints/ComplaintsList.tsx
+PAGEERROR: Failed to fetch dynamically imported module: http://localhost:8080/src/pages/complaints/ComplaintsList.tsx
+CONSOLE ERROR: The above error occurred in one of your React components:
+
+    at Lazy
+    at ModuleRoute (http://localhost:8080/src/components/auth/RouteGuards.tsx:80:31)
+    at ProtectedRoute (http://localhost:8080/src/routes/routeHelpers.tsx:44:34)
+    at ErrorBoundary (http://localhost:8080/src/components/share
+CONSOLE ERROR: [ErrorBoundary · Route] TypeError: Failed to fetch dynamically imported module: http://localhost:8080/src/pages/complaints/ComplaintsList.tsx 
+    at Lazy
+    at ModuleRoute (http://localhost:8080/src/components/auth/RouteGuards.tsx:80:31)
+    at ProtectedRoute (http://localhost:8080/src/routes/rout
+contrast /complaints 1 [['.text-muted-foreground\\/80', 3.56]]
+contrast /admin/licensees 0 []
+contrast /admin/audit-logs 0 []
+contrast /admin/users 40 [['button[title="Employee — sort ascending"] > .truncate', 4.02], ['button[title="Roles — sort ascending"] > .truncate', 4.02], ['button[title="Type — sort ascending"] > .truncate', 4.02], ['button[title="Entity — sort ascending"] > .truncate', 4.02]]
+contrast /settings/integrations 0 []
+contrast /conduct 0 []
+contrast /admin/registration-review 0 []

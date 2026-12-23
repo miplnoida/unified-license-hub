@@ -3,6 +3,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { logIntegration } from '../_shared/integration-log.ts';
 import { requireUserPermission } from "../_shared/authz.ts";
+import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { packageJobRefusal } from "../_shared/packageGate.ts";
 import { fileScopeDecision } from "../_shared/recordScope.ts";
 import { invokeIntegration } from '../_shared/integration/invoke.ts';
 import { resolveConnection } from '../_shared/connector/runtime.ts';
@@ -78,8 +80,12 @@ Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-  const __authzGate = await requireUserPermission(req, "fit_and_proper", "execute");
-  if (!__authzGate.ok) return __authzGate.response;
+  // Trusted backend call (the scheduled monitoring job re-screening approved people),
+  // or a signed-in staff member holding fit_and_proper.execute.
+  const __workerGate = requireWorkerInvocation(req);
+  const __authzGate = __workerGate.ok ? null : await requireUserPermission(req, "fit_and_proper", "execute");
+  if (__authzGate && !__authzGate.ok) return __authzGate.response;
+  { const __pkgRefusal = await packageJobRefusal("fp-monitoring-sweep"); if (__pkgRefusal) return __pkgRefusal; }
   const started = Date.now();
 
   const supa = createClient(
@@ -102,8 +108,12 @@ Deno.serve(async (req) => {
 
     // The execute permission is not enough: the assessment must be readable
     // by this caller under the database read rule for assessments.
-    const scope = await fileScopeDecision(
-      (id) => __authzGate.authClient.from('fp_assessments').select('id').eq('id', id).maybeSingle(),
+    // A trusted backend call may only start a monitoring re-screen; it has no user scope to check.
+    if (!__authzGate && runType !== 'monitoring') {
+      return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 });
+    }
+    const scope = !__authzGate ? 'allowed' : await fileScopeDecision(
+      (id) => (__authzGate as Any).authClient.from('fp_assessments').select('id').eq('id', id).maybeSingle(),
       assessmentId,
     );
     if (scope !== 'allowed') {
