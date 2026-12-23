@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useWebMCP } from 'use-webmcp-tool';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -67,6 +68,21 @@ export default function MyWork() {
   });
 
   const items = data?.items ?? [];
+  // Lets an assistant in the user's own browser read the list that is on screen; it changes nothing.
+  useWebMCP({
+    name: 'read_my_work_list',
+    description: 'Read the work items currently listed on the My Work screen (reference, type, institution, state, due date). Does not change the view or any record.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    async execute() {
+      if (error) throw new Error('The work list could not be loaded.');
+      if (isLoading) return 'The work list is still loading; try again in a moment.';
+      if (items.length === 0) return `No work items under "${WORK_SCOPE_LABELS[scope]}".`;
+      const lines = items.slice(0, 50).map((i) =>
+        `${i.reference ?? i.work_type_label} | ${i.work_type_label} | ${i.entity_name ?? '-'} | ${i.work_state} | due ${i.due_date ?? '-'}${i.is_overdue ? ' (overdue)' : ''}`);
+      return `${WORK_SCOPE_LABELS[scope]}: ${items.length} item(s)${items.length > 50 ? ', first 50 shown' : ''}\n${lines.join('\n')}`;
+    },
+  });
   const { user } = useAuth();
   const currentUserId = user?.id ?? null;
   const [assignTarget, setAssignTarget] = useState<SupervisoryWorkItem | null>(null);

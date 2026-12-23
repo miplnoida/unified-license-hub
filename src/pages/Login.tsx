@@ -3,6 +3,7 @@ import { LandingNav } from '@/components/landing/LandingNav';
 import { useNavigate, Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,10 +17,7 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   // Preserve resubmission email deep-links (e.g. /registration/portal?registration=…&submission=…)
   // through the login roundtrip. Only same-origin paths are honoured.
-  const rawRedirect = searchParams.get('redirect') || '';
-  const redirectTarget = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-    ? rawRedirect
-    : '/dashboard';
+  const redirectTarget = oauthReturnPath(searchParams.get('redirect') || searchParams.get('next'), '/dashboard');
   const { session, user, isAuthenticated, isFullyAuthenticated, mfaStatus, login, logout, mark2FAVerified, clear2FAState } = useAuth();
 
   const [email, setEmail] = useState('');

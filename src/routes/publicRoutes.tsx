@@ -31,6 +31,7 @@ const LicenseeServiceDetail = lazy(() => import('@/pages/public/LicenseeServiceD
 const ApplicantGuidance = lazy(() => import('@/pages/public/ApplicantGuidance'));
 const PublicGuidance = lazy(() => import('@/pages/public/PublicGuidance'));
 const PublicHelp = lazy(() => import('@/pages/public/PublicHelp'));
+const OAuthConsent = lazy(() => import('@/pages/OAuthConsent'));
 const PolicyPage = lazy(() => import('@/pages/public/PolicyPage'));
 
 
@@ -38,6 +39,7 @@ export const publicRoutes = (
   <>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
+    <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
     {/* /register is the public registration DECISION page — it renders the
         governed journeys from registration_journey_types and is not itself a
         journey. Existing users editing or resubmitting a registration must use
