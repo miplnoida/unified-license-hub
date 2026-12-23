@@ -1,0 +1,29 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in fit_proper_officer: http://localhost:8080/dashboard
+fit_proper_officer module status: [200, 'true']
+fit_proper_officer has view: [200, 'true']
+fit_proper_officer record counts: {'fp_individuals': (200, 2), 'fp_assessments': (200, 2), 'fp_findings': (200, 10), 'fp_determinations': (200, 1), 'fp_committees': (200, 0)}
+fit_proper_officer permission list: fit & proper entries = 22 other = 2
+fit_proper_officer create individual: [404, '{"code":"PGRST202","details":"Searched for the function public.fp_individual_create without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.fp_individual_create without parameters in the schema cache"}']
+fit_proper_officer insert individual row: [403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.fp_individuals TO authenticated;","message":"permission denied for table fp_individuals"}']
+fit_proper_officer committee create: [404, '{"code":"PGRST202","details":"Searched for the function public.fp_committee_create without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.fp_committee_create without parameters in the schema cache"}']
+fit_proper_officer run monitoring job: (200, '{"ok":true,"scanned":38,"rescreened":0,"alerts":0,"reminders":0,"errors":38,"recheck_days":30}')
+fit_proper_officer run cycle job: (200, '{"ok":true,"evaluated":13,"due":5,"opened":5,"errors":[]}')
+fit_proper_officer other module (applications) still readable: 200 3
+fit_proper_officer menu shows Fit & Proper: True
+fit_proper_officer /fpa shows: Home | Fit & proper | Fit & Proper Assessment Hub |  | The full fit and proper lifecycle — initiation, declarations and screening, adverse findings, determination, appeals and ongoing monitoring |  | TOTAL INDIVIDUALS |  | Registered subjects |  | ACTIVE ASSESSMENTS |  | In progress |  | OPEN FINDINGS |  | Pending resolution |  | ACTI
+fit_proper_officer /fpa/individuals shows: Home | Fit & proper | Individuals | Individual Register |  | Register and manage regulated individuals — FPA-002 |  | Add Individual |  | TOTAL REGISTERED |  | 0 |  | ACTIVE |  | 0 |  | MULTI-RO
+signed in super_admin: http://localhost:8080/dashboard
+super_admin module status: [200, 'true']
+super_admin has view: [200, 'true']
+super_admin record counts: {'fp_individuals': (200, 58), 'fp_assessments': (200, 62), 'fp_findings': (200, 79), 'fp_determinations': (200, 85), 'fp_committees': (200, 3)}
+super_admin permission list: fit & proper entries = 23 other = 72
+super_admin create individual: [404, '{"code":"PGRST202","details":"Searched for the function public.fp_individual_create without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.fp_individual_create without parameters in the schema cache"}']
+super_admin insert individual row: [403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.fp_individuals TO authenticated;","message":"permission denied for table fp_individuals"}']
+super_admin committee create: [404, '{"code":"PGRST202","details":"Searched for the function public.fp_committee_create without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.fp_committee_create without parameters in the schema cache"}']
+super_admin run monitoring job: (200, '{"ok":true,"scanned":38,"rescreened":0,"alerts":0,"reminders":0,"errors":38,"recheck_days":30}')
+super_admin run cycle job: (200, '{"ok":true,"evaluated":13,"due":0,"opened":0,"errors":[]}')
+super_admin other module (applications) still readable: 200 3
+super_admin menu shows Fit & Proper: True
+super_admin /fpa shows: Home | Fit & proper | Fit & Proper Assessment Hub |  | The full fit and proper lifecycle — initiation, declarations and screening, adverse findings, determination, appeals and ongoing monitoring |  | TOTAL INDIVIDUALS |  | 58 |  | Registered subjects |  | ACTIVE ASSESSMENTS |  | 9 |  | In progress |  | OPEN FINDINGS |  | 0 |  | Pending resolu
+super_admin /fpa/individuals shows: Home | Fit & proper | Individuals | Individual Register |  | Register and manage regulated individuals — FPA-002 |  | Add Individual |  | TOTAL REGISTERED |  | 58 |  | ACTIVE |  | 58 |  | MULTI-

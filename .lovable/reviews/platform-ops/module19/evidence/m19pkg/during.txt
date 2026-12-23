@@ -1,0 +1,31 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in fit_proper_officer: http://localhost:8080/dashboard
+fit_proper_officer module status: [200, 'false']
+fit_proper_officer has view: [200, 'false']
+fit_proper_officer record counts: {'fp_individuals': (200, 0), 'fp_assessments': (200, 0), 'fp_findings': (200, 0), 'fp_determinations': (200, 0), 'fp_committees': (200, 0)}
+fit_proper_officer permission list: fit & proper entries = 0 other = 2
+fit_proper_officer create individual: [404, '{"code":"PGRST202","details":"Searched for the function public.fp_individual_create without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.fp_individual_create without parameters in the schema cache"}']
+fit_proper_officer insert individual row: [403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.fp_individuals TO authenticated;","message":"permission denied for table fp_individuals"}']
+fit_proper_officer committee create: [404, '{"code":"PGRST202","details":"Searched for the function public.fp_committee_create without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.fp_committee_create without parameters in the schema cache"}']
+fit_proper_officer run monitoring job: (403, '{"error":"Forbidden"}')
+fit_proper_officer run cycle job: (403, '{"error":"Forbidden"}')
+fit_proper_officer other module (applications) still readable: 200 3
+fit_proper_officer menu shows Fit & Proper: False
+fit_proper_officer /fpa shows: Supervisory Dashboard |  | Welcome back, Certification - Fit & Proper Officer. Platform-wide regulatory intelligence. |  | Sector | All sectors | Supervisory priority work |  | One enterprise work model — governed priority first, then overdue and decision-point work. |  | All | Prudential | AML/CFT | Conduct | Cross-domain | Sup
+fit_proper_officer /fpa/individuals shows: Supervisory Dashboard |  | Welcome back, Certification - Fit & Proper Officer. Platform-wide regulatory intelligence. |  | Sector | All sectors | Supervisory priority work | 
+signed in super_admin: http://localhost:8080/dashboard
+super_admin module status: [200, 'false']
+super_admin has view: [200, 'false']
+super_admin record counts: {'fp_individuals': (200, 0), 'fp_assessments': (200, 0), 'fp_findings': (200, 0), 'fp_determinations': (200, 0), 'fp_committees': (200, 0)}
+super_admin permission list: fit & proper entries = 0 other = 72
+super_admin create individual: [404, '{"code":"PGRST202","details":"Searched for the function public.fp_individual_create without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.fp_individual_create without parameters in the schema cache"}']
+super_admin insert individual row: [403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.fp_individuals TO authenticated;","message":"permission denied for table fp_individuals"}']
+super_admin committee create: [404, '{"code":"PGRST202","details":"Searched for the function public.fp_committee_create without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.fp_committee_create without parameters in the schema cache"}']
+super_admin run monitoring job: (403, '{"error":"Forbidden"}')
+super_admin run cycle job: (403, '{"error":"Forbidden"}')
+super_admin other module (applications) still readable: 200 3
+super_admin menu shows Fit & Proper: False
+super_admin /fpa shows: Supervisory Dashboard |  | Welcome back, Certification - Super Admin. Platform-wide regulatory intelligence. |  | Supervisory | Executive | Administration | Sector | All sectors |  | PENDING APPLICATIONS |  | SLA BREACHES |  | OVERDUE RETURN FILINGS |  | 4 |  | HIGH-RISK ENTITIES |  | OUTSTANDING FEES |  | OPEN ENFORCEMENT |  | BREACHES AWAITING 
+super_admin /fpa/individuals shows: Supervisory Dashboard |  | Welcome back, Certification - Super Admin. Platform-wide regulatory intelligence. |  | Supervisory | Executive | Administration | Sector | All sector
+signed in licensing_supervisor: http://localhost:8080/dashboard
+licensing supervisor: applications queue opens normally: Licensing Work Queue

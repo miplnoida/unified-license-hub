@@ -41,3 +41,5 @@
 - Executive AI briefings (`ai_insights.module = 'executive'`) are readable and reusable only by their author (restrictive policy, hub routines and the function's cache lookup; super admin reads all) — so one person's figures never reach another through a saved narrative.
 - `sla-escalation-sweep` warns once per stage through `sla_stage_claim_warnings` (service-role only; records the `warned` event before any notice), and `notification-delivery-webhook` writes only statuses the dispatch log accepts — so a warning is never repeated and a signed provider event is never lost to an invalid status.
 - A scheduled function that staff may also run by hand checks `requireWorkerInvocationAsync(req, "<name>")` first and falls back to `requireUserPermission` (see `fp-monitoring-sweep`) - a user-only gate makes every scheduled start fail silently.
+
+- A scheduled function that belongs to a switchable module calls `packageJobRefusal("<job key>")` (`_shared/packageGate.ts`) right after its caller check and returns its answer; an unreadable answer counts as switched off - so a module's jobs stop with the module.

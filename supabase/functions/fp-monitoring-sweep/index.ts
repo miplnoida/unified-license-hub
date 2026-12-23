@@ -4,6 +4,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { logIntegration } from '../_shared/integration-log.ts';
 import { requireUserPermission } from "../_shared/authz.ts";
 import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
+import { packageJobRefusal } from "../_shared/packageGate.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -22,6 +23,7 @@ Deno.serve(async (req) => {
     const __authzGate = await requireUserPermission(req, "fit_and_proper", "execute");
     if (!__authzGate.ok) return __authzGate.response;
   }
+  { const __pkgRefusal = await packageJobRefusal("fp-monitoring-sweep"); if (__pkgRefusal) return __pkgRefusal; }
   const started = Date.now();
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;

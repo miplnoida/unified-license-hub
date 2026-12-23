@@ -1,0 +1,17 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in fit_proper_officer: http://localhost:8080/dashboard
+fit_proper_officer module status: [200, 'true']
+fit_proper_officer has view: [200, 'true']
+fit_proper_officer record counts: {'fp_individuals': (200, 2), 'fp_assessments': (200, 2), 'fp_findings': (200, 10), 'fp_determinations': (200, 1), 'fp_committees': (200, 0)}
+fit_proper_officer permission list: fit & proper entries = 22 other = 2
+fit_proper_officer menu shows Fit & Proper: True
+fit_proper_officer /fpa shows: Home | Fit & proper | Fit & Proper Assessment Hub |  | The full fit and proper lifecycle — initiation, declarations and screening, adverse findings, determination, appeals and ongoing monitoring |  | TOTAL INDIVIDUALS |  | Registered subjects |  | ACTIVE ASSESSMENTS |  | In progress |  | OPEN FINDINGS |  | Pending resolution |  | ACTI
+fit_proper_officer /fpa/individuals shows: Home | Fit & proper | Individuals | Individual Register |  | Register and manage regulated individuals — FPA-002 |  | Add Individual |  | TOTAL REGISTERED |  | 0 |  | ACTIVE |  | 0 |  | MULTI-RO
+signed in super_admin: http://localhost:8080/dashboard
+super_admin module status: [200, 'true']
+super_admin has view: [200, 'true']
+super_admin record counts: {'fp_individuals': (200, 58), 'fp_assessments': (200, 57), 'fp_findings': (200, 79), 'fp_determinations': (200, 85), 'fp_committees': (200, 3)}
+super_admin permission list: fit & proper entries = 23 other = 72
+super_admin menu shows Fit & Proper: True
+super_admin /fpa shows: Home | Fit & proper | Fit & Proper Assessment Hub |  | The full fit and proper lifecycle — initiation, declarations and screening, adverse findings, determination, appeals and ongoing monitoring |  | TOTAL INDIVIDUALS |  | 58 |  | Registered subjects |  | ACTIVE ASSESSMENTS |  | 4 |  | In progress |  | OPEN FINDINGS |  | 0 |  | Pending resolu
+super_admin /fpa/individuals shows: Home | Fit & proper | Individuals | Individual Register |  | Register and manage regulated individuals — FPA-002 |  | Add Individual |  | TOTAL REGISTERED |  | 58 |  | ACTIVE |  | 58 |  | MULTI-

@@ -40,7 +40,8 @@
     --radius: 0.5rem;
 
     /* Status colors */
-    --success: 152 60% 40%;
+    /* 30% lightness keeps success text readable (4.5:1) on white and on its own light tint */
+    --success: 152 62% 30%;
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 38 92% 14%;
@@ -88,6 +89,7 @@
     --accent-foreground: 220 20% 96%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 0 0% 100%;
+    --success: 152 60% 40%;
     --border: 228 25% 18%;
     --input: 228 25% 18%;
     --ring: 168 65% 48%;

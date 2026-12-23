@@ -19,6 +19,7 @@
   - [ ] T19-08-A partial / -C not run: release publish is the owner's action
   - [ ] Observe the first scheduled Fit & Proper runs (monitoring 12:00 UTC, cycles 03:00 UTC) - DEF-E3-259
   - [ ] Owner: 33 stopped licence set-up jobs remain; run again from Integration Manager if wanted
+  - [ ] 23 Dec open-items run (owner: resolve the nine open Module 19 items): server-side module switch-off + live 10-minute Fit & Proper test (owner approved 07:58 UTC); DEF-E3-264, -265, -266, -268 fixes; DEF-E3-269 hide expiry rules from signed-out visitors (owner approved); DEF-E3-68 closed as owner decision (leave as is); recovery targets approved (24 h data, 4 h service) - backup evidence to gather; publish approved by owner (07:59 UTC) after fixes are tested; workbook v21 must re-apply the Module 19 results (v19/v20 were rebuilt from the draft copy and lost them)
 - [ ] Consolidated report, defect register, build/test results. No merge, no publish.
 
 ## Latest draft refresh (2026-12-22)

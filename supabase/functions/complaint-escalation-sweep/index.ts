@@ -5,6 +5,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { packageJobRefusal } from "../_shared/packageGate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,6 +21,7 @@ Deno.serve(async (req) => {
 
   const __workerGate = requireWorkerInvocation(req);
   if (!__workerGate.ok) return __workerGate.response;
+  { const __pkgRefusal = await packageJobRefusal("complaint-escalation-sweep"); if (__pkgRefusal) return __pkgRefusal; }
   const startedAt = Date.now();
   const url = Deno.env.get("SUPABASE_URL")!;
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { packageJobRefusal } from "../_shared/packageGate.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -20,6 +21,7 @@ Deno.serve(async (req) => {
     if (!__userGate.ok) return __workerGate.response;
     executedBy = __userGate.userId;
   }
+  { const __pkgRefusal = await packageJobRefusal("evaluate-conduct-monitoring"); if (__pkgRefusal) return __pkgRefusal; }
   const supa = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
   const onlyRuleId: string | undefined = body?.rule_id;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -70,6 +70,7 @@ export default function MyWork() {
   const { user } = useAuth();
   const currentUserId = user?.id ?? null;
   const [assignTarget, setAssignTarget] = useState<SupervisoryWorkItem | null>(null);
+  const assignTriggerRef = useRef<HTMLButtonElement | null>(null);
   const ownerIds = useMemo(
     () => Array.from(new Set(items.map((i) => i.effective_owner_id).filter(Boolean) as string[])).sort(),
     [items],
@@ -246,7 +247,7 @@ export default function MyWork() {
                         <TableCell className="whitespace-nowrap text-sm">{ownerLabel(item)}</TableCell>
                         <TableCell className="whitespace-nowrap">
                           <Button size="sm" variant="ghost" aria-label="Assign item" data-rbac="supervisory_spine.assign"
-                            onClick={() => setAssignTarget(item)}>
+                            onClick={(e) => { assignTriggerRef.current = e.currentTarget; setAssignTarget(item); }}>
                             <UserPlus className="h-4 w-4" />
                           </Button>
                           <Button asChild size="sm" variant="ghost">
@@ -264,7 +265,7 @@ export default function MyWork() {
           </CardContent>
         </Card>
       )}
-      <AssignWorkDialog item={assignTarget} currentUserId={currentUserId} onClose={() => setAssignTarget(null)} />
+      <AssignWorkDialog item={assignTarget} currentUserId={currentUserId} onClose={() => setAssignTarget(null)} returnFocusTo={assignTriggerRef} />
     </div>
   );
 }

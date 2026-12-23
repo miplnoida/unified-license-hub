@@ -55389,6 +55389,49 @@ export type Database = {
         }
         Relationships: []
       }
+      system_package_job: {
+        Row: {
+          job_key: string
+          module_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          job_key: string
+          module_key: string
+        }
+        Update: {
+          job_key?: string
+          module_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "system_package_job_module_key_fkey"
+            columns: ["module_key"]
+            isOneToOne: false
+            referencedRelation: "system_package_module"
+            referencedColumns: ["module_key"]
+          },
+        ]
+      }
+      system_package_module: {
+        Row: {
+          feature_key: string
+          module_key: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          feature_key: string
+          module_key: string
+          tier: string
+        }
+        Update: {
+          feature_key?: string
+          module_key?: string
+          tier?: string
+        }
+        Relationships: []
+      }
       system_subscription_package: {
         Row: {
           active_package: string
@@ -70255,6 +70298,9 @@ export type Database = {
         Args: { _party_id: string }
         Returns: string[]
       }
+      package_job_enabled: { Args: { _job: string }; Returns: boolean }
+      package_module_enabled: { Args: { _module: string }; Returns: boolean }
+      package_module_status: { Args: { _module: string }; Returns: boolean }
       pass:
         | { Args: Record<PropertyKey, never>; Returns: string }
         | { Args: { "": string }; Returns: string }

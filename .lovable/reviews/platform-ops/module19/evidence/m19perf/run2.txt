@@ -1,0 +1,28 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+sessions: 20
+signed in licensing_supervisor: http://localhost:8080/dashboard
+CONSOLE ERROR: Warning: Each child in a list should have a unique "key" prop.%s%s See https://reactjs.org/link/warning-keys for more information.%s 
+
+Check the render method of `ComplaintsList`.  
+    at ComplaintsList (http://localhost:8080/src/pages/complaints/ComplaintsList.tsx:94:19)
+    at ModuleRoute (http:/
+CONSOLE ERROR: Warning: Each child in a list should have a unique "key" prop.%s%s See https://reactjs.org/link/warning-keys for more information.%s 
+
+Check the render method of `ComplaintsList`.  
+    at ComplaintsList (http://localhost:8080/src/pages/complaints/ComplaintsList.tsx:94:19)
+    at ModuleRoute (http:/
+recorded read requests: 107
+BASELINE {"/dashboard": [3.57, 3.23], "/my-work": [2.02, 1.64], "/applications/queue": [1.64, 1.68], "/complaints": [1.71, 1.65], "/admin/licensees": [1.65, 1.62], "/admin/audit-logs": [1.68, 1.72], "/admin/users": [1.66, 1.63], "/settings/integrations": [1.61, 1.49], "/conduct": [1.58, 1.56], "/admin/registration-review": [1.53, 1.49]}
+CONSOLE ERROR: Warning: Each child in a list should have a unique "key" prop.%s%s See https://reactjs.org/link/warning-keys for more information.%s 
+
+Check the render method of `ComplaintsList`.  
+    at ComplaintsList (http://localhost:8080/src/pages/complaints/ComplaintsList.tsx:94:19)
+    at ModuleRoute (http:/
+CONSOLE ERROR: Warning: Each child in a list should have a unique "key" prop.%s%s See https://reactjs.org/link/warning-keys for more information.%s 
+
+Check the render method of `ComplaintsList`.  
+    at ComplaintsList (http://localhost:8080/src/pages/complaints/ComplaintsList.tsx:94:19)
+    at ModuleRoute (http:/
+UNDERLOAD {"/dashboard": [2.2, 1.82], "/my-work": [1.62, 1.54], "/applications/queue": [1.59, 1.82], "/complaints": [1.52, 1.69], "/admin/licensees": [1.75, 1.66], "/admin/audit-logs": [1.49, 1.58], "/admin/users": [1.54, 1.58], "/settings/integrations": [1.51, 1.55], "/conduct": [1.58, 2.1], "/admin/registration-review": [1.54, 1.57]}
+api calls 632 p50 0.082 p95 0.663 max 3.324 server errors 0 []
+SCREENS OVER 3s: {}

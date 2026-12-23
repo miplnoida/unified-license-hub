@@ -2087,6 +2087,34 @@
       "when": 1798011248567,
       "tag": "0297_m15_complaint_actions_and_list_follow_complaint_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 298,
+      "version": "7",
+      "when": 1798012898794,
+      "tag": "0298_m19_package_switch_enforced_by_server",
+      "breakpoints": true
+    },
+    {
+      "idx": 299,
+      "version": "7",
+      "when": 1798012995076,
+      "tag": "0299_m19_package_gate_super_admin_and_not_found",
+      "breakpoints": true
+    },
+    {
+      "idx": 300,
+      "version": "7",
+      "when": 1798013134406,
+      "tag": "0300_m19_fit_proper_records_closed_when_off",
+      "breakpoints": true
+    },
+    {
+      "idx": 301,
+      "version": "7",
+      "when": 1798013856936,
+      "tag": "0301_m19_permission_lookup_starts_from_user",
+      "breakpoints": true
     }
   ]
 }

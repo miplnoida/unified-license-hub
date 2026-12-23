@@ -1,6 +1,6 @@
 import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Fragment, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { fetchProfileNames } from '@/lib/profileNames';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -851,8 +851,8 @@ export default function ComplaintsList() {
                     const entityLabel = c.licensee_id ? licenseeMap.get(c.licensee_id) : null;
                     const complainant = c.complainant_id ? profileMap.get(c.complainant_id) : null;
                     return (
-                      <>
-                        <TableRow key={c.id} className="align-top">
+                      <Fragment key={c.id}>
+                        <TableRow className="align-top">
                           <TableCell>
                             <Button variant="ghost" size="icon" className="h-6 w-6" aria-label={expanded ? 'Hide details' : 'Show details'} aria-expanded={expanded} onClick={() => toggleRow(c.id)}>
                               {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
@@ -951,7 +951,7 @@ export default function ComplaintsList() {
                             </TableCell>
                           </TableRow>
                         )}
-                      </>
+                      </Fragment>
                     );
                   })}
                 </TableBody>

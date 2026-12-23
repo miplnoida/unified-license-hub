@@ -11,3 +11,12 @@ Applied: 0288-0294. Each can be reverted on its own; none changed stored busines
 - Functions `fp-monitoring-sweep`, `fp-cycle-scheduler`: to stop the scheduled runs again, remove the worker gate (or unschedule the three Fit & Proper jobs).
 
 QA records touched: assignment overlay on `EXAMINATION_STAGE_DECISION:caaa7361-...` (owner back with the Inspection Supervisor); set-up job for VRF-WF-303484ba completed (second certificate version on LIC-2026-000124). No temporary roles or accounts were created.
+
+## 23 Dec open-items run (0298-0301)
+- 0298 package gate. Rollback: recreate `has_permission`, `user_has_permission`, `has_any_permission`, `sec_user_permissions`, `notification_worker_kick` and the three `notify_*` routines without the `package_module_enabled` / `package_job_enabled` lines (bodies in this migration minus those lines); the two list tables may stay. Site settings: drop the two new read rules and recreate "Public read non-sensitive site_settings" for anon and authenticated with `key <> 'email_sms_settings'` (not recommended: re-exposes expiry rules). `PT404` back to `P0002` is not recommended.
+- 0299. Rollback: recreate `enforce_permission`, `can_act_on_fp`, `can_manage_fp_config` without the package line; drop `package_module_status`.
+- 0300. Rollback: `DROP POLICY package_module_on ON public.<each of the 23 fp_ tables>;` (rehearsed 23 Dec, see evidence).
+- 0301. Rollback: recreate `sec_has_permission` as the single SQL statement in 0298.
+- Functions: remove the `packageJobRefusal` line from the five functions and redeploy.
+- Screens: `--success` back to `152 60% 40%` in `src/index.css`.
+- Live test record: two package history rows at 08:06:18 and 08:07:30 UTC (Fit & Proper off, then restored). The final check run also started the two Fit & Proper jobs by hand once: 5 periodic reassessments were opened; the monitoring run re-screened nobody (DEF-E3-270).

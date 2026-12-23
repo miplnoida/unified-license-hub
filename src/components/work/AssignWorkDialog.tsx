@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,8 +17,8 @@ import { Loader2 } from 'lucide-react';
  * the rest) and records the change; this dialog only collects the choice.
  */
 export function AssignWorkDialog({
-  item, currentUserId, onClose,
-}: { item: SupervisoryWorkItem | null; currentUserId: string | null; onClose: () => void }) {
+  item, currentUserId, onClose, returnFocusTo,
+}: { item: SupervisoryWorkItem | null; currentUserId: string | null; onClose: () => void; returnFocusTo?: RefObject<HTMLElement | null> }) {
   const { toast } = useToast();
   const assign = useAssignSupervisoryWork();
   const [search, setSearch] = useState('');
@@ -50,7 +50,13 @@ export function AssignWorkDialog({
 
   return (
     <Dialog open={!!item} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={(e) => {
+          // Give focus back to the row button that opened the dialog.
+          const el = returnFocusTo?.current;
+          if (el && el.isConnected) { e.preventDefault(); el.focus(); }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Assign work</DialogTitle>
           <DialogDescription>

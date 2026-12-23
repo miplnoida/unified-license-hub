@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireUserPermission } from "../_shared/authz.ts";
 import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
+import { packageJobRefusal } from "../_shared/packageGate.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -23,6 +24,7 @@ Deno.serve(async (req) => {
     const __authzGate = await requireUserPermission(req, "fit_and_proper", "execute");
     if (!__authzGate.ok) return __authzGate.response;
   }
+  { const __pkgRefusal = await packageJobRefusal("fp-cycle-scheduler"); if (__pkgRefusal) return __pkgRefusal; }
   const supa = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
