@@ -39,4 +39,3 @@
 - A `data-rbac` marker only labels an action for the coverage scan; real hiding needs `PermissionGate`, and the permission used must be the one the server command enforces (mismatches are logged as defects, not papered over).
 - Privileged profile fields are never browser-writable (`trg_profiles_protect_privileged_columns`, super admin excepted); forced password change completes only via `complete-password-change` — so no user can self-elevate.
 - New Application lists every readable active sector for all applicants, never narrowed by header or registration regulator — the server decides what may be filed.
-- Fit & Proper read rules carry the caller-level gate `fp_caller_reads_any` (restrictive `fp_caller_gate`); it must stay a necessary condition, so any widening of a Fit & Proper read rule widens the gate in the same migration — so the speed shortcut can never hide a readable record.
