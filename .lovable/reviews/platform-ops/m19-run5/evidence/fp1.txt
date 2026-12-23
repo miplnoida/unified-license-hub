@@ -1,0 +1,39 @@
+== licensing_supervisor
+   fp_individuals 0.572 200 */0 
+   fp_assessments 0.446 200 */0 
+   fp_findings 1.333 200 */0 
+   fp_conditions 0.087 200 */0 
+   sectors 0.064 206 0-0/29 
+  rpc fp_dashboard_metrics 1.067 200 0-0/1 {"individuals": 0, "openFindings": 0, "assessmentTotal": 0, "assessmentTypes": [], "active
+  rpc application_work_queue_counts 0.483 200 0-0/1 {"closed": 48, "breached": 22, "by_stage": {"SUBMITTED_INTAKE": 10, "REGULATORY_REVIEW": 1
+  rpc application_work_queue 0.489 200 0-24/25 [{"application_id":"22540e37-623e-419d-8fb9-5fbb57bdc029","application_number":"VRF-RS-5a3
+  rpc supervisory_work_queue 0.483 200 0-0/1 {"items": [], "scope": "MY_WORK", "counts": {"ALL": 1, "MY_TEAM": 0, "MY_WORK": 0, "OVERDU
+  rpc supervisory_dashboard_operational_summary 0.353 200 0-0/1 {"risk": {"low": 0, "high": 0, "medium": 3}, "returns": {"draft": 0, "total": 0, "overdue"
+  rpc sup_dashboard_summary 0.132 200 0-0/1 {"conduct": {"open_alerts": 0, "open_complaints": 0, "open_enforcement": 0, "open_investig
+  rpc sec_get_user_context 0.112 200 0-0/1 {"roles": [{"id": "324cd2a4-97f9-414f-8e13-afa890e48d87", "key": "licensing_supervisor", "
+== prudential_supervisor
+   fp_individuals 0.477 200 */0 
+   fp_assessments 0.375 200 */0 
+   fp_findings 1.302 200 */0 
+   fp_conditions 0.072 200 */0 
+   sectors 0.055 206 0-0/29 
+  rpc fp_dashboard_metrics 1.055 200 0-0/1 {"individuals": 0, "openFindings": 0, "assessmentTotal": 0, "assessmentTypes": [], "active
+  rpc application_work_queue_counts 0.449 200 0-0/1 {"closed": 48, "breached": 22, "by_stage": {"SUBMITTED_INTAKE": 10, "REGULATORY_REVIEW": 1
+  rpc application_work_queue 0.437 200 0-24/25 [{"application_id":"22540e37-623e-419d-8fb9-5fbb57bdc029","application_number":"VRF-RS-5a3
+  rpc supervisory_work_queue 0.375 200 0-0/1 {"items": [{"route": "/supervision/examinations/bdb3ac78-eb93-48c8-b903-f878362c049b", "ti
+  rpc supervisory_dashboard_operational_summary 0.614 200 0-0/1 {"risk": {"low": 0, "high": 0, "medium": 3}, "returns": {"draft": 6, "total": 109, "overdu
+  rpc sup_dashboard_summary 0.454 200 0-0/1 {"conduct": {"open_alerts": 4, "open_complaints": 0, "open_enforcement": 2, "open_investig
+  rpc sec_get_user_context 0.099 200 0-0/1 {"roles": [{"id": "52417228-85eb-48ab-9349-c5d77eeb6a78", "key": "prudential_supervisor", 
+== system_administrator
+   fp_individuals 0.530 200 */0 
+   fp_assessments 0.421 200 */0 
+   fp_findings 1.316 200 */0 
+   fp_conditions 0.086 200 */0 
+   sectors 0.063 206 0-0/29 
+  rpc fp_dashboard_metrics 1.029 200 0-0/1 {"individuals": 0, "openFindings": 0, "assessmentTotal": 0, "assessmentTypes": [], "active
+  rpc application_work_queue_counts 0.438 200 0-0/1 {"closed": 48, "breached": 22, "by_stage": {"SUBMITTED_INTAKE": 10, "REGULATORY_REVIEW": 1
+  rpc application_work_queue 0.439 200 0-24/25 [{"application_id":"22540e37-623e-419d-8fb9-5fbb57bdc029","application_number":"VRF-RS-5a3
+  rpc supervisory_work_queue 0.305 200 0-0/1 {"items": [], "scope": "MY_WORK", "counts": {"ALL": 257, "MY_TEAM": 0, "MY_WORK": 0, "OVER
+  rpc supervisory_dashboard_operational_summary 0.562 200 0-0/1 {"risk": {"low": 0, "high": 0, "medium": 3}, "returns": {"draft": 6, "total": 109, "overdu
+  rpc sup_dashboard_summary 0.372 200 0-0/1 {"conduct": {"open_alerts": 4, "open_complaints": 0, "open_enforcement": 0, "open_investig
+  rpc sec_get_user_context 0.115 200 0-0/1 {"roles": [{"id": "1b90afe3-c17b-4904-ae91-bb8e26f949a3", "key": "system_administrator", "

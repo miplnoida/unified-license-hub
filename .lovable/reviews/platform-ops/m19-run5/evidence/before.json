@@ -1,0 +1,968 @@
+{
+"aml_supervision_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.91
+},
+"aml_supervision_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.59
+},
+"appeals_panel_member@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.64
+},
+"applicant_user@mishainfotech.com": {
+"type": "primary",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 1.91
+},
+"auditor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.48
+},
+"committee_member@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.5
+},
+"complaints_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.5
+},
+"complaints_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.49
+},
+"conduct_analyst@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.52
+},
+"conduct_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.57
+},
+"coordination_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.49
+},
+"coordination_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.42
+},
+"correspondence_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.53
+},
+"enforcement_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.72
+},
+"enforcement_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.51
+},
+"entity_ppoc@mishainfotech.com": {
+"type": "primary",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 1.72
+},
+"entity_resolution_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.94
+},
+"entity_resolution_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.67
+},
+"executive_management@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.57
+},
+"fit_proper_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+2,
+"433565578bd9"
+],
+"fp_assessments": [
+2,
+"2a0c71f9de3d"
+],
+"fp_findings": [
+10,
+"de3250c00c8e"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 2, \"openFindings\": 0, \"assessmentTotal\": 2, \"assessmentTypes\": [{\"type\": \"initial\", \"count\": 2}], \"activeConditions\": 0, \"activeAssessments\": 1, \"openHighSeverityFindings\": 3}",
+"secs": 2.66
+},
+"fit_proper_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.47
+},
+"inspection_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.82
+},
+"inspector@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.4
+},
+"integration_administrator@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.48
+},
+"legal_counsel@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.79
+},
+"licensee_primary_user@mishainfotech.com": {
+"type": "primary",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 1.73
+},
+"licensee_secondary_user@mishainfotech.com": {
+"type": "secondary",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 1.79
+},
+"licensing_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.42
+},
+"licensing_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.4
+},
+"notification_administrator@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.5
+},
+"operational_resilience_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.64
+},
+"payment_systems_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.49
+},
+"pre_licensee_user@mishainfotech.com": {
+"type": "primary",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 1.73
+},
+"prudential_analyst@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.57
+},
+"prudential_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.47
+},
+"read_only@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.54
+},
+"registration_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.54
+},
+"regulatory_analyst@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.5
+},
+"regulatory_data_administrator@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.63
+},
+"returns_officer@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.53
+},
+"returns_supervisor@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.63
+},
+"rule_engine_administrator@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.41
+},
+"security_administrator@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.64
+},
+"super_admin@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+58,
+"2547ad4fa80b"
+],
+"fp_assessments": [
+62,
+"2e3f30c12deb"
+],
+"fp_findings": [
+224,
+"4cd3408a04dc"
+],
+"fp_conditions": [
+5,
+"d7db9b66a30f"
+],
+"metrics": "{\"individuals\": 58, \"openFindings\": 0, \"assessmentTotal\": 62, \"assessmentTypes\": [{\"type\": \"initial\", \"count\": 54}, {\"type\": \"cycle\", \"count\": 5}, {\"type\": \"triggered\", \"count\": 3}], \"activeConditions\": 5, \"activeAssessments\": 9, \"openHighSeverityFindings\": 11}",
+"secs": 0.91
+},
+"system_administrator@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.45
+},
+"workflow_administrator@mishainfotech.com": {
+"type": "employee",
+"fp_individuals": [
+0,
+"da39a3ee5e6b"
+],
+"fp_assessments": [
+0,
+"da39a3ee5e6b"
+],
+"fp_findings": [
+0,
+"da39a3ee5e6b"
+],
+"fp_conditions": [
+0,
+"da39a3ee5e6b"
+],
+"metrics": "{\"individuals\": 0, \"openFindings\": 0, \"assessmentTotal\": 0, \"assessmentTypes\": [], \"activeConditions\": 0, \"activeAssessments\": 0, \"openHighSeverityFindings\": 0}",
+"secs": 2.53
+}
+}

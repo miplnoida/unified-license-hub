@@ -655,3 +655,11 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [x] Temporary QA role grants removed (four accounts)
 - [x] Workbook v22, tracker, Module 17 report
 - [ ] Open: applicant-side upload screen not re-run; no independent review; registration files read through `registration-file-access` not checked against the file check; any internal staff can read file check metadata of all uploads (Low); no screen to switch the checking mode (Super Administrator command only)
+
+# Partial + blocked run (23 Dec, 12:31 UTC, owner request)
+- [x] T19-06-A/B/C: owner decided 12:33 UTC to keep them Blocked (no export supplied; no restore rehearsed).
+- [x] Owner decision 12:33 UTC: tuning only, no larger server.
+- [x] 0318/0319: Fit & Proper read rule answered once per request (Dashboard totals 1.1-1.5 s -> 0.2 s); 46 of 46 accounts identical; independent review clean.
+- [ ] T19-07-A still Partial: one live run 20 of 20 within 3 s (12:45 UTC); three repeat runs ended in a live-service interruption (DEF-E3-309, database restarted 12:58:19 UTC). No more load runs on the live site at this server size without an owner decision.
+- [x] Workbook v25 issued (362 of 369; no status change). Evidence EV-E3-M19-R5, .lovable/reviews/platform-ops/m19-run5/.
+- [ ] Not done: Applications queue query tuning; cause of the restart.

@@ -2227,6 +2227,20 @@
       "when": 1798025041372,
       "tag": "0317_m01_step_escalation_cutoff_by_due_time",
       "breakpoints": true
+    },
+    {
+      "idx": 318,
+      "version": "7",
+      "when": 1798029576518,
+      "tag": "0318_m19_fp_read_gate_answered_once",
+      "breakpoints": true
+    },
+    {
+      "idx": 319,
+      "version": "7",
+      "when": 1798029828890,
+      "tag": "0319_m19_fp_read_gate_assignment_and_coverage",
+      "breakpoints": true
     }
   ]
 }

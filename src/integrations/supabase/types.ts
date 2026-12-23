@@ -67591,6 +67591,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      fp_caller_reads_any: { Args: { _user: string }; Returns: boolean }
       fp_can_read_evidence_object: {
         Args: { _name: string; _user: string }
         Returns: boolean

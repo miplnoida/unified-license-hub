@@ -1,0 +1,131 @@
+signed in licensing_supervisor: https://olras.mishainfotech.com/dashboard
+== /dashboard total 3.46 domcontentloaded 0.1 requests 129 assets 70 asset phase 0.01 - 1.8
+  start  0.24 end  0.29 dur  0.05 AUTH user
+  start  0.24 end  0.29 dur  0.05 currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&o
+  start  0.24 end  0.33 dur  0.09 system_subscription_package?select=active_package%2Cmodule_overrides%2Cupdated_a
+  start  0.24 end  0.34 dur  0.10 site_settings?select=key%2Cvalue
+  start  0.29 end  0.35 dur  0.06 AUTH user
+  start  0.29 end  0.35 dur  0.06 rpc/second_factor_satisfied
+  start  0.35 end  0.42 dur  0.07 AUTH user
+  start  0.35 end  0.42 dur  0.07 rpc/second_factor_satisfied
+  start  0.35 end  0.43 dur  0.08 rpc/second_factor_satisfied
+  start  0.42 end  0.52 dur  0.10 user_roles?select=role&user_id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28
+  start  0.52 end  0.62 dur  0.10 profiles?select=*&id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28
+  start  0.62 end  0.76 dur  0.14 user_dynamic_roles?select=role_id&user_id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a2
+  start  0.76 end  0.83 dur  0.07 roles?select=name%2Crole_type&id=in.%28324cd2a4-97f9-414f-8e13-afa890e48d87%29
+  start  0.84 end   0.9 dur  0.06 delegation_rules?select=id%2Ctarget_role%2Cdelegate_from_user_id%2Ceffective_fro
+  start  0.93 end  1.02 dur  0.09 licensees?select=*&order=created_at.desc
+  start  0.93 end  1.02 dur  0.09 rpc/monetary_config_resolve
+  start  0.93 end  1.06 dur  0.13 entity_user_memberships?select=id%2Centity_id%2Cstatus%2Ceffective_from%2Ceffect
+  start  0.93 end  1.07 dur  0.14 rpc/entity_license_entitlements
+  start  0.93 end  1.08 dur  0.15 sectors?select=id%2Cname
+  start  0.93 end   1.1 dur  0.17 delegation_rules?select=id%2Cname%2Cdelegate_from_user_id%2Ceffective_from%2Ceff
+  start  0.93 end   1.1 dur  0.17 licensees?select=id&or=%28lead_regulator_id.eq.43fe7d54-e67e-4422-b032-f4f2ec767
+  start  0.93 end  1.11 dur  0.18 ppoc_entity_mappings?select=id%2Clicensee_id&ppoc_user_id=eq.43fe7d54-e67e-4422-
+  start  0.93 end  1.19 dur  0.26 rpc/sec_get_user_context
+  start  0.93 end  1.24 dur  0.31 licenses?select=id%2Capplication_id%2Clicense_number
+  start  0.93 end  1.24 dur  0.31 profiles?select=licensee_id&id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28
+  start  0.93 end  1.26 dur  0.33 regulators?select=*&status=eq.active&order=name.asc
+  start  0.93 end  1.26 dur  0.33 rpc/get_my_ppoc_mapped_entities
+  start  0.94 end  1.08 dur  0.14 rpc/user_regulator_scope_for
+  start  0.94 end  1.19 dur  0.25 notifications?select=*&user_id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28&channel=e
+  start  0.94 end  1.24 dur  0.30 rpc/user_regulator_scope_for
+  start  0.94 end  1.25 dur  0.31 profiles?select=regulator_id&id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28
+  start  0.94 end  1.25 dur  0.31 rpc/user_regulator_scope_for
+  start  0.94 end  1.26 dur  0.32 rpc/user_regulator_scope_for
+  start  0.94 end  1.28 dur  0.34 rpc/user_regulator_scope_for
+  start   1.2 end  1.28 dur  0.08 rpc/notification_counts
+  start  1.24 end  1.35 dur  0.11 applications?select=id%2Capplicant_id%2Ccreated_at%2Cdata&id=in.%28a60a1e56-1412
+  start  1.35 end  1.45 dur  0.10 profiles?select=id%2Centity_name&id=in.%2879267820-04f3-4ae3-a18e-bdf1d97653e0%2
+  start  1.35 end  1.47 dur  0.12 pre_license_users?select=id%2Centity_name&id=in.%2879267820-04f3-4ae3-a18e-bdf1d
+  start  1.35 end  1.47 dur  0.12 registrations?select=user_id%2Capplicant_name%2Csector_id&user_id=in.%2879267820
+  start  1.47 end  1.55 dur  0.08 applications?select=id%2Ccreated_at&applicant_id=eq.43fe7d54-e67e-4422-b032-f4f2
+  start  1.47 end  1.55 dur  0.08 licenses?select=id%2Clicense_number&holder_id=eq.43fe7d54-e67e-4422-b032-f4f2ec7
+  start  1.47 end  1.55 dur  0.08 registrations?select=sector_id%2Ccreated_at&user_id=eq.43fe7d54-e67e-4422-b032-f
+  start  1.47 end  1.56 dur  0.09 licensees?select=id%2Clicense_id%2Csector_id%2Ccreated_at%2Cname%2Cstatus&name=e
+  start  1.93 end  2.05 dur  0.12 applications?select=created_at&created_at=gte.2026-07-01T12%3A36%3A34.503Z
+  start  1.93 end  2.12 dur  0.19 complaints?select=created_at&created_at=gte.2026-07-01T12%3A36%3A34.503Z
+  start  1.93 end  2.27 dur  0.34 workflow_instances?select=id%2Cworkflow_id%2Centity_type%2Centity_id%2Cstatus%2C
+  start  1.93 end  2.76 dur  0.83 rpc/supervisory_work_queue
+  start  1.94 end  1.99 dur  0.05 user_dynamic_roles?select=role_id&user_id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a2
+  start  1.94 end  2.02 dur  0.08 sectors?select=*&order=name.asc
+  start  1.94 end  2.19 dur  0.25 rpc/sup_dashboard_summary
+  start  1.94 end  2.79 dur  0.85 rpc/supervisory_dashboard_operational_summary
+  start  1.94 end  3.44 dur  1.50 rpc/fp_dashboard_metrics
+  start   2.0 end   2.2 dur  0.20 roles?select=dashboard_tier&id=in.%28324cd2a4-97f9-414f-8e13-afa890e48d87%29
+  start  2.27 end  2.42 dur  0.15 applications?select=id%2Csubmitted_at%2Ccreated_at&id=in.%28352bdc3d-b6db-45b2-8
+  start  2.27 end  2.45 dur  0.18 approval_actions?select=application_id%2Cstep_id%2Caction_type%2Caction%2Ccreate
+  start  2.27 end  2.47 dur  0.20 sla_stage_instances?select=id%2Cprocess_type%2Centity_type%2Centity_id%2Cworkflo
+  start  2.27 end  2.48 dur  0.21 approval_steps?select=id%2Cworkflow_id%2Cstep_order%2Csla_hours%2Csla_warning_th
+  start  2.27 end  2.49 dur  0.22 approval_steps?select=id%2Cworkflow_id%2Cstep_order&workflow_id=in.%2810238551-a
+  start  2.27 end   2.5 dur  0.23 approval_actions?select=workflow_instance_id%2Cstep_id%2Caction_type%2Caction%2C
+  late asset start 1.61 end 1.8 ASSET jspdf.es.min-BgmUZzAT.js
+  late asset start 1.61 end 1.79 ASSET useExternalPortalAccess-BIR6uRXM.js
+  late asset start 1.61 end 1.79 ASSET Rectangle-DSoCu9BU.js
+  late asset start 1.61 end 1.78 ASSET authorizedExport-CTxM7iO1.js
+  late asset start 1.61 end 1.77 ASSET canonicalReturnsSummary-KFbNt4ks.js
+== /dashboard total 2.83 domcontentloaded 0.07 requests 129 assets 70 asset phase 0.01 - 1.36
+  start  0.18 end  0.23 dur  0.05 site_settings?select=key%2Cvalue
+  start  0.18 end  0.25 dur  0.07 system_subscription_package?select=active_package%2Cmodule_overrides%2Cupdated_a
+  start  0.18 end  0.26 dur  0.08 AUTH user
+  start  0.18 end  0.32 dur  0.14 currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&o
+  start  0.26 end  0.31 dur  0.05 AUTH user
+  start  0.26 end  0.35 dur  0.09 rpc/second_factor_satisfied
+  start  0.31 end  0.36 dur  0.05 rpc/second_factor_satisfied
+  start  0.32 end  0.36 dur  0.04 rpc/second_factor_satisfied
+  start  0.32 end  0.43 dur  0.11 AUTH user
+  start  0.43 end  0.51 dur  0.08 user_roles?select=role&user_id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28
+  start  0.51 end  0.59 dur  0.08 profiles?select=*&id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28
+  start  0.59 end  0.65 dur  0.06 user_dynamic_roles?select=role_id&user_id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a2
+  start  0.65 end  0.74 dur  0.09 roles?select=name%2Crole_type&id=in.%28324cd2a4-97f9-414f-8e13-afa890e48d87%29
+  start  0.74 end  0.82 dur  0.08 delegation_rules?select=id%2Ctarget_role%2Cdelegate_from_user_id%2Ceffective_fro
+  start  0.83 end  0.89 dur  0.06 licensees?select=id&or=%28lead_regulator_id.eq.43fe7d54-e67e-4422-b032-f4f2ec767
+  start  0.83 end  0.95 dur  0.12 rpc/entity_license_entitlements
+  start  0.83 end  0.96 dur  0.13 rpc/monetary_config_resolve
+  start  0.83 end  0.99 dur  0.16 entity_user_memberships?select=id%2Centity_id%2Cstatus%2Ceffective_from%2Ceffect
+  start  0.83 end  1.03 dur  0.20 rpc/sec_get_user_context
+  start  0.84 end   0.9 dur  0.06 rpc/get_my_ppoc_mapped_entities
+  start  0.84 end   0.9 dur  0.06 rpc/user_regulator_scope_for
+  start  0.84 end   0.9 dur  0.06 rpc/user_regulator_scope_for
+  start  0.84 end   0.9 dur  0.06 rpc/user_regulator_scope_for
+  start  0.84 end   0.9 dur  0.06 rpc/user_regulator_scope_for
+  start  0.84 end   0.9 dur  0.06 sectors?select=id%2Cname
+  start  0.84 end  0.96 dur  0.12 profiles?select=licensee_id&id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28
+  start  0.84 end  0.98 dur  0.14 delegation_rules?select=id%2Cname%2Cdelegate_from_user_id%2Ceffective_from%2Ceff
+  start  0.84 end  0.98 dur  0.14 rpc/user_regulator_scope_for
+  start  0.84 end  0.99 dur  0.15 licenses?select=id%2Capplication_id%2Clicense_number
+  start  0.84 end  0.99 dur  0.15 ppoc_entity_mappings?select=id%2Clicensee_id&ppoc_user_id=eq.43fe7d54-e67e-4422-
+  start  0.84 end  0.99 dur  0.15 profiles?select=regulator_id&id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28
+  start  0.84 end   1.0 dur  0.16 regulators?select=*&status=eq.active&order=name.asc
+  start  0.84 end  1.01 dur  0.17 licensees?select=*&order=created_at.desc
+  start  0.84 end  1.03 dur  0.19 notifications?select=*&user_id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a28&channel=e
+  start  1.01 end  1.13 dur  0.12 applications?select=id%2Capplicant_id%2Ccreated_at%2Cdata&id=in.%28a60a1e56-1412
+  start  1.03 end  1.12 dur  0.09 rpc/notification_counts
+  start  1.13 end  1.23 dur  0.10 profiles?select=id%2Centity_name&id=in.%2879267820-04f3-4ae3-a18e-bdf1d97653e0%2
+  start  1.13 end  1.23 dur  0.10 registrations?select=user_id%2Capplicant_name%2Csector_id&user_id=in.%2879267820
+  start  1.13 end  1.24 dur  0.11 pre_license_users?select=id%2Centity_name&id=in.%2879267820-04f3-4ae3-a18e-bdf1d
+  start  1.24 end   1.3 dur  0.06 licenses?select=id%2Clicense_number&holder_id=eq.43fe7d54-e67e-4422-b032-f4f2ec7
+  start  1.24 end  1.31 dur  0.07 licensees?select=id%2Clicense_id%2Csector_id%2Ccreated_at%2Cname%2Cstatus&name=e
+  start  1.24 end  1.32 dur  0.08 registrations?select=sector_id%2Ccreated_at&user_id=eq.43fe7d54-e67e-4422-b032-f
+  start  1.24 end  1.33 dur  0.09 applications?select=id%2Ccreated_at&applicant_id=eq.43fe7d54-e67e-4422-b032-f4f2
+  start   1.4 end  1.52 dur  0.12 applications?select=created_at&created_at=gte.2026-07-01T12%3A36%3A37.448Z
+  start   1.4 end  1.59 dur  0.19 complaints?select=created_at&created_at=gte.2026-07-01T12%3A36%3A37.448Z
+  start   1.4 end  1.77 dur  0.37 workflow_instances?select=id%2Cworkflow_id%2Centity_type%2Centity_id%2Cstatus%2C
+  start   1.4 end  2.09 dur  0.69 rpc/supervisory_work_queue
+  start   1.4 end  2.11 dur  0.71 rpc/supervisory_dashboard_operational_summary
+  start  1.41 end  1.46 dur  0.05 user_dynamic_roles?select=role_id&user_id=eq.43fe7d54-e67e-4422-b032-f4f2ec767a2
+  start  1.41 end   1.5 dur  0.09 sectors?select=*&order=name.asc
+  start  1.41 end  1.67 dur  0.26 rpc/sup_dashboard_summary
+  start  1.41 end  2.81 dur  1.40 rpc/fp_dashboard_metrics
+  start  1.46 end  1.59 dur  0.13 roles?select=dashboard_tier&id=in.%28324cd2a4-97f9-414f-8e13-afa890e48d87%29
+  start  1.77 end  1.86 dur  0.09 sla_stage_instances?select=id%2Cprocess_type%2Centity_type%2Centity_id%2Cworkflo
+  start  1.77 end  1.87 dur  0.10 approval_actions?select=workflow_instance_id%2Cstep_id%2Caction_type%2Caction%2C
+  start  1.77 end  1.87 dur  0.10 approval_steps?select=id%2Cworkflow_id%2Cstep_order%2Csla_hours%2Csla_warning_th
+  start  1.77 end  1.88 dur  0.11 approval_actions?select=application_id%2Cstep_id%2Caction_type%2Caction%2Ccreate
+  start  1.77 end   1.9 dur  0.13 applications?select=id%2Csubmitted_at%2Ccreated_at&id=in.%28352bdc3d-b6db-45b2-8
+  start  1.77 end  1.91 dur  0.14 approval_steps?select=id%2Cworkflow_id%2Cstep_order&workflow_id=in.%2810238551-a
+  late asset start 1.35 end 1.36 ASSET useEntitySupervisory360-7QM1Van7.js
+  late asset start 1.36 end 1.36 ASSET PieChart-Dk0QkeHE.js
+  late asset start 1.36 end 1.36 ASSET maxBy-D46UREJf.js
+  late asset start 1.36 end 1.36 ASSET BarChart-CB5iW1-R.js
+  late asset start 1.36 end 1.36 ASSET presentation-BOLRIrGP.js
