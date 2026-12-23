@@ -435,6 +435,8 @@ export async function handler(req: Request): Promise<Response> {
                 entity_id: (provJson as any).license_id,
                 payload: {
                   application_id,
+                  // M16: the notice wording names the application; without it the notice failed.
+                  application_number: (finalResult as any).application_number,
                   license_number: (provJson as any).license_number,
                   licensee_id: (provJson as any).licensee_id,
                 },
@@ -442,6 +444,12 @@ export async function handler(req: Request): Promise<Response> {
             });
           }
           if ((provJson as any).licensee_id) {
+            // M16: the provisioning answer does not always carry the name; read it from the record.
+            let licenseeName = (provJson as any).licensee_name as string | undefined;
+            if (!licenseeName) {
+              const { data: lic } = await admin.from("licensees").select("name").eq("id", (provJson as any).licensee_id).maybeSingle();
+              licenseeName = (lic as any)?.name || undefined;
+            }
             await admin.functions.invoke("dispatch-notification-event", {
               body: {
                 event_key: "licensee.created",
@@ -449,7 +457,7 @@ export async function handler(req: Request): Promise<Response> {
                 entity_id: (provJson as any).licensee_id,
                 payload: {
                   licensee_id: (provJson as any).licensee_id,
-                  licensee_name: (provJson as any).licensee_name,
+                  licensee_name: licenseeName,
                   application_id,
                 },
               },
