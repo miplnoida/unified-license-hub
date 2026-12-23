@@ -70,7 +70,12 @@ export default function NotificationChannelHealth() {
     );
   }
 
-  const emailHealthy = data.smtp.configured && data.email.failures_1h === 0;
+  // Email goes out through the primary mail provider first; SMTP is only the fallback.
+  // A recent accepted send proves the channel works even when no SMTP fallback is set up.
+  const recentEmailSuccess = !!data.email.last_success_at
+    && Date.now() - new Date(data.email.last_success_at).getTime() < 7 * 24 * 60 * 60 * 1000;
+  const emailWorking = data.smtp.configured || recentEmailSuccess;
+  const emailHealthy = emailWorking && data.email.failures_1h === 0;
 
   return (
     <div className="p-6 space-y-6">
@@ -91,7 +96,7 @@ export default function NotificationChannelHealth() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Mail className="h-4 w-4" /> Email (SMTP)
+              <Mail className="h-4 w-4" /> Email
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -99,11 +104,12 @@ export default function NotificationChannelHealth() {
               {emailHealthy
                 ? <CheckCircle2 className="h-4 w-4 text-primary" />
                 : <AlertTriangle className="h-4 w-4 text-destructive" />}
-              <Badge variant={data.smtp.configured ? 'default' : 'destructive'}>
-                {data.smtp.configured ? 'Configured' : 'Not configured'}
+              <Badge variant={emailWorking ? 'default' : 'destructive'}>
+                {emailWorking ? 'Working' : 'Not configured'}
               </Badge>
             </div>
             <dl className="text-sm space-y-1">
+              <div className="flex justify-between"><dt className="text-muted-foreground">SMTP fallback</dt><dd>{data.smtp.configured ? 'Configured' : 'Not configured'}</dd></div>
               <div className="flex justify-between"><dt className="text-muted-foreground">Last successful send</dt><dd>{relative(data.email.last_success_at)}</dd></div>
               <div className="flex justify-between"><dt className="text-muted-foreground">Sent (24h)</dt><dd className="font-mono">{data.email.sent_24h}</dd></div>
               <div className="flex justify-between"><dt className="text-muted-foreground">Failures (1h / 24h)</dt><dd className="font-mono">{data.email.failures_1h} / {data.email.failures_24h}</dd></div>
@@ -111,7 +117,7 @@ export default function NotificationChannelHealth() {
               <div className="flex justify-between"><dt className="text-muted-foreground">Retries exhausted</dt><dd className="font-mono">{data.email.poisoned}</dd></div>
             </dl>
             <p className="text-xs text-muted-foreground pt-1">
-              SMTP acceptance is recorded as “sent”. “Delivered” requires a provider callback.
+              Acceptance by the mail provider is recorded as “sent”. “Delivered” is recorded only when the provider confirms it.
             </p>
           </CardContent>
         </Card>

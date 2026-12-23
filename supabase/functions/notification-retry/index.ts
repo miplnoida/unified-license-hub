@@ -15,7 +15,8 @@ import { retryMustBeWithheld } from "../_shared/qa-suppression.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  // x-triggered-by is sent by the Channel Health screen; without it here the browser blocks the call.
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-triggered-by",
 };
 
 function render(tpl: string | null | undefined, vars: Record<string, any>): string {
@@ -72,7 +73,7 @@ Deno.serve(async (req) => {
     // anything is rendered, audited as a resend, or marked processing.
     if (await retryMustBeWithheld(admin, row)) {
       await admin.from("notification_dispatch_log").update({
-        status: "skipped", error: "qa_suppressed", next_attempt_at: null, last_attempt_at: new Date().toISOString(),
+        status: "skipped", error: "qa_suppressed", poisoned: false, next_attempt_at: null, last_attempt_at: new Date().toISOString(),
       }).eq("id", log_id);
       return new Response(JSON.stringify({ ok: false, error: "qa_suppressed" }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -142,10 +143,11 @@ Deno.serve(async (req) => {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     } else if (row.channel === "in_app" && row.recipient_user_id) {
-      const message = render(cfg?.message_template, vars) || "";
+      // Same rule as email: the stored wording is the record of what was sent; reuse it.
+      const message = row.rendered_content || render(cfg?.message_template, vars) || "";
       const { data: created, error: insErr } = await admin.from("notifications").insert({
         user_id: row.recipient_user_id,
-        title: render(cfg?.title_template, vars) || row.event_key,
+        title: row.subject || render(cfg?.title_template, vars) || row.event_key,
         message,
         preview: message.replace(/\s+/g, " ").trim().slice(0, 160),
         type: cfg?.notification_type || "info",
@@ -164,7 +166,8 @@ Deno.serve(async (req) => {
           failed_at: new Date().toISOString(),
           last_attempt_at: new Date().toISOString(),
         }).eq("id", log_id);
-        return new Response(JSON.stringify({ ok: false, error: insErr.message }), {
+        console.error("notification-retry in-app insert failed", insErr.message);
+        return new Response(JSON.stringify({ ok: false, error: "in_app_failed" }), {
           status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
@@ -186,7 +189,7 @@ Deno.serve(async (req) => {
     });
   } catch (e: any) {
     console.error("notification-retry fatal", e?.message || e);
-    return new Response(JSON.stringify({ ok: false, error: String(e?.message || e) }), {
+    return new Response(JSON.stringify({ ok: false, error: "retry_failed" }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

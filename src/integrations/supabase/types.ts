@@ -73815,6 +73815,10 @@ export type Database = {
         Args: { _calendar_profile_id?: string; _hours: number; _start: string }
         Returns: string
       }
+      sla_stage_claim_warnings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json[]
+      }
       sla_stage_complete: {
         Args: { _reason?: string; _stage_instance_id: string }
         Returns: undefined

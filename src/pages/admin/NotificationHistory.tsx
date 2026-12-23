@@ -23,6 +23,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { DeadLetterQueue } from '@/components/notifications/DeadLetterQueue';
+import { retryRefusalMessage } from '@/lib/notificationRetryMessages';
 
 
 interface HistoryRow {
@@ -47,15 +48,6 @@ interface HistoryRow {
 const PAGE_SIZE = 50;
 const CHANNELS = ['in_app', 'email', 'sms'];
 const STATUSES = ['queued', 'processing', 'sent', 'delivered', 'failed', 'bounced', 'skipped'];
-
-function retryRefusalMessage(code?: string) {
-  switch (code) {
-    case 'qa_suppressed': return 'This is a test-account notice and is held; it was not resent.';
-    case 'forbidden': return 'You are not allowed to retry notifications.';
-    case 'log entry not found': return 'This delivery record no longer exists.';
-    default: return code ? `Retry was not queued: ${code}` : 'Retry was not queued.';
-  }
-}
 
 export default function NotificationHistory() {
   const [rows, setRows] = useState<HistoryRow[]>([]);
@@ -91,7 +83,7 @@ export default function NotificationHistory() {
     } as never);
     if (rpcError) {
       if (rpcError.code === '42501') setDenied(true);
-      else setError(rpcError.message);
+      else setError('Notification history could not be loaded. Please refresh and try again.');
       setRows([]);
     } else {
       setRows((data || []) as unknown as HistoryRow[]);
@@ -107,7 +99,7 @@ export default function NotificationHistory() {
       body: { log_id: row.id },
     });
     setRetrying(null);
-    if (fnError) { toast.error(fnError.message || 'Retry failed'); return; }
+    if (fnError) { toast.error(retryRefusalMessage(null)); return; }
     // The function answers 200 with ok:false when it refuses; never report that as queued.
     if (!data || (data as any).ok === false) {
       toast.error(retryRefusalMessage((data as any)?.error));

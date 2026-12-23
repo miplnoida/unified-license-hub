@@ -232,7 +232,7 @@ export function ThreadDetail({ threadId, embedded, readOnly = false }: { threadI
               <TabsTrigger value="audit">Audit trail</TabsTrigger>
             </TabsList>
             <TabsContent value="classify"><Card><CardContent className="pt-4"><ClassificationPanel threadId={t.id} category={t.category} priority={t.priority} tags={t.tags} /></CardContent></Card></TabsContent>
-            <TabsContent value="assign"><Card><CardContent className="pt-4"><AssignmentPanel threadId={t.id} unit={t.assigned_unit} officer={t.assigned_officer} /></CardContent></Card></TabsContent>
+            <TabsContent value="assign"><Card><CardContent className="pt-4"><AssignmentPanel threadId={t.id} unit={t.assigned_unit} officer={t.assigned_officer} officerId={(t as { assigned_officer_id?: string | null }).assigned_officer_id ?? null} canAssign={!readOnly && isInternalUser && (canChangeState || hasPermission('correspondence_management', 'edit'))} /></CardContent></Card></TabsContent>
             <TabsContent value="files">
               <Card>
                 <CardHeader><CardTitle className="text-base">Attachments &amp; versions</CardTitle></CardHeader>

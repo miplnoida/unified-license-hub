@@ -1075,6 +1075,8 @@ function StageMonitorTab() {
   const [tiersByInstance, setTiersByInstance] = useState<Record<string, number[]>>({});
   /** entity_id → human case reference (application/complaint/registration number). */
   const [refById, setRefById] = useState<Record<string, string>>({});
+  /** Stages for which the deadline warning has been sent. */
+  const [warnedIds, setWarnedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState<number | null>(null);
   const [stateFilter, setStateFilter] = useState<string>('open');
@@ -1088,7 +1090,9 @@ function StageMonitorTab() {
       (supabase as any)
         .from('sla_stage_instances')
         .select('id,process_type,entity_type,entity_id,workflow_instance_id,stage_name,sla_hours,sla_source,started_at,due_at,paused_at,pause_seconds,state,breached_at')
-        .order('due_at', { ascending: true, nullsFirst: false })
+        // Newest deadlines first: with more tracked stages than the limit, the oldest-first
+        // order cut off the stages that are open or have just breached.
+        .order('due_at', { ascending: false, nullsFirst: false })
         .limit(ROW_LIMIT),
       (supabase as any).from('sla_stage_instances').select('id', { count: 'exact', head: true }),
     ]);
@@ -1113,6 +1117,15 @@ function StageMonitorTab() {
       });
       setTiersByInstance(map);
     }
+
+    // Most recent deadline warnings, so an open stage shows that its warning went out.
+    const { data: warnedEvents } = await (supabase as any)
+      .from('sla_stage_events')
+      .select('stage_instance_id')
+      .eq('event_type', 'warned')
+      .order('occurred_at', { ascending: false })
+      .limit(500);
+    setWarnedIds(new Set(((warnedEvents ?? []) as Array<{ stage_instance_id: string }>).map(e => e.stage_instance_id)));
 
     // Resolve human case references so the monitor is usable as evidence.
     const idsFor = (types: string[]) =>
@@ -1277,7 +1290,12 @@ function StageMonitorTab() {
                   </TableCell>
                   <TableCell className="font-mono text-xs">{r.process_type}</TableCell>
                   <TableCell>{r.stage_name || '—'}</TableCell>
-                  <TableCell><Badge variant={STATE_BADGE[r.state] ?? 'outline'}>{r.state}</Badge></TableCell>
+                  <TableCell>
+                    <Badge variant={STATE_BADGE[r.state] ?? 'outline'}>{r.state}</Badge>
+                    {warnedIds.has(r.id) && r.state === 'active' && (
+                      <Badge variant="outline" className="ml-1 border-amber-500 text-amber-700">warning sent</Badge>
+                    )}
+                  </TableCell>
                   <TableCell className="text-xs">
                     {r.sla_hours != null
                       ? `${r.sla_hours}h · ${r.sla_source === 'configuration' ? 'SLA Manager' : 'step default'}`

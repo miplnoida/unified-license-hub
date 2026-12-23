@@ -1048,6 +1048,17 @@ async function resolveRecipients(
               .eq("id", String(threadId))
               .maybeSingle();
             if (data?.assigned_officer_id) out.add(String(data.assigned_officer_id));
+            else {
+              // M16: a thread with no owner still has staff working on it. Tell its internal
+              // participants, so a deadline notice is never dropped for want of an owner.
+              const { data: staff } = await admin
+                .from("correspondence_thread_participants")
+                .select("user_id")
+                .eq("thread_id", String(threadId))
+                .eq("is_internal", true)
+                .not("user_id", "is", null);
+              (staff || []).forEach((r: any) => r.user_id && out.add(String(r.user_id)));
+            }
           }
           break;
         }
@@ -1246,6 +1257,12 @@ Deno.serve(async (req) => {
     let vars: Record<string, any> = { ...(payload || {}) };
     // Always inject app_url + app_name into template vars for action links
     vars.app_url = vars.app_url || Deno.env.get("APP_BASE_URL") || "";
+    if (!vars.app_url) {
+      // M16: no address configured on the server -> use the portal address saved in site
+      // settings, so a template that links back to the portal is not failed as unresolved.
+      const { data: site } = await admin.from("site_settings").select("value").eq("key", "site_config").maybeSingle();
+      vars.app_url = String((site?.value as Record<string, unknown> | null)?.app_base_url || "").replace(/\/$/, "");
+    }
     vars.app_name = vars.app_name || Deno.env.get("APP_NAME") || "Regulator Portal";
 
     const { data: cfg } = await admin

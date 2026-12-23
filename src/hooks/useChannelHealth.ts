@@ -7,6 +7,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { retryRefusalMessage } from '@/lib/notificationRetryMessages';
 
 export interface ChannelHealthWorker {
   jobname: string;
@@ -72,8 +73,8 @@ export function useRetryDispatch() {
         body: { log_id: logId },
         headers: { 'x-triggered-by': 'admin' },
       });
-      if (error) throw error;
-      if (data && (data as any).ok === false) throw new Error((data as any).error || 'retry_failed');
+      if (error) throw new Error(retryRefusalMessage(null));
+      if (data && (data as any).ok === false) throw new Error(retryRefusalMessage((data as any).error));
       return data;
     },
     onSuccess: () => {

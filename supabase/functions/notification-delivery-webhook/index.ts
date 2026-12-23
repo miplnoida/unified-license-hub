@@ -74,9 +74,15 @@ Deno.serve(async (req) => {
     patch.delivered_at = at;
     patch.error = null;
     patch.error_details = null;
+    patch.poisoned = false;
   } else if (event === "opened") {
     // Only recorded because a provider legitimately reported it.
-    patch.status = row.status === "bounced" ? row.status : "opened";
+    // M16: "opened" is not a stored delivery status (the record refuses it). An open proves
+    // delivery, so the row is kept or moved to delivered and the open time is noted.
+    if (row.status !== "bounced" && row.status !== "delivered") {
+      patch.status = "delivered";
+      patch.delivered_at = at;
+    }
     patch.error_details = { opened_at: at, provider_event: "opened" };
   } else {
     patch.status = event === "bounced" ? "bounced" : "failed";

@@ -65,6 +65,41 @@ Deno.serve(async (req) => {
     const STAGE_SELECT =
       "id, process_type, entity_type, entity_id, workflow_instance_id, step_id, stage_name, due_at, state, first_breach_notified_at";
 
+    // 0. Open stages past their warning threshold -> warned (once per stage).
+    //    sla_stage_claim_warnings records the warning and returns each stage exactly once.
+    let warned = 0;
+    const { data: dueWarnings, error: warnErr } = await admin.rpc("sla_stage_claim_warnings");
+    if (warnErr) console.warn("[sla-escalation-sweep] warning claim failed:", warnErr);
+    for (const w of ((dueWarnings ?? []) as Record<string, any>[])) {
+      try {
+        const label = await entityLabel(admin, String(w.entity_type), String(w.entity_id));
+        await admin.functions.invoke("dispatch-notification-event", {
+          body: {
+            event_key: "sla.warning",
+            entity_type: w.entity_type,
+            entity_id: w.entity_id,
+            payload: {
+              process_type: w.process_type,
+              workflow_name: String(w.process_type || "").replace(/_/g, " "),
+              process_name: w.stage_name,
+              step_name: w.stage_name || "Current step",
+              entity_name: label,
+              sla_hours: w.sla_hours,
+              elapsed_percent: w.elapsed_percent,
+              remaining_hours: w.remaining_hours,
+              sla_due_at: w.due_at,
+              workflow_instance_id: w.workflow_instance_id,
+              stage_instance_id: w.stage_instance_id,
+              cta_url: entityPath(String(w.entity_type), String(w.entity_id)),
+            },
+          },
+        });
+        warned++;
+      } catch (notifyErr) {
+        console.warn("[sla-escalation-sweep] warning notify failed:", notifyErr);
+      }
+    }
+
     // 1. Newly overdue active stages -> breached (once).
     const { data: overdueActive, error: overdueErr } = await admin
       .from("sla_stage_instances")
@@ -122,6 +157,7 @@ Deno.serve(async (req) => {
       return respond({
         ok: true,
         scanned: 0,
+        warned,
         breached,
         escalated: 0,
         duration_ms: Date.now() - startedAt,
@@ -252,6 +288,7 @@ Deno.serve(async (req) => {
     return respond({
       ok: true,
       scanned,
+      warned,
       breached,
       escalated,
       duration_ms: Date.now() - startedAt,
@@ -266,6 +303,34 @@ Deno.serve(async (req) => {
     });
   }
 });
+
+const ENTITY_REF: Record<string, [string, string]> = {
+  application: ["applications", "application_number"],
+  pre_application: ["applications", "application_number"],
+  complaint: ["complaints", "complaint_number"],
+  registration: ["registrations", "registration_number"],
+  return_filing: ["return_filings", "filing_reference"],
+};
+
+// Human reference of the record a stage belongs to; never fails the sweep.
+async function entityLabel(admin: any, entityType: string, entityId: string): Promise<string> {
+  const fallback = `${entityType.replace(/_/g, " ")} ${entityId.slice(0, 8)}`;
+  const ref = ENTITY_REF[entityType];
+  if (!ref) return fallback;
+  try {
+    const { data } = await admin.from(ref[0]).select(ref[1]).eq("id", entityId).maybeSingle();
+    return (data && data[ref[1]]) ? String(data[ref[1]]) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function entityPath(entityType: string, entityId: string): string {
+  if (entityType === "application" || entityType === "pre_application") return `/applications/${entityId}`;
+  if (entityType === "complaint") return `/complaints/${entityId}`;
+  if (entityType === "return_filing") return `/returns/filings/${entityId}`;
+  return "/dashboard";
+}
 
 function respond(body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {

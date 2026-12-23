@@ -71,7 +71,8 @@ describe('licence issue never creates or converts a portal user', () => {
 
   it('a signed-in caller can never raise the notice', () => {
     const src = read('supabase/functions/dispatch-notification-event/index.ts');
-    expect(src).toContain('TRUSTED_SERVER_ONLY_EVENTS = new Set<string>(["license.primary_user_required"])');
+    const set = src.match(/TRUSTED_SERVER_ONLY_EVENTS = new Set<string>\(\[([\s\S]*?)\]\)/);
+    expect(set?.[1]).toContain('"license.primary_user_required"');
     expect(src).toMatch(/!__workerGate\.ok && TRUSTED_SERVER_ONLY_EVENTS\.has/);
   });
 });

@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertTriangle, Loader2, RefreshCw, Send } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { retryRefusalMessage } from '@/lib/notificationRetryMessages';
 
 interface DeadLetterRow {
   id: string;
@@ -64,7 +65,8 @@ export function DeadLetterQueue() {
     const { data, error } = await supabase.functions.invoke('notification-retry', { body: { log_id: id } });
     const payload = data as { ok?: boolean; error?: string } | null;
     if (error || payload?.ok === false) {
-      toast.error(payload?.error || error?.message || 'Resend failed');
+      toast.error(retryRefusalMessage(payload?.error));
+      await load();
     } else {
       toast.success('Resend requested');
       await load();
