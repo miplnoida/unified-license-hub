@@ -410,10 +410,16 @@ export function describeDmsError(message: string): string {
     forbidden_target_scope: 'You do not have access to the target record.',
     entity_reassignment_not_allowed: 'This document is already owned by another entity.',
   };
-  const key = Object.keys(map).find((k) => message.includes(k));
-  if (key) return map[key];
+  // Checked first: "forbidden_action_x" also contains the word "forbidden".
+  if (message.includes('forbidden_action_manage_retention')) {
+    return 'Changing the retention policy needs the retention right. Leave it unchanged or ask a records officer.';
+  }
   if (message.includes('forbidden_action_')) {
     return 'You do not have permission to perform this document action.';
   }
-  return message;
+  const key = Object.keys(map).find((k) => message.includes(k));
+  if (key) return map[key];
+  if (/module switched off/i.test(message)) return 'This module is switched off.';
+  // An already plain sentence passes through; raw database text never reaches the screen.
+  return /^[A-Z]/.test(message) ? message : 'This action could not be completed. Please try again.';
 }

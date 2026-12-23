@@ -24,6 +24,7 @@ import {
 import { RecordPicker } from '@/components/documents/RecordPicker';
 import { describeRecord, type RecordPickerRow } from '@/services/recordPicker';
 import { useDmsRetentionPolicies, useDmsTaxonomy } from '@/hooks/useDmsDocuments';
+import { useCan } from '@/hooks/useCan';
 
 
 const NONE = 'none';
@@ -132,6 +133,7 @@ export function ClassifyDocumentDialog({
     confidentiality?: string | null; publicationEligibility?: string | null; retentionPolicyCode?: string | null;
   };
 }) {
+  const canRetention = useCan('document_management', 'manage_retention');
   const { data: taxonomy } = useDmsTaxonomy();
   const { data: policies } = useDmsRetentionPolicies();
   const [category, setCategory] = useState(initial.categoryCode ?? NONE);
@@ -223,6 +225,7 @@ export function ClassifyDocumentDialog({
               </SelectContent>
             </Select>
           </div>
+          {canRetention && (
           <div className="space-y-1.5">
             <Label>Retention policy</Label>
             <Select value={retention} onValueChange={setRetention}>
@@ -233,6 +236,7 @@ export function ClassifyDocumentDialog({
               </SelectContent>
             </Select>
           </div>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
