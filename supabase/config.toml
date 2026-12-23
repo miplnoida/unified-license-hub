@@ -19,3 +19,6 @@ verify_jwt = false
 
 [functions.file-scan-worker]
 verify_jwt = false
+
+[functions.mcp]
+verify_jwt = false
