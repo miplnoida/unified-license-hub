@@ -50,6 +50,7 @@ export function ClosureGatePanel({ complaintId, complaintUpdatedAt, onOpenOutcom
     else if (m.includes('letter_body_required')) toast.error('Write the letter to the consumer before issuing it.');
     else if (m.includes('rationale_required')) toast.error('A written reason is required.');
     else if (m.includes('complaint_stale')) toast.error('This complaint changed elsewhere. Reload before continuing.');
+    else if (m.includes('not_authorized')) toast.error('You do not have permission for this step.');
     else toast.error(m || 'Action failed');
   };
 
@@ -160,12 +161,13 @@ export function ClosureGatePanel({ complaintId, complaintUpdatedAt, onOpenOutcom
                   <Button data-rbac="complaint_management.view" size="sm" variant="outline" onClick={() => { setRationale(''); setMode('submit_qa'); }}>
                     <ClipboardCheck className="mr-1 h-3.5 w-3.5" />Send for quality review
                   </Button>
-                  <Button data-rbac="complaint_management.edit" size="sm" onClick={() => { setRationale(''); setFindings(''); setMode('qa_pass'); }}>
+                  {/* The server records a quality-review decision only for the approve right. */}
+                  <GuardedButton module="complaint_management" action="approve" data-rbac="complaint_management.approve" size="sm" onClick={() => { setRationale(''); setFindings(''); setMode('qa_pass'); }}>
                     <ShieldCheck className="mr-1 h-3.5 w-3.5" />Pass review
-                  </Button>
-                  <Button data-rbac="complaint_management.edit" size="sm" variant="outline" onClick={() => { setRationale(''); setFindings(''); setMode('qa_return'); }}>
+                  </GuardedButton>
+                  <GuardedButton module="complaint_management" action="approve" data-rbac="complaint_management.approve" size="sm" variant="outline" onClick={() => { setRationale(''); setFindings(''); setMode('qa_return'); }}>
                     Return for correction
-                  </Button>
+                  </GuardedButton>
                 </div>
               )}
             </>

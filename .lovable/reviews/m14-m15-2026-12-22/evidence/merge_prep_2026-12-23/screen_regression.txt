@@ -1,0 +1,112 @@
+== Screen regression after the access changes, 2026-12-23
+4:check 1 ok: officer recorded CMP-2026-000003 on screen and it opened (first run)
+5:check 2 reviews: flags=[] | urrent step Jurisdiction Triage Investigation Information requests Classification & case setup Outcome Redress Closure & QA Review history
+11:check 3 ok: complaint list shows CMP-2026-000001 and CMP-2026-000003
+17:check 4 [conduct-other] /complaints/64b275d7-da2c-49a5-8acd-cf30e59e9aa3 shows no complaint content | Home Complaints Complaint You cannot open this complaint This complaint does not exist or is outside your access.
+21:check 4 [conduct-other] /complaints/1bcf98ff-25eb-460d-9fda-b4b57e013757?section=cas shows no complaint content | Home Complaints Complaint You cannot open this complaint This complaint does not exist or is outside your access.
+22:check 4 [conduct-other] /complaints shows no complaint content | Home Complaints Complaints Intake, classification, triage & routing Expand evidence summaries Analytics Bulk intake New Complaint Learn about complain
+28:check 4 [outofscope] /complaints/64b275d7-da2c-49a5-8acd-cf30e59e9aa3 shows no complaint content | Home Complaints Complaint You cannot open this complaint This complaint does not exist or is outside your access.
+32:check 4 [outofscope] /complaints/1bcf98ff-25eb-460d-9fda-b4b57e013757?section=cas shows no complaint content | Home Complaints Complaint You cannot open this complaint This complaint does not exist or is outside your access.
+33:check 4 [outofscope] /complaints shows no complaint content | Home Complaints Complaints Intake, classification, triage & routing Expand evidence summaries Analytics Bulk intake New Complaint Learn about complain
+36:check 5 [decision] /enforcement flags=[] | Home Market conduct Enforcement Enforcement work queue Learn about enforcement Every enforcement case in your scope — referred from complaints, conduct investig
+40:check 5 [decision] /enforcement/00000000-0000-4000-8000-0000000014e3 flags=[] | Home Market conduct Enforcement Enforcement action Enforcement queue History ENF-2026-00003 monetary_penalty Regulated entity high priority SLA breached · 2026-
+43:check 5 [supervisor] /supervision/findings flags=[] | Home Supervision Findings Findings register Supervisory findings you are responsible for, with their outstanding corrective actions. Open findings: 0 Overdue co
+
+-- History and quality review on CMP-2026-000001 (closed before the change)
+complaints REVIEW HISTORY: Requests to reconsider the outcome Handled separately from the original complaint. The original outcome and closure record stay unchanged. Record a request No request to reconsider this complaint has been received. Outcome under review Original outcome: Upheld Recorded 2026-12-23, 07:02 am The allegation is substantiated: the administration fee was neither in the signed agreement nor notified, so the complaint is upheld.
+complaints QA PANEL: Quality review Whether a quality review is required is decided by policy, based on the risk of the case. Not required No quality review is required for this complaint under the current policy. Closure can proceed once the outstanding items are settled. Review and closure decisions Complaint closed 2026-12-23, 07:09 am Reasons: Complaint upheld; redress delivered and independently verified; outcome letter issued. Policy basis: Complaints upheld or partially upheld against a regulated entity are q
+complaints HISTORY: Progress so far Where this complaint sits today, and what comes next. Current stage Not started Being handled by Not assigned yet What has happened on this case Every recorded action, newest first — including intake, triage, assignment and decisions. TODAY Closure completed 07:09 AM · by Garvin Mathurin Outcome: UPHELD Technical details Qa qa approved 07:09 AM · by Garvin Mathurin Technical details Qa submitted 07:08 AM · by Odette Charles Technical details Outcome letter issued 07:08 AM · by Odette Charles Technical details Redress verified 07:03 AM · by Garvin Mathurin Technical details Redress completed 07:03 AM · by Demo Administrator Technical details Outcome review complete 07:02 AM · 
+complaints-sup REVIEW HISTORY: Requests to reconsider the outcome Handled separately from the original complaint. The original outcome and closure record stay unchanged. Record a request No request to reconsider this complaint has been received. Outcome under review Original outcome: Upheld Recorded 2026-12-23, 07:02 am The allegation is substantiated: the administration fee was neither in the signed agreement nor notified, so the complaint is upheld.
+complaints-sup QA PANEL: Quality review Whether a quality review is required is decided by policy, based on the risk of the case. Not required No quality review is required for this complaint under the current policy. Closure can proceed once the outstanding items are settled. Review and closure decisions Complaint closed 2026-12-23, 07:09 am Reasons: Complaint upheld; redress delivered and independently verified; outcome letter issued. Policy basis: Complaints upheld or partially upheld against a regulated entity are q
+complaints-sup HISTORY: Progress so far Where this complaint sits today, and what comes next. Current stage Not started Being handled by Not assigned yet What has happened on this case Every recorded action, newest first — including intake, triage, assignment and decisions. TODAY Closure completed 07:09 AM · by Garvin Mathurin Outcome: UPHELD Technical details Qa qa approved 07:09 AM · by Garvin Mathurin Technical details Qa submitted 07:08 AM · by Odette Charles Technical details Outcome letter issued 07:08 AM · by Odette Charles Technical details Redress verified 07:03 AM · by Garvin Mathurin Technical details Redress completed 07:03 AM · by Demo Administrator Technical details Outcome review complete 07:02 AM · 
+
+-- Fresh full journey on CMP-2026-000003 after the change (jurisdiction to closure, on screen)
+[j1]
+signed in complaints http://localhost:8080/dashboard
+['Jurisdiction assessment opened']
+  - heading "Jurisdiction factors" [level=3]
+  - text: Must be resolved Not assessed yet Finding
+  - combobox: Not assessed yet
+  - text: Supporting Not assessed yet Finding
+  - combobox: Not assessed yet
+  - text: Supporting Not assessed yet Finding
+  - combobox: Not assessed yet
+  - text: Must be resolved Not assessed yet Finding
+  - combobox: Not assessed yet
+  - text: Must be resolved Not assessed yet Finding
+  - combobox: Not assessed yet
+  - text: Must be resolved Not assessed yet Finding
+[j2]
+signed in complaints http://localhost:8080/dashboard
+factors 16
+  - textbox "Describe exactly what is needed to resolve the outstanding factors"
+[j3]
+signed in complaints-sup http://localhost:8080/dashboard
+decided ['Jurisdiction decision recorded']
+  - heading "Confirmed supervisory triage" [level=3]:
+  - paragraph: First supervisory confirmation — no automated recommendation to depart from.
+[j4]
+signed in complaints-sup http://localhost:8080/dashboard
+signed in complaints http://localhost:8080/dashboard
+  - heading "Investigation plan" [level=3]
+  - paragraph: The investigation is opened once jurisdiction and triage are settled. Opening it creates the first plan version for you to complete.
+  - paragraph: Each allegation is investigated and assessed separately. 0 of 0 assessed.
+  - button "Add allegation":
+  - paragraph: No allegations have been recorded yet. The case cannot go to outcome review without at least one.
+  - heading "Representations" [level=3]:
+  - paragraph: The respondent's opportunity to be heard before an outcome is decided.
+  - button "Invite representations":
+  - paragraph: No representations have been invited on this complaint.
+[j5]
+signed in complaints http://localhost:8080/dashboard
+plan submitted
+signed in complaints-sup http://localhost:8080/dashboard
+plan approved
+[j6]
+signed in complaints http://localhost:8080/dashboard
+allegation ['Allegation recorded']
+assessed ['Assessment recorded', 'Allegation recorded']
+  - term: Open representation windows
+  - heading "Findings on each allegation" [level=3]
+  - textbox "Explain how the findings on the allegations lead to this overall outcome."
+  - paragraph: Whether a quality review is required is decided by policy, based on the risk of the case.
+  - paragraph: No quality review is required for this complaint under the current policy. Closure can proceed once the outstanding items are settled.
+  - paragraph: Closing records the closure decision and moves the case to its final step. Where a quality review is required, the officer who prepared the outcome cannot approve the closure.
+  - paragraph: No workflow action is available to you at this step.
+  - button "Go to Current step"
+[s1]
+signed in complaints http://localhost:8080/dashboard
+step 3: CMP-2026-000003 outcome review is "Open for review" after jurisdiction, triage, approved plan and assessed allegation (all on screen)
+  closure routes: ['Not selected', 'Standard closure', 'Closure after quality review', 'Closure without investigation']
+  redress types offered: ['Not selected', 'Refund of charges or fees — monetary', 'Compensation for loss — monetary', 'Interest or balance adjustment — monetary', 'Goodwill payment — monetary', 'Correction of records — non-monetary', 'Service action or reinstatement — non-monetary', 'Written apology or explanation — non-monetary', 'Other non-monetary remedy — non-monetary']
+  redress types offered: ['Not selected', 'Refund of charges or fees — monetary', 'Compensation for loss — monetary', 'Interest or balance adjustment — monetary', 'Goodwill payment — monetary', 'Correction of records — non-monetary', 'Service action or reinstatement — non-monetary', 'Written apology or explanation — non-monetary', 'Other non-monetary remedy — non-monetary']
+step 4 (screen): two redress items recorded by the officer: Consumer redress Remedies for the affected consumer. Required items must be completed and verified before the complaint can be closed. Total EC$ 180.00 (XCD) Add redress Refund of charges or fees Planned For Marlon Baptiste Allegation Not linked Amount EC$ 180.00 (XCD) Responsible Soufriere Credit Services Ltd Due 2027-01-15 Verified Not yet verified Action required Refund the four administration fees of EC$45 charged from July to October 2026 to the loan 
+step 3: outcome review completed on screen: ['Outcome recorded — the case has moved to closure and quality review']
+[s2]
+signed in complaints http://localhost:8080/dashboard
+step 5 (screen): officer Odette Charles marked the refund item completed with evidence; status: Refund of charges or fees Completed — awaiting verification For Marlon Baptiste Allegation Not linked Amount EC$ 180.00 (XCD) Responsible Soufriere Credit Services Ltd Due 2027-01-15 Verified Not yet verified Action required Refund the four administration fees of EC$45 charged from July to October 2026 to the loan account. Evidence of completion Loan statement of 23 December 2026 shows four credits of EC$45.00 to the
+step 6 (screen): for the same officer the "Verify" button is disabled; hint: Another officer must verify an item you marked completed.
+step 6 (server): completing officer calls verify -> 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: redress is verified by an officer other than the one who recorded its completion"}
+signed in demo@example.com http://localhost:8080/dashboard
+step 7 (screen): Super Administrator marked the correction item completed; for that Super Administrator "Verify" is disabled; hint: Another officer must verify an item you marked completed.
+step 7 (server): Super Administrator calls verify on the item they completed -> 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: redress is verified by an officer other than the one who recorded its completion"}
+signed in complaints-sup http://localhost:8080/dashboard
+step 13 (screen, before verification): closure checks: Can this complaint be closed? Checked centrally against the case record. Closure is only possible once everything below is settled. Not ready 2 required redress item(s) are not yet completed and verified The outcome letter to the consumer has not been issued A quality review is required and has not been completed Go to outcome Go to redress Issue outcome letter Re-check Quality review Whether a quality review is required is decided by policy, based on the risk 
+step 13 (server): supervisor calls close while redress is unverified -> 400 {"code": "22023", "details": null, "hint": null, "message": "closure_blocked: 2 required redress item(s) are not yet completed and verified; The outcome letter to the consumer has not been issued; A quality review is required and has not been completed"}
+step 8 (screen): a different officer, Garvin Mathurin (Complaint Supervisor), verified both items
+t step"
+[s4]
+signed in complaints http://localhost:8080/dashboard
+step 9 (screen, officer, after change 0288): both items still "Completed and verified"; Add, Edit, Mark completed, Verify and Cancel are all disabled
+step 13 (screen, redress verified): closure checks now: Can this complaint be closed? Checked centrally against the case record. Closure is only possible once everything below is settled. Not ready The outcome letter to the consumer has not been issued A quality review is required and has not been completed Go to outcome Go to redress Issue outcome letter Re-check Quality review Whether a quality review is required is decided by policy, based on the risk of the case. Revi
+  sent for quality review: ['Sent for quality review', 'Outcome letter issued to the consumer']
+  DEF-E3-253 (screen): officer without the approve right sees no "Pass review" or "Return for correction": Can this complaint be closed? Checked centrally against the case record. Closure is only possible once everything below is settled. Not ready A quality review is required and has not been completed Go to outcome Go to redress Issue outcome letter Re-check Quality review Whether a quality review is required is decided by policy, based on the risk of the case. Review required Policy applied Upheld conduct outcom
+signed in complaints-sup http://localhost:8080/dashboard
+  supervisor with the approve right is offered Pass review and Return for correction
+  quality review passed by Garvin Mathurin: ['Quality review passed']
+step 13 (screen): all checks clear: Can this complaint be closed? Checked centrally against the case record. Closure is only possible once everything below is settled. Ready to close Every closure requirement is satisfied. Go to outcome Go to redress Issue outcome letter Re-check Quality review Whether a quality review is required is 
+  approve and close -> ['Complaint closed']
+step 13 (screen, after reload): header: Home Complaints CMP-2026-000003 Complaint CMP-2026-000003 Interest recalculated without notice Audit details Reprint acknowledgement Back to Complaints Status Closed Severity Medium Days Open 0/ 30 SLA Resolved On Time Overview Current step Case work Evidence & communications AI analysis reports History Supporting case work. Lif
+
+-- History tab of CMP-2026-000003
+HISTORY: What has happened on this case Every recorded action, newest first — including intake, triage, assignment and decisions. TODAY Investigation note added 07:42 AM · by Leon Augustin Technical details Complaint assigned to an officer 07:42 AM · by Odette Charles Reason: Routing check Routing check Technical details Severity changed 07:42 AM · by Odette Charles Interest recalculation affects the whole loan book Technical details Closure completed 07:40 AM · by Garvin Mathurin Outcome: UPHELD Technical details Qa qa approved 07:40 AM · by Garvin Mathurin Technical details Qa submitted 07:40 AM · by Odette Charles Technical details Outcome letter issued 07:40 AM · by Odette Charles Technical details Redress verified 07:39 AM · by Garvin Mathurin Redress item: Correction of records Technical details Redress completed 07:39 AM · by Demo Administrator Redress item: Correction of records Technical details Outcome review complete 07:39 AM · by Odette Charles Route: INVESTIGATED Overall outcome: UPHELD Technical details Outcome saved 07:39 AM · by Odette Charles Technical details Redress saved 07:39 AM · by Odette Charles Redress item: Correction of records Technical details Allegation outcome recorded 07:39 AM · by Odette Charles Outcome: SUBSTANTIATED Technical details Allegation created 07:39 AM · by Odette Charles Allegation number: 1 Technical details Investigation plan approved 07:39 AM · by Garvin Mathurin Note: not set Version: 1 Technical details Investigation plan submitted 07:

@@ -1,0 +1,96 @@
+== Merge preparation 2026-12-23, isolated draft (Draft 34). Read-only requests and refusals with real sign-ins of existing QA accounts.
+Accounts: complaints = QA-B1 Complaint Officer (portfolio); complaints-sup = QA-B1 Complaint Supervisor (portfolio); supervisor = QA-B1 staff, no portfolio; conduct-other = FSRA officer with FSRA portfolio; outofscope = FSRA staff, no portfolio, 'All records' role scope.
+
+-- Rows returned by direct record requests (after changes 0296 and 0297), complaints CMP-2026-000001..3 (all QA-B1)
+table                                complaints     complaints-sup supervisor     conduct-other  outofscope    
+complaints                           3              3              3              0              0             
+complaint_allegations                2              2              2              0              0             
+complaint_allegation_history         4              4              4              0              0             
+complaint_evidence                   0              0              0              0              0             
+complaint_evidence_allegations       0              0              0              0              0             
+complaint_correspondence             4              4              4              0              0             
+complaint_investigation_plans        2              2              2              0              0             
+complaint_investigation_tasks        0              0              0              0              0             
+complaint_intake_details             0              0              0              0              0             
+complaint_parties                    0              0              0              0              0             
+complaint_respondents                0              0              0              0              0             
+complaint_contact_preferences        0              0              0              0              0             
+complaint_jurisdiction_assessments   2              2              2              0              0             
+complaint_jurisdiction_factors       32             32             32             0              0             
+complaint_vulnerability_assessments  0              0              0              0              0             
+complaint_triage_evaluations         2              2              2              0              0             
+complaint_referrals                  0              0              0              0              0             
+complaint_representations            0              0              0              0              0             
+complaint_rfis                       0              0              0              0              0             
+complaint_rfi_items                  0              0              0              0              0             
+complaint_rfi_responses              0              0              0              0              0             
+complaint_outcomes                   2              2              2              0              0             
+complaint_redress                    4              4              4              0              0             
+complaint_closure_reviews            6              6              6              0              0             
+complaint_escalation_log             0              0              0              0              0             
+complaint_duplicate_pairs            0              0              0              0              0             
+complaints complaint_case 200 {"id": "1bcf98ff-25eb-460d-9fda-b4b57e013757", "team": "Conduct", "stage": "CLOSED", "counts": {"rfis": 0, "tasks": 0, "evidence":
+
+-- Routines called on CMP-2026-000001 (first run, after 0296)
+complaints complaint_case 200 {"id": "1bcf98ff-25eb-460d-9fda-b4b57e013757", "team": "Conduct", "stage": "CLOSED", "counts": {"rfis": 0, "tasks": 0, "evidence":
+complaints complaint_outcome_get 200 {"gate": {"ok": false, "route": "INVESTIGATED", "blockers": ["The investigation has not been opened"], "route_label": "Investigate
+complaints complaint_blockers 200 []
+complaints complaint_triage_inputs 200 {"channel_id": null, "product_id": null, "captured_at": "2026-12-23T07:42:41.652357+00:00", "open_alerts": 0, "claimed_loss": null
+complaints complaint_investigation_timeline 200 [{"detail": {"correspondence_id": "bae7da8e-abfd-4cfb-8a19-698021f7d6a4"}, "source": "AUDIT", "actor_id": "00000000-0000-4000-8000
+complaints complaints_dashboard_counts 200 {"open": 1, "total": 3, "trend": [{"day": "2026-12-23", "count": 3}], "closed": 2, "breached": 0, "critical": 0, "by_licensee": [{
+complaints complaint_intake_queue 200 {"page": 1, "rows": [{"id": "64b275d7-da2c-49a5-8acd-cf30e59e9aa3", "status": "closed", "subject": "Undisclosed loan administratio
+complaints PATCH intake_details 200 0
+conduct-other complaint_case 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this complaint"}
+conduct-other complaint_outcome_get 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this complaint"}
+conduct-other complaint_blockers 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this complaint"}
+conduct-other complaint_triage_inputs 200 null
+conduct-other complaint_investigation_timeline 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this complaint"}
+conduct-other complaints_dashboard_counts 200 {"open": 0, "total": 0, "trend": [], "closed": 0, "breached": 0, "critical": 0, "by_licensee": [], "under_investigation": 0}
+conduct-other complaint_intake_queue 200 {"page": 1, "rows": [], "total": 0, "page_size": 10}
+conduct-other PATCH intake_details 200 0
+outofscope complaint_case 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this complaint"}
+outofscope complaint_outcome_get 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this complaint"}
+outofscope complaint_blockers 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this complaint"}
+outofscope complaint_triage_inputs 200 null
+outofscope complaint_investigation_timeline 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this complaint"}
+outofscope complaints_dashboard_counts 200 {"open": 0, "total": 0, "trend": [], "closed": 0, "breached": 0, "critical": 0, "by_licensee": [], "under_investigation": 0}
+outofscope complaint_intake_queue 200 {"page": 1, "rows": [], "total": 0, "page_size": 10}
+outofscope PATCH intake_details 200 0
+
+-- Routines called on CMP-2026-000003 (after 0297)
+complaints     list_complaints                          200 total=3
+complaints     get_complaint                            200 {"id": "1bcf98ff-25eb-460d-9fda-b4b57e013757", "email": "m1415-complaints@qa.olras.invalid", "status": "closed
+complaints     get_complaint_available_actions          200 []
+complaints     complaint_workflow_state                 200 {"has_instance": false}
+complaints     complaint_closure_readiness              200 {"blockers": [], "readiness": "CLOSED", "complaint_id": "1bcf98ff-25eb-460d-9fda-b4b57e013757"}
+complaints     get_complaint_investigation_workspace    200 {"gate": {"ok": true, "blockers": [], "investigation_scope": "FULL", "jurisdiction_status": "DECIDED", "jurisd
+complaints     update_complaint_severity                204 null
+complaints     complaint_note_add                       200 {"id": "60dbc845-90f0-45ec-995a-76242e2a87a7", "body": "Scope regression note recorded on 2026-12-23.", "subje
+complaints     assign_complaint                         200 {"id": "1bcf98ff-25eb-460d-9fda-b4b57e013757", "complaint_number": "CMP-2026-000003", "complainant_id": null, 
+supervisor     list_complaints                          200 total=3
+supervisor     get_complaint                            200 {"id": "1bcf98ff-25eb-460d-9fda-b4b57e013757", "email": "m1415-complaints@qa.olras.invalid", "status": "closed
+supervisor     get_complaint_available_actions          200 []
+supervisor     complaint_workflow_state                 200 {"has_instance": false}
+supervisor     complaint_closure_readiness              200 {"blockers": [], "readiness": "CLOSED", "complaint_id": "1bcf98ff-25eb-460d-9fda-b4b57e013757"}
+supervisor     get_complaint_investigation_workspace    200 {"gate": {"ok": true, "blockers": [], "investigation_scope": "FULL", "jurisdiction_status": "DECIDED", "jurisd
+supervisor     update_complaint_severity                204 null
+supervisor     complaint_note_add                       200 {"id": "ce749a82-c932-441d-8bce-775ca1207c5c", "body": "Scope regression note recorded on 2026-12-23.", "subje
+supervisor     assign_complaint                         403 {"code": "42501", "details": null, "hint": null, "message": "permission denied: complaint_management.assign"}
+conduct-other  list_complaints                          200 total=0
+conduct-other  get_complaint                            500 {"code": "P0002", "details": null, "hint": null, "message": "Complaint not found or access denied"}
+conduct-other  get_complaint_available_actions          403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+conduct-other  complaint_workflow_state                 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+conduct-other  complaint_closure_readiness              403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+conduct-other  get_complaint_investigation_workspace    403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+conduct-other  update_complaint_severity                403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+conduct-other  complaint_note_add                       403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: complaint_management.edit"}
+conduct-other  assign_complaint                         403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+outofscope     list_complaints                          200 total=0
+outofscope     get_complaint                            500 {"code": "P0002", "details": null, "hint": null, "message": "Complaint not found or access denied"}
+outofscope     get_complaint_available_actions          403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+outofscope     complaint_workflow_state                 403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+outofscope     complaint_closure_readiness              403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+outofscope     get_complaint_investigation_workspace    403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+outofscope     update_complaint_severity                403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+outofscope     complaint_note_add                       403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this
+outofscope     assign_complaint                         403 {"code": "42501", "details": null, "hint": null, "message": "not_authorized: outside regulatory scope for this

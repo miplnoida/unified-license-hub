@@ -3,7 +3,14 @@
 - [x] Module 16 - 18 of 18 PASS (23 Dec). Workbook v18: 333 PASS of 369 (226 main, 107 isolated draft), 36 remaining. Delivery/bounce evidence is simulated; real provider confirmations not connected (DEF-E3-241). Open: DEF-E3-241..247, DEF-E3-84 retest; email copy of the stage warning and the licence-issued notice fix not re-run.
 - [ ] Module 17 — 13 cases
 - [ ] Module 01 — T01-04-A/B/C, T01-05-A
-- [ ] T02-06-B, T15-03-B
+- [x] T15-03-B — PASS 2026-12-23 (isolated draft, full redress journey on screen; change 0288). Modules 14-15: 42 of 42. Workbook v19: 334 of 369 (226 main, 108 isolated draft).
+- [ ] T02-06-B
+- [x] Modules 14-15 merge preparation (23 Dec): the app's 7 newer database changes (0288-0294) copied in unchanged; this draft's changes renumbered 0295-0297 after them; migration check clean. Refresh reconciliation restored the three changes after the app's newest; affected regression checks are recorded below.
+- [x] DEF-E3-256 (High) closed 23 Dec: all complaint child records, the complaint list and complaint actions follow the complaint's own access (changes 0296, 0297); DEF-E3-260 (High, found in the same run: complaint list and about 20 actions had no regulator limit) closed.
+- [x] DEF-E3-257 complaints part closed 23 Dec (staff without a portfolio limited to their own regulators).
+- [ ] Owner decision DEF-E3-262: the enforcement "view all entities" permission still reads every regulator's enforcement cases (kept as an explicitly granted permission).
+- [ ] Dependency DEF-E3-258: no QA-B1 jurisdiction rules in the app and no screen to publish them; the rules stay as example data in the draft only.
+- [ ] Acceptance note: the migration check flags the app's own 0290 (My Work assignment rules, another developer, already applied in the app) for dynamic SQL; not changed here.
 - [x] Module 19 - 16 of 24 PASS (23 Dec; was 7). Workbook v19: 342 PASS of 369 (235 main, 107 isolated draft), 27 remaining. Changes 0288-0294; report OLRAS_Module_19_Test_Report_2026-12-23.pdf.
   - [x] T19-01 My Work (take / pass on / reassign), T19-05 failed-job recovery, T19-07-B/C, T19-08-B
   - [ ] T19-03-A/C not run: owner declined the live Fit & Proper switch-off; server-side package rule not built untested (DEF-E3-267, G04)
@@ -610,7 +617,7 @@ Owner decisions: finding issue needs independent approval; corrective-action ver
 - [x] Migration reconciliation: draft changes renumbered 0257-0277 after the app's 0251-0256 (done in the draft update; integrity check clean)
 - [ ] Workbook v15, tracker, defect register, consolidated Modules 14–15 report
 - [x] Final preparation: draft updated from the app; changes 0257–0278 run cleanly on the rebuilt draft database; appeal deadline for staff, dedicated publication permission, institution rationale and dialog wording built (server-checked, not on screen)
-- [ ] T15-03-B and T15-08-A on screen — waits on re-creating the test complaints and enforcement cases removed by the update, and a QA-B1 currency setup
+- [x] T15-03-B and T15-08-A on screen — waits on re-creating the test complaints and enforcement cases removed by the update, and a QA-B1 currency setup
 - [x] Publication permission assigned to the Enforcement Supervisor role only (change 0279)
 - [x] Final targeted check: publication authorisation verified on screen (DEF-E3-223 cross-regulator gap fixed, change 0280); T15-08-A PASS with XCD in this draft only
-- [ ] T15-03-B on screen — waits on a test complaint at outcome review (needs its earlier journey steps)
+- [x] T15-03-B on screen — waits on a test complaint at outcome review (needs its earlier journey steps)

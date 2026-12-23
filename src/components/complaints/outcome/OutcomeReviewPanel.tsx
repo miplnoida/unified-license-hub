@@ -129,7 +129,8 @@ export function OutcomeReviewPanel({ complaintId, onOpenRedress, onOpenClosure }
           </Badge>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
-          {gate?.ok ? (
+          {/* A completed outcome stays completed; the pre-outcome checklist no longer applies (for example after closure). */}
+          {gate?.ok || recorded ? (
             <p className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
               {recorded ? 'The final outcome is recorded and locked.' : 'The case is ready for the final outcome to be recorded.'}

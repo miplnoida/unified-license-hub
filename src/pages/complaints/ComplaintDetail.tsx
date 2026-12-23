@@ -293,7 +293,17 @@ export default function ComplaintDetail() {
 
 
   if (isLoading) return <DashboardLayout><div className="p-8 text-center"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading…</div></DashboardLayout>;
-  if (complaintQ.isError) return <DashboardLayout><div className="p-8"><QueryErrorState title="Failed to load complaint" error={complaintQ.error} onRetry={() => complaintQ.refetch()} /></div></DashboardLayout>;
+  if (complaintQ.isError) {
+    // A complaint outside the viewer's access is refused by the server; say so plainly instead of "unexpected error".
+    const refused = /not found or access denied|not_authorized/i.test(String((complaintQ.error as { message?: string } | null)?.message ?? ''));
+    return (
+      <DashboardLayout><div className="p-8">
+        {refused
+          ? <QueryErrorState title="You cannot open this complaint" message="This complaint does not exist or is outside your access." />
+          : <QueryErrorState title="Failed to load complaint" error={complaintQ.error} onRetry={() => complaintQ.refetch()} />}
+      </div></DashboardLayout>
+    );
+  }
   if (!complaint) return <DashboardLayout><div className="p-8 text-center text-muted-foreground">Complaint not found.</div></DashboardLayout>;
   const statusMeta = { label: complaintStatusLabel(complaint.status), variant: complaintStatusVariant(complaint.status) };
 

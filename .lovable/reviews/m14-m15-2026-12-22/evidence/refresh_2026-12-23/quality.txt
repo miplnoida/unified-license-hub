@@ -1,0 +1,7 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 401 GET /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.currencies TO anon;","message":"permission denied for table currencies"}
+signed in complaints http://localhost:8080/dashboard
+PASS: complaints closed complaint has no fresh quality decisions; review history opens
+HTTP 401 GET /rest/v1/currencies?select=code%2Cname%2Cdisplay_symbol%2Cdecimal_precision%2Cis_active&order=code.asc {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.currencies TO anon;","message":"permission denied for table currencies"}
+signed in complaints-sup http://localhost:8080/dashboard
+PASS: complaints-sup closed complaint has no fresh quality decisions; review history opens

@@ -1413,3 +1413,26 @@ Owner decisions built: independent publication authorisation for enforcement out
 - T19-08-A -> Partial (295 changes reconciled; no publish), T19-08-B -> PASS, T19-08-C Not tested.
 - T19-06-A/B/C -> Blocked (owner restore rehearsal and recovery targets). T19-03-A/C Not tested (owner declined live switch-off).
 - Fixed: DEF-E3-248 to -263 (two retest-pending: -254, -259); open: -264 to -269. Module 19: 16 PASS / 2 Partial / 3 Blocked / 3 Not tested. Master: 342 of 369.
+
+### 23 Dec 2026, 07:20 UTC - Modules 14-15 final closure (new isolated draft, Draft 34)
+- Starting position confirmed from workbook v18 and `.lovable/reviews/m14-m15-2026-12-22/evidence/`: Module 14 18/18, Module 15 23/24. The 41 passed cases were not rerun.
+- Environment: draft had no test records. Loaded `db/snapshots` 01, 03-07 (02 did not load: form version guard; not needed). Added to snapshot 07: QA-B1 jurisdiction rule set and an other-regulator complaints portfolio.
+- **T15-03-B PASS (isolated draft).** Full journey on screen on CMP-2026-000001 (intake to closure) with all 13 requested checks. Evidence: `evidence/t1503b_full_screen_journey_2026-12-23.txt`, `evidence/t1503b_screens/`, `evidence/t1503b_redress_save_loopholes_2026-12-23.txt`.
+- Fixed (change 0288, undo copy in `sql/o_redress_integrity_and_scope_undo.sql`): DEF-E3-248 save could set a redress item verified; DEF-E3-249 item editable through another complaint; DEF-E3-250 outcome/redress/closure-review/reconsideration rows readable without access to the complaint; DEF-E3-251 verified item could be cancelled; DEF-E3-252 history names the item (not re-run on screen). Screen: DEF-E3-253 quality-review buttons follow the approve right (not re-run on screen); DEF-E3-254 plain message for a complaint outside access; DEF-E3-255 completed outcome no longer shows its checklist after closure.
+- Open: DEF-E3-256 (High) remaining complaint record types readable by direct request; DEF-E3-257, DEF-E3-258 owner decisions; DEF-E3-259 Low.
+- Tests: 59 passed in 9 focused files (8 new in `src/test/complaintRedressIntegrity.test.ts`). Build OK. Full suite not run.
+- Migration compatibility: the app has 7 database changes newer than this draft's base; none touches the redress commands; refresh the draft before acceptance so 0288 is renumbered.
+- Result: Module 14 18/18, Module 15 24/24, 42/42 (17 main-recorded, 25 isolated-draft). Workbook v19: 334 of 369. Nothing accepted, merged or published.
+
+### 23 Dec 2026, 07:50 UTC - Modules 14-15 merge preparation (isolated draft, Draft 34)
+- 42 of 42 retained; the 42 cases were not rerun. Affected regression only.
+- **DEF-E3-256 closed (High).** Changes 0296 and 0297: every complaint child record type carries a restrictive rule tied to the complaint's own access; 13 unguarded complaint routines, the shared complaint guard, queues, counts and analytics apply the regulator limit. Found in the same run and closed: **DEF-E3-260 (High)** the complaint list and 20 complaint actions had no regulator limit.
+- **DEF-E3-257 complaints part closed.** Staff with no applicable portfolio are limited to their home regulator, current portfolio regulators and regulators scoped on their role; none means no reach. Super Administrator global; portfolio holders unchanged. Enforcement "view all entities" left as granted (DEF-E3-262, owner decision).
+- Verified with existing QA accounts: QA-B1 officer, supervisor and no-portfolio QA-B1 staff read and act; FSRA officer with portfolio and FSRA staff without portfolio get 0 rows on 26 record types, an empty list and 403 on actions. Evidence: `m14-m15-2026-12-22/evidence/merge_prep_2026-12-23/`.
+- Screen regression: new complaint CMP-2026-000003 taken on screen from intake to closure after the change (jurisdiction, triage, plan approval, allegation, outcome, two redress items, independent verification, outcome letter, quality review, closure). DEF-E3-252 (history names the redress item) and DEF-E3-253 (quality-review buttons hidden without the approve right) confirmed on screen. Enforcement queue and case, findings register open for their roles.
+- Not exercised with an account: complainant and institution reads (no such account holds a complaint in this draft); the rule leaves non-staff on their existing rules and a non-staff check returned "allowed by child rule, complaint not readable".
+- Tests: 131 passed in 12 complaint and enforcement files (new `src/test/complaintChildScope.test.ts`, 53 checks). Build OK. Full suite not run.
+- Migrations: the app's 0288-0294 copied in byte-for-byte; this draft's three changes are 0295-0297 with later timestamps; migration check clean. The check flags the app's own 0290 for dynamic SQL (another developer's, already applied in the app; not changed).
+- Dependency: DEF-E3-258 QA-B1 jurisdiction rules exist only as example data in the draft.
+- Nothing accepted, merged, published or deployed.
+

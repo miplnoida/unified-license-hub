@@ -109,3 +109,28 @@ VALUES ('00000000-0000-4000-8000-0000000014e3','00000000-0000-4000-8000-00000000
   '2026-11-25T10:00:00Z','EN-2026-0003','Soufriere Credit Services Ltd','registered post','2026-12-10','2026-12-11T09:00:00Z',
   '2026-12-15T09:00:00Z','Representations considered; the published schedule remained incorrect on the review date.')
 ON CONFLICT (id) DO NOTHING;
+
+-- Module 15 redress journey (2026-12-23): the QA-B1 regulator needs a published jurisdiction rule set
+-- before a complaint can be assessed. Configuration only, copied from the platform's initial set
+-- and its factor list; no complaint record is placed here.
+INSERT INTO public.complaint_jurisdiction_rule_sets (id, regulator_id, code, name, version, status, effective_from, config, change_rationale, published_at)
+SELECT '00000000-0000-4000-8000-0000000015a1', '7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece', 'QAB1_CONSUMER_COMPLAINT',
+       'QA-B1 consumer complaint jurisdiction rules', 1, 'DRAFT', '2026-12-01', rs.config,
+       'Certification testing rule set for the QA-B1 regulator', '2026-12-01T00:00:00Z'
+  FROM public.complaint_jurisdiction_rule_sets rs WHERE rs.id = '87423bee-9b8f-4431-bf20-91ef8074c6b6'
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.complaint_jurisdiction_rule_set_factors (rule_set_id, factor_code, requirement, expected_result, guidance, legal_basis, policy_basis, parameters, sort_order)
+SELECT '00000000-0000-4000-8000-0000000015a1', f.factor_code, f.requirement, f.expected_result, f.guidance, f.legal_basis, f.policy_basis, f.parameters, f.sort_order
+  FROM public.complaint_jurisdiction_rule_set_factors f
+ WHERE f.rule_set_id = '00eaed84-83b8-4e6e-b30b-26aa32abf03f'
+   AND NOT EXISTS (SELECT 1 FROM public.complaint_jurisdiction_rule_set_factors x WHERE x.rule_set_id = '00000000-0000-4000-8000-0000000015a1');
+-- Factors can only be added while the set is a draft; it is published once they are in place.
+UPDATE public.complaint_jurisdiction_rule_sets SET status = 'PUBLISHED'
+ WHERE id = '00000000-0000-4000-8000-0000000015a1' AND status = 'DRAFT';
+
+-- The other regulator's conduct supervisor works for that regulator only, so "out-of-regulator"
+-- refusals on complaint outcome and redress can be checked (same staffing record as above).
+INSERT INTO public.staff_portfolios (user_id, regulator_id, regulatory_function_id, status, notes)
+SELECT '00000000-0000-4000-8000-000000001413', '8dd8ac87-4e11-4a6b-8991-bf88cb03d7c3', '4a3492aa-c0c6-41e8-b4b0-04bae0b7b575', 'active',
+       'Complaints portfolio of the other regulator for certification testing'
+ WHERE NOT EXISTS (SELECT 1 FROM public.staff_portfolios sp WHERE sp.user_id = '00000000-0000-4000-8000-000000001413');

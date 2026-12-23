@@ -60272,6 +60272,26 @@ export type Database = {
       }
     }
     Functions: {
+      complaint_staff_regulator_ok: {
+        Args: { _regulator_id: string }
+        Returns: boolean
+      }
+      complaint_scope_require: {
+        Args: { _complaint_id: string }
+        Returns: undefined
+      }
+      complaint_id_for: {
+        Args: { _id: string; _kind: string }
+        Returns: string
+      }
+      complaint_child_row_allowed: {
+        Args: { _complaint_id: string }
+        Returns: boolean
+      }
+      complaint_caller_can_read: {
+        Args: { _complaint_id: string }
+        Returns: boolean
+      }
       _assert_complaint_fresh: {
         Args: { _expected: string; _id: string }
         Returns: undefined

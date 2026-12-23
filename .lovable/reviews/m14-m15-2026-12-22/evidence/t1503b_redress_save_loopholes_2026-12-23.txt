@@ -1,0 +1,29 @@
+== Loopholes confirmed before change 0288 (inside a rolled-back transaction; nothing kept)
+BEGIN
+UPDATE 1
+{"sub":"00000000-0000-4000-8000-000000001406","role":"authenticated"}
+acting as|00000000-0000-4000-8000-000000001406
+SAVEPOINT
+A completing officer saves with status VERIFIED ->|c76c1f53-42d6-4363-a1fe-d40574f48045
+A result: status, verified_by|VERIFIED|
+ROLLBACK
+B edit item of complaint 1 while naming complaint 2 ->|c76c1f53-42d6-4363-a1fe-d40574f48045
+B result|COMPLETED|1.00|Changed through another complaint
+ROLLBACK
+after rollback (unchanged)|VERIFIED|180.00|t|Marlon Baptiste
+== Same attempts after change 0288 (rolled back)
+BEGIN
+UPDATE 1
+{"sub":"00000000-0000-4000-8000-000000001406","role":"authenticated"}
+SAVEPOINT
+ERROR:  redress_status_not_allowed
+HINT:  Use the complete, verify or cancel action to change the status of a redress item.
+CONTEXT:  PL/pgSQL function complaint_redress_save(jsonb) line 76 at RAISE
+ROLLBACK
+ERROR:  not_authorized: this redress item does not belong to the complaint named
+CONTEXT:  PL/pgSQL function complaint_redress_save(jsonb) line 14 at RAISE
+ROLLBACK
+C normal edit still works ->|c76c1f53-42d6-4363-a1fe-d40574f48045
+C result|COMPLETED|2027-01-16
+ROLLBACK
+after rollback (unchanged)|VERIFIED|2027-01-15|t
