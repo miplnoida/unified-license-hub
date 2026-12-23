@@ -29,6 +29,11 @@
     - [ ] Fit & Proper re-screening fix deployed (workbook DEF-E3-285): observe the 12:00 UTC scheduled run
     - [ ] Closed-while-off record rule exists for Fit & Proper tables only; other modules rely on permission checks and job stops
     - [ ] Not yet published: change 0302 is live (database), fp-screening-run is live; no screen change is waiting
+  - [x] 23 Dec remaining-cases run (third run, evidence EV-E3-M19-R3): all five open cases reviewed; Module 19 remains 19 PASS / 2 Partial / 3 Blocked. Workbook v23: 359 PASS of 369 (251 main, 108 isolated draft).
+    - [x] T19-07-A / DEF-E3-279 improved by 0314: the ten application totals and five oldest pending rows now use one caller-scoped pass. Results identical for seven staff roles and four sector choices plus one available external account; 18 focused tests pass. Mixed 20-session run still 17 of 20 within 3 s (Dashboard 3.35 / 3.28 s, Integrations 4.07 s once), so Partial remains.
+    - [ ] T19-06-A/B/C remain Blocked: owner must record the newest backup time and time a restore of an exported copy into a separate Postgres project; built-in restore replaces this live database and excludes files.
+    - [ ] T19-08-A remains Partial: owner-controlled History rollback and re-publish were not rehearsed; current release unchanged.
+    - [ ] No publish, merge, package switch or business-record change in this run.
 - [ ] Consolidated report, defect register, build/test results.
 
 ## Latest draft refresh (2026-12-22)

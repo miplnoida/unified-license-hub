@@ -1,0 +1,8 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+sessions: 20
+signed in licensing_supervisor: http://localhost:8080/dashboard
+recorded read requests: 82
+BASELINE {"/dashboard": [3.81, 2.79], "/my-work": [5.62, 2.1], "/applications/queue": [2.21, 2.25], "/complaints": [1.57, 1.59], "/admin/licensees": [1.88, 2.04], "/admin/audit-logs": [1.57, 2.13], "/admin/users": [1.54, 1.57], "/settings/integrations": [1.54, 1.54], "/conduct": [1.53, 1.54], "/admin/registration-review": [1.79, 1.72]}
+UNDERLOAD {"/dashboard": [3.35, 3.28], "/my-work": [2.53, 1.83], "/applications/queue": [2.92, 2.55], "/complaints": [1.55, 1.7], "/admin/licensees": [1.94, 1.93], "/admin/audit-logs": [1.49, 1.53], "/admin/users": [1.53, 2.0], "/settings/integrations": [4.07, 1.49], "/conduct": [2.0, 1.66], "/admin/registration-review": [1.99, 1.91]}
+api calls 749 p50 0.093 p95 1.086 max 3.125 server errors 0 []
+SCREENS OVER 3s: {'/dashboard': [3.35, 3.28], '/settings/integrations': [4.07, 1.49]}
