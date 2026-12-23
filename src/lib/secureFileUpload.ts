@@ -138,12 +138,12 @@ export async function secureUpload(
  * scanning worker has recorded a clean verdict (legacy pre-scanner rows aside).
  */
 const SCAN_BLOCK_MESSAGES: Record<string, string> = {
-  pending_scan: 'This file is queued for malware scanning and cannot be opened yet.',
-  scanning: 'This file is being scanned for malware. Try again shortly.',
-  suspicious: 'This file was flagged as suspicious and has been quarantined.',
-  infected: 'This file failed the malware scan and has been quarantined.',
-  quarantined: 'This file is quarantined and cannot be downloaded.',
-  scan_error: 'This file could not be scanned, so access is blocked. Contact support.',
+  pending_scan: 'This file is waiting for its file check and cannot be opened yet.',
+  scanning: 'This file is being checked. Try again shortly.',
+  suspicious: 'This file was held back by the file check and cannot be opened.',
+  infected: 'This file failed the file check and cannot be opened.',
+  quarantined: 'This file is held back and cannot be downloaded.',
+  scan_error: 'This file could not be checked, so it cannot be opened yet.',
 };
 
 export async function getReleaseState(
@@ -172,7 +172,7 @@ export async function getSignedUrl(
   // Fail closed: never hand out a URL for a file that has not cleared malware scanning.
   const release = await getReleaseState({ filePath });
   if (release.known && !release.released) {
-    return { url: null, error: SCAN_BLOCK_MESSAGES[release.scanStatus] ?? 'This file is still being scanned for malware.' };
+    return { url: null, error: SCAN_BLOCK_MESSAGES[release.scanStatus] ?? 'This file is still being checked.' };
   }
 
   const { data, error } = await accessCheckedFileUrl('secure-documents', filePath);

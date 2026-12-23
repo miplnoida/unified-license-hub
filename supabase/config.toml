@@ -16,3 +16,6 @@ verify_jwt = false
 # function accepts an event only after PayPal's own signature check passes.
 [functions.paypal-webhook]
 verify_jwt = false
+
+[functions.file-scan-worker]
+verify_jwt = false

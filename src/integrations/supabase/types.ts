@@ -14779,6 +14779,57 @@ export type Database = {
           },
         ]
       }
+      document_disposal_requests: {
+        Row: {
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          document_group_id: string
+          id: string
+          reason: string
+          requested_at: string
+          requested_by: string
+          retention_policy_code: string | null
+          retention_until_at_request: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          document_group_id: string
+          id?: string
+          reason: string
+          requested_at?: string
+          requested_by: string
+          retention_policy_code?: string | null
+          retention_until_at_request?: string | null
+          status?: string
+        }
+        Update: {
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          document_group_id?: string
+          id?: string
+          reason?: string
+          requested_at?: string
+          requested_by?: string
+          retention_policy_code?: string | null
+          retention_until_at_request?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_disposal_requests_document_group_id_fkey"
+            columns: ["document_group_id"]
+            isOneToOne: false
+            referencedRelation: "document_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_extractions: {
         Row: {
           created_at: string
@@ -22406,6 +22457,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      file_scan_settings: {
+        Row: {
+          id: boolean
+          mode: string
+          reason: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          mode?: string
+          reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: boolean
+          mode?: string
+          reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       file_upload_scan_events: {
         Row: {
@@ -65510,6 +65586,10 @@ export type Database = {
         Args: { _decision: string; _group_id: string; _note?: string }
         Returns: string
       }
+      dms_actor_covers_entity: {
+        Args: { _entity_id: string }
+        Returns: boolean
+      }
       dms_apply_document_context: {
         Args: {
           _category_code?: string
@@ -65610,6 +65690,14 @@ export type Database = {
         }
         Returns: string
       }
+      dms_disposal_decide: {
+        Args: { _decision: string; _note: string; _request_id: string }
+        Returns: string
+      }
+      dms_disposal_propose: {
+        Args: { _group_id: string; _reason: string }
+        Returns: string
+      }
       dms_get_document: { Args: { _group_id: string }; Returns: Json }
       dms_has: { Args: { _action: string }; Returns: boolean }
       dms_ingest_abort: {
@@ -65695,6 +65783,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      dms_place_hold: {
+        Args: { _group_id: string; _reason: string; _reference?: string }
+        Returns: string
+      }
       dms_reconcile_context: {
         Args: { _limit?: number }
         Returns: {
@@ -65703,6 +65795,7 @@ export type Database = {
           still_pending: number
         }[]
       }
+      dms_record_download: { Args: { _version_id: string }; Returns: Json }
       dms_register_certificate: {
         Args: {
           _bucket: string
@@ -65732,6 +65825,10 @@ export type Database = {
           group_id: string
           resolved_entity_id: string
         }[]
+      }
+      dms_release_hold: {
+        Args: { _hold_id: string; _reason: string }
+        Returns: string
       }
       dms_resolve_entity: {
         Args: { _entity_id: string; _group_id: string }
@@ -65796,6 +65893,9 @@ export type Database = {
         Args: { _group_id: string; _reason?: string }
         Returns: string
       }
+      dms_staff_module_reader: { Args: { _user: string }; Returns: boolean }
+      dms_storage_path_disposed: { Args: { _name: string }; Returns: boolean }
+      dms_storage_path_protected: { Args: { _name: string }; Returns: boolean }
       dms_update_metadata: {
         Args: {
           _display_name?: string
@@ -67282,6 +67382,22 @@ export type Database = {
         }
         Returns: Json
       }
+      file_scan_claim_jobs: {
+        Args: { _limit?: number }
+        Returns: {
+          attempts: number
+          file_upload_id: string
+          id: string
+        }[]
+      }
+      file_scan_finish_job: {
+        Args: { _error?: string; _job_id: string; _ok: boolean }
+        Returns: string
+      }
+      file_scan_mode_set: {
+        Args: { _mode: string; _reason: string }
+        Returns: string
+      }
       file_upload_record_scan: {
         Args: {
           _detail?: string
@@ -67293,6 +67409,10 @@ export type Database = {
       }
       file_upload_release_state: {
         Args: { _file_path?: string; _file_upload_id?: string }
+        Returns: Json
+      }
+      file_upload_request_recheck: {
+        Args: { _file_upload_id: string; _reason: string }
         Returns: Json
       }
       finalize_complaint_with_attachments: {

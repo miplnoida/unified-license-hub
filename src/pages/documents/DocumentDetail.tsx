@@ -17,23 +17,36 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
 import {
-  AlertTriangle, ArrowLeft, Archive, CheckCircle2, Gavel, Link2, Lock,
-  Pencil, RotateCcw, ShieldCheck, Tags, Trash2,
+  AlertTriangle, ArrowLeft, Archive, CheckCircle2, Download, FilePlus2, Gavel, Link2, Lock,
+  Pencil, RefreshCw, RotateCcw, ShieldCheck, Tags, Trash2,
 } from 'lucide-react';
 import { useDmsDocument } from '@/hooks/useDmsDocuments';
 import { useCan } from '@/hooks/useCan';
+import { useAuth } from '@/contexts/AuthContext';
+import { AddVersionDialog, ReasonDialog, type ReasonDialogProps } from '@/components/documents/dms/DmsRecordsDialogs';
+import { saveBlobAs } from '@/lib/accessCheckedFile';
 import { DmsBadge } from '@/components/documents/dms/DmsBadges';
 import {
   ClassifyDocumentDialog, DocumentDecisionDialog, DocumentDetailsDialog, LinkRecordDialog,
 } from '@/components/documents/dms/DmsActionDialogs';
 import {
   formatDocumentSize, isDisposalBlocked, isFileQuarantined, isFileReleased, presentAcceptance, presentConfidentiality,
-  presentContextType, presentDocumentStatus, presentLegalHold, presentPublication, presentScan,
+  presentContextType, presentDisposal, presentDocumentStatus, presentLegalHold, presentPublication, presentScan,
   presentVerification,
 } from '@/lib/presentation/dmsLabels';
 import { humanize } from '@/lib/presentation/statusLabels';
-import { formatDateTime } from '@/lib/datetime';
-import { archiveDocument, describeDmsError, restoreDocument, softDeleteDocument } from '@/services/dms';
+import { formatDateOnly, formatDateTime } from '@/lib/datetime';
+import {
+  archiveDocument, decideDisposal, describeDmsError, downloadDocumentVersion, placeLegalHold, proposeDisposal,
+  releaseLegalHold, requestFileRecheck, restoreDocument, softDeleteDocument,
+} from '@/services/dms';
+
+/** Picker vocabulary for the record a document was filed against (inverse of the server's target types). */
+const PICKER_BY_TARGET: Record<string, string> = {
+  licence: 'license', filing: 'return', enforcement_action: 'enforcement',
+  correspondence_thread: 'correspondence', fit_and_proper_assessment: 'fit_and_proper',
+};
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Row = Record<string, unknown>;
 const s = (row: Row | null | undefined, key: string): string | null => {
@@ -74,11 +87,21 @@ export default function DocumentDetail() {
   const canRestore = useCan('document_management', 'restore');
   const canDelete = useCan('document_management', 'delete');
   const canLink = useCan('document_management', 'link_record');
+  const canHold = useCan('document_management', 'manage_hold');
+  const canRetention = useCan('document_management', 'manage_retention');
+  const canDownload = useCan('document_management', 'download');
+  const canAddVersion = useCan('document_management', 'create_version');
+  const canRecheck = useCan('document_management', 'bulk_manage');
+  const { user } = useAuth();
+  const [reasonDialog, setReasonDialog] = useState<Omit<ReasonDialogProps, 'open' | 'onOpenChange' | 'onDone'> | null>(null);
+  const [versionOpen, setVersionOpen] = useState(false);
+  const [downloading, setDownloading] = useState<string | null>(null);
 
   const doc = (data?.document ?? null) as Row | null;
   const versions = (data?.versions ?? []) as Row[];
   const relationships = (data?.relationships ?? []) as Row[];
   const holds = (data?.holds ?? []) as Row[];
+  const disposalRequests = (data?.disposal_requests ?? []) as Row[];
   const audit = (data?.audit ?? []) as Row[];
   const category = (data?.category ?? null) as Row | null;
   const type = (data?.type ?? null) as Row | null;
@@ -101,9 +124,30 @@ export default function DocumentDetail() {
   const holdBlocks = isDisposalBlocked(legalHold);
   const isArchived = (s(doc, 'document_status') ?? 'available') === 'archived' || !!s(doc, 'archived_at');
   const isDeleted = doc?.is_deleted === true;
+  const isDisposed = s(doc, 'disposition_status') === 'disposed';
+  const pendingDisposal = disposalRequests.find((r) => s(r, 'status') === 'pending') ?? null;
+  const retentionUntil = s(doc, 'retention_until');
+  const retentionEnded = !!retentionUntil && retentionUntil <= new Date().toISOString().slice(0, 10);
+  const scanFailed = scanStatus === 'scan_error';
+  const versionContext = useMemo(() => {
+    const entityId = s(doc, 'primary_entity_id');
+    if (entityId) return { recordType: 'entity', recordId: entityId };
+    const type = s(doc, 'source_record_type'); const id = s(doc, 'source_record_id');
+    if (type && id && UUID_RE.test(id)) return { recordType: PICKER_BY_TARGET[type] ?? type, recordId: id };
+    return null;
+  }, [doc]);
+
+  const download = async (versionId: string) => {
+    setDownloading(versionId);
+    const res = await downloadDocumentVersion(versionId);
+    setDownloading(null);
+    if ('error' in res) { toast.error(describeDmsError(res.error)); return; }
+    saveBlobAs(res.data.blob, res.data.fileName);
+    refetch();
+  };
   const notReleasedTitle = fileQuarantined
-    ? 'This file has been quarantined by the security scan and cannot be used.'
-    : 'The file must pass its security scan before this action is available.';
+    ? 'This file has been held back by the file check and cannot be used.'
+    : 'The file must pass its file check before this action is available.';
 
 
   const run = async (label: string, fn: () => Promise<{ success: true; data: string } | { success: false; error: string }>) => {
@@ -199,6 +243,11 @@ export default function DocumentDetail() {
               </Button>
             )}
 
+            {canAddVersion && !isDeleted && versionContext && (
+              <Button data-rbac="document_management.create_version" variant="outline" size="sm" onClick={() => setVersionOpen(true)}>
+                <FilePlus2 className="mr-2 h-4 w-4" />Add version
+              </Button>
+            )}
             {canLink && !isDeleted && (
               <Button data-rbac="document_management.link_record" variant="outline" size="sm" onClick={() => setLinkOpen(true)}>
                 <Link2 className="mr-2 h-4 w-4" />Link record
@@ -210,6 +259,15 @@ export default function DocumentDetail() {
                   data-rbac="document_management.restore"
                   variant="outline" size="sm" disabled={busy}
                   onClick={async () => {
+                    if (isDisposed) {
+                      setReasonDialog({
+                        title: 'Reverse this disposal?',
+                        description: 'The document and its stored file become available again to the people who could see it before.',
+                        confirmLabel: 'Reverse disposal', successMessage: 'Disposal reversed',
+                        onConfirm: (reason) => restoreDocument(documentId!, reason),
+                      });
+                      return;
+                    }
                     const reason = await askReason('Restore this document?', 'Restore');
                     if (reason === null) return;
                     run('Document restored', () => restoreDocument(documentId!, reason));
@@ -267,13 +325,39 @@ export default function DocumentDetail() {
           <AlertTitle>{presentScan(scanStatus).label}</AlertTitle>
           <AlertDescription>
             {fileQuarantined
-              ? 'The current file has been quarantined by the security scan. It cannot be verified, accepted or downloaded, and the restriction is enforced by the server.'
-              : 'The current file has not yet been released by its security scan. Verification, acceptance and download stay unavailable until a trusted scan verdict clears it.'}
+              ? 'The current file has been held back by the file check. It cannot be verified, accepted or downloaded, and the restriction is enforced by the server.'
+              : scanFailed
+                ? 'The file check could not be completed, so the file stays unavailable. Nothing was lost: the file is stored and can be checked again.'
+                : 'The current file has not yet been released by its file check. Verification, acceptance and download stay unavailable until the check passes.'}
+            {s(currentFile, 'scan_detail') ? <span className="mt-1 block text-xs">Result: {s(currentFile, 'scan_detail')}</span> : null}
+            {scanFailed && canRecheck && s(currentFile, 'file_upload_id') && (
+              <Button
+                data-rbac="document_management.bulk_manage" variant="outline" size="sm" className="mt-3"
+                onClick={() => setReasonDialog({
+                  title: 'Check this file again?',
+                  description: 'The file is put back in the queue and checked again within a minute or two.',
+                  confirmLabel: 'Check again', successMessage: 'The file will be checked again', minLength: 5,
+                  onConfirm: (reason) => requestFileRecheck(s(currentFile, 'file_upload_id')!, reason),
+                })}
+              >
+                <RefreshCw className="mr-2 h-4 w-4" />Check file again
+              </Button>
+            )}
           </AlertDescription>
         </Alert>
       )}
 
-      {isDeleted && (
+      {isDisposed && (
+        <Alert className="mb-4 border-destructive/40 bg-destructive/5">
+          <Archive className="h-4 w-4" />
+          <AlertTitle>Disposed — closed to everyone</AlertTitle>
+          <AlertDescription>
+            Disposal of this document was approved after its retention period ended. Nobody can open or download it.
+            The stored file is kept, so an authorised person can reverse the disposal with a reason.
+          </AlertDescription>
+        </Alert>
+      )}
+      {isDeleted && !isDisposed && (
         <Alert className="mb-4">
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Deleted document — read only</AlertTitle>
@@ -344,7 +428,65 @@ export default function DocumentDetail() {
             <Field label="Sensitivity"><DmsBadge presented={presentConfidentiality(s(doc, 'confidentiality_classification'))} /></Field>
             <Field label="Publication"><DmsBadge presented={presentPublication(s(doc, 'publication_eligibility'))} /></Field>
             <Field label="Retention policy">{retention ? s(retention, 'name') : 'Not set'}</Field>
-            <Field label="Retain until">{dateText(doc, 'retention_until')}</Field>
+            <Field label="Retain until">
+              {retentionUntil ? formatDateOnly(retentionUntil) : retention ? 'No end date (kept permanently or under review)' : '—'}
+              {retentionEnded && !isDisposed && <span className="ml-2 text-[11px] text-muted-foreground">retention period ended</span>}
+            </Field>
+            {pendingDisposal && (
+              <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+                <p className="font-medium">Disposal proposed — waiting for a decision</p>
+                <p className="mt-1 text-xs text-muted-foreground">{s(pendingDisposal, 'reason')}</p>
+                {canDelete && s(pendingDisposal, 'requested_by') !== user?.id && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button
+                      data-rbac="document_management.delete" size="sm" variant="destructive" disabled={holdBlocks}
+                      title={holdBlocks ? 'This document is under legal hold and cannot be disposed of.' : undefined}
+                      onClick={() => setReasonDialog({
+                        title: 'Approve disposal?',
+                        description: 'The document is closed to everyone. Its stored file is kept and the disposal can be reversed.',
+                        confirmLabel: 'Approve disposal', successMessage: 'Disposal approved', destructive: true,
+                        reasonLabel: 'Decision note',
+                        onConfirm: (note) => decideDisposal(s(pendingDisposal, 'id')!, 'approved', note),
+                      })}
+                    >Approve disposal</Button>
+                    <Button
+                      data-rbac="document_management.delete" size="sm" variant="outline"
+                      onClick={() => setReasonDialog({
+                        title: 'Reject disposal?',
+                        description: 'The document stays in ordinary use.',
+                        confirmLabel: 'Reject disposal', successMessage: 'Disposal rejected', reasonLabel: 'Decision note',
+                        onConfirm: (note) => decideDisposal(s(pendingDisposal, 'id')!, 'rejected', note),
+                      })}
+                    >Reject</Button>
+                  </div>
+                )}
+                {canDelete && s(pendingDisposal, 'requested_by') === user?.id && (
+                  <p className="mt-2 text-xs text-muted-foreground">You proposed this disposal, so another authorised person must decide it.</p>
+                )}
+              </div>
+            )}
+            {canRetention && !isDisposed && !pendingDisposal && (
+              <Button
+                data-rbac="document_management.manage_retention" variant="outline" size="sm"
+                disabled={!retentionEnded || holdBlocks}
+                title={holdBlocks ? 'This document is under legal hold and cannot be disposed of.'
+                  : !retentionEnded ? 'Disposal can be proposed only after the retention period has ended.' : undefined}
+                onClick={() => setReasonDialog({
+                  title: 'Propose disposal?',
+                  description: 'Another authorised person must approve before the document is closed.',
+                  confirmLabel: 'Propose disposal', successMessage: 'Disposal proposed',
+                  onConfirm: (reason) => proposeDisposal(documentId!, reason),
+                })}
+              >
+                <Archive className="mr-2 h-4 w-4" />Propose disposal
+              </Button>
+            )}
+            {disposalRequests.filter((r) => s(r, 'status') !== 'pending').slice(0, 3).map((r) => (
+              <div key={s(r, 'id') ?? Math.random()} className="text-xs text-muted-foreground">
+                <DmsBadge presented={presentDisposal(s(r, 'status'))} /> {dateText(r, 'decided_at')}
+                {s(r, 'decision_note') ? ` · ${s(r, 'decision_note')}` : ''}
+              </div>
+            ))}
           </CardContent>
         </Card>
 
@@ -408,7 +550,25 @@ export default function DocumentDetail() {
                         {formatDocumentSize(v.file_size as number | null)} · {dateText(v, 'created_at')}
                         {s(v, 'change_note') ? ` · ${s(v, 'change_note')}` : ''}
                       </p>
+                      {(s(v, 'server_fingerprint') || s(v, 'checksum')) && (
+                        <p className="truncate font-mono text-[10px] text-muted-foreground" title="SHA-256 fingerprint of the stored file">
+                          Fingerprint {(s(v, 'server_fingerprint') ?? s(v, 'checksum'))!.slice(0, 32)}…
+                          {s(v, 'server_fingerprint') && s(v, 'checksum')
+                            ? (s(v, 'server_fingerprint') === s(v, 'checksum') ? ' · confirmed by the server' : ' · differs from the fingerprint given at upload')
+                            : ''}
+                        </p>
+                      )}
                     </div>
+                    {v.released === true && !isDisposed && v.is_deleted !== true && (canDownload || s(doc, 'owner_id') === user?.id) && (
+                      <Button
+                        data-rbac="document_management.download" variant="outline" size="sm" className="shrink-0"
+                        disabled={downloading === s(v, 'id')}
+                        aria-label={`Download version ${s(v, 'version')}`}
+                        onClick={() => download(s(v, 'id')!)}
+                      >
+                        <Download className="mr-2 h-4 w-4" />{downloading === s(v, 'id') ? 'Fetching…' : 'Download'}
+                      </Button>
+                    )}
                     {s(v, 'id') === s(doc, 'current_version_id') ? (
                       <div className="flex shrink-0 items-center gap-2">
                         <DmsBadge presented={presentScan(scanStatus)} />
@@ -433,7 +593,22 @@ export default function DocumentDetail() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle className="text-base">Legal holds ({holds.length})</CardTitle></CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
+            <CardTitle className="text-base">Legal holds ({holds.length})</CardTitle>
+            {canHold && !isDisposed && (
+              <Button
+                data-rbac="document_management.manage_hold" variant="outline" size="sm"
+                onClick={() => setReasonDialog({
+                  title: 'Place a legal hold?',
+                  description: 'While the hold is active this document cannot be archived, deleted or disposed of, and its file cannot be removed.',
+                  confirmLabel: 'Place hold', successMessage: 'Legal hold placed', withReference: true,
+                  onConfirm: (reason, reference) => placeLegalHold(documentId!, reason, reference),
+                })}
+              >
+                <Gavel className="mr-2 h-4 w-4" />Place hold
+              </Button>
+            )}
+          </CardHeader>
           <CardContent>
             {holds.length === 0 ? (
               <p className="text-sm text-muted-foreground">No holds have been placed on this document.</p>
@@ -445,7 +620,18 @@ export default function DocumentDetail() {
                       <DmsBadge presented={presentLegalHold(s(h, 'status') === 'active' ? 'on_hold' : 'released')} />
                       <span className="text-[11px] text-muted-foreground">{dateText(h, 'placed_at')}</span>
                     </div>
-                    <p className="mt-1 text-xs">{s(h, 'reason') ?? '—'}</p>
+                    <p className="mt-1 text-xs">{s(h, 'reason') ?? '—'}{s(h, 'reference') ? ` · ${s(h, 'reference')}` : ''}</p>
+                    {s(h, 'status') === 'active' && canHold && (
+                      <Button
+                        data-rbac="document_management.manage_hold" variant="ghost" size="sm" className="mt-1 h-7 px-2"
+                        onClick={() => setReasonDialog({
+                          title: 'Release this legal hold?',
+                          description: 'Once no hold is active, the document can again be archived or disposed of under its retention policy.',
+                          confirmLabel: 'Release hold', successMessage: 'Legal hold released',
+                          onConfirm: (reason) => releaseLegalHold(s(h, 'id')!, reason),
+                        })}
+                      >Release hold</Button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -499,6 +685,14 @@ export default function DocumentDetail() {
           />
           <DocumentDecisionDialog open={verifyOpen} onOpenChange={setVerifyOpen} groupId={documentId} onDone={refetch} kind="verification" />
           <DocumentDecisionDialog open={acceptOpen} onOpenChange={setAcceptOpen} groupId={documentId} onDone={refetch} kind="acceptance" />
+          <ReasonDialog
+            open={!!reasonDialog} onOpenChange={(next) => { if (!next) setReasonDialog(null); }} onDone={refetch}
+            title="" description="" confirmLabel="Confirm" successMessage="Saved" onConfirm={async () => ({ success: true, data: null })}
+            {...(reasonDialog ?? {})}
+          />
+          {versionContext && (
+            <AddVersionDialog open={versionOpen} onOpenChange={setVersionOpen} groupId={documentId} context={versionContext} onDone={refetch} />
+          )}
           <LinkRecordDialog
             open={linkOpen} onOpenChange={setLinkOpen} groupId={documentId} onDone={refetch}
             entityId={s(doc, 'primary_entity_id') || null}

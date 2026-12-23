@@ -3,7 +3,7 @@ import { Building2, Workflow, Upload, Eye } from 'lucide-react';
 const highlights = [
   { icon: Building2, text: 'Multi-regulator support — manage multiple regulatory bodies in one system' },
   { icon: Workflow, text: 'Online approval workflow with SLA tracking and escalation' },
-  { icon: Upload, text: 'Secure document upload with encrypted storage and virus scanning' },
+  { icon: Upload, text: 'Secure document upload with private storage and file checks' },
   { icon: Eye, text: 'Transparent application tracking from submission to approval' },
 ];
 

@@ -53,13 +53,24 @@ const ACCEPTANCE: Record<string, DmsPresented> = {
 };
 
 const SCAN: Record<string, DmsPresented> = {
-  clean: { label: 'Scanned — safe', tone: 'positive' },
-  pending: { label: 'Security scan pending', tone: 'warning', description: 'The file cannot be verified or downloaded until the scan completes.' },
-  scanning: { label: 'Security scan running', tone: 'warning' },
-  infected: { label: 'Unsafe file', tone: 'critical', description: 'The security scan flagged this file. It must not be opened.' },
-  failed: { label: 'Scan failed', tone: 'critical' },
-  legacy_unverified: { label: 'Not scanned (legacy)', tone: 'warning' },
-  unknown: { label: 'Scan state unknown', tone: 'warning' },
+  clean: { label: 'File check passed', tone: 'positive' },
+  pending_scan: { label: 'File check waiting', tone: 'warning', description: 'The file cannot be verified or downloaded until the check completes.' },
+  pending: { label: 'File check waiting', tone: 'warning' },
+  scanning: { label: 'File check running', tone: 'warning' },
+  infected: { label: 'Unsafe file', tone: 'critical', description: 'The file check found a program or a known test signature. It must not be opened.' },
+  suspicious: { label: 'Held back by file check', tone: 'critical', description: 'The file check found content that does not belong in a document.' },
+  quarantined: { label: 'Held back by file check', tone: 'critical' },
+  scan_error: { label: 'File check failed', tone: 'critical', description: 'The file could not be checked. It stays unavailable until the check succeeds.' },
+  failed: { label: 'File check failed', tone: 'critical' },
+  legacy_unverified: { label: 'Not checked (older file)', tone: 'warning' },
+  unknown: { label: 'File check state unknown', tone: 'warning' },
+};
+
+const DISPOSAL: Record<string, DmsPresented> = {
+  pending: { label: 'Waiting for decision', tone: 'warning' },
+  approved: { label: 'Disposal approved', tone: 'critical' },
+  rejected: { label: 'Disposal rejected', tone: 'muted' },
+  cancelled: { label: 'Cancelled', tone: 'muted' },
 };
 
 const LEGAL_HOLD: Record<string, DmsPresented> = {
@@ -95,6 +106,7 @@ export const presentDocumentStatus = (c?: string | null) => present(DOCUMENT_STA
 export const presentVerification = (c?: string | null) => present(VERIFICATION, c, 'neutral');
 export const presentAcceptance = (c?: string | null) => present(ACCEPTANCE, c, 'neutral');
 export const presentScan = (c?: string | null) => present(SCAN, c ?? 'unknown', 'warning')!;
+export const presentDisposal = (c?: string | null) => present(DISPOSAL, c ?? 'pending', 'neutral')!;
 export const presentLegalHold = (c?: string | null) => present(LEGAL_HOLD, c ?? 'none', 'neutral')!;
 
 export function presentContextType(type?: string | null): string {
@@ -122,7 +134,7 @@ export function isDisposalBlocked(legalHoldStatus?: string | null): boolean {
 export function isFileReleased(file?: { scan_status?: string | null; is_quarantined?: boolean | null } | null): boolean {
   if (!file) return false;
   if (file.is_quarantined) return false;
-  return ['clean', 'released', 'not_required'].includes(String(file.scan_status ?? ''));
+  return ['clean', 'legacy_unverified'].includes(String(file.scan_status ?? ''));
 }
 
 /** True when the file has been actively withheld (adverse verdict). */

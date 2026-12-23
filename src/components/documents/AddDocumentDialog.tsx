@@ -88,7 +88,7 @@ export function AddDocumentDialog({
       });
     } else {
       toast.success(`${result.data.documentReference ?? 'Document'} added`, {
-        description: 'Registered in the central document register and filed against this record. It becomes viewable once the security scan completes.',
+        description: 'Registered in the central document register and filed against this record. It becomes available once its file check passes.',
       });
     }
     onUploaded?.(result.data.documentReference);
@@ -163,7 +163,7 @@ export function AddDocumentDialog({
 
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Maximum {MAX_FILE_SIZE / (1024 * 1024)}MB. Files are scanned for malware before they can be opened.
+            Maximum {MAX_FILE_SIZE / (1024 * 1024)}MB. Each file is checked before it can be opened.
           </p>
         </div>
 

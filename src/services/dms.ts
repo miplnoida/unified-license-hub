@@ -64,6 +64,10 @@ export interface DmsCurrentFileSecurity {
   scanned_at: string | null;
   /** Mirrors public.dms_version_scan_clean — the server's release rule. */
   released: boolean;
+  /** Plain-language outcome of the last file check. */
+  scan_detail?: string | null;
+  /** Fingerprint of the stored file, calculated by the server when it was checked. */
+  server_fingerprint?: string | null;
 }
 
 export interface DmsDocumentDetail {
@@ -76,6 +80,7 @@ export interface DmsDocumentDetail {
   versions: Record<string, unknown>[];
   relationships: Record<string, unknown>[];
   holds: Record<string, unknown>[];
+  disposal_requests?: Record<string, unknown>[];
   audit: Record<string, unknown>[];
 }
 
@@ -297,6 +302,40 @@ export async function softDeleteDocument(groupId: string, reason?: string) {
   return rpc<string>('dms_soft_delete', { _group_id: groupId, _reason: reason ?? null });
 }
 
+export async function placeLegalHold(groupId: string, reason: string, reference?: string | null) {
+  return rpc<string>('dms_place_hold', { _group_id: groupId, _reason: reason, _reference: reference ?? null });
+}
+
+export async function releaseLegalHold(holdId: string, reason: string) {
+  return rpc<string>('dms_release_hold', { _hold_id: holdId, _reason: reason });
+}
+
+export async function proposeDisposal(groupId: string, reason: string) {
+  return rpc<string>('dms_disposal_propose', { _group_id: groupId, _reason: reason });
+}
+
+export async function decideDisposal(requestId: string, decision: 'approved' | 'rejected', note: string) {
+  return rpc<string>('dms_disposal_decide', { _request_id: requestId, _decision: decision, _note: note });
+}
+
+/** Ask for a failed or waiting file check to be run again. */
+export async function requestFileRecheck(fileUploadId: string, reason: string) {
+  return rpc<unknown>('file_upload_request_recheck', { _file_upload_id: fileUploadId, _reason: reason });
+}
+
+/**
+ * Download one version. The server confirms access, release and the download right,
+ * records the download, and the file store applies the same rule again.
+ */
+export async function downloadDocumentVersion(versionId: string): Promise<Result<{ blob: Blob; fileName: string }>> {
+  const ticket = await rpc<{ bucket: string; storage_path: string; file_name: string | null }>(
+    'dms_record_download', { _version_id: versionId });
+  if ('error' in ticket) return ticket;
+  const { data, error } = await supabase.storage.from(ticket.data.bucket).download(ticket.data.storage_path);
+  if (error || !data) return { success: false, error: 'file_not_available' };
+  return { success: true, data: { blob: data, fileName: ticket.data.file_name || 'document' } };
+}
+
 export async function linkDocumentToRecord(args: {
   groupId: string;
   targetType: string;
@@ -341,8 +380,31 @@ export function describeDmsError(message: string): string {
     unsupported_record_type: 'That record type cannot be linked.',
     forbidden: 'You do not have access to this document.',
     document_not_found: 'This document no longer exists.',
-    scan_not_clean: 'This file has not passed its security scan yet.',
-    document_on_legal_hold: 'This document is under legal hold and cannot be disposed of.',
+    scan_not_clean: 'This file has not passed its file check yet.',
+    document_on_legal_hold: 'This document is under legal hold, so this cannot be done until the hold is released.',
+    document_disposed: 'This document has been disposed of and is closed.',
+    hold_reason_required: 'Please give a reason of at least 10 characters.',
+    disposal_reason_required: 'Please give a reason of at least 10 characters.',
+    reason_required: 'Please give a reason.',
+    hold_already_released: 'This hold has already been released.',
+    hold_not_found: 'This hold no longer exists.',
+    retention_not_set: 'Set a retention policy with an end date before proposing disposal.',
+    retention_period_not_ended: 'The retention period of this document has not ended yet.',
+    disposal_already_pending: 'A disposal request is already waiting for a decision.',
+    disposal_already_decided: 'This disposal request has already been decided.',
+    disposal_needs_second_person: 'A disposal must be decided by someone other than the person who proposed it.',
+    disposal_request_not_found: 'This disposal request no longer exists.',
+    invalid_retention_policy: 'That retention policy is not available.',
+    invalid_document_category: 'That category is not available.',
+    invalid_document_type: 'That document type is not available.',
+    recheck_not_allowed: 'Only a file whose check failed or is still waiting can be checked again.',
+    file_upload_not_found: 'This file no longer exists.',
+    file_not_available: 'The file could not be fetched. Please try again.',
+    document_governed_field: 'This can only be changed with the document actions on this page.',
+    document_version_immutable: 'A stored version cannot be changed.',
+    invalid_mime_type: 'That file type cannot be accepted.',
+    invalid_file_size: 'That file is empty or larger than 20 MB.',
+    document_required_for_new_version: 'Choose the document that should receive the new version.',
     accepted_evidence_cannot_be_deleted: 'Accepted regulatory evidence cannot be deleted.',
     cross_entity_link_forbidden: 'You do not have scope over both entities for this link.',
     forbidden_target_scope: 'You do not have access to the target record.',

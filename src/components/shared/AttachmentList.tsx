@@ -134,7 +134,7 @@ export function AttachmentList({
     if (!canRemove || !user) throw new Error('This application is not editable.');
     try {
       await replaceSupportingDocument(file, att, { userId: user.id, entityType, entityId });
-      toast.success('Document replaced. The new file is queued for security scanning.');
+      toast.success('Document replaced. The new file will be available once its file check passes.');
     } finally {
       setRefresh(value => value + 1);
     }
