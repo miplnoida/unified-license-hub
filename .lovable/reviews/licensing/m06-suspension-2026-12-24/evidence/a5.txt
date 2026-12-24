@@ -1,0 +1,12 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in licensing_supervisor: http://localhost:8080/dashboard
+history shows planned date
+downloaded QA-response.pdf 1600
+register [('LIC-2026-000168', 'active')]
+signed in qa-e3-primary@qa.olras.invalid: http://localhost:8080/dashboard
+[{"title":"License LIC-2026-000168 reinstated","created_at":"2026-12-24T09:55:02.954336+00:00"}, 
+ {"title":"License LIC-2026-000168 suspended","created_at":"2026-12-24T09:52:03.799922+00:00"}, 
+ {"title":"Licence LIC-2026-000168 will be suspended on 2026-12-29","created_at":"2026-12-24T09:51:05.372776+00:00"}]
+company on response file record 200 null
+[200, '[]']
+public page shows the licence again; mentions suspension: 0

@@ -1,0 +1,25 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in qa-e3-primary@qa.olras.invalid: http://localhost:8080/dashboard
+[200, '[{"action_type":"reinstate","new_status":"active","created_at":"2026-12-24T09:54:30.062584+00:00"}, \n {"action_type":"suspend","new_status":"suspended","created_at":"2026-12-24T09:51:43.357622+00:00"}, \n {"action_type":"suspend","new_status":"active","created_at":"2026-12-24T09:51:03.414135+00:00"}, \n {"action_type":"approve_renewal","new_status":"active","created_at":"2026-12-21T08:28:51.067452+00:00"}, \n {"action_type":"start_renewal","new_status":"active","created_at":"2026-12-21T08:28:51.067452+00:00"}, \n {"action_type":"start_renewal","new_status":"active","created_at":"2026-12-21T08:22:57.387505+00:00"}]']
+status active
+internal notes not shown
+licence can be chosen again
+Home Applications New post-licence request New Post-License Application Services available under your issued licences Select Licence & Service Choose the licence this request relates to. The sector and sub-sector are taken from that licence. Licence * LIC-2026-000168 · QA-B1 Sector · QA-B1 Sub-Sector LIC-2026-000168 Sector: QA-B1 Sector · Sub-sector: QA-B1 Sub-Sector · Category: QA-B1 Category Edited Licensee: QA-E3 Registration Applicant Limited Service * Select Service Proceed to Application
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p 
+    at div
+    at _c (http://localhost:8080/src/components/ui/badge.tsx:31:40)
+    at p
+    at div
+    at div
+    at DashboardLayout (http://localhost:8080/src/components/layout/DashboardLayout.tsx:21:35)
+    at E
+return options 200 [{"sector_id":"44a3fe78-346a-4252-885b-cd6fac61f59d","sector_name":"QA-B1 Sector","reporting_year":2026,"definition_id":"130d42a8-e809-4749-a5d7-3e3fa0905d22","definition_code":"CI_FIN_Q","definition_name":"Credit Institution Quarterly Financial Return","frequency":"QUARTERLY","obligation_id":"700a9
+Home Returns Returns Regulatory returns, filings and obligations for your organisation New Return Acting as Primary Representative for QA-E3 Registration Applicant Limited ACTIVE OBLIGATIONS 1 NEXT DUE Credit Institution Quarterly Financial Return — 2027-01-30 OVERDUE 0 CORRECTION REQUESTED 0 My Returns Obligations Calendar My returns You have not started any returns yet. New Return
+entitlement 404 {"code":"PGRST202","details":"Searched for the function public.entity_license_entitlements with parameter _entity_id or with a single unnamed json/jsonb parameter, but no matches were found in the sch
+200 [{"title":"License LIC-2026-000168 suspended","message":"Your license LIC-2026-000168 has been suspended. Reason: QA breach: the suspension starts today at the company's request.","created_at":"2026-12-24T09:52:03.799922+00:00"}, 
+ {"title":"Licence LIC-2026-000168 will be suspended on 2026-12-29","message":"A decision has been made to suspend licence LIC-2026-000168 with effect from 2026-12-29. The licence remains in force until that date. Reason: QA breach: the statements remain outstanding after the company's response was considered.","created_at":"2026-12-24T09:51:05.372776+00:00"}, 
+ {"title":"Fit and proper determination issued | Anselm Darius","message":"The Authority has issued its fit and proper determination in respect of Anselm Darius. Outcome: fit. Please sign in to review the formal communication securely.","created_at":"2026-12-22T05:23:05.504671+00:00"}, 
+ {"title":"Commit
+signed in licensing_officer: http://localhost:8080/dashboard
+staff still see review steps: 5
+direct history entry: [403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.license_actions TO authenticated;","message":"permission denied for table license_actions"}']

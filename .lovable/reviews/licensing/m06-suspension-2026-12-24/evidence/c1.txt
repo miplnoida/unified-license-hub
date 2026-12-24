@@ -1,0 +1,298 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in qa-e3-primary@qa.olras.invalid: http://localhost:8080/dashboard
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /dashboard
+      - listitem:
+        - link "Licences":
+          - /url: /licenses
+      - listitem:
+        - link "LIC-2026-000168" [disabled]
+  - link "Back to My Licenses":
+    - /url: /licenses
+    - img
+    - text: Back to My Licenses
+  - heading "License LIC-2026-000168" [level=1]
+  - paragraph: QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited
+  - button "Download Certificate":
+    - img
+    - text: Download Certificate
+  - text: Suspended
+  - alert:
+    - img
+    - heading "This license is currently suspended." [level=5]
+    - text: "Effective: 2026-12-24, 09:51 am Justification: QA breach: the suspension starts today at the company's request."
+  - heading "License Details" [level=3]
+  - paragraph: License Number
+  - paragraph: LIC-2026-000168
+  - paragraph: Type
+  - paragraph: QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited
+  - paragraph: Issued
+  - paragraph: 2026-12-01
+  - paragraph: Valid From
+  - paragraph: 2026-12-01
+  - paragraph: Valid Until
+  - paragraph: 2030-11-30
+  - heading "Licence Term History" [level=3]:
+    - img
+    - text: Licence Term History
+  - paragraph: Renewal cycle
+  - paragraph: annual
+  - paragraph: Term length
+  - paragraph: 365 days
+  - paragraph: Renewal window
+  - paragraph: 90 days before expiry
+  - paragraph: Grace period
+  - paragraph: 30 days
+  - text: "Policy source: platform default · verification step required"
+  - table:
+    - rowgroup:
+      - row "Term Basis Effective from Effective until Decision Decided by Conditions State":
+        - columnheader "Term"
+        - columnheader "Basis"
+        - columnheader "Effective from"
+        - columnheader "Effective until"
+        - columnheader "Decision"
+        - columnheader "Decided by"
+        - columnheader "Conditions"
+        - columnheader "State"
+    - rowgroup:
+      - row "#4 Renewal 2029-11-30 2030-11-30 APPROVE_RENEWAL Certification - Licensing Supervisor 2026-12-21 0 Current":
+        - cell "#4"
+        - cell "Renewal"
+        - cell "2029-11-30"
+        - cell "2030-11-30"
+        - cell "APPROVE_RENEWAL"
+        - cell "Certification - Licensing Supervisor 2026-12-21"
+        - cell "0"
+        - cell "Current"
+      - row "#3 Renewal 2028-11-30 2029-11-30 APPROVE_RENEWAL Certification - Licensing Supervisor 2026-12-21 0 Superseded 2026-12-21":
+        - cell "#3"
+        - cell "Renewal"
+        - cell "2028-11-30"
+        - cell "2029-11-30"
+        - cell "APPROVE_RENEWAL"
+        - cell "Certification - Licensing Supervisor 2026-12-21"
+        - cell "0"
+        - cell "Superseded 2026-12-21"
+      - row "#2 Renewal 2027-12-01 2028-11-30 APPROVE_RENEWAL QA-E1 Approver 2026-12-01 0 Superseded 2026-12-21":
+        - cell "#2"
+        - cell "Renewal"
+        - cell "2027-12-01"
+        - cell "2028-11-30"
+        - cell "APPROVE_RENEWAL"
+        - cell "QA-E1 Approver 2026-12-01"
+        - cell "0"
+        - cell "Superseded 2026-12-21"
+      - row "#1 Original issue 2026-12-01 2027-12-01 INITIAL_ISSUANCE — 2026-12-01 0 Superseded 2026-12-01":
+        - cell "#1"
+        - cell "Original issue"
+        - cell "2026-12-01"
+        - cell "2027-12-01"
+        - cell "INITIAL_ISSUANCE"
+        - cell "— 2026-12-01"
+        - cell "0"
+        - cell "Superseded 2026-12-01"
+  - heading "Licence Conditions" [level=3]:
+    - img
+    - text: Licence Conditions
+  - paragraph: No conditions.
+  - heading "Action History" [level=3]
+  - text: suspend
+  - paragraph: 2026-12-24, 09:51 am
+  - paragraph: active → suspended
+  - paragraph: "\"QA breach: the suspension starts today at the company's request.\""
+  - text: complete evidence review
+  - paragraph: 2026-12-24, 09:51 am
+  - paragraph: active → active
+  - paragraph: "\"The position is unchanged and the company agreed to the earlier date.\""
+  - text: waive representation period
+  - paragraph: 2026-12-24, 09:51 am
+  - paragraph: active → active
+  - paragraph: "\"The company confirmed in writing that it has nothing to add.\""
+  - text: issue notice
+  - paragraph: 2026-12-24, 09:51 am
+  - paragraph: active → active
+  - paragraph: "\"QA breach: notice of the earlier date.\""
+  - text: begin suspension
+  - paragraph: 2026-12-24, 09:51 am
+  - paragraph: active → active
+  - paragraph: "\"QA breach: the company asks for the planned suspension to start today instead of 2026-12-29.\""
+  - text: suspend
+  - paragraph: 2026-12-24, 09:51 am
+  - paragraph: active → active
+  - paragraph: "\"QA breach: the statements remain outstanding after the company's response was considered.\""
+  - text: complete evidence review
+  - paragraph: 2026-12-24, 09:50 am
+  - paragraph: active → active
+  - paragraph: "\"The response was considered. The statements are still outstanding, so suspension is recommended.\""
+  - text: close representation window
+  - paragraph: 2026-12-24, 09:50 am
+  - paragraph: active → active
+  - paragraph: "\"The company has responded; the period is closed.\""
+  - text: record representation
+  - paragraph: 2026-12-24, 09:50 am
+  - paragraph: active → active
+  - text: issue notice
+  - paragraph: 2026-12-24, 09:46 am
+  - paragraph: active → active
+  - paragraph: "\"QA breach: notice of proposed suspension issued to the company.\""
+  - text: begin suspension
+  - paragraph: 2026-12-24, 09:45 am
+  - paragraph: active → active
+  - paragraph: "\"QA breach: audited financial statements were not submitted by the date set in the licence conditions.\""
+  - text: start renewal
+  - paragraph: 2026-12-21, 08:28 am
+  - paragraph: active → active
+  - paragraph: "\"Renewal opened by governed post-licensing application APP-2026-002054\""
+  - text: approve renewal
+  - paragraph: 2026-12-21, 08:28 am
+  - paragraph: active → active
+  - paragraph: "\"Renewal approved by governed post-licensing application APP-2026-002054\""
+  - text: start renewal
+  - paragraph: 2026-12-21, 08:22 am
+  - paragraph: active → active
+  - paragraph: "\"Renewal opened by governed post-licensing application APP-2026-002053\""
+  - text: approve renewal
+  - paragraph: 2026-12-21, 08:22 am
+  - paragraph: active → active
+  - paragraph: "\"Renewal approved by governed post-licensing application APP-2026-002053\""
+  - text: reinstate
+  - paragraph: 2026-12-21, 07:33 am
+  - paragraph: suspended → active
+  - paragraph: "\"Reinstatement approved: the breaches have been remedied and verified.\""
+  - text: complete reinstatement verification
+  - paragraph: 2026-12-21, 07:32 am
+  - paragraph: suspended → suspended
+  - paragraph: "\"Corrected capital reports verified as filed and accepted.\""
+  - text: begin reinstatement
+  - paragraph: 2026-12-21, 07:32 am
+  - paragraph: suspended → suspended
+  - paragraph: "\"The institution has remedied the capital reporting breaches and asked for the suspension to be lifted.\""
+  - text: suspension took effect
+  - paragraph: 2026-12-21, 07:32 am
+  - paragraph: active → suspended
+  - paragraph: "\"The suspension decided earlier took effect on its effective date.\""
+  - text: suspend
+  - paragraph: 2026-12-21, 07:31 am
+  - paragraph: active → active
+  - paragraph: "\"Suspension approved with effect from tomorrow to allow an orderly wind-down of client instructions.\""
+  - text: complete evidence review
+  - paragraph: 2026-12-21, 07:31 am
+  - paragraph: active → active
+  - paragraph: "\"Evidence review concluded: the capital reporting breaches remain unremedied.\""
+  - text: waive representation period
+  - paragraph: 2026-12-21, 07:31 am
+  - paragraph: active → active
+  - paragraph: "\"The institution confirmed in writing that it waives the representation period.\""
+  - text: issue notice
+  - paragraph: 2026-12-21, 07:31 am
+  - paragraph: active → active
+  - paragraph: "\"Notice of proposed suspension issued with fourteen days to make representations.\""
+  - text: begin suspension
+  - paragraph: 2026-12-21, 07:30 am
+  - paragraph: active → active
+  - paragraph: "\"Unresolved breaches of the capital reporting condition warrant a suspension review.\""
+  - text: reinstate
+  - paragraph: 2026-12-21, 07:07 am
+  - paragraph: suspended → active
+  - paragraph: "\"Reinstatement approved: the cause of the suspension has been remedied and verified.\""
+  - text: complete reinstatement verification
+  - paragraph: 2026-12-21, 07:07 am
+  - paragraph: suspended → suspended
+  - paragraph: "\"Outstanding returns verified as filed and accepted; no further late filings are on record.\""
+  - text: begin reinstatement
+  - paragraph: 2026-12-21, 07:07 am
+  - paragraph: suspended → suspended
+  - paragraph: "\"The institution has filed all outstanding returns and requested that the suspension be lifted.\""
+  - text: suspend
+  - paragraph: 2026-12-21, 07:06 am
+  - paragraph: active → suspended
+  - paragraph: "\"Suspension approved: repeated late filing of statutory returns remains unremedied after representations.\""
+  - text: complete evidence review
+  - paragraph: 2026-12-21, 07:05 am
+  - paragraph: active → active
+  - paragraph: "\"Evidence review concluded: the representation does not address the repeated late filings.\""
+  - text: close representation window
+  - paragraph: 2026-12-21, 07:05 am
+  - paragraph: active → active
+  - paragraph: "\"Representation period closed after the institution confirmed it has nothing further to add.\""
+  - text: record representation
+  - paragraph: 2026-12-21, 07:05 am
+  - paragraph: active → active
+  - paragraph: "\"Written representation received from the institution's compliance officer and placed on the file.\""
+  - text: issue notice
+  - paragraph: 2026-12-21, 07:04 am
+  - paragraph: active → active
+  - paragraph: "\"Notice of proposed suspension issued to the institution with fourteen days to make representations.\""
+  - text: begin suspension
+  - paragraph: 2026-12-21, 07:04 am
+  - paragraph: active → active
+  - paragraph: "\"Repeated late filing of statutory returns identified during the on-site review warrants a suspension review.\""
+  - text: reinstate
+  - paragraph: 2026-12-01, 08:53 am
+  - paragraph: suspended → active
+  - paragraph: "\"Licence reinstated: suspension conditions met and verified against the validated corrective action RA-2026-00341.\""
+  - text: complete reinstatement verification
+  - paragraph: 2026-12-01, 08:52 am
+  - paragraph: suspended → suspended
+  - paragraph: "\"Verification complete: ageing report evidence for 24-28 November reviewed; suspension conditions met.\""
+  - text: begin reinstatement
+  - paragraph: 2026-12-01, 08:50 am
+  - paragraph: suspended → suspended
+  - paragraph: "\"Institution confirmed daily ageing monitoring is operating; conditions for lifting the suspension are met.\""
+  - text: suspend
+  - paragraph: 2026-12-01, 08:49 am
+  - paragraph: active → suspended
+  - paragraph: "\"Licence suspended for 30 days pending confirmation that withdrawal processing meets the service standard.\""
+  - text: complete evidence review
+  - paragraph: 2026-12-01, 08:48 am
+  - paragraph: active → active
+  - paragraph: "\"Evidence reviewed: breach established under ENF-2026-00017; remediation validated. Recommend a 30-day suspension is not required; refer to decision maker.\""
+  - text: close representation window
+  - paragraph: 2026-12-01, 08:47 am
+  - paragraph: active → active
+  - paragraph: "\"Representations received and considered; representation period closed.\""
+  - text: record representation
+  - paragraph: 2026-12-01, 08:46 am
+  - paragraph: active → active
+  - paragraph: "\"Institution's written representations received by hand on 1 December 2026; it accepts the breach and points to completed remediation.\""
+  - text: issue notice
+  - paragraph: 2026-12-01, 08:45 am
+  - paragraph: active → active
+  - paragraph: "\"Notice of proposed suspension issued; the institution may make representations within 14 days.\""
+  - text: begin suspension
+  - paragraph: 2026-12-01, 08:42 am
+  - paragraph: active → active
+  - paragraph: "\"Suspension review opened following enforcement decision ENF-2026-00017 (breach established).\""
+  - text: approve renewal
+  - paragraph: 2026-12-01, 06:08 am
+  - paragraph: active → active
+  - paragraph: "\"Renewal approved: annual obligations reviewed, no open conditions, fees or enforcement matters on the licence.\""
+  - text: start renewal
+  - paragraph: 2026-12-01, 05:43 am
+  - paragraph: active → active
+  - paragraph: "\"Renewal opened ahead of the annual term end at the licensee's request.\""
+  - text: Licence issued
+  - paragraph: 2026-12-01, 05:38 am
+-- company api
+  API SUSPEND -> 403 permission denied: license_management.manage_license_actions | 
+  API RECORD_REPRESENTATION -> 403 permission denied: license_management.manage_license_actions | 
+  API REINSTATE -> 403 permission denied: license_management.manage_license_actions | 
+license_lifecycle_matters 200 []
+license_matter_notices 200 []
+license_matter_representations 200 []
+license_decisions 200 []
+status edit [403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.licenses TO authenticated;","message":"permission denied for table licenses"}']
+case 403 {"code":"42501","details":null,"hint":null,"message":"FORBIDDEN"}
+signed in qa-m04-primary@qa.olras.invalid: http://localhost:8080/dashboard
+other company [200, '[]']
+other company [200, '[]']
+  API SUSPEND -> 403 permission denied: license_management.manage_license_actions | 
+signed in read_only: http://localhost:8080/dashboard
+read only: no actions offered
+  API SUSPEND -> 403 permission denied: license_management.manage_license_actions | 
+  API CLOSE_REPRESENTATION_WINDOW -> 403 permission denied: license_management.manage_license_actions | 

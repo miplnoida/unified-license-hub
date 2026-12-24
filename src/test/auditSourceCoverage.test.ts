@@ -10,7 +10,6 @@ describe('audit source coverage', () => {
     expect(license).not.toMatch(/\.from\(["']audit_logs["']\)\.insert/);
     expect(workflow).toContain('logComplianceAudit');
     expect(workflow).toContain('logSecurityEvent');
-    expect(license).toContain('logComplianceAudit');
     expect(license).toContain('logSecurityEvent');
   });
 

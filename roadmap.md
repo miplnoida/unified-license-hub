@@ -698,3 +698,9 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [x] Rehearsed on APP-2026-002074 (variation) and APP-2026-002073 (renewal), rolled back
 - [x] On-screen approval check in QA-B1 (APP-2026-002075); found and fixed Submit staying off when a request has no fee (0326)
 - [ ] Not covered: requests that change a register (address, name, directors, ownership, branch, surrender) are still refused where the form does not capture the exact register details
+
+## Module 06 — T06-06 suspension and reinstatement, 2026-12-24
+- [x] Owner decisions: suspended licences stay off the public register; staff record the company's response
+- [x] Close the older direct status route; refuse dates that remove the response opportunity; attach a document to a response; refresh the licence page after a step
+- [x] Run T06-06-A/B/C on LIC-2026-000168 on screen and record results
+- [ ] Known limit: a suspension decided for a later date cannot be cancelled before that date

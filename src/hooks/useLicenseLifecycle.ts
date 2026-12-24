@@ -18,7 +18,7 @@ import { supabase } from '@/integrations/supabase/client';
 export interface LicenseActionInputRequirement {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'date' | 'select';
+  type: 'text' | 'textarea' | 'date' | 'select' | 'file';
   required: boolean;
   options?: string[];
   help?: string;

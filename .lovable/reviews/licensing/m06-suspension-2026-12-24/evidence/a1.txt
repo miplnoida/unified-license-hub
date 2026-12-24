@@ -1,0 +1,44 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in licensing_officer: http://localhost:8080/dashboard
+-- before any review
+  API SUSPEND -> 400 INVALID_FROM_STATE | Action SUSPEND is not available for this licence in its current state.
+  API REINSTATE -> 400 INVALID_FROM_STATE | Action REINSTATE is not available for this licence in its current state.
+  API BEGIN_REINSTATEMENT -> 400 INVALID_FROM_STATE | Action BEGIN_REINSTATEMENT is not available for this licence in its current state.
+  API BEGIN_SUSPENSION -> 400 FIELD_REQUIRED | Source / trigger is required for BEGIN_SUSPENSION.
+  API BEGIN_SUSPENSION -> 400 REASON_REQUIRED | 
+direct status edit [403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.licenses TO authenticated;","message":"permission denied for table licenses"}']
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p 
+    at div
+    at _c (http://localhost:8080/src/components/ui/badge.tsx:31:40)
+    at p
+    at div
+    at li
+    at ol
+    at div
+    at div
+    at MatterCard (http://localhost:8080/src/components/licenses/License
+  refused on screen: Begin suspension review | ['Rationale must be at least 10 characters.']
+STEP Begin suspension review 200 
+  API SUSPEND -> 400 INVALID_FROM_STATE | Action SUSPEND is not available for this licence in its current state.
+STEP Issue notice of proposed suspension 200 
+-- notice issued, no representations yet
+  API CLOSE_REPRESENTATION_WINDOW -> 400 BLOCKED | [{"key": "REPRESENTATION_WINDOW_OPEN", "href": "/licenses/b69c4767-20c8-4d19-b314-e4e324ab3c81?tab=adverse", "label": "Representation period closes 07 Jan 2027"}]
+  API COMPLETE_EVIDENCE_REVIEW -> 400 INVALID_FROM_STATE | Action COMPLETE_EVIDENCE_REVIEW is not available for this licence in its current state.
+  API SUSPEND -> 400 INVALID_FROM_STATE | Action SUSPEND is not available for this licence in its current state.
+  API BEGIN_SUSPENSION -> 400 INVALID_FROM_STATE | Action BEGIN_SUSPENSION is not available for this licence in its current state.
+  refused on screen: Close representation period | ['Representation period closes 07 Jan 2027']
+- combobox "Record representation received · suspension"
+- text: Representation summary *
+- textbox: x
+- text: Received via *
+- combobox "Received via *": Select
+- text: Submitted by (name) *
+- textbox
+- text: Received date
+- textbox
+- paragraph: Late status is derived by the server from the notice deadline.
+- textbox "Rationale (optional)": Trying to close before the company has answered.
+- button "Record representation received" [disabled]:
+  - img
+  - text: Record representation received
+- text: "Required: Received via, Submitted by (name)"

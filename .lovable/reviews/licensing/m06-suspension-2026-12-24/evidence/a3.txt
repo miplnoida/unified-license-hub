@@ -1,0 +1,15 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in licensing_officer: http://localhost:8080/dashboard
+STEP Begin suspension review 200 
+  API ISSUE_NOTICE -> 400 REPRESENTATION_DEADLINE_INVALID | The representation deadline must be after today, so that the company has time to respond.
+  API ISSUE_NOTICE -> 400 REPRESENTATION_DEADLINE_INVALID | The representation deadline must be after today, so that the company has time to respond.
+past deadline refused on screen in words
+STEP Issue notice of proposed suspension 200 
+STEP Record waiver of representation period 200 
+STEP Conclude evidence review 200 
+signed in licensing_supervisor: http://localhost:8080/dashboard
+STEP Suspend licence 200 
+suspended banner shown without reload
+  API SUSPEND -> 400 INVALID_FROM_STATE | Action SUSPEND is not available for this licence in its current state.
+  API BEGIN_SUSPENSION -> 400 INVALID_FROM_STATE | Action BEGIN_SUSPENSION is not available for this licence in its current state.
+[{"status":"suspended","pending_status":null}]

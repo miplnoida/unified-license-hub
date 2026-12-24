@@ -22,7 +22,6 @@ import { logAudit } from '@/hooks/useAuditLog';
 import { toast } from 'sonner';
 import { LicenseStatus, INTERNAL_ROLES } from '@/types/platform';
 import { Loader2, PauseCircle, XCircle, RotateCcw, RefreshCw, AlertTriangle, Ban, FileDown, FileText, Info } from 'lucide-react';
-import LicenseActionDialog, { type LicenseActionConfig } from '@/components/licenses/LicenseActionDialog';
 import LicenseActionFormViewer from '@/components/licenses/LicenseActionFormViewer';
 import LicenseSignaturePanel from '@/components/licenses/LicenseSignaturePanel';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -79,6 +78,7 @@ interface LicenseAction {
   created_at: string;
   form_response_id?: string | null;
   form_template_id?: string | null;
+  metadata?: { pending_status?: string | null; payload?: { effective_date?: string | null } | null } | null;
 }
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -170,6 +170,27 @@ export default function LicenseDetail() {
     load();
   }, [id]);
 
+
+  // A step taken in Current step changes the status and the history: show both without a reload.
+  const lastActivityAt = licenseCase?.header?.last_activity_at ?? null;
+  const shownActivityRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!id || !lastActivityAt) return;
+    const previous = shownActivityRef.current;
+    shownActivityRef.current = lastActivityAt;
+    if (!previous || previous === lastActivityAt) return;
+    let alive = true;
+    (async () => {
+      const [lic, acts] = await Promise.all([
+        supabase.from('licenses' as any).select('*').eq('id', id).single(),
+        supabase.from('license_actions').select('*').eq('license_id', id).order('created_at', { ascending: false }),
+      ]);
+      if (!alive) return;
+      if (lic.data) setLicense(lic.data as any);
+      if (acts.data) setActions(acts.data as any);
+    })();
+    return () => { alive = false; };
+  }, [id, lastActivityAt]);
 
   // Resolve renewal fee from Fee Management: a fee with fee_type "renewal"
   // scoped to this license's sector/sub-sector/category. Mirrors the resolver
@@ -624,26 +645,7 @@ export default function LicenseDetail() {
 
 
 
-  const [actionDialog, setActionDialog] = useState<LicenseActionConfig | null>(null);
   const [viewResponseId, setViewResponseId] = useState<string | null>(null);
-
-  const ACTION_CONFIGS: Record<string, LicenseActionConfig> = {
-    suspension:    { actionType: 'suspension',    newStatus: 'suspended', title: 'Suspend License',   submitLabel: 'Submit & Suspend',   requireReason: true },
-    revocation:    { actionType: 'revocation',    newStatus: 'revoked',   title: 'Revoke License',    submitLabel: 'Submit & Revoke',    destructive: true, requireReason: true },
-    cancellation:  { actionType: 'cancellation',  newStatus: 'cancelled', title: 'Cancel License',    submitLabel: 'Submit & Cancel',    destructive: true, requireReason: true },
-    reinstatement: { actionType: 'reinstatement', newStatus: 'active',    title: 'Reinstate License', submitLabel: 'Submit & Reinstate', requireReason: false },
-  };
-
-  const openAction = (key: keyof typeof ACTION_CONFIGS) => setActionDialog(ACTION_CONFIGS[key]);
-
-  const refreshAfterAction = async () => {
-    if (!license) return;
-    const { data: lic } = await supabase.from('licenses' as any).select('*').eq('id', license.id).single();
-    if (lic) setLicense(lic as any);
-    const { data: acts } = await supabase.from('license_actions').select('*').eq('license_id', license.id).order('created_at', { ascending: false });
-    if (acts) setActions(acts as any);
-  };
-
 
   if (loading) return <DashboardLayout><div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div></DashboardLayout>;
   if (!license) return <DashboardLayout><div className="text-center py-12 text-muted-foreground">License not found</div></DashboardLayout>;
@@ -697,7 +699,7 @@ export default function LicenseDetail() {
 
         {(() => {
           const alertMap: Record<string, { title: string; variant: 'destructive' | 'default'; icon: any; actionTypes: string[] }> = {
-            suspended: { title: 'This license is currently suspended.', variant: 'default', icon: AlertTriangle, actionTypes: ['suspension'] },
+            suspended: { title: 'This license is currently suspended.', variant: 'default', icon: AlertTriangle, actionTypes: ['suspension_took_effect', 'suspend', 'suspension'] },
             revoked: { title: 'This license has been revoked.', variant: 'destructive', icon: Ban, actionTypes: ['revocation'] },
             cancelled: { title: 'This license has been cancelled.', variant: 'destructive', icon: Ban, actionTypes: ['cancellation'] },
             expired: { title: 'This license has expired.', variant: 'default', icon: AlertTriangle, actionTypes: [] },
@@ -844,7 +846,9 @@ export default function LicenseDetail() {
                       <p className="text-xs text-muted-foreground">{formatDateTime(a.created_at)}</p>
                       {a.issued
                         ? null
-                        : <p className="text-xs">{a.old_status} → {a.new_status}</p>}
+                        : a.metadata?.pending_status && a.metadata?.payload?.effective_date
+                          ? <p className="text-xs">{a.old_status} → {a.metadata.pending_status} from {formatDateOnly(a.metadata.payload.effective_date)}</p>
+                          : <p className="text-xs">{a.old_status} → {a.new_status}</p>}
                       {a.reason && <p className="text-xs text-muted-foreground italic mt-1">"{a.reason}"</p>}
                       {a.form_response_id && (
                         <Button
@@ -869,21 +873,6 @@ export default function LicenseDetail() {
           </div>
         </div>
       </div>
-      <LicenseActionDialog
-        open={!!actionDialog}
-        onOpenChange={(v) => { if (!v) setActionDialog(null); }}
-        license={{
-          id: license.id,
-          license_number: license.license_number,
-          license_type: license.license_type,
-          sector_id: license.sector_id,
-          sub_sector_id: license.sub_sector_id,
-          category_id: license.category_id,
-          regulator_id: activeRegulator?.id ?? null,
-        }}
-        config={actionDialog}
-        onCompleted={refreshAfterAction}
-      />
       <LicenseActionFormViewer
         open={!!viewResponseId}
         onOpenChange={(v) => { if (!v) setViewResponseId(null); }}

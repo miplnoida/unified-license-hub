@@ -1,0 +1,20 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in licensing_officer: http://localhost:8080/dashboard
+older route: (200, '{"error":"A licence can only be suspended, revoked or reinstated from Current step on the licence page, after the notice and review steps.","code":"DUE_PROCESS_REQUIRED"}')
+direct command: 403 {"code":"42501","details":null,"hint":null,"message":"permission denied for function license_lifecycle_action"}
+  API RECORD_REPRESENTATION -> 400 RECEIVED_DATE_INVALID | The received date cannot be after today.
+  API RECORD_REPRESENTATION -> 400 DOCUMENT_INVALID | The attached document was not found for this licence. Attach the file again.
+STEP representation 200
+file shown on the review
+STEP Close representation period 200 
+  API SUSPEND -> 400 INVALID_FROM_STATE | Action SUSPEND is not available for this licence in its current state.
+STEP Conclude evidence review 200 
+  API SUSPEND -> 400 FIELD_REQUIRED | Effective date is required for SUSPEND.
+  API SUSPEND -> 400 REASON_REQUIRED | 
+signed in licensing_supervisor: http://localhost:8080/dashboard
+STEP Suspend licence 200 
+planned: Suspension takes effect on 2026-12-29
+
+The suspension has been decided. The licence remains active until that date.
+  API REINSTATE -> 400 INVALID_FROM_STATE | Action REINSTATE is not available for this licence in its current state.
+[200, '[{"status":"active","pending_status":"suspended","pending_status_effective_date":"2026-12-29"}]']

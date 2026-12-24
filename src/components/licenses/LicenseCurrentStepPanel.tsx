@@ -26,20 +26,12 @@ import {
   type LicenseAvailableAction,
   type LicenseActionInputRequirement,
 } from '@/hooks/useLicenseLifecycle';
-import { effectiveStepBlockers } from '@/lib/licenseStepBlockers';
+import { effectiveStepBlockers, stepErrorMessage } from '@/lib/licenseStepBlockers';
+import { useAuth } from '@/contexts/AuthContext';
+import { ACCEPT_STRING, secureUpload, validateFile } from '@/lib/secureFileUpload';
+import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 
-function humanise(message: string): string {
-  if (message.includes('REASON_REQUIRED')) return 'A rationale of at least 10 characters is required.';
-  if (message.includes('FIELD_REQUIRED')) return message.replace(/^.*FIELD_REQUIRED[^A-Za-z]*/, '') || 'A required field is missing.';
-  if (message.includes('INVALID_FROM_STATE')) return 'The licence is not in a valid state for this action.';
-  if (message.includes('RENEWAL_ALREADY_OPEN')) return 'A renewal is already open for this licence.';
-  if (message.includes('NO_OPEN_RENEWAL')) return 'There is no open renewal to decide.';
-  if (message.includes('BLOCKED')) return 'Outstanding due-process blockers must be resolved before this action.';
-  if (message.includes('FORBIDDEN')) return 'You do not hold the authority for this action.';
-  // An optional reference box (such as Correspondence thread) holds something that is not a record reference.
-  if (message.includes('invalid input syntax for type uuid')) return 'A reference field holds text that is not an existing record. Clear it, or enter the reference of an existing record, and try again.';
-  return message;
-}
+const DOCUMENT_FIELD = 'license-representation-document';
 
 export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCaseModel; readOnly?: boolean }) {
   const baseActions: LicenseAvailableAction[] = model.header.available_actions ?? model.available_actions ?? [];
@@ -58,6 +50,9 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
   const [selected, setSelected] = useState<string>('');
   const [reason, setReason] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
+  const [responseFile, setResponseFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const { user } = useAuth();
   const mutation = useLicenseLifecycleAction(model.header.license_id);
 
   const chosen = actions.find((a) => `${a.key}:${a.matter_id ?? ''}` === selected) ?? null;
@@ -73,6 +68,12 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
     const payload: Record<string, unknown> = { ...fields };
     if (chosen.matter_id) payload.matter_id = chosen.matter_id;
     try {
+      if (responseFile && user && requirements.some((r) => r.type === 'file')) {
+        setUploading(true);
+        const stored = await secureUpload(responseFile, user.id, 'license_representation', model.header.license_id);
+        if (!stored.success) throw new Error(stored.error || 'The document could not be uploaded.');
+        payload.documents = [{ file_upload_id: stored.fileUploadId }];
+      }
       await mutation.mutateAsync({
         actionKey: chosen.key,
         reason: reason.trim() || null,
@@ -82,13 +83,15 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
       setSelected('');
       setReason('');
       setFields({});
+      setResponseFile(null);
     } catch (error) {
-      const err = error as { message?: string; details?: string };
       toast({
         variant: 'destructive',
         title: 'Action rejected',
-        description: humanise(err?.details || err?.message || 'Action failed'),
+        description: stepErrorMessage(error),
       });
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -156,7 +159,7 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
           <div className="space-y-3" data-testid="license-current-step-actions">
             <Select
               value={selected}
-              onValueChange={(v) => { setSelected(v); setFields({}); }}
+              onValueChange={(v) => { setSelected(v); setFields({}); setResponseFile(null); }}
             >
               <SelectTrigger className="max-w-md"><SelectValue placeholder="Select a lifecycle action" /></SelectTrigger>
               <SelectContent>
@@ -208,6 +211,26 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
                               ))}
                             </SelectContent>
                           </Select>
+                        ) : r.type === 'file' ? (
+                          <>
+                            <Input
+                              type="file"
+                              aria-label={r.label}
+                              accept={ACCEPT_STRING}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0] ?? null;
+                                const check = file ? validateFile(file, { field: DOCUMENT_FIELD }) : null;
+                                if (check && !check.valid) {
+                                  toast({ variant: 'destructive', title: 'File not accepted', description: check.error });
+                                  e.target.value = '';
+                                  setResponseFile(null);
+                                  return;
+                                }
+                                setResponseFile(file);
+                              }}
+                            />
+                            <UploadRuleNote field={DOCUMENT_FIELD} maxSizeMB={20} />
+                          </>
                         ) : (
                           <Input
                             type={r.type === 'date' ? 'date' : 'text'}
@@ -231,9 +254,9 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
                   <Button
                     data-rbac={chosen.permission}
                     onClick={submit}
-                    disabled={mutation.isPending || reasonTooShort || chosenBlockers.length > 0 || missingRequired.length > 0}
+                    disabled={mutation.isPending || uploading || reasonTooShort || chosenBlockers.length > 0 || missingRequired.length > 0}
                   >
-                    {mutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ArrowRight className="h-4 w-4 mr-2" />}
+                    {mutation.isPending || uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ArrowRight className="h-4 w-4 mr-2" />}
                     {chosen.label}
                   </Button>
                   {reasonTooShort && (

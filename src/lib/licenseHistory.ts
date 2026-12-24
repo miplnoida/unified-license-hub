@@ -15,6 +15,8 @@ export interface LicenceHistoryAction {
   new_status?: string | null;
   reason?: string | null;
   form_response_id?: string | null;
+  /** A decision dated later than the day it was taken carries its planned status and date. */
+  metadata?: { pending_status?: string | null; payload?: { effective_date?: string | null } | null } | null;
 }
 
 export interface LicenceHistoryEntry extends LicenceHistoryAction {

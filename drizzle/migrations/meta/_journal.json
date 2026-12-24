@@ -2290,6 +2290,27 @@
       "when": 1798098668481,
       "tag": "0326_no_fee_post_licence_requests_can_be_submitted",
       "breakpoints": true
+    },
+    {
+      "idx": 327,
+      "version": "7",
+      "when": 1798105764503,
+      "tag": "0327_suspension_due_process_dates_and_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1798105969707,
+      "tag": "0328_licence_history_outcomes_only_for_institutions",
+      "breakpoints": true
+    },
+    {
+      "idx": 329,
+      "version": "7",
+      "when": 1798106040536,
+      "tag": "0329_licence_history_written_by_server_only",
+      "breakpoints": true
     }
   ]
 }

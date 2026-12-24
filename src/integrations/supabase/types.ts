@@ -68992,6 +68992,10 @@ export type Database = {
         }
         Returns: Json
       }
+      license_action_visible_to_institution: {
+        Args: { _action_type: string }
+        Returns: boolean
+      }
       license_adverse_matter_case: {
         Args: { _license_id: string }
         Returns: Json
@@ -69225,6 +69229,10 @@ export type Database = {
         }[]
       }
       license_related_cases: { Args: { _license_id: string }; Returns: Json }
+      license_representation_documents: {
+        Args: { _documents: Json; _license_id: string }
+        Returns: Json
+      }
       license_variation_case: { Args: { _license_id: string }; Returns: Json }
       license_variation_operation: {
         Args: { _operation: string; _payload?: Json }

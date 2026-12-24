@@ -12,9 +12,23 @@
 import { AlertTriangle, CircleDot, Clock, FileText, ShieldAlert } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/hooks/use-toast';
+import { getReleaseState, secureDownload } from '@/lib/secureFileUpload';
 import { formatDateOnly as formatDate, formatDateTime } from '@/lib/datetime';
 import { useLicenseAdverseMatterCase, type LicenseAdverseMatter } from '@/hooks/useLicenseLifecycle';
+
+/** Saves a file attached to a representation, or says why it cannot be opened yet. */
+async function openDocument(filePath: string, fileName: string) {
+  const release = await getReleaseState({ filePath });
+  if (release.released && await secureDownload(filePath, fileName)) return;
+  toast({
+    variant: 'destructive',
+    title: 'File not available',
+    description: release.released ? 'This file could not be opened.' : 'This file has not been released by the file check yet.',
+  });
+}
 
 function stageTone(state: string) {
   if (state === 'done') return 'bg-emerald-500';
@@ -82,11 +96,11 @@ function MatterCard({ matter }: { matter: LicenseAdverseMatter }) {
             <li key={ev.key} className="flex gap-3 text-sm">
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${stageTone(ev.state)}`} />
               <div className="min-w-0">
-                <p className={ev.state === 'pending' ? 'text-muted-foreground' : 'font-medium'}>
+                <div className={ev.state === 'pending' ? 'text-muted-foreground' : 'font-medium'}>
                   {ev.label}
                   {ev.state === 'current' && <Badge variant="outline" className="ml-2 text-[10px]">current</Badge>}
                   {ev.state === 'skipped' && <Badge variant="secondary" className="ml-2 text-[10px]">waived</Badge>}
-                </p>
+                </div>
                 <p className="text-xs text-muted-foreground">
                   {ev.at ? formatDateTime(ev.at) : 'Not yet reached'}
                   {ev.actor ? ` · ${ev.actor}` : ''}
@@ -106,7 +120,7 @@ function MatterCard({ matter }: { matter: LicenseAdverseMatter }) {
             </p>
             {matter.notices.map((n: any) => (
               <div key={n.id} className="text-xs mb-2">
-                <p className="font-medium">{n.subject ?? n.notice_type}</p>
+                <p className="font-medium">{n.subject ?? 'Notice'}</p>
                 <p className="text-muted-foreground">
                   Issued {n.issued_at ? formatDateTime(n.issued_at) : '—'}
                   {n.representation_deadline ? ` · representations by ${formatDate(n.representation_deadline)}` : ''}
@@ -121,11 +135,24 @@ function MatterCard({ matter }: { matter: LicenseAdverseMatter }) {
             </p>
             {matter.representations.map((r: any) => (
               <div key={r.id} className="text-xs mb-2">
-                <p className="font-medium capitalize">{(r.channel ?? 'submission').replace(/_/g, ' ')}</p>
+                <p className="font-medium capitalize">{r.is_waiver ? 'Representation period waived' : String(r.received_via ?? 'submission').replace(/_/g, ' ')}</p>
                 <p className="text-muted-foreground">
                   Received {r.received_at ? formatDateTime(r.received_at) : '—'}
-                  {r.considered_at ? ` · considered ${formatDate(r.considered_at)}` : ''}
+                  {r.submitter_name ? ` · from ${r.submitter_name}` : ''}
+                  {r.is_late ? ' · late' : ''}
                 </p>
+                {(Array.isArray(r.documents) ? r.documents : []).filter((d: any) => d?.file_path).map((d: any) => (
+                  <Button
+                    key={d.file_upload_id ?? d.file_path}
+                    data-rbac="license_management.view"
+                    variant="link"
+                    size="sm"
+                    className="h-auto px-0 py-0 text-xs"
+                    onClick={() => void openDocument(d.file_path, d.file_name)}
+                  >
+                    <FileText className="h-3 w-3 mr-1" />{d.file_name}
+                  </Button>
+                ))}
               </div>
             ))}
             {matter.representations.length === 0 && <p className="text-xs text-muted-foreground">None received.</p>}
@@ -136,12 +163,13 @@ function MatterCard({ matter }: { matter: LicenseAdverseMatter }) {
             </p>
             {matter.decisions.map((d: any) => (
               <div key={d.id} className="text-xs mb-2">
-                <p className="font-medium capitalize">{String(d.outcome ?? d.decision_type ?? '').replace(/_/g, ' ')}</p>
+                <p className="font-medium capitalize">{String(d.decision ?? d.decision_type ?? '').replace(/_/g, ' ')}</p>
                 <p className="text-muted-foreground">
                   {d.decided_at ? formatDateTime(d.decided_at) : '—'}
+                  {d.effective_date ? ` · effective ${formatDate(d.effective_date)}` : ''}
                   {d.appeal_deadline ? ` · appeal by ${formatDate(d.appeal_deadline)}` : ''}
                 </p>
-                {d.reason && <p className="text-muted-foreground">{d.reason}</p>}
+                {d.rationale && <p className="text-muted-foreground">{d.rationale}</p>}
               </div>
             ))}
             {matter.decisions.length === 0 && <p className="text-xs text-muted-foreground">No decision recorded.</p>}

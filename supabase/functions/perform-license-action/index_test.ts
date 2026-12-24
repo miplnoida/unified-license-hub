@@ -33,7 +33,16 @@ Deno.test("perform-license-action: audit writes use approved RPC helpers", async
   if (/\.from\(["']audit_logs["']\)\.insert/.test(src)) {
     throw new Error("perform-license-action must not insert directly into audit_logs");
   }
-  if (!src.includes("logComplianceAudit") || !src.includes("logSecurityEvent")) {
+  if (!src.includes("logSecurityEvent")) {
     throw new Error("perform-license-action must use shared audit helpers");
   }
+});
+
+// F06-06: no route may change a licence's status without the notice and review steps.
+Deno.test("perform-license-action: never writes a licence or its history", async () => {
+  const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  if (/\.from\(|\.update\(|\.insert\(/.test(src)) {
+    throw new Error("perform-license-action must refuse every call");
+  }
+  assertEquals(src.includes('"DUE_PROCESS_REQUIRED"'), true);
 });

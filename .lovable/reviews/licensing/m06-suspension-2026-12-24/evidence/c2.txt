@@ -1,0 +1,25 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+signed in qa-e3-primary@qa.olras.invalid: http://localhost:8080/dashboard
+[200, '[{"action_type":"suspend","new_status":"suspended","created_at":"2026-12-24T09:51:43.357622+00:00"}, \n {"action_type":"suspend","new_status":"active","created_at":"2026-12-24T09:51:03.414135+00:00"}, \n {"action_type":"approve_renewal","new_status":"active","created_at":"2026-12-21T08:28:51.067452+00:00"}, \n {"action_type":"start_renewal","new_status":"active","created_at":"2026-12-21T08:28:51.067452+00:00"}, \n {"action_type":"start_renewal","new_status":"active","created_at":"2026-12-21T08:22:57.387505+00:00"}, \n {"action_type":"approve_renewal","new_status":"active","created_at":"2026-12-21T08:22:57.387505+00:00"}]']
+status suspended
+internal notes not shown
+Home Applications New post-licence request New Post-License Application Services available under your issued licences License Suspended Your license is currently Suspended. New applications and return submissions are disabled until the license is restored to good standing. You can still view existing records and history. Please contact the regulator for assistance. Post-licence services are not available yet This service is unavailable because the related licence is currently suspended. You can still view your existing records and history. Please contact the regulator for assistance. LIC-2026-000168 · QA-B1 Sector Suspended View my applications View my licences
+CONSOLE ERROR: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p 
+    at div
+    at _c (http://localhost:8080/src/components/ui/badge.tsx:31:40)
+    at p
+    at div
+    at div
+    at DashboardLayout (http://localhost:8080/src/components/layout/DashboardLayout.tsx:21:35)
+    at E
+return options 200 []
+Home Returns Returns Regulatory returns, filings and obligations for your organisation New Return License Suspended Your license is currently Suspended. New applications and return submissions are disabled until the license is restored to good standing. You can still view existing records and history. Please contact the regulator for assistance. New return activity unavailable This service is unavailable because the related licence is currently suspended. You can still view your existing records and history. Please contact the regulator for assistance. Acting as Primary Representative for QA-E
+new request by server: 403 {"code":"42501","details":null,"hint":null,"message":"LICENSE_ENTITLEMENT_REQUIRED: Post-licence services are only available for a licence that is approved, issued and in good standing for this sector."}
+entitlement 404 {"code":"PGRST202","details":"Searched for the function public.entity_license_entitlements with parameter _entity_id or with a single unnamed json/jsonb parameter, but no matches were found in the sch
+200 [{"title":"License LIC-2026-000168 suspended","message":"Your license LIC-2026-000168 has been suspended. Reason: QA breach: the suspension starts today at the company's request.","created_at":"2026-12-24T09:52:03.799922+00:00"}, 
+ {"title":"Licence LIC-2026-000168 will be suspended on 2026-12-29","message":"A decision has been made to suspend licence LIC-2026-000168 with effect from 2026-12-29. The licence remains in force until that date. Reason: QA breach: the statements remain outstanding after the company's response was considered.","created_at":"2026-12-24T09:51:05.372776+00:00"}, 
+ {"title":"Fit and proper determination issued | Anselm Darius","message":"The Authority has issued its fit and proper determination in respect of Anselm Darius. Outcome: fit. Please sign in to review the formal communication securely.","created_at":"2026-12-22T05:23:05.504671+00:00"}, 
+ {"title":"Commit
+signed in licensing_officer: http://localhost:8080/dashboard
+staff still see review steps: 5
+direct history entry: [403, '{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.license_actions TO authenticated;","message":"permission denied for table license_actions"}']
