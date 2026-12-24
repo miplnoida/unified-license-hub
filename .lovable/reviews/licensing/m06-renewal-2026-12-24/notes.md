@@ -11,3 +11,6 @@ Created signed in as the certification Super Admin through the same commands the
 - Refused in the approval command (audited) and on any status change to approved, for services outside the QA-B1 sector. Test: `src/test/postLicenseFinalApprovalLimit.sql` (always rolls back).
 - Undo: drop trigger `trg_post_license_final_approval_limit`, run `perform_final_workflow_approval.before.sql`, drop the two functions.
 - Not covered: staff renewal steps on the licence page itself (no application involved) are unchanged.
+
+## Independent review (24 Dec)
+One finding: the exemption uses the QA-B1 sector's fixed id. Kept on purpose: the live database and `db/seed.sql` carry the same id, sector names can be edited by administrators (a name match could open final approval for a real sector), and on an unknown database the rule refuses, which is the safe outcome.
