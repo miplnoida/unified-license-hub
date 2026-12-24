@@ -16,7 +16,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Edit, Trash2, Upload, FileSpreadsheet } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Swal from 'sweetalert2';
-import { useRegulator } from '@/contexts/RegulatorContext';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { useCan } from '@/hooks/useCan';
 import {
@@ -33,7 +32,6 @@ export default function MasterConfiguration() {
   const pathTab = location.pathname.split('/admin/masters/')[1] as EntityType || 'sectors';
   const [activeTab, setActiveTab] = useState<EntityType>(pathTab);
   const { toast } = useToast();
-  const { activeRegulatorId } = useRegulator();
   const canEdit = useCan('settings', 'edit');
 
   useEffect(() => { setActiveTab(pathTab); }, [pathTab]);
@@ -47,7 +45,7 @@ export default function MasterConfiguration() {
   const sectorsQuery = useSectors();
   const subSectorsQuery = useSubSectors();
   const categoriesQuery = useCategories();
-  const servicesQuery = useServices(activeRegulatorId);
+  const servicesQuery = useServices();
   const sectors = sectorsQuery.data ?? [];
   const subSectors = subSectorsQuery.data ?? [];
   const categories = categoriesQuery.data ?? [];
