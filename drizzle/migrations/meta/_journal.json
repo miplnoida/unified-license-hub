@@ -2311,6 +2311,13 @@
       "when": 1798106040536,
       "tag": "0329_licence_history_written_by_server_only",
       "breakpoints": true
+    },
+    {
+      "idx": 330,
+      "version": "7",
+      "when": 1798112250591,
+      "tag": "0330_countries_read_active_only",
+      "breakpoints": true
     }
   ]
 }
