@@ -13,3 +13,6 @@ Officer: licensing_officer; decision: licensing_supervisor; company: qa-e3-prima
 - One undone rehearsal of APP-2026-002073 confirms final approval of renewals still works.
 ## Undo
 Run the four *.before.sql files; recreate policies from drizzle/migrations history; restore the function from git.
+## Independent review
+One high finding (officers could update a licence's status directly through the leftover `licenses_update` rule): not reproducible. Update/insert/delete on `licenses` was withdrawn from signed-in users in 20260821134636; the live grants confirm it and the officer's and company's direct edits were refused (403). No change made.
+Open point: a custom role holding only licence permissions cannot open a response document; standard licensing roles can.
