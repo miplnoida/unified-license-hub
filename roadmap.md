@@ -681,3 +681,8 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [x] Level 2 Approve switched off for the new renewal so final approval stays refused.
 - [x] Owner decision 24 Dec 06:17 UTC (0324, tested with rollback): restore the limit - final approval of post-licence requests only for QA-B1 test services; enforce on the server for every path, test, then correct the guide.
 - [ ] Not done: no full submission of the new form; the two institution users of LIC-2026-000171 were not signed in.
+
+## Real Estate Variation (24 Dec 2026, owner request)
+- [x] Add Property Developer Licence Variation service, published form and review workflow for LIC-2026-000171; retain final-approval refusal and existing roles.
+- [x] Verify selection and form availability as the named Primary User; no application submission, licence mutation or payment.
+- [x] Record setup and manual-test limits. No fee requested; existing fee configuration remains unchanged.

@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "data": {
+    "forms": [
+      {
+        "name": "Property Developer Licence Renewal Form",
+        "form_id": "8f5584b4-af0f-4690-9ca5-00cb6f5b130b",
+        "is_mandatory": true,
+        "display_order": 0,
+        "form_version_id": "d4f34d0e-0dc6-44db-9909-35a06d84f07f"
+      },
+      {
+        "name": "Property Developer Licence Variation Form",
+        "form_id": "b8ad766d-3740-4b6e-a113-63f4c1b3b7d8",
+        "is_mandatory": true,
+        "display_order": 0,
+        "form_version_id": "04f6f984-771a-423b-8f08-65c8b6d1688c"
+      }
+    ],
+    "state": "OK",
+    "entity_id": "e83deb62-2345-448b-96cb-a9f6c306e6c7",
+    "sector_id": "7cdfbbba-ee15-4da1-a88a-41845255dcc2",
+    "license_id": "fbf99bf8-f6b1-46da-9611-4c4f3a63194c",
+    "service_id": "95fc322a-419a-4481-a65d-77725b78009c",
+    "category_id": "0446439e-daae-4034-99ea-4b4a89acdece",
+    "sub_sector_id": "c1595a5b-83ab-4342-b844-ba505732f8d5",
+    "resolution_source": "template_taxonomy"
+  }
+}
