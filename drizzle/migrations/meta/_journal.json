@@ -2269,6 +2269,13 @@
       "when": 1798029828894,
       "tag": "0323_m02_request_gate_setting_reasserted",
       "breakpoints": true
+    },
+    {
+      "idx": 324,
+      "version": "7",
+      "when": 1798093081166,
+      "tag": "0324_restore_post_licence_final_approval_limit",
+      "breakpoints": true
     }
   ]
 }

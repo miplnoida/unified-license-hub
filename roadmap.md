@@ -679,5 +679,5 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [x] Check on screen that LIC-2026-000171's institution user is offered the renewal; do not submit or approve anything on that licence.
 - [x] Owner confirmed renewal fee XCD 100 for Property Developers (24 Dec 2026, 06:12 UTC).
 - [x] Level 2 Approve switched off for the new renewal so final approval stays refused.
-- [ ] Owner decision needed: since 0180-0190 the general refusal of final approval for post-licence services outside QA-B1 no longer appears to hold (read from the rules, not exercised); decision 2026-12-21 said QA-B1 only.
+- [x] Owner decision 24 Dec 06:17 UTC (0324, tested with rollback): restore the limit - final approval of post-licence requests only for QA-B1 test services; enforce on the server for every path, test, then correct the guide.
 - [ ] Not done: no full submission of the new form; the two institution users of LIC-2026-000171 were not signed in.

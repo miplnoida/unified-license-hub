@@ -70928,6 +70928,10 @@ export type Database = {
         Args: { _application_id: string }
         Returns: Json
       }
+      post_license_final_approval_limited: {
+        Args: { _data: Json; _request_kind: string }
+        Returns: boolean
+      }
       post_license_fp_overview: {
         Args: { _application_id: string }
         Returns: Json
