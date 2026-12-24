@@ -31,6 +31,8 @@ interface Props {
   canPay?: boolean;
   /** Optional callback fired after a successful payment. */
   onPaid?: () => void;
+  /** The server already allows submission: with no fee set up, nothing is payable. */
+  submissionAllowed?: boolean;
 }
 
 interface PaymentRow {
@@ -68,7 +70,7 @@ interface PaymentRow {
  * passed to the payment RPC is financially irrelevant — the server charges the
  * outstanding balance it resolved itself.
  */
-export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: Props) {
+export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid, submissionAllowed = false }: Props) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [state, setState] = useState<FeeAssessmentState | null>(null);
@@ -383,7 +385,7 @@ export function LicenseePaymentPanel({ applicationId, canPay = false, onPaid }: 
               </div>
             ) : outstanding <= 0 ? (
               <div className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground space-y-3">
-                {basis === 'BUSINESS_CONFIGURATION_ABSENT' || basis === 'NO_FEE_RESOLVED'
+                {!submissionAllowed && (basis === 'BUSINESS_CONFIGURATION_ABSENT' || basis === 'NO_FEE_RESOLVED')
                   ? 'No fee schedule is configured for this matter. The regulator must configure the fee before any payment can be assessed.'
                   : 'No payment is required for this application. You may continue with the next steps.'}
                 {canPay && zeroFeeNeedsConfirmation(basis, lines, !!state?.found) && (

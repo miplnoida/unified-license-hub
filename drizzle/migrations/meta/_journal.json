@@ -2276,6 +2276,20 @@
       "when": 1798093081166,
       "tag": "0324_restore_post_licence_final_approval_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 325,
+      "version": "7",
+      "when": 1798098376181,
+      "tag": "0325_post_licence_final_approval_on_by_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 326,
+      "version": "7",
+      "when": 1798098668481,
+      "tag": "0326_no_fee_post_licence_requests_can_be_submitted",
+      "breakpoints": true
     }
   ]
 }

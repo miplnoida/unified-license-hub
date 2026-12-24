@@ -705,7 +705,8 @@ export default function PostLicenseApplicationForms() {
               <LicenseePaymentPanel
                 applicationId={applicationId}
                 canPay={['draft', 'in_progress'].includes((appData?.status || '').toLowerCase())}
-                onPaid={() => { setPaymentReady(true); void queryClient.invalidateQueries({ queryKey: ['application-action-states'] }); }}
+                submissionAllowed={paymentReady}
+                    onPaid={() => { setPaymentReady(true); void queryClient.invalidateQueries({ queryKey: ['application-action-states'] }); }}
               />
             )}
 
@@ -789,6 +790,7 @@ export default function PostLicenseApplicationForms() {
                   <LicenseePaymentPanel
                     applicationId={applicationId}
                     canPay={['draft', 'in_progress'].includes((appData?.status || '').toLowerCase())}
+                    submissionAllowed={paymentReady}
                     onPaid={() => { setPaymentReady(true); void queryClient.invalidateQueries({ queryKey: ['application-action-states'] }); }}
                   />
                 )}

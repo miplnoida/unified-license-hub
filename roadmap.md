@@ -686,3 +686,10 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [x] Add Property Developer Licence Variation service, published form and review workflow for LIC-2026-000171; retain final-approval refusal and existing roles.
 - [x] Verify selection and form availability as the named Primary User; no application submission, licence mutation or payment.
 - [x] Record setup and manual-test limits. No fee requested; existing fee configuration remains unchanged.
+
+## Final approval on by default for post-licence requests (24 Dec 2026, 07:40 UTC, owner request)
+- [x] 0325: limit removed; approved variation recorded on the same licence; unmapped services default to renewal/variation; no-fee services are free
+- [x] Approve switched on at the last level of the Property Developer renewal and variation; form v1.1 without the "switched off" wording
+- [x] Rehearsed on APP-2026-002074 (variation) and APP-2026-002073 (renewal), rolled back
+- [x] On-screen approval check in QA-B1 (APP-2026-002075); found and fixed Submit staying off when a request has no fee (0326)
+- [ ] Not covered: requests that change a register (address, name, directors, ownership, branch, surrender) are still refused where the form does not capture the exact register details
