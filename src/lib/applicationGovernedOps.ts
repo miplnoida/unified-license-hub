@@ -52,13 +52,25 @@ export const applicationTriageUpdate = (input: {
   priority?: number | null;
   priorityReason?: string | null;
   assignedTo?: string | null;
-}) =>
-  call<{ success: boolean; updated: number }>('application_triage_update', {
+}) => updateApplicationTriage(input);
+
+async function updateApplicationTriage(input: {
+  applicationIds: string[];
+  priority?: number | null;
+  priorityReason?: string | null;
+  assignedTo?: string | null;
+}) {
+  const result = await call<{ success: boolean; updated: number }>('application_triage_update', {
     _application_ids: input.applicationIds,
     _priority: input.priority ?? null,
     _priority_reason: input.priorityReason ?? null,
     _assigned_to: input.assignedTo ?? null,
   });
+  if (!result?.success || result.updated !== input.applicationIds.length) {
+    throw new Error('Not all selected requests were updated. Refresh the list and check their assignments before trying again.');
+  }
+  return result;
+}
 
 /** Delete the caller's own draft application. */
 export const applicationDeleteDraft = (applicationId: string) =>

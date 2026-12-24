@@ -6,6 +6,7 @@
  */
 import { CaseHeader } from '@/components/cases/CaseHeader';
 import { useApplicationCase, type ApplicationCaseModel } from '@/hooks/useApplicationCaseModels';
+import { ApplicationOfficerAssignment } from './ApplicationOfficerAssignment';
 
 interface Props {
   applicationId: string;
@@ -29,6 +30,7 @@ export function ApplicationCaseHeader({ applicationId, audience = 'internal', ca
       stageLabel={c.stage_label}
       statusLabel={c.status_label}
       ownerName={c.owner_name ?? null}
+      actions={<ApplicationOfficerAssignment applicationId={applicationId} ownerId={c.owner_user_id} audience={audience} />}
       team={c.team ?? null}
       priority={c.priority ?? null}
       slaDueAt={c.sla_due_at ?? null}

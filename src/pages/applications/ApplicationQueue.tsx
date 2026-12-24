@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, ChevronLeft, ChevronRight, Eye, Info, Loader2, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { useActiveSector } from '@/contexts/ActiveSectorContext';
 import { INTERNAL_ROLES } from '@/types/platform';
 import { applicationTriageUpdate } from '@/lib/applicationGovernedOps';
@@ -83,6 +84,7 @@ const PAGE_SIZE = 25;
 
 export default function ApplicationQueue() {
   const { user } = useAuth();
+  const { isInternal, hasPermission } = useUserDynamicPermissions();
   const { activeSectorId, availableSectors } = useActiveSector();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -104,7 +106,7 @@ export default function ApplicationQueue() {
   const [bulkReason, setBulkReason] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const canManage = !!user && INTERNAL_ROLES.includes(user.role as never);
+  const canManage = isInternal && hasPermission('application_management', 'edit');
 
   const setParam = useCallback((patch: Record<string, string | null>) => {
     setParams((prev) => {
@@ -165,6 +167,7 @@ export default function ApplicationQueue() {
   ));
 
   const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['application-case'] });
     queryClient.invalidateQueries({ queryKey: ['application-work-queue'] });
     queryClient.invalidateQueries({ queryKey: ['application-work-queue-counts'] });
   };

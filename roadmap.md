@@ -1,3 +1,8 @@
+# Reviewing-officer assignment — 2026-12-24
+- [x] Add authorised staff assignment on application detail using the existing governed command; preserve company identity and workflow.
+- [x] 29 focused tests pass; permission hiding, assignment cache refresh and refusals tested. Primary User browser checked before/after reload; server refusal confirmed with an empty-ID-list probe.
+- [ ] Live staff saving/persisted owner verification waits on a staff preview sign-in; user skipped this on 2026-12-24. No existing request changed.
+
 # Final 49-case run — 2026-12-22 (approved plan: reconcile workbook, then Modules 16, 17, 01, T02-06-B, T15-03-B, 19)
 - [x] Workbook v17 reconciled from saved evidence (33 rows restored, none rerun): 320 PASS of 369 = 213 main-recorded + 107 isolated-draft; 49 remaining. AML freeze unchanged.
 - [x] Module 16 - 18 of 18 PASS (23 Dec). Workbook v18: 333 PASS of 369 (226 main, 107 isolated draft), 36 remaining. Delivery/bounce evidence is simulated; real provider confirmations not connected (DEF-E3-241). Open: DEF-E3-241..247, DEF-E3-84 retest; email copy of the stage warning and the licence-issued notice fix not re-run.
