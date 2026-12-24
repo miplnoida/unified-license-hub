@@ -672,3 +672,12 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [ ] Consolidated report, functional tracker, rollback notes, AGENTS rule, independent review
 - [ ] Owner decision: which role approves prudential policies (no role holds the right today)
 - Notes: `.lovable/reviews/modules-01-02/2026-12-23/evidence.md`. Not merged or published.
+
+## Module 06 manual test guide + Property Developers renewal (24 Dec 2026, owner request)
+- [x] Guide for T06-01-A/B/C on LIC-2026-000175 (test institution user qa-m04-primary); fix table widths and the staff route to the licence, then issue.
+- [x] Owner answer 06:10 UTC "Yes, submission only": create renewal service, form, fee and approval steps for Real Estate > Property Developers (LIC-2026-000171) through the admin screens. Final approval stays refused (owner decision 2026-12-21) - do not add a readiness exception.
+- [x] Check on screen that LIC-2026-000171's institution user is offered the renewal; do not submit or approve anything on that licence.
+- [x] Owner confirmed renewal fee XCD 100 for Property Developers (24 Dec 2026, 06:12 UTC).
+- [x] Level 2 Approve switched off for the new renewal so final approval stays refused.
+- [ ] Owner decision needed: since 0180-0190 the general refusal of final approval for post-licence services outside QA-B1 no longer appears to hold (read from the rules, not exercised); decision 2026-12-21 said QA-B1 only.
+- [ ] Not done: no full submission of the new form; the two institution users of LIC-2026-000171 were not signed in.
