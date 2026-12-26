@@ -4,41 +4,134 @@
   "title": "Public complaint about Soufriere",
   "run": "RUN",
   "login": [
-   "complaints_officer@mishainfotech.com",
-   "complaints_supervisor@mishainfotech.com"
+   "complaints_officer@mishainfotech.com"
   ],
-  "before": [],
+  "before": [
+   "Soufriere Credit Services Ltd is the QA-B1 institution, with active licence LIC-2026-000175. Use no other institution.",
+   "17-loan-statement-baptiste.pdf is available in the accepted-files folder of the guide ZIP. Public intake must not require delivery to a real outside mailbox."
+  ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the public complaint page (signed out) and Supervision > Market Conduct > Complaints.",
-   "Signed out, submit a complaint about Soufriere Credit Services Ltd with a PDF; note reference.",
-   "Sign in as officer and open it."
+   "1. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Sign out.",
+   "3. Open the signed-out public complaint page (/complaints/file).",
+   "4. On 'About you' choose 'I am the person affected'.",
+   "5. Enter 'Your full name' Delia Charlemagne.",
+   "6. Click 'Continue'.",
+   "7. On 'How we can contact and support you' choose Email.",
+   "8. Enter 'Email address' delia.charlemagne@qa.olras.invalid.",
+   "9. Click 'Continue'.",
+   "10. On 'Who the complaint is about' choose 'A business we currently regulate'.",
+   "11. Search for Soufriere Credit and select Soufriere Credit Services Ltd (QA-B1).",
+   "12. Click 'Continue'.",
+   "13. On 'Product, service and how you dealt with them' leave the optional choices unchanged.",
+   "14. Click 'Continue'.",
+   "15. On 'What happened' enter Short summary of your complaint 'Soufriere duplicate repayment 1501'.",
+   "16. Enter the narrative, incident date, location and transaction reference listed below.",
+   "17. Click 'Continue'.",
+   "18. On 'What you have already done' leave 'I have already raised this with the business.' unchecked.",
+   "19. Attach 17-loan-statement-baptiste.pdf as supporting evidence; the description below explains that it concerns the related fee, not a repayment receipt.",
+   "20. Click 'Continue'.",
+   "21. On 'What outcome you are seeking' select the option for another outcome (name to confirm).",
+   "22. Enter 'Describe the outcome you are seeking' from the values.",
+   "23. Tick 'I have read how my information will be used.'.",
+   "24. Tick 'I understand that relevant details of my complaint may be shared with the business concerned so it can respond.'.",
+   "25. Choose Yes for 'May we contact the business about your complaint?'.",
+   "26. Tick 'I agree with this declaration.'.",
+   "27. Click 'Submit complaint'.",
+   "28. Write the generated Complaint reference and Tracking access code on the restricted run sheet; do not put the code in this guide.",
+   "29. Open /track/complaint.",
+   "30. Enter the just-issued Complaint reference and Tracking access code from the restricted run sheet.",
+   "31. Click 'Track complaint'.",
+   "32. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "33. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "34. Open the generated CMP reference.",
+   "35. Read the respondent, regulator and Evidence & communications attachment."
   ],
   "values": [
    [
-    "Complainant name",
+    "Who is making this complaint?",
+    "I am the person affected"
+   ],
+   [
+    "Your full name",
     "Delia Charlemagne"
    ],
    [
-    "Email",
+    "How would you like us to contact you?",
+    "Email"
+   ],
+   [
+    "Email address",
     "delia.charlemagne@qa.olras.invalid"
    ],
    [
-    "Description",
-    "Loan repayment taken twice from my account on 2026-12-15."
+    "Which best describes them?",
+    "A business we currently regulate"
+   ],
+   [
+    "Search for the business",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Short summary of your complaint",
+    "Soufriere duplicate repayment 1501"
+   ],
+   [
+    "Tell us what happened",
+    "My loan repayment was taken twice on 2026-12-15 at the Soufriere office. Please reconcile the two entries. The attached statement records the related XCD 180 loan administration fee, which was not in the signed agreement."
+   ],
+   [
+    "When did it happen? (optional)",
+    "2026-12-15"
+   ],
+   [
+    "Branch, office or location (optional)",
+    "Soufriere office, Saint Lucia"
+   ],
+   [
+    "Transaction or reference number (optional)",
+    "SCS-20261215-1501"
+   ],
+   [
+    "What outcome are you hoping for?",
+    "Other (name to confirm)"
+   ],
+   [
+    "Describe the outcome you are seeking",
+    "Reconcile the repayment entries, refund any duplicate debit and return the unnotified XCD 180 administration fee."
+   ],
+   [
+    "I have read how my information will be used.",
+    "checked"
+   ],
+   [
+    "I understand that relevant details of my complaint may be shared with the business concerned so it can respond.",
+    "checked"
+   ],
+   [
+    "May we contact the business about your complaint?",
+    "Yes"
+   ],
+   [
+    "I agree with this declaration.",
+    "checked"
    ]
   ],
   "files": [
-   "one PDF to accept"
+   "17-loan-statement-baptiste.pdf"
   ],
   "expect": [
-   "Reference shown; complaint routed to QA-B1."
+   "Submission confirmation shows 'Complaint reference', 'Tracking access code' and 'Submitted'; retain the actual CMP number.",
+   "Reference plus access code opens the submitted subject on 'Track your complaint'; an email address alone is not sufficient.",
+   "The officer's complaint header shows the same CMP number; Overview identifies Soufriere and QA-B1 and Evidence & communications lists 17-loan-statement-baptiste.pdf."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "No CMP reference or tracking code is shown after successful submission.",
+   "The complaint is routed outside QA-B1 or loses the narrative or attachment.",
+   "Public tracking opens private case material with a reference alone."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Keep the CMP reference and full complaint address for T15-01-B/C and T15-02/03. Keep the tracking code only on the restricted run sheet."
   ]
  },
  {
@@ -47,28 +140,52 @@
   "run": "RUN",
   "login": [
    "complaints_officer@mishainfotech.com",
-   "complaints_supervisor@mishainfotech.com",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T15-01-A done."
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the public complaint page (signed out) and Supervision > Market Conduct > Complaints.",
-   "Signed out, click next with step 1 empty.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the public complaint page (signed out) and Supervision > Market Conduct > Complaints and the record from -A."
+   "1. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "3. Record the CMP number and saved narrative for subject Soufriere duplicate repayment 1501.",
+   "4. Sign out.",
+   "5. Open /complaints/file.",
+   "6. Leave 'Your full name' empty.",
+   "7. Click 'Continue'.",
+   "8. Confirm the wizard remains on About you.",
+   "9. Open /track/complaint.",
+   "10. Enter the CMP reference from T15-01-A and leave Tracking access code empty.",
+   "11. Click 'Track complaint'.",
+   "12. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "13. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "14. Open the CMP reference if listed.",
+   "15. Inspect Current step and Case work for editable actions."
   ],
-  "values": [],
+  "values": [
+   [
+    "Your full name",
+    "(leave empty)"
+   ],
+   [
+    "Tracking access code",
+    "(leave empty)"
+   ]
+  ],
   "files": [],
   "expect": [
-   "Clear message; nothing sent.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "The name error reads 'Please tell us your name, or choose to file anonymously if that option is offered.'; no confirmation reference is created.",
+   "A reference without a tracking access code reveals no complaint details.",
+   "Read Only is denied the complaint or can read it without working create, change, triage or approval actions."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "An empty About you step advances or creates a complaint.",
+   "The reference alone opens the complaint.",
+   "Read Only changes the saved narrative, jurisdiction or status."
   ],
-  "after": []
+  "after": [
+   "The original CMP record remains unchanged; no second public complaint was submitted."
+  ]
  },
  {
   "id": "T15-01-C",
@@ -79,22 +196,33 @@
    "complaints_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T15-01-A done."
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T15-01-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "3. Open the original CMP and reload.",
+   "4. Read Overview: Delia Charlemagne, Soufriere, QA-B1, subject Soufriere duplicate repayment 1501 and the saved narrative.",
+   "5. Open Evidence & communications and read the attached filename.",
+   "6. Open History and note intake actor/time and current status.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page (/login) and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "9. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "10. Open the same CMP > Overview, Evidence & communications and History.",
+   "11. Compare the same subject, narrative, attachment, QA-B1 scope and intake history; later lifecycle changes must have their own history entries."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "The original complaint and attachment persist with the same CMP and QA-B1 routing for both staff roles.",
+   "Reload does not remove any saved reference, financial amount or recorded history entry; later changes have a dated history entry rather than silently replacing earlier information."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The saved records described for T15-01-A differ after reload or between the permitted views.",
+   "A history entry, link or amount is missing, or an institution/public visitor sees internal material."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-02-A",
@@ -105,23 +233,183 @@
    "complaints_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T15-01-A done."
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address.",
+   "Run only on the two QA-B1 complaints. Keep duplicate-detection rules unchanged. If a jurisdiction factor differs from those listed, apply its displayed question to this loan complaint and record the factual reason; do not mark every factor Yes blindly."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Market Conduct > Duplicate Detection.",
-   "Submit a second similar complaint; run detection; link the pair; record triage."
+   "1. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "3. Write down the CMP reference for Soufriere duplicate repayment 1501.",
+   "4. Sign out.",
+   "5. Open the signed-out public complaint page (/complaints/file).",
+   "6. On 'About you' choose 'I am the person affected'.",
+   "7. Enter 'Your full name' Delia Charlemagne.",
+   "8. Click 'Continue'.",
+   "9. On 'How we can contact and support you' choose Email.",
+   "10. Enter 'Email address' delia.charlemagne@qa.olras.invalid.",
+   "11. Click 'Continue'.",
+   "12. On 'Who the complaint is about' choose 'A business we currently regulate'.",
+   "13. Search for Soufriere Credit and select Soufriere Credit Services Ltd (QA-B1).",
+   "14. Click 'Continue'.",
+   "15. On 'Product, service and how you dealt with them' leave the optional choices unchanged.",
+   "16. Click 'Continue'.",
+   "17. On 'What happened' enter Short summary of your complaint 'Soufriere duplicate repayment 1502'.",
+   "18. Enter the narrative, incident date, location and transaction reference listed below.",
+   "19. Click 'Continue'.",
+   "20. On 'What you have already done' leave 'I have already raised this with the business.' unchecked.",
+   "21. Attach 17-loan-statement-baptiste.pdf as supporting evidence; the description below explains that it concerns the related fee, not a repayment receipt.",
+   "22. Click 'Continue'.",
+   "23. On 'What outcome you are seeking' select the option for another outcome (name to confirm).",
+   "24. Enter 'Describe the outcome you are seeking' from the values.",
+   "25. Tick 'I have read how my information will be used.'.",
+   "26. Tick 'I understand that relevant details of my complaint may be shared with the business concerned so it can respond.'.",
+   "27. Choose Yes for 'May we contact the business about your complaint?'.",
+   "28. Tick 'I agree with this declaration.'.",
+   "29. Click 'Submit complaint'.",
+   "30. Write the generated Complaint reference and Tracking access code on the restricted run sheet; do not put the code in this guide.",
+   "31. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "32. Go to Supervision > Market Conduct > Duplicate Detection (/complaints/duplicates).",
+   "33. Click 'Run detection'.",
+   "34. On 'Suspected Duplicates' locate the pair containing both recorded CMP numbers.",
+   "35. Open the pair details and record the score and matched fields.",
+   "36. Click the pair's 'Link' action; do not click Merge.",
+   "37. Sign out.",
+   "38. Open the app's own sign-in page (/login) and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "39. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "40. Open the original CMP reference.",
+   "41. Open 'Case work' > 'Jurisdiction'.",
+   "42. Click 'Start assessment'.",
+   "43. For each displayed jurisdiction factor, record the relevant Finding and the corresponding reasoning below.",
+   "44. Save each factor with its row's save action (name to confirm).",
+   "45. Set Decision to Within our role.",
+   "46. Enter the decision Reasoning listed below.",
+   "47. Click 'Record decision'.",
+   "48. Open 'Case work' > 'Classification & case setup'.",
+   "49. Leave 'Vulnerable customer' off because no support need was declared.",
+   "50. Click 'Save classification'.",
+   "51. Open 'Case work' > 'Triage'.",
+   "52. Keep the automated recommendation, including its four displayed dimensions.",
+   "53. Click 'Accept and confirm'."
   ],
-  "values": [],
-  "files": [],
+  "values": [
+   [
+    "Who is making this complaint?",
+    "I am the person affected"
+   ],
+   [
+    "Your full name",
+    "Delia Charlemagne"
+   ],
+   [
+    "How would you like us to contact you?",
+    "Email"
+   ],
+   [
+    "Email address",
+    "delia.charlemagne@qa.olras.invalid"
+   ],
+   [
+    "Which best describes them?",
+    "A business we currently regulate"
+   ],
+   [
+    "Search for the business",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Short summary of your complaint",
+    "Soufriere duplicate repayment 1502"
+   ],
+   [
+    "Tell us what happened",
+    "My loan repayment was taken twice on 2026-12-15 at the Soufriere office. Please reconcile the two entries. The attached statement records the related XCD 180 loan administration fee, which was not in the signed agreement."
+   ],
+   [
+    "When did it happen? (optional)",
+    "2026-12-15"
+   ],
+   [
+    "Branch, office or location (optional)",
+    "Soufriere office, Saint Lucia"
+   ],
+   [
+    "Transaction or reference number (optional)",
+    "SCS-20261215-1502"
+   ],
+   [
+    "What outcome are you hoping for?",
+    "Other (name to confirm)"
+   ],
+   [
+    "Describe the outcome you are seeking",
+    "Reconcile the repayment entries, refund any duplicate debit and return the unnotified XCD 180 administration fee."
+   ],
+   [
+    "I have read how my information will be used.",
+    "checked"
+   ],
+   [
+    "I understand that relevant details of my complaint may be shared with the business concerned so it can respond.",
+    "checked"
+   ],
+   [
+    "May we contact the business about your complaint?",
+    "Yes"
+   ],
+   [
+    "I agree with this declaration.",
+    "checked"
+   ],
+   [
+    "Jurisdiction > Finding > regulated business",
+    "Yes"
+   ],
+   [
+    "Jurisdiction > Finding > financial service",
+    "Yes"
+   ],
+   [
+    "Jurisdiction > Finding > location",
+    "Yes"
+   ],
+   [
+    "Jurisdiction > Finding > time limit",
+    "Yes"
+   ],
+   [
+    "Jurisdiction > Reasoning (recorded on the case)",
+    "Soufriere is licensed under QA-B1; the complaint concerns its Saint Lucia loan account and entries dated 2026-12-15, within the current complaint period."
+   ],
+   [
+    "Jurisdiction > Decision",
+    "Within our role"
+   ],
+   [
+    "Jurisdiction > Reasoning (at least 10 characters, recorded on the case)",
+    "The QA-B1 licensed lender and the Saint Lucia loan service fall within our role; retain the linked duplicate and investigate the repayment and unnotified fee."
+   ],
+   [
+    "Classification & case setup > Vulnerable customer",
+    "off"
+   ]
+  ],
+  "files": [
+   "17-loan-statement-baptiste.pdf"
+  ],
   "expect": [
-   "Pair scored and linked; classification saved."
+   "Message 'Detection complete — N new pair(s)' reports the actual count; the pair row shows both CMP numbers, a similarity score and matched fields.",
+   "Link shows 'Pair updated'; the pair remains linked, not merged.",
+   "'Jurisdiction decision recorded' appears and Jurisdiction shows Within our role with the saved reasoning.",
+   "'Classification saved' appears; Vulnerable customer remains off.",
+   "'Triage confirmed' appears and Confirmed supervisory triage shows the four recommendation values and confirming person/time."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "No pair for the two similar complaints, or Link merges/deletes either original record.",
+   "Jurisdiction or triage is saved without its reason or changes another institution's record.",
+   "A vulnerability is invented or an automated recommendation is mistaken for a confirmed decision."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Record both CMP numbers, the pair score, the jurisdiction decision and all four confirmed triage dimensions for T15-02-C. Keep the original complaint for T15-03-A."
   ]
  },
  {
@@ -129,29 +417,41 @@
   "title": "Triage, duplicates and jurisdiction – refusals",
   "run": "RUN",
   "login": [
-   "complaints_officer@mishainfotech.com",
-   "complaints_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T15-02-A done."
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address. The linked companion complaint has subject 'Soufriere duplicate repayment 1502'; its CMP number is on the T15-02-A run sheet and both numbers appear under Suspected Duplicates (/complaints/duplicates)."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Market Conduct > Duplicate Detection.",
-   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. open /complaints.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Market Conduct > Duplicate Detection and the record from -A."
+   "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "3. Try the original CMP detail address written in T15-01-A.",
+   "4. Open /complaints/duplicates.",
+   "5. Sign out.",
+   "6. Open the same complaint address while signed out.",
+   "7. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "8. Go to Supervision > Market Conduct > Duplicate Detection (/complaints/duplicates).",
+   "9. Locate the two-CMP pair if visible.",
+   "10. Inspect Link, Merge, Run detection and Detection Rules for working edit actions.",
+   "11. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "12. Open the original CMP if allowed and inspect Case work > Jurisdiction and Triage."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "The institution cannot open the staff complaint or duplicate-detection workbench; a refused detail shows 'You cannot open this complaint' and 'This complaint does not exist or is outside your access.' when that detail page is reached.",
+   "Signed-out access requires sign-in and reveals no complaint material.",
+   "Read Only cannot run detection, link/merge pairs, change detection rules or record jurisdiction/triage."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "The institution sees Delia's private complaint record.",
+   "Signed-out or Read Only access changes the pair, classification or jurisdiction."
   ],
-  "after": []
+  "after": [
+   "Both CMP records, pair link and triage remain unchanged."
+  ],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-02-C",
@@ -162,22 +462,36 @@
    "complaints_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T15-02-A done."
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address. The linked companion complaint has subject 'Soufriere duplicate repayment 1502'; its CMP number is on the T15-02-A run sheet and both numbers appear under Suspected Duplicates (/complaints/duplicates)."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T15-02-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "3. Open the original CMP > Case work > Jurisdiction.",
+   "4. Reload and read Within our role and its reasoning.",
+   "5. Open Triage and compare the four confirmed dimensions and confirming person/time to the run sheet.",
+   "6. Go to Supervision > Market Conduct > Duplicate Detection (/complaints/duplicates).",
+   "7. Locate both CMP numbers and confirm their pair remains linked, not merged.",
+   "8. Sign out.",
+   "9. Open the app's own sign-in page (/login) and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "10. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "11. Open the same CMP > Case work > Jurisdiction and Triage.",
+   "12. Compare the decision/reason and confirmed triage dimensions.",
+   "13. Go to Supervision > Market Conduct > Duplicate Detection (/complaints/duplicates).",
+   "14. Compare the linked pair's two CMP numbers and saved score."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "The pair stays linked and the reasoned jurisdiction/classification/confirmed triage persist for both staff roles.",
+   "Reload does not remove any saved reference, financial amount or recorded history entry; later changes have a dated history entry rather than silently replacing earlier information."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The saved records described for T15-02-A differ after reload or between the permitted views.",
+   "A history entry, link or amount is missing, or an institution/public visitor sees internal material."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-03-A",
@@ -185,27 +499,299 @@
   "run": "RUN",
   "login": [
    "complaints_officer@mishainfotech.com",
-   "qa-m04-primary@qa.olras.invalid",
-   "complaints_supervisor@mishainfotech.com"
+   "complaints_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T15-01-A done."
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address. The linked companion complaint has subject 'Soufriere duplicate repayment 1502'; its CMP number is on the T15-02-A run sheet and both numbers appear under Suspected Duplicates (/complaints/duplicates).",
+   "The original complaint has recorded Within our role jurisdiction and confirmed triage. Run the pre-outcome refusal in T15-03-B before opening Outcome Review. The evidence and refund advice are controlled QA-B1 records only; no real funds move."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the complaint from T15-01.",
-   "Raise information request to Soufriere; qa-m04-primary@qa.olras.invalid answers under My Work > Information Requests; complete outcome review, add redress, other officer verifies."
+   "1. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "3. Open the original CMP reference.",
+   "4. Open Case work > Information requests.",
+   "5. Click 'Raise information request'.",
+   "6. Enter the Information request values below; include no complainant name, address or email.",
+   "7. Click 'Submit for approval', or 'Issue request' if approval is not required by the configured request settings.",
+   "8. Write the request reference shown in the list.",
+   "9. Sign out.",
+   "10. Open the app's own sign-in page (/login) and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "11. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "12. Open the same CMP > Case work > Information requests.",
+   "13. If the request awaits approval, open its review window and click 'Approve & dispatch'.",
+   "14. Sign out.",
+   "15. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "16. Go to My Work > Information Requests (/entity/complaint-rfis).",
+   "17. Open the new request in Outstanding.",
+   "18. Check that Delia's contact details and private complaint fields are absent.",
+   "19. Enter the listed Your response.",
+   "20. Click 'Save draft'.",
+   "21. Click 'Submit for review'.",
+   "22. Sign out.",
+   "23. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "24. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "25. Open the same CMP > Case work > Information requests.",
+   "26. Read the submitted answer and close the request with Closure notes 'Response reviewed; the unnotified fee requires a refund.' using 'Close request'.",
+   "27. Open Case work > Investigation.",
+   "28. Click 'Open the investigation'.",
+   "29. Enter the Investigation plan values below.",
+   "30. Click 'Save plan'.",
+   "31. Click 'Submit for approval'.",
+   "32. Sign out.",
+   "33. Open the app's own sign-in page (/login) and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "34. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "35. Open the same CMP > Case work > Investigation.",
+   "36. Click 'Approve plan'.",
+   "37. Enter the listed Approval note and confirm 'Approve plan'.",
+   "38. Sign out.",
+   "39. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "40. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "41. Open the same CMP > Case work > Investigation, Allegations register.",
+   "42. Click 'Add allegation'.",
+   "43. Enter the allegation values below.",
+   "44. Save the allegation with 'Record allegation'.",
+   "45. Expand the allegation and select 'Substantiated' as Assessment outcome.",
+   "46. Enter the assessment rationale below.",
+   "47. Save the assessment with 'Record assessment'.",
+   "48. Check 'Ready for outcome review?' shows Ready with zero awaiting assessments, open requests, representation windows and incomplete mandatory work items; the complaint moves to Outcome Review automatically.",
+   "49. Pause here for T15-03-B's Add redress gate check if it has not already been run before Outcome Review opened.",
+   "50. Sign out.",
+   "51. Open the app's own sign-in page (/login) and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "52. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "53. Open the same CMP > Case work > Outcome.",
+   "54. Enter the Outcome values below and leave Redress is required on.",
+   "55. Open Case work > Redress.",
+   "56. Click 'Add redress'.",
+   "57. Enter the Redress values below.",
+   "58. Click 'Save'.",
+   "59. Open Case work > Outcome.",
+   "60. Click 'Complete outcome review'.",
+   "61. Sign out.",
+   "62. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "63. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "64. Open the same CMP > Case work > Redress.",
+   "65. Click 'Mark completed' on the XCD 180 item.",
+   "66. Enter Evidence that the redress was delivered.",
+   "67. Click 'Confirm'.",
+   "68. Pause here for T15-03-B's self-verification check.",
+   "69. Sign out.",
+   "70. Open the app's own sign-in page (/login) and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "71. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "72. Open the same CMP > Case work > Redress.",
+   "73. Click 'Verify' on that item.",
+   "74. Enter Verification note.",
+   "75. Click 'Confirm'."
   ],
-  "values": [],
+  "values": [
+   [
+    "Information request > Covering summary",
+    "Please explain the loan administration fee and reconcile the repayment entries dated 2026-12-15."
+   ],
+   [
+    "Information request > Response due date",
+    "2027-01-08"
+   ],
+   [
+    "Information request > Information required",
+    "Confirm whether LN-1187 was charged twice on 2026-12-15 and provide the contractual basis for the XCD 180 administration fee."
+   ],
+   [
+    "Information request > Response type",
+    "Text"
+   ],
+   [
+    "Information request > Required",
+    "checked"
+   ],
+   [
+    "Information request > Nominated approver",
+    "Shared supervisor queue"
+   ],
+   [
+    "Institution > Your response",
+    "The administration fee was not in the signed agreement. We will refund XCD 180 and reconcile the repayment entries. Reference SCS-RED-20261229-1503."
+   ],
+   [
+    "Investigation plan > Objective of the investigation",
+    "Establish whether the repayment was duplicated and whether the XCD 180 fee was disclosed."
+   ],
+   [
+    "Investigation plan > What is in scope",
+    "Soufriere account LN-1187 fee and repayment entries dated 2026-12-15."
+   ],
+   [
+    "Investigation plan > What is out of scope",
+    "Other institutions and other customer accounts."
+   ],
+   [
+    "Investigation plan > Approach and lines of enquiry",
+    "Compare the signed agreement, fee schedule and account entries; obtain the institution explanation."
+   ],
+   [
+    "Investigation plan > Evidence required",
+    "Loan statement, signed agreement and fee schedule."
+   ],
+   [
+    "Investigation plan > Information sources",
+    "Attached loan statement and the institution response."
+   ],
+   [
+    "Investigation plan > Parties to contact",
+    "Soufriere Credit Services Ltd through its QA-B1 portal account."
+   ],
+   [
+    "Investigation plan > Dependencies",
+    "Completion of the information request and evidence review."
+   ],
+   [
+    "Investigation plan > Risks and constraints",
+    "Keep complainant contact information out of the institution request."
+   ],
+   [
+    "Investigation plan > Policy or legal reference",
+    "QA-B1 loan disclosure review; use the approved complaint-handling policy."
+   ],
+   [
+    "Investigation plan > Planned completion date",
+    "2027-01-15"
+   ],
+   [
+    "Information request > Closure notes",
+    "Response reviewed; the unnotified fee requires a refund."
+   ],
+   [
+    "Allegation > Short title",
+    "Unnotified administration fee 1503"
+   ],
+   [
+    "Allegation > What is alleged",
+    "The institution charged XCD 180 that was absent from the signed loan agreement."
+   ],
+   [
+    "Allegation > Incident from",
+    "2026-12-15"
+   ],
+   [
+    "Allegation > Incident to",
+    "2026-12-15"
+   ],
+   [
+    "Allegation > Amount in dispute",
+    "180"
+   ],
+   [
+    "Allegation > Affected party",
+    "Delia Charlemagne"
+   ],
+   [
+    "Allegation > Jurisdiction scope",
+    "Within our remit"
+   ],
+   [
+    "Allegation > Scope rationale",
+    "QA-B1 licensed lender and Saint Lucia loan disclosure are within the recorded jurisdiction."
+   ],
+   [
+    "Allegation > Assessment outcome",
+    "Substantiated"
+   ],
+   [
+    "Allegation > Rationale — why the evidence supports this outcome",
+    "The signed agreement omits the fee and the institution response accepts that the fee must be refunded."
+   ],
+   [
+    "Outcome > Overall outcome",
+    "Upheld"
+   ],
+   [
+    "Outcome > Level of consumer harm",
+    "Minor harm"
+   ],
+   [
+    "Outcome > Reasons for the outcome",
+    "The unnotified XCD 180 fee is upheld on the statement and institution response; repayment entries must also be reconciled."
+   ],
+   [
+    "Outcome > Consumer harm considered",
+    "Temporary loss of XCD 180 and uncertainty over the repayment balance."
+   ],
+   [
+    "Outcome > Redress is required",
+    "on"
+   ],
+   [
+    "Outcome > A letter to the consumer is required",
+    "on"
+   ],
+   [
+    "Outcome > Recommended closure route",
+    "Closure after quality review"
+   ],
+   [
+    "Redress > Type of redress",
+    "Refund (name to confirm)"
+   ],
+   [
+    "Redress > Who the redress is for",
+    "Delia Charlemagne"
+   ],
+   [
+    "Redress > Amount",
+    "180"
+   ],
+   [
+    "Redress > Currency",
+    "XCD"
+   ],
+   [
+    "Redress > Responsible entity",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Redress > Due date",
+    "2027-01-08"
+   ],
+   [
+    "Redress > Action required",
+    "Return the unnotified XCD 180 loan administration fee."
+   ],
+   [
+    "Redress > Reason for this redress",
+    "The fee is absent from the signed loan agreement."
+   ],
+   [
+    "Redress > Required before closure",
+    "on"
+   ],
+   [
+    "Mark redress completed > Evidence that the redress was delivered",
+    "Credit advice SCS-RED-20261229-1503 records XCD 180 returned to the affected loan account on 2026-12-29."
+   ],
+   [
+    "Verify redress > Verification note",
+    "Independent check of credit advice SCS-RED-20261229-1503 confirms the XCD 180 refund."
+   ],
+   [
+    "Investigation plan approval > Approval note (optional)",
+    "The scoped fee and repayment review and evidence plan are approved."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Complainant private details not shown to institution; redress verified."
+   "Draft approval shows 'Draft submitted for approval'; dispatch shows 'Approved and dispatched to the entity' or 'Information request issued to the entity'.",
+   "Institution sees the request and its own response but not Delia's private email/address. Submission shows 'Responses submitted to the regulator for review'.",
+   "Investigation plan, allegation assessment and request response are saved against the original CMP reference.",
+   "Outcome submission shows 'Outcome recorded — the case has moved to closure and quality review'.",
+   "'Redress item added', then 'Marked as completed — awaiting verification', then 'Redress verified' appear; the XCD 180 item's history identifies different completing and verifying staff."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "The information request exposes private complainant details to the institution.",
+   "The outcome opens before its investigation gates are satisfied.",
+   "The completing officer can verify their own item, or refund amount/evidence/history is lost."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Keep the CMP, request number, plan, outcome and verified XCD 180 item for T15-03-C. Do not send a real external closure letter."
   ]
  },
  {
@@ -214,30 +800,47 @@
   "run": "RUN",
   "login": [
    "complaints_officer@mishainfotech.com",
-   "qa-m04-primary@qa.olras.invalid",
-   "complaints_supervisor@mishainfotech.com",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T15-03-A done."
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address.",
+   "This case has three timed checkpoints inside T15-03-A: before Outcome Review opens, before completion evidence is supplied, and after the Complaints Officer marks the XCD 180 item completed but before the supervisor verifies it. Record the CMP and redress item on the run sheet."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the complaint from T15-01.",
-   "Add redress before outcome review.",
-   "Verify your own redress.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the complaint from T15-01 and the record from -A."
+   "1. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "3. Before Outcome Review opens in T15-03-A, open the original CMP > Case work > Redress.",
+   "4. Check 'Add redress' is disabled.",
+   "5. At T15-03-A's completion pause, open the same CMP > Case work > Redress.",
+   "6. On the XCD 180 item completed by this officer, inspect 'Verify'.",
+   "7. Record its disabled tooltip.",
+   "8. If a different uncompleted item exists in this CMP, open 'Mark completed', leave the evidence note empty and click 'Confirm'; otherwise perform this empty-note check on the XCD 180 item immediately before completing it in T15-03-A.",
+   "9. Sign out.",
+   "10. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "11. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "12. Open the original CMP if allowed.",
+   "13. Inspect Outcome and Redress for working Add redress, Mark completed or Verify actions."
   ],
-  "values": [],
+  "values": [
+   [
+    "Evidence that the redress was delivered",
+    "(leave empty)"
+   ]
+  ],
   "files": [],
   "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "Before Outcome Review, Add redress is disabled and no new redress item is created.",
+   "Blank completion evidence is refused with 'Describe the evidence that the redress was delivered.'; the item is not completed by that attempt.",
+   "The completing officer's Verify action is disabled with 'Another officer must verify an item you marked completed.'.",
+   "Read Only cannot add, complete, verify or change redress."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "Redress is added before the outcome gate, blank evidence completes an item, or self-verification succeeds.",
+   "Read Only changes outcome or refund details."
   ],
-  "after": []
+  "after": [
+   "Continue T15-03-A with the genuine completion note and independent supervisor verification."
+  ]
  },
  {
   "id": "T15-03-C",
@@ -248,22 +851,33 @@
    "complaints_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T15-03-A done."
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address. T15-03-A records the information request and the XCD 180 redress item; note the request number on Information requests and the item under Case work > Redress."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T15-03-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page (/login) and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "3. Open the CMP > Case work > Information requests.",
+   "4. Reload and read the closed request, institution response and closure note.",
+   "5. Open Outcome and read the recorded outcome and reasons.",
+   "6. Open Redress and read the XCD 180 item's verified status, completion evidence and different completing/verifying officers.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page (/login) and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "9. Go to Supervision > Market Conduct > Complaints (/complaints).",
+   "10. Open the same CMP > Case work > Information requests, Outcome and Redress.",
+   "11. Compare the closed response, outcome and XCD 180 verified redress with their person/time history."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "The request remains closed with the submitted response; the outcome and XCD 180 verified redress persist with separate completing and verifying staff.",
+   "Reload does not remove any saved reference, financial amount or recorded history entry; later changes have a dated history entry rather than silently replacing earlier information."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The saved records described for T15-03-A differ after reload or between the permitted views.",
+   "A history entry, link or amount is missing, or an institution/public visitor sees internal material."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-04-A",
@@ -273,27 +887,188 @@
    "conduct_analyst@mishainfotech.com",
    "conduct_supervisor@mishainfotech.com"
   ],
-  "before": [],
+  "before": [
+   "The CMP reference created in T15-01-A for Delia Charlemagne, subject 'Soufriere duplicate repayment 1501', Soufriere Credit Services Ltd (QA-B1). Read its number in the complaint header at Complaints (/complaints); record the full page address. The linked companion complaint has subject 'Soufriere duplicate repayment 1502'; its CMP number is on the T15-02-A run sheet and both numbers appear under Suspected Duplicates (/complaints/duplicates).",
+   "The Conduct Analyst is assigned the QA-B1 investigation when promoted, or the Conduct Supervisor assigns this analyst in Current step before casework. Use only QA-B1 evidence and do not send an entity letter."
+  ],
   "steps": [
-   "Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Market Conduct > Conduct Signals (/conduct/signals).",
-   "Click Raise signal (Signal title, Institution Soufriere, Supervisory rationale of 10+ characters), validate, escalate, open investigation, add evidence; closure approved by conduct_supervisor@mishainfotech.com."
+   "1. Open the app's own sign-in page (/login) and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Conduct Signals (/conduct/signals).",
+   "3. Click 'Raise signal'.",
+   "4. Enter the Signal values below.",
+   "5. Click 'Raise signal' in the window.",
+   "6. Write the generated CS reference and open it.",
+   "7. Click 'Validate'.",
+   "8. Enter Validation rationale and keep Severity Medium and Systemic potential No systemic potential.",
+   "9. Confirm the validation with 'Validate'.",
+   "10. Click 'Escalate to alert'.",
+   "11. Enter Alert severity Medium and Escalation rationale.",
+   "12. Confirm the escalation with 'Escalate'.",
+   "13. Write the linked alert reference.",
+   "14. Go to Supervision > Market Conduct > Conduct Alerts (/conduct/alerts).",
+   "15. Locate that alert and select its promotion-to-investigation action (name to confirm).",
+   "16. Enter Allegation / scope summary, Target completion date and Promotion rationale.",
+   "17. Click 'Open investigation'.",
+   "18. Record the investigation reference and full page address.",
+   "19. Open the investigation's Case file.",
+   "20. Enter Scope and Investigation plan below.",
+   "21. Click 'Save case file'.",
+   "22. Open Evidence.",
+   "23. Click 'Upload'.",
+   "24. Enter the Evidence values and attach 18-fee-schedule-july-2026.pdf.",
+   "25. Click 'Upload' in the window.",
+   "26. Open Related cases and record the signal/alert linkage.",
+   "27. Click 'Raise finding'.",
+   "28. Enter Finding title, What was found and Severity below.",
+   "29. Click 'Raise finding' in the window.",
+   "30. Record the CF reference.",
+   "31. Open Closure.",
+   "32. Enter Determination, Summary of findings, Evidence relied upon and Determination rationale below.",
+   "33. Leave the entity-letter checkbox off; no external letter is to be sent.",
+   "34. Click 'Save draft'.",
+   "35. Click 'Submit for approval'.",
+   "36. Pause for T15-04-B's self-approval check.",
+   "37. Sign out.",
+   "38. Open the app's own sign-in page (/login) and sign in as conduct_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "39. Go to Supervision > Market Conduct > Investigations (/conduct/investigations).",
+   "40. Open the recorded investigation reference and its Closure tab.",
+   "41. Click 'Approve'.",
+   "42. Confirm the approval window with Decision note 'Independent review agrees with the evidence and linked finding.'."
   ],
   "values": [
    [
-    "Signal title",
-    "Duplicate loan repayments at Soufriere"
+    "Signal > Signal title",
+    "Soufriere unnotified loan fee 1504"
+   ],
+   [
+    "Signal > Institution",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Signal > Sector",
+    "QA-B1 Sector"
+   ],
+   [
+    "Signal > Where it came from",
+    "Complaint (name to confirm)"
+   ],
+   [
+    "Signal > Initial severity",
+    "Medium"
+   ],
+   [
+    "Signal > Supervisory rationale",
+    "Two linked QA-B1 complaints and the fee schedule indicate an undisclosed loan administration charge."
+   ],
+   [
+    "Validate > Validation rationale",
+    "The attached fee schedule identifies an XCD 180 charge without a variation notice to existing borrowers."
+   ],
+   [
+    "Validate > Severity",
+    "Medium"
+   ],
+   [
+    "Escalate > Alert severity",
+    "Medium"
+   ],
+   [
+    "Escalate > Escalation rationale",
+    "The same fee may affect other existing borrowers and needs a scoped investigation."
+   ],
+   [
+    "Promotion > Allegation / scope summary",
+    "Determine whether Soufriere charged XCD 180 without notifying existing loan customers."
+   ],
+   [
+    "Promotion > Target completion date",
+    "2027-01-15"
+   ],
+   [
+    "Promotion > Promotion rationale",
+    "The fee schedule and linked complaint evidence justify a focused QA-B1 investigation."
+   ],
+   [
+    "Case file > Scope",
+    "Existing Soufriere loan customers affected by the July 2026 fee schedule."
+   ],
+   [
+    "Case file > Investigation plan",
+    "Compare fee schedule with signed terms and borrower notification records; record the supported finding."
+   ],
+   [
+    "Evidence > Title *",
+    "Soufriere fee schedule July 2026 1504"
+   ],
+   [
+    "Evidence > Type",
+    "document"
+   ],
+   [
+    "Evidence > File *",
+    "18-fee-schedule-july-2026.pdf"
+   ],
+   [
+    "Evidence > Source",
+    "QA-B1 institution fee schedule"
+   ],
+   [
+    "Evidence > Confidentiality",
+    "internal"
+   ],
+   [
+    "Evidence > Restricted (internal admin only)",
+    "off"
+   ],
+   [
+    "Finding > Finding title",
+    "Unnotified administration fee 1504"
+   ],
+   [
+    "Finding > What was found",
+    "The fee schedule adds XCD 180 to existing loan accounts without a variation notice."
+   ],
+   [
+    "Finding > Severity",
+    "Medium"
+   ],
+   [
+    "Closure > Determination",
+    "Closure — no further action"
+   ],
+   [
+    "Closure > Summary of findings",
+    "The fee schedule and linked complaint establish an unnotified charge; the linked finding records the supervisory issue."
+   ],
+   [
+    "Closure > Evidence relied upon",
+    "18-fee-schedule-july-2026.pdf and the linked QA-B1 complaints."
+   ],
+   [
+    "Closure > Determination rationale",
+    "Investigation evidence is complete. Retain the finding and complaint redress; no separate enforcement referral is requested in this investigation."
+   ],
+   [
+    "Closure approval > Decision note (optional)",
+    "Independent review agrees with the evidence and linked finding."
    ]
   ],
-  "files": [],
+  "files": [
+   "18-fee-schedule-july-2026.pdf"
+  ],
   "expect": [
-   "Investigation and finding linked."
+   "Messages 'Signal raised', 'Signal validated' and 'Signal escalated — alert raised'; signal detail retains its source and linked alert.",
+   "The promoted investigation carries the alert's lineage and lists 18-fee-schedule-july-2026.pdf under Evidence.",
+   "'Finding raised' appears; Related cases links the CF reference to the investigation.",
+   "Closure shows 'Closure submitted for supervisory approval' then 'Closure approved'; the Case timeline and closure record name different submitting and approving officers."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "Signal, alert, investigation and finding have no navigable linkage.",
+   "Uploaded evidence is missing or belongs to another institution.",
+   "The submitting officer approves their own closure."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Keep all four generated references for T15-04-B/C. The investigation closure is approved and its finding remains linked."
   ]
  },
  {
@@ -302,29 +1077,60 @@
   "run": "RUN",
   "login": [
    "conduct_analyst@mishainfotech.com",
-   "conduct_supervisor@mishainfotech.com",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T15-04-A done."
+   "The CS, alert, investigation and CF references recorded in T15-04-A for 'Soufriere unnotified loan fee 1504'; find the signal at /conduct/signals and the linked investigation at /conduct/investigations. Record their full page addresses.",
+   "Run self-approval at T15-04-A's pause while the analyst's closure determination is pending, before Conduct Supervisor approves."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Market Conduct > Conduct Signals (/conduct/signals).",
-   "Raise signal with no institution and no sector.",
-   "Approve your own closure.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Market Conduct > Conduct Signals (/conduct/signals) and the record from -A."
+   "1. Open the app's own sign-in page (/login) and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Conduct Signals (/conduct/signals).",
+   "3. Click 'Raise signal'.",
+   "4. Enter Signal title Soufriere unscoped fee 1504B and Supervisory rationale from the values.",
+   "5. Leave Institution empty and Sector at its unselected choice.",
+   "6. Check whether 'Raise signal' remains disabled.",
+   "7. Click 'Cancel'.",
+   "8. At the closure-submitted pause in T15-04-A, open the investigation's Closure tab as the submitting analyst.",
+   "9. Check for a usable Approve action.",
+   "10. Sign out.",
+   "11. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "12. Go to Supervision > Market Conduct > Conduct Signals (/conduct/signals).",
+   "13. Open the CS reference recorded in T15-04-A if visible.",
+   "14. Go to Supervision > Market Conduct > Investigations (/conduct/investigations).",
+   "15. Open the recorded investigation if visible and inspect Closure, Evidence and Related cases for change actions."
   ],
-  "values": [],
+  "values": [
+   [
+    "Signal title",
+    "Soufriere unscoped fee 1504B"
+   ],
+   [
+    "Supervisory rationale",
+    "An unnotified fee needs supervisory review, but no institution or sector has been selected."
+   ],
+   [
+    "Institution",
+    "(leave empty)"
+   ],
+   [
+    "Sector",
+    "(leave unselected)"
+   ]
+  ],
   "files": [],
   "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "Raise signal cannot submit when both Institution and Sector are absent; no new CS reference is created.",
+   "The submitting user cannot approve; Closure shows 'You submitted this determination, so another supervisor must approve or return it.'.",
+   "Read Only cannot create signals, upload evidence, raise a finding or approve closure."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "An unscoped signal is saved.",
+   "The submitting analyst or Read Only approves closure or changes evidence."
   ],
-  "after": []
+  "after": [
+   "Cancel the unsaved signal and resume independent approval in T15-04-A."
+  ]
  },
  {
   "id": "T15-04-C",
@@ -335,22 +1141,33 @@
    "conduct_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T15-04-A done."
+   "The CS, alert, investigation and CF references recorded in T15-04-A for 'Soufriere unnotified loan fee 1504'; find the signal at /conduct/signals and the linked investigation at /conduct/investigations. Record their full page addresses."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T15-04-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as conduct_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page (/login) and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Investigations (/conduct/investigations).",
+   "3. Open the recorded investigation and reload.",
+   "4. Open Evidence and read 18-fee-schedule-july-2026.pdf.",
+   "5. Open Closure and compare the approved determination, submitter and independent approver.",
+   "6. Open Case timeline and Related cases; follow the linked CF finding and alert back to the recorded CS signal.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page (/login) and sign in as conduct_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "9. Go to Supervision > Market Conduct > Investigations (/conduct/investigations).",
+   "10. Open the same investigation > Evidence, Closure, Case timeline and Related cases.",
+   "11. Compare file, approved closure and linked CF/alert/CS references with the first account."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Evidence, approved closure and navigable signal/alert/investigation/finding links persist for the second role.",
+   "Reload does not remove any saved reference, financial amount or recorded history entry; later changes have a dated history entry rather than silently replacing earlier information."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The saved records described for T15-04-A differ after reload or between the permitted views.",
+   "A history entry, link or amount is missing, or an institution/public visitor sees internal material."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-05-A",
@@ -361,23 +1178,88 @@
    "legal_counsel@mishainfotech.com"
   ],
   "before": [
-   "T14-06-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet.",
+   "Referral evidence must be present on the case before notice issue. The Legal Counsel account must hold QA-B1 issue-notice authority; record an authority failure as Not OK rather than use another person's login or send real mail."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Market Conduct > Enforcement Cases (/enforcement).",
-   "Accept the referral from T14-06, record assessment, prepare notice, legal review by legal_counsel@mishainfotech.com, issue notice."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. Open the referred ENF number whose Source record matches the T14-06-A corrective action.",
+   "4. Record the ENF number and full page address.",
+   "5. On 'Current step' click 'Accept referral and begin assessment'.",
+   "6. Enter the acceptance Rationale below.",
+   "7. Confirm with the 'Accept referral and begin assessment' button in the window.",
+   "8. On 'Current step' click 'Record assessment findings'.",
+   "9. Enter Assessment findings, Severity and assessment Rationale below.",
+   "10. Confirm with the 'Record assessment findings' button in the window.",
+   "11. Inspect Notice & representations for the source evidence carried with the referral.",
+   "12. If no evidence is linked, stop and record Not OK; do not invent evidence or bypass the notice gate.",
+   "13. Sign out.",
+   "14. Open the app's own sign-in page (/login) and sign in as legal_counsel@mishainfotech.com with the shared testing password you were given separately.",
+   "15. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "16. Open the same ENF reference.",
+   "17. Read the Source record, Case overview assessment findings and notice evidence.",
+   "18. Record the legal-review conclusion in the Issue enforcement notice Rationale; this workflow has no separate Legal Review tab.",
+   "19. Click 'Issue enforcement notice' in Current step.",
+   "20. Enter the notice values and legal-review Rationale below.",
+   "21. Confirm with 'Issue enforcement notice' in the window.",
+   "22. Open Notice & representations and read the notice reference and due date."
   ],
-  "values": [],
+  "values": [
+   [
+    "Accept referral > Rationale",
+    "The repeated QA-B1 corrective-action breach is supported by the linked supervisory evidence and is within enforcement scope."
+   ],
+   [
+    "Assessment > Assessment findings",
+    "The institution did not remedy the repeated breach by the deadline recorded on the source corrective action."
+   ],
+   [
+    "Assessment > Severity",
+    "high"
+   ],
+   [
+    "Assessment > Rationale",
+    "Reviewed the source corrective action and linked evidence; formal notice is proportionate to the repeated breach."
+   ],
+   [
+    "Notice > Notice reference",
+    "SN-QAB1-20261229-1505"
+   ],
+   [
+    "Notice > Notice recipient",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Notice > Dispatch method",
+    "portal"
+   ],
+   [
+    "Notice > Representation deadline",
+    "2027-01-19"
+   ],
+   [
+    "Notice > Findings relied on",
+    "The repeated breach and missed corrective-action deadline are documented in the linked source evidence."
+   ],
+   [
+    "Notice > Rationale",
+    "Legal review confirms that the source evidence supports the proposed notice and that the institution has a defined opportunity to make representations."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Case with notice issued."
+   "Current step moves from Referral to Assessment after acceptance and preserves the referring corrective-action link.",
+   "Case overview shows the saved Assessment findings; the assessment save shows 'Recorded on the case'.",
+   "Notice issue moves the case to Notice, status notice issued; Notice & representations shows SN-QAB1-20261229-1505 and representation deadline 2027-01-19.",
+   "History records acceptance, assessment and notice issue with the acting users and their rationale."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "A notice is issued without assessment findings, source evidence or issue authority.",
+   "The ENF source points to another institution or the notice reference/deadline is missing."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Keep the ENF number and address for T15-05-C and T15-06/07/08. Run decision-authority checks at the Decision pause in T15-06-A."
   ]
  },
  {
@@ -386,28 +1268,42 @@
   "run": "RUN",
   "login": [
    "enforcement_officer@mishainfotech.com",
-   "legal_counsel@mishainfotech.com",
-   "read_only@mishainfotech.com"
+   "read_only@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T15-05-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-05-A leaves its notice SN-QAB1-20261229-1505 issued.",
+   "Run the decision check after Complete evidence review in T15-06-A, before the supervisor makes the decision. Enforcement Officer has no decide authority."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Market Conduct > Enforcement Cases (/enforcement).",
-   "As officer without decide authority try to decide.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Market Conduct > Enforcement Cases (/enforcement) and the record from -A."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. At the Decision pause in T15-06-A, open the same ENF > Current step.",
+   "4. Inspect 'Make enforcement decision' and its tooltip.",
+   "5. Sign out.",
+   "6. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "7. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "8. Try the ENF detail address from the run sheet.",
+   "9. Sign out.",
+   "10. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "11. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "12. Try the same staff ENF detail address.",
+   "13. Sign out.",
+   "14. Open the staff ENF detail address without signing in."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Disabled: 'Requires the decide authority'.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "The officer's decision button is disabled with tooltip 'Requires the decide authority'.",
+   "Read Only and the institution cannot read or change the internal ENF workspace; institution notices remain available only in its own Supervisory Actions page.",
+   "Signed-out access requires sign-in; the ENF stage and history remain unchanged."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "The officer decides without decide authority.",
+   "Read Only, the institution or a signed-out visitor reads internal assessment/evidence or changes the ENF case."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-05-C",
@@ -418,22 +1314,36 @@
    "legal_counsel@mishainfotech.com"
   ],
   "before": [
-   "T15-05-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-05-A leaves its notice SN-QAB1-20261229-1505 issued."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T15-05-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as legal_counsel@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. Open the ENF reference and reload.",
+   "4. Open Notice & representations and compare SN-QAB1-20261229-1505 and representation deadline 2027-01-19.",
+   "5. Open Case overview and verify the source corrective-action link and assessment findings.",
+   "6. Open History and compare acceptance, assessment and notice issue actors/times/rationale.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page (/login) and sign in as legal_counsel@mishainfotech.com with the shared testing password you were given separately.",
+   "9. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "10. Open the same ENF > Notice & representations, Case overview and History.",
+   "11. Compare source, assessment, notice and person/time/rationale with the first account.",
+   "12. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "13. Confirm the case's stage in the queue matches the workspace."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Notice, source evidence link and governed-step history agree across both roles and the enforcement queue.",
+   "Reload does not remove any saved reference, financial amount or recorded history entry; later changes have a dated history entry rather than silently replacing earlier information.",
+   "If later cases have progressed the ENF, compare its current queue stage with its current workspace stage; the issued notice and its history must still be retained."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The saved records described for T15-05-A differ after reload or between the permitted views.",
+   "A history entry, link or amount is missing, or an institution/public visitor sees internal material."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-06-A",
@@ -444,23 +1354,74 @@
    "enforcement_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T15-05-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-05-A leaves its notice SN-QAB1-20261229-1505 issued.",
+   "The Enforcement Supervisor must not be the referring officer or assessment maker. Confirm the named people in History before deciding."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the enforcement case from T15-05.",
-   "Record representation, evidence review; enforcement_supervisor@mishainfotech.com decides 'Breach Established' with rationale."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. Open the ENF reference with issued notice SN-QAB1-20261229-1505.",
+   "4. On 'Current step' click 'Record representation received'.",
+   "5. Enter Received from, Channel, Attachment reference and the representation Rationale below.",
+   "6. Confirm with the 'Record representation received' button in the window.",
+   "7. On 'Current step' click 'Complete evidence review'.",
+   "8. Enter the evidence-review Rationale below.",
+   "9. Confirm with the 'Complete evidence review' button in the window.",
+   "10. Pause at Decision for T15-05-B and T15-06-B.",
+   "11. Sign out.",
+   "12. Open the app's own sign-in page (/login) and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "13. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "14. Open the same ENF reference.",
+   "15. On 'Current step' click 'Make enforcement decision'.",
+   "16. Set Decision outcome to Breach Established and enter the decision Rationale below.",
+   "17. Confirm with the 'Make enforcement decision' button in the window.",
+   "18. Open Case overview and Notice & representations.",
+   "19. Open History and record the decision maker and decision date."
   ],
-  "values": [],
+  "values": [
+   [
+    "Representation > Received from",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Representation > Channel",
+    "portal"
+   ],
+   [
+    "Representation > Attachment reference",
+    "SCS-REP-20261229-1506"
+   ],
+   [
+    "Representation > Rationale",
+    "The institution accepts the missed deadline and asks that completed remedial work be taken into account."
+   ],
+   [
+    "Evidence review > Rationale",
+    "The source evidence and the institution representation have been reviewed; the missed deadline remains established and mitigation is recorded."
+   ],
+   [
+    "Decision > Decision outcome",
+    "Breach Established"
+   ],
+   [
+    "Decision > Rationale",
+    "The source evidence establishes the repeated breach despite the corrective-action deadline. The institution representation is considered but does not displace the documented failure."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Decision with rationale."
+   "Notice & representations lists SCS-REP-20261229-1506 with the received-from details and representation rationale.",
+   "After Complete evidence review, Current step is Decision.",
+   "Independent decision moves to Sanction; Case overview Outcome shows Breach established and Decision taken has the current date/time.",
+   "History retains the notice, representation, review and independent decision with rationale."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "The decision overwrites the representation or original notice.",
+   "A referring/assessment officer makes their own decision.",
+   "The decision is saved with no rationale or is not visible after reload."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Keep the decision maker and ENF reference for the institution read-back in T15-06-C and appeal in T15-07-A."
   ]
  },
  {
@@ -468,29 +1429,48 @@
   "title": "Representation and decision – refusals",
   "run": "RUN",
   "login": [
+   "conduct_analyst@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid",
    "enforcement_officer@mishainfotech.com",
-   "enforcement_supervisor@mishainfotech.com",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T15-06-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-05-A leaves its notice SN-QAB1-20261229-1505 issued.",
+   "Run at the Decision pause in T15-06-A. Record the current stage and history count before trying the wrong accounts. The referring/assessment officer must not be allowed to decide."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the enforcement case from T15-05.",
-   "Referring officer tries to decide.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the enforcement case from T15-05 and the record from -A."
+   "1. Open the app's own sign-in page (/login) and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. Try the ENF detail address at Decision.",
+   "4. Sign out.",
+   "5. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "6. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "7. Try the staff ENF detail address.",
+   "8. Sign out.",
+   "9. Open the same address without signing in.",
+   "10. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "11. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "12. Open the ENF > Current step and inspect Make enforcement decision.",
+   "13. Sign out.",
+   "14. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "15. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "16. Try opening the staff ENF reference."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "Conduct Analyst, institution and Read Only have no access to internal ENF actions; signed-out access requires sign-in.",
+   "The officer without decide authority sees disabled Make enforcement decision with 'Requires the decide authority'; no decision is recorded.",
+   "The case remains at Decision, with unchanged notice, representation and history count."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "Any refused user can decide, edit the representation or advance the case.",
+   "A decision is recorded by its referrer or assessment maker."
   ],
-  "after": []
+  "after": [
+   "Resume the independent supervisor decision in T15-06-A."
+  ],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-06-C",
@@ -501,22 +1481,34 @@
    "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T15-06-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-06-A leaves its decision Breach established, made by Enforcement Supervisor; see Case overview and History in the ENF workspace."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T15-06-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. Open the ENF and reload.",
+   "4. Open Case overview and read Outcome Breach established, Decision taken and the saved decision reasons.",
+   "5. Open Notice & representations and compare SCS-REP-20261229-1506 and the original notice.",
+   "6. Open History and record the independent decision maker and decision time.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "9. Go to My Work > Supervisory Actions (/entity/supervisory-actions).",
+   "10. Locate the ENF in Enforcement notices and decisions.",
+   "11. Compare Notice reference, Outcome, Decision date and Reasons for the decision with the issued staff record.",
+   "12. Confirm private assessment evidence and internal officer names are not displayed to the institution."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "The institution sees the same issued decision, date, notice and reasons but not the internal assessment/evidence or internal staff identity.",
+   "Reload does not remove any saved reference, financial amount or recorded history entry; later changes have a dated history entry rather than silently replacing earlier information."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The saved records described for T15-06-A differ after reload or between the permitted views.",
+   "A history entry, link or amount is missing, or an institution/public visitor sees internal material."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-07-A",
@@ -524,26 +1516,63 @@
   "run": "RUN",
   "login": [
    "qa-m04-primary@qa.olras.invalid",
-   "enforcement_officer@mishainfotech.com"
+   "legal_counsel@mishainfotech.com"
   ],
   "before": [
-   "T15-06-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-06-A leaves its decision Breach established, made by Enforcement Supervisor; see Case overview and History in the ENF workspace.",
+   "Legal Counsel must hold QA-B1 decide authority and must not be the original decision maker (Enforcement Supervisor). The original decision is formally issued and the institution can lodge an appeal."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "Open My Work (institution) and the enforcement case.",
-   "Institution lodges appeal; an officer other than the decision maker determines it."
+   "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Go to My Work > Supervisory Actions (/entity/supervisory-actions).",
+   "3. In Enforcement notices and decisions locate the ENF number from T15-06-A.",
+   "4. Read the issued decision and its Reasons for the decision.",
+   "5. Enter the listed Grounds of appeal.",
+   "6. Click 'Lodge appeal'.",
+   "7. Pause while the appeal awaits determination for T15-07-B.",
+   "8. Sign out.",
+   "9. Open the app's own sign-in page (/login) and sign in as legal_counsel@mishainfotech.com with the shared testing password you were given separately.",
+   "10. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "11. Open the same ENF reference > Appeals.",
+   "12. Read the institution's pending appeal.",
+   "13. Open Current step.",
+   "14. On 'Current step' click 'Decide appeal'.",
+   "15. Set Appeal decision Dismissed, Effect on the enforcement action No change and the independent review Rationale below.",
+   "16. Confirm with the 'Decide appeal' button in the window.",
+   "17. Reload and open Appeals.",
+   "18. Open Case overview and confirm the original decision remains."
   ],
-  "values": [],
+  "values": [
+   [
+    "Institution > Grounds of appeal",
+    "Please reconsider the weight placed on the missed deadline. The remedial work was completed on 2026-12-24 and should reduce the proposed response. Reference SCS-APL-20261229-1507."
+   ],
+   [
+    "Appeal > Appeal decision",
+    "Dismissed"
+   ],
+   [
+    "Appeal > Effect on the enforcement action",
+    "No change"
+   ],
+   [
+    "Appeal > Rationale",
+    "Independent review considered the completed remedial work and the original evidence. The repeated missed deadline remains established; the appeal does not alter the original decision."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Original decision kept; appeal outcome shown."
+   "Institution sees 'Appeal lodged'; its Appeals list shows Awaiting determination and the submitted grounds.",
+   "Staff Appeals shows the same grounds and the original decision maker cannot determine it.",
+   "After independent determination, Appeals records Dismissed and No change with reviewer/time/rationale; the original Breach established decision is unchanged.",
+   "The case no longer remains in appealed status after determination."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "No appeal is recorded, or the original decision is overwritten.",
+   "The original decision maker determines the appeal, or the case stays appealed after determination."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Keep the ENF and appeal reference for T15-07-C. If the case is already at Remediation monitoring with no sanction after the appeal, perform T15-08-A on a second QA-B1 case at Sanction prepared through T15-05-A and T15-06-A; never move a stage by editing data."
   ]
  },
  {
@@ -552,55 +1581,97 @@
   "run": "RUN",
   "login": [
    "qa-m04-primary@qa.olras.invalid",
-   "enforcement_officer@mishainfotech.com",
+   "enforcement_supervisor@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T15-07-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-06-A leaves its decision Breach established, made by Enforcement Supervisor; see Case overview and History in the ENF workspace.",
+   "Run during T15-07-A's pending-appeal pause, not after determination. Original decision maker is Enforcement Supervisor. Record the pending appeal count and original decision first."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "Open My Work (institution) and the enforcement case.",
-   "Decision maker tries to determine the appeal.",
-   "Second appeal while one pending.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open My Work (institution) and the enforcement case and the record from -A."
+   "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Go to My Work > Supervisory Actions (/entity/supervisory-actions).",
+   "3. While the first appeal in T15-07-A awaits determination, locate that ENF card.",
+   "4. Check that a second Lodge appeal form is absent; if visible enter the second appeal grounds and attempt Lodge appeal once.",
+   "5. Sign out.",
+   "6. Open the app's own sign-in page (/login) and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "7. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "8. Open the ENF > Current step.",
+   "9. Attempt Decide appeal only if offered; use the rationale below and Dismissed if the window opens.",
+   "10. Sign out.",
+   "11. Open the app's own sign-in page (/login) and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "12. Go to My Work > Supervisory Actions (/entity/supervisory-actions).",
+   "13. Confirm the Soufriere ENF is absent.",
+   "14. Sign out.",
+   "15. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "16. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "17. Try the staff ENF detail address and check for a usable appeal decision action."
   ],
-  "values": [],
+  "values": [
+   [
+    "Second appeal > Grounds of appeal",
+    "A second appeal is requested while SCS-APL-20261229-1507 is still pending."
+   ],
+   [
+    "Original decision maker > Appeal decision",
+    "Dismissed"
+   ],
+   [
+    "Original decision maker > Rationale",
+    "I made the original decision and am attempting to determine its appeal while it remains pending."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "While the first appeal is pending there is no second Lodge appeal form, or the duplicate attempt is refused without another appeal.",
+   "The original decision maker cannot determine the appeal; no determination is saved and the appeal stays pending. Record the displayed conflict message.",
+   "QA-E3 sees no Soufriere enforcement card; Read Only has no usable Decide appeal action."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "Two pending appeals are created, the original decision maker determines it or another institution reads it."
   ],
-  "after": []
+  "after": [
+   "Continue with the independent Legal Counsel determination in T15-07-A."
+  ]
  },
  {
   "id": "T15-07-C",
   "title": "Appeal and independent review – kept after reload and for next role",
   "run": "RUN",
   "login": [
-   "qa-m04-primary@qa.olras.invalid",
-   "enforcement_supervisor@mishainfotech.com"
+   "enforcement_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T15-07-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-07-A records and determines the institution's appeal; see Appeals in the ENF workspace and Enforcement notices and decisions at /entity/supervisory-actions."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "Open the record from T15-07-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. Open the ENF and reload.",
+   "4. Open Appeals and compare grounds SCS-APL-20261229-1507, Dismissed and No change.",
+   "5. Open Case overview and confirm the original Breach established outcome and original decision date remain.",
+   "6. Open History and compare independent appeal reviewer and determination time.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "9. Go to My Work > Supervisory Actions (/entity/supervisory-actions).",
+   "10. Locate the ENF in Enforcement notices and decisions.",
+   "11. Read Appeals; it shows the same grounds and Determined: dismissed.",
+   "12. Confirm the original Outcome, Decision date and Reasons for the decision remain visible; internal review notes stay private."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Both sides show the determined appeal while preserving the original decision; the internal case no longer stays appealed.",
+   "Reload does not remove any saved reference, financial amount or recorded history entry; later changes have a dated history entry rather than silently replacing earlier information."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The saved records described for T15-07-A differ after reload or between the permitted views.",
+   "A history entry, link or amount is missing, or an institution/public visitor sees internal material."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  },
  {
   "id": "T15-08-A",
@@ -608,26 +1679,142 @@
   "run": "RUN",
   "login": [
    "enforcement_supervisor@mishainfotech.com",
-   "enforcement_officer@mishainfotech.com"
+   "enforcement_officer@mishainfotech.com",
+   "legal_counsel@mishainfotech.com"
   ],
   "before": [
-   "T15-06-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-06-A leaves its decision Breach established, made by Enforcement Supervisor; see Case overview and History in the ENF workspace.",
+   "Use the T15-06-A ENF while it is still at Sanction, before appeal progression. If it has passed Sanction, use a second Soufriere QA-B1 case created and independently decided through T15-05-A/T15-06-A, with unique notice SN-QAB1-20261229-1508; record that ENF number and source reference. Do not reuse a genuine case.",
+   "QA-B1 must already have approved XCD monetary configuration. If it does not, stop the monetary steps for the owner's configuration decision; do not change another regulator or invent a currency.",
+   "Independent publication reviewer Legal Counsel must hold publish authority and must not have referred this case, decided it or requested publication. Payments here are record entries only, not bank transfers."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the enforcement case from T15-05.",
-   "Impose penalty XCD 5,000; record payments 2,000 and 3,000; close; request publication; independent officer authorises; check public page."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. Open the QA-B1 ENF at Sanction identified in before and record its number.",
+   "4. Read the penalty currency panel; it must resolve XCD from QA-B1's approved monetary settings.",
+   "5. On 'Current step' click 'Impose sanction'.",
+   "6. Enter the Sanction values below; do not override the resolved currency.",
+   "7. Confirm with the 'Impose sanction' button in the window.",
+   "8. Pause with the XCD 5000 outstanding balance for the overpayment and early-closure checks in T15-08-B.",
+   "9. Sign out.",
+   "10. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "11. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "12. Open the same ENF > Current step.",
+   "13. On 'Current step' click 'Record penalty payment'.",
+   "14. Enter the first payment Amount 2000, Kind payment, Payment reference PAY-QAB1-1508-01 and Received on 2026-12-29.",
+   "15. Confirm with the 'Record penalty payment' button in the window.",
+   "16. Read Sanction & obligations; Outstanding must be XCD 3000.",
+   "17. On 'Current step' click 'Record penalty payment'.",
+   "18. Enter the second payment Amount 3000, Kind payment, Payment reference PAY-QAB1-1508-02 and Received on 2026-12-29.",
+   "19. Confirm with the 'Record penalty payment' button in the window.",
+   "20. Open Sanction & obligations and confirm Outstanding XCD 0.00.",
+   "21. Sign out.",
+   "22. Open the app's own sign-in page (/login) and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "23. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "24. Open the same ENF > Current step.",
+   "25. On 'Current step' click 'Close case'.",
+   "26. Enter the Closure Rationale below.",
+   "27. Confirm with the 'Close case' button in the window.",
+   "28. Open Case overview and its publication panel.",
+   "29. Enter Public summary from the values.",
+   "30. Click 'Request publication'.",
+   "31. Pause for the requester-conflict check in T15-08-B.",
+   "32. Sign out.",
+   "33. Open the app's own sign-in page (/login) and sign in as legal_counsel@mishainfotech.com with the shared testing password you were given separately.",
+   "34. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "35. Open the same ENF > Case overview > publication panel.",
+   "36. Confirm in History that Legal Counsel is neither this case's referrer, original decision maker nor publication requester.",
+   "37. Enter Note (required to refuse) 'Independent review confirms the summary contains only publishable outcome information.'.",
+   "38. Click 'Authorise publication'.",
+   "39. Sign out.",
+   "40. Open Published Enforcement Outcomes (/registry/enforcement).",
+   "41. Use Next if needed to find Soufriere's approved summary."
   ],
-  "values": [],
+  "values": [
+   [
+    "Sanction > Sanction type",
+    "Monetary penalty"
+   ],
+   [
+    "Sanction > Sanction detail",
+    "XCD 5000 penalty for the repeated QA-B1 corrective-action breach."
+   ],
+   [
+    "Sanction > Monetary penalty",
+    "5000"
+   ],
+   [
+    "Sanction > Effective date",
+    "2026-12-29"
+   ],
+   [
+    "Sanction > Appeal deadline",
+    "2027-01-28"
+   ],
+   [
+    "Sanction > Rationale",
+    "The repeated breach and missed corrective-action deadline justify a proportionate XCD 5000 monetary penalty, taking the recorded mitigation into account."
+   ],
+   [
+    "First payment > Amount",
+    "2000"
+   ],
+   [
+    "First payment > Kind",
+    "payment"
+   ],
+   [
+    "First payment > Payment reference",
+    "PAY-QAB1-1508-01"
+   ],
+   [
+    "First payment > Received on",
+    "2026-12-29"
+   ],
+   [
+    "Second payment > Amount",
+    "3000"
+   ],
+   [
+    "Second payment > Kind",
+    "payment"
+   ],
+   [
+    "Second payment > Payment reference",
+    "PAY-QAB1-1508-02"
+   ],
+   [
+    "Second payment > Received on",
+    "2026-12-29"
+   ],
+   [
+    "Close case > Rationale",
+    "Both recorded payments settle the XCD 5000 penalty; all mandatory obligations are discharged and the monitoring record is complete."
+   ],
+   [
+    "Publication > Public summary",
+    "Soufriere Credit Services Ltd received an XCD 5000 monetary penalty for a repeated supervisory breach. The recorded penalty is fully settled."
+   ],
+   [
+    "Publication review > Note (required to refuse)",
+    "Independent review confirms the summary contains only publishable outcome information."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Outstanding 0.00; public page shows only institution, action type, outcome, date and summary."
+   "After sanction, Sanction & obligations shows Imposed XCD 5000 and Outstanding XCD 5000; after the two payments Settled is XCD 5000 and Outstanding XCD 0.00.",
+   "Close case succeeds only with no outstanding required obligations; Case overview shows Closed and the saved closure rationale.",
+   "Request publication shows 'Publication requested'; the outcome is not public until independent 'Publication authorised'.",
+   "The signed-out public card shows only institution, action type, outcome, decision date and the approved summary; no complainant, representation, evidence or internal rationale is exposed."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "The wrong currency is used, payment totals differ, an overpayment is accepted or closure occurs with an outstanding balance.",
+   "A conflicted requester/decision maker authorises publication.",
+   "The public page exposes internal evidence or private personal details."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Keep the ENF reference, payment references and approved summary for T15-08-C. Do not delete the audit trail or initiate any transfer of real funds."
   ]
  },
  {
@@ -636,55 +1823,104 @@
   "run": "RUN",
   "login": [
    "enforcement_supervisor@mishainfotech.com",
-   "enforcement_officer@mishainfotech.com",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T15-08-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-06-A leaves its decision Breach established, made by Enforcement Supervisor; see Case overview and History in the ENF workspace.",
+   "Run the first two checks at T15-08-A's XCD 5000 outstanding pause, before either valid payment. Run the publication check after Request publication but before independent authorisation. Use the same ENF number throughout."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the enforcement case from T15-05.",
-   "Payment 6,000 above the penalty.",
-   "Close with balance outstanding.",
-   "Requester authorises own publication.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the enforcement case from T15-05 and the record from -A."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. At the sanction pause in T15-08-A, open the ENF with XCD 5000 imposed and still outstanding.",
+   "4. Click 'Record penalty payment'.",
+   "5. Enter Amount 6000, Kind payment, Payment reference PAY-QAB1-1508-OVER and Received on 2026-12-29.",
+   "6. Confirm 'Record penalty payment' once.",
+   "7. Cancel the window if still open.",
+   "8. Click 'Close case' if available.",
+   "9. Enter the early-closure Rationale and confirm once.",
+   "10. After T15-08-A requests publication, return as the publication requester to Case overview.",
+   "11. Inspect the publication panel for Authorise publication.",
+   "12. Sign out.",
+   "13. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "14. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "15. Try the ENF detail address and check for usable sanction, payment, waiver or publication actions."
   ],
-  "values": [],
+  "values": [
+   [
+    "Payment > Amount",
+    "6000"
+   ],
+   [
+    "Payment > Kind",
+    "payment"
+   ],
+   [
+    "Payment > Payment reference",
+    "PAY-QAB1-1508-OVER"
+   ],
+   [
+    "Payment > Received on",
+    "2026-12-29"
+   ],
+   [
+    "Close case > Rationale",
+    "Attempt to close the case while the XCD 5000 penalty is still outstanding."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "The XCD 6000 payment is refused; Settled remains zero and Outstanding remains XCD 5000. Record the displayed overpayment message.",
+   "Close case is blocked while the balance is outstanding; Closed remains empty. Record the blocker shown in Current step.",
+   "A conflicted publication user sees 'You requested publication, referred this case or took its decision, so another authorised officer must decide on publication.' and no usable authorisation button.",
+   "Read Only cannot record payments, waive obligations, impose sanctions or publish."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "The overpayment is saved, the unpaid case closes, or requester/Read Only authorises publication."
   ],
-  "after": []
+  "after": [
+   "Resume valid payments and independent publication in T15-08-A. No overpayment record should remain."
+  ]
  },
  {
   "id": "T15-08-C",
   "title": "Penalty monitoring and publication – kept after reload and for next role",
   "run": "RUN",
   "login": [
-   "enforcement_supervisor@mishainfotech.com",
-   "enforcement_officer@mishainfotech.com"
+   "enforcement_officer@mishainfotech.com",
+   "legal_counsel@mishainfotech.com"
   ],
   "before": [
-   "T15-08-A done."
+   "The ENF reference created by T14-06-A's referral from the QA-B1 Soufriere corrective action; read its number in Enforcement Cases (/enforcement), matching the Source record to the corrective-action reference written on the T14-06-A run sheet. T15-08-A records the XCD 5000 sanction, payments PAY-QAB1-1508-01 and PAY-QAB1-1508-02, closure and independent publication; see Sanction & obligations and Case overview in the ENF workspace."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T15-08-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page (/login) and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "3. Open the ENF used in T15-08-A and reload.",
+   "4. Open Sanction & obligations and compare Imposed XCD 5000, Settled XCD 5000 and Outstanding XCD 0.00.",
+   "5. Compare payment references PAY-QAB1-1508-01 and PAY-QAB1-1508-02 and amounts 2000/3000.",
+   "6. Open Case overview and compare Closed and the authorised Public summary.",
+   "7. Open History and record payment, closure and independent publication actors/times.",
+   "8. Sign out.",
+   "9. Open the app's own sign-in page (/login) and sign in as legal_counsel@mishainfotech.com with the shared testing password you were given separately.",
+   "10. Go to Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "11. Open the same ENF > Sanction & obligations, Case overview and History.",
+   "12. Compare payment totals, zero balance, closure and authorised publication.",
+   "13. Sign out.",
+   "14. Open /registry/enforcement without signing in.",
+   "15. Compare the public summary and institution; confirm representations, private evidence and internal rationale are absent."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Both staff see the same two payments, zero balance, closed case and authorised summary; the public card exposes only the approved public fields.",
+   "Reload does not remove any saved reference, financial amount or recorded history entry; later changes have a dated history entry rather than silently replacing earlier information."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The saved records described for T15-08-A differ after reload or between the permitted views.",
+   "A history entry, link or amount is missing, or an institution/public visitor sees internal material."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: compare saved records or check unavailable actions only."
  }
 ]

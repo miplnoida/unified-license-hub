@@ -11,47 +11,48 @@
    "Soufriere Credit Services Ltd is an active QA-B1 institution."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "1. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting).",
-   "2. On the 'Return Definitions' tab click 'New return definition'.",
-   "3. Fill the fields in 'values' and click 'Save definition'.",
-   "4. In the new row click the name; in 'Forms assigned to ...' click 'Assign form', choose the form in 'Form definition', keep 'Required' on and click the save button of the row.",
-   "5. Open the row menu (three dots) and click 'Activate'.",
-   "6. Open the 'Obligation Rules' tab, click 'New obligation rule', fill the rule values and save.",
-   "7. In the new rule row click 'Test rule' and choose Soufriere Credit Services Ltd in the institution search.",
-   "8. Reload the page (F5) and open both tabs again."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting).",
+   "3. On the 'Return Definitions' tab click 'New return definition'.",
+   "4. Enter the Definition form values listed below.",
+   "5. Click 'Save definition'.",
+   "6. In the new row click the name; in 'Forms assigned to ...' click 'Assign form', choose the form in 'Form definition', keep 'Required' on and click 'Save'.",
+   "7. Open the row menu (three dots) and click 'Activate'.",
+   "8. Open the 'Obligation Rules' tab, click 'New obligation rule', enter the Obligation rule values and click 'Save rule'.",
+   "9. In the new rule row click 'Test rule' and choose Soufriere Credit Services Ltd in the institution search.",
+   "10. Reload the page (F5) and open both tabs again."
   ],
   "values": [
    [
-    "Code",
+    "Definition form > Code",
     "QAB1_CAP_Q_301"
    ],
    [
-    "Name",
+    "Definition form > Name",
     "QA-B1 Quarterly Capital Return 301"
    ],
    [
-    "Frequency",
+    "Definition form > Frequency",
     "Quarterly"
    ],
    [
-    "Filing basis",
+    "Definition form > Filing basis",
     "SOLO"
    ],
    [
-    "Due days after period end",
+    "Definition form > Due days after period end",
     "30"
    ],
    [
-    "Effective from",
-    "2027-01-01"
+    "Definition form > Effective from",
+    "2026-12-01"
    ],
    [
-    "Requires declaration",
+    "Definition form > Requires declaration",
     "on"
    ],
    [
-    "Declaration text",
+    "Definition form > Declaration text",
     "I confirm that this return is complete and accurate."
    ],
    [
@@ -59,38 +60,54 @@
     "Credit Institution Quarterly Financial Return — published v2"
    ],
    [
-    "Return definition (rule)",
+    "Obligation rule > Return definition",
     "QAB1_CAP_Q_301 — QA-B1 Quarterly Capital Return 301"
    ],
    [
-    "Code (rule)",
+    "Obligation rule > Code",
     "QAB1_CAP_Q_301_RULE"
    ],
    [
-    "Name (rule)",
+    "Obligation rule > Name",
     "QA-B1 capital return applicability 301"
    ],
    [
-    "Regulator",
+    "Obligation rule > Regulator",
     "QA-B1 Regulator"
    ],
    [
-    "Sub-sector",
+    "Obligation rule > Sub-sector",
     "QA-B1 Sub-Sector"
    ],
    [
-    "Requires active licence",
+    "Obligation rule > Requires active licence",
     "on"
    ],
    [
-    "Active",
+    "Obligation rule > Active",
     "on"
+   ],
+   [
+    "Assigned form > Sequence",
+    "1"
+   ],
+   [
+    "Assigned form > Required",
+    "on"
+   ],
+   [
+    "Obligation rule > Effective from",
+    "2026-12-01"
+   ],
+   [
+    "Obligation rule > Priority (lower wins on conflict)",
+    "100"
    ]
   ],
   "files": [],
   "expect": [
    "Message 'Return definition saved', then 'Form assignment saved', then 'Definition activated', then 'Obligation rule saved'.",
-   "The definition row shows Quarterly, Due days 30, Declaration Required, Status ACTIVE; the assigned form shows 'published v2'.",
+   "The definition row shows Quarterly, Due days 30, Declaration Required and ACTIVE. Assigned forms lists Credit Institution Quarterly Financial Return; the drawer explains that the exact published form version is pinned when a period is opened.",
    "The rule test shows 'Matches' for Soufriere Credit Services Ltd with an example period end and example due date 30 days later.",
    "Everything is still there after the reload."
   ],
@@ -113,24 +130,70 @@
    "returns_officer@mishainfotech.com"
   ],
   "before": [
-   "T09-01-A done (definition QAB1_CAP_Q_301 exists)."
+   "Definition QAB1_CAP_Q_301 and rule QAB1_CAP_Q_301_RULE created in T09-01-A; find their codes on Return Definitions and Obligation Rules at /admin/regulatory-data-model/reporting."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "1. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting), tab 'Return Definitions', click 'New return definition', leave Code and Name empty and click 'Save definition'.",
-   "2. Type Code QAB1_CAP_Q_301 (already used) and Name 'QA-B1 Quarterly Capital Return 302' and click 'Save definition'.",
-   "3. Click 'Cancel'. Click 'New return definition' again, type Code QAB1_CAP_Q_302, Name 'QA-B1 Quarterly Capital Return 302', save; then open its row menu and click 'Activate' without assigning any form.",
-   "4. Open its name, click 'Assign form' and click the save button without choosing a form.",
-   "5. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Open the same page address."
+   "1. Open the app's own sign-in page (/login) and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Administration > Configuration > Regulatory Data Model > Reporting & Metrics (/admin/regulatory-data-model/reporting).",
+   "3. On 'Return Definitions' click 'New return definition'.",
+   "4. Leave Code and Name empty and click 'Save definition'.",
+   "5. Enter Code QAB1_CAP_Q_301 and Name QA-B1 Quarterly Capital Return 302; keep the other listed definition values.",
+   "6. Click 'Save definition'.",
+   "7. Click 'Cancel'.",
+   "8. Click 'New return definition'.",
+   "9. Enter Code QAB1_CAP_Q_302, Name QA-B1 Quarterly Capital Return 302 and the listed definition values.",
+   "10. Click 'Save definition'.",
+   "11. On QAB1_CAP_Q_302 open the three-dot menu and click 'Activate' before assigning any form.",
+   "12. Open the definition name.",
+   "13. Click 'Assign form'.",
+   "14. Leave 'Form definition' empty and click 'Save'.",
+   "15. Click 'Cancel'.",
+   "16. Sign out.",
+   "17. Open the app's own sign-in page (/login) and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "18. Go to Administration > Configuration > Regulatory Data Model > Reporting & Metrics (/admin/regulatory-data-model/reporting).",
+   "19. Check that 'New return definition', 'Edit' and 'Activate' cannot be used.",
+   "20. Sign out.",
+   "21. Open the app's own sign-in page (/login) and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "22. Go to Administration > Configuration > Regulatory Data Model > Reporting & Metrics (/admin/regulatory-data-model/reporting).",
+   "23. Open QAB1_CAP_Q_302's three-dot menu and click 'Retire…'.",
+   "24. Click 'Retire permanently'."
   ],
   "values": [
    [
     "Code",
-    "(empty), then QAB1_CAP_Q_301, then QAB1_CAP_Q_302"
+    "(leave empty), then QAB1_CAP_Q_301, then QAB1_CAP_Q_302"
    ],
    [
     "Name",
-    "(empty), then QA-B1 Quarterly Capital Return 302"
+    "(leave empty), then QA-B1 Quarterly Capital Return 302"
+   ],
+   [
+    "Frequency",
+    "Quarterly"
+   ],
+   [
+    "Filing basis",
+    "SOLO"
+   ],
+   [
+    "Due days after period end",
+    "30"
+   ],
+   [
+    "Effective from",
+    "2026-12-01"
+   ],
+   [
+    "Requires declaration",
+    "on"
+   ],
+   [
+    "Declaration text",
+    "I confirm that this return is complete and accurate."
+   ],
+   [
+    "Form definition",
+    "(leave empty)"
    ]
   ],
   "files": [],
@@ -146,7 +209,7 @@
    "The Returns Officer can create or change a definition."
   ],
   "after": [
-   "As Returns Supervisor open QAB1_CAP_Q_302's row menu and click 'Retire…' and confirm."
+   "Keep QAB1_CAP_Q_301 for T09-01-C; QAB1_CAP_Q_302 is retired."
   ]
  },
  {
@@ -158,19 +221,28 @@
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T09-01-A done."
+   "Definition QAB1_CAP_Q_301 and rule QAB1_CAP_Q_301_RULE created in T09-01-A; find their codes on Return Definitions and Obligation Rules at /admin/regulatory-data-model/reporting."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "1. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting) and check QAB1_CAP_Q_301 and its rule.",
-   "2. Open the Credit Institution Quarterly Financial Return definition (CI_FIN_Q) name and note the assigned form.",
-   "3. Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the same page address and look at both tabs.",
-   "4. Sign out. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Clean up: on the 'Obligation Rules' tab click the code QAB1_CAP_Q_301_RULE, switch 'Active' off and save; on 'Return Definitions' open the QAB1_CAP_Q_301 row menu, click 'Retire…' and confirm."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting) and check QAB1_CAP_Q_301 and its rule.",
+   "3. Open the Credit Institution Quarterly Financial Return definition (CI_FIN_Q) name and note the assigned form.",
+   "4. Sign out.",
+   "5. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "6. Go to Administration > Configuration > Regulatory Data Model > Reporting & Metrics (/admin/regulatory-data-model/reporting) and look at both tabs.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "9. Clean up: on the 'Obligation Rules' tab click the code QAB1_CAP_Q_301_RULE, switch 'Active' off and save; on 'Return Definitions' open the QAB1_CAP_Q_301 row menu, click 'Retire…' and click 'Retire permanently'."
   ],
-  "values": [],
+  "values": [
+   [
+    "Obligation rule > Active",
+    "off"
+   ]
+  ],
   "files": [],
   "expect": [
-   "The definition, assigned form 'published v2' and the rule read the same as when saved.",
+   "QAB1_CAP_Q_301, its assigned Credit Institution Quarterly Financial Return definition and rule QAB1_CAP_Q_301_RULE retain the saved settings; the published version is pinned at filing open, not by form assignment.",
    "CI_FIN_Q still shows its form 'Credit Institution Quarterly Financial Return'.",
    "Read Only sees the lists but no 'New return definition', 'Edit', 'Activate' or 'Retire…' actions (or is refused the page).",
    "After clean-up the rule shows Inactive and the definition shows RETIRED, with messages 'Obligation rule saved' and 'Return definition retired'."
@@ -193,14 +265,19 @@
    "Active rules CI_FIN_Q_CREDIT, CI_LEND_M_CREDIT and CI_LIQ_M_CREDIT on the Obligation Rules tab."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "1. Open Returns & Data > Reporting Obligations.",
-   "2. In 'Search regulated entities by name or identifier…' type Soufriere Credit and choose Soufriere Credit Services Ltd.",
-   "3. Click 'Re-derive obligations'.",
-   "4. In the Credit Institution Monthly Lending Return row click 'View', then 'Generate'.",
-   "5. Click 'View' on the quarterly and the liquidity rows."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Returns & Data > Reporting Obligations (/returns/obligations).",
+   "3. In 'Search regulated entities by name or identifier…' type Soufriere Credit and choose Soufriere Credit Services Ltd.",
+   "4. Click 'Re-derive obligations'.",
+   "5. In the Credit Institution Monthly Lending Return row click 'View', then 'Generate'.",
+   "6. Click 'View' on the quarterly and the liquidity rows."
   ],
-  "values": [],
+  "values": [
+   [
+    "Search regulated entities by name or identifier…",
+    "Soufriere Credit"
+   ]
+  ],
   "files": [],
   "expect": [
    "Step 3 message starts 'No obligations changed:' (they already exist) or 'Obligations updated: ...'.",
@@ -227,11 +304,21 @@
    "T09-02-A done; note the number of obligations and periods for Soufriere."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address /returns/obligations.",
-   "2. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Open Returns & Data > Reporting Obligations and choose Soufriere Credit Services Ltd.",
-   "3. Sign out. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same page, choose Soufriere, click 'Re-derive obligations' twice and 'Generate' twice on the lending row."
+   "1. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Type the page address /returns/obligations.",
+   "3. Sign out.",
+   "4. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "5. Open Returns & Data > Reporting Obligations (/returns/obligations) and choose Soufriere Credit Services Ltd.",
+   "6. Sign out.",
+   "7. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "8. Open the same page, choose Soufriere, click 'Re-derive obligations' twice and 'Generate' twice on the lending row."
   ],
-  "values": [],
+  "values": [
+   [
+    "Search regulated entities by name or identifier…",
+    "Soufriere Credit"
+   ]
+  ],
   "files": [],
   "expect": [
    "Step 1: the institution user is refused (Access Denied or sent away); no obligations shown.",
@@ -253,14 +340,21 @@
    "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T09-02-A done."
+   "Soufriere Credit Services Ltd obligations generated in T09-02-A at Reporting Obligations (/returns/obligations): CI_FIN_Q, CI_LEND_M and CI_LIQ_M. Record each row's period count before continuing."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Returns & Data > Reporting Obligations, choose Soufriere, click 'View' on each row and note period, due date and status.",
-   "2. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "3. Open My Work > My Returns, tab 'Obligations Calendar'. Reload the page."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Returns & Data > Reporting Obligations (/returns/obligations), choose Soufriere, click 'View' on each row and note period, due date and status.",
+   "3. Sign out.",
+   "4. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "5. Open My Work > My Returns (/entity/returns), tab 'Obligations Calendar'. Reload the page."
   ],
-  "values": [],
+  "values": [
+   [
+    "Search regulated entities by name or identifier…",
+    "Soufriere Credit"
+   ]
+  ],
   "files": [],
   "expect": [
    "The calendar lists the same returns, periods and due dates as the regulator page (for example lending 2026-11 due 2027-01-05, quarterly 2026-Q4 due 2027-01-30).",
@@ -285,14 +379,16 @@
    "Read the form fields first: Name of preparer, Total assets, Total liabilities, Total equity, Gross loans and advances, Non-performing loans."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "1. Open My Work > My Returns, tab 'Obligations Calendar', row Credit Institution Monthly Lending Return 2026-11, click 'Continue' (or 'Open').",
-   "2. Fill the form with the first set of values (out of balance) and save the form.",
-   "3. Click 'Validate'.",
-   "4. Change Total equity to 2000000 and save. Click 'Validate' again.",
-   "5. Click 'Review & submit', tick the declaration and submit.",
-   "6. Reload the page.",
-   "7. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Open Returns & Data > Filing Queue and find FIL-2026-000002-7e42."
+   "1. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Open My Work > My Returns (/entity/returns), tab 'Obligations Calendar', row Credit Institution Monthly Lending Return 2026-11, click 'Continue' (or 'Open').",
+   "3. Fill the form with the first set of values (out of balance) and save the form.",
+   "4. Click 'Validate'.",
+   "5. Change Total equity to 2000000 and save. Click 'Validate' again.",
+   "6. Click 'Review & submit', tick the declaration and submit.",
+   "7. Reload the page.",
+   "8. Sign out.",
+   "9. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "10. Open Returns & Data > Filing Queue (/returns/queue) and find FIL-2026-000002-7e42."
   ],
   "values": [
    [
@@ -348,12 +444,15 @@
    "A draft or editable return for Soufriere (for example lending 2026-12 after clicking 'Open' in the calendar)."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "1. Open My Work > My Returns, tab 'Obligations Calendar', lending 2026-12, click 'Open'.",
-   "2. Leave Total assets empty and try to save/complete the form.",
-   "3. Fill all fields in balance (values) and click 'Review & submit'; submit without ticking the declaration.",
-   "4. Open FIL-2026-000002-7e42 (already submitted in T09-03-A) and look for edit fields or a submit button.",
-   "5. Copy the page address of the 2026-12 filing. Sign out. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Paste the address."
+   "1. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Open My Work > My Returns (/entity/returns), tab 'Obligations Calendar', lending 2026-12, click 'Open'.",
+   "3. Leave Total assets empty and try to save/complete the form.",
+   "4. Fill all fields in balance (values) and click 'Review & submit'; submit without ticking the declaration.",
+   "5. Open FIL-2026-000002-7e42 (already submitted in T09-03-A) and look for edit fields or a submit button.",
+   "6. Copy the page address of the 2026-12 filing.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "9. Paste the address."
   ],
   "values": [
    [
@@ -405,12 +504,15 @@
    "returns_officer@mishainfotech.com"
   ],
   "before": [
-   "T09-03-A done."
+   "FIL-2026-000002-7e42, Soufriere monthly lending 2026-11, submitted in T09-03-A; visible in My Returns (/entity/returns) and Filing Queue (/returns/queue)."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open FIL-2026-000002-7e42 from My Work > My Returns; note figures, version and declaration.",
-   "2. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Open Returns & Data > Filing Queue, open FIL-2026-000002-7e42 and reload.",
-   "3. Open FIL-2026-000001-e478 (Soufriere Credit Services Ltd, Credit Institution Quarterly Financial Return, 2026-Q4, Accepted, version 4) in the Filing Queue and look at its version history."
+   "1. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Open FIL-2026-000002-7e42 from My Work > My Returns (/entity/returns); note figures, version and declaration.",
+   "3. Sign out.",
+   "4. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "5. Open Returns & Data > Filing Queue (/returns/queue), open FIL-2026-000002-7e42 and reload.",
+   "6. Open FIL-2026-000001-e478 (Soufriere Credit Services Ltd, Credit Institution Quarterly Financial Return, 2026-Q4, Accepted, version 4) in the Filing Queue and look at its version history."
   ],
   "values": [],
   "files": [],
@@ -422,7 +524,8 @@
    "Figures differ between institution and staff.",
    "History lost."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: inspect saved records and action availability only."
  },
  {
   "id": "T09-04-A",
@@ -437,25 +540,53 @@
    "A submitted Soufriere filing in review (FIL-2026-000002-7e42 from T09-03-A)."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Open Returns & Data > Filing Queue, open FIL-2026-000002-7e42.",
-   "2. Raise a query (request to the institution) with the text in 'values' (button name to confirm).",
-   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the filing, type the reply in 'Respond to this request…' and click 'Submit response'.",
-   "4. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Request a correction with the reason in 'values' (button name to confirm).",
-   "5. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the filing (badge 'Correction requested'), change Non-performing loans to 352500, validate, declare and submit.",
-   "6. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Approve level 1 with a remark. Sign out. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Accept the filing at level 2 with a remark."
+   "1. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Returns & Data > Filing Queue (/returns/queue), open FIL-2026-000002-7e42.",
+   "3. Open 'Lifecycle', click 'Raise information request', enter 'Information required' and click 'Issue request'.",
+   "4. Sign out.",
+   "5. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "6. Open the filing, type the reply in 'Respond to this request…' and click 'Submit response'.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "9. Enter the correction text in 'Reviewer rationale' and select the correction action in the current-step panel (name to confirm).",
+   "10. Sign out.",
+   "11. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "12. Open the filing (badge 'Correction requested'), change Non-performing loans to 352500, validate, declare and submit.",
+   "13. Sign out.",
+   "14. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "15. Open Returns & Data > Filing Queue (/returns/queue) and FIL-2026-000002-7e42. Enter the officer approval text in 'Reviewer rationale' and choose the level-1 approval action (name to confirm).",
+   "16. Sign out.",
+   "17. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "18. Open Returns & Data > Filing Queue (/returns/queue) and FIL-2026-000002-7e42. Enter the supervisor acceptance text in 'Reviewer rationale' and choose the final acceptance action (name to confirm)."
   ],
   "values": [
    [
-    "Query text",
+    "Information required",
     "Please confirm the non-performing loans figure for November 2026."
    ],
    [
-    "Response",
-    "The figure of 352,000 was confirmed against the loan listing of 30 November 2026."
+    "Respond to this request…",
+    "The figure of 352,000 was confirmed against the loan listing of 2026-11-30."
    ],
    [
-    "Correction reason",
-    "Non-performing loans must include account LN-1187 reclassified on 28 November 2026."
+    "Reviewer rationale > correction",
+    "Non-performing loans must include account LN-1187 reclassified on 2026-11-28."
+   ],
+   [
+    "Non-performing loans",
+    "352500"
+   ],
+   [
+    "Reviewer rationale > officer approval",
+    "Updated loan classification checked against the arrears listing; recommend acceptance."
+   ],
+   [
+    "Reviewer rationale > supervisor acceptance",
+    "Independent review agrees with the corrected loan classification and officer recommendation."
+   ],
+   [
+    "Declaration",
+    "checked"
    ]
   ],
   "files": [],
@@ -481,25 +612,34 @@
    "qa-e3-primary@qa.olras.invalid"
   ],
   "before": [
-   "A Soufriere filing in review with an open query (repeat step 2 of T09-04-A if needed)."
+   "Run before the institution answers the request in T09-04-A: FIL-2026-000002-7e42 in review, request 'Please confirm the non-performing loans figure for November 2026.' shown open under Lifecycle at /returns/queue. Record its full page address."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the filing and look for approve or accept buttons.",
-   "2. Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the filing from Returns & Data > Filing Queue and look for review buttons.",
-   "3. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Try to approve while the query is still open; then try to request a correction with an empty reason.",
-   "4. Copy the filing address. Sign out. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Paste it."
+   "1. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Open the filing and look for approve or accept buttons.",
+   "3. Sign out.",
+   "4. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "5. Open the filing from Returns & Data > Filing Queue (/returns/queue) and look for review buttons.",
+   "6. Sign out.",
+   "7. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "8. Try to approve while the query is still open; then try to request a correction with an empty reason.",
+   "9. Copy the filing address.",
+   "10. Sign out.",
+   "11. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "12. Paste it."
   ],
   "values": [],
   "files": [],
   "expect": [
    "Institution and Read Only have no review buttons.",
-   "Approval while a query is open is refused; an empty reason is refused (button disabled or message).",
+   "With the information request open the approval action cannot advance the filing; the current-step blockers remain visible. With 'Reviewer rationale' empty the correction action remains unavailable; no new version appears. Record the displayed blocker text.",
    "QA-E3 Registration Applicant Limited: 'Filing not found or not visible to you.'"
   ],
   "not_ok": [
    "Any refused action changes the filing."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Negative action checks; leave Reviewer rationale empty deliberately."
  },
  {
   "id": "T09-04-C",
@@ -509,12 +649,13 @@
    "returns_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T09-04-A done."
+   "FIL-2026-000002-7e42, Soufriere monthly lending 2026-11, accepted after correction in T09-04-A; find it in Filing Queue (/returns/queue), Versions tab."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Returns & Data > Filing Queue, open the corrected filing and reload.",
-   "2. Open the version history and compare the earlier and newest versions.",
-   "3. Open FIL-2026-000001-e478 (Soufriere Credit Services Ltd, Credit Institution Quarterly Financial Return, 2026-Q4, Accepted, version 4) and compare versions 2 and 3."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Returns & Data > Filing Queue (/returns/queue), open the corrected filing and reload.",
+   "3. Open the version history and compare the earlier and newest versions.",
+   "4. Open FIL-2026-000001-e478 (Soufriere Credit Services Ltd, Credit Institution Quarterly Financial Return, 2026-Q4, Accepted, version 4) and compare versions 2 and 3."
   ],
   "values": [],
   "files": [],
@@ -526,7 +667,8 @@
   "not_ok": [
    "An earlier version was changed."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: inspect saved records and action availability only."
  },
  {
   "id": "T09-05-A",
@@ -539,9 +681,10 @@
    "Soufriere has overdue periods: lending 2026-10 (due 2026-11-22) and liquidity 2026-11 (due 2026-12-21)."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Returns & Data > Reporting Calendar and find Soufriere Credit Services Ltd.",
-   "2. Open Administration > Configuration > Returns & Prudential > Returns Notification Log (page address /admin/returns/notifications/log) and filter on Soufriere.",
-   "3. Open Supervision > Prudential > Early Warnings and look for Soufriere."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Returns & Data > Reporting Calendar (/returns/calendar) and find Soufriere Credit Services Ltd.",
+   "3. Open Administration > Configuration > Returns & Prudential > Returns Notification Log (page address /admin/returns/notifications/log) and filter on Soufriere.",
+   "4. Open Supervision > Prudential > Early Warnings and look for Soufriere."
   ],
   "values": [],
   "files": [],
@@ -555,7 +698,8 @@
   ],
   "after": [
    "The nightly check runs on its own; do not try to start it by hand."
-  ]
+  ],
+  "no_values_reason": "No form entries: inspect saved records and action availability only."
  },
  {
   "id": "T09-05-B",
@@ -569,8 +713,13 @@
    "None."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address /admin/returns/notifications/log.",
-   "2. Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the same address and look for any run or create button."
+   "1. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Type the page address /admin/returns/notifications/log.",
+   "3. Sign out.",
+   "4. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "5. Open the same address and look for any run or create button.",
+   "6. Check the log toolbar for any action that creates a notice or starts the overdue check.",
+   "7. Reload and confirm no notice was added by opening the page."
   ],
   "values": [],
   "files": [],
@@ -581,7 +730,8 @@
   "not_ok": [
    "Anyone can create or trigger overdue notices."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: inspect saved records and action availability only."
  },
  {
   "id": "T09-05-C",
@@ -592,11 +742,15 @@
    "returns_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T09-05-A done."
+   "Soufriere lending 2026-10 due 2026-11-22 and liquidity 2026-11 due 2026-12-21; overdue rows and notices checked in T09-05-A at /returns/calendar and /admin/returns/notifications/log."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open My Work > My Returns; note the 'Overdue' count and the rows marked Overdue.",
-   "2. Sign out. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Compare with Returns & Data > Reporting Calendar and the notification log; reload."
+   "1. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Open My Work > My Returns (/entity/returns); note the 'Overdue' count and the rows marked Overdue.",
+   "3. Sign out.",
+   "4. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "5. Compare with Returns & Data > Reporting Calendar (/returns/calendar) and the notification log; reload.",
+   "6. Compare lending 2026-10 and liquidity 2026-11 period labels, due dates and notice counts with the values noted before signing out."
   ],
   "values": [],
   "files": [],
@@ -606,7 +760,8 @@
   "not_ok": [
    "Counts differ."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: inspect saved records and action availability only."
  },
  {
   "id": "T09-06-A",
@@ -614,35 +769,90 @@
   "run": "RUN",
   "login": [
    "qa-m04-primary@qa.olras.invalid",
-   "returns_officer@mishainfotech.com",
-   "returns_supervisor@mishainfotech.com"
+   "returns_supervisor@mishainfotech.com",
+   "returns_officer@mishainfotech.com"
   ],
   "before": [
    "Liquidity 2026-12 (due 2027-01-21) is open for Soufriere.",
    "FIL-2026-000001-e478 (Soufriere Credit Services Ltd, Credit Institution Quarterly Financial Return, 2026-Q4, Accepted, version 4) is accepted."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open My Work > My Returns, open the liquidity return 2026-12 and request an extension (button name to confirm) to 2027-02-05 with the reason in 'values'.",
-   "2. Open FIL-2026-000001-e478 and request an amendment (button name to confirm) with the reason in 'values'.",
-   "3. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Open each request from Returns & Data > Filing Queue and recommend; sign out. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Grant the extension and approve the amendment.",
-   "4. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open FIL-2026-000001-e478, change Non-performing loans to 352000 (no change) or the amended figure 351500, validate, declare and submit; staff accept at both levels."
+   "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Go to My Work > My Returns (/entity/returns).",
+   "3. On 'Obligations Calendar' open Soufriere liquidity 2026-12.",
+   "4. Open the filing's lifecycle area and click 'Request extension'.",
+   "5. Enter 'Requested due date' and 'Reason' from the extension values.",
+   "6. Click 'Submit request'.",
+   "7. Open FIL-2026-000001-e478 from My Returns.",
+   "8. Click 'Request amendment'.",
+   "9. Enter the amendment Reason and click 'Request amendment' in the confirmation window.",
+   "10. Pause here to run T09-06-B's duplicate-amendment check while this request is pending.",
+   "11. Sign out.",
+   "12. Open the app's own sign-in page (/login) and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "13. Go to Returns & Data > Filing Queue (/returns/queue).",
+   "14. Open the Soufriere liquidity 2026-12 filing and its 'Lifecycle' tab.",
+   "15. Click 'Grant' beside the pending extension.",
+   "16. Enter the extension decision Reason and click 'Grant extension'.",
+   "17. Open FIL-2026-000001-e478 and its 'Lifecycle' tab.",
+   "18. Click 'Approve amendment'.",
+   "19. Enter the amendment decision Reason and click 'Approve amendment' in the confirmation window.",
+   "20. Sign out.",
+   "21. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "22. Go to My Work > My Returns (/entity/returns).",
+   "23. Open FIL-2026-000001-e478's new working version.",
+   "24. Change 'Non-performing loans' to 351500; keep the other copied form answers.",
+   "25. Save the form.",
+   "26. Click 'Validate'.",
+   "27. Click 'Review & submit'.",
+   "28. Tick the declaration.",
+   "29. Submit the filing.",
+   "30. Sign out.",
+   "31. Open the app's own sign-in page (/login) and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "32. Go to Returns & Data > Filing Queue (/returns/queue).",
+   "33. Open FIL-2026-000001-e478 and enter the officer approval text in 'Reviewer rationale'.",
+   "34. Choose the level-1 approval action in the current-step panel (name to confirm).",
+   "35. Sign out.",
+   "36. Open the app's own sign-in page (/login) and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "37. Go to Returns & Data > Filing Queue (/returns/queue).",
+   "38. Open FIL-2026-000001-e478 and enter the supervisor acceptance text in 'Reviewer rationale'.",
+   "39. Choose the final acceptance action in the current-step panel (name to confirm)."
   ],
   "values": [
    [
-    "New deadline",
+    "Extension > Requested due date",
     "2027-02-05"
    ],
    [
-    "Extension reason",
-    "Year-end audit fieldwork runs until 31 January 2027 and the liquidity figures depend on it."
+    "Extension > Reason",
+    "Year-end audit fieldwork runs until 2027-01-31 and the liquidity figures depend on it."
    ],
    [
-    "Amendment reason",
-    "Non-performing loans revised after the year-end arrears review of 24 December 2026."
+    "Amendment > Reason",
+    "Non-performing loans revised after the year-end arrears review of 2026-12-24."
+   ],
+   [
+    "Grant extension > Reason",
+    "Audit timetable supports the requested liquidity filing extension to 2027-02-05."
+   ],
+   [
+    "Approve amendment > Reason",
+    "Arrears review justifies a new version while retaining the accepted original."
    ],
    [
     "Non-performing loans",
     "351500"
+   ],
+   [
+    "Reviewer rationale > officer approval",
+    "Revised arrears figure agrees with the signed review; recommend acceptance."
+   ],
+   [
+    "Reviewer rationale > supervisor acceptance",
+    "Independent check agrees with the amended figure and preserved original version."
+   ],
+   [
+    "Declaration",
+    "checked"
    ]
   ],
   "files": [],
@@ -664,20 +874,47 @@
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T09-06-A done."
+   "Run the duplicate check at the pause in T09-06-A: FIL-2026-000001-e478 has a pending amendment shown under Lifecycle at /returns/queue. Soufriere lending 2026-12 remains Draft with deadline 2027-01-22 in /entity/returns."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Request another extension on lending 2026-12 with reason 'Late' (too short).",
-   "2. Request one with a new deadline 2027-01-10 (before the current 2027-01-22).",
-   "3. Request an amendment on the draft lending return 2026-12 (not finished).",
-   "4. Request a second amendment on FIL-2026-000001-e478 while one is open.",
-   "5. Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open a pending request and look for decision buttons."
+   "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "2. Go to My Work > My Returns (/entity/returns).",
+   "3. Open Soufriere lending 2026-12 and click 'Request extension'.",
+   "4. Enter Requested due date 2027-02-05 and Reason Late.",
+   "5. Click 'Submit request'.",
+   "6. Change Requested due date to 2027-01-10 and Reason to the full reason below.",
+   "7. Click 'Submit request' and record the refusal without a saved extension.",
+   "8. Click 'Cancel'.",
+   "9. Click 'Request amendment' on the same unfinished lending filing.",
+   "10. Enter the amendment Reason and click 'Request amendment' in its confirmation window.",
+   "11. Open FIL-2026-000001-e478, which still has the pending amendment.",
+   "12. Click 'Request amendment' and submit the amendment Reason again.",
+   "13. Sign out.",
+   "14. Open the app's own sign-in page (/login) and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "15. Go to Returns & Data > Filing Queue (/returns/queue).",
+   "16. Open FIL-2026-000001-e478 and 'Lifecycle'.",
+   "17. Check that 'Approve amendment' and 'Refuse amendment' cannot be used."
   ],
-  "values": [],
+  "values": [
+   [
+    "Extension > Requested due date",
+    "2027-02-05, then 2027-01-10"
+   ],
+   [
+    "Extension > Reason",
+    "Late, then The audit timetable requires more time for the lending reconciliation."
+   ],
+   [
+    "Amendment > Reason",
+    "Please revise the arrears figure after the signed portfolio review."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Each request is refused with a plain message; nothing is created.",
-   "Read Only has no decision buttons."
+   "Short reason: 'Provide the requested date and a reason of at least 10 characters.'; extension window stays open.",
+   "A date before the current deadline creates no extension; copy the displayed refusal (message name to confirm).",
+   "An unfinished filing cannot create an amendment, and the second request creates no additional pending amendment; record the displayed refusals (message names to confirm).",
+   "Read Only has no usable amendment decision actions; original deadline and accepted version remain unchanged."
   ],
   "not_ok": [
    "Any invalid request saved."
@@ -692,10 +929,16 @@
    "returns_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T09-06-A done."
+   "Soufriere liquidity 2026-12 extension to 2027-02-05 and FIL-2026-000001-e478 accepted amendment v5 from T09-06-A; see Lifecycle and Versions at Filing Queue (/returns/queue)."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Returns & Data > Reporting Obligations, Soufriere, liquidity row 'View'; then open FIL-2026-000001-e478 in Returns & Data > Filing Queue and reload."
+   "1. Open the app's own sign-in page (/login) and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Go to Returns & Data > Filing Queue (/returns/queue).",
+   "3. Open the Soufriere liquidity 2026-12 filing.",
+   "4. Open 'Lifecycle' and compare 'Original due date' 2027-01-21 with 'Effective deadline' 2027-02-05.",
+   "5. Open FIL-2026-000001-e478 from Filing Queue.",
+   "6. Reload and open 'Versions'.",
+   "7. Compare v4 and v5 in 'Compare'."
   ],
   "values": [],
   "files": [],
@@ -706,7 +949,8 @@
   "not_ok": [
    "History changed."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: inspect saved records and action availability only."
  },
  {
   "id": "T09-07-A",
@@ -719,10 +963,11 @@
    "FIL-2026-000001-e478 (Soufriere Credit Services Ltd, Credit Institution Quarterly Financial Return, 2026-Q4, Accepted, version 4) accepted."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting), tab 'Regulatory Metrics'.",
-   "2. Click the code NON_PERFORMING_LOANS and look at 'Collected from return form'.",
-   "3. Click NPL_RATIO and read the formula.",
-   "4. Open Supervision > Prudential > Supervised Entities, open Soufriere Credit Services Ltd and look at the reported figures for 2026-Q4."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting), tab 'Regulatory Metrics'.",
+   "3. Click the code NON_PERFORMING_LOANS and look at 'Collected from return form'.",
+   "4. Click NPL_RATIO and read the formula.",
+   "5. Open Supervision > Prudential > Supervised Entities, open Soufriere Credit Services Ltd and look at the reported figures for 2026-Q4."
   ],
   "values": [],
   "files": [],
@@ -732,9 +977,11 @@
    "Soufriere 2026-Q4 shows loans 8,550,000, NPL 352,000 and ratio about 4.117% (or the amended figure from T09-06-A)."
   ],
   "not_ok": [
-   "A metric has a typed value, or the ratio does not match the return."
+   "The displayed metric has no source filing or uses values different from that filing's accepted version.",
+   "The NPL ratio differs from Non-performing loans divided by Gross loans and advances, multiplied by 100."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: inspect saved records and action availability only."
  },
  {
   "id": "T09-07-B",
@@ -748,12 +995,41 @@
    "None."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting), tab 'Regulatory Metrics', click NPL_RATIO and try 'Link field' with Return form 'Credit Institution Quarterly Financial Return' and Number field 'Total assets'.",
-   "2. Click 'New metric', tick 'Calculated metric' and save with no formula.",
-   "3. Click TOTAL_EQUITY and try to link 'Total assets' (already linked to TOTAL_ASSETS on the same form).",
-   "4. Sign out. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately. Open the same address."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Administration > Configuration > Regulatory Data Model > Reporting & Metrics (page address /admin/regulatory-data-model/reporting), tab 'Regulatory Metrics', click NPL_RATIO and try 'Link field' with Return form 'Credit Institution Quarterly Financial Return' and Number field 'Total assets'.",
+   "3. Click 'New metric', enter Code QAB1_RATIO_303 and Name QA-B1 Capital Coverage Ratio 303, tick 'Calculated metric', leave 'Formula *' empty and click 'Save metric'.",
+   "4. Click 'Cancel' on the unsaved metric window.",
+   "5. Click TOTAL_EQUITY and try to link 'Total assets' (already linked to TOTAL_ASSETS on the same form).",
+   "6. Sign out.",
+   "7. Open the app's own sign-in page and sign in as returns_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "8. Open the same address."
   ],
-  "values": [],
+  "values": [
+   [
+    "Link field > Return form",
+    "Credit Institution Quarterly Financial Return"
+   ],
+   [
+    "Link field > Number field",
+    "Total assets"
+   ],
+   [
+    "New metric > Code",
+    "QAB1_RATIO_303"
+   ],
+   [
+    "New metric > Name",
+    "QA-B1 Capital Coverage Ratio 303"
+   ],
+   [
+    "New metric > Calculated metric",
+    "on"
+   ],
+   [
+    "New metric > Formula *",
+    "(leave empty)"
+   ]
+  ],
   "files": [],
   "expect": [
    "Step 1 and 3: 'Link refused' with a reason.",
@@ -774,11 +1050,15 @@
    "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T09-07-A done."
+   "FIL-2026-000001-e478, Soufriere quarterly financial 2026-Q4, accepted v4 (or v5 after T09-06-A); metrics checked in T09-07-A at Filing Queue (/returns/queue), Metrics tab."
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Soufriere's prudential profile, 2026-Q4 figures; open the source link to the filing.",
-   "2. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open FIL-2026-000001-e478 and compare the figures."
+   "1. Open the app's own sign-in page and sign in as returns_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Soufriere's prudential profile, 2026-Q4 figures; open the source link to the filing.",
+   "3. Sign out.",
+   "4. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "5. Open FIL-2026-000001-e478 and compare the figures.",
+   "6. Compare Gross loans and advances 8550000 and Non-performing loans 352000 for accepted v4, or 351500 if v5 was accepted in T09-06-A."
   ],
   "values": [],
   "files": [],
@@ -788,6 +1068,7 @@
   "not_ok": [
    "Values point to a superseded version."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "No form entries: inspect saved records and action availability only."
  }
 ]
