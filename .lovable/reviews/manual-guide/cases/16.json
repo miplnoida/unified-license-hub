@@ -1,0 +1,690 @@
+[
+ {
+  "id": "T16-01-A",
+  "title": "Capture inbound correspondence, classify and assign it",
+  "run": "RUN",
+  "login": [
+   "correspondence_officer@mishainfotech.com"
+  ],
+  "before": [
+   "Soufriere Credit Services Ltd (QA-B1 test institution, licence LIC-2026-000175; Primary User Mr. Jerome Alcide, qa-m04-primary@qa.olras.invalid) exists and is Active (Licensing > Licence Holders > Soufriere Credit Services Ltd)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > Inbox (page address /correspondence/inbox).",
+   "Click Capture correspondence.",
+   "Fill every field listed under values in the 'Capture incoming correspondence' window, then click Capture & auto-route.",
+   "Write down the thread reference shown under the subject (format COR-2026-000xxx).",
+   "Open the Classify tab, set Priority to High, click Save classification.",
+   "Open the Assign tab, choose Officer 'Certification - Correspondence Officer', click Save assignment.",
+   "In 'Post a message or internal note' type the internal note from values, tick 'Internal note (never visible to the entity)', click Send.",
+   "Reload the page (F5) and check the header, Classify tab, Assign tab and Audit trail tab."
+  ],
+  "values": [
+   [
+    "Thread type",
+    "General Correspondence"
+   ],
+   [
+    "Linked case type",
+    "Not linked"
+   ],
+   [
+    "Channel",
+    "Email"
+   ],
+   [
+    "Category",
+    "General"
+   ],
+   [
+    "Priority",
+    "Normal"
+   ],
+   [
+    "Sender name *",
+    "Jerome Alcide"
+   ],
+   [
+    "Sender organisation",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Sender email",
+    "qa-m04-primary@qa.olras.invalid"
+   ],
+   [
+    "Link to licensee (enables portal replies)",
+    "Soufriere Credit Services Ltd (type 'Soufriere' in Search entity… first)"
+   ],
+   [
+    "Subject *",
+    "QA-B1 Request for extension of Q4 return deadline 01"
+   ],
+   [
+    "Summary",
+    "Institution asks for 5 more working days for the Q4 2026 return."
+   ],
+   [
+    "Message content",
+    "Soufriere Credit Services Ltd requests an extension to 2027-01-22 for the Q4 2026 prudential return because the external auditor is on leave."
+   ],
+   [
+    "Tags (comma separated)",
+    "returns, extension"
+   ],
+   [
+    "Classify > Priority",
+    "High"
+   ],
+   [
+    "Assign > Officer",
+    "Certification - Correspondence Officer"
+   ],
+   [
+    "Internal note text",
+    "Checked the Q4 filing calendar; extension request is within policy."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Message 'Correspondence captured and routed' and the thread opens with a COR-2026- reference.",
+   "Audit trail lists THREAD_CREATED and 'Routed to …' by Routing Engine, then the classification and 'Assigned' entries with your name.",
+   "Message 'Classification saved', 'Assignment updated' and 'Internal note added'.",
+   "After reload: Priority high, 'Currently assigned' shows Certification - Correspondence Officer, the internal note carries the Internal badge."
+  ],
+  "not_ok": [
+   "No reference created, routing entry missing, or any change lost after reload."
+  ],
+  "after": [
+   "Keep the COR reference for T16-01-C and T16-06-A."
+  ]
+ },
+ {
+  "id": "T16-01-B",
+  "title": "Empty fields and unauthorised staff are refused on correspondence capture",
+  "run": "RUN",
+  "login": [
+   "correspondence_officer@mishainfotech.com",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > Inbox (page address /correspondence/inbox) and click Capture correspondence.",
+   "Leave Sender name * and Subject * empty and click Capture & auto-route.",
+   "Set Thread type to 'Supervisory Letter', type Sender name 'Marcia Joseph' and Subject 'QA-B1 Supervisory letter 01', leave Case reference empty, click Capture & auto-route.",
+   "Click Cancel (nothing is saved).",
+   "Click your name at the top right and click Logout. Next, licensing_officer@mishainfotech.com signs in: open the app's own sign-in page, sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately, then go to Correspondence & Cases > Inbox, or type the page address /correspondence/inbox."
+  ],
+  "values": [
+   [
+    "Sender name * (first try)",
+    "(leave empty)"
+   ],
+   [
+    "Subject * (first try)",
+    "(leave empty)"
+   ],
+   [
+    "Thread type (second try)",
+    "Supervisory Letter"
+   ],
+   [
+    "Sender name * (second try)",
+    "Marcia Joseph"
+   ],
+   [
+    "Subject * (second try)",
+    "QA-B1 Supervisory letter 01"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "First try: message 'Sender name and subject are required.' and the window stays open.",
+   "Second try: message 'This thread type must be linked to a case reference.'",
+   "Licensing Officer: Access Denied page or the menu entry is missing; no correspondence rows shown."
+  ],
+  "not_ok": [
+   "Any thread is created by these tries, or the Licensing Officer sees correspondence rows."
+  ],
+  "after": []
+ },
+ {
+  "id": "T16-01-C",
+  "title": "Captured thread reaches the institution and its reply comes back",
+  "run": "RUN",
+  "login": [
+   "correspondence_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Thread from T16-01-A captured and linked to Soufriere Credit Services Ltd; its COR reference is on the thread header."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > Inbox (page address /correspondence/inbox), search the COR reference from T16-01-A and click Open thread.",
+   "In 'Post a message or internal note' type the regulator message from values, leave the internal box unticked, click Send.",
+   "Click your name at the top right and click Logout. Next, qa-m04-primary@qa.olras.invalid signs in: open the app's own sign-in page, sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately, then go to My Work > My Correspondence (page address /entity/correspondence).",
+   "Find the same COR reference and click Open.",
+   "Check the internal note from T16-01-A is NOT shown.",
+   "In 'Write a reply to the regulator' type the reply from values and click Send.",
+   "Reload the page.",
+   "Click your name at the top right and click Logout. Next, correspondence_officer@mishainfotech.com signs in: open the app's own sign-in page, sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately, then go to Correspondence & Cases > Inbox (page address /correspondence/inbox); open the same thread."
+  ],
+  "values": [
+   [
+    "Regulator message",
+    "Please confirm the new date your auditor can sign the Q4 2026 return."
+   ],
+   [
+    "Institution reply",
+    "Our auditor can sign on 2027-01-20. We will file by 2027-01-22."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Officer: 'Message sent'. Institution: thread listed under My Correspondence with Waiting on and Last activity filled.",
+   "Institution sees the regulator message but not the internal note.",
+   "Institution: 'Message sent'; reply still shown after reload.",
+   "Officer sees the reply as an Inbound message; Delivery evidence card lists the dispatched message; queue row Waiting on changes after the reply."
+  ],
+  "not_ok": [
+   "Internal note visible to the institution, reply lost after reload, or reply not visible to the officer."
+  ],
+  "after": []
+ },
+ {
+  "id": "T16-02-A",
+  "title": "Information request to the institution, reply and close",
+  "run": "RUN",
+  "login": [
+   "correspondence_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Soufriere Credit Services Ltd (QA-B1 test institution, licence LIC-2026-000175; Primary User Mr. Jerome Alcide, qa-m04-primary@qa.olras.invalid)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > Inbox (page address /correspondence/inbox) and click Capture correspondence.",
+   "Fill the values and click Capture & auto-route; note the COR reference.",
+   "Click Await response (if the button is not shown to this account, write 'Await response not offered' in remarks and continue).",
+   "Type the staff-only note from values, tick 'Internal note (never visible to the entity)', click Send.",
+   "Click your name at the top right and click Logout. Next, qa-m04-primary@qa.olras.invalid signs in: open the app's own sign-in page, sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately, then go to My Work > My Correspondence (page address /entity/correspondence).",
+   "Open the thread; confirm the staff-only note is not shown.",
+   "Type the reply from values in 'Write a reply to the regulator', click Send.",
+   "Click your name at the top right and click Logout. Next, correspondence_officer@mishainfotech.com signs in: open the app's own sign-in page, sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately, then go to Correspondence & Cases > Inbox (page address /correspondence/inbox); open the same thread.",
+   "Click Close thread, type the closing note from values, click Close thread in the window.",
+   "Click your name at the top right and click Logout. Next, qa-m04-primary@qa.olras.invalid signs in: open the app's own sign-in page, sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately, then go to My Work > My Correspondence (page address /entity/correspondence); open the same thread."
+  ],
+  "values": [
+   [
+    "Thread type",
+    "General Correspondence"
+   ],
+   [
+    "Linked case type",
+    "Not linked"
+   ],
+   [
+    "Channel",
+    "Email"
+   ],
+   [
+    "Category",
+    "General"
+   ],
+   [
+    "Priority",
+    "Normal"
+   ],
+   [
+    "Sender name *",
+    "Certification - Correspondence Officer"
+   ],
+   [
+    "Link to licensee (enables portal replies)",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Subject *",
+    "QA-B1 Request for loan arrears listing 01"
+   ],
+   [
+    "Message content",
+    "Please send the loan arrears listing over 90 days as at 2026-12-31."
+   ],
+   [
+    "Staff-only note",
+    "Arrears listing needed before the January on-site visit."
+   ],
+   [
+    "Institution reply",
+    "Listing attached; 14 accounts over 90 days totalling EC$352,000."
+   ],
+   [
+    "Justification / closing note",
+    "Listing received and filed; no further action."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Await response: 'Thread marked as awaiting response — response clock started'; status Pending Response.",
+   "Institution never sees the staff-only note.",
+   "Close: 'Thread closed'; status Closed.",
+   "Institution sees the thread as Closed and the reply box is gone."
+  ],
+  "not_ok": [
+   "Staff note visible to the institution, or the institution can still reply after closing."
+  ],
+  "after": [
+   "Keep the COR reference for T16-02-B and T16-02-C."
+  ]
+ },
+ {
+  "id": "T16-02-B",
+  "title": "Closed thread, Read Only staff and missing reasons are refused",
+  "run": "RUN",
+  "login": [
+   "read_only@mishainfotech.com",
+   "correspondence_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Closed thread from T16-02-A (COR reference written down in T16-02-A)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > Inbox (page address /correspondence/inbox), search the COR reference, open it.",
+   "Check that Close thread, Reopen, Save assignment and Send are not offered, or that using them shows a refusal.",
+   "Click your name at the top right and click Logout. Next, licensing_supervisor@mishainfotech.com signs in: open the app's own sign-in page, sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately, then go to Correspondence & Cases > Inbox (page address /correspondence/inbox); open the same thread.",
+   "Click Reopen, type 'too short' (9 characters) in 'Reason for reopening'.",
+   "Check the Reopen thread button stays disabled. Click Cancel."
+  ],
+  "values": [
+   [
+    "Reason for reopening",
+    "too short"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Read Only: no state-changing buttons, or messages such as 'You do not have permission to close this thread.' / 'You do not have permission to assign this thread.'",
+   "Reopen thread stays disabled with a reason under 10 characters; the thread stays Closed."
+  ],
+  "not_ok": [
+   "Read Only can close, assign or post; or the thread reopens without a 10-character reason."
+  ],
+  "after": []
+ },
+ {
+  "id": "T16-02-C",
+  "title": "Reopen with a reason, close again and check the audit trail",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "correspondence_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Closed thread from T16-02-A."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > Inbox (page address /correspondence/inbox), open the thread from T16-02-A, click Reopen.",
+   "Type the reason from values, click Reopen thread.",
+   "Click your name at the top right and click Logout. Next, correspondence_officer@mishainfotech.com signs in: open the app's own sign-in page, sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately, then go to Correspondence & Cases > Inbox (page address /correspondence/inbox); open the same thread.",
+   "Click Close thread, type the closing note from values, click Close thread.",
+   "Reload. Open the Audit trail tab.",
+   "Go to Correspondence & Cases > Records (/correspondence/records) and search the reference.",
+   "Click your name at the top right and click Logout. Next, qa-m04-primary@qa.olras.invalid signs in: open the app's own sign-in page, sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately, then go to My Work > My Correspondence (page address /entity/correspondence)."
+  ],
+  "values": [
+   [
+    "Reason for reopening",
+    "Institution sent a corrected arrears figure; record it on this thread."
+   ],
+   [
+    "Justification / closing note",
+    "Corrected figure filed; thread closed again."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Thread reopened' then 'Thread closed'.",
+   "Audit trail lists created, status changes, reopen and close with each person's name.",
+   "Records row shows Closed.",
+   "Institution sees the thread Closed."
+  ],
+  "not_ok": [
+   "Any step missing from the audit trail, or the status differs between Inbox, Records and the institution."
+  ],
+  "after": []
+ },
+ {
+  "id": "T16-03-A",
+  "title": "Publish a new template version and send a notice with it",
+  "run": "HOLD",
+  "hold_reason": "Owner action: publishing a notification template changes live wording for every recipient.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T16-03-B",
+  "title": "Template and event screens refused to unauthorised roles",
+  "run": "RUN",
+  "login": [
+   "correspondence_officer@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /admin/notification-templates.",
+   "Type the page address /admin/notification-events.",
+   "Click your name at the top right and click Logout. Next, read_only@mishainfotech.com signs in: open the app's own sign-in page, sign in as read_only@mishainfotech.com with the shared testing password you were given separately, then go to the page addresses /admin/notification-templates and /admin/notification-events.",
+   "Click your name at the top right and click Logout. Next, qa-m04-primary@qa.olras.invalid signs in: open the app's own sign-in page, sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately, then go to the page address /admin/notification-templates."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Each account gets Access Denied, or the page shows no New template / Configure buttons; no template or event can be saved."
+  ],
+  "not_ok": [
+   "Any of these accounts can create, edit, publish or configure a template or event."
+  ],
+  "after": [],
+  "no_values_reason": "Access check only; nothing is typed"
+ },
+ {
+  "id": "T16-03-C",
+  "title": "Template versions and event bindings are kept",
+  "run": "RUN",
+  "login": [
+   "notification_administrator@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Version 4 of the 'regulator message sent' in-app template published 23 Dec 2026 (Module 16 report)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as notification_administrator@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Administration > Notification Engine > Templates (/admin/notification-templates), click All.",
+   "Search the regulator message template, open the row menu, click Version history.",
+   "Close. Go to Administration > Notification Engine > Events & Routing (/admin/notification-events) and find the same event.",
+   "Click your name at the top right and click Logout. Next, qa-m04-primary@qa.olras.invalid signs in: open the app's own sign-in page, sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately, then go to My Work > Notifications (/notifications).",
+   "Open the newest regulator-message notice."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Version history lists Version 1 to Version 4 with dates; Status column shows the live version.",
+   "Event card shows its template binding(s).",
+   "The institution notice opens its thread in My Correspondence."
+  ],
+  "not_ok": [
+   "Versions missing, binding missing, or the notice opens the wrong page."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T16-04-A",
+  "title": "Send to a test mailbox and receive delivery and bounce",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the authorised testing inbox.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T16-04-B",
+  "title": "Resend refused for non-administrators",
+  "run": "RUN",
+  "login": [
+   "notification_administrator@mishainfotech.com",
+   "correspondence_officer@mishainfotech.com"
+  ],
+  "before": [
+   "At least one failed delivery row exists under Recent delivery errors on Channel Health."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as notification_administrator@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Administration > Notification Engine > Delivery & Channels, open Notification History (/admin/notification-history).",
+   "On a failed row click Resend.",
+   "Click your name at the top right and click Logout. Next, correspondence_officer@mishainfotech.com signs in: open the app's own sign-in page, sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately, then go to the page address /admin/notification-history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Notification Administrator: message 'Only an administrator can resend notifications.' and the row is unchanged.",
+   "Correspondence Officer: 'You do not have access to notification history'."
+  ],
+  "not_ok": [
+   "The resend is queued for either account."
+  ],
+  "after": [],
+  "no_values_reason": "Refusal check only"
+ },
+ {
+  "id": "T16-04-C",
+  "title": "Delivery history and channel health agree across roles",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "correspondence_officer@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Open /admin/notification-history; set Status to the failed status and note the newest row (date, recipient, Retries).",
+   "Open /admin/notification-channel-health; compare with Recent delivery errors.",
+   "Click your name at the top right and click Logout. Next, correspondence_officer@mishainfotech.com signs in: open the app's own sign-in page, sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately, then go to /admin/notification-channel-health.",
+   "Click your name at the top right and click Logout. Next, read_only@mishainfotech.com signs in: open the app's own sign-in page, sign in as read_only@mishainfotech.com with the shared testing password you were given separately, then go to /admin/notification-history and /admin/notification-channel-health."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "History and Channel Health show the same failed row and attempt count.",
+   "Correspondence Officer sees Channel Health.",
+   "Read Only: 'You do not have access to notification history' and 'Channel health is unavailable. You may not have notification management access.'"
+  ],
+  "not_ok": [
+   "Figures differ between the two screens, or Read Only sees either page."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T16-05-A",
+  "title": "Thread owner and response clock; warning and breach by the schedule",
+  "run": "RUN",
+  "login": [
+   "correspondence_officer@mishainfotech.com"
+  ],
+  "before": [
+   "A new thread on Soufriere Credit Services Ltd captured as in T16-02-A (subject 'QA-B1 Deadline check 01')."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > Inbox (page address /correspondence/inbox), open the 'QA-B1 Deadline check 01' thread.",
+   "Open Assign, choose Officer 'Certification - Correspondence Officer', click Save assignment.",
+   "Click Await response and note the Response due date on the header.",
+   "Do not close the thread. On a later day after the due date, open the thread again and the Notifications page (/notifications)."
+  ],
+  "values": [
+   [
+    "Assign > Officer",
+    "Certification - Correspondence Officer"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Assignment updated' and 'Thread marked as awaiting response — response clock started'.",
+   "Header shows the due date; after the warning time the officer gets a 'deadline approaching' notice; after the due date the Audit trail shows 'Response deadline breached' and the SLA column shows breached."
+  ],
+  "not_ok": [
+   "No owner shown, no due date, or no breach entry after the due date."
+  ],
+  "after": [
+   "Close the thread after the check."
+  ]
+ },
+ {
+  "id": "T16-05-B",
+  "title": "Thread assignment and SLA settings refused to unauthorised accounts",
+  "run": "RUN",
+  "login": [
+   "read_only@mishainfotech.com",
+   "notification_administrator@mishainfotech.com"
+  ],
+  "before": [
+   "Any open thread, for example the one from T16-05-A."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > Inbox (page address /correspondence/inbox), open the thread, open Assign.",
+   "Click your name at the top right and click Logout. Next, notification_administrator@mishainfotech.com signs in: open the app's own sign-in page, sign in as notification_administrator@mishainfotech.com with the shared testing password you were given separately, then go to Administration > Workflow Engine > Rules & Approvals, page address /admin/sla-manager."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Read Only: 'You can view the assignment but not change it.' or 'You do not have permission to assign this thread.'",
+   "Notification Administrator: Access Denied, or SLA rows cannot be changed."
+  ],
+  "not_ok": [
+   "Read Only changes the owner, or the Notification Administrator saves an SLA change."
+  ],
+  "after": [],
+  "no_values_reason": "Refusal check; settings are not changed"
+ },
+ {
+  "id": "T16-05-C",
+  "title": "Owner, deadline and breach persist for officer and supervisor",
+  "run": "RUN",
+  "login": [
+   "correspondence_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Thread from T16-05-A with owner set and Await response clicked."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the thread from T16-05-A in Correspondence & Cases > Inbox (page address /correspondence/inbox); reload; note owner, Response due and Audit trail.",
+   "Click your name at the top right and click Logout. Next, licensing_supervisor@mishainfotech.com signs in: open the app's own sign-in page, sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately, then go to Correspondence & Cases > Inbox (page address /correspondence/inbox); open the same thread.",
+   "Open /admin/sla-manager > Live Stages & Breaches if offered and look for the thread or note 'not offered'."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Owner, due date, warning and breach entries are the same for both accounts and after reload."
+  ],
+  "not_ok": [
+   "Any value differs or disappears."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T16-06-A",
+  "title": "Test notices are held and channel health is visible",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "A thread message to qa-m04-primary@qa.olras.invalid sent in T16-01-C."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Open /admin/notification-history; search 'qa-m04'.",
+   "Open /admin/notification-channel-health and click Refresh."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Email rows for the @qa.olras.invalid address are held (not sent); in-app rows delivered.",
+   "Channel Health shows Email status, Sent (24h), Failures (1h / 24h) and scheduled jobs; any failure is listed under Recent delivery errors."
+  ],
+  "not_ok": [
+   "A test address shows as sent by email, or a failure is missing from health."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T16-06-B",
+  "title": "Institution has no preferences tab; mandatory notices are locked",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "correspondence_officer@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Click your name at the top right and click View Profile (/profile).",
+   "Click your name at the top right and click Logout. Next, correspondence_officer@mishainfotech.com signs in: open the app's own sign-in page, sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately, then go to View Profile > Notifications tab.",
+   "Find a row marked 'Mandatory — overrides preferences' and try to switch its Email off."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Institution: only Profile Details and Change Password tabs.",
+   "Officer: mandatory switches are locked."
+  ],
+  "not_ok": [
+   "Institution sees a Notifications tab, or a mandatory notice can be switched off."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T16-06-C",
+  "title": "Personal preference is saved and kept",
+  "run": "RUN",
+  "login": [
+   "correspondence_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open View Profile > Notifications; search 'Internal note'.",
+   "Switch Email off on that row and click Save Changes.",
+   "Reload; sign out and sign in again; check the row.",
+   "Click your name at the top right and click Logout. Next, licensing_supervisor@mishainfotech.com signs in: open the app's own sign-in page, sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately, then go to View Profile > Notifications; check the same row is unchanged.",
+   "Click your name at the top right and click Logout. Next, correspondence_officer@mishainfotech.com signs in: open the app's own sign-in page, sign in as correspondence_officer@mishainfotech.com with the shared testing password you were given separately, then go to View Profile > Notifications; switch Email back on and click Save Changes."
+  ],
+  "values": [
+   [
+    "Internal note > Email",
+    "Off (then back On)"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Saved 1 notification preference'; still off after reload and new sign-in.",
+   "Licensing Supervisor's setting unchanged."
+  ],
+  "not_ok": [
+   "Setting lost, or another user's setting changed."
+  ],
+  "after": []
+ }
+]

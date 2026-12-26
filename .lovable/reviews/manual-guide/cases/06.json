@@ -1,0 +1,957 @@
+[
+ {
+  "id": "T06-01-A",
+  "title": "Soufriere files its licence renewal; fee paid, verified and approved; expiry moves on",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "qa-m04-finverify@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "LIC-2026-000175 (Soufriere Credit Services Ltd, Active, Valid Until 2027-12-22): staff licence list /licenses.",
+   "Fee 'QA-B1 Licence Renewal Fee' XCD 25.00 is active: Administration > Configuration > Licensing & Registration > Fee Management (/admin/fees)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Licensing & Authorisation > Applications > Post-Licensing (/applications?type=post) and open the new post-licence request page (/post-license/new).",
+   "In 'Licence *' choose LIC-2026-000175 · QA-B1 Sector · QA-B1 Sub-Sector.",
+   "In 'Service *' choose 'QA-B1 Licence Renewal'. Check the box '1 form(s) found' appears.",
+   "Click 'Proceed to Application'.",
+   "On 'Application Forms' click 'Start' on the renewal form. Answer every question marked * (renewal answers are prefilled from the approved application; keep them) and click the form's submit button (name to confirm).",
+   "Click 'Review Application', then 'Confirm & Proceed'.",
+   "In the 'Payment' card check 'Total fee' shows XCD 25.00, then click 'Record offline payment'.",
+   "Fill the values below in 'Record offline payment', attach the file and click 'Submit payment'.",
+   "Click 'Submit Application'. Write down the APP number shown in Post-Licensing.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-finverify@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Payments (/payments).",
+   "Open the payment with reference BSL-20261229-0419 and verify it (button name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Open the APP number, complete the officer review and recommend approval (Decision tab).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Open the APP number and approve it on the Decision tab.",
+   "Open the licence list (page address /licenses, title 'License Management'), type the licence number in 'Search licenses...' and click 'Open' on its row for LIC-2026-000175 and read 'Valid Until' and 'Licence Term History'."
+  ],
+  "values": [
+   [
+    "Payment method",
+    "Bank transfer"
+   ],
+   [
+    "Payment date",
+    "2026-12-29"
+   ],
+   [
+    "Bank / institution *",
+    "Bank of Saint Lucia"
+   ],
+   [
+    "Reference / cheque number *",
+    "BSL-20261229-0419"
+   ],
+   [
+    "Remarks",
+    "Renewal fee for LIC-2026-000175"
+   ],
+   [
+    "Proof of payment *",
+    "02-payment-advice-0419.pdf"
+   ]
+  ],
+  "files": [
+   "02-payment-advice-0419.pdf"
+  ],
+  "expect": [
+   "'Application created as draft.' after Proceed; 'Offline payment submitted. Finance will verify the payment.' after Submit payment.",
+   "Payment card shows 'Offline payment awaiting verification', then after Finance 'Payment complete' with badge 'Paid'.",
+   "After approval the licence page shows Valid Until 2028-12-21 and a new Licence Term History row 'Renewal' marked Current; the old row Superseded."
+  ],
+  "not_ok": [
+   "Submit possible before payment, fee not XCD 25.00, or Valid Until unchanged / wrong after approval."
+  ],
+  "after": [
+   "Keep the APP number for T06-01-C."
+  ]
+ },
+ {
+  "id": "T06-01-B",
+  "title": "Renewal steps refused when wrong state or wrong person",
+  "run": "RUN",
+  "login": [
+   "read_only@mishainfotech.com",
+   "licensing_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "LIC-2026-000168 (QA-E3 Registration Applicant Limited, Active, Valid Until 2030-11-30): staff licence list /licenses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the licence list (page address /licenses, title 'License Management'), type the licence number in 'Search licenses...' and click 'Open' on its row for LIC-2026-000168.",
+   "Look at the 'Current step' card.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to the staff licence list (/licenses).",
+   "Open LIC-2026-000168. In 'Select a lifecycle action' check that 'Approve renewal' and 'Refuse renewal' are not offered (no renewal is open).",
+   "Choose 'Start renewal' and click the 'Start renewal' button. Then choose 'Approve renewal' and click it (same officer).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Licences (/licenses).",
+   "Open the Soufriere licence LIC-2026-000173 (Surrendered) and try the post-licence page /post-license/new: check LIC-2026-000173 is not offered in 'Licence *'."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Read Only sees 'No lifecycle actions are available to you for this licence.'",
+   "Without an open renewal only 'Start renewal' is offered.",
+   "Same officer approving: red message 'Action rejected' — 'You started this renewal. A different authorised officer must approve it.'",
+   "Surrendered licence is not offered for post-licence services."
+  ],
+  "not_ok": [
+   "Read Only gets any action, or the officer can approve their own renewal."
+  ],
+  "after": [
+   "As licensing_supervisor@mishainfotech.com choose 'Request renewal information' or 'Refuse renewal' only if told to; otherwise leave the open renewal for the owner to close (choose 'Refuse renewal' with rationale 'Opened only to check refusal rules on 29 Dec 2026')."
+  ],
+  "no_values_reason": "Only actions are clicked; refusal check"
+ },
+ {
+  "id": "T06-01-C",
+  "title": "Renewal result kept after reload and seen by the institution",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T06-01-A done: renewal APP number written down; LIC-2026-000175 shows Valid Until 2028-12-21."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the licence list (page address /licenses, title 'License Management'), type the licence number in 'Search licenses...' and click 'Open' on its row for LIC-2026-000175 and press F5.",
+   "Check 'Valid Until', 'Licence Term History' and 'Action History'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Licences (/licenses).",
+   "Open LIC-2026-000175 and check Valid Until.",
+   "Go to My Work > My Payments (/payments) and open the renewal payment; click 'Download invoice' (on the application payment card)."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Valid Until 2028-12-21 for staff and institution.",
+   "Term History: new 'Renewal' row Current, previous row Superseded, 'Decided by' shows the supervisor.",
+   "Payment shows Paid with receipt number; invoice downloads."
+  ],
+  "not_ok": [
+   "Dates differ between staff and institution, or the payment is not Paid."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T06-02-A",
+  "title": "Officer opens a licence variation; a different approver approves it",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "LIC-2026-000175 (Soufriere Credit Services Ltd, Active, Valid Until 2027-12-22): staff licence list /licenses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the licence list (page address /licenses, title 'License Management'), type the licence number in 'Search licenses...' and click 'Open' on its row for LIC-2026-000175.",
+   "In the 'Variations' card click 'Open variation'.",
+   "Fill the values below and click 'Open variation'.",
+   "Write down the VAR number shown.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to the staff licence list (/licenses).",
+   "Open LIC-2026-000175; on the VAR row click 'Decide'.",
+   "Choose Decision 'Approve', type the rationale and effective date, click 'Record decision'.",
+   "Go to the licence list and search 'Soufriere'."
+  ],
+  "values": [
+   [
+    "Variation type",
+    "trading name"
+   ],
+   [
+    "Rationale",
+    "Soufriere Credit Services Ltd asks to trade as Soufriere Credit following its rebranding approved by the board on 18 December 2026."
+   ],
+   [
+    "Field key",
+    "trading_name"
+   ],
+   [
+    "Label",
+    "Trading name"
+   ],
+   [
+    "Current value",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Requested value",
+    "Soufriere Credit"
+   ],
+   [
+    "Decision rationale",
+    "Rebranding documents reviewed; no change to ownership or activities."
+   ],
+   [
+    "Effective date",
+    "2026-12-29"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Variation matter opened.' then 'Variation decision recorded.'",
+   "VAR row status 'approved', Approved column shows 'Soufriere Credit', decided date shown.",
+   "Only one licence row for Soufriere Credit Services Ltd is Active (LIC-2026-000175); no new licence created."
+  ],
+  "not_ok": [
+   "Second licence created, or decision not saved."
+  ],
+  "after": [
+   "Keep the VAR number for T06-02-C."
+  ]
+ },
+ {
+  "id": "T06-02-B",
+  "title": "Variation refused when blank, decided by its opener, or by Read Only",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "LIC-2026-000175 (Soufriere Credit Services Ltd, Active, Valid Until 2027-12-22): staff licence list /licenses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000175, click 'Open variation', leave 'Rationale' empty, type Requested value 'Soufriere Credit Union' and click 'Open variation'.",
+   "Type the rationale, clear 'Requested value' and click 'Open variation'.",
+   "Type Requested value again and click 'Open variation' (valid). Write down the VAR number.",
+   "On that VAR row click 'Decide', choose 'Approve', type rationale 'Opened and decided by one officer' and click 'Record decision'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Then go to the staff licence list (/licenses).",
+   "Open LIC-2026-000175 and look at the 'Variations' card."
+  ],
+  "values": [
+   [
+    "Rationale",
+    "(empty), then: Name change requested by the board on 18 December 2026."
+   ],
+   [
+    "Requested value",
+    "Soufriere Credit Union, then empty, then Soufriere Credit Union"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Empty rationale: red message 'FIELD_REQUIRED' (plain wording 'A rationale is required.' is not shown — see defect note).",
+   "Empty requested value: red message 'FIELD_REQUIRED'.",
+   "Opener deciding: red message 'MAKER_CHECKER'; status stays 'under assessment'.",
+   "Read Only: no 'Decide' button works / message refused."
+  ],
+  "not_ok": [
+   "Any of these saved or decided."
+  ],
+  "after": [
+   "As licensing_supervisor@mishainfotech.com decide the test VAR as 'Withdrawn' with rationale 'Opened only to check refusal rules.'"
+  ]
+ },
+ {
+  "id": "T06-02-C",
+  "title": "Variation decision kept after reload and in audit",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "T06-02-A done: its VAR number written down, status approved."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000175 and press F5; read the VAR row.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately. Then go to Administration > Security & Audit > Audit Trail (/admin/audit-logs).",
+   "Search 'license_variation' (or the VAR number)."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "VAR row still 'approved' with decided date and effective 2026-12-29.",
+   "Audit lists 'license_variation_open' and the decision by different accounts."
+  ],
+  "not_ok": [
+   "Decision lost or no audit lines."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T06-03-A",
+  "title": "Key person change with Fit & Proper declaration",
+  "run": "HOLD",
+  "hold_reason": "waiting for the authorised testing inbox: the individual's private declaration is completed from an emailed identity-checked invitation.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T06-03-B",
+  "title": "Key person change refused without form, for another institution, or duplicate",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "LIC-2026-000175 (Soufriere Credit Services Ltd, Active, Valid Until 2027-12-22): staff licence list /licenses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to /post-license/new. In 'Licence *' choose LIC-2026-000175; in 'Service *' choose 'QA-B1 Key Person Change'.",
+   "If no form is published, check the red box 'No form configured' and that 'Proceed to Application' is disabled. Otherwise click 'Proceed to Application', open the form, leave the required fields empty and click the form's submit button (name to confirm).",
+   "Go back to /post-license/new and choose the same licence and service again.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to /post-license/new.",
+   "Open the 'Licence *' list."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "No form: 'No form configured' — 'There is no published post-license form configured for this service.'",
+   "Empty required fields are refused beside each field.",
+   "Second start: red box 'Request already in progress' with 'Open existing request'.",
+   "qa-e3-primary sees only LIC-2026-000168, never LIC-2026-000175."
+  ],
+  "not_ok": [
+   "A second request is created, or another institution sees Soufriere's licence."
+  ],
+  "after": [
+   "Cancel the draft key person request from Post-Licensing (action name to confirm)."
+  ],
+  "no_values_reason": "Empty-field and access refusal check"
+ },
+ {
+  "id": "T06-03-C",
+  "title": "Approved key persons shown in both registers",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "Anselm Darius and Lucius Emmanuel were approved as Director on 22 Dec 2026 (APP-2026-002062, change set ECS-2026-579375)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > My Institution (/entity/profile) and open the key persons list.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Entities & Registry > Regulated Entities (/entities).",
+   "Open QA-E3 Registration Applicant Limited and its Governance section."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Both names show Director / Approved for the institution and in staff Governance."
+  ],
+  "not_ok": [
+   "Names missing or status not Approved."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T06-04-A",
+  "title": "Soufriere registered address change filed, approved and applied",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "LIC-2026-000175 (Soufriere Credit Services Ltd, Active, Valid Until 2027-12-22): staff licence list /licenses.",
+   "Service 'QA-B1 Registered Address Change' has a published form."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to /post-license/new. Choose 'Licence *' LIC-2026-000175 and 'Service *' 'QA-B1 Registered Address Change'.",
+   "Click 'Proceed to Application'.",
+   "Click 'Start', fill the values below, attach the lease, and click the form's submit button (name to confirm).",
+   "Click 'Review Application', 'Confirm & Proceed', pay any fee shown with 'Record offline payment' (or 'Confirm no payment required'), then 'Submit Application'. Write down the APP number.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Open the APP number and recommend approval on the Decision tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Approve the APP on the Decision tab.",
+   "Open Entities & Registry > Regulated Entities (/entities) > Soufriere Credit Services Ltd and read the address."
+  ],
+  "values": [
+   [
+    "New registered address (name to confirm)",
+    "Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia"
+   ],
+   [
+    "Effective date (name to confirm)",
+    "2027-01-15"
+   ],
+   [
+    "Supporting document (name to confirm)",
+    "06-lease-agreement-micoud-street.pdf"
+   ]
+  ],
+  "files": [
+   "06-lease-agreement-micoud-street.pdf"
+  ],
+  "expect": [
+   "'Application created as draft.' and 'Application submitted successfully!' (or the server's own success text).",
+   "After approval the institution record shows Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia with the applied change in history."
+  ],
+  "not_ok": [
+   "Address unchanged after approval, or approved by the same person who recommended."
+  ],
+  "after": [
+   "Keep the APP number for T06-04-C."
+  ]
+ },
+ {
+  "id": "T06-04-B",
+  "title": "Address change refused without document, for another institution, or out of order",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "LIC-2026-000175 (Soufriere Credit Services Ltd, Active, Valid Until 2027-12-22): staff licence list /licenses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to /post-license/new, choose LIC-2026-000175 and 'QA-B1 Registered Address Change', click 'Proceed to Application'.",
+   "Open the form, fill the address but attach no document and click the form's submit button.",
+   "Attach the refused file and see the message.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to /post-license/new.",
+   "Open the 'Licence *' list."
+  ],
+  "values": [
+   [
+    "New registered address (name to confirm)",
+    "Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia"
+   ]
+  ],
+  "files": [
+   "93-renamed-text-file.pdf"
+  ],
+  "expect": [
+   "No document: refused beside the document field.",
+   "93-renamed-text-file.pdf: refused with 'File not accepted' (or the upload rule message).",
+   "qa-e3-primary is not offered LIC-2026-000175."
+  ],
+  "not_ok": [
+   "Request submitted without a document, or other institution sees the licence."
+  ],
+  "after": [
+   "Cancel the draft request."
+  ]
+ },
+ {
+  "id": "T06-04-C",
+  "title": "Applied address seen by staff and institution after reload",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T06-04-A done: address Suite 4, 22 Micoud Street applied; APP number written down."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Entities & Registry > Regulated Entities (/entities) > Soufriere Credit Services Ltd, press F5.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to Correspondence & Cases > My Institution (/entity/profile).",
+   "Read the registered address."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Both show Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia, with the change in history."
+  ],
+  "not_ok": [
+   "Old address still shown anywhere."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T06-05-A",
+  "title": "Surrender accepted after open condition resolved",
+  "run": "HOLD",
+  "hold_reason": "waiting for the owner to name a QA-B1 licence that may be permanently surrendered (cannot be undone; LIC-2026-000175 and LIC-2026-000168 are needed by other modules).",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T06-05-B",
+  "title": "Surrender blocked by an open condition and refused to Read Only",
+  "run": "RUN",
+  "login": [
+   "read_only@mishainfotech.com",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "LIC-2026-000175 (Soufriere Credit Services Ltd, Active, Valid Until 2027-12-22): staff licence list /licenses. It has an open condition 'Submit audited financial statements within 90 days...' due 2027-03-31."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000175 from /licenses and read 'Current step'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to the staff licence list (/licenses).",
+   "Open LIC-2026-000175. In 'Select a lifecycle action' choose 'Open surrender matter'.",
+   "Type a 5-character rationale 'short' and look at the button.",
+   "Fill the values below and click 'Open surrender matter'.",
+   "Now choose 'Conclude surrender review · surrender' and read the red blocker.",
+   "Choose 'Close matter — no further action · surrender', type the closing rationale and click the button."
+  ],
+  "values": [
+   [
+    "Source / trigger *",
+    "entity request"
+   ],
+   [
+    "Rationale",
+    "Soufriere asked by letter of 28 December 2026 to consider surrendering this licence."
+   ],
+   [
+    "Closing rationale",
+    "Soufriere withdrew its surrender request on 29 December 2026."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Read Only: 'No lifecycle actions are available to you for this licence.'",
+   "Short rationale: button disabled, 'Rationale must be at least 10 characters.'",
+   "Conclude surrender review: red line '1 open condition(s) must be satisfied or waived' and the button disabled.",
+   "After closing: 'Lifecycle action recorded'; licence stays Active."
+  ],
+  "not_ok": [
+   "Surrender can be concluded with the condition open, or licence status changes."
+  ],
+  "after": []
+ },
+ {
+  "id": "T06-05-C",
+  "title": "Earlier surrender of LIC-2026-000173 is kept and visible",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "LIC-2026-000173 surrendered on 21 Dec 2026, matter LM-2026-000164."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000173 from /licenses.",
+   "Read the status, 'Adverse matters & due process' and 'Licence Conditions'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Licences (/licenses).",
+   "Find LIC-2026-000173."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Status Surrendered, alert 'This license has been cancelled.' or Surrendered badge; matter LM-2026-000164 closed with legal basis and effective date 2026-12-21; condition shows Waived / Concluded.",
+   "Applicant list shows LIC-2026-000173 Surrendered."
+  ],
+  "not_ok": [
+   "Status differs between views or matter missing."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T06-06-A",
+  "title": "Suspension with notice and representation, then reinstatement",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "LIC-2026-000168 (QA-E3 Registration Applicant Limited, Active, Valid Until 2030-11-30): staff licence list /licenses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000168 from /licenses. In 'Select a lifecycle action' choose 'Begin suspension review', fill Source / trigger and rationale, click the button.",
+   "Choose 'Issue notice of proposed suspension', fill subject, body, legal basis, delivery channel and rationale, click the button.",
+   "Choose 'Record representation received', fill the representation fields, click the button.",
+   "Choose 'Close representation period', click it.",
+   "Choose 'Conclude evidence review', type rationale, click it.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to the staff licence list (/licenses).",
+   "Open LIC-2026-000168, choose 'Suspend licence', fill Legal basis, Effective date 2026-12-29 and rationale, click 'Suspend licence'.",
+   "Choose 'Begin reinstatement review', fill and click; then 'Complete reinstatement verification'; then 'Reinstate licence' with legal basis and Effective date 2026-12-29."
+  ],
+  "values": [
+   [
+    "Source / trigger *",
+    "condition breach"
+   ],
+   [
+    "Rationale (Begin)",
+    "Audited statements for 2025 were not filed by the agreed date."
+   ],
+   [
+    "Notice subject *",
+    "Notice of proposed suspension of LIC-2026-000168"
+   ],
+   [
+    "Notice body *",
+    "The regulator proposes to suspend your licence because audited statements for 2025 were not filed."
+   ],
+   [
+    "Legal basis *",
+    "Section 31 of the Financial Institutions Act"
+   ],
+   [
+    "Delivery channel *",
+    "hand delivery"
+   ],
+   [
+    "Representation summary *",
+    "The institution says the auditors will sign on 15 January 2027."
+   ],
+   [
+    "Received via *",
+    "meeting"
+   ],
+   [
+    "Submitted by (name) *",
+    "Marcia Joseph"
+   ],
+   [
+    "Effective date *",
+    "2026-12-29"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Each step: 'Lifecycle action recorded'.",
+   "After Suspend: alert 'This license is currently suspended.' and Action History suspended.",
+   "After Reinstate: status Active again; history lists suspension and reinstatement; decision appears in 'Appeals against licence decisions' list for appeal."
+  ],
+  "not_ok": [
+   "Any step skipped is accepted, or status wrong after each decision."
+  ],
+  "after": [
+   "Keep the suspension decision for T06-08-A."
+  ]
+ },
+ {
+  "id": "T06-06-B",
+  "title": "Suspension refused to Read Only and blocked before notice",
+  "run": "RUN",
+  "login": [
+   "read_only@mishainfotech.com",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "LIC-2026-000168 (QA-E3 Registration Applicant Limited, Active, Valid Until 2030-11-30): staff licence list /licenses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000168 and read 'Current step'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to the staff licence list (/licenses).",
+   "Choose 'Begin suspension review', type rationale 'short'.",
+   "Type a full rationale and source, click it; then check 'Suspend licence' is not offered yet.",
+   "Choose 'Close matter — no further action · suspension' with rationale and click it."
+  ],
+  "values": [
+   [
+    "Source / trigger *",
+    "manual referral"
+   ],
+   [
+    "Rationale",
+    "Referral from the prudential team on 29 December 2026 to check due process."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Read Only: 'No lifecycle actions are available to you for this licence.'",
+   "Short rationale: 'Rationale must be at least 10 characters.' and button disabled.",
+   "Before notice only 'Issue notice of proposed suspension' is offered.",
+   "Closed: 'Lifecycle action recorded', licence stays Active."
+  ],
+  "not_ok": [
+   "Suspension possible without notice or by Read Only."
+  ],
+  "after": []
+ },
+ {
+  "id": "T06-06-C",
+  "title": "Suspension and reinstatement history kept",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T06-06-A done on LIC-2026-000168."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000168 and press F5; read 'Action History' and 'Adverse matters & due process'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Licences (/licenses).",
+   "Open LIC-2026-000168."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Staff: suspension and reinstatement with dates and reasons; status Active.",
+   "Institution: status Active."
+  ],
+  "not_ok": [
+   "History missing or status not Active."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T06-07-A",
+  "title": "Expiry review and governed revocation",
+  "run": "HOLD",
+  "hold_reason": "waiting for the owner to name a QA-B1 licence that may be permanently revoked and one past its end date (cannot be set on screen).",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T06-07-B",
+  "title": "Revocation and expiry refused in wrong state or to Read Only",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "LIC-2026-000168 (QA-E3 Registration Applicant Limited, Active, Valid Until 2030-11-30): staff licence list /licenses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000168. Open 'Select a lifecycle action' and check 'Open expiry review', 'Confirm lapse (mark expired)' and 'Revoke licence' are not offered.",
+   "Choose 'Begin revocation review', type rationale 'short'.",
+   "Type a full rationale and source, click it; check 'Revoke licence' is still not offered.",
+   "Choose 'Close matter — no further action · revocation' with rationale and click it.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Then go to the staff licence list (/licenses).",
+   "Open LIC-2026-000168."
+  ],
+  "values": [
+   [
+    "Source / trigger *",
+    "manual referral"
+   ],
+   [
+    "Rationale",
+    "Referral on 29 December 2026 to check revocation due process."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "No expiry or revoke actions on a licence valid to 2030.",
+   "Short rationale: 'Rationale must be at least 10 characters.'",
+   "Matter closed: 'Lifecycle action recorded', licence Active.",
+   "Read Only: 'No lifecycle actions are available to you for this licence.'"
+  ],
+  "not_ok": [
+   "Revocation possible without a review, or by Read Only."
+  ],
+  "after": []
+ },
+ {
+  "id": "T06-07-C",
+  "title": "Earlier revocation and lapse decisions kept",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "LIC-2026-000174 revoked (LD-2026-000033) and LIC-2026-000173 lapse decision LD-2026-000034, 21 Dec 2026."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000174 from /licenses; read alert and 'Adverse matters & due process'.",
+   "Open LIC-2026-000173; read Action History.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Licences (/licenses).",
+   "Find both licences."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "LIC-2026-000174: 'This license has been revoked.' with effective date 2026-12-21 and rationale.",
+   "LIC-2026-000173 history shows the lapse then renewal then surrender.",
+   "Applicant sees LIC-2026-000174 Revoked."
+  ],
+  "not_ok": [
+   "Decisions missing or statuses differ."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T06-08-A",
+  "title": "Appeal lodged against the suspension decision and determined by someone else",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T06-06-A done: suspension decision on LIC-2026-000168 dated 2026-12-29."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000168. In 'Appeals against licence decisions' click 'Lodge appeal'.",
+   "Fill the values and click 'Lodge'. Write down the appeal reference.",
+   "Click 'Acknowledge'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to the staff licence list (/licenses).",
+   "Open LIC-2026-000168, click 'Determine' on the appeal, choose Outcome 'Dismissed', type the rationale, click 'Record determination'."
+  ],
+  "values": [
+   [
+    "Decision under appeal",
+    "the suspension decision dated 2026-12-29"
+   ],
+   [
+    "Grounds of appeal",
+    "The institution was not given enough time to file the audited statements."
+   ],
+   [
+    "Relief sought",
+    "Set aside the suspension."
+   ],
+   [
+    "Outcome",
+    "Dismissed"
+   ],
+   [
+    "Determination rationale",
+    "The notice gave the full representation period and the statements were overdue."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Appeal lodged.', 'Appeal acknowledged.', 'Appeal determined.'",
+   "Appeal row shows determined, 'Outcome: dismissed — ...' and the linked decision."
+  ],
+  "not_ok": [
+   "Appeal not linked to the decision or not saved."
+  ],
+  "after": [
+   "Keep the appeal reference for T06-08-C."
+  ]
+ },
+ {
+  "id": "T06-08-B",
+  "title": "Appeal refused without grounds or determined by its lodger",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "A decision within its appeal window on LIC-2026-000168 (T06-06-A)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open LIC-2026-000168, click 'Lodge appeal', choose the decision, leave 'Grounds of appeal' empty, click 'Lodge'.",
+   "Type the grounds and click 'Lodge'.",
+   "Click 'Determine', choose 'Dismissed', type a rationale, click 'Record determination'."
+  ],
+  "values": [
+   [
+    "Grounds of appeal",
+    "(empty), then: The penalty is out of proportion to the delay."
+   ],
+   [
+    "Determination rationale",
+    "Lodged and determined by one officer."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Empty grounds: red message 'FIELD_REQUIRED'.",
+   "If an appeal is already live: 'ALREADY_OPEN'.",
+   "Lodger determining: red message 'MAKER_CHECKER'; status unchanged."
+  ],
+  "not_ok": [
+   "Lodger can determine."
+  ],
+  "after": [
+   "As licensing_supervisor@mishainfotech.com determine any extra appeal as 'Remitted' with a short reason."
+  ]
+ },
+ {
+  "id": "T06-08-C",
+  "title": "Appeal outcome kept and visible in the Appeals Register",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "T06-08-A done: appeal reference written down."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Licensing & Authorisation > Appeals > Appeals Register (/admin/license-appeals) and find the appeal.",
+   "Open LIC-2026-000168 and press F5.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately. Then go to Administration > Security & Audit > Audit Trail (/admin/audit-logs).",
+   "Search the appeal reference."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Register and licence show determined, outcome dismissed, rationale and linked decision.",
+   "Audit shows lodge, acknowledge, determine by two accounts."
+  ],
+  "not_ok": [
+   "Outcome lost or not linked."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ }
+]
