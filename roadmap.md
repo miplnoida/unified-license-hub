@@ -1,3 +1,15 @@
+# ACTIVE CHECKPOINT - owner approved 26 Dec 2026, 10:54 UTC (plan: .lovable/plan/resume-the-approved-release-work-2026-12-26.md)
+Resume from the first unticked line. No new assessment or plan. Not published. AML/CFT freeze, 19 held notices and the backup folder stay as they are.
+Last full tests: 3,710/3,710 (10:51 UTC).
+- [ ] R1 Sign-in and recovery: a) reset link sets a password only, server-enforced; b) staff never know a working starting password; c) unlock only after the password is saved; d) honest "signed out" state; e) sessions made around the app's sign-in get no access; f) test-account matrix.
+- [ ] R2 Compatibility with the published version, per correction, before it takes effect.
+- [ ] R3 Production package: rebuild and commit candidate, rehearse, structure comparison, optional packages, setup guide, checklist, transfer process, independent review.
+- [ ] R4 AML/CFT correction draft recreated, tested privately, given to the owner. Never applied.
+- [ ] R5 Speed: last institution-list change, five-user timings. Defects: Fit & Proper deadlock, examination scope, unknown-origin notices, supervision loop, then other confirmed open ones. Journeys: payment with institution creation, annual plan, registration.
+- [ ] R6 Code style (148 entries), full tests, every GitHub check step locally, database checks, fresh quick and deep scans.
+- [ ] R7 Monday's guide, 369 cases, Monday modules first (01, 05, 10, 12, 13, 14, 15).
+- [ ] R8 End of day: commit everything, exact remaining list, results, blockers, next step, measured estimate.
+
 # Finish development and security - 26 Dec 2026 (approved plan 07:35 UTC; second brief 08:08 UTC)
 Not published. No held notice is emailed. AML/CFT freeze stays.
 - [x] 1a. Scheduled jobs: 10 repaired, 3 replaced by newer jobs; 21 missed notices held (list in Files: OLRAS_Held_Notices_Review_2026-12-26.xlsx). 19 of them have nobody to receive them: no active supervisor covers Saint Lucia FSRA complaints.

@@ -1,0 +1,6 @@
+                              result                               
+-------------------------------------------------------------------
+ SQL installation assertions passed; hosted services NOT certified
+(1 row)
+
+COMMIT

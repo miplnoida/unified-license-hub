@@ -354,6 +354,8 @@ Deno.serve(async (req) => {
         });
         let context: unknown = null;
         if (signIn?.session) {
+          const claims = JSON.parse(atob(signIn.session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+          await admin.rpc('auth_app_session_record', { _session_id: claims.session_id, _user_id: signIn.user.id });
           const scoped = createClient(url, anonKey, {
             auth: { persistSession: false },
             global: { headers: { Authorization: `Bearer ${signIn.session.access_token}` } },

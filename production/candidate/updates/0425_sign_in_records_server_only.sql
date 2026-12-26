@@ -1,0 +1,2 @@
+-- These three records are written and read by the server only. No rule ever allowed anyone else a row; this removes the unused default rights as well.
+REVOKE ALL ON public.auth_app_sessions, public.auth_sign_in_attempts, public.public_request_counts FROM PUBLIC, anon, authenticated;

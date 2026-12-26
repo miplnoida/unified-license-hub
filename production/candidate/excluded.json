@@ -1,0 +1,932 @@
+[
+  {
+    "table": "approval_action_notifications",
+    "key": "05ec81f8-ddf9-4d4f-94f7-253d85d4ddbf",
+    "reason": "step_id depends on excluded approval_steps 9dae2be2-f03f-404b-9b67-de5b7ff13235"
+  },
+  {
+    "table": "approval_action_notifications",
+    "key": "12e850d1-708f-4ee8-b9d4-154172af9ad9",
+    "reason": "step_id depends on excluded approval_steps 59e3644c-896b-44e7-8fc1-e1406a72990c"
+  },
+  {
+    "table": "approval_action_notifications",
+    "key": "22d06b36-5000-446f-8e3a-c85a468fead8",
+    "reason": "step_id depends on excluded approval_steps 61b9c779-a009-44b5-8e77-64d8157dad6a"
+  },
+  {
+    "table": "approval_action_notifications",
+    "key": "2d7dac5e-584a-4832-ab07-e4eaa4389721",
+    "reason": "step_id depends on excluded approval_steps 61b9c779-a009-44b5-8e77-64d8157dad6a"
+  },
+  {
+    "table": "approval_action_notifications",
+    "key": "421a8ba4-5ed7-43cc-920e-d91611e78f2b",
+    "reason": "step_id depends on excluded approval_steps 59e3644c-896b-44e7-8fc1-e1406a72990c"
+  },
+  {
+    "table": "approval_action_notifications",
+    "key": "93f704d3-24fd-442b-b955-e4446c8e0d95",
+    "reason": "step_id depends on excluded approval_steps 59e3644c-896b-44e7-8fc1-e1406a72990c"
+  },
+  {
+    "table": "approval_action_notifications",
+    "key": "ea18abc9-4cc6-4a08-8e10-034122be56a2",
+    "reason": "step_id depends on excluded approval_steps 61b9c779-a009-44b5-8e77-64d8157dad6a"
+  },
+  {
+    "table": "approval_action_notifications",
+    "key": "f63de56e-13ef-48d5-b5ae-db0267cbca8c",
+    "reason": "step_id depends on excluded approval_steps 61b9c779-a009-44b5-8e77-64d8157dad6a"
+  },
+  {
+    "table": "approval_steps",
+    "key": "59e3644c-896b-44e7-8fc1-e1406a72990c",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "approval_steps",
+    "key": "61b9c779-a009-44b5-8e77-64d8157dad6a",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "approval_steps",
+    "key": "9dae2be2-f03f-404b-9b67-de5b7ff13235",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "approval_workflow_versions",
+    "key": "414923c8-14ca-4f67-8462-555918fc79d2",
+    "reason": "names development records inside configuration"
+  },
+  {
+    "table": "approval_workflows",
+    "key": "10238551-a025-41e2-9ac2-8a39199eddbc",
+    "reason": "current_published_version_id depends on excluded approval_workflow_versions 414923c8-14ca-4f67-8462-555918fc79d2"
+  },
+  {
+    "table": "approval_workflows",
+    "key": "24d71346-6214-49ed-8250-1cf09b9a7492",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "approval_workflows",
+    "key": "2b5fdc86-bf8a-4c96-9620-54585f5332e7",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "approval_workflows",
+    "key": "7e9e0fc2-2961-42c2-a2fd-a0d6601707dc",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "approval_workflows",
+    "key": "d2590edc-fa3a-421b-866d-905ebfee40d6",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "captcha_configurations",
+    "key": "ccfd7dcc-07e6-45ce-850e-9013ad69810a",
+    "reason": "environment-specific connection or recipient configuration requires commissioning"
+  },
+  {
+    "table": "classification_aliases",
+    "key": "08d70541-583b-4e5b-b25e-168160cf8181",
+    "reason": "names development records or recipients in entity_id"
+  },
+  {
+    "table": "classification_aliases",
+    "key": "0a39863a-edf9-4908-a53f-ebb1f55e4372",
+    "reason": "names development records or recipients in entity_id"
+  },
+  {
+    "table": "classification_aliases",
+    "key": "22dc69a4-dbd6-4455-92d0-06b60c58f3ab",
+    "reason": "names development records or recipients in entity_id"
+  },
+  {
+    "table": "classification_aliases",
+    "key": "29741014-21c8-44ef-a238-08b8e7108161",
+    "reason": "names development records or recipients in entity_id"
+  },
+  {
+    "table": "classification_aliases",
+    "key": "98eaeae7-208c-456a-a02a-61f6934e3827",
+    "reason": "names development records or recipients in entity_id"
+  },
+  {
+    "table": "classification_aliases",
+    "key": "a0081d33-5de1-4c67-a84c-6c8d93052f41",
+    "reason": "names development records or recipients in entity_id"
+  },
+  {
+    "table": "classification_aliases",
+    "key": "c2db27f8-fb05-402d-95d7-add81a381dbb",
+    "reason": "names development records or recipients in entity_id"
+  },
+  {
+    "table": "classification_aliases",
+    "key": "cd75d87d-0ba1-4ff7-a6a2-5d36813d1ddb",
+    "reason": "names development records or recipients in entity_id"
+  },
+  {
+    "table": "complaint_qa_policies",
+    "key": "26e4f7d9-54dc-4b9a-be10-5a0a8b1adb6e",
+    "reason": "test marker in code"
+  },
+  {
+    "table": "complaint_qa_policies",
+    "key": "40a8d829-ded3-4626-9a5a-9014c6691acb",
+    "reason": "test marker in code"
+  },
+  {
+    "table": "complaint_qa_policies",
+    "key": "55e9e353-06b9-475a-bae3-9df7e2dc24ee",
+    "reason": "test marker in code"
+  },
+  {
+    "table": "complaint_qa_policies",
+    "key": "c63bcc14-c77c-4ce2-bedc-1eb4624ef759",
+    "reason": "test marker in code"
+  },
+  {
+    "table": "complaint_qa_policies",
+    "key": "cee0f71e-1e48-4605-be1b-0a9ee52859ad",
+    "reason": "test marker in code"
+  },
+  {
+    "table": "conduct_monitoring_rule_versions",
+    "key": "0507479a-271d-4979-a0f1-99ec79e70f88",
+    "reason": "names development records inside configuration"
+  },
+  {
+    "table": "conduct_monitoring_rules",
+    "key": "669f424a-1cd6-4710-a692-70f4319a23a9",
+    "reason": "names development records inside configuration"
+  },
+  {
+    "table": "form_fields",
+    "key": "0e051c1f-c3a5-4a9e-92ae-aee77d20eb5e",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "1ca29679-1ae7-4456-b6e2-79cb304c8378",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "46fcc1f8-eca5-4bcf-8cac-e89d1f303a64",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "56ac43f4-3c88-49bf-8f78-46036897eda3",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "6de8ea44-5780-4906-8b1f-96574af967a4",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "72885525-90c4-4c35-b836-867b0580708e",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "831d981a-ef7f-492e-87f1-a471b85bb094",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "87bf72bd-a322-47e3-a1e1-95ed2eb299e0",
+    "reason": "test marker in label"
+  },
+  {
+    "table": "form_fields",
+    "key": "90b3b476-ad5f-4d00-9843-d796e8664a43",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "9a6050c3-30cf-45ae-8451-8fac5c64d575",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "be458b43-1300-499e-ba47-2092a230a266",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "d3cf6d90-66ce-4758-b82a-bc46332fea88",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_fields",
+    "key": "e7f77a14-f463-4e46-bb75-7416e81cf306",
+    "reason": "version_id depends on excluded form_versions 6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df"
+  },
+  {
+    "table": "form_templates",
+    "key": "1b8e9f23-bcaf-46bf-992d-b4eeb685bc71",
+    "reason": "service_id depends on excluded services ea08daaf-8181-4d80-9279-b45faf316e84"
+  },
+  {
+    "table": "form_templates",
+    "key": "20579bb1-d06e-4374-a524-02e6141fc5c4",
+    "reason": "service_id depends on excluded services a6f82356-2f53-4842-af10-9c8517e3be74"
+  },
+  {
+    "table": "form_templates",
+    "key": "38b9af48-c4d1-4aea-83f8-325e68ee8c73",
+    "reason": "service_id depends on excluded services 21905f50-ae28-4c89-945a-7f0fd04d8054"
+  },
+  {
+    "table": "form_templates",
+    "key": "4efee263-f649-4d43-8a02-516980f73fa0",
+    "reason": "service_id depends on excluded services 57a9a742-d19e-4cda-a2fa-94670db53514"
+  },
+  {
+    "table": "form_templates",
+    "key": "6388526e-6343-40e5-830d-95b78bd1f05a",
+    "reason": "service_id depends on excluded services 8410e3cb-71f6-4611-9e8d-190af14c3829"
+  },
+  {
+    "table": "form_templates",
+    "key": "8e3a5211-1c66-4def-a424-fa4087d7ae55",
+    "reason": "service_id depends on excluded services f93305c0-fdd7-468d-afc0-0fadec2f926c"
+  },
+  {
+    "table": "form_templates",
+    "key": "9370903a-ceb8-4bd4-816c-9adfdd31257e",
+    "reason": "service_id depends on excluded services 098170f7-8fb2-4ecf-b762-80945fb9babe"
+  },
+  {
+    "table": "form_templates",
+    "key": "9665d346-550a-4d49-a9d4-8b22e31ce47f",
+    "reason": "service_id depends on excluded services 133302d8-66c0-4044-a554-5bb666b6a3f9"
+  },
+  {
+    "table": "form_templates",
+    "key": "b3f136b2-3752-452d-8304-8a5243dee0b9",
+    "reason": "service_id depends on excluded services 0f2d59f8-8fac-4e16-a1bc-92b7d775c2ba"
+  },
+  {
+    "table": "form_templates",
+    "key": "ca5285f7-89b6-4de7-b182-79b5c6c5daa8",
+    "reason": "service_id depends on excluded services 35c417a4-24d2-44fc-a636-77f810a33be3"
+  },
+  {
+    "table": "form_templates",
+    "key": "d7e8b397-d82f-4235-aaf0-eb66e7247c87",
+    "reason": "service_id depends on excluded services 1f6de692-45c7-41dd-be15-2dd9e9a19471"
+  },
+  {
+    "table": "form_templates",
+    "key": "da6e911f-0984-427b-9ffd-9afbdc01d9e4",
+    "reason": "service_id depends on excluded services a60149c0-c0c8-48b1-809d-52dfb14880ad"
+  },
+  {
+    "table": "form_templates",
+    "key": "e660dac5-6f99-480f-b828-0195cb86b76f",
+    "reason": "service_id depends on excluded services d9ac17db-eedf-430a-a624-e1ac6b49ad61"
+  },
+  {
+    "table": "form_templates",
+    "key": "f549b247-a499-40f3-affa-8e216124767e",
+    "reason": "service_id depends on excluded services 84ff786c-0949-4de3-a7ab-8943330d3bac"
+  },
+  {
+    "table": "form_templates",
+    "key": "f7329b0d-2a76-44a2-bb98-cd367f469e67",
+    "reason": "service_id depends on excluded services 9aa12a63-a287-4247-aad2-bad3f99c0e01"
+  },
+  {
+    "table": "form_templates",
+    "key": "febba61c-b287-4826-b3ac-a2b9311d4af6",
+    "reason": "test marker in description"
+  },
+  {
+    "table": "form_versions",
+    "key": "0ade60aa-41db-44f9-8c42-437a0acd3516",
+    "reason": "template_id depends on excluded form_templates da6e911f-0984-427b-9ffd-9afbdc01d9e4"
+  },
+  {
+    "table": "form_versions",
+    "key": "33ab741f-c144-414c-b9b6-fab76e94f3f9",
+    "reason": "template_id depends on excluded form_templates d7e8b397-d82f-4235-aaf0-eb66e7247c87"
+  },
+  {
+    "table": "form_versions",
+    "key": "614b3297-cfc0-42f2-ba6e-00e5a7ba6ad2",
+    "reason": "template_id depends on excluded form_templates 38b9af48-c4d1-4aea-83f8-325e68ee8c73"
+  },
+  {
+    "table": "form_versions",
+    "key": "6fe2f889-67f8-4dc2-bbb7-ea7aca7cf2df",
+    "reason": "test values inside form content"
+  },
+  {
+    "table": "form_versions",
+    "key": "7082eb56-200b-4a32-bcd3-59c5aee841c2",
+    "reason": "template_id depends on excluded form_templates 9665d346-550a-4d49-a9d4-8b22e31ce47f"
+  },
+  {
+    "table": "form_versions",
+    "key": "836e6e1c-4006-4d20-8835-f354f54fa63c",
+    "reason": "template_id depends on excluded form_templates ca5285f7-89b6-4de7-b182-79b5c6c5daa8"
+  },
+  {
+    "table": "form_versions",
+    "key": "9240bbdf-bc60-4253-a7e3-90a7a8823669",
+    "reason": "template_id depends on excluded form_templates febba61c-b287-4826-b3ac-a2b9311d4af6"
+  },
+  {
+    "table": "form_versions",
+    "key": "95df1cc9-0d26-49db-a05e-59cfc311fa1e",
+    "reason": "template_id depends on excluded form_templates f7329b0d-2a76-44a2-bb98-cd367f469e67"
+  },
+  {
+    "table": "form_versions",
+    "key": "970e388d-412e-41b6-b757-53fe23a4ae5a",
+    "reason": "template_id depends on excluded form_templates 9370903a-ceb8-4bd4-816c-9adfdd31257e"
+  },
+  {
+    "table": "form_versions",
+    "key": "9a0c23bd-93ef-49a7-a6a2-5f2db5707079",
+    "reason": "template_id depends on excluded form_templates 1b8e9f23-bcaf-46bf-992d-b4eeb685bc71"
+  },
+  {
+    "table": "form_versions",
+    "key": "9ad1f753-5861-49d4-b2a5-772e148fb135",
+    "reason": "template_id depends on excluded form_templates 20579bb1-d06e-4374-a524-02e6141fc5c4"
+  },
+  {
+    "table": "form_versions",
+    "key": "a295f7c4-58df-4b78-96ac-975c8451ed2f",
+    "reason": "template_id depends on excluded form_templates f549b247-a499-40f3-affa-8e216124767e"
+  },
+  {
+    "table": "form_versions",
+    "key": "a4665947-6f45-4773-b2e1-70e371f733d2",
+    "reason": "template_id depends on excluded form_templates 6388526e-6343-40e5-830d-95b78bd1f05a"
+  },
+  {
+    "table": "form_versions",
+    "key": "c3f4249e-1cb7-4119-af19-649fffefed0a",
+    "reason": "template_id depends on excluded form_templates e660dac5-6f99-480f-b828-0195cb86b76f"
+  },
+  {
+    "table": "form_versions",
+    "key": "cc990111-dd72-45f2-8015-4f9b4c9da699",
+    "reason": "template_id depends on excluded form_templates b3f136b2-3752-452d-8304-8a5243dee0b9"
+  },
+  {
+    "table": "form_versions",
+    "key": "e2cf4358-25f3-4e2f-b29b-e0ffb1253573",
+    "reason": "template_id depends on excluded form_templates 4efee263-f649-4d43-8a02-516980f73fa0"
+  },
+  {
+    "table": "form_versions",
+    "key": "fe6bfe75-8fa2-4092-9d73-72215296b1fb",
+    "reason": "template_id depends on excluded form_templates 8e3a5211-1c66-4def-a424-fa4087d7ae55"
+  },
+  {
+    "table": "forms",
+    "key": "87994738-a155-4b5e-a214-c6a16bed1455",
+    "reason": "legacy sector name in configuration rather than a confirmed sector reference"
+  },
+  {
+    "table": "forms",
+    "key": "8bfdb1c9-d4ff-45f9-bb0f-cab197872d83",
+    "reason": "test values inside form content"
+  },
+  {
+    "table": "forms",
+    "key": "bc4f3426-9a75-4a29-b2d8-d997435a0d55",
+    "reason": "test marker in category"
+  },
+  {
+    "table": "forms",
+    "key": "d75f6f3b-ceb4-499a-afc4-a5424f12542e",
+    "reason": "legacy sector name in configuration rather than a confirmed sector reference"
+  },
+  {
+    "table": "forms",
+    "key": "eb86a8a0-a913-40ff-bb6c-e26e9b1fe590",
+    "reason": "legacy sector name in configuration rather than a confirmed sector reference"
+  },
+  {
+    "table": "forms",
+    "key": "febba61c-b287-4826-b3ac-a2b9311d4af6",
+    "reason": "test marker in description"
+  },
+  {
+    "table": "integration_alert_rules",
+    "key": "ee328919-312b-4a10-9b66-28cee2d15537",
+    "reason": "environment-specific connection or recipient configuration requires commissioning"
+  },
+  {
+    "table": "permission_actions",
+    "key": "a23c091d-3e0b-48d1-a30b-22a1971b503b",
+    "reason": "test marker in description"
+  },
+  {
+    "table": "permissions",
+    "key": "067ac444-44ff-4a11-a80e-60c8754cb36b",
+    "reason": "action_id depends on excluded permission_actions a23c091d-3e0b-48d1-a30b-22a1971b503b"
+  },
+  {
+    "table": "permissions",
+    "key": "e138b9cc-8752-4957-9b5d-60930527d078",
+    "reason": "test marker in description"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_BRANCH_CLOSURE\", \"service_id\": \"9aa12a63-a287-4247-aad2-bad3f99c0e01\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services 9aa12a63-a287-4247-aad2-bad3f99c0e01"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_CHANGE_ADDRESS\", \"service_id\": \"a60149c0-c0c8-48b1-809d-52dfb14880ad\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services a60149c0-c0c8-48b1-809d-52dfb14880ad"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_CHANGE_LEGAL_NAME\", \"service_id\": \"098170f7-8fb2-4ecf-b762-80945fb9babe\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services 098170f7-8fb2-4ecf-b762-80945fb9babe"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_DIRECTOR_APPOINTMENT\", \"service_id\": \"35c417a4-24d2-44fc-a636-77f810a33be3\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services 35c417a4-24d2-44fc-a636-77f810a33be3"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_DIRECTOR_RESIGNATION\", \"service_id\": \"a6f82356-2f53-4842-af10-9c8517e3be74\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services a6f82356-2f53-4842-af10-9c8517e3be74"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_GROUP_RESTRUCTURE\", \"service_id\": \"133302d8-66c0-4044-a554-5bb666b6a3f9\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services 133302d8-66c0-4044-a554-5bb666b6a3f9"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_KFH_CHANGE\", \"service_id\": \"1f6de692-45c7-41dd-be15-2dd9e9a19471\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services 1f6de692-45c7-41dd-be15-2dd9e9a19471"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_KFH_CHANGE\", \"service_id\": \"21905f50-ae28-4c89-945a-7f0fd04d8054\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services 21905f50-ae28-4c89-945a-7f0fd04d8054"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_NEW_BRANCH\", \"service_id\": \"0f2d59f8-8fac-4e16-a1bc-92b7d775c2ba\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services 0f2d59f8-8fac-4e16-a1bc-92b7d775c2ba"
+  },
+  {
+    "table": "post_license_effect_service_bindings",
+    "key": "{\"created_at\": \"2026-12-24T07:46:22.385061+00:00\", \"rationale\": \"Owner decision 2026-12-24: final approval on by default. Bound to the register this service changes, so it is never recorded as a plain variation.\", \"service_code\": \"PLS_VOLUNTARY_SURRENDER\", \"service_id\": \"ea08daaf-8181-4d80-9279-b45faf316e84\", \"updated_at\": \"2026-12-24T07:46:22.385061+00:00\"}",
+    "reason": "service_id depends on excluded services ea08daaf-8181-4d80-9279-b45faf316e84"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "0349297a-dc33-44ff-93d1-754e79b125b3",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "10c774e8-945e-4e83-b44e-449dac67706a",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "26fd6d69-b631-4ecd-ae92-65f9f3e5a2a6",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "2a37727d-99ac-454e-a994-00bd33961706",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "2aae92ed-5b87-4666-a310-900632e66200",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "2df2a3ca-136c-4c49-b508-aa87984cb7bf",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "2df9c31f-03ea-4d9f-996f-1464c6160004",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "3530518a-04b8-468b-ae21-6cab01481776",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "3e017d8e-5259-44fb-bae1-563fd92d2ec9",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "48572258-bd03-4bdf-af07-58240b5693d1",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "4a9ed866-c07e-4c02-a911-0ed9a18e05d3",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "4fa9aecc-8791-46f8-a4b9-5dab71b8aca1",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "5698a9cf-4c91-4c17-83e3-1b7a94ee4302",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "5dcd0ed6-af2d-4c51-a701-586557cdd2d5",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "6709879a-c4ee-4ba7-bdde-5d4d40298d82",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "68d976bc-9f58-4dc8-96ec-209939ec3d46",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "6fa72255-449d-4443-a038-a25d402c8f2f",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "711377a0-8515-4fe1-af73-9aef2c37b6d7",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "73f26238-2d37-4f03-aac8-5e1d0fdde180",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "77b846cc-5a68-42cc-9ee6-6fda99eadc7b",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "7981c350-de50-4a33-baf7-c87e41eb29ad",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "83f1c6b3-0f07-481d-8bb4-7624d3668484",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "8478b2a5-4086-4ed9-9c6b-0116312685cb",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "901bf65b-726a-4b61-981a-bfcc6e11e8b3",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "92a06b0c-b469-49bc-8431-0ed3cfac09db",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "9569b342-f8ec-4c4d-847d-b86b88fa95c5",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "9ac8f729-5a59-4646-b64c-bbbfb342a5f4",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "9f67a4f3-5971-43d5-8841-2c393a2b691e",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "af628504-1335-4e73-b63e-196cf689541a",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "b86bf4c6-2c97-4e67-a037-a88c1575db90",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "ca71c0ee-12ff-491e-8d67-43571aa26adc",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "caf41652-09ca-419f-a673-aae0f11ee612",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "cd15117e-921b-4507-b0ca-4be5ca84d697",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "d4d8fcca-eed1-46d4-9fad-7e98eb368d1a",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "d85c5156-3e8a-4ab0-8ab5-d22edf37b102",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "d9d215fd-7f1b-4fce-8fac-ec7f746ff6e4",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "db67e9e6-d42f-4090-a135-b9de3ff924ff",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "dc0c4a46-e7d2-455b-8b5a-0dc6c27ab645",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "dd85537a-5493-4d18-af8c-a7f85717d01d",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "e5d788be-08c2-404b-b74c-17f1a90b5fba",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "e7daa49f-2b36-4112-854b-44f47b70cae9",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "f00970c2-6888-4ea5-b144-6766d9dd5ad7",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "f16cc0ef-ed95-47bf-8c24-e1eea86c362e",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "review_step_permissions",
+    "key": "f4b777d4-b992-4e20-a982-9d2fcaf9957e",
+    "reason": "workflow_id depends on excluded approval_workflows 10238551-a025-41e2-9ac2-8a39199eddbc"
+  },
+  {
+    "table": "sec_legacy_permission_map",
+    "key": "{\"legacy_permission_id\": \"067ac444-44ff-4a11-a80e-60c8754cb36b\", \"permission_id\": \"067ac444-44ff-4a11-a80e-60c8754cb36b\"}",
+    "reason": "legacy_permission_id depends on excluded permissions 067ac444-44ff-4a11-a80e-60c8754cb36b"
+  },
+  {
+    "table": "sec_legacy_permission_map",
+    "key": "{\"legacy_permission_id\": \"e138b9cc-8752-4957-9b5d-60930527d078\", \"permission_id\": \"e138b9cc-8752-4957-9b5d-60930527d078\"}",
+    "reason": "legacy_permission_id depends on excluded permissions e138b9cc-8752-4957-9b5d-60930527d078"
+  },
+  {
+    "table": "sec_navigation_items",
+    "key": "395dc7cf-f1bd-4825-b2cf-0a9e509f2925",
+    "reason": "test marker in description"
+  },
+  {
+    "table": "sec_navigation_items",
+    "key": "cc5fc04a-4c3c-478e-a1bb-4b0c616037f7",
+    "reason": "route_id depends on excluded sec_routes 94a4534c-cca8-4b34-8613-9cab1b15dab4"
+  },
+  {
+    "table": "sec_permission_dependencies",
+    "key": "73447506-b575-4725-92d3-857a6766bd13",
+    "reason": "permission_id depends on excluded permissions 067ac444-44ff-4a11-a80e-60c8754cb36b"
+  },
+  {
+    "table": "sec_permission_dependencies",
+    "key": "8c029547-3f48-4b16-b120-14a23803c989",
+    "reason": "permission_id depends on excluded permissions e138b9cc-8752-4957-9b5d-60930527d078"
+  },
+  {
+    "table": "sec_permissions",
+    "key": "e138b9cc-8752-4957-9b5d-60930527d078",
+    "reason": "test marker in description"
+  },
+  {
+    "table": "sec_role_permissions",
+    "key": "8a51a7e4-4a45-4365-8ad8-f929f27dd2e8",
+    "reason": "permission_id depends on excluded permissions e138b9cc-8752-4957-9b5d-60930527d078"
+  },
+  {
+    "table": "sec_role_permissions",
+    "key": "9b32718f-ec3c-4c99-932b-14e3e315d000",
+    "reason": "permission_id depends on excluded permissions 067ac444-44ff-4a11-a80e-60c8754cb36b"
+  },
+  {
+    "table": "sec_role_template_permissions",
+    "key": "11fc101f-0ca0-4de4-a688-40b4fa5fce83",
+    "reason": "permission_id depends on excluded permissions e138b9cc-8752-4957-9b5d-60930527d078"
+  },
+  {
+    "table": "sec_role_template_permissions",
+    "key": "8815e609-f3ea-476c-9476-7f6435a780d5",
+    "reason": "permission_id depends on excluded permissions 067ac444-44ff-4a11-a80e-60c8754cb36b"
+  },
+  {
+    "table": "sec_routes",
+    "key": "94a4534c-cca8-4b34-8613-9cab1b15dab4",
+    "reason": "required_permission_id depends on excluded permissions 067ac444-44ff-4a11-a80e-60c8754cb36b"
+  },
+  {
+    "table": "sector_alias_map",
+    "key": "083776e6-39b8-4dfb-89e7-f4b91f957286",
+    "reason": "legacy_sector_id depends on excluded sectors d90ffa53-709b-41e8-a6d9-efd1bbac69bc"
+  },
+  {
+    "table": "sector_alias_map",
+    "key": "492fbfa9-0e9a-4d28-b559-a01ed34fac38",
+    "reason": "legacy_sector_id depends on excluded sectors 4446f087-15d9-4c31-824d-b28177517d24"
+  },
+  {
+    "table": "sector_alias_map",
+    "key": "716bed2b-a181-4855-9c88-78a8510aa9f0",
+    "reason": "legacy_sector_id depends on excluded sectors 86935244-95e5-49e2-b772-de509fce7e82"
+  },
+  {
+    "table": "sector_alias_map",
+    "key": "b1e768e1-74b3-4984-a9eb-0ee0b1bbe36f",
+    "reason": "legacy_sector_id depends on excluded sectors 87ecc596-e045-4001-ab95-853cc71a9d4b"
+  },
+  {
+    "table": "sectors",
+    "key": "4446f087-15d9-4c31-824d-b28177517d24",
+    "reason": "sector not confirmed for initial production"
+  },
+  {
+    "table": "sectors",
+    "key": "641bdf7f-005a-47b8-83f5-8894fdc6c073",
+    "reason": "sector not confirmed for initial production"
+  },
+  {
+    "table": "sectors",
+    "key": "86935244-95e5-49e2-b772-de509fce7e82",
+    "reason": "sector not confirmed for initial production"
+  },
+  {
+    "table": "sectors",
+    "key": "87ecc596-e045-4001-ab95-853cc71a9d4b",
+    "reason": "sector not confirmed for initial production"
+  },
+  {
+    "table": "sectors",
+    "key": "d90ffa53-709b-41e8-a6d9-efd1bbac69bc",
+    "reason": "sector not confirmed for initial production"
+  },
+  {
+    "table": "services",
+    "key": "098170f7-8fb2-4ecf-b762-80945fb9babe",
+    "reason": "workflow_id depends on excluded approval_workflows 7e9e0fc2-2961-42c2-a2fd-a0d6601707dc"
+  },
+  {
+    "table": "services",
+    "key": "0f2d59f8-8fac-4e16-a1bc-92b7d775c2ba",
+    "reason": "workflow_id depends on excluded approval_workflows 7e9e0fc2-2961-42c2-a2fd-a0d6601707dc"
+  },
+  {
+    "table": "services",
+    "key": "133302d8-66c0-4044-a554-5bb666b6a3f9",
+    "reason": "workflow_id depends on excluded approval_workflows 2b5fdc86-bf8a-4c96-9620-54585f5332e7"
+  },
+  {
+    "table": "services",
+    "key": "1a83eedc-c3ae-49be-abac-e62ce92ea95e",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "services",
+    "key": "1f6de692-45c7-41dd-be15-2dd9e9a19471",
+    "reason": "workflow_id depends on excluded approval_workflows 24d71346-6214-49ed-8250-1cf09b9a7492"
+  },
+  {
+    "table": "services",
+    "key": "21905f50-ae28-4c89-945a-7f0fd04d8054",
+    "reason": "workflow_id depends on excluded approval_workflows 24d71346-6214-49ed-8250-1cf09b9a7492"
+  },
+  {
+    "table": "services",
+    "key": "22f11dc5-8756-4828-b882-f69b15a03687",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "services",
+    "key": "35c417a4-24d2-44fc-a636-77f810a33be3",
+    "reason": "workflow_id depends on excluded approval_workflows 24d71346-6214-49ed-8250-1cf09b9a7492"
+  },
+  {
+    "table": "services",
+    "key": "57a9a742-d19e-4cda-a2fa-94670db53514",
+    "reason": "workflow_id depends on excluded approval_workflows 7e9e0fc2-2961-42c2-a2fd-a0d6601707dc"
+  },
+  {
+    "table": "services",
+    "key": "7d67e73c-d3e0-40fb-8793-810c26fdd5b1",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "services",
+    "key": "8410e3cb-71f6-4611-9e8d-190af14c3829",
+    "reason": "workflow_id depends on excluded approval_workflows d2590edc-fa3a-421b-866d-905ebfee40d6"
+  },
+  {
+    "table": "services",
+    "key": "84ff786c-0949-4de3-a7ab-8943330d3bac",
+    "reason": "workflow_id depends on excluded approval_workflows 2b5fdc86-bf8a-4c96-9620-54585f5332e7"
+  },
+  {
+    "table": "services",
+    "key": "9aa12a63-a287-4247-aad2-bad3f99c0e01",
+    "reason": "workflow_id depends on excluded approval_workflows 7e9e0fc2-2961-42c2-a2fd-a0d6601707dc"
+  },
+  {
+    "table": "services",
+    "key": "a60149c0-c0c8-48b1-809d-52dfb14880ad",
+    "reason": "workflow_id depends on excluded approval_workflows 7e9e0fc2-2961-42c2-a2fd-a0d6601707dc"
+  },
+  {
+    "table": "services",
+    "key": "a6f82356-2f53-4842-af10-9c8517e3be74",
+    "reason": "workflow_id depends on excluded approval_workflows d2590edc-fa3a-421b-866d-905ebfee40d6"
+  },
+  {
+    "table": "services",
+    "key": "cccf6e10-59ab-46c6-b0cb-c9e7b00faf16",
+    "reason": "workflow_id depends on excluded approval_workflows 7e9e0fc2-2961-42c2-a2fd-a0d6601707dc"
+  },
+  {
+    "table": "services",
+    "key": "d9ac17db-eedf-430a-a624-e1ac6b49ad61",
+    "reason": "workflow_id depends on excluded approval_workflows 2b5fdc86-bf8a-4c96-9620-54585f5332e7"
+  },
+  {
+    "table": "services",
+    "key": "ea08daaf-8181-4d80-9279-b45faf316e84",
+    "reason": "workflow_id depends on excluded approval_workflows 2b5fdc86-bf8a-4c96-9620-54585f5332e7"
+  },
+  {
+    "table": "services",
+    "key": "ec61d62b-4477-48f4-afaf-96a4010437c2",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "services",
+    "key": "f93305c0-fdd7-468d-afc0-0fadec2f926c",
+    "reason": "workflow_id depends on excluded approval_workflows 2b5fdc86-bf8a-4c96-9620-54585f5332e7"
+  },
+  {
+    "table": "sub_sectors",
+    "key": "9fef5788-efe0-4f05-861c-8a489012e16a",
+    "reason": "sector_id depends on excluded sectors 641bdf7f-005a-47b8-83f5-8894fdc6c073"
+  },
+  {
+    "table": "workflow_templates",
+    "key": "6bf6b165-6816-4fa4-8a2e-876b2aff177d",
+    "reason": "names development records inside configuration"
+  }
+]

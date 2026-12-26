@@ -1,5 +1,6 @@
 import { logComplianceAudit } from "../_shared/audit.ts";
 import { sealPassword } from "../_shared/passwordSeal.ts";
+import { unknowablePassword } from "../_shared/startingPassword.ts";
 import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
 import { passwordResetEmail, passwordResetEmailRequest, resetEmailAccepted } from "./resetEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
@@ -13,11 +14,6 @@ const corsHeaders = {
 };
 
 /** A password no person ever sees: 32 random bytes plus every character class the policy asks for. */
-function unknowablePassword(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("") + "Aa1!";
-}
-
 Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") {

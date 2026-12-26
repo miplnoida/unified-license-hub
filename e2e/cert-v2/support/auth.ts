@@ -14,7 +14,7 @@ export async function loginAs(page: Page, email: string): Promise<string> {
   // request bodies, headers and tokens are never read.
   const started = Date.now();
   const tokenResponse = page
-    .waitForResponse((r) => r.url().includes('/auth/v1/token'), { timeout: 60_000 })
+    .waitForResponse((r) => r.url().includes('/functions/v1/secure-sign-in'), { timeout: 60_000 })
     .catch(() => null);
   // Scope to the login form: the public nav also carries a "Login" button.
   await page.locator('form button[type="submit"]').first().click();
@@ -36,7 +36,7 @@ export async function loginAs(page: Page, email: string): Promise<string> {
     }
     const diag = res
       ? `login failed: HTTP ${res.status()} / ${res.headers()['content-type'] ?? 'unknown'} / ${code || 'no-error-code'} / ${Date.now() - started}ms / req ${res.headers()['sb-request-id'] ?? res.headers()['cf-ray'] ?? 'n/a'}`
-      : `login failed: no /auth/v1/token response within 60s`;
+      : `login failed: no sign-in response within 60s`;
     console.log(`[auth-diag] ${email} ${diag}`);
   }
   return path;

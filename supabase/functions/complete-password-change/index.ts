@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
   if (!parsed.success) return json({ ok: false, code: 'invalid_password', message: 'Password must be 8 to 72 characters.' }, 400);
   if (!/\S/u.test(parsed.data.new_password)) return json({ ok: false, code: 'password_rejected', message: 'Password cannot contain only spaces. Enter a password with non-space characters.' }, 400);
 
-  const requirement = passwordChangeRequirement(token, parsed.data.current_password);
+  const requirement = passwordChangeRequirement(token, parsed.data.current_password, profile?.force_password_change === true);
   if (requirement === 'missing') return json({ ok: false, code: 'current_password_required', message: 'Current Password is required.' }, 400);
   // Reauthenticate here, not in the browser: a stolen ordinary session cannot skip this check.
   // Use the existing guarded sign-in path, preserving its connection limits and account lockout.
@@ -131,6 +131,12 @@ Deno.serve(async (req) => {
     const { error } = await admin.from('profiles')
       .update({ force_password_change: false, updated_at: new Date().toISOString() }).eq('id', uid);
     cleared = !error;
+  }
+
+  // A reset from a verified link ends any sign-in lock, now that the new password is really saved.
+  if (requirement === 'recovery') {
+    const { error } = await admin.rpc('auth_lockout_clear_after_password_saved', { _user_id: uid });
+    if (error) console.error('complete-password-change: lock not cleared', error.message);
   }
 
   await logComplianceAudit(admin, {

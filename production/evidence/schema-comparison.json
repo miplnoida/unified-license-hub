@@ -1,0 +1,82 @@
+{
+ "tables": {
+  "release": 859,
+  "installed": 849,
+  "accepted": 0,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "columns": {
+  "release": 11730,
+  "installed": 11667,
+  "accepted": 0,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "views": {
+  "release": 60,
+  "installed": 58,
+  "accepted": 0,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "functions": {
+  "release": 3083,
+  "installed": 3026,
+  "accepted": 0,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "constraints": {
+  "release": 3493,
+  "installed": 3476,
+  "accepted": 1,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "indexes": {
+  "release": 2118,
+  "installed": 2106,
+  "accepted": 0,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "triggers": {
+  "release": 1067,
+  "installed": 1067,
+  "accepted": 0,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "policies": {
+  "release": 1796,
+  "installed": 1788,
+  "accepted": 1,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "table_rights": {
+  "release": 12885,
+  "installed": 12735,
+  "accepted": 0,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "function_rights": {
+  "release": 9249,
+  "installed": 9078,
+  "accepted": 0,
+  "missing": [],
+  "extra": [],
+  "different": []
+ }
+}

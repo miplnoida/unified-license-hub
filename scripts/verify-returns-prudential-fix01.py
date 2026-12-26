@@ -34,7 +34,7 @@ def call(method, path, token=None, body=None, prefer=None):
 
 def login(name):
     pw = open(f"{QA}/pw-{name}").read().strip()
-    s, d = call("POST", "/auth/v1/token?grant_type=password", body={"email": f"qa-f1-{name}@qa.olras.invalid", "password": pw})
+    s, d = call("POST", "/functions/v1/secure-sign-in", body={"email": f"qa-f1-{name}@qa.olras.invalid", "password": pw})
     assert s == 200, (name, s, d); return d["access_token"]
 
 def rpc(tok, fn, args):

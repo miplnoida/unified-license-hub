@@ -21,4 +21,11 @@ describe('server password-change authority after bearer validation', () => {
       expect(passwordChangeRequirement(value)).toBe('missing');
     }
   });
+  it('accepts a required change straight after sign-in, and only then', () => {
+    const now = Math.floor(Date.now() / 1000);
+    const fresh = token([{ method: 'password', timestamp: now - 60 }]);
+    expect(passwordChangeRequirement(fresh, undefined, true)).toBe('just_signed_in');
+    expect(passwordChangeRequirement(fresh, undefined, false)).toBe('missing');
+    expect(passwordChangeRequirement(token([{ method: 'password', timestamp: now - 3600 }]), undefined, true)).toBe('missing');
+  });
 });

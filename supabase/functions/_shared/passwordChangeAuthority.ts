@@ -13,8 +13,27 @@ export function isPasswordLinkToken(validatedToken: string): boolean {
   } catch { return false; }
 }
 
-/** Recovery is the only exception; forced temporary-password changes still reauthenticate. */
-export function passwordChangeRequirement(validatedToken: string, currentPassword?: string): 'recovery' | 'verify' | 'missing' {
+const FRESH_SIGN_IN_SECONDS = 15 * 60;
+
+/** True when this session was opened with a password in the last 15 minutes. */
+export function signedInRecently(validatedToken: string, now = Date.now() / 1000): boolean {
+  try {
+    const part = validatedToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
+    return Array.isArray(claims.amr) && claims.amr.some((e: { method?: unknown; timestamp?: unknown }) =>
+      e?.method === 'password' && typeof e.timestamp === 'number' && now - e.timestamp <= FRESH_SIGN_IN_SECONDS);
+  } catch { return false; }
+}
+
+/**
+ * Who must type the current password. A verified emailed link does not. Someone sent straight from
+ * sign-in to a required change has just typed it, so the published screen that does not ask again
+ * keeps working for 15 minutes. Everyone else must give it.
+ */
+export function passwordChangeRequirement(
+  validatedToken: string, currentPassword?: string, changeRequired = false,
+): 'recovery' | 'verify' | 'just_signed_in' | 'missing' {
   if (isPasswordLinkToken(validatedToken)) return 'recovery';
-  return currentPassword ? 'verify' : 'missing';
+  if (currentPassword) return 'verify';
+  return changeRequired && signedInRecently(validatedToken) ? 'just_signed_in' : 'missing';
 }

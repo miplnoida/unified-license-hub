@@ -1,3 +1,4 @@
+import { reportAccountCreated } from '@/lib/accountCreatedMessage';
 import { escapeHtml } from '@/lib/licensing/decisionDocuments';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -105,7 +106,7 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
       const { data, error } = await supabase.functions.invoke('create-web-user', {
         body: {
           email: email.trim(),
-          password: crypto.randomUUID().slice(0, 12) + 'A1!',
+          password: crypto.randomUUID().slice(0, 12) + 'A1!', // used only for test addresses
           full_name: fullName,
           user_type: userType,
           entity_name: entityName || '',
@@ -122,7 +123,7 @@ export default function WebUsersTab({ entityId, entityName }: WebUsersTabProps) 
         // Entity membership + access rows are provisioned server-side by the
         // create-web-user function (client inserts were blocked by RLS and
         // failed silently, leaving users without Returns access).
-        toast.success(`${userType === 'primary' ? 'Primary' : 'Secondary'} user created. Credentials sent to ${email.trim()}`);
+        reportAccountCreated(`${userType === 'primary' ? 'Primary' : 'Secondary'} user`, email.trim(), data?.setup_email?.status);
         // The account completed an approved add-user request: say which one and which role was applied.
         if (data?.access_request?.reference) {
           toast.success(`Access request ${data.access_request.reference} completed. Role applied: ${data.access_request.role_label}.`);

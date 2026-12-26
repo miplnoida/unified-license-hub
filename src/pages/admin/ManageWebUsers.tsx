@@ -1,3 +1,4 @@
+import { isTestAddress, reportAccountCreated } from '@/lib/accountCreatedMessage';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { passwordWhitespaceError } from '@/lib/passwordWhitespace';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -119,10 +120,11 @@ export default function ManageWebUsers() {
   };
 
   const handleSave = async () => {
-    const whitespaceError = passwordWhitespaceError(form.password);
+    const testAddress = isTestAddress(form.email);
+    const whitespaceError = testAddress ? passwordWhitespaceError(form.password) : undefined;
     if (whitespaceError) { toast.error(whitespaceError); return; }
-    if (!form.full_name || !form.email || !form.password) {
-      toast.error('Name, Email, and Password are required');
+    if (!form.full_name || !form.email || (testAddress && !form.password)) {
+      toast.error(testAddress ? 'Name, Email, and Password are required' : 'Name and Email are required');
       return;
     }
     if (!form.licensee_id) {
@@ -145,7 +147,7 @@ export default function ManageWebUsers() {
       const res = await supabase.functions.invoke('create-web-user', {
         body: {
           email: form.email,
-          password: form.password,
+          password: testAddress ? form.password : undefined,
           full_name: form.full_name,
           user_type: form.user_type,
           entity_name: licensee?.name || '',
@@ -156,7 +158,7 @@ export default function ManageWebUsers() {
       });
 
       if (res.data?.user) {
-        toast.success('Web user created successfully');
+        reportAccountCreated('Web user', form.email, res.data.setup_email?.status);
         if (res.data?.access_request?.reference) {
           toast.success(`Access request ${res.data.access_request.reference} completed. Role applied: ${res.data.access_request.role_label}.`);
         }
@@ -283,7 +285,11 @@ export default function ManageWebUsers() {
             </div>
             <div><Label>Full Name *</Label><Input value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} /></div>
             <div><Label>Email *</Label><Input type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} /></div>
-            <div><Label>Password *</Label><PasswordInput value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Min 6 characters" /></div>
+            {isTestAddress(form.email) ? (
+              <div><Label>Password *</Label><PasswordInput value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Min 8 characters" /></div>
+            ) : (
+              <p className="text-sm text-muted-foreground self-center">The user sets their own password from a one-time link sent to this email address.</p>
+            )}
             <div>
               <Label>User Type *</Label>
               <Select value={form.user_type} onValueChange={v => setForm(p => ({ ...p, user_type: v }))}>

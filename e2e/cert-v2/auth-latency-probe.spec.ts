@@ -17,7 +17,7 @@ test('10 sequential UI sign-ins succeed', async ({ browser }) => {
     let status: number | null = null;
     let ms = 0;
     page.on('response', (r) => {
-      if (r.url().includes('/auth/v1/token')) {
+      if (r.url().includes('/functions/v1/secure-sign-in')) {
         status = r.status();
         ms = Math.round(r.request().timing().responseEnd);
       }

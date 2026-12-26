@@ -13,7 +13,7 @@ const tokenCache = new Map<string, string>();
 export async function accessToken(email: string): Promise<string> {
   const cached = tokenCache.get(email);
   if (cached) return cached;
-  const res = await fetch(`${URL_BASE}/auth/v1/token?grant_type=password`, {
+  const res = await fetch(`${URL_BASE}/functions/v1/secure-sign-in`, {
     method: 'POST',
     headers: { apikey: ANON, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password: certPassword() }),

@@ -17,7 +17,7 @@ test('supervisor dashboard landing stays within request budget', async ({ page }
   page.on('requestfinished', async (req) => {
     const u = new URL(req.url());
     if (!u.hostname.endsWith('supabase.co') || !t0) return;
-    if (u.pathname.startsWith('/realtime') || u.pathname.startsWith('/auth/v1/token')) return;
+    if (u.pathname.startsWith('/realtime') || u.pathname.startsWith('/auth/v1/token') || u.pathname.startsWith('/functions/v1/secure-sign-in')) return;
     const res = await req.response();
     const tm = req.timing();
     const params = [...u.searchParams.entries()].sort().map(([k, v]) => `${k}=${v}`).join('&');

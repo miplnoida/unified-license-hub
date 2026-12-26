@@ -1202,6 +1202,7 @@ export type Database = {
       }
       app_environment_config: {
         Row: {
+          app_sign_in_enforced_from: string
           environment: string
           functions_url: string | null
           id: boolean
@@ -1211,6 +1212,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          app_sign_in_enforced_from?: string
           environment?: string
           functions_url?: string | null
           id?: boolean
@@ -1219,6 +1221,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          app_sign_in_enforced_from?: string
           environment?: string
           functions_url?: string | null
           id?: boolean
@@ -3302,6 +3305,25 @@ export type Database = {
           old_value?: Json | null
           user_id?: string | null
           user_role?: string | null
+        }
+        Relationships: []
+      }
+      auth_app_sessions: {
+        Row: {
+          opened_at: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          opened_at?: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          opened_at?: string
+          session_id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -61895,6 +61917,14 @@ export type Database = {
         Returns: string
       }
       audit_step_assignee_label: { Args: { _step_id: string }; Returns: string }
+      auth_app_session_record: {
+        Args: { _session_id: string; _user_id: string }
+        Returns: boolean
+      }
+      auth_lockout_clear_after_password_saved: {
+        Args: { _user_id: string }
+        Returns: undefined
+      }
       auth_lockout_clear_after_reset: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -61923,6 +61953,10 @@ export type Database = {
         Returns: string
       }
       auth_lockout_status: { Args: { _email: string }; Returns: Json }
+      auth_session_admitted: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       auth_session_locked: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -68946,6 +68980,10 @@ export type Database = {
       }
       institution_staff_regulators: {
         Args: { _user: string }
+        Returns: string[]
+      }
+      institutions_of_regulators: {
+        Args: { _regs: string[] }
         Returns: string[]
       }
       integration_alert_rule_save: { Args: { _payload: Json }; Returns: string }

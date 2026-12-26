@@ -148,15 +148,25 @@ for key, row in sorted(rows.items()):
     by_group[groups[key]].append(f'INSERT INTO public."{table}" ({columns}) VALUES ({values});')
     counts[groups[key]][table] += 1
 for group, statements in by_group.items():
-    (OUT / 'config' / f'{group.lower()}.sql').write_text('-- Inert candidate: generated from saved configuration only.\n' + '\n'.join(statements) + '\n')
+    # Parts of at most 1.5 MB keep every file reviewable; they load in name order.
+    parts, size = [[]], 0
+    for statement in statements:
+        if size + len(statement) > 1_500_000 and parts[-1]:
+            parts.append([])
+            size = 0
+        parts[-1].append(statement)
+        size += len(statement)
+    for number, part in enumerate(parts, 1):
+        (OUT / 'config' / f'{group.lower()}-{number:02d}.sql').write_text('-- Inert candidate: generated from saved configuration only.\n' + '\n'.join(part) + '\n')
 
-for number in range(418, 423):
-    matches = list((ROOT.parent / 'drizzle/migrations').glob(f'{number:04d}_*.sql'))
-    if len(matches) != 1:
-        raise ValueError(f'Missing or ambiguous release migration {number}')
-    source = matches[0]
+migrations = {int(m.name[:4]): m for m in (ROOT.parent / 'drizzle/migrations').glob('[0-9]*.sql')}
+for number in range(418, max(migrations) + 1):
+    if number not in migrations:
+        raise ValueError(f'Missing release migration {number}')
+    source = migrations[number]
     text = source.read_text()
     text = re.sub(r"(?m)^UPDATE public\.app_environment_config SET functions_url = .*;$", '-- Development-only endpoint assignment omitted from production.', text)
+    text = re.sub(r"(?m)^UPDATE public\.app_environment_config SET app_sign_in_enforced_from = .*;$", '-- Development-only transition period omitted: production enforces app sign-in from the start.', text)
     (OUT / 'updates' / source.name).write_text(text)
 
 (OUT / 'excluded.json').write_text(json.dumps([{'table': k[0], 'key': k[1], 'reason': v} for k, v in sorted(excluded.items())], indent=2))

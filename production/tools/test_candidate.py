@@ -12,7 +12,9 @@ CANDIDATE = ROOT / 'candidate'
 @lru_cache(maxsize=None)
 def package_rows(package):
     result = {}
-    for raw in parse_sql((CANDIDATE / 'config' / f'{package}.sql').read_text()):
+    files = sorted((CANDIDATE / 'config').glob(f'{package}-[0-9][0-9].sql'))
+    assert files, f'No settings for {package}'
+    for raw in (stmt for file in files for stmt in parse_sql(file.read_text())):
         stmt = raw.stmt
         table = stmt.relation.relname
         names = [c.name for c in stmt.cols]
@@ -36,7 +38,7 @@ class ProductionSeedRules(unittest.TestCase):
         selection = json.loads((ROOT / 'config/selection.json').read_text())
         expected = {k for k, v in selection['sectors'].items() if v == 'FSRA'}
         self.assertEqual({r['name'] for r in seed_rows('fsra', 'sectors')}, expected)
-        self.assertFalse((CANDIDATE / 'config/legacy.sql').exists())
+        self.assertFalse(list((CANDIDATE / 'config').glob('legacy*')))
 
     def test_no_named_development_recipients_or_connections(self):
         for package in ('base', 'fsra', 'acb', 'ibr', 'abc_prudential', 'fsc_conduct'):
@@ -67,6 +69,10 @@ class ProductionSeedRules(unittest.TestCase):
         for row in seed_rows('base', 'registration_form_configs'):
             self.assertNotIn('https://olras.mishainfotech.com', json.dumps(row))
             self.assertNotIn('https://www.mishainfotech.com', json.dumps(row))
+
+    def test_development_transition_settings_are_not_carried(self):
+        for file in (CANDIDATE / 'updates').glob('*.sql'):
+            self.assertNotRegex(file.read_text(), r'(?m)^UPDATE public\.app_environment_config', file.name)
 
 if __name__ == '__main__':
     unittest.main()

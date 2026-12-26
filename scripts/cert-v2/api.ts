@@ -14,7 +14,7 @@ const tokens = new Map<string, string>();
 export async function token(email: string): Promise<string> {
   const hit = tokens.get(email);
   if (hit) return hit;
-  const res = await fetch(`${URL_BASE}/auth/v1/token?grant_type=password`, {
+  const res = await fetch(`${URL_BASE}/functions/v1/secure-sign-in`, {
     method: 'POST',
     headers: { apikey: ANON, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password: PASSWORD }),

@@ -1,5 +1,6 @@
 import { logComplianceAudit } from "../_shared/audit.ts";
 import { sealPassword } from "../_shared/passwordSeal.ts";
+import { keepsStaffPassword, unknowablePassword } from "../_shared/startingPassword.ts";
 import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
 import { accountSetupEmail, ACCOUNT_SETUP_SUBJECT } from "../_shared/accountSetupEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
@@ -40,7 +41,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { email, password, full_name, user_type, entity_name, role, licensee_id, role_id, role_ids, gender, send_email, position, username, regulator_id } = await req.json();
+    const { email, password, full_name, user_type, entity_name, role, licensee_id, role_id, role_ids, gender, username, regulator_id } = await req.json();
 
     let setupEmail: SetupEmailOutcome = { status: 'not_requested' };
 
@@ -50,7 +51,9 @@ Deno.serve(async (req) => {
       : (role_id ? [role_id] : []);
     const primaryRoleId: string | null = dynamicRoleIds[0] || null;
 
-    if (!email || !password || !full_name) {
+    // The person sets their own password from the emailed link; what staff type is used only for test addresses.
+    const staffPassword = keepsStaffPassword(email);
+    if (!email || !full_name || (staffPassword && !password)) {
       return new Response(JSON.stringify({ error: "Missing required fields" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -225,7 +228,7 @@ Deno.serve(async (req) => {
     // Create the auth user with metadata
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
-      password: await sealPassword(password),
+      password: await sealPassword(staffPassword ? password : unknowablePassword()),
       email_confirm: true,
       // S12 (DEF-E4-11): server-only marker; the sign-up routine honours role and account
       // type only for accounts carrying it. A public sign-up cannot set this field.
@@ -491,8 +494,8 @@ Deno.serve(async (req) => {
         console.error("Failed to reconcile user_roles:", rolesErr);
       }
 
-      // Employees always get a setup-email request. No credential is emailed.
-      setupEmail = await requestSetupEmail(user_type === 'employee' || !!send_email, async () => {
+      // Everyone gets a set-up link, because nobody knows a working password. No credential is emailed.
+      setupEmail = await requestSetupEmail(!staffPassword, async () => {
           const content = await accountSetupEmail(supabaseAdmin, {
             fullName: full_name,
             username: username || email,

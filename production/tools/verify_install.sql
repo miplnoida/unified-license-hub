@@ -6,7 +6,8 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM public.regulators WHERE code = 'FSRA' AND status = 'active') THEN
     RAISE EXCEPTION 'Initial activation must contain Saint Lucia FSRA only';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.sectors WHERE name NOT IN (
+  -- Optional regulators bring their own sectors and are rehearsed separately, always inactive.
+  IF COALESCE(current_setting('olras.optional_packages', true), '') = '' AND EXISTS (SELECT 1 FROM public.sectors WHERE name NOT IN (
     'Credit Unions', 'Domestic Insurance & Pension', 'International Insurance', 'International Mutual Funds',
     'Money Services Business', 'Registered Agents & Trustees', 'Saint Lucia Development Bank', 'Virtual Asset Business')) THEN
     RAISE EXCEPTION 'Unconfirmed sector in initial production data';
@@ -22,6 +23,10 @@ BEGIN
       IF n <> 0 THEN RAISE EXCEPTION 'Unexpected business, credential or test rows: % (%)', t, n; END IF;
     END IF;
   END LOOP;
+  IF EXISTS (SELECT 1 FROM public.app_environment_config WHERE app_sign_in_enforced_from <> '-infinity') THEN
+    RAISE EXCEPTION 'Sessions from outside the app''s own sign-in would be accepted';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.sec_user_roles) THEN RAISE EXCEPTION 'Development role grants were transferred'; END IF;
   IF EXISTS (SELECT 1 FROM auth.users) THEN RAISE EXCEPTION 'Development authentication accounts were transferred'; END IF;
   IF public.cert_v2_guard_ok() THEN RAISE EXCEPTION 'Certification tooling enabled'; END IF;
   IF EXISTS (SELECT 1 FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND NOT convalidated) THEN

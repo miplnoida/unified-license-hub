@@ -1,0 +1,8 @@
+{
+ "constraints": {
+  "public.pfmi_assessments.pfmi_assessments_status_check": "same rule; already checked against existing rows on an empty installation"
+ },
+ "policies": {
+  "otp_verifications.Users read own OTP records": "same rule; the platform stores the address as varchar, the private stand-in as text"
+ }
+}
