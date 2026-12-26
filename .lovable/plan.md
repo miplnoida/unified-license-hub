@@ -65,7 +65,7 @@ Four things your brief does not list:
 
 ### Production package
 
-- **Database:** all changes in order, able to build an empty database from nothing. Every correction made today is a saved change file; no manual fixes.
+- **Database:** all changes in order, able to build an empty database. Every correction is a saved change file; no manual fixes.
 - **Master data:** regulators, sectors, categories, services, forms, fees, workflows, roles, permissions, templates and policies, exported as repeatable setup files. Anything not yet approved is listed, not included.
 - **Left out:** QA-B1 and its institutions, QA users, test logins, simulated payments, test records, test-only settings and AML/CFT test drafts. An automatic check fails the package if any of these appear.
 - **Setup instructions:** scheduled jobs, file storage areas, background services, sign-in settings, names of the secrets you must supply, email and domain setup, first administrator, go-live checks and rollback.
@@ -109,7 +109,5 @@ Aarti's and Anisha's settings were saved today; each must still sign in personal
 - `verify-atomic-authz` flags `WebUsersTab.tsx:237`; confirm `manage-web-user` enforces authority first.
 - AML/CFT: `supervision_entity_in_scope` returns true for AML domains. Correction stays local to `supervisory_portfolio_internal`, its export and outcome totals.
 - CI: replace `version: latest` for the Supabase CLI and Bun with pinned versions; provide `ripgrep` for `complaintWorkflowGuardrails.test.ts`.
-- Database changes: additive migrations after 0407, one concern each, each with a rollback file.
 - Dependencies: `cross-spawn`, `ws`, `dompurify`, `mammoth`/`xmldom`, `xlsx`, `lodash`, `es-toolkit`, `react-router`, `zod`. `zod` 4 and `react-router` 7 are major changes, evaluated separately.
 - Production package: `deploy/production/` with ordered migrations manifest, idempotent seed files, exclusion check, storage bucket, scheduled job, edge function and secret-name inventories. QA constants inside functions, such as in `trg_notification_queue_qa_origin`, are reviewed for production.
-- Tracker: `roadmap.md` and `.lovable/reviews/release-2026-12-26/`.
