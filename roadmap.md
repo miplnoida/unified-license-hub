@@ -2,7 +2,9 @@
 - [x] Saved on screen as Rohit: Apex LEAD Education & Training, International Bank Regulators LEAD International Banks, Anisha's three International Bank Regulators sectors. Enforcement off; nothing else changed.
 - [x] Read-only staff impact assessment and results document. Draft verdict: HOLD.
 - [ ] HOLD: Anisha and Aarti's Saint Lucia and Apex entries, until responsibilities are limited to their own area of work (correction belongs in the Multi Sector Multi Regulator draft).
-- [ ] Owner: name the Licensing Officer (Apex, Saint Lucia) and Real Estate final approver; no role assigned without approval.
+- [x] Owner selected Aarti Saraswat as Licensing Officer for Apex and Saint Lucia, and Anisha Thakur as Real Estate final approver (2026-12-26).
+- [x] Read-only role comparison: Aarti holds Licensing Analyst; Anisha holds Licensing Supervisor. Standard Licensing Officer adds complaint uploads, enforcement referral, prudential/supervisory powers; canonical Approver/Decision-Maker adds returns approval and licence appeals. No role assigned; no permissions or workflows changed.
+- [ ] HOLD: apply selected officer designations only when function-specific scope and unrelated-role powers are resolved with explicit approval; do not use the similarly named alternate Approver role as an unapproved substitute.
 - [ ] Repeat the impact assessment on the corrected draft, then give the final verdict.
 
 # Reviewing-officer assignment — 2026-12-24
