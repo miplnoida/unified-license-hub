@@ -16,7 +16,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // ============================================================================
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { requireWorkerInvocation } from '../_shared/workerAuth.ts';
+import { requireWorkerInvocation, timingSafeEqual } from '../_shared/workerAuth.ts';
 
 const TARGET_EMAIL = 'rohit@mishainfotech.com';
 const TARGET_NAME = 'Rohit (Break-glass Super Administrator)';
@@ -38,6 +38,12 @@ Deno.serve(async (req) => {
   // can re-converge the privileged account on demand.
   const gate = requireWorkerInvocation(req);
   if (!gate.ok) return gate.response;
+  // The general job token must never be enough to grant this role. Recovery needs its own secret,
+  // set by the owner for the recovery and removed afterwards; without it this function does nothing.
+  const recoveryKey = Deno.env.get('BREAK_GLASS_RECOVERY_KEY') ?? '';
+  if (recoveryKey.length < 24 || !timingSafeEqual(req.headers.get('x-recovery-key') ?? '', recoveryKey)) {
+    return json({ ok: false, error: 'Recovery is not enabled.' }, 403);
+  }
 
   try {
 

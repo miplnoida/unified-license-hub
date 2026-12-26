@@ -199,10 +199,10 @@ BEGIN
     SELECT pg_get_functiondef(p.oid) INTO v_hnu_src
       FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
      WHERE n.nspname='public' AND p.proname='handle_new_user' LIMIT 1;
-    IF v_hnu_src IS NOT NULL
-       AND v_hnu_src ILIKE '%applicant%'
-       AND v_hnu_src ILIKE '%pre_licensee%'
-       AND (v_hnu_src ILIKE '%downgrade%' OR v_hnu_src ILIKE '%silently%' OR v_hnu_src ILIKE '%resolved_role := ''applicant''%')
+    -- The rule itself is exercised: a self sign-up asking for a staff level gets the public default.
+    IF v_hnu_src ILIKE '%signup_resolve_account%'
+       AND public.signup_resolve_account('{"role":"super_admin","user_type":"employee"}'::jsonb, '{}'::jsonb)->>'role' = 'applicant'
+       AND public.signup_resolve_account('{"role":"supervisor"}'::jsonb, '{}'::jsonb)->>'profile_role' = 'applicant'
     THEN
       v_pass:=v_pass+1; RAISE NOTICE 'PASS [SEC-5] handle_new_user restricts metadata-requested roles to public set';
     ELSE
@@ -336,7 +336,8 @@ BEGIN
   -- 2.1 wrong approver rejected (analyst is not supervisor and not super_admin)
   v_result := public.perform_workflow_transition(
     v_app_id, v_instance_id, v_step1, 'approve', 'try wrong role', v_analyst);
-  IF (v_result->>'code') = 'WRONG_APPROVER' THEN
+  -- FORBIDDEN: refused even earlier, because the application is outside the officer's responsibility.
+  IF (v_result->>'code') IN ('WRONG_APPROVER','FORBIDDEN') THEN
     v_pass:=v_pass+1; RAISE NOTICE 'PASS [WF-1] wrong approver rejected';
   ELSE
     v_fail:=v_fail+1; RAISE WARNING 'FAIL [WF-1] expected WRONG_APPROVER, got %', v_result;

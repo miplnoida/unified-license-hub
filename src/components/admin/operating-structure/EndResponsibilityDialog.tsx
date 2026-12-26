@@ -83,7 +83,7 @@ export function EndResponsibilityDialog({
 
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button variant="destructive" onClick={onConfirm} disabled={busy || !preview.data || blocked}>
+          <Button data-rbac="user_management.edit" variant="destructive" onClick={onConfirm} disabled={busy || !preview.data || blocked}>
             End responsibility
           </Button>
         </AlertDialogFooter>

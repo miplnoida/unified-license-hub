@@ -39,7 +39,7 @@ function Required() {
 }
 
 /**
- * Settings → Licence prerequisites. Administrators with settings rights state, per regulator and
+ * Settings → Licence prerequisites. Super Administrators state, per regulator and
  * optionally per sector, sub-sector, category or post-licence service, whether a prerequisite
  * must be met before a licence decision. Reads follow the staff read rule; every save and
  * retirement goes through the governed configuration commands, which check the right and keep
@@ -47,8 +47,8 @@ function Required() {
  */
 export default function LicensingPrerequisitesSettings() {
   const { activeRegulatorId, activeRegulator } = useRegulator();
-  const { hasPermission } = useUserDynamicPermissions();
-  const canEdit = hasPermission('system_settings', 'edit');
+  // The server lets only a Super Administrator change these settings.
+  const { isBypassRole: canEdit } = useUserDynamicPermissions();
   const queryClient = useQueryClient();
 
   const [dialogOpen, setDialogOpen] = useState(false);

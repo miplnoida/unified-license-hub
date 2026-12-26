@@ -25,9 +25,12 @@ const SelectTrigger = React.forwardRef<
     if (!el || named) return;
     if (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) { setFallbackName(undefined); return; }
     const parent = el.parentElement;
-    const beside = parent && parent.querySelectorAll('[role="combobox"]').length === 1
-      ? parent.querySelector("label, [data-field-label]")?.textContent?.trim()
-      : undefined;
+    // The label directly above wins, so a list of fields never names the dropdown after the first one.
+    const above = el.previousElementSibling;
+    const beside = above?.matches("label, [data-field-label]") ? above.textContent?.trim()
+      : parent && parent.querySelectorAll('[role="combobox"]').length === 1
+        ? parent.querySelector("label, [data-field-label]")?.textContent?.trim()
+        : undefined;
     const next = beside || el.textContent?.trim() || "Choose an option";
     setFallbackName((prev) => (prev === next ? prev : next));
   });

@@ -599,36 +599,3 @@ export function usePublicEntityDetail(slug?: string) {
   });
 }
 
-/* ------------------------------------------------------------------ */
-/* Public onboarding — entity identification                           */
-/* ------------------------------------------------------------------ */
-
-export interface ResolveOutcome {
-  outcome: 'EXACT_MATCH' | 'POSSIBLE_MATCH' | 'NO_MATCH';
-  entity_id: string | null;
-  case_id?: string | null;
-  case_number?: string | null;
-  match_basis?: string | null;
-  entity?: Record<string, unknown>;
-  candidates: Array<{ entity_id: string; legal_name: string; match_score: number; match_basis: string }>;
-}
-
-export function useOnboardingIdentity() {
-  return {
-    resolve: useMutation({
-      mutationFn: (payload: Record<string, unknown>) => rpc<ResolveOutcome>('entity_resolve_identity', { _payload: payload }),
-    }),
-    provision: useMutation({
-      mutationFn: (payload: Record<string, unknown>) =>
-        rpc<{ entity_id: string; outcome: string }>('wb_onboarding_provision_entity', { _payload: payload }),
-    }),
-    requestMembership: useMutation({
-      mutationFn: (v: { entityId: string; roleKey: string; evidenceRef?: string }) =>
-        rpc('entity_membership_request', {
-          _entity_id: v.entityId,
-          _membership_role_key: v.roleKey,
-          _authority_evidence_reference: v.evidenceRef ?? null,
-        }),
-    }),
-  };
-}

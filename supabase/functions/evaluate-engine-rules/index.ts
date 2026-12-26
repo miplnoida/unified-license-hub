@@ -49,10 +49,12 @@ Deno.serve(async (req) => {
   const sourceEventId: string | null = body?.source_event_id || null;
 
   let userId: string | null = null;
+  let callerClient: Any = null;
   if (dryRun) {
     const gate = await requireUserPermission(req, 'rule_engine', 'edit');
     if (!gate.ok) return gate.response;
     userId = gate.userId;
+    callerClient = gate.authClient;
   } else {
     const gate = requireWorkerInvocation(req);
     if (!gate.ok) return gate.response;
@@ -116,6 +118,8 @@ Deno.serve(async (req) => {
           summary.errors.push(`${rule.rule_code}: ${evalError}`);
         }
 
+        // The tester reads with full backend rights, so only institutions the tester may open are shown.
+        candidates = await keepReadableEntities(callerClient, candidates);
         if (entityFilter) candidates = candidates.filter((c) => c.entity_id === entityFilter);
         const cap = mode === 'batch' ? sampleLimit : Math.min(sampleLimit, 25);
         const shown = candidates.slice(0, cap);
@@ -492,6 +496,19 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: (e as Error).message, ...summary });
   }
 });
+
+/** Keeps results for institutions the caller's own access can read. */
+async function keepReadableEntities(callerClient: Any, candidates: Candidate[]): Promise<Candidate[]> {
+  const ids = [...new Set(candidates.map((c) => c.entity_id).filter((id): id is string => !!id))];
+  const readable = new Set<string>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await callerClient.from('licensees').select('id').in('id', ids.slice(i, i + 100));
+    if (error) throw new Error('Your access to these institutions could not be checked.');
+    for (const row of data ?? []) readable.add(String(row.id));
+  }
+  // A result with no institution comes from the tester's own typed-in values or covers no institution.
+  return candidates.filter((c) => !c.entity_id || readable.has(String(c.entity_id)));
+}
 
 function json(payload: Any) {
   return new Response(JSON.stringify(payload), {

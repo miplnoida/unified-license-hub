@@ -96,4 +96,17 @@ export function ExaminationDomainRoute({ children }: { children: React.ReactNode
   );
 }
 
+/**
+ * Gate for the examination register and schedule, which list prudential-domain
+ * records: the same rule as an individual examination, before one is chosen.
+ */
+export function ExaminationRegisterRoute({ children }: { children: React.ReactNode }) {
+  const module = useExaminationGateModule('PRUDENTIAL');
+  return (
+    <P>
+      <ModuleRoute module={module}>{children}</ModuleRoute>
+    </P>
+  );
+}
+
 export default ExaminationDomainRoute;

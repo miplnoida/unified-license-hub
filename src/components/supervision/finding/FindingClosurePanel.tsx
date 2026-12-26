@@ -157,7 +157,7 @@ export function FindingClosurePanel({ model, canManage }: { model: SupervisoryFi
                   </SelectContent>
                 </Select>
               </div>
-              <Button size="sm" variant="outline" disabled={ownerPick === 'none' || assignOwner.isPending} onClick={assign}>Assign</Button>
+              <Button data-rbac="supervisory_spine.edit" size="sm" variant="outline" disabled={ownerPick === 'none' || assignOwner.isPending} onClick={assign}>Assign</Button>
             </div>
           </div>
         ) : null}

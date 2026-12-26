@@ -71,7 +71,7 @@ function OfficerDialog({ applicationId, ownerId, onClose }: {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={mutation.isPending}>Cancel</Button>
-          <Button onClick={() => mutation.mutate()} disabled={mutation.isPending || officers.isPending || officers.isError || !options.some(o => o.id === selected) || selected === ownerId}>
+          <Button data-rbac="application_management.edit" onClick={() => mutation.mutate()} disabled={mutation.isPending || officers.isPending || officers.isError || !options.some(o => o.id === selected) || selected === ownerId}>
             {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save assignment
           </Button>
         </DialogFooter>

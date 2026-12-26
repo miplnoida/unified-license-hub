@@ -14,8 +14,8 @@
 },
 {
 "path": "src/components/entity-detail/WebUsersTab.tsx",
-"line": 266,
-"reason": "Baseline: RLS policy on target table re-enforces module.action via has_permission/has_scoped_permission."
+"line": 237,
+"reason": "The account service re-checks user_management.delete and sec_can_manage_user for the target before deleting; the screen check only gives an earlier message."
 },
 {
 "path": "src/components/fit-and-proper/FpAssessmentsPanel.tsx",
@@ -159,8 +159,8 @@
 },
 {
 "path": "src/components/entity-detail/WebUsersTab.tsx",
-"line": 261,
-"reason": "GAP-F0-05 reviewed: the follow-up call is supabase.functions.invoke('manage-web-user'), and that edge function re-authenticates the JWT and enforces has_permission(user_management.edit) server-side before any mutation (requireUserPermission in supabase/functions/manage-web-user/index.ts). The client authorizedAction call is UX only; skipping it grants nothing."
+"line": 237,
+"reason": "The account service re-checks user_management.delete and sec_can_manage_user for the target before deleting; the screen check only gives an earlier message."
 }
 ]
 }

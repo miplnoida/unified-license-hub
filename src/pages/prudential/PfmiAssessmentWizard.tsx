@@ -382,9 +382,8 @@ export default function PfmiAssessmentWizard() {
                         {PFMI_NO_INSTITUTION_WARNING}
                       </p>
                     )}
-                    {/* Same rule as can_act_on_payment_oversight(uid,'approve'): manage_payment_oversight OR approve. */}
-                    <PermissionGate module="prudential_supervision" action="manage_payment_oversight"
-                      fallback={<PermissionGate module="prudential_supervision" action="approve">{decisionControls('approve')}</PermissionGate>}>
+                    {/* The server also names prudential_supervision.approve, which is not a grantable permission. */}
+                    <PermissionGate module="prudential_supervision" action="manage_payment_oversight">
                       {decisionControls('manage_payment_oversight')}
                     </PermissionGate>
                   </div>

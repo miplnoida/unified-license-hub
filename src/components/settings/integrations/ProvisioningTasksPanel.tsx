@@ -198,7 +198,8 @@ export function ProvisioningTasksPanel() {
           <DialogFooter>
             <Button variant="outline" onClick={() => { setTarget(null); setReason(''); }}>Cancel</Button>
             <Button
-              disabled={reason.trim().length < 5 || replay.isPending}
+              data-rbac="settings.edit"
+              disabled={!canOperate || reason.trim().length < 5 || replay.isPending}
               onClick={() => target && replay.mutate({ id: target.id, note: reason.trim() })}
             >
               {replay.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}

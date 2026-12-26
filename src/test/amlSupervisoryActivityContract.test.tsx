@@ -142,7 +142,8 @@ describe('OSUI-10 — the server, not the browser, decides what may be done', ()
 describe('OSUI-13 — one object, many views', () => {
   it('OSUI-13 has no offsite-specific workspace, page, route or panel', () => {
     expect(existsSync('src/pages/prudential/OffsiteReviewWorkspace.tsx')).toBe(false);
-    const offsiteComponents = panels.filter((f) => /offsite|desk_?review/i.test(f));
+    // The shared information section inside the examination workspace is not a workspace of its own.
+    const offsiteComponents = panels.filter((f) => /offsite|desk_?review/i.test(f) && f !== 'OffsiteReviewInformation.tsx');
     expect(offsiteComponents).toEqual([]);
     expect(routes).not.toMatch(/Offsite\w*Workspace|offsite-review/i);
     expect(routes).toContain('ExaminationWorkspace');

@@ -71,6 +71,16 @@
   },
   {
     "module": "aml_supervision",
+    "name": "methodology_approve",
+    "enforced": true
+  },
+  {
+    "module": "aml_supervision",
+    "name": "policy_approve",
+    "enforced": true
+  },
+  {
+    "module": "aml_supervision",
     "name": "remediation_manage",
     "enforced": true
   },
@@ -347,6 +357,36 @@
   {
     "module": "compliance_management",
     "name": "workflow_action",
+    "enforced": true
+  },
+  {
+    "module": "content_management",
+    "name": "create",
+    "enforced": true
+  },
+  {
+    "module": "content_management",
+    "name": "edit",
+    "enforced": true
+  },
+  {
+    "module": "content_management",
+    "name": "preview",
+    "enforced": true
+  },
+  {
+    "module": "content_management",
+    "name": "publish",
+    "enforced": true
+  },
+  {
+    "module": "content_management",
+    "name": "view_history",
+    "enforced": true
+  },
+  {
+    "module": "content_management",
+    "name": "view",
     "enforced": true
   },
   {
@@ -646,6 +686,11 @@
   },
   {
     "module": "enforcement_management",
+    "name": "publish",
+    "enforced": true
+  },
+  {
+    "module": "enforcement_management",
     "name": "refer",
     "enforced": true
   },
@@ -822,6 +867,11 @@
   {
     "module": "fee_management",
     "name": "edit",
+    "enforced": true
+  },
+  {
+    "module": "fee_management",
+    "name": "verify_payment",
     "enforced": true
   },
   {
@@ -1221,12 +1271,12 @@
   },
   {
     "module": "license_management",
-    "name": "assign_primary_user",
+    "name": "approve",
     "enforced": true
   },
   {
     "module": "license_management",
-    "name": "approve",
+    "name": "assign_primary_user",
     "enforced": true
   },
   {
@@ -1602,6 +1652,16 @@
   {
     "module": "prudential_supervision",
     "name": "manage_remediation",
+    "enforced": true
+  },
+  {
+    "module": "prudential_supervision",
+    "name": "methodology_approve",
+    "enforced": true
+  },
+  {
+    "module": "prudential_supervision",
+    "name": "policy_approve",
     "enforced": true
   },
   {

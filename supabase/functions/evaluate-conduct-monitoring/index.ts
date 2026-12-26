@@ -15,11 +15,25 @@ Deno.serve(async (req) => {
   // Scheduled/worker invocation OR an authenticated user holding the
   // market_conduct.run_conduct_analytics permission (governed on-demand run).
   let executedBy: string | null = null;
+  // null = every institution (scheduled run or Super Administrator).
+  let allowedEntities: Set<string> | null = null;
   const __workerGate = requireWorkerInvocation(req);
   if (!__workerGate.ok) {
     const __userGate = await requireUserPermission(req, 'market_conduct', 'run_conduct_analytics');
     if (!__userGate.ok) return __workerGate.response;
     executedBy = __userGate.userId;
+    const { data: isSuper } = await __userGate.adminClient.rpc('is_super_admin', { _user_id: executedBy });
+    if (isSuper !== true) {
+      const { data: ids, error: scopeError } = await __userGate.adminClient.rpc('module_entity_ids', {
+        _user: executedBy, _modules: ['market_conduct'],
+      });
+      if (scopeError || !Array.isArray(ids)) {
+        return new Response(JSON.stringify({ ok: false, error: 'Your institutions could not be checked, so nothing was run.' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      allowedEntities = new Set(ids.map(String));
+    }
   }
   { const __pkgRefusal = await packageJobRefusal("evaluate-conduct-monitoring"); if (__pkgRefusal) return __pkgRefusal; }
   const supa = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -48,6 +62,8 @@ Deno.serve(async (req) => {
       try {
         const evaluations = await evaluateRule(supa, rule);
         for (const ev of evaluations) {
+          // A manual run records results only for institutions the person is responsible for.
+          if (allowedEntities && (!ev.entity_id || !allowedEntities.has(String(ev.entity_id)))) continue;
           if (ev.matched) { summary.matched++; ruleMatched++; }
 
           const { data: resRow, error: rErr } = await supa.from('conduct_monitoring_results')

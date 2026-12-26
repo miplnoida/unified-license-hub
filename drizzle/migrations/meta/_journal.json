@@ -2857,6 +2857,34 @@
       "when": 1798259970521,
       "tag": "0407_explicit_regulator_for_unassigned_sector",
       "breakpoints": true
+    },
+    {
+      "idx": 408,
+      "version": "7",
+      "when": 1798269072592,
+      "tag": "0408_licence_and_payment_read_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 409,
+      "version": "7",
+      "when": 1798269181914,
+      "tag": "0409_unfinished_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 410,
+      "version": "7",
+      "when": 1798269238977,
+      "tag": "0410_background_command_lock",
+      "breakpoints": true
+    },
+    {
+      "idx": 411,
+      "version": "7",
+      "when": 1798269401344,
+      "tag": "0411_record_integrity",
+      "breakpoints": true
     }
   ]
 }

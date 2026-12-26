@@ -62774,6 +62774,10 @@ export type Database = {
         Args: { _action_id: string; _kind: string; _reason: string }
         Returns: Json
       }
+      close_unfinished_emails: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       col_is_null:
         | {
             Args: {
@@ -69251,6 +69255,10 @@ export type Database = {
         Args: { _condition_id: string; _payload?: Json }
         Returns: Json
       }
+      license_config_staff_may_view: {
+        Args: { _uid: string }
+        Returns: boolean
+      }
       license_decision_appeal_operation: {
         Args: { _operation: string; _payload?: Json }
         Returns: Json
@@ -69446,6 +69454,7 @@ export type Database = {
         Returns: boolean
       }
       license_scope_require: { Args: { _license: string }; Returns: undefined }
+      license_staff_may_view: { Args: { _uid: string }; Returns: boolean }
       license_variation_case: { Args: { _license_id: string }; Returns: Json }
       license_variation_operation: {
         Args: { _operation: string; _payload?: Json }

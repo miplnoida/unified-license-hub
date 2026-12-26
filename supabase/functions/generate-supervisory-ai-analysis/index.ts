@@ -23,6 +23,14 @@ const json = (body: unknown, status = 200) =>
 
 type Module = 'examination' | 'enforcement' | 'complaints' | 'conduct' | 'cross_module' | 'executive';
 
+/** Where the record named in a request is kept, for the caller's own-access check. */
+const RECORD_TABLE: Partial<Record<Module, string>> = {
+  examination: 'examinations',
+  enforcement: 'enforcement_actions',
+  complaints: 'complaints',
+  conduct: 'complaints',
+};
+
 const MODULE_PERMISSION: Record<Module, [string, string]> = {
   examination: ['prudential_supervision', 'view'],
   enforcement: ['enforcement_management', 'view'],
@@ -912,14 +920,18 @@ Deno.serve(async (req) => {
       return json({ ok: false, error: 'A record is required for this analysis' }, 400);
     }
 
-    // An enforcement case is analysed only for a caller whose own access lets them read that case;
-    // the module permission alone never opens a case outside their assignments.
-    if (module === 'enforcement' && scopeId) {
-      const caseScope = await fileScopeDecision(
-        (id) => gate.authClient.from('enforcement_actions').select('id').eq('id', id).maybeSingle(),
-        scopeId,
-      );
-      if (caseScope !== 'allowed') return json({ ok: false, error: 'Forbidden', code: 'RECORD_OUT_OF_SCOPE' }, 403);
+    // A record is analysed only for a caller whose own access lets them read it; the module
+    // permission alone never opens a record outside their responsibilities. Checked before any
+    // stored analysis is reused, because that would reveal the same facts.
+    if (scopeId && module !== 'executive') {
+      const table = scope === 'entity' || module === 'cross_module' ? 'licensees' : RECORD_TABLE[module];
+      if (table) {
+        const decision = await fileScopeDecision(
+          (id) => gate.authClient.from(table).select('id').eq('id', id).maybeSingle(),
+          scopeId,
+        );
+        if (decision !== 'allowed') return json({ ok: false, error: 'Forbidden', code: 'RECORD_OUT_OF_SCOPE' }, 403);
+      }
     }
 
     // Reuse a stored analysis only when the underlying record has not moved on
@@ -957,8 +969,10 @@ Deno.serve(async (req) => {
     let usedSources: SourceModule[] = [];
     let trustedEvidence: EvidenceRef[] = [];
     try {
+      // The caller's own session reads the facts, so the analysis can never contain a record,
+      // institution or figure that the same person could not open on screen.
       const assembled = await assembleFacts(
-        supa,
+        gate.authClient,
         userId,
         module,
         analysisType,

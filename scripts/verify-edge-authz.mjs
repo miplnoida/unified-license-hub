@@ -23,10 +23,12 @@ import { join } from 'node:path';
 
 const ROOT = 'supabase/functions';
 const CLASSES = {
-  user: ['requireUserPermission', 'requireAuthenticatedUser'],
+  // The last two verify the caller's token directly; the function then acts only for that user.
+  user: ['requireUserPermission', 'requireAuthenticatedUser', 'auth.getUser(token)', 'auth.getClaims(token)'],
   worker: ['requireWorkerInvocation', 'requireWorkerInvocationAsync', 'requireWorkerOrPrudentialUser'],
   webhook: ['requireSignedWebhook'],
-  machine: ['requireSandboxCredential'],
+  // `auth.oauth.issuer` makes the assistant connection verify a signed-in user's token.
+  machine: ['requireSandboxCredential', 'auth.oauth.issuer'],
   public: ['markPublicFunction'],
 };
 const missing = [];

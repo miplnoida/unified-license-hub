@@ -8,7 +8,7 @@ import { SupervisoryEnterpriseRoute } from '@/routes/SupervisoryEnterpriseRoute'
 import { PortalRoute, LicensedInstitutionRoute } from '@/components/auth/PortalRoute';
 import { APPLICATIONS_STAFF_MODULES, PAYMENTS_STAFF_MODULES } from '@/lib/staffSharedPageAccess';
 import type { PermissionModule } from '@/lib/permissionModules';
-import { ExaminationDomainRoute } from '@/routes/ExaminationDomainRoute';
+import { ExaminationDomainRoute, ExaminationRegisterRoute } from '@/routes/ExaminationDomainRoute';
 import { FindingDomainRoute } from '@/routes/FindingDomainRoute';
 import { ApplicationEditGate } from '@/components/auth/ApplicationEditGate';
 
@@ -363,7 +363,7 @@ export const dashboardRoutes = (
     <Route path="/inspections" element={<LegacyInspectionRegisterRedirect />} />
     <Route path="/inspections/schedule" element={<LegacyInspectionScheduleRedirect />} />
     <Route path="/inspections/:id" element={<M module="inspection_management"><LegacyInspectionRecordNotice /></M>} />
-    <Route path="/supervision/examination-schedule" element={<M module="prudential_supervision"><ExaminationSchedule /></M>} />
+    <Route path="/supervision/examination-schedule" element={<ExaminationRegisterRoute><ExaminationSchedule /></ExaminationRegisterRoute>} />
     <Route path="/supervision/plans" element={<M module="prudential_supervision"><SupervisoryPlansDashboard /></M>} />
     <Route path="/supervision/plans/new" element={<M module="prudential_supervision"><AnnualPlanNew /></M>} />
     <Route path="/supervision/plans/schedule" element={<M module="prudential_supervision"><PlanSchedule /></M>} />
@@ -477,7 +477,7 @@ export const dashboardRoutes = (
     <Route path="/prudential/assessments/:id" element={<M module="prudential_supervision"><AssessmentWorkspace /></M>} />
     <Route path="/prudential/actions" element={<M module="prudential_supervision"><ActionsList /></M>} />
     <Route path="/prudential/escalations" element={<M module="prudential_supervision"><EscalationsList /></M>} />
-    <Route path="/prudential/examinations" element={<M module="prudential_supervision"><ExaminationsList /></M>} />
+    <Route path="/prudential/examinations" element={<ExaminationRegisterRoute><ExaminationsList /></ExaminationRegisterRoute>} />
     <Route path="/prudential/examinations/:id" element={<LegacyExaminationRedirect />} />
     <Route path="/prudential/payment-systems" element={<M module="prudential_supervision"><PaymentSystemsOversight /></M>} />
     <Route path="/prudential/payment-systems/:operatorId" element={<M module="prudential_supervision"><PaymentOperatorProfile /></M>} />

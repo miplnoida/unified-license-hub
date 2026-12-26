@@ -65,7 +65,7 @@ export function AssignWorkDialog({
         </DialogHeader>
         <div className="space-y-4">
           {!mine && currentUserId && (
-            <Button variant="outline" className="w-full" disabled={assign.isPending} onClick={() => run(currentUserId)}>
+            <Button data-rbac="supervisory_spine.assign" variant="outline" className="w-full" disabled={assign.isPending} onClick={() => run(currentUserId)}>
               Take this item myself
             </Button>
           )}
@@ -92,7 +92,7 @@ export function AssignWorkDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button disabled={officerId === 'none' || noteMissing || assign.isPending} onClick={() => run(officerId)}>
+          <Button data-rbac="supervisory_spine.assign" disabled={officerId === 'none' || noteMissing || assign.isPending} onClick={() => run(officerId)}>
             {assign.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             Assign
           </Button>

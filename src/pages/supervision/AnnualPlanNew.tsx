@@ -58,7 +58,8 @@ export default function AnnualPlanNew() {
       if (lErr) throw lErr;
       const names = new Map<string, string>((ls ?? []).map((l: any) => [l.id, l.name]));
       return (data ?? [])
-        .filter((r: any) => names.has(r.entity_id))
+        // A record can be published without an overall rating; it cannot drive a risk-based plan.
+        .filter((r: any) => names.has(r.entity_id) && !!r.overall_rating)
         .map((r: any) => ({ entity_id: r.entity_id, entity_name: names.get(r.entity_id)!, rating: r.overall_rating, version_number: r.version_number, published_at: r.published_at }))
         .sort((a: Rated, b: Rated) => b.rating.localeCompare(a.rating) || a.entity_name.localeCompare(b.entity_name));
     },

@@ -12,7 +12,7 @@ import { join, relative } from 'node:path';
 
 const ROOTS = ['src', 'supabase/functions'];
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.git']);
-const SKIP_FILE = /(^src\/test\/|\.test\.ts$|\.spec\.ts$|src\/lib\/money\.ts$|form-builder\/FileImport\.tsx$)/;
+const SKIP_FILE = /(^src\/test\/|\.test\.ts$|_test\.ts$|\.spec\.ts$|src\/lib\/money\.ts$|form-builder\/FileImport\.tsx$)/;
 
 const RULES = [
   { id: 'INR_LITERAL', re: /['"`]INR['"`]|₹/, msg: 'Indian Rupee presentation is not a configured currency' },

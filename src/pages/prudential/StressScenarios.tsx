@@ -175,11 +175,11 @@ export default function StressScenarios() {
                           {s.status === 'pending_approval' && (s.caller_involved
                             ? <span className="text-xs text-muted-foreground">Another officer must decide</span>
                             : <>
-                              <Button size="sm" disabled={act.isPending}
+                              <Button data-rbac="prudential_supervision.manage_config" size="sm" disabled={act.isPending}
                                 onClick={() => act.mutate({ fn: 'prudential_stress_scenario_decide', args: { _scenario_id: s.id, _decision: 'approve', _reason: null }, done: 'Scenario approved' })}>Approve</Button>
-                              <Button size="sm" variant="outline" onClick={() => { setReason(''); setReasonFor({ id: s.id, kind: 'return', name: s.name }); }}>Return</Button>
+                              <Button data-rbac="prudential_supervision.manage_config" size="sm" variant="outline" onClick={() => { setReason(''); setReasonFor({ id: s.id, kind: 'return', name: s.name }); }}>Return</Button>
                             </>)}
-                          {s.status === 'approved' && <Button size="sm" variant="ghost" onClick={() => { setReason(''); setReasonFor({ id: s.id, kind: 'retire', name: s.name }); }}>Retire</Button>}
+                          {s.status === 'approved' && <Button data-rbac="prudential_supervision.manage_config" size="sm" variant="ghost" onClick={() => { setReason(''); setReasonFor({ id: s.id, kind: 'retire', name: s.name }); }}>Retire</Button>}
                         </div>
                       </PermissionGate>
                     </TableCell>

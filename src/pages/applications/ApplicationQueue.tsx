@@ -256,9 +256,11 @@ export default function ApplicationQueue() {
                 {needing.length > 5 ? ` and ${needing.length - 5} more` : ''}.
               </p>
             </div>
-            <Button size="sm" variant="outline" onClick={() => { setSelected(new Set(needing.map((n) => n.application_id))); setBulkOpen(true); }}>
-              Reassign
-            </Button>
+            {canManage && (
+              <Button data-rbac="application_management.edit" size="sm" variant="outline" onClick={() => { setSelected(new Set(needing.map((n) => n.application_id))); setBulkOpen(true); }}>
+                Reassign
+              </Button>
+            )}
           </div>
         )}
 

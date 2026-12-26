@@ -248,7 +248,7 @@ export function ProposeChangeCard({ entityId, entityName, currentAddress, ownedO
         )}
 
         <div className="flex gap-2">
-          <Button size="sm" onClick={() => void submit()} disabled={busy}>
+          <Button data-rbac="entity_structure.propose" size="sm" onClick={() => void submit()} disabled={busy}>
             {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} Submit for review
           </Button>
           <Button size="sm" variant="outline" onClick={reset} disabled={busy}>Clear</Button>

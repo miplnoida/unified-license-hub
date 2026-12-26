@@ -334,7 +334,7 @@ export function RetryQueuePanel() {
               <RefreshCw className="h-4 w-4 mr-2" />Refresh
             </Button>
             <OperatorGate>
-              <Button size="sm" onClick={() => runWorker.mutate()} disabled={runWorker.isPending}>
+              <Button data-rbac="settings.edit" size="sm" onClick={() => runWorker.mutate()} disabled={runWorker.isPending}>
                 {runWorker.isPending
                   ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   : <Play className="h-4 w-4 mr-2" />}
@@ -438,6 +438,7 @@ export function RetryQueuePanel() {
                 {selected.length > 0 && (
                   <OperatorGate>
                     <Button
+                      data-rbac="settings.edit"
                       size="sm"
                       onClick={() => setAction({
                         kind: 'retry', id: '__batch__',

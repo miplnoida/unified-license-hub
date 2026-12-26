@@ -9,7 +9,7 @@
 
 const enc = new TextEncoder();
 
-function timingSafeEqual(a: string, b: string): boolean {
+export function timingSafeEqual(a: string, b: string): boolean {
   const ab = enc.encode(a);
   const bb = enc.encode(b);
   if (ab.length !== bb.length) return false;

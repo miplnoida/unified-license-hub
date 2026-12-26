@@ -1556,6 +1556,7 @@ export default function FpaCommittee() {
                         />
                       </div>
                       <Button
+                        data-rbac="fit_and_proper_committee.edit"
                         variant="outline"
                         onClick={() => recuse.mutate()}
                         disabled={

@@ -12,6 +12,9 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { buildCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
+import { markPublicFunction } from '../_shared/publicFunction.ts';
+
+markPublicFunction('Password sign-in: the caller has no session yet; lockout and uniform answers protect it');
 
 const BodySchema = z.object({
   email: z.string().trim().min(3).max(320).email(),

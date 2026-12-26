@@ -135,12 +135,13 @@ const PUBLIC_ALLOW_PATTERNS: RegExp[] = [
  *  - `public-by-design`   Public-by-design entry point (registration / public services / captcha) — anonymous by intent; backend abuse control = CAPTCHA + rate limit + registration RPC validation.
  *  - `own-record`         Acts only on the signed-in user's own record (own notification, own invoice/acknowledgement, own RFI attachment) — scoped server-side by RLS.
  *  - `non-mutating`       Non-mutating: navigation, disclosure, tab/filter or read-only drill-down control.
+ *  - `super-admin-only`   Rendered only for a Super Administrator; the server refuses everyone else and no grantable permission exists.
  *  - `scanner-artifact`   Scanner artifact: label is a JSX expression, not a business action.
  *
  * State-changing, privilege-sensitive actions are NEVER listed here; they are
  * wrapped in <GuardedButton>/<PermissionGate> or carry a data-rbac marker.
  */
-export type ActionClassKind = 'public-by-design' | 'own-record' | 'non-mutating' | 'scanner-artifact';
+export type ActionClassKind = 'public-by-design' | 'own-record' | 'non-mutating' | 'scanner-artifact' | 'super-admin-only';
 
 export const SCOPED_ACTION_CLASSES: Array<{ file: string; kind: ActionClassKind; labels: string[] }> = [
   { file: "src/components/landing/LandingNav.tsx", kind: 'public-by-design', labels: ["apply / register"] },
@@ -263,6 +264,40 @@ export const SCOPED_ACTION_CLASSES: Array<{ file: string; kind: ActionClassKind;
   { file: "src/components/supervision/aml/AmlEvidenceLinker.tsx", kind: 'non-mutating', labels: ["link document"] },
   { file: "src/components/prudential/CreateFinancialGroupWizard.tsx", kind: 'non-mutating', labels: ["add member", "edit"] },
   { file: "src/components/prudential/MethodologyRulesEditor.tsx", kind: 'non-mutating', labels: ["add rule"] },
+  // The applicant's own application, payment and documents: the server commands
+  // accept only the applicant who owns the record.
+  { file: "src/components/applications/ApplicationPaymentStep.tsx", kind: 'own-record', labels: ["attach proof of payment", "pay offline"] },
+  { file: "src/components/applications/LicenseePaymentPanel.tsx", kind: 'own-record', labels: ["confirm no payment required"] },
+  { file: "src/components/applications/LicenseePaymentPanel.tsx", kind: 'scanner-artifact', labels: ["{processing ? ( processing... ) : ( )}"] },
+  { file: "src/components/applications/SubmissionAcknowledgementPanel.tsx", kind: 'own-record', labels: ["download", "download submission acknowledgement"] },
+  { file: "src/components/payments/OfflinePaymentDialog.tsx", kind: 'own-record', labels: ["withdraw and start again"] },
+  // An institution answers the requests addressed to it; scoped server-side to its members.
+  { file: "src/pages/entity/EntityExaminationRequests.tsx", kind: 'own-record', labels: ["respond", "send response"] },
+  // The signed-in person allows or refuses access to their own account only.
+  { file: "src/pages/OAuthConsent.tsx", kind: 'own-record', labels: ["approve", "cancel connection"] },
+  { file: "src/pages/ForgotPassword.tsx", kind: 'scanner-artifact', labels: ["{loading ? 'sending...' : waitseconds > 0 ? `resend reset link in $ s` : 'resend"] },
+  // File actions fetch through the storage rules of the file's own record.
+  { file: "src/components/shared/FileReviewActions.tsx", kind: 'non-mutating', labels: ["download file"] },
+  { file: "src/components/shared/FileReviewActions.tsx", kind: 'scanner-artifact', labels: ["{busy.download ? : }", "{busy.preview ? : }"] },
+  // Text-editor and local draft controls. The governed write is the page's save.
+  { file: "src/components/content/PolicyBasicEditor.tsx", kind: 'non-mutating', labels: ["add column", "add row", "apply link", "delete column", "delete row", "delete table"] },
+  { file: "src/components/fees/FeeOperationsPanel.tsx", kind: 'non-mutating', labels: ["add line"] },
+  { file: "src/pages/prudential/StressScenarios.tsx", kind: 'non-mutating', labels: ["add shock", "recalculate and compare", "stress indicators"] },
+  // Navigation, refresh, filter and read-only dialogs.
+  { file: "src/components/applications/ApplicationPaymentStep.tsx", kind: 'non-mutating', labels: ["check again"] },
+  { file: "src/components/applications/ApplicationRfiTab.tsx", kind: 'non-mutating', labels: ["answer the request"] },
+  { file: "src/components/fees/FeeArrearsPanel.tsx", kind: 'non-mutating', labels: ["show"] },
+  { file: "src/components/licenses/LicenseConditionsPanel.tsx", kind: 'non-mutating', labels: ["add a condition"] },
+  { file: "src/components/supervision/aml/AmlApplicabilityDialog.tsx", kind: 'non-mutating', labels: ["applicability"] },
+  { file: "src/components/supervision/aml/AmlMonitoringDialog.tsx", kind: 'non-mutating', labels: ["monitoring"] },
+  { file: "src/pages/applications/ApplicationDetail.tsx", kind: 'non-mutating', labels: ["close preview"] },
+  { file: "src/pages/prudential/StressIndicatorsAdmin.tsx", kind: 'non-mutating', labels: ["stress scenarios"] },
+  { file: "src/pages/settings/ContentManagement.tsx", kind: 'non-mutating', labels: ["manage"] },
+  { file: "src/pages/supervision/AnnualPlanNew.tsx", kind: 'non-mutating', labels: ["supervisory plans"] },
+  { file: "src/pages/supervision/PlanSchedule.tsx", kind: 'non-mutating', labels: ["supervisory plans"] },
+  { file: "src/pages/supervision/SupervisoryPlansDashboard.tsx", kind: 'non-mutating', labels: ["calendar and follow-up"] },
+  { file: "src/pages/workflows/WorkflowList.tsx", kind: 'non-mutating', labels: ["show all regulators"] },
+  { file: "src/pages/settings/LicensingPrerequisitesSettings.tsx", kind: 'super-admin-only', labels: ["add setting", "edit", "retire"] },
 ];
 
 

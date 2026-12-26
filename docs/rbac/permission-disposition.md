@@ -10,12 +10,12 @@ is granted to any role, role template or user, so none of them widens access.
 
 | Disposition | Count | Meaning |
 | --- | --- | --- |
-| legacy-alias | 0 | Kept so historic database access rules resolve. |
-| reserved-granular | 147 | Live module, finer-grained action reserved for later split-out. |
+| legacy-alias | 1 | Kept so historic database access rules resolve. |
+| reserved-granular | 152 | Live module, finer-grained action reserved for later split-out. |
 | future-module | 42 | Module catalogued ahead of its surface being built. |
 | manual | 0 | Reviewed case-by-case (see rationale). |
 
-Total orphans: **189**
+Total orphans: **195**
 
 | Permission | Disposition | Rationale |
 | --- | --- | --- |
@@ -24,15 +24,17 @@ Total orphans: **189**
 | `aml_supervision.assign` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `aml_supervision.finding_manage` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `aml_supervision.manage_config` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `aml_supervision.methodology_approve` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `aml_supervision.policy_approve` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `aml_supervision.remediation_manage` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `application_management.delete` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `application_management.manage_config` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `application_management.reject` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `complaint_management.analytics` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `complaint_management.approve` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `complaint_management.assess_jurisdiction` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `complaint_management.assign` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `complaint_management.close` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `complaint_management.create` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `complaint_management.decide_jurisdiction` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `complaint_management.escalate` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `complaint_management.investigate` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
@@ -51,6 +53,11 @@ Total orphans: **189**
 | `compliance_management.manage_config` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `compliance_management.respond` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `compliance_management.view_audit_logs` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `content_management.create` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `content_management.edit` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `content_management.preview` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `content_management.publish` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `content_management.view_history` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `coordination_cases.approve` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
 | `coordination_cases.create` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
 | `coordination_cases.edit` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
@@ -75,10 +82,6 @@ Total orphans: **189**
 | `coordination.create` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `coordination.delete` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `document_management.audit_view` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `document_management.create_version` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `document_management.download` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `document_management.manage_hold` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `document_management.manage_retention` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `document_management.publish_approve` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `document_management.publish_request` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `document_management.reject` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
@@ -102,6 +105,7 @@ Total orphans: **189**
 | `executive_oversight.view_all_reports` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
 | `executive_oversight.view_cross_module_audit` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
 | `fee_management.create` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `fee_management.verify_payment` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `fit_and_proper_appeals.approve` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
 | `fit_and_proper_appeals.create` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
 | `fit_and_proper_appeals.edit` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
@@ -169,7 +173,8 @@ Total orphans: **189**
 | `prudential_payment_systems.supervise_fmi` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
 | `prudential_payment_systems.view` | future-module | Module has no enforced surface yet; the whole module is catalogued ahead of its build-out and grants nothing today. |
 | `prudential_supervision.delete` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
-| `prudential_supervision.manage_examination` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `prudential_supervision.methodology_approve` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `prudential_supervision.policy_approve` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `prudential_supervision.review_returns` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `prudential_supervision.run_analytics` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `prudential_supervision.set_ewi_rules` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
@@ -184,6 +189,7 @@ Total orphans: **189**
 | `regulatory_requests.create` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `regulatory_requests.reject` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `regulatory_requests.review` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
+| `report_management.execute` | legacy-alias | Registered for historic database access rules that check this pair; no role grant exists, so it denies by default. |
 | `returns_management.create` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `returns_management.respond_rfi` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |
 | `returns_management.upload_documents` | reserved-granular | Module is live and enforced through coarser actions; this finer-grained action is reserved for future split-out and grants nothing today. |

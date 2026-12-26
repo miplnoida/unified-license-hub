@@ -23,6 +23,7 @@ import { isUuid, fileScopeDecision } from "../_shared/recordScope.ts";
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { emailGateDecision, originHoldCode, resolveEmailOrigin } from "../_shared/qa-suppression.ts";
+import { fillNoticeDetails, sendOutcome } from "../_shared/noticeDetails.ts";
 import { renderBrandedEmail, stripUnresolvedTemplateTokens } from "../_shared/email-layout.ts";
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 import { buildReturnNotificationPayload } from "../_shared/return-notification-payload.ts";
@@ -1159,6 +1160,9 @@ async function resolveRecipients(
 const CALLER_CONTROLLED_NOTIFICATION_FIELDS = [
   "action_notification_override", "recipient_type", "recipient_config", "template_id",
   "body_override", "subject_override", "complainant_email", "complainant_id", "complainant_user_id",
+  // Links and sender identity in a message always come from the server.
+  "app_url", "app_name", "cta_url", "cta_label", "support_email", "support_phone", "logo_url",
+  "actor_name", "actor_email", "reviewer_name", "reviewer_email",
 ] as const;
 
 export function stripCallerControlledNotificationFields(payload: unknown): Record<string, unknown> {
@@ -1166,6 +1170,27 @@ export function stripCallerControlledNotificationFields(payload: unknown): Recor
   const clean: Record<string, unknown> = { ...(payload as Record<string, unknown>) };
   for (const key of CALLER_CONTROLLED_NOTIFICATION_FIELDS) delete clean[key];
   return clean;
+}
+
+/** Free wording a caller outside regulator staff may never place in someone else's notice. */
+const FREE_TEXT_NOTIFICATION_FIELDS = [
+  "comments", "comment", "action_comments", "remarks", "remark", "note", "notes", "reason", "edit_reason",
+  "message", "description", "body", "content", "summary", "justification", "rationale", "reply", "excerpt",
+] as const;
+
+export function stripFreeTextNotificationFields(payload: Record<string, unknown>): Record<string, unknown> {
+  const clean = { ...payload };
+  for (const key of FREE_TEXT_NOTIFICATION_FIELDS) delete clean[key];
+  return clean;
+}
+
+/**
+ * Outcomes of a review are announced only by the server step that records them. Resubmission is
+ * the applicant's own act and stays available to them.
+ */
+export function isServerOnlyOutcomeEvent(eventKey: string): boolean {
+  if (eventKey === "registration.resubmitted" || eventKey === "application.rfi_closed" || eventKey === "application.ai_overridden") return false;
+  return /^(application|registration|regulator|workflow|license|licensee|license_appeal|entity)\./.test(eventKey);
 }
 
 /** Record kinds whose events a signed-in caller may raise only for a record they can read. */
@@ -1277,7 +1302,7 @@ Deno.serve(async (req) => {
     }
     // Events raised only by the trusted server path: a signed-in caller can never raise them,
     // so their wording and timing always come from the server step that owns them.
-    if (!__workerGate.ok && TRUSTED_SERVER_ONLY_EVENTS.has(String(event_key || ""))) {
+    if (!__workerGate.ok && (TRUSTED_SERVER_ONLY_EVENTS.has(String(event_key || "")) || isServerOnlyOutcomeEvent(String(event_key || "")))) {
       return new Response(JSON.stringify({ ok: false, error: "Forbidden", code: "SERVER_ONLY_EVENT" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -1316,7 +1341,21 @@ Deno.serve(async (req) => {
     // A signed-in caller outside regulator staff never names a recipient: those values are
     // dropped here, before the stored record fills them in below.
     if (!__workerGate.ok && !callerIsStaff) {
-      vars = stripRecipientNamingFields(vars, callerId, recipientRuleKeys((cfg as { recipient_rules?: unknown }).recipient_rules));
+      vars = stripFreeTextNotificationFields(
+        stripRecipientNamingFields(vars, callerId, recipientRuleKeys((cfg as { recipient_rules?: unknown }).recipient_rules)),
+      );
+    }
+    // The person named as acting is the signed-in caller, taken from their own account record.
+    if (!__workerGate.ok && callerId) {
+      vars.actor_id = callerId;
+      if (callerIsStaff) {
+        const { data: me } = await admin.from("profiles").select("full_name, email").eq("id", callerId).maybeSingle();
+        const name = String((me as { full_name?: string } | null)?.full_name || (me as { email?: string } | null)?.email || "").trim();
+        if (name) {
+          vars.actor_name = name;
+          vars.reviewer_name = name;
+        }
+      }
     }
 
     // Channel -> template bindings configured in the Notification Event admin screen.
@@ -1430,6 +1469,9 @@ Deno.serve(async (req) => {
         actorId: typeof vars.actor_id === "string" ? vars.actor_id : null,
       });
     }
+
+    // Backend callers send identifiers; the names the wording needs come from those records.
+    if (__workerGate.ok) vars = await fillNoticeDetails(admin, vars);
 
     // Resolve step/workflow names from any step ids in the payload so templates
     // using {{step_name}}, {{previous_step_name}}, {{next_step_name}},
@@ -1726,9 +1768,11 @@ Deno.serve(async (req) => {
               },
               attempts: 1,
               retry_count: 0,
+              // The stored wording is incomplete, so sending the same record again cannot succeed.
+              poisoned: true,
               failed_at: new Date().toISOString(),
               last_attempt_at: new Date().toISOString(),
-              next_attempt_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+              next_attempt_at: null,
             })
             .eq("id", logId);
           continue;
@@ -1853,7 +1897,7 @@ Deno.serve(async (req) => {
               .eq("id", logId);
             // send-notification updates the log row (sent_at / error / retry_count) when dispatch_log_id is supplied.
             try {
-              await admin.functions.invoke("send-notification", {
+              const sendResult = await admin.functions.invoke("send-notification", {
                 body: {
                   type: "email",
                   to: email,
@@ -1863,6 +1907,14 @@ Deno.serve(async (req) => {
                   dispatch_log_id: logId,
                 },
               });
+              // The call reports a refusal or an outage as a value, so without this check the
+              // record stayed "processing" for ever and was never retried.
+              const outcome = sendOutcome(sendResult);
+              if (outcome.state === "unrecorded") throw new Error(outcome.message);
+              if (outcome.state === "recorded") {
+                summary.failed++;
+                continue;
+              }
             } catch (e: any) {
               console.error("send-notification email failed", e?.message || e);
               await admin
@@ -1871,8 +1923,10 @@ Deno.serve(async (req) => {
                   status: "failed",
                   error: String(e?.message || e).slice(0, 500),
                   error_details: { message: String(e?.message || e).slice(0, 500), channel: "email" },
+                  attempts: 1,
                   failed_at: new Date().toISOString(),
                   last_attempt_at: new Date().toISOString(),
+                  next_attempt_at: new Date(Date.now() + 5 * 60_000).toISOString(),
                 })
                 .eq("id", logId);
               summary.failed++;

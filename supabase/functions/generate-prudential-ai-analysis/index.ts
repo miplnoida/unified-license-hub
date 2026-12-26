@@ -124,6 +124,14 @@ Deno.serve(async (req) => {
     if (scope === 'entity' && !scopeId) {
       return json({ ok: false, error: 'An entity is required for this analysis' }, 400);
     }
+    if (scope === 'entity') {
+      const { data: inScope, error: scopeError } = await gate.adminClient.rpc('can_read_prudential_entity', {
+        _user: userId, _entity_id: scopeId,
+      });
+      if (scopeError || inScope !== true) {
+        return json({ ok: false, error: 'Forbidden', code: 'RECORD_OUT_OF_SCOPE' }, 403);
+      }
+    }
 
     // Reuse a cached analysis when the deterministic inputs have not changed.
     if (!force && fingerprint) {
