@@ -1,7 +1,7 @@
 # ACTIVE CHECKPOINT (26 Dec 2026, 12:25 UTC — deep scan read, three high findings closed)
 # - owner approved 26 Dec 2026, 10:54 UTC (plan: .lovable/plan/resume-the-approved-release-work-2026-12-26.md)
 Resume from the first unticked line. No new assessment or plan. Not published. AML/CFT freeze, 19 held notices and the backup folder stay as they are.
-Last full tests: 3,714/3,714 (11:26 UTC), before the AML/CFT portfolio correction; re-running now after the security corrections.
+Last full tests: 3,716/3,716 (12:02 UTC, 485 files) after the AML/CFT portfolio correction and the three security corrections.
 
 ## Deep scan, finished 11:50 UTC (corrects the earlier "31 findings, 3 high" reading)
 agent_security_v2: 37 findings — 6 error, 31 warn. lov_pgscan: 6 (3 warn, 3 info). supply_chain: 0. app_mcp / app_mcp_deep: 0.
