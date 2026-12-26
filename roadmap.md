@@ -1,3 +1,10 @@
+# Licensing responsibilities and draft acceptance — 2026-12-26 (approved plan)
+- [x] Saved on screen as Rohit: Apex LEAD Education & Training, International Bank Regulators LEAD International Banks, Anisha's three International Bank Regulators sectors. Enforcement off; nothing else changed.
+- [x] Read-only staff impact assessment and results document. Draft verdict: HOLD.
+- [ ] HOLD: Anisha and Aarti's Saint Lucia and Apex entries, until responsibilities are limited to their own area of work (correction belongs in the Multi Sector Multi Regulator draft).
+- [ ] Owner: name the Licensing Officer (Apex, Saint Lucia) and Real Estate final approver; no role assigned without approval.
+- [ ] Repeat the impact assessment on the corrected draft, then give the final verdict.
+
 # Reviewing-officer assignment — 2026-12-24
 - [x] Add authorised staff assignment on application detail using the existing governed command; preserve company identity and workflow.
 - [x] 29 focused tests pass; permission hiding, assignment cache refresh and refusals tested. Primary User browser checked before/after reload; server refusal confirmed with an empty-ID-list probe.
