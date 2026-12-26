@@ -1,0 +1,65 @@
+{
+ "main_regulator": "FSRA",
+ "regulators": [
+  "FSRA",
+  "ACB",
+  "IBR",
+  "ABC_PRUDENTIAL",
+  "FSC_CONDUCT"
+ ],
+ "sectors": {
+  "Credit Unions": "FSRA",
+  "Domestic Insurance & Pension": "FSRA",
+  "International Insurance": "FSRA",
+  "International Mutual Funds": "FSRA",
+  "Money Services Business": "FSRA",
+  "Registered Agents & Trustees": "FSRA",
+  "Saint Lucia Development Bank": "FSRA",
+  "Virtual Asset Business": "FSRA",
+  "Education & Training": "ACB",
+  "Real Estate": "ACB",
+  "AI Investment": "IBR",
+  "International Banks": "IBR",
+  "Commercial Bank": "LEGACY",
+  "Building Society": "LEGACY",
+  "Financial Group": "LEGACY",
+  "Financial Holding Company": "LEGACY",
+  "General Insurance": "LEGACY",
+  "Life Insurance": "LEGACY",
+  "Merchant Bank": "LEGACY",
+  "Micro-credit Institution": "LEGACY",
+  "Money Service Business": "LEGACY",
+  "Payment Service Provider": "LEGACY",
+  "Pension Fund Administrator": "LEGACY",
+  "Securities Dealer": "LEGACY"
+ },
+ "test_name_pattern": "(?i)\\b(qa|e2e|uat|dummy|demo|demonstration|rc1|cv2)\\b|\\bqa[-_ ]|^test\\b|\\btest\\b(?!.*(stress|solvency))|\\bcert(ification)? (fixture|only|test|run)\\b",
+ "not_test": [
+  "Closure & QA",
+  "Run Rule Tests",
+  "Send Test Notification",
+  "Test connection",
+  "Capital Adequacy Test",
+  "test"
+ ],
+ "drop_where": {
+  "app_environment_config": "True",
+  "site_settings": "r['key'] not in ('application_settings','captcha_enabled','header_menu','prudential_peer_settings')",
+  "permissions": "r.get('name')=='test' and str(r.get('module')).lower() in ('test','none','')",
+  "form_templates": "r.get('name')=='Dummy Form'"
+ },
+ "soft_columns": [],
+ "set_values": {},
+ "names_not_checked": [
+  "form_fields",
+  "complaint_qa_policies",
+  "permission_actions",
+  "sec_permissions",
+  "sec_role_template_permissions"
+ ],
+ "copies": [
+  "form_versions.schema_snapshot",
+  "forms.rows",
+  "approval_workflow_versions.snapshot"
+ ]
+}

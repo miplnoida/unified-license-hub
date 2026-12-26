@@ -83,13 +83,13 @@ export function RegulatorProvider({ children }: { children: ReactNode }) {
     queryKey: ['managed-regulator-scope', user?.id],
     enabled: isStaff && !isSuperAdmin,
     queryFn: async () => {
-      const [profileRes, ...scopeRes] = await Promise.all([
+      const [profileRes, scopeRes] = await Promise.all([
         supabase.from('profiles').select('regulator_id').eq('id', user!.id).maybeSingle() as any,
-        ...CONFIG_SCOPE_CHECKS.map(c => (supabase.rpc as any)('user_regulator_scope_for', { _user_id: user!.id, _module: c.module, _action: c.action })),
+        (supabase.rpc as any)('my_regulator_scopes', { _checks: CONFIG_SCOPE_CHECKS }),
       ]);
       if (profileRes.error) throw profileRes.error;
-      const scopes: RegulatorScopeAnswer[] = [];
-      for (const r of scopeRes) { if (r.error) throw r.error; scopes.push((r.data ?? {}) as RegulatorScopeAnswer); }
+      if (scopeRes.error) throw scopeRes.error;
+      const scopes = ((scopeRes.data ?? []) as RegulatorScopeAnswer[]);
       return { profileRegulatorId: (profileRes.data?.regulator_id ?? null) as string | null, scopes };
     },
   });

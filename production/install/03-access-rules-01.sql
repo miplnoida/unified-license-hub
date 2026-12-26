@@ -1284,6 +1284,10 @@ CREATE POLICY ai_governance_thresholds_read ON public.ai_governance_thresholds F
 
 ALTER TABLE public.ai_insight_actions ENABLE ROW LEVEL SECURITY;
 
+CREATE POLICY ai_insight_actions_follow_insight ON public.ai_insight_actions AS RESTRICTIVE FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
+   FROM public.ai_insights i
+  WHERE (i.id = ai_insight_actions.insight_id))));
+
 ALTER TABLE public.ai_insights ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY ai_insights_executive_author_only ON public.ai_insights AS RESTRICTIVE FOR SELECT TO authenticated USING (((module IS DISTINCT FROM 'executive'::text) OR (generated_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));

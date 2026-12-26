@@ -14,7 +14,8 @@ Not published. No held notice is emailed. AML/CFT freeze stays.
 - [ ] 3c. Page check of every menu screen per login: about 400 of 1,361 pages finished cleanly; the database slows down with five users at once (performance item T19-07).
 - [ ] 4. Open defects across 19 modules (register is out of date: 70 listed), cross-module journeys.
 - [ ] 5. Production package (production/): structure installs on an empty database. Next: Saint Lucia FSRA master data; Apex, International Bank Regulators, ABC and FSC as separate inactive packages; exclude QA/demo regulators and the sectors RT- Information Technology, International Peace place, Internation Services (development data untouched); platform settings, jobs off, checks, comparison, transfer process, setup guide.
-- [ ] 6. Manual testing guide, all 369 cases, Monday's modules first.
+- [ ] 6. Manual testing guide, all 369 cases, highest-risk modules and integrated journeys first.
+- [ ] 7. Third brief (09:01 UTC): 7a eligible complaint supervisors list and steps (assign nobody); 7b `database_export_08_12_26` metadata review; 7c sign-in bypass P0; 7d speed P0 with evidence; 7e on-screen checks (payment, annual plan, registration, supervision loop); 7f fresh quick and deep scans; 7g remaining 12 advisories; 7h successful GitHub check run.
 
 # Final main configuration and production readiness — 2026-12-26
 - [x] Approved final brief read; current main 455c0f927 and supported migration inspection confirms 408/408 applied, consistent.

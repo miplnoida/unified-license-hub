@@ -8636,8 +8636,17 @@ BEGIN
   IF current_user NOT IN ('authenticated','anon') THEN RETURN NEW; END IF;
   IF TG_OP = 'INSERT' THEN
     NEW.current_published_version_id := NULL;
-  ELSIF NEW.current_published_version_id IS DISTINCT FROM OLD.current_published_version_id THEN
-    RAISE EXCEPTION 'The published version changes only when a workflow is published.' USING ERRCODE = '42501';
+    NEW.retired_at := NULL; NEW.retired_by := NULL; NEW.retirement_reason := NULL;
+  ELSE
+    IF NEW.current_published_version_id IS DISTINCT FROM OLD.current_published_version_id THEN
+      RAISE EXCEPTION 'The published version changes only when a workflow is published.' USING ERRCODE = '42501';
+    END IF;
+    IF (NEW.retired_at, NEW.retired_by, NEW.retirement_reason) IS DISTINCT FROM (OLD.retired_at, OLD.retired_by, OLD.retirement_reason) THEN
+      RAISE EXCEPTION 'A workflow is retired only through the Retire action.' USING ERRCODE = '42501';
+    END IF;
+    IF OLD.retired_at IS NOT NULL AND NEW.is_active AND NOT OLD.is_active THEN
+      RAISE EXCEPTION 'A retired workflow cannot be switched on again.' USING ERRCODE = '42501';
+    END IF;
   END IF;
   RETURN NEW;
 END $$;
@@ -26785,6 +26794,12 @@ BEGIN
       _table_name, r.required_module_key,
       CASE WHEN v_action = 'CREATE' THEN r.required_create_action ELSE r.required_edit_action END
       USING ERRCODE = '42501';
+  END IF;
+
+  -- the person recorded as author or editor is the caller, whatever the request says
+  IF v_payload ? 'updated_by' AND v_uid IS NOT NULL THEN v_payload := jsonb_set(v_payload, '{updated_by}', to_jsonb(v_uid::text)); END IF;
+  IF v_payload ? 'created_by' THEN
+    IF v_action = 'CREATE' AND v_uid IS NOT NULL THEN v_payload := jsonb_set(v_payload, '{created_by}', to_jsonb(v_uid::text)); ELSE v_payload := v_payload - 'created_by'; END IF;
   END IF;
 
   -- restrict payload to real, mutable columns of the target table

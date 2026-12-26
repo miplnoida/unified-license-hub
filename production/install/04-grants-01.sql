@@ -500,7 +500,6 @@ GRANT ALL ON FUNCTION public.application_form_requirement_keep_started_version()
 REVOKE ALL ON FUNCTION public.application_fp_gate(_application_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.application_fp_gate(_application_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.application_fp_gate(_application_id uuid) TO service_role;
-GRANT ALL ON FUNCTION public.application_fp_gate(_application_id uuid) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.application_fp_readiness(_application_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.application_fp_readiness(_application_id uuid) TO service_role;
@@ -580,7 +579,6 @@ GRANT ALL ON FUNCTION public.application_requirements_status_view(_application_i
 REVOKE ALL ON FUNCTION public.application_resolve_form_set(_regulator_id uuid, _sector_id uuid, _sub_sector_id uuid, _category_id uuid, _license_type text, _application_type text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.application_resolve_form_set(_regulator_id uuid, _sector_id uuid, _sub_sector_id uuid, _category_id uuid, _license_type text, _application_type text) TO authenticated;
 GRANT ALL ON FUNCTION public.application_resolve_form_set(_regulator_id uuid, _sector_id uuid, _sub_sector_id uuid, _category_id uuid, _license_type text, _application_type text) TO service_role;
-GRANT ALL ON FUNCTION public.application_resolve_form_set(_regulator_id uuid, _sector_id uuid, _sub_sector_id uuid, _category_id uuid, _license_type text, _application_type text) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.application_responsibility_require(_application_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.application_responsibility_require(_application_id uuid) TO service_role;
@@ -2738,7 +2736,6 @@ GRANT ALL ON FUNCTION public.decision_authority_rule_upsert(_decision_type text,
 REVOKE ALL ON FUNCTION public.decision_gate_status(_application_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.decision_gate_status(_application_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.decision_gate_status(_application_id uuid) TO service_role;
-GRANT ALL ON FUNCTION public.decision_gate_status(_application_id uuid) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.declaration_date_answer_error(_version_id uuid, _answers jsonb, _today date) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.declaration_date_answer_error(_version_id uuid, _answers jsonb, _today date) TO service_role;
@@ -4188,7 +4185,6 @@ GRANT ALL ON FUNCTION public.fp_assessment_assign_committee(_assessment_id uuid,
 REVOKE ALL ON FUNCTION public.fp_assessment_case(_assessment_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fp_assessment_case(_assessment_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.fp_assessment_case(_assessment_id uuid) TO service_role;
-GRANT ALL ON FUNCTION public.fp_assessment_case(_assessment_id uuid) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.fp_assessment_comparison(_assessment_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fp_assessment_comparison(_assessment_id uuid) TO authenticated;
@@ -4781,7 +4777,6 @@ GRANT ALL ON FUNCTION public.has_decision_gate_override(_entity_type text, _enti
 REVOKE ALL ON FUNCTION public.has_external_role(_user_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.has_external_role(_user_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.has_external_role(_user_id uuid) TO service_role;
-GRANT ALL ON FUNCTION public.has_external_role(_user_id uuid) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.has_legal_access(_user_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.has_legal_access(_user_id uuid) TO authenticated;
@@ -4794,7 +4789,6 @@ GRANT ALL ON FUNCTION public.has_module_access_for_escalation(_user_id uuid, _mo
 REVOKE ALL ON FUNCTION public.has_permission(_user_id uuid, _module text, _action text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.has_permission(_user_id uuid, _module text, _action text) TO authenticated;
 GRANT ALL ON FUNCTION public.has_permission(_user_id uuid, _module text, _action text) TO service_role;
-GRANT ALL ON FUNCTION public.has_permission(_user_id uuid, _module text, _action text) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.has_portal_capability(_user_id uuid, _entity_id uuid, _area public.portal_area, _capability text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.has_portal_capability(_user_id uuid, _entity_id uuid, _area public.portal_area, _capability text) TO authenticated;
@@ -5032,7 +5026,6 @@ GRANT ALL ON FUNCTION public.is_record_assigned_to_user(_user_id uuid, _module t
 REVOKE ALL ON FUNCTION public.is_super_admin(_user_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.is_super_admin(_user_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.is_super_admin(_user_id uuid) TO service_role;
-GRANT ALL ON FUNCTION public.is_super_admin(_user_id uuid) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.is_trusted_service_request() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.is_trusted_service_request() TO authenticated;
@@ -5237,7 +5230,6 @@ GRANT ALL ON FUNCTION public.license_lifecycle_action_require_authority(_action_
 REVOKE ALL ON FUNCTION public.license_lifecycle_available_actions(_license_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.license_lifecycle_available_actions(_license_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.license_lifecycle_available_actions(_license_id uuid) TO service_role;
-GRANT ALL ON FUNCTION public.license_lifecycle_available_actions(_license_id uuid) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.license_lifecycle_config_resolve(_license_id uuid, _matter_kind text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.license_lifecycle_config_resolve(_license_id uuid, _matter_kind text) TO authenticated;
@@ -5256,7 +5248,6 @@ GRANT ALL ON FUNCTION public.license_lifecycle_step(_license_id uuid, _action_ke
 REVOKE ALL ON FUNCTION public.license_lifecycle_work_queue(_kinds text[], _search text, _page integer, _page_size integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.license_lifecycle_work_queue(_kinds text[], _search text, _page integer, _page_size integer) TO authenticated;
 GRANT ALL ON FUNCTION public.license_lifecycle_work_queue(_kinds text[], _search text, _page integer, _page_size integer) TO service_role;
-GRANT ALL ON FUNCTION public.license_lifecycle_work_queue(_kinds text[], _search text, _page integer, _page_size integer) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.license_lifecycle_work_queue_counts() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.license_lifecycle_work_queue_counts() TO authenticated;
@@ -8354,12 +8345,10 @@ GRANT ALL ON FUNCTION public.sup_assessment_status_ordinal(_v text) TO service_r
 REVOKE ALL ON FUNCTION public.sup_can_read_domain(_user uuid, _domain text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_can_read_domain(_user uuid, _domain text) TO authenticated;
 GRANT ALL ON FUNCTION public.sup_can_read_domain(_user uuid, _domain text) TO service_role;
-GRANT ALL ON FUNCTION public.sup_can_read_domain(_user uuid, _domain text) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.sup_dashboard_summary() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_dashboard_summary() TO authenticated;
 GRANT ALL ON FUNCTION public.sup_dashboard_summary() TO service_role;
-GRANT ALL ON FUNCTION public.sup_dashboard_summary() TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.sup_domain_readable(_uid uuid, _domain_code text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_domain_readable(_uid uuid, _domain_code text) TO authenticated;
@@ -8368,7 +8357,6 @@ GRANT ALL ON FUNCTION public.sup_domain_readable(_uid uuid, _domain_code text) T
 REVOKE ALL ON FUNCTION public.sup_entity_supervisory_state(_entity_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_entity_supervisory_state(_entity_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.sup_entity_supervisory_state(_entity_id uuid) TO service_role;
-GRANT ALL ON FUNCTION public.sup_entity_supervisory_state(_entity_id uuid) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.sup_examination_stage_ordinal(_v text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_examination_stage_ordinal(_v text) TO authenticated;
@@ -8381,12 +8369,10 @@ GRANT ALL ON FUNCTION public.sup_finding_status_ordinal(_v text) TO service_role
 REVOKE ALL ON FUNCTION public.sup_priority_work_queue(_limit integer, _domain text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_priority_work_queue(_limit integer, _domain text) TO authenticated;
 GRANT ALL ON FUNCTION public.sup_priority_work_queue(_limit integer, _domain text) TO service_role;
-GRANT ALL ON FUNCTION public.sup_priority_work_queue(_limit integer, _domain text) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.sup_read_guard() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_read_guard() TO authenticated;
 GRANT ALL ON FUNCTION public.sup_read_guard() TO service_role;
-GRANT ALL ON FUNCTION public.sup_read_guard() TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.sup_risk_ordinal(_v text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_risk_ordinal(_v text) TO authenticated;
@@ -8395,7 +8381,6 @@ GRANT ALL ON FUNCTION public.sup_risk_ordinal(_v text) TO service_role;
 REVOKE ALL ON FUNCTION public.sup_team_performance(_from date, _to date, _domain text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sup_team_performance(_from date, _to date, _domain text) TO authenticated;
 GRANT ALL ON FUNCTION public.sup_team_performance(_from date, _to date, _domain text) TO service_role;
-GRANT ALL ON FUNCTION public.sup_team_performance(_from date, _to date, _domain text) TO supabase_read_only_user;
 
 REVOKE ALL ON FUNCTION public.supervision_entity_in_scope(_user uuid, _entity uuid, _domain text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.supervision_entity_in_scope(_user uuid, _entity uuid, _domain text) TO authenticated;
@@ -10654,6 +10639,9 @@ GRANT ALL ON FUNCTION public.transition_complaint_status(_id uuid, _new_status t
 GRANT ALL ON FUNCTION public.trg_aml_assessments_approval_guard() TO authenticated;
 GRANT ALL ON FUNCTION public.trg_aml_assessments_approval_guard() TO service_role;
 
+GRANT ALL ON FUNCTION public.trg_api_keys_creator() TO authenticated;
+GRANT ALL ON FUNCTION public.trg_api_keys_creator() TO service_role;
+
 REVOKE ALL ON FUNCTION public.trg_application_ai_assessment_decision_audit() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.trg_application_ai_assessment_decision_audit() TO service_role;
 
@@ -10671,6 +10659,9 @@ GRANT ALL ON FUNCTION public.trg_application_rfi_closed_restores_status() TO ser
 
 REVOKE ALL ON FUNCTION public.trg_application_rfi_open_sets_info_requested() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.trg_application_rfi_open_sets_info_requested() TO service_role;
+
+GRANT ALL ON FUNCTION public.trg_application_rfi_parent_fixed() TO authenticated;
+GRANT ALL ON FUNCTION public.trg_application_rfi_parent_fixed() TO service_role;
 
 REVOKE ALL ON FUNCTION public.trg_applications_enqueue_provisioning() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.trg_applications_enqueue_provisioning() TO service_role;
@@ -10986,6 +10977,9 @@ GRANT ALL ON FUNCTION public.trg_roles_validate_scope_config() TO service_role;
 
 GRANT ALL ON FUNCTION public.trg_second_factor_switch_off_guard() TO authenticated;
 GRANT ALL ON FUNCTION public.trg_second_factor_switch_off_guard() TO service_role;
+
+GRANT ALL ON FUNCTION public.trg_server_times() TO authenticated;
+GRANT ALL ON FUNCTION public.trg_server_times() TO service_role;
 
 REVOKE ALL ON FUNCTION public.trg_single_primary_membership() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.trg_single_primary_membership() TO service_role;
@@ -14392,5 +14386,3 @@ ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON T
 --
 -- PostgreSQL database dump complete
 --
-
-\unrestrict eUXypABAoiEwLQEQIAcjvC4dUhSFsU04RzB3aVA2o1pxzaFnP8vZKH7tub36F8V

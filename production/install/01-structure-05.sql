@@ -6938,6 +6938,17 @@ BEGIN
   RETURN NEW;
 END $$;
 
+CREATE FUNCTION public.trg_api_keys_creator() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  IF current_user NOT IN ('authenticated','anon') THEN RETURN NEW; END IF;
+  IF TG_OP = 'INSERT' THEN NEW.created_by := auth.uid(); NEW.created_at := now();
+  ELSE NEW.created_by := OLD.created_by; NEW.created_at := OLD.created_at; END IF;
+  RETURN NEW;
+END $$;
+
 CREATE FUNCTION public.trg_application_ai_assessment_decision_audit() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -7285,6 +7296,30 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+CREATE FUNCTION public.trg_application_rfi_parent_fixed() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE _app uuid;
+BEGIN
+  IF auth.uid() IS NULL THEN RETURN NEW; END IF;
+  IF TG_TABLE_NAME = 'application_rfis' THEN
+    IF TG_OP = 'UPDATE' AND NEW.application_id IS DISTINCT FROM OLD.application_id THEN
+      RAISE EXCEPTION 'An information request cannot be moved to another application.' USING ERRCODE = '42501';
+    END IF;
+    _app := NEW.application_id;
+  ELSE
+    IF TG_OP = 'UPDATE' AND NEW.rfi_id IS DISTINCT FROM OLD.rfi_id THEN
+      RAISE EXCEPTION 'A question cannot be moved to another information request.' USING ERRCODE = '42501';
+    END IF;
+    SELECT r.application_id INTO _app FROM public.application_rfis r WHERE r.id = NEW.rfi_id;
+  END IF;
+  IF _app IS NULL OR NOT public.can_read_application(auth.uid(), _app) THEN
+    RAISE EXCEPTION 'Application is outside your responsibility.' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$;
 
 CREATE FUNCTION public.trg_applications_enqueue_provisioning() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
@@ -9769,6 +9804,17 @@ BEGIN
      AND NOT public.second_factor_satisfied() THEN
     RAISE EXCEPTION 'second_factor_required' USING ERRCODE = '42501';
   END IF;
+  RETURN NEW;
+END $$;
+
+CREATE FUNCTION public.trg_server_times() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  IF current_user NOT IN ('authenticated','anon') THEN RETURN NEW; END IF;
+  IF TG_TABLE_NAME = 'applications' THEN NEW.updated_at := now();
+  ELSE NEW.requested_at := now(); END IF;
   RETURN NEW;
 END $$;
 

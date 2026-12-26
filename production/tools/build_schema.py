@@ -17,10 +17,10 @@ SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 TEST_ONLY = re.compile(r'^(cert_|rc1_|_cert|certification_|a2_detection_reset_nonproduction)')
 # One screen-independent helper asks whether test tooling is allowed. Production always answers no.
 KEEP = {'cert_v2_guard_ok'}
-DEV_ROLES = re.compile(r'\b(sandbox_exec\w*|app_certification_runner|dashboard_user)\b')
+DEV_ROLES = re.compile(r'\b(sandbox_exec\w*|supabase_read_only_user|app_certification_runner|dashboard_user)\b')
 LIMIT = 1_500_000
 
-text = SRC.read_text(encoding='utf-8')
+text = re.sub(r'(?m)^\\(un)?restrict .*\n?', '', SRC.read_text(encoding='utf-8'))
 parts = re.split(r'(?m)^--\n-- Name: (.*?); Type: (.*?); Schema: (.*?); Owner: .*\n--\n', text)
 objects = [tuple(parts[i:i + 4]) for i in range(1, len(parts), 4)]
 

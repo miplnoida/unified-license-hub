@@ -112,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return satisfied;
   }, [readSecondFactor]);
 
-  const hydrateUser = useCallback(async (sess: Session) => {
+  const loadUser = useCallback(async (sess: Session) => {
     try {
       // Ask the server first. A definite "not passed" means this account needs
       // the second sign-in check and the server refuses every other request for
@@ -153,7 +153,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setUser(platformUser);
       if (platformUser.twoFactorEnabled) {
-        const satisfied = await readSecondFactor();
+        // Already confirmed above for this same session: do not ask twice.
+        const satisfied = gateAnswer === true ? true : await readSecondFactor();
         if (liveSession.current?.access_token !== sess.access_token) return;
         if (satisfied === null) {
           // The server could not be asked (for example a dropped connection).
@@ -191,8 +192,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [readSecondFactor, clear2FAState]);
 
+  // Opening a page announces the session twice at almost the same moment; both share one load.
+  const loadInProgress = useRef<{ token: string; done: Promise<void> } | null>(null);
+  const hydrateUser = useCallback((sess: Session): Promise<void> => {
+    if (loadInProgress.current?.token === sess.access_token) return loadInProgress.current.done;
+    const done = loadUser(sess).finally(() => {
+      if (loadInProgress.current?.done === done) loadInProgress.current = null;
+    });
+    loadInProgress.current = { token: sess.access_token, done };
+    return done;
+  }, [loadUser]);
+
   const refreshUser = useCallback(async () => {
     if (!session) return;
+    // A change was just saved: wait for any earlier load, then read again.
+    await loadInProgress.current?.done.catch(() => {});
     await hydrateUser(session);
   }, [hydrateUser, session]);
 

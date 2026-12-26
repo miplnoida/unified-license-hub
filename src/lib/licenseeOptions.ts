@@ -30,16 +30,27 @@ export async function loadApprovedLicenseeOptions(opts?: {
   keepLicenseeId?: string | null;
   onlyActive?: boolean;
   dedupe?: boolean;
+  /** Load only these institutions, instead of every institution the person can read. */
+  ids?: string[];
 }): Promise<ApprovedLicenseeOption[]> {
   const onlyActive = opts?.onlyActive !== false;
   const dedupe = opts?.dedupe !== false;
 
   const keepId = opts?.keepLicenseeId || null;
+  const ids = opts?.ids;
+  if (ids && ids.length === 0) return [];
 
-  const [licRes, secRes, licensesRes] = await Promise.all([
-    supabase.from('licensees').select('*').order('created_at', { ascending: false }),
+  const licenseesQuery = supabase.from('licensees').select('*').order('created_at', { ascending: false });
+  const licensesFor = async (rows: { license_id?: string | null }[] | null) => {
+    const licenseIds = Array.from(new Set((rows || []).map((l) => l.license_id).filter(Boolean))) as string[];
+    if (licenseIds.length === 0) return { data: [] };
+    return supabase.from('licenses').select('id, application_id, license_number').in('id', licenseIds);
+  };
+  const [[licRes, licensesRes], secRes] = await Promise.all([
+    ids
+      ? licenseesQuery.in('id', ids).then(async (res) => [res, await licensesFor(res.data)] as const)
+      : Promise.all([licenseesQuery, supabase.from('licenses').select('id, application_id, license_number')]),
     supabase.from('sectors').select('id, name'),
-    supabase.from('licenses').select('id, application_id, license_number'),
   ]);
 
   const sMap: Record<string, string> = {};

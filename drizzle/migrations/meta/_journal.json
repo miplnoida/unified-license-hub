@@ -2927,6 +2927,41 @@
       "when": 1798274511939,
       "tag": "0417_deep_scan_findings",
       "breakpoints": true
+    },
+    {
+      "idx": 418,
+      "version": "7",
+      "when": 1798276326154,
+      "tag": "0418_once_per_request_access_checks_1",
+      "breakpoints": true
+    },
+    {
+      "idx": 419,
+      "version": "7",
+      "when": 1798276337686,
+      "tag": "0419_once_per_request_access_checks_2",
+      "breakpoints": true
+    },
+    {
+      "idx": 420,
+      "version": "7",
+      "when": 1798277198690,
+      "tag": "0420_speed_and_environment",
+      "breakpoints": true
+    },
+    {
+      "idx": 421,
+      "version": "7",
+      "when": 1798279054415,
+      "tag": "0421_lists_at_production_size",
+      "breakpoints": true
+    },
+    {
+      "idx": 422,
+      "version": "7",
+      "when": 1798279067124,
+      "tag": "0422_licence_lists_at_production_size",
+      "breakpoints": true
     }
   ]
 }

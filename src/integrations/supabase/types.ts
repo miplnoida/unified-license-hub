@@ -1203,6 +1203,7 @@ export type Database = {
       app_environment_config: {
         Row: {
           environment: string
+          functions_url: string | null
           id: boolean
           note: string | null
           updated_at: string
@@ -1211,6 +1212,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           environment?: string
+          functions_url?: string | null
           id?: boolean
           note?: string | null
           updated_at?: string
@@ -1218,6 +1220,7 @@ export type Database = {
         }
         Update: {
           environment?: string
+          functions_url?: string | null
           id?: boolean
           note?: string | null
           updated_at?: string
@@ -61493,6 +61496,10 @@ export type Database = {
         Args: { _application_id: string }
         Returns: number
       }
+      application_outside_ids: {
+        Args: { _area?: string; _user: string }
+        Returns: string[]
+      }
       application_payment_verify: {
         Args: { _application_id: string; _note: string; _payment_id: string }
         Returns: Json
@@ -61507,6 +61514,7 @@ export type Database = {
         Args: { _user: string }
         Returns: string[]
       }
+      application_readable_ids: { Args: { _user: string }; Returns: string[] }
       application_reconcile_form_requirements: {
         Args: { _application_id: string }
         Returns: number
@@ -63078,6 +63086,7 @@ export type Database = {
         Returns: Json
       }
       complaint_harm_to_severity: { Args: { _harm: string }; Returns: string }
+      complaint_home_regulators: { Args: { _uid: string }; Returns: string[] }
       complaint_id_for: {
         Args: { _id: string; _kind: string }
         Returns: string
@@ -69396,6 +69405,13 @@ export type Database = {
         Args: { _license_id: string }
         Returns: Json
       }
+      license_entities: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ent: string
+          license_id: string
+        }[]
+      }
       license_expiry_sweep: { Args: { _limit?: number }; Returns: Json }
       license_expiry_sweep_run: { Args: { _limit?: number }; Returns: Json }
       license_fee_assess: {
@@ -69584,6 +69600,7 @@ export type Database = {
         Returns: boolean
       }
       license_scope_require: { Args: { _license: string }; Returns: undefined }
+      license_staff_ids: { Args: { _user: string }; Returns: string[] }
       license_staff_may_view: { Args: { _uid: string }; Returns: boolean }
       license_variation_case: { Args: { _license_id: string }; Returns: Json }
       license_variation_operation: {
@@ -70279,6 +70296,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      my_regulator_scopes: { Args: { _checks: Json }; Returns: Json }
       my_supervisory_actions: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -70870,6 +70888,7 @@ export type Database = {
         }[]
       }
       os_name: { Args: Record<PropertyKey, never>; Returns: string }
+      own_workflow_entity_ids: { Args: { _user: string }; Returns: string[] }
       ownership_change_conflicts: {
         Args: {
           _economic: number
@@ -78040,6 +78059,7 @@ export type Database = {
         }
         Returns: string
       }
+      worker_has_work: { Args: { _function_name: string }; Returns: boolean }
       worker_kick: { Args: { _function_name: string }; Returns: number }
       workflow_actor_sector_allowed: {
         Args: { _sector_id: string; _user_id: string }

@@ -5425,6 +5425,10 @@ CREATE TRIGGER aa_staff_responsibility_guard BEFORE INSERT OR DELETE OR UPDATE O
 
 CREATE TRIGGER aa_staff_responsibility_guard BEFORE INSERT OR DELETE OR UPDATE ON public.sufficiency_determinations FOR EACH ROW EXECUTE FUNCTION public.application_responsibility_write_guard();
 
+CREATE TRIGGER ab_application_rfi_parent_fixed BEFORE INSERT OR UPDATE ON public.application_rfi_items FOR EACH ROW EXECUTE FUNCTION public.trg_application_rfi_parent_fixed();
+
+CREATE TRIGGER ab_application_rfi_parent_fixed BEFORE INSERT OR UPDATE ON public.application_rfis FOR EACH ROW EXECUTE FUNCTION public.trg_application_rfi_parent_fixed();
+
 CREATE TRIGGER address_usages_subject_guard BEFORE INSERT OR UPDATE OF subject_kind, subject_id ON public.address_usages FOR EACH ROW EXECUTE FUNCTION public.address_usage_subject_guard();
 
 CREATE TRIGGER address_usages_touch BEFORE UPDATE ON public.address_usages FOR EACH ROW EXECUTE FUNCTION public.address_touch_updated_at();
@@ -6097,6 +6101,8 @@ CREATE TRIGGER trg_aml_reassessment_notify AFTER INSERT ON public.supervisory_re
 
 CREATE TRIGGER trg_aml_remediation_notify AFTER INSERT OR UPDATE ON public.supervisory_remediation_action FOR EACH ROW EXECUTE FUNCTION public.aml_remediation_notify();
 
+CREATE TRIGGER trg_api_keys_creator BEFORE INSERT OR UPDATE ON public.api_keys FOR EACH ROW EXECUTE FUNCTION public.trg_api_keys_creator();
+
 CREATE TRIGGER trg_api_keys_updated_at BEFORE UPDATE ON public.api_keys FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 CREATE TRIGGER trg_app_form_versions_updated_at BEFORE UPDATE ON public.application_form_versions FOR EACH ROW EXECUTE FUNCTION public._touch_application_form_versions_updated_at();
@@ -6135,6 +6141,8 @@ CREATE TRIGGER trg_applications_enqueue_provisioning AFTER UPDATE OF status ON p
 
 CREATE TRIGGER trg_applications_request_kind BEFORE INSERT OR UPDATE ON public.applications FOR EACH ROW EXECUTE FUNCTION public.applications_set_request_kind();
 
+CREATE TRIGGER trg_applications_server_time BEFORE INSERT OR UPDATE ON public.applications FOR EACH ROW EXECUTE FUNCTION public.trg_server_times();
+
 CREATE TRIGGER trg_applications_status_vocabulary BEFORE INSERT OR UPDATE OF status ON public.applications FOR EACH ROW EXECUTE FUNCTION public.enforce_application_status_vocabulary();
 
 CREATE TRIGGER trg_apply_complaint_type_sla BEFORE INSERT ON public.complaints FOR EACH ROW EXECUTE FUNCTION public.apply_complaint_type_sla();
@@ -6145,7 +6153,7 @@ CREATE TRIGGER trg_approval_action_escalation_notification AFTER INSERT ON publi
 
 CREATE TRIGGER trg_approval_step_actions_touch BEFORE UPDATE ON public.approval_step_actions FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
 
-CREATE TRIGGER trg_approval_workflow_direct_write_guard BEFORE INSERT OR UPDATE OF current_published_version_id ON public.approval_workflows FOR EACH ROW EXECUTE FUNCTION public.approval_workflow_direct_write_guard();
+CREATE TRIGGER trg_approval_workflow_direct_write_guard BEFORE INSERT OR UPDATE OF current_published_version_id, retired_at, retired_by, retirement_reason, is_active ON public.approval_workflows FOR EACH ROW EXECUTE FUNCTION public.approval_workflow_direct_write_guard();
 
 CREATE TRIGGER trg_approval_workflow_types_updated_at BEFORE UPDATE ON public.approval_workflow_types FOR EACH ROW EXECUTE FUNCTION public.tg_set_updated_at();
 
@@ -6784,6 +6792,8 @@ CREATE TRIGGER trg_legal_notes_server_time BEFORE INSERT ON public.application_l
 CREATE TRIGGER trg_legal_notes_updated_at BEFORE UPDATE ON public.application_legal_notes FOR EACH ROW EXECUTE FUNCTION public.tg_set_updated_at_legal_notes();
 
 CREATE TRIGGER trg_legal_referral_audit AFTER INSERT OR DELETE OR UPDATE ON public.application_legal_referrals FOR EACH ROW EXECUTE FUNCTION public.tg_auto_compliance_audit();
+
+CREATE TRIGGER trg_legal_referral_server_time BEFORE INSERT ON public.application_legal_referrals FOR EACH ROW EXECUTE FUNCTION public.trg_server_times();
 
 CREATE TRIGGER trg_legal_referral_transition BEFORE UPDATE ON public.application_legal_referrals FOR EACH ROW EXECUTE FUNCTION public.tg_legal_referral_transition();
 

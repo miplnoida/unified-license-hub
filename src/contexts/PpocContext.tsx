@@ -77,7 +77,7 @@ export function PpocProvider({ children }: { children: ReactNode }) {
       setLoading(true);
       setLoadedUserId(null);
 
-      const [mappingsRes, profileRes, approvedLicensees, mappedEntitiesRes] = await Promise.all([
+      const [mappingsRes, profileRes, mappedEntitiesRes] = await Promise.all([
         supabase
           .from('ppoc_entity_mappings' as any)
           .select('id, licensee_id')
@@ -88,9 +88,16 @@ export function PpocProvider({ children }: { children: ReactNode }) {
           .select('licensee_id')
           .eq('id', user.id)
           .maybeSingle(),
-        loadApprovedLicenseeOptions({ onlyActive: false }),
         (supabase as any).rpc('get_my_ppoc_mapped_entities'),
       ]);
+      const profileLicenseeId = (profileRes.data as any)?.licensee_id ?? user.licenseeId ?? null;
+      const mappings = (mappingsRes.data || []) as any[];
+      // Only the person's own and mapped institutions are needed; this runs on every page.
+      const approvedLicensees = await loadApprovedLicenseeOptions({
+        onlyActive: false,
+        dedupe: false,
+        ids: Array.from(new Set([profileLicenseeId, ...mappings.map((m) => m.licensee_id)].filter(Boolean))) as string[],
+      });
 
       if (cancelled) return;
 
@@ -99,11 +106,9 @@ export function PpocProvider({ children }: { children: ReactNode }) {
       );
 
       const resolvedMap = new Map<string, MappedLicensee>();
-      const ownCandidateIds = new Set<string>();
-      const addResolved = (licensee: any, markOwn = false) => {
+      const addResolved = (licensee: any) => {
         const id = licensee?.id || licensee?.licensee_id;
         if (!id) return;
-        if (markOwn) ownCandidateIds.add(id);
 
         const next: MappedLicensee = {
           licensee_id: id,
@@ -126,77 +131,8 @@ export function PpocProvider({ children }: { children: ReactNode }) {
         } : next);
       };
 
-      const profileLicenseeId = (profileRes.data as any)?.licensee_id ?? user.licenseeId ?? null;
       if (profileLicenseeId && approvedById.has(profileLicenseeId)) {
-        addResolved(approvedById.get(profileLicenseeId), true);
-      }
-
-      if (!profileLicenseeId) {
-        const [directLicenseeRes, holderLicenseRowsRes, applicantRowsRes, registrationRes] = await Promise.all([
-          supabase
-            .from('licensees' as any)
-            .select('id, license_id, sector_id, created_at, name, status')
-            .eq('name', user.entityName || '__no_entity__')
-            .order('created_at', { ascending: true }),
-          supabase
-            .from('licenses' as any)
-          .select('id, license_number')
-            .eq('holder_id', user.id),
-          supabase
-            .from('applications' as any)
-            .select('id, created_at')
-            .eq('applicant_id', user.id)
-            .order('created_at', { ascending: true }),
-          supabase
-            .from('registrations' as any)
-            .select('sector_id, created_at')
-            .eq('user_id', user.id)
-            .order('created_at', { ascending: true })
-            .limit(1),
-        ]);
-
-        ((directLicenseeRes.data || []) as any[]).forEach((licensee) => addResolved(licensee, true));
-
-        const licenseIds = new Set<string>();
-        const holderLicenseNumberById = new Map<string, string | null>();
-        ((holderLicenseRowsRes.data || []) as any[]).forEach((row: any) => {
-          if (row?.id) licenseIds.add(row.id);
-          if (row?.id) holderLicenseNumberById.set(row.id, row.license_number ?? null);
-        });
-
-        if (licenseIds.size > 0) {
-          const linkedLicensees = approvedLicensees.filter((licensee: any) => licensee.raw?.license_id && licenseIds.has(licensee.raw.license_id));
-          linkedLicensees.forEach((licensee) => addResolved(licensee, true));
-
-          const licenseeIdsFromLicenses = await Promise.all(
-            Array.from(licenseIds).map(async (licenseId) => {
-              const { data } = await (supabase as any).rpc('licensee_ids_for_license', { _license_id: licenseId });
-              return ((data || []) as string[]).map((licenseeId) => ({ licenseeId, licenseId }));
-            })
-          );
-          licenseeIdsFromLicenses.flat().forEach(({ licenseeId, licenseId }) => {
-            addResolved({
-              id: licenseeId,
-              display_name: user.entityName,
-              license_number: holderLicenseNumberById.get(licenseId) ?? null,
-            }, true);
-          });
-        }
-
-        const applicationIds = new Set<string>(((applicantRowsRes.data || []) as any[]).map((row: any) => row.id).filter(Boolean));
-        const applicationLinkedLicensees = approvedLicensees.filter((licensee: any) => licensee.application_id && applicationIds.has(licensee.application_id));
-        applicationLinkedLicensees.forEach((licensee) => addResolved(licensee, true));
-
-        const registrationSectorId = ((registrationRes.data || []) as any[])[0]?.sector_id ?? null;
-        if (registrationSectorId) {
-          approvedLicensees
-            .filter((licensee: any) => (licensee.resolved_sector_id || licensee.sector_id) === registrationSectorId)
-            .forEach((licensee) => addResolved(licensee));
-        }
-
-        if (resolvedMap.size === 0 && approvedLicensees.length === 1) {
-          addResolved(approvedLicensees[0]);
-        }
+        addResolved(approvedById.get(profileLicenseeId));
       }
 
       const resolvedList = Array.from(resolvedMap.values()).sort((a, b) => {
@@ -206,7 +142,6 @@ export function PpocProvider({ children }: { children: ReactNode }) {
       });
 
       const mappedEntities = (mappedEntitiesRes.data || []) as any[];
-      const mappings = (mappingsRes.data || []) as any[];
       if (!mappedEntitiesRes.error && mappedEntities.length > 0) {
         const nameCounts = new Map<string, number>();
         mappedEntities.forEach((row: any) => {
