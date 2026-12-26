@@ -163,11 +163,16 @@ migrations = {int(m.name[:4]): m for m in (ROOT.parent / 'drizzle/migrations').g
 for number in range(418, max(migrations) + 1):
     if number not in migrations:
         raise ValueError(f'Missing release migration {number}')
-    source = migrations[number]
-    text = source.read_text()
-    text = re.sub(r"(?m)^UPDATE public\.app_environment_config SET functions_url = .*;$", '-- Development-only endpoint assignment omitted from production.', text)
-    text = re.sub(r"(?m)^UPDATE public\.app_environment_config SET app_sign_in_enforced_from = .*;$", '-- Development-only transition period omitted: production enforces app sign-in from the start.', text)
-    (OUT / 'updates' / source.name).write_text(text)
+# The release migrations are not copied into the candidate. The structure files were dumped from a
+# database that already has every one of them applied, so replaying them here would duplicate work
+# and trip their own definition guards. They stay in drizzle/migrations as the version-controlled
+# record of how the structure came about.
+(OUT / 'updates' / 'NOTES.txt').write_text(
+    'The production structure files in install/ already contain every migration from 0418 onwards,\n'
+    'because they were dumped from a database that has them all applied. Nothing is replayed here.\n'
+    'The migration files themselves remain in drizzle/migrations as the record of how the structure\n'
+    'came about, and remain the way an older database is brought forward.\n'
+)
 
 (OUT / 'excluded.json').write_text(json.dumps([{'table': k[0], 'key': k[1], 'reason': v} for k, v in sorted(excluded.items())], indent=2))
 (OUT / 'counts.json').write_text(json.dumps(counts, indent=2, sort_keys=True))

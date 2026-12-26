@@ -3,6 +3,334 @@ SET check_function_bodies = false;
 SET client_min_messages = warning;
 SET search_path = '';
 
+CREATE FUNCTION public.sla_stage_open(_process_type text, _entity_type text, _entity_id uuid, _workflow_instance_id uuid, _step_id uuid, _stage_name text, _started_at timestamp with time zone, _sla_hours_override numeric, _calendar_profile_override uuid, _sla_source_override text, _metadata jsonb) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  v_res RECORD;
+  v_id uuid;
+  v_start timestamptz := COALESCE(_started_at, now());
+  v_name text := COALESCE(_stage_name, (SELECT name FROM public.approval_steps WHERE id = _step_id));
+  v_hours numeric; v_cal uuid; v_src text; v_cfg uuid;
+BEGIN
+  -- Close any still-open stage for the same workflow instance.
+  PERFORM public.sla_stage_complete(id, 'superseded')
+  FROM public.sla_stage_instances
+  WHERE state IN ('active','paused','breached')
+    AND (
+      (_workflow_instance_id IS NOT NULL AND workflow_instance_id = _workflow_instance_id)
+      OR (_workflow_instance_id IS NULL AND entity_type = _entity_type AND entity_id = _entity_id)
+    );
+
+  SELECT * INTO v_res FROM public.resolve_stage_sla(_process_type, v_name, _step_id);
+
+  IF _sla_hours_override IS NOT NULL THEN
+    v_hours := _sla_hours_override;
+    v_cal   := _calendar_profile_override;
+    v_src   := COALESCE(_sla_source_override, 'policy');
+    v_cfg   := NULL;
+  ELSE
+    v_hours := v_res.sla_hours;
+    v_cal   := COALESCE(_calendar_profile_override, v_res.calendar_profile_id);
+    v_src   := COALESCE(_sla_source_override, v_res.sla_source, 'step');
+    v_cfg   := v_res.sla_config_id;
+  END IF;
+
+  INSERT INTO public.sla_stage_instances(
+    process_type, entity_type, entity_id, workflow_instance_id, step_id, stage_name,
+    sla_config_id, sla_hours, sla_source, calendar_profile_id, started_at, due_at, state, metadata
+  ) VALUES (
+    _process_type, _entity_type, _entity_id, _workflow_instance_id, _step_id, v_name,
+    v_cfg, v_hours, v_src, v_cal,
+    v_start, public.sla_add_duration(v_start, v_hours, v_cal), 'active',
+    COALESCE(_metadata, '{}'::jsonb)
+  ) RETURNING id INTO v_id;
+
+  PERFORM public.sla_stage_log_event(v_id, 'started', NULL, 'active', NULL,
+    COALESCE(_metadata,'{}'::jsonb) || jsonb_build_object('sla_hours', v_hours, 'sla_source', v_src));
+  RETURN v_id;
+END; $$;
+
+CREATE FUNCTION public.sla_stage_pause(_entity_type text, _entity_id uuid, _reason text DEFAULT NULL::text, _metadata jsonb DEFAULT '{}'::jsonb) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE v_row public.sla_stage_instances;
+BEGIN
+  SELECT * INTO v_row FROM public.sla_stage_instances
+  WHERE entity_type = _entity_type AND entity_id = _entity_id AND state IN ('active','breached')
+  ORDER BY started_at DESC LIMIT 1;
+  IF v_row.id IS NULL THEN RETURN; END IF;
+
+  UPDATE public.sla_stage_instances
+    SET state = 'paused', paused_at = COALESCE(paused_at, now())
+    WHERE id = v_row.id;
+  PERFORM public.sla_stage_log_event(v_row.id, 'paused', v_row.state, 'paused', _reason, _metadata);
+END; $$;
+
+CREATE FUNCTION public.sla_stage_resume(_entity_type text, _entity_id uuid, _reason text DEFAULT NULL::text, _metadata jsonb DEFAULT '{}'::jsonb) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  v_row public.sla_stage_instances;
+  v_added int;
+BEGIN
+  SELECT * INTO v_row FROM public.sla_stage_instances
+  WHERE entity_type = _entity_type AND entity_id = _entity_id AND state = 'paused'
+  ORDER BY started_at DESC LIMIT 1;
+  IF v_row.id IS NULL THEN RETURN; END IF;
+
+  v_added := GREATEST(0, EXTRACT(EPOCH FROM (now() - COALESCE(v_row.paused_at, now())))::int);
+
+  UPDATE public.sla_stage_instances SET
+    state = 'active',
+    paused_at = NULL,
+    pause_seconds = pause_seconds + v_added,
+    due_at = CASE WHEN due_at IS NULL THEN NULL ELSE due_at + make_interval(secs => v_added) END
+  WHERE id = v_row.id;
+
+  PERFORM public.sla_stage_log_event(v_row.id, 'resumed', 'paused', 'active', _reason,
+    COALESCE(_metadata,'{}'::jsonb) || jsonb_build_object('pause_seconds_added', v_added));
+END; $$;
+
+CREATE FUNCTION public.smra_integrity_guard() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE _m public.supervisory_methodology; _perm text;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.methodology_id <> OLD.methodology_id
+       OR COALESCE(NEW.regulator_id::text,'*') <> COALESCE(OLD.regulator_id::text,'*')
+       OR NEW.decision <> OLD.decision
+       OR COALESCE(NEW.decided_by::text,'') <> COALESCE(OLD.decided_by::text,'')
+       OR COALESCE(NEW.submitted_by::text,'') <> COALESCE(OLD.submitted_by::text,'')
+       OR COALESCE(NEW.rationale,'') <> COALESCE(OLD.rationale,'') THEN
+      RAISE EXCEPTION 'approval_record_immutable: a recorded methodology approval decision cannot be rewritten; record a new decision instead'
+        USING ERRCODE = '42501';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  SELECT * INTO _m FROM public.supervisory_methodology WHERE id = NEW.methodology_id;
+  IF _m.id IS NULL THEN
+    RAISE EXCEPTION 'not_found: methodology' USING ERRCODE = '22023'; END IF;
+
+  IF _m.origin = 'MIPL_REFERENCE' THEN
+    RAISE EXCEPTION 'reference_template_cannot_carry_regulator_approval: % % is a MIPL reference template',
+      _m.code, _m.version USING ERRCODE = '42501'; END IF;
+
+  IF _m.origin NOT IN ('REGULATOR_ADOPTED','REGULATOR_AUTHORED') THEN
+    RAISE EXCEPTION 'approval_origin_invalid: origin % cannot carry a regulator approval', _m.origin
+      USING ERRCODE = '42501'; END IF;
+
+  IF COALESCE(NEW.regulator_id::text,'*') <> COALESCE(_m.regulator_id::text,'*') THEN
+    RAISE EXCEPTION 'approval_regulator_mismatch: approval regulator does not match the methodology regulator'
+      USING ERRCODE = '42501'; END IF;
+
+  IF NEW.decided_by IS NULL THEN
+    RAISE EXCEPTION 'approval_decider_required' USING ERRCODE = '42501'; END IF;
+
+  IF NEW.submitted_by IS NOT NULL AND NEW.submitted_by = NEW.decided_by THEN
+    RAISE EXCEPTION 'maker_checker_violation: the submitter of a methodology version cannot be its approver'
+      USING ERRCODE = '42501'; END IF;
+
+  SELECT methodology_approval_permission INTO _perm
+    FROM public.supervisory_domain_authority WHERE domain_code = _m.domain_code;
+  IF _perm IS NULL THEN
+    RAISE EXCEPTION 'not_authorized: no dedicated methodology approval permission is registered for domain %', _m.domain_code
+      USING ERRCODE = '42501'; END IF;
+
+  IF NOT public.user_has_regulator_authority(
+        NEW.decided_by, split_part(_perm,'.',1), split_part(_perm,'.',2), NEW.regulator_id) THEN
+    RAISE EXCEPTION 'approval_decider_not_regulator_authorised: the recorded decider does not hold % within the regulator scope of this methodology', _perm
+      USING ERRCODE = '42501'; END IF;
+
+  NEW.authority_permission := _perm;
+  RETURN NEW;
+END $$;
+
+CREATE FUNCTION public.snapshot_return_revision(_return_id uuid, _reason text, _previous_status text DEFAULT NULL::text, _new_status text DEFAULT NULL::text, _actor_id uuid DEFAULT NULL::uuid) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  v_snapshot JSONB;
+  v_versions JSONB;
+  v_next INT;
+  v_id UUID;
+  v_actor UUID;
+BEGIN
+  PERFORM public.return_filed_require(_return_id);
+  IF _reason NOT IN ('submitted','edit_requested','resubmitted','admin_edit') THEN
+    RAISE EXCEPTION 'invalid snapshot_reason: %', _reason;
+  END IF;
+
+  v_actor := COALESCE(auth.uid(), _actor_id);
+
+  -- Aggregate current form data grouped by form_id
+  SELECT
+    COALESCE(jsonb_object_agg(form_id, data), '{}'::jsonb),
+    COALESCE(jsonb_object_agg(form_id, ver), '{}'::jsonb)
+  INTO v_snapshot, v_versions
+  FROM (
+    SELECT
+      form_id::text AS form_id,
+      jsonb_object_agg(field_name, to_jsonb(field_value)) AS data,
+      COALESCE(MAX(form_version_id::text), NULL) AS ver
+    FROM public.return_form_data
+    WHERE return_id = _return_id
+    GROUP BY form_id
+  ) grouped;
+
+  SELECT COALESCE(MAX(revision_number), 0) + 1
+  INTO v_next
+  FROM public.return_data_revisions
+  WHERE return_id = _return_id;
+
+  INSERT INTO public.return_data_revisions
+    (return_id, revision_number, snapshot_reason, previous_status, new_status, snapshot, form_version_ids, created_by)
+  VALUES
+    (_return_id, v_next, _reason, _previous_status, _new_status, COALESCE(v_snapshot,'{}'::jsonb), COALESCE(v_versions,'{}'::jsonb), v_actor)
+  RETURNING id INTO v_id;
+
+  -- Best-effort audit entry
+  BEGIN
+    INSERT INTO public.return_audit_log (return_id, action, previous_status, new_status, performed_by, event_key, source, metadata)
+    VALUES (
+      _return_id,
+      'revision_snapshot_created',
+      _previous_status,
+      _new_status,
+      v_actor,
+      'return.revision.snapshot',
+      'rpc:snapshot_return_revision',
+      jsonb_build_object('revision_id', v_id, 'revision_number', v_next, 'reason', _reason)
+    );
+  EXCEPTION WHEN OTHERS THEN NULL;
+  END;
+
+  RETURN v_id;
+END;
+$$;
+
+CREATE FUNCTION public.staff_application_regulators(_user uuid, _area text DEFAULT 'licensing'::text) RETURNS uuid[]
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+ SELECT COALESCE(array_agg(DISTINCT x.r),'{}'::uuid[]) FROM (
+  SELECT p.regulator_id r FROM public.profiles p WHERE p.id=_user AND p.regulator_id IS NOT NULL
+  UNION SELECT sp.regulator_id FROM public.staff_portfolios sp LEFT JOIN public.regulatory_functions f ON f.id=sp.regulatory_function_id
+   WHERE sp.user_id=_user AND sp.regulator_id IS NOT NULL AND sp.status='active' AND sp.effective_from<=now() AND (sp.effective_to IS NULL OR sp.effective_to>now()) AND public.staff_portfolio_attaches(sp.id,sp.coverage_mode,sp.regulatory_function_id)
+     AND (sp.regulatory_function_id IS NULL OR f.id=public.staff_module_function(CASE _area WHEN 'finance' THEN 'fee_management' WHEN 'fit_and_proper' THEN 'fit_and_proper' ELSE 'license_management' END))
+  UNION SELECT v.value_id FROM public.sec_user_roles ur JOIN public.sec_roles ro ON ro.id=ur.role_id AND COALESCE(ro.status,'active')='active'
+    JOIN public.sec_role_scopes rs ON rs.role_id=ro.id JOIN public.sec_modules m ON m.id=rs.module_id JOIN public.sec_scope_types st ON st.id=rs.scope_type_id AND st.key='regulator'
+    JOIN public.sec_role_scope_values v ON v.role_scope_id=rs.id AND v.value_id IS NOT NULL
+   WHERE ur.user_id=_user AND COALESCE(ur.status,'active')='active' AND (ur.effective_from IS NULL OR ur.effective_from<=now()) AND (ur.effective_until IS NULL OR ur.effective_until>=now())
+     AND m.key=CASE _area WHEN 'finance' THEN 'fee_management' WHEN 'fit_and_proper' THEN 'fit_and_proper' ELSE 'application_management' END
+ ) x $$;
+
+CREATE FUNCTION public.staff_function_ended(_user uuid, _function_id uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT CASE
+    WHEN _user IS NULL OR _function_id IS NULL THEN false
+    WHEN NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user) THEN false
+    WHEN _function_id=(SELECT id FROM public.regulatory_functions WHERE module_key='aml_supervision') THEN false
+    WHEN public.is_super_admin(_user) THEN false
+    ELSE EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user AND (p.regulatory_function_id IS NULL OR p.regulatory_function_id=_function_id) AND public.staff_portfolio_started(p))
+     AND NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user AND p.status='active' AND (p.regulatory_function_id IS NULL OR p.regulatory_function_id=_function_id)
+           AND p.effective_from<=now() AND (p.effective_to IS NULL OR p.effective_to>now())
+           AND (p.coverage_mode='all' OR EXISTS(SELECT 1 FROM public.staff_portfolio_scopes s WHERE s.portfolio_id=p.id AND s.ended_at IS NULL
+                 AND COALESCE(s.effective_from,p.effective_from)<=now() AND (COALESCE(s.effective_to,p.effective_to) IS NULL OR COALESCE(s.effective_to,p.effective_to)>now()))))
+  END;
+$$;
+
+CREATE FUNCTION public.staff_function_request_gate(_path text) RETURNS void
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE mods text[];
+BEGIN
+ IF _path IS NULL OR left(_path,5)<>'/rpc/' OR auth.uid() IS NULL THEN RETURN; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=auth.uid()) THEN RETURN; END IF;
+ SELECT r.modules INTO mods FROM public.staff_function_routine r WHERE r.routine=substr(_path,6);
+ IF mods IS NOT NULL AND NOT public.staff_modules_open(mods) THEN
+  RAISE EXCEPTION 'RESPONSIBILITY_ENDED: your responsibility for this area of work has ended. Ask an administrator to assign a new one.' USING ERRCODE='42501';
+ END IF;
+END $$;
+
+CREATE FUNCTION public.staff_licensing_narrowed(_user uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+ SELECT _user IS NOT NULL AND public.is_internal_staff(_user) AND NOT public.is_super_admin(_user) AND EXISTS(
+  SELECT 1 FROM public.staff_portfolios p LEFT JOIN public.regulatory_functions f ON f.id=p.regulatory_function_id
+   WHERE p.user_id=_user AND (p.regulatory_function_id IS NULL OR f.module_key='license_management') AND public.staff_portfolio_started(p)) $$;
+
+CREATE FUNCTION public.staff_module_ended(_user uuid, _module text) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT CASE WHEN _user IS NULL OR NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user) THEN false
+              ELSE public.staff_function_ended(_user,public.staff_module_function(_module)) END;
+$$;
+
+CREATE FUNCTION public.staff_module_function(_module text) RETURNS uuid
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT f.id FROM public.regulatory_functions f
+   WHERE f.status='active' AND f.key = CASE
+     WHEN _module IN ('license_management','application_management','licensing') THEN 'licensing'
+     WHEN _module IN ('registration_management','onboarding') THEN 'registration'
+     WHEN _module = 'returns_management' THEN 'returns'
+     WHEN _module = 'prudential_supervision' THEN 'prudential'
+     WHEN _module IN ('market_conduct','market_conduct_investigation') THEN 'market_conduct'
+     WHEN _module = 'complaint_management' THEN 'complaints'
+     WHEN _module = 'inspection_management' THEN 'inspection'
+     WHEN _module = 'enforcement_management' THEN 'enforcement'
+     WHEN _module = 'fit_and_proper' OR _module LIKE 'fit\_and\_proper\_%' THEN 'fit_and_proper'
+     WHEN _module = 'prudential_payment_systems' THEN 'payment_systems'
+     WHEN _module = 'coordination' OR _module LIKE 'coordination\_%' THEN 'coordination'
+     WHEN _module = 'aml_supervision' THEN 'aml_cft' END
+   LIMIT 1;
+$$;
+
+CREATE FUNCTION public.staff_modules_open(_modules text[]) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT public.staff_modules_open_for(auth.uid(),_modules);
+$$;
+
+CREATE FUNCTION public.staff_modules_open_for(_user uuid, _modules text[]) RETURNS boolean
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE m text; held text[]; closed boolean:=false;
+BEGIN
+ IF _user IS NULL OR NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user) THEN RETURN true; END IF;
+ IF public.is_super_admin(_user) OR NOT EXISTS(SELECT 1 FROM unnest(_modules) x WHERE public.staff_module_ended(_user,x)) THEN RETURN true; END IF;
+ SELECT COALESCE(array_agg(DISTINCT up.module_key),'{}') INTO held FROM public.sec_user_permissions(_user) up;
+ FOREACH m IN ARRAY _modules LOOP
+  IF m='supervisory_spine' THEN CONTINUE; END IF;  -- shared supervision tools are not an area of work
+  IF public.staff_module_ended(_user,m) THEN closed:=closed OR m=ANY(held) OR 'supervisory_spine'=ANY(held);
+  ELSIF m=ANY(held) THEN RETURN true; END IF;
+ END LOOP;
+ RETURN NOT closed;
+END $$;
+
+CREATE FUNCTION public.staff_portfolio_allows(_user_id uuid, _regulator_id uuid, _sector_id uuid, _sub_sector_id uuid, _entity_id uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT public.staff_portfolio_allows(_user_id, _regulator_id, NULL::uuid, _sector_id, _sub_sector_id, _entity_id);
+$$;
+
 CREATE FUNCTION public.staff_portfolio_allows(_user_id uuid, _regulator_id uuid, _function_id uuid, _sector_id uuid, _sub_sector_id uuid, _entity_id uuid) RETURNS boolean
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -21927,7 +22255,8 @@ BEGIN
      WHERE c.domain_code = _d AND c.status = 'RECORDED' AND c.target_id IS NOT NULL
        AND (_reg IS NULL OR c.regulator_id = _reg)
   LOOP
-    IF NOT public.supervisory_monitoring_scope_admits(_uid, _d, _rec.entity_id, NULL, NULL) THEN
+    IF NOT public.module_entity_in_scope(_uid, _rec.entity_id, public.supervisory_domain_modules(_d))
+         OR NOT public.supervisory_monitoring_scope_admits(_uid, _d, _rec.entity_id, NULL, NULL) THEN
       CONTINUE;
     END IF;
     _a := public.supervisory_outcome_action_internal(_rec.id);
@@ -25939,489 +26268,4 @@ CREATE FUNCTION public.supervisory_portfolio_intelligence_overview(_domain text 
       'review_source', 'supervisory_signal_review',
       'scope_contract', 'supervisory_monitoring_scope_admits',
       'writes', 'none — read-only intelligence layer'));
-$$;
-
-CREATE FUNCTION public.supervisory_portfolio_internal(_payload jsonb) RETURNS jsonb
-    LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE
-  _uid uuid := auth.uid();
-  _p jsonb := COALESCE(_payload, '{}'::jsonb);
-  _d text := upper(COALESCE(_p->>'domain_code','AML_CFT'));
-  _as_of date := COALESCE(NULLIF(_p->>'as_of','')::date, current_date);
-  _pfrom date;
-  _pto date;
-  _limit int := LEAST(GREATEST(COALESCE(NULLIF(_p->>'limit','')::int, 500), 1), 2000);
-
-  /* filters */
-  _f_reg uuid := NULLIF(_p->>'regulator_id','')::uuid;
-  _f_sector uuid := NULLIF(_p->>'sector_id','')::uuid;
-  _f_risk text := NULLIF(upper(_p->>'risk_code'),'');
-  _f_prov text := NULLIF(upper(_p->>'provenance'),'');
-  _f_state text := NULLIF(upper(_p->>'monitoring_state'),'');
-  _f_astatus text := NULLIF(upper(_p->>'assessment_status'),'');
-  _f_prog uuid := NULLIF(_p->>'programme_id','')::uuid;
-  _f_cons text := NULLIF(upper(_p->>'consequence_action_type'),'');
-  _f_eff_from date := NULLIF(_p->>'effective_from','')::date;
-  _f_eff_to date := NULLIF(_p->>'effective_to','')::date;
-  _f_rev_from date := NULLIF(_p->>'review_from','')::date;
-  _f_rev_to date := NULLIF(_p->>'review_to','')::date;
-
-  _rec record;
-  _src jsonb; _v jsonb;
-  _rows jsonb := '[]'::jsonb;
-  _visible int := 0;
-  _kept int := 0;
-  _truncated boolean := false;
-
-  _bucket text; _risk text; _state text; _reason text; _reason_codes jsonb;
-  _eff date; _next_review date; _basis text;
-  _prov text; _calc text;
-  _open_cons int; _open_reassess uuid; _restricted boolean;
-  _findings int; _exams int; _ivs int; _enf int;
-  _asmt_status text; _asmt_id uuid; _pub_id uuid; _prog_id uuid;
-  _entity_ids uuid[] := '{}';
-
-  /* aggregates */
-  _c_with int := 0; _c_without int := 0;
-  _b_calc int := 0; _b_ovr int := 0; _b_leg int := 0; _b_nc int := 0; _b_norisk int := 0;
-  _s_current int := 0; _s_due int := 0; _s_over int := 0; _s_event int := 0;
-  _s_unsched int := 0; _s_blocked int := 0; _s_legacy int := 0;
-  _e_reassess int := 0; _e_cons int := 0;
-  _t_find int := 0; _t_exam int := 0; _t_iv int := 0; _t_enf int := 0;
-  _dist jsonb; _rdist jsonb;
-  _movements jsonb; _up int; _down int; _flat int; _other int;
-  _opening jsonb; _closing jsonb;
-BEGIN
-  IF _uid IS NULL THEN
-    RAISE EXCEPTION 'not_authorized: authentication required' USING ERRCODE = '42501';
-  END IF;
-  _pto   := COALESCE(NULLIF(_p->>'period_to','')::date, _as_of);
-  _pfrom := COALESCE(NULLIF(_p->>'period_from','')::date, (_pto - 365));
-  IF _pfrom > _pto THEN
-    RAISE EXCEPTION 'invalid_period: period_from % is after period_to %', _pfrom, _pto
-      USING ERRCODE = '22023';
-  END IF;
-
-  FOR _rec IN
-    SELECT l.id, l.name, l.lead_regulator_id, l.sector_id, l.status
-      FROM public.licensees l
-     ORDER BY l.name, l.id
-  LOOP
-    /* -------- visibility: regulator, domain and supervisory perimeter ----- */
-    IF NOT public.supervisory_monitoring_scope_admits(_uid, _d, _rec.id,
-             _rec.lead_regulator_id, _rec.sector_id) THEN
-      CONTINUE;
-    END IF;
-    _visible := _visible + 1;
-
-    _src := public.supervisory_consequence_source_internal(_rec.id, _d, NULL);
-    _prov := _src->>'rating_provenance';
-    _calc := _src->>'calculation_availability';
-    _risk := upper(NULLIF(_src->>'current_rating','')); -- canonical rating label; stored history untouched
-    _eff  := NULLIF(_src->>'effective_from','')::timestamptz::date;
-    _pub_id := NULLIF(_src->'publication'->>'id','')::uuid;
-    _asmt_id := NULLIF(_src->'assessment'->>'id','')::uuid;
-    _asmt_status := _src->'assessment'->>'status';
-    _prog_id := NULLIF(_src->'assessment'->>'assessment_programme_id','')::uuid;
-    _reason_codes := '[]'::jsonb;
-
-    IF (_src->>'source_kind') = 'NONE' THEN
-      _bucket := 'NO_RISK'; _risk := NULL;
-      _state := 'BLOCKED'; _reason := 'NO_RISK_OF_RECORD';
-      _next_review := NULL; _basis := NULL;
-      _reason_codes := _reason_codes || jsonb_build_array(jsonb_build_object(
-        'field','current_risk','code','NO_RISK_OF_RECORD',
-        'detail','No AML/CFT risk-of-record exists for this entity. No rating or band is inferred.'));
-    ELSE
-      /* the AML-09 read model owns the review cycle: it is read, never re-derived */
-      _v := public.supervisory_risk_monitoring_view(_rec.id, _d);
-      _state := _v->>'monitoring_state';
-      _reason := _v->>'reason_code';
-      _next_review := NULLIF(_v->'schedule'->>'next_review_date','')::date;
-      _basis := _v->'schedule'->>'due_date_basis';
-
-      /* as-of restatement uses the same server rule against the requested date */
-      IF _as_of <> current_date AND _state IN ('CURRENT','DUE','OVERDUE')
-         AND _next_review IS NOT NULL THEN
-        _state := CASE WHEN _next_review < _as_of THEN 'OVERDUE'
-                       WHEN _next_review = _as_of THEN 'DUE'
-                       ELSE 'CURRENT' END;
-        _reason := CASE _state WHEN 'OVERDUE' THEN 'REVIEW_DATE_PASSED'
-                               WHEN 'DUE' THEN 'REVIEW_DUE_TODAY'
-                               ELSE 'REVIEW_NOT_YET_DUE' END;
-      END IF;
-
-      _bucket := CASE
-        WHEN _prov = 'APPROVED_OVERRIDE' THEN 'APPROVED_OVERRIDE'
-        WHEN _prov = 'COMPUTED' AND _calc = 'CALCULATED' THEN 'CALCULATED'
-        WHEN (_src->>'source_kind') = 'LEGACY_RISK_RECORD'
-          OR _prov = 'LEGACY_OFFICER_RATING' THEN 'LEGACY'
-        ELSE 'NOT_CALCULABLE' END;
-
-      IF _bucket = 'LEGACY' THEN
-        _reason_codes := _reason_codes || jsonb_build_array(jsonb_build_object(
-          'field','provenance','code','LEGACY_RISK_RECORD',
-          'detail','The risk-of-record predates governed publication. It is not a calculated rating.'));
-      END IF;
-      IF _bucket = 'NOT_CALCULABLE' THEN
-        _reason_codes := _reason_codes || jsonb_build_array(jsonb_build_object(
-          'field','provenance','code', COALESCE(NULLIF(_calc,''),'UNAVAILABLE'),
-          'detail','No approved calculation outcome is available, so this is not a calculated rating.'));
-      END IF;
-    END IF;
-
-    /* ---------------- open governed consequences (AML-08) ----------------- */
-    SELECT count(*) INTO _open_cons FROM public.supervisory_consequence_decision c
-     WHERE c.entity_id = _rec.id AND c.domain_code = _d
-       AND upper(COALESCE(c.status,'')) NOT IN ('WITHDRAWN','SUPERSEDED','CLOSED','CANCELLED')
-       AND (_f_cons IS NULL OR upper(COALESCE(c.action_type,'')) = _f_cons);
-
-    SELECT r.id INTO _open_reassess FROM public.supervisory_reassessment_requirement r
-     WHERE r.entity_id = _rec.id AND r.domain_code = _d
-       AND r.status NOT IN ('FULFILLED','CANCELLED')
-     ORDER BY r.created_at DESC LIMIT 1;
-
-    /* -------- exposure counts: restricted matters are never counted ------- */
-    SELECT count(*) INTO _findings FROM public.supervisory_finding f
-     WHERE f.entity_id = _rec.id AND upper(COALESCE(f.domain_code,'')) = _d
-       AND f.status NOT IN ('CLOSED','SUPERSEDED','DRAFT')
-       AND upper(COALESCE(f.confidentiality,'')) NOT IN ('RESTRICTED','CONFIDENTIAL');
-    SELECT count(*) INTO _exams FROM public.examinations x
-     WHERE x.entity_id = _rec.id AND upper(COALESCE(x.domain_code,'')) = _d
-       AND x.closed_at IS NULL;
-    SELECT count(*) INTO _ivs FROM public.supervisory_intervention i
-     WHERE i.licensee_id = _rec.id AND upper(COALESCE(i.domain_code,'')) = _d
-       AND upper(COALESCE(i.status,'')) IN ('PROPOSED','ENDORSED','ACTIVE');
-    SELECT count(*) INTO _enf FROM public.enforcement_actions a
-     WHERE a.entity_id = _rec.id
-       AND lower(COALESCE(a.status,'')) NOT IN ('closed','withdrawn');
-    _restricted := public.entity_restricted_matter_present(_rec.id);
-    IF _restricted THEN
-      _reason_codes := _reason_codes || jsonb_build_array(jsonb_build_object(
-        'field','open_findings','code','RESTRICTED_SOURCE_WITHHELD',
-        'detail','A restricted supervisory matter exists. It is reported as present only and is excluded from every count.'));
-    END IF;
-
-    /* -------------------------- server-side filters ----------------------- */
-    IF _f_reg IS NOT NULL AND _rec.lead_regulator_id IS DISTINCT FROM _f_reg THEN CONTINUE; END IF;
-    IF _f_sector IS NOT NULL AND _rec.sector_id IS DISTINCT FROM _f_sector THEN CONTINUE; END IF;
-    IF _f_risk IS NOT NULL AND upper(COALESCE(_risk,'')) <> _f_risk THEN CONTINUE; END IF;
-    IF _f_prov IS NOT NULL AND _bucket <> _f_prov THEN CONTINUE; END IF;
-    IF _f_state IS NOT NULL AND _state <> _f_state THEN CONTINUE; END IF;
-    IF _f_astatus IS NOT NULL AND upper(COALESCE(_asmt_status,'')) <> _f_astatus THEN CONTINUE; END IF;
-    IF _f_prog IS NOT NULL AND _prog_id IS DISTINCT FROM _f_prog THEN CONTINUE; END IF;
-    IF _f_cons IS NOT NULL AND _open_cons = 0 THEN CONTINUE; END IF;
-    IF _f_eff_from IS NOT NULL AND (_eff IS NULL OR _eff < _f_eff_from) THEN CONTINUE; END IF;
-    IF _f_eff_to IS NOT NULL AND (_eff IS NULL OR _eff > _f_eff_to) THEN CONTINUE; END IF;
-    IF _f_rev_from IS NOT NULL AND (_next_review IS NULL OR _next_review < _f_rev_from) THEN CONTINUE; END IF;
-    IF _f_rev_to IS NOT NULL AND (_next_review IS NULL OR _next_review > _f_rev_to) THEN CONTINUE; END IF;
-
-    /* ------------------------------ aggregate ----------------------------- */
-    _kept := _kept + 1;
-    _entity_ids := _entity_ids || _rec.id;
-    IF _bucket = 'NO_RISK' THEN _c_without := _c_without + 1; ELSE _c_with := _c_with + 1; END IF;
-    _b_calc   := _b_calc   + (CASE WHEN _bucket='CALCULATED' THEN 1 ELSE 0 END);
-    _b_ovr    := _b_ovr    + (CASE WHEN _bucket='APPROVED_OVERRIDE' THEN 1 ELSE 0 END);
-    _b_leg    := _b_leg    + (CASE WHEN _bucket='LEGACY' THEN 1 ELSE 0 END);
-    _b_nc     := _b_nc     + (CASE WHEN _bucket='NOT_CALCULABLE' THEN 1 ELSE 0 END);
-    _b_norisk := _b_norisk + (CASE WHEN _bucket='NO_RISK' THEN 1 ELSE 0 END);
-    _s_current  := _s_current  + (CASE WHEN _state='CURRENT' THEN 1 ELSE 0 END);
-    _s_due      := _s_due      + (CASE WHEN _state='DUE' THEN 1 ELSE 0 END);
-    _s_over     := _s_over     + (CASE WHEN _state='OVERDUE' THEN 1 ELSE 0 END);
-    _s_event    := _s_event    + (CASE WHEN _state='EVENT_TRIGGERED' THEN 1 ELSE 0 END);
-    _s_unsched  := _s_unsched  + (CASE WHEN _state='UNSCHEDULED' THEN 1 ELSE 0 END);
-    _s_blocked  := _s_blocked  + (CASE WHEN _state='BLOCKED' THEN 1 ELSE 0 END);
-    _s_legacy   := _s_legacy   + (CASE WHEN _state='LEGACY' THEN 1 ELSE 0 END);
-    IF _open_reassess IS NOT NULL THEN _e_reassess := _e_reassess + 1; END IF;
-    IF _open_cons > 0 THEN _e_cons := _e_cons + 1; END IF;
-    _t_find := _t_find + _findings; _t_exam := _t_exam + _exams;
-    _t_iv := _t_iv + _ivs; _t_enf := _t_enf + _enf;
-
-    IF _kept > _limit THEN
-      _truncated := true;
-    ELSE
-      _rows := _rows || jsonb_build_array(jsonb_build_object(
-        'entity_id', _rec.id, 'entity_name', _rec.name, 'entity_status', _rec.status,
-        'regulator_id', _rec.lead_regulator_id, 'sector_id', _rec.sector_id,
-        'domain_code', _d,
-        'current_risk', _risk,
-        'inherent_rating', upper(NULLIF(_src->'risk_state'->>'inherent_rating','')),
-        'control_rating', upper(NULLIF(_src->'risk_state'->>'control_rating','')),
-        'provenance_bucket', _bucket,
-        'rating_provenance', _prov,
-        'calculation_availability', _calc,
-        'effective_from', _eff,
-        'risk_age_days', CASE WHEN _eff IS NULL THEN NULL ELSE (_as_of - _eff) END,
-        'source_kind', _src->>'source_kind',
-        'publication_id', _pub_id,
-        'assessment_id', _asmt_id,
-        'assessment_reference', _src->'assessment'->>'reference',
-        'assessment_status', _asmt_status,
-        'assessment_programme_id', _prog_id,
-        'assessment_programme_code', _src->'assessment'->>'assessment_programme_code',
-        'monitoring_state', _state,
-        'monitoring_reason_code', _reason,
-        'next_review_date', _next_review,
-        'due_date_basis', _basis,
-        'open_reassessment_id', _open_reassess,
-        'open_consequence_count', _open_cons,
-        'open_findings', _findings,
-        'open_examinations', _exams,
-        'open_interventions', _ivs,
-        'open_enforcement', _enf,
-        'restricted_matter_present', _restricted,
-        'reason_codes', _reason_codes,
-        'routes', jsonb_build_object(
-          'entity','/supervision/aml/entities/' || _rec.id::text,
-          'assessment', CASE WHEN _asmt_id IS NULL THEN NULL
-                             ELSE '/supervision/aml/assessments/' || _asmt_id::text END,
-          'findings','/supervision/findings?entity=' || _rec.id::text,
-          'examinations','/supervision/examinations?entity=' || _rec.id::text)));
-    END IF;
-  END LOOP;
-
-  /* ------------------------- risk distribution -------------------------- */
-  SELECT COALESCE(jsonb_agg(x ORDER BY x->>'provenance_bucket', x->>'risk_code'), '[]'::jsonb)
-    INTO _dist
-    FROM (
-      SELECT jsonb_build_object(
-               'risk_code', COALESCE(r->>'current_risk','NONE'),
-               'provenance_bucket', r->>'provenance_bucket',
-               'entities', count(*)) AS x
-        FROM jsonb_array_elements(_rows) r
-       GROUP BY r->>'provenance_bucket', COALESCE(r->>'current_risk','NONE')
-    ) s;
-
-  SELECT COALESCE(jsonb_agg(x ORDER BY x->>'monitoring_state'), '[]'::jsonb)
-    INTO _rdist
-    FROM (
-      SELECT jsonb_build_object('monitoring_state', r->>'monitoring_state',
-                                'entities', count(*)) AS x
-        FROM jsonb_array_elements(_rows) r GROUP BY r->>'monitoring_state'
-    ) s;
-
-  /* --------- trends: immutable risk movement history only --------------- */
-  SELECT
-    COALESCE(jsonb_agg(jsonb_build_object(
-      'movement_id', m.id, 'entity_id', m.entity_id, 'entity_name', l.name,
-      'previous_rating', upper(NULLIF(m.previous_rating,'')), 'new_rating', upper(NULLIF(m.new_rating,'')),
-      'previous_inherent', m.previous_inherent, 'new_inherent', m.new_inherent,
-      'previous_control', m.previous_control, 'new_control', m.new_control,
-      'trend', m.trend,
-      'direction', CASE upper(COALESCE(m.trend,''))
-                     WHEN 'DETERIORATING' THEN 'UPWARD'
-                     WHEN 'IMPROVING' THEN 'DOWNWARD'
-                     WHEN 'STABLE' THEN 'UNCHANGED'
-                     ELSE 'UNCLASSIFIED' END,
-      'reason', m.reason, 'trigger_kind', m.trigger_kind,
-      'previous_assessment_id', m.previous_assessment_id,
-      'new_assessment_id', m.new_assessment_id,
-      'legacy_movement', (m.new_assessment_id IS NULL),
-      'source_publication_id', p.id,
-      'approved_by', m.approved_by, 'approved_at', m.approved_at,
-      'occurred_on', COALESCE(m.approved_at, m.created_at)::date,
-      'lineage', jsonb_strip_nulls(jsonb_build_object(
-        'requirement_id', m.requirement_id, 'examination_id', m.examination_id,
-        'supporting_finding_ids', to_jsonb(m.supporting_finding_ids),
-        'remediation_action_ids', to_jsonb(m.remediation_action_ids)))
-      ) ORDER BY COALESCE(m.approved_at, m.created_at) DESC), '[]'::jsonb),
-    count(*) FILTER (WHERE upper(COALESCE(m.trend,'')) = 'DETERIORATING'),
-    count(*) FILTER (WHERE upper(COALESCE(m.trend,'')) = 'IMPROVING'),
-    count(*) FILTER (WHERE upper(COALESCE(m.trend,'')) = 'STABLE'),
-    count(*) FILTER (WHERE upper(COALESCE(m.trend,'')) NOT IN ('DETERIORATING','IMPROVING','STABLE'))
-    INTO _movements, _up, _down, _flat, _other
-    FROM public.entity_risk_state_movement m
-    JOIN public.licensees l ON l.id = m.entity_id
-    LEFT JOIN public.supervisory_assessment_risk_publication p
-           ON p.assessment_id = m.new_assessment_id AND p.entity_id = m.entity_id
-   WHERE m.entity_id = ANY (_entity_ids)
-     AND upper(COALESCE(m.domain_code,'')) = _d
-     AND COALESCE(m.approved_at, m.created_at)::date BETWEEN _pfrom AND _pto;
-
-  /* opening and closing distributions come from the same movement history */
-  SELECT COALESCE(jsonb_object_agg(k, n), '{}'::jsonb) INTO _opening FROM (
-    SELECT COALESCE(o.k,'NONE') k, count(*) n FROM (
-      SELECT r->>'entity_id' AS e,
-             COALESCE(
-               (SELECT upper(NULLIF(m.previous_rating,'')) FROM public.entity_risk_state_movement m
-                 WHERE m.entity_id = (r->>'entity_id')::uuid
-                   AND upper(COALESCE(m.domain_code,'')) = _d
-                   AND COALESCE(m.approved_at, m.created_at)::date BETWEEN _pfrom AND _pto
-                 ORDER BY COALESCE(m.approved_at, m.created_at) ASC LIMIT 1),
-               upper(NULLIF(r->>'current_risk','')))  AS k
-        FROM jsonb_array_elements(_rows) r) o
-     GROUP BY COALESCE(o.k,'NONE')) s;
-
-  SELECT COALESCE(jsonb_object_agg(k, n), '{}'::jsonb) INTO _closing FROM (
-    SELECT COALESCE(o.k,'NONE') k, count(*) n FROM (
-      SELECT COALESCE(
-               (SELECT upper(NULLIF(m.new_rating,'')) FROM public.entity_risk_state_movement m
-                 WHERE m.entity_id = (r->>'entity_id')::uuid
-                   AND upper(COALESCE(m.domain_code,'')) = _d
-                   AND COALESCE(m.approved_at, m.created_at)::date BETWEEN _pfrom AND _pto
-                 ORDER BY COALESCE(m.approved_at, m.created_at) DESC LIMIT 1),
-               upper(NULLIF(r->>'current_risk','')))  AS k
-        FROM jsonb_array_elements(_rows) r) o
-     GROUP BY COALESCE(o.k,'NONE')) s;
-
-  RETURN jsonb_build_object(
-    'generated_at', now(),
-    'as_of', _as_of,
-    'domain_code', _d,
-    'source', 'SERVER_READ_MODEL',
-    'filters', jsonb_strip_nulls(jsonb_build_object(
-      'domain_code', _d, 'as_of', _as_of,
-      'period_from', _pfrom, 'period_to', _pto,
-      'regulator_id', _f_reg, 'sector_id', _f_sector,
-      'risk_code', _f_risk, 'provenance', _f_prov,
-      'monitoring_state', _f_state, 'assessment_status', _f_astatus,
-      'programme_id', _f_prog, 'consequence_action_type', _f_cons,
-      'effective_from', _f_eff_from, 'effective_to', _f_eff_to,
-      'review_from', _f_rev_from, 'review_to', _f_rev_to,
-      'limit', _limit)),
-    'summary', jsonb_build_object(
-      'as_of', _as_of,
-      'domain_code', _d,
-      'regulator_id', _f_reg,
-      'visible_entity_total', _visible,
-      'entity_total', _kept,
-      'entities_with_current_risk', _c_with,
-      'entities_without_risk', _c_without,
-      'calculated_risk_total', _b_calc,
-      'approved_override_total', _b_ovr,
-      'legacy_risk_total', _b_leg,
-      'not_calculable_total', _b_nc,
-      'no_risk_total', _b_norisk,
-      'review_current_total', _s_current,
-      'review_due_total', _s_due,
-      'review_overdue_total', _s_over,
-      'review_event_triggered_total', _s_event,
-      'review_unscheduled_total', _s_unsched,
-      'review_blocked_total', _s_blocked,
-      'review_legacy_total', _s_legacy,
-      'entities_with_open_reassessment', _e_reassess,
-      'entities_with_open_consequence', _e_cons,
-      'open_findings_total', _t_find,
-      'open_examinations_total', _t_exam,
-      'open_interventions_total', _t_iv,
-      'open_enforcement_total', _t_enf),
-    'risk_distribution', _dist,
-    'review_distribution', _rdist,
-    'trends', jsonb_build_object(
-      'period_from', _pfrom, 'period_to', _pto,
-      'source','entity_risk_state_movement',
-      'opening', _opening, 'closing', _closing,
-      'upward_movements', _up, 'downward_movements', _down,
-      'unchanged_movements', _flat, 'unclassified_movements', _other,
-      'movements', _movements),
-    'entities', _rows,
-    'row_count', jsonb_array_length(_rows),
-    'truncated', _truncated,
-    'notes', jsonb_build_array(
-      'Legacy and NOT_CALCULABLE records are not calculated ratings. They are reported in their own buckets and are never placed in a calculated risk band.',
-      'Restricted or confidential supervisory matters are reported as present only. They are excluded from every count and never disclosed.',
-      'Review states, review dates and risk ratings are read from the canonical records. No review interval, band or portfolio threshold is assumed.'));
-END $$;
-
-CREATE FUNCTION public.supervisory_portfolio_peer_view(_period_end date, _ratio_key text, _sector_id uuid DEFAULT NULL::uuid, _entity_id uuid DEFAULT NULL::uuid) RETURNS jsonb
-    LANGUAGE plpgsql STABLE
-    SET search_path TO 'public'
-    AS $$
-DECLARE
-  _min int := public.prudential_min_peers();
-  _snap jsonb;
-  _state text;
-BEGIN
-  IF _entity_id IS NOT NULL
-     AND NOT public.supervisory_monitoring_scope_admits(auth.uid(), 'PRUDENTIAL', _entity_id, NULL, NULL) THEN
-    RETURN jsonb_build_object(
-      'generated_at', now(), 'engine', 'peer_ratio_snapshot',
-      'minimum_peers', _min, 'period_end', _period_end, 'ratio_key', _ratio_key,
-      'sector_id', NULL, 'entity_id', _entity_id,
-      'snapshot', '{}'::jsonb, 'state', 'NOT_AUTHORISED',
-      'peer_population_model', 'AUTHORISED_POPULATION',
-      'reason', 'The requested entity is outside the caller''s authorised prudential supervisory scope.',
-      'note', 'Peer intelligence is gated by the canonical OS-02C supervisory scope contract.');
-  END IF;
-
-  -- one call to the canonical engine; the wrapper derives nothing of its own.
-  _snap := COALESCE(public.peer_ratio_snapshot(_period_end, _ratio_key, _sector_id, _entity_id, _min),
-                    '{}'::jsonb);
-
-  _state := CASE upper(COALESCE(_snap->>'state',''))
-              WHEN 'OK' THEN 'OK'
-              WHEN 'INSUFFICIENT_PEER_DATA' THEN 'INSUFFICIENT_PEER_DATA'
-              WHEN 'NOT_AUTHORISED' THEN 'NOT_AUTHORISED'
-              ELSE 'PEER_RESULT_INVALID' END;
-
-  RETURN jsonb_build_object(
-    'generated_at', now(), 'engine', 'peer_ratio_snapshot',
-    'minimum_peers', _min, 'period_end', _period_end, 'ratio_key', _ratio_key,
-    'sector_id', _snap->'peer_group'->'sector_id', 'entity_id', _entity_id,
-    'snapshot', _snap,
-    'state', _state,
-    'engine_state', _snap->>'state',
-    'peer_population_model', COALESCE(_snap->>'peer_population_model', 'AUTHORISED_POPULATION'),
-    'peer_count', COALESCE((_snap->>'peer_count')::int, 0),
-    'reason', CASE WHEN _state = 'PEER_RESULT_INVALID'
-                   THEN 'The canonical peer engine returned no recognisable state; no peer conclusion is published.'
-                   ELSE _snap->>'reason' END,
-    'note', 'The certified prudential peer engine is reused unchanged as the single calculation. Wrapper state is copied from the engine snapshot state; the minimum-sample guard is evaluated by the engine against the authorised peer population.');
-END $$;
-
-CREATE FUNCTION public.supervisory_portfolio_report(_payload jsonb DEFAULT '{}'::jsonb) RETURNS jsonb
-    LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE _uid uuid := auth.uid();
-BEGIN
-  IF _uid IS NULL THEN
-    RAISE EXCEPTION 'not_authorized: authentication required' USING ERRCODE = '42501';
-  END IF;
-  IF NOT (public.is_super_admin(_uid) OR public.has_any_permission(_uid,
-      ARRAY['aml_supervision.view','supervisory_spine.view'])) THEN
-    RAISE EXCEPTION 'not_authorized: supervisory view authority is required' USING ERRCODE = '42501';
-  END IF;
-  RETURN public.supervisory_portfolio_internal(_payload)
-    || jsonb_build_object('outcome_summary', public.supervisory_outcome_portfolio_totals_internal(_payload));
-END $$;
-
-CREATE FUNCTION public.supervisory_portfolio_theme_detail(_theme_key text, _domain text DEFAULT NULL::text, _limit integer DEFAULT 500) RETURNS jsonb
-    LANGUAGE sql STABLE
-    SET search_path TO 'public'
-    AS $$
-  WITH c AS (SELECT * FROM public.supervisory_portfolio_condition
-              WHERE theme_key = _theme_key AND (_domain IS NULL OR domain_code = _domain))
-  SELECT jsonb_build_object(
-    'generated_at', now(),
-    'theme_key', _theme_key,
-    'domain', _domain,
-    'theme_label', (SELECT min(theme_label) FROM c),
-    'headline', jsonb_build_object(
-      'condition_count', (SELECT count(*) FROM c),
-      'material_open_count', (SELECT count(*) FROM c WHERE is_material AND condition_state='OPEN'),
-      'affected_entity_count', (SELECT count(DISTINCT entity_id) FROM c),
-      'occurrence_count', (SELECT COALESCE(sum(occurrence_total),0)::bigint FROM c)),
-    'entity_ids', COALESCE((SELECT jsonb_agg(DISTINCT entity_id) FROM c), '[]'::jsonb),
-    'signal_ids', COALESCE((SELECT jsonb_agg(signal_id) FROM c), '[]'::jsonb),
-    'action_ids', COALESCE((SELECT jsonb_agg(DISTINCT action_record_id) FROM c WHERE action_record_id IS NOT NULL), '[]'::jsonb),
-    'conditions', COALESCE((SELECT jsonb_agg(r ORDER BY r->>'severity', r->>'last_observed' DESC) FROM (
-      SELECT jsonb_build_object(
-        'signal_id', c.signal_id, 'entity_id', c.entity_id, 'entity_name', c.entity_name,
-        'domain_code', c.domain_code, 'severity', c.severity, 'is_material', c.is_material,
-        'condition_state', c.condition_state, 'first_observed', c.first_detected_at,
-        'last_observed', COALESCE(c.last_occurrence_at, c.last_detected_at),
-        'occurrence_count', c.occurrence_total, 'occurrence_days', c.occurrence_days,
-        'is_reviewed', c.is_reviewed, 'reviewed_at', c.reviewed_at, 'disposition', c.disposition,
-        'action_type', c.action_type, 'action_record_id', c.action_record_id,
-        'action_reference', c.action_reference, 'action_status', c.action_status,
-        'action_is_open', c.action_is_open, 'response_overdue', c.response_overdue,
-        'assurance_conditions', to_jsonb(c.assurance_conditions),
-        'group_id', c.group_id, 'group_name', c.group_name,
-        'sector_id', c.sector_id, 'entity_residual_rating', c.entity_residual_rating,
-        'source', jsonb_build_object('table', c.source_table, 'id', c.source_id, 'reference', c.source_reference),
-        'href', '/supervision/monitoring/conditions') AS r
-        FROM c LIMIT GREATEST(COALESCE(_limit,500),1)) q), '[]'::jsonb));
 $$;

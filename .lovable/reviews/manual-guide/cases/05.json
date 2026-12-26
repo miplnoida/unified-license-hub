@@ -4,15 +4,30 @@
   "title": "Start a Fit & Proper case for a QA-B1 key person",
   "run": "RUN",
   "login": [
-   "fit_proper_officer@mishainfotech.com",
-   "fit_proper_supervisor@mishainfotech.com"
+   "fit_proper_officer@mishainfotech.com"
   ],
-  "before": [],
+  "before": [
+   "Soufriere Credit Services Ltd is a QA-B1 institution; LIC-2026-000175 is shown in License Management (/licenses). APP-2026-002072 is its submitted QA-B1 application; confirm the holder before linking it. Do not use any other institution."
+  ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
-   "Click Add Individual, fill values, click Register.",
-   "Open Initiation Paths (/fpa/initiation), choose the individual, link Soufriere Credit Services Ltd and role Director, click the initiate button (name to confirm)."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Click Add Individual.",
+   "Complete the individual fields listed below.",
+   "Click Register.",
+   "Open Marcus Joseph St. Rose and record the profile address on the run sheet.",
+   "Click Add Role.",
+   "Choose Role Type * Director and Entity Name Soufriere Credit Services Ltd; leave Currently held on.",
+   "Set Reassessment cycle (months) to 12.",
+   "Click Add Role.",
+   "Open Supervision > Fit & Proper > Initiation Paths (/fpa/initiation).",
+   "Open the application initiation card (name to confirm).",
+   "In Individual * search Marcus Joseph St. Rose and select LC-784512.",
+   "In Linked Application ID search APP-2026-002072 and select the result only if the holder is Soufriere Credit Services Ltd.",
+   "Enter the Trigger Note below.",
+   "Click Initiate Assessment.",
+   "Close the declaration invitation window without sending email.",
+   "Record the assessment address and displayed identifier on the run sheet."
   ],
   "values": [
    [
@@ -38,14 +53,45 @@
    [
     "Address",
     "12 Bridge Street, Castries, Saint Lucia"
+   ],
+   [
+    "Role Type *",
+    "Director"
+   ],
+   [
+    "Entity Name",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Currently held",
+    "On"
+   ],
+   [
+    "Reassessment cycle (months)",
+    "12"
+   ],
+   [
+    "Individual *",
+    "Marcus Joseph St. Rose — LC-784512"
+   ],
+   [
+    "Linked Application ID",
+    "APP-2026-002072"
+   ],
+   [
+    "Trigger Note",
+    "Director appointment review for Soufriere Credit Services Ltd, board resolution SCS-2026-1228-01."
    ]
   ],
   "files": [],
   "expect": [
-   "Individual registered; case linked to Soufriere and the Director role; visible on the institution page."
+   "Message 'Individual registered successfully.' after Register.",
+   "The profile lists the current Director appointment at Soufriere Credit Services Ltd; 'Role added' is shown after Add Role.",
+   "Message 'Assessment initiated'; the new assessment links Marcus Joseph St. Rose and APP-2026-002072."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "The person, Director appointment, institution or application link is absent or different after reload.",
+   "The assessment is linked to an institution outside QA-B1."
   ],
   "after": [
    "Keep the record for the -B and -C cases."
@@ -61,14 +107,19 @@
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T05-01-A done."
+   "Marcus Joseph St. Rose, National ID LC-784512, created in T05-01-A; Individual Register (/fpa/individuals). Record his profile address and linked assessment address from the page header on the run sheet. His Director appointment must link only to Soufriere Credit Services Ltd in QA-B1."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
-   "Click Add Individual and leave Full Name empty.",
-   "On Initiation Paths try to initiate with no individual chosen.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Individual Register (/fpa/individuals) and the record from -A."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Click Add Individual and leave Full Name * empty; check Register is disabled.",
+   "Click Cancel.",
+   "Go to Supervision > Fit & Proper > Initiation Paths (/fpa/initiation).",
+   "Open the application initiation card (name to confirm); leave Individual * unselected and check Initiate Assessment is disabled.",
+   "Click Cancel.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals); search LC-784512 and check that registration and editing are unavailable."
   ],
   "values": [],
   "files": [],
@@ -79,7 +130,8 @@
   "not_ok": [
    "Any invalid or unauthorised change saved."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Required input is deliberately left empty; no replacement value is typed."
  },
  {
   "id": "T05-01-C",
@@ -90,22 +142,33 @@
    "fit_proper_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T05-01-A done."
+   "Marcus Joseph St. Rose, National ID LC-784512, created in T05-01-A; Individual Register (/fpa/individuals). Record his profile address and linked assessment address from the page header on the run sheet. His Director appointment must link only to Soufriere Credit Services Ltd in QA-B1."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T05-01-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Profile, Roles and Assessments; compare Marcus Joseph St. Rose, LC-784512, the current Director appointment at Soufriere Credit Services Ltd, and the linked APP-2026-002072 assessment with the run sheet.",
+   "Reload the page and repeat the comparison.",
+   "Click Case Audit Trail and read the entries for this assessment; compare the acting accounts and times with the run sheet.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Profile, Roles and Assessments and compare Marcus Joseph St. Rose, LC-784512, the current Director appointment at Soufriere Credit Services Ltd, and the linked APP-2026-002072 assessment with the first account."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Both accounts see the same saved details after reload: Marcus Joseph St. Rose, LC-784512, the current Director appointment at Soufriere Credit Services Ltd, and the linked APP-2026-002072 assessment.",
+   "Case Audit Trail retains the corresponding actions with the acting account and time; no unrelated person or institution is included."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "Any saved detail is missing or different between accounts or after reload: Marcus Joseph St. Rose, LC-784512, the current Director appointment at Soufriere Credit Services Ltd, and the linked APP-2026-002072 assessment.",
+   "A corresponding audit entry is missing or names the wrong actor."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Read-only check; do not enter or change any data."
  },
  {
   "id": "T05-02-A",
@@ -158,28 +221,49 @@
    "fit_proper_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T05-01-A done."
+   "Marcus Joseph St. Rose, National ID LC-784512, created in T05-01-A; Individual Register (/fpa/individuals). Record his profile address and linked assessment address from the page header on the run sheet. His Director appointment must link only to Soufriere Credit Services Ltd in QA-B1.",
+   "The linked QA-B1 assessment has at least two screening findings with owner-approved evidence for LC-784512; record both finding titles. If screening returns no findings, record that outcome and ask the lead for the approved starting findings; do not invent an adverse match. The upload ZIP must contain the evidence files named below. The reference letter concerns Lucien Charlery, not Marcus; use it only as evidence of a different-person match. The court extract has no named defendant: the lead must approve the synthetic finding linkage before any adverse disposition."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Screening Hub (/fpa/screening).",
-   "Run screening for Marcus Joseph St. Rose.",
-   "In Findings Console clear one hit with a reason and attach a PDF; confirm one as adverse with a court record PDF."
+   "Go to Supervision > Fit & Proper > Screening Hub (/fpa/screening).",
+   "Open the screening run window (name to confirm).",
+   "Select Marcus Joseph St. Rose and the assessment identifier recorded in T05-01-A.",
+   "Run screening using the run button (name to confirm).",
+   "Open the recorded assessment address from the run sheet and its screening section (name to confirm).",
+   "On the first approved finding click + Upload evidence and select 09-bank-reference-letter.pdf.",
+   "On that finding click False positive.",
+   "Enter the false-positive reason below and click Confirm.",
+   "On the second approved finding click + Upload evidence and select 16-court-record-extract.pdf.",
+   "Click True positive on that finding.",
+   "Enter the true-positive reason below and click Confirm.",
+   "Record both titles, statuses and evidence filenames on the run sheet."
   ],
   "values": [
    [
-    "Reason",
-    "Name match only; date of birth and ID differ (LC-784512)."
+    "Individual",
+    "Marcus Joseph St. Rose — LC-784512"
+   ],
+   [
+    "False positive > Reason for this resolution (min 10 characters)…",
+    "Bank reference concerns Lucien Charlery, not Marcus Joseph St. Rose; this is a different-person match."
+   ],
+   [
+    "True positive > Reason for this resolution (min 10 characters)…",
+    "Court record reviewed against LC-784512; disclosed historic finding retained for committee assessment."
    ]
   ],
   "files": [
-   "two PDFs to accept from the sample ZIP"
+   "09-bank-reference-letter.pdf",
+   "16-court-record-extract.pdf"
   ],
   "expect": [
-   "Findings recorded with reasons and attachments."
+   "Each upload shows 'Evidence uploaded:' followed by the filename, and the file is listed under Evidence on the correct finding.",
+   "Each Confirm shows 'Finding resolved'; the two findings show false positive and true positive respectively with the exact reasons."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "Either finding loses its reason or evidence after reload, or the evidence belongs to another person.",
+   "The two dispositions are reversed or saved against a different assessment."
   ],
   "after": [
    "Keep the record for the -B and -C cases."
@@ -195,24 +279,30 @@
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T05-03-A done."
+   "The assessment for Marcus Joseph St. Rose, LC-784512, from T05-01-A; use the assessment address recorded on the run sheet. T05-03-A records the two finding titles and their evidence under this assessment; open Findings Console (/fpa/findings) and search the recorded assessment number."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Screening Hub (/fpa/screening).",
-   "Clear a hit with no reason.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Screening Hub (/fpa/screening) and the record from -A."
+   "Open the assessment address recorded for Marcus Joseph St. Rose in T05-01-A.",
+   "In the screening section (name to confirm), choose an unresolved finding and click False positive; record its title first.",
+   "Leave Reason for this resolution (min 10 characters)… empty.",
+   "Click Confirm.",
+   "Click Cancel.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Findings Console (/fpa/findings); search the assessment identifier and check that resolving or uploading evidence is unavailable."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Refused with a message.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "Message 'Reason must be at least 10 characters.'; the finding keeps its prior status and no resolution is saved.",
+   "Read Only cannot record a disposition or upload evidence."
   ],
   "not_ok": [
    "Any invalid or unauthorised change saved."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Required input is deliberately left empty; no replacement value is typed."
  },
  {
   "id": "T05-03-C",
@@ -223,22 +313,34 @@
    "fit_proper_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T05-03-A done."
+   "The assessment for Marcus Joseph St. Rose, LC-784512, from T05-01-A; use the assessment address recorded on the run sheet. T05-03-A records the two finding titles and their evidence under this assessment; open Findings Console (/fpa/findings) and search the recorded assessment number."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T05-03-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Assessments; compare the two finding titles from T05-03-A, their false-positive and true-positive dispositions, exact reasons and evidence filenames with the run sheet.",
+   "Open the assessment address recorded in T05-01-A and its screening section (name to confirm); open both evidence files and compare their contents with the ZIP.",
+   "Reload the page and repeat the comparison.",
+   "Click Case Audit Trail and read the entries for this assessment; compare the acting accounts and times with the run sheet.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Assessments and compare the two finding titles from T05-03-A, their false-positive and true-positive dispositions, exact reasons and evidence filenames with the first account."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Both accounts see the same saved details after reload: the two finding titles from T05-03-A, their false-positive and true-positive dispositions, exact reasons and evidence filenames.",
+   "Case Audit Trail retains the corresponding actions with the acting account and time; no unrelated person or institution is included."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "Any saved detail is missing or different between accounts or after reload: the two finding titles from T05-03-A, their false-positive and true-positive dispositions, exact reasons and evidence filenames.",
+   "A corresponding audit entry is missing or names the wrong actor."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Read-only check; do not enter or change any data."
  },
  {
   "id": "T05-04-A",
@@ -250,14 +352,51 @@
    "fit_proper_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T05-03-A done."
+   "The assessment for Marcus Joseph St. Rose, LC-784512, from T05-01-A; use the assessment address recorded on the run sheet. T05-03-A records the two finding titles and their evidence under this assessment; open Findings Console (/fpa/findings) and search the recorded assessment number.",
+   "The committee member and Fit & Proper Officer accounts have QA-B1 responsibility and appear in Add Member. The supervisor has committee-override authority. The linked assessment is ready for committee review; no declaration email is required for this starting record."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Committee Voting (/fpa/committee).",
-   "Click New Committee, fill values, click Create Committee; assign the case.",
-   "Sign out. Open the app's own sign-in page and sign in as committee_member@mishainfotech.com with the shared testing password you were given separately. Vote 'Approve with conditions' with rationale.",
-   "Sign out. Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Determinations, click New Determination, fill Outcome and Rationale *, click Record Determination."
+   "Go to Supervision > Fit & Proper > Committee Voting (/fpa/committee).",
+   "Click New Committee.",
+   "Complete Name *, Regulator *, Quorum * and Approval Threshold % * using the values below.",
+   "Click Create Committee.",
+   "Select QA-B1 Fit & Proper Panel 01.",
+   "Click Add Member.",
+   "Select committee_member@mishainfotech.com in User *, Member Role * member, and Vote Weight * 1.",
+   "Save the member with the confirmation button (name to confirm).",
+   "Click Add Member and add fit_proper_officer@mishainfotech.com with Member Role * member and Vote Weight * 1.",
+   "Open the profile for LC-784512 from Individual Register (/fpa/individuals).",
+   "Open Determinations and use Assign on the linked assessment to select QA-B1 Fit & Proper Panel 01 (confirmation button name to confirm).",
+   "Return to Committee Voting (/fpa/committee), select the panel and linked assessment.",
+   "Select fit_proper_officer@mishainfotech.com in the recusal member selector.",
+   "Enter the recusal reason below.",
+   "Click Record recusal.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as committee_member@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Committee Voting (/fpa/committee), select QA-B1 Fit & Proper Panel 01 and the linked assessment.",
+   "Choose Approve with conditions in Vote.",
+   "Enter Justification and Proposed conditions below.",
+   "Click Cast Vote (name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Committee Voting (/fpa/committee), select the panel and linked assessment.",
+   "Click Record final decision.",
+   "Record the frozen tally and decision identifier on the run sheet.",
+   "Go to Supervision > Fit & Proper > Determinations (/fpa/determinations).",
+   "Click New Determination.",
+   "Select Marcus Joseph St. Rose and the linked assessment.",
+   "Choose Outcome * Conditionally Fit and enter Rationale * below.",
+   "Click Record Determination.",
+   "Record the determination number on the run sheet; use this determination in T05-05-A.",
+   "Open the profile for LC-784512 from Individual Register (/fpa/individuals) and open Assessments.",
+   "Start a separate assessment using the new-assessment control (name to confirm), keeping the displayed assessment type.",
+   "Record its address as the override assessment, then run T05-04-B before continuing.",
+   "Return to Determinations (/fpa/determinations) and click New Determination.",
+   "Select Marcus Joseph St. Rose and the separate assessment recorded above.",
+   "Tick Override and finalize without committee/complete screening.",
+   "Enter the Override reason below, choose Outcome * Deferred and enter Rationale * below.",
+   "Click Record Determination and record this separate determination number."
   ],
   "values": [
    [
@@ -279,14 +418,59 @@
    [
     "Rationale *",
     "Experienced director; one historic finding disclosed and explained."
+   ],
+   [
+    "Add Member > User *",
+    "committee_member@mishainfotech.com, then fit_proper_officer@mishainfotech.com"
+   ],
+   [
+    "Add Member > Member Role *",
+    "member"
+   ],
+   [
+    "Add Member > Vote Weight *",
+    "1"
+   ],
+   [
+    "Recusal > Reason (name to confirm)",
+    "I prepared the screening assessment and will not take part in the committee decision."
+   ],
+   [
+    "Vote",
+    "Approve with conditions"
+   ],
+   [
+    "Justification",
+    "Experienced director; disclosed civil judgment was satisfied in full."
+   ],
+   [
+    "Proposed conditions",
+    "Complete the regulator's director induction programme."
+   ],
+   [
+    "Determination > Individual *",
+    "Marcus Joseph St. Rose"
+   ],
+   [
+    "Determination > Outcome *",
+    "Conditionally Fit; separate override assessment Deferred"
+   ],
+   [
+    "Override reason",
+    "Separate QA-B1 review deferred pending additional records; supervisor authorises recording this limited deferral without committee review."
    ]
   ],
   "files": [],
   "expect": [
-   "Votes, tally and determination with rationale shown on the case."
+   "Messages 'Committee created.', 'Member added to committee.', 'Recusal recorded.' and 'Vote recorded.' appear after the respective actions.",
+   "Record final decision shows 'Committee decision recorded and frozen.'; tally counts one favourable vote and one recused member, quorum 1 and threshold 60%.",
+   "Record Determination shows 'Determination recorded.'; the main assessment shows Conditionally Fit and its rationale, with the frozen committee decision retained.",
+   "The separate assessment shows Deferred and the exact override reason; it does not replace the main conditional determination."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "A recused member can vote or counts toward quorum.",
+   "The final committee tally is not frozen, or the determination lacks its justification.",
+   "An override is accepted without the required authority or its reason is missing."
   ],
   "after": [
    "Keep the record for the -B and -C cases."
@@ -303,16 +487,46 @@
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T05-04-A done."
+   "QA-B1 Fit & Proper Panel 01 and the recorded determination for Marcus Joseph St. Rose, LC-784512, from T05-04-A; Committee Voting (/fpa/committee) and Determinations (/fpa/determinations). Record the determination number and assessment address on the run sheet.",
+   "Run the short-rationale and screening-state checks before the final determination in T05-04-A. Use the separate override assessment created there while it is still in screening; record its address first."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Committee Voting (/fpa/committee).",
-   "Try New Determination with Rationale 'ok' (under 10 characters).",
-   "Try a determination on a case still in screening.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Committee Voting (/fpa/committee) and the record from -A."
+   "Go to Supervision > Fit & Proper > Determinations (/fpa/determinations).",
+   "Click New Determination.",
+   "Select Marcus Joseph St. Rose and the separate screening assessment recorded in T05-04-A.",
+   "Choose Outcome * Conditionally Fit.",
+   "Enter ok in Rationale *.",
+   "Check Record Determination is disabled.",
+   "Replace Rationale * with Experienced director; supporting records reviewed and keep Override and finalize without committee/complete screening unticked.",
+   "Check that the screening gate prevents Record Determination.",
+   "Click Cancel.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Determinations (/fpa/determinations); check New Determination and decision actions are unavailable."
   ],
-  "values": [],
+  "values": [
+   [
+    "Individual *",
+    "Marcus Joseph St. Rose — LC-784512"
+   ],
+   [
+    "Outcome *",
+    "Conditionally Fit"
+   ],
+   [
+    "Rationale *",
+    "ok"
+   ],
+   [
+    "Rationale * (second attempt)",
+    "Experienced director; supporting records reviewed."
+   ],
+   [
+    "Override and finalize without committee/complete screening",
+    "Off"
+   ]
+  ],
   "files": [],
   "expect": [
    "Record Determination disabled / refused.",
@@ -332,22 +546,33 @@
    "fit_proper_officer@mishainfotech.com"
   ],
   "before": [
-   "T05-04-A done."
+   "QA-B1 Fit & Proper Panel 01 and the recorded determination for Marcus Joseph St. Rose, LC-784512, from T05-04-A; Committee Voting (/fpa/committee) and Determinations (/fpa/determinations). Record the determination number and assessment address on the run sheet."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T05-04-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Determinations; compare the conditional determination number from T05-04-A, its frozen committee decision, recorded recusal, vote justification and separate override reason with the run sheet.",
+   "Reload the page and repeat the comparison.",
+   "Click Case Audit Trail and read the entries for this assessment; compare the acting accounts and times with the run sheet.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Determinations and compare the conditional determination number from T05-04-A, its frozen committee decision, recorded recusal, vote justification and separate override reason with the first account."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Both accounts see the same saved details after reload: the conditional determination number from T05-04-A, its frozen committee decision, recorded recusal, vote justification and separate override reason.",
+   "Case Audit Trail retains the corresponding actions with the acting account and time; no unrelated person or institution is included."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "Any saved detail is missing or different between accounts or after reload: the conditional determination number from T05-04-A, its frozen committee decision, recorded recusal, vote justification and separate override reason.",
+   "A corresponding audit entry is missing or names the wrong actor."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Read-only check; do not enter or change any data."
  },
  {
   "id": "T05-05-A",
@@ -358,13 +583,20 @@
    "fit_proper_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T05-04-A done."
+   "QA-B1 Fit & Proper Panel 01 and the recorded determination for Marcus Joseph St. Rose, LC-784512, from T05-04-A; Committee Voting (/fpa/committee) and Determinations (/fpa/determinations). Record the determination number and assessment address on the run sheet."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions).",
-   "Click Add Condition, fill values, tick 'Must be met before licensing', click Add Condition.",
-   "Open Reassessment Scheduler and set the next reassessment."
+   "Go to Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions).",
+   "Click Add Condition.",
+   "Select Marcus Joseph St. Rose in Individual *.",
+   "Select the determination number recorded in T05-04-A in Linked Determination *.",
+   "Complete Description *, Category * and Due Date * using the values below.",
+   "Tick Must be met before licensing.",
+   "Click Add Condition.",
+   "Open the profile address recorded for Marcus Joseph St. Rose from Individual Register (/fpa/individuals).",
+   "In the current Director appointment row set the cycle to 12 months and click its save icon.",
+   "Record the next reassessment due date displayed beside the cycle."
   ],
   "values": [
    [
@@ -372,24 +604,38 @@
     "Marcus Joseph St. Rose"
    ],
    [
+    "Linked Determination *",
+    "The determination number recorded in T05-04-A"
+   ],
+   [
     "Description *",
     "Complete the regulator's director induction programme."
    ],
    [
     "Category *",
-    "Training"
+    "Training / certification"
    ],
    [
     "Due Date *",
     "2027-03-31"
+   ],
+   [
+    "Must be met before licensing",
+    "On"
+   ],
+   [
+    "Reassessment cycle (months)",
+    "12"
    ]
   ],
   "files": [],
   "expect": [
-   "Condition listed as Before licensing; reassessment date shown on the profile."
+   "Message 'Condition added'; Conditions & SLA lists the induction condition, linked determination, due date 2027-03-31 and Before licensing.",
+   "Message 'Reassessment cycle updated'; the profile shows 12 months and a next reassessment due date."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "Condition is missing, linked to the wrong determination, or shown as Ongoing rather than Before licensing.",
+   "The cycle or displayed next reassessment date disappears after reload."
   ],
   "after": [
    "Keep the record for the -B and -C cases."
@@ -405,21 +651,35 @@
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T05-05-A done."
+   "The condition Complete the regulator's director induction programme. for Marcus Joseph St. Rose, LC-784512, due 2027-03-31, created in T05-05-A; Conditions & SLA (/fpa/conditions). Use the profile address and determination number recorded on the run sheet."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions).",
-   "As the officer try to close the condition.",
-   "Try waiving without a reason.",
-   "Set reassessment cycle 0 months.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions) and the record from -A."
+   "Go to Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions) and locate the induction condition for Marcus Joseph St. Rose, due 2027-03-31.",
+   "Check whether the officer is offered Mark satisfied; do not close the condition.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions) and open Waive on the same induction condition.",
+   "Leave the waiver reason empty and check the confirmation button is disabled.",
+   "Click Cancel.",
+   "Open the profile address recorded for Marcus Joseph St. Rose from Individual Register (/fpa/individuals).",
+   "Set the current Director appointment cycle to 0 and click its save icon.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions); check that the induction condition cannot be changed."
   ],
-  "values": [],
+  "values": [
+   [
+    "Reassessment cycle (months)",
+    "0"
+   ]
+  ],
   "files": [],
   "expect": [
-   "Each refused with a message.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "The officer has no working Mark satisfied action; the condition stays open.",
+   "A waiver with no reason cannot be confirmed.",
+   "Message 'Cycle must be 1-120 months'; the saved cycle remains 12 after reload.",
+   "Read Only cannot close, waive or edit the condition."
   ],
   "not_ok": [
    "Any invalid or unauthorised change saved."
@@ -435,22 +695,33 @@
    "fit_proper_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T05-05-A done."
+   "The condition Complete the regulator's director induction programme. for Marcus Joseph St. Rose, LC-784512, due 2027-03-31, created in T05-05-A; Conditions & SLA (/fpa/conditions). Use the profile address and determination number recorded on the run sheet."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T05-05-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Conditions and Roles; compare the induction condition due 2027-03-31, Before licensing, the linked determination number and 12-month Director reassessment cycle with the run sheet.",
+   "Reload the page and repeat the comparison.",
+   "Click Case Audit Trail and read the entries for this assessment; compare the acting accounts and times with the run sheet.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Conditions and Roles and compare the induction condition due 2027-03-31, Before licensing, the linked determination number and 12-month Director reassessment cycle with the first account."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Both accounts see the same saved details after reload: the induction condition due 2027-03-31, Before licensing, the linked determination number and 12-month Director reassessment cycle.",
+   "Case Audit Trail retains the corresponding actions with the acting account and time; no unrelated person or institution is included."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "Any saved detail is missing or different between accounts or after reload: the induction condition due 2027-03-31, Before licensing, the linked determination number and 12-month Director reassessment cycle.",
+   "A corresponding audit entry is missing or names the wrong actor."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Read-only check; do not enter or change any data."
  },
  {
   "id": "T05-06-A",
@@ -461,12 +732,17 @@
    "committee_member@mishainfotech.com"
   ],
   "before": [
-   "T05-05-A done."
+   "The condition Complete the regulator's director induction programme. for Marcus Joseph St. Rose, LC-784512, due 2027-03-31, created in T05-05-A; Conditions & SLA (/fpa/conditions). Use the profile address and determination number recorded on the run sheet.",
+   "All assessments against the Director appointment are closed; otherwise cessation must be refused and the lead must complete the assessment first."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Individual Register.",
-   "Open Marcus Joseph St. Rose, cease the Director appointment with a reason."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "In the Director appointment at Soufriere Credit Services Ltd click the cessation action (name to confirm).",
+   "In Cease this appointment? enter the Reason below.",
+   "Click Cease appointment.",
+   "Reload the profile and check the appointment is no longer current."
   ],
   "values": [
    [
@@ -476,10 +752,12 @@
   ],
   "files": [],
   "expect": [
-   "Register shows Ceased; Soufriere page lists only current appointments."
+   "Message 'Appointment ceased'; the Director appointment is no longer current and its reassessment cycle is cleared.",
+   "The institution page no longer lists this appointment as current; the person and determination remain in the register."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "The appointment stays current or retains an active reassessment cycle after reload.",
+   "The person or determination is deleted instead of retaining the ceased appointment."
   ],
   "after": [
    "Keep the record for the -B and -C cases."
@@ -495,25 +773,33 @@
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T05-06-A done."
+   "Marcus Joseph St. Rose, National ID LC-784512, created in T05-01-A; Individual Register (/fpa/individuals). Record his profile address and linked assessment address from the page header on the run sheet. His Director appointment must link only to Soufriere Credit Services Ltd in QA-B1.",
+   "Run before T05-06-A, while the Director appointment is still current and all assessments against it are closed."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Fit & Proper > Individual Register.",
-   "Sign out. Open the app's own sign-in page and sign in as committee_member@mishainfotech.com with the shared testing password you were given separately. Look for Cease.",
-   "As supervisor cease without a reason.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Individual Register and the record from -A."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals); search LC-784512 and open Marcus Joseph St. Rose.",
+   "In the current Director appointment click the cessation action (name to confirm).",
+   "In Cease this appointment? leave Reason empty and click Cease appointment.",
+   "Click Cancel.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as committee_member@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals); open the same profile and check for a cessation action.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals); open the same profile and check for a cessation action."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Committee member has no Cease button; no-reason refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "The cessation window shows 'A reason is required'; the appointment remains current.",
+   "Committee Member and Read Only have no working cessation action."
   ],
   "not_ok": [
    "Any invalid or unauthorised change saved."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Required input is deliberately left empty; no replacement value is typed."
  },
  {
   "id": "T05-06-C",
@@ -524,21 +810,32 @@
    "fit_proper_officer@mishainfotech.com"
   ],
   "before": [
-   "T05-06-A done."
+   "The ceased Director appointment for Marcus Joseph St. Rose, LC-784512, at Soufriere Credit Services Ltd, from T05-06-A; Individual Register (/fpa/individuals), open his profile and appointment list."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T05-06-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Roles and Determinations; compare the ceased Director appointment at Soufriere Credit Services Ltd, cleared reassessment cycle and retained determination with the run sheet.",
+   "Reload the page and repeat the comparison.",
+   "Click Case Audit Trail and read the entries for this assessment; compare the acting accounts and times with the run sheet.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Search LC-784512 and open Marcus Joseph St. Rose.",
+   "Open Roles and Determinations and compare the ceased Director appointment at Soufriere Credit Services Ltd, cleared reassessment cycle and retained determination with the first account."
   ],
   "values": [],
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Both accounts see the same saved details after reload: the ceased Director appointment at Soufriere Credit Services Ltd, cleared reassessment cycle and retained determination.",
+   "Case Audit Trail retains the corresponding actions with the acting account and time; no unrelated person or institution is included."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "Any saved detail is missing or different between accounts or after reload: the ceased Director appointment at Soufriere Credit Services Ltd, cleared reassessment cycle and retained determination.",
+   "A corresponding audit entry is missing or names the wrong actor."
   ],
-  "after": []
+  "after": [],
+  "no_values_reason": "Read-only check; do not enter or change any data."
  }
 ]

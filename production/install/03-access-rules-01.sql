@@ -19,6 +19,8 @@ COMMENT ON FUNCTION public.appeal_case_file_status(_appeal_id uuid) IS 'Returns 
 
 COMMENT ON FUNCTION public.apply_post_license_effect(_application_id uuid) IS 'F5-B3: governed, idempotent post-approval effect execution. Runs in the approval transaction; a failed effect rolls the approval back.';
 
+COMMENT ON FUNCTION public.auth_lockout_clear_after_reset() IS 'DEPRECATED: replaced by auth_lockout_clear_after_password_saved, called by the server after the password is saved.';
+
 COMMENT ON FUNCTION public.can_current_user_access_licensee(target_licensee_id uuid, target_sector_id uuid) IS 'auth.uid() wrapper around can_user_access_licensee.';
 
 COMMENT ON FUNCTION public.can_read_licensee(_user uuid, _licensee_id uuid) IS 'Checks whether the current user can read a licensee via all-entity permission, scoped licensee/license management permission, direct assignment, primary-user ownership, or active PPOC mapping.';
@@ -227,6 +229,12 @@ COMMENT ON COLUMN public.ai_governance_models.governance_version_label IS 'Gover
 
 COMMENT ON COLUMN public.ai_insights.human_payload IS 'Human-edited wording adopted by a reviewer. The original model output stays in payload and is never overwritten.';
 
+COMMENT ON COLUMN public.app_environment_config.functions_url IS 'Where scheduled jobs reach this environment''s background services. Empty = scheduled jobs call nothing.';
+
+COMMENT ON COLUMN public.app_environment_config.app_sign_in_enforced_from IS 'Password sessions opened before this moment are still accepted without a record of the app''s own sign-in.';
+
+COMMENT ON TABLE public.auth_app_sessions IS 'Sessions opened by the app''s own sign-in. Server only.';
+
 COMMENT ON TABLE public.auth_login_lockouts IS 'Wrong-password attempts and temporary sign-in locks per address (hashed). Server-only: no browser role may read or write it.';
 
 COMMENT ON TABLE public.auth_sign_in_attempts IS 'Sign-in attempts by hashed connection and hashed address, kept 30 days. Server only.';
@@ -256,6 +264,8 @@ COMMENT ON COLUMN public.supervisory_plan_item.legacy_action_id IS 'Deterministi
 COMMENT ON VIEW public.conduct_plan_milestones IS 'EPIC 2 compatibility view over public.supervisory_plan_item. Canonical writes should target the base relation.';
 
 COMMENT ON VIEW public.conduct_supervisory_plans IS 'EPIC 2 compatibility view over public.supervisory_plan. Canonical writes should target the base relation.';
+
+COMMENT ON COLUMN public.correspondence_routing_rules.assign_officer_id IS 'Staff account the rule assigns; assign_officer keeps the name shown on screen.';
 
 COMMENT ON COLUMN public.declaration_invitations.verification_hash IS 'sha256(dob||''|''||upper(last4)) for whichever identity document (national ID or passport) was used — see verification_hash_alt for the second, when both are on file.';
 
@@ -435,141 +445,141 @@ COMMENT ON VIEW public.supervisory_work_item IS 'EPIC 4 canonical enterprise sup
 
 COMMENT ON CONSTRAINT entity_licenses_entity_id_fkey ON public.entity_licenses IS 'RESTRICT: a regulated entity is closed/retired/merged, never physically deleted. Controlled Entity Merge is a later phase.';
 
-CREATE POLICY "Add conduct signal evidence" ON public.conduct_signal_evidence FOR INSERT TO authenticated WITH CHECK (((added_by = auth.uid()) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text))));
+CREATE POLICY "Add conduct signal evidence" ON public.conduct_signal_evidence FOR INSERT TO authenticated WITH CHECK (((added_by = ( SELECT auth.uid() AS uid)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) AS has_permission))));
 
-CREATE POLICY "Admin deletes escalations" ON public.coordination_escalations FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'super_admin'::public.app_role));
+CREATE POLICY "Admin deletes escalations" ON public.coordination_escalations FOR DELETE TO authenticated USING (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role));
 
-CREATE POLICY "Admins and supervisors can read rule overrides" ON public.rule_overrides FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "Admins and supervisors can read rule overrides" ON public.rule_overrides FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins can manage ppoc mappings" ON public.ppoc_entity_mappings TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins can manage ppoc mappings" ON public.ppoc_entity_mappings TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins can manage site_settings" ON public.site_settings TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins can manage site_settings" ON public.site_settings TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins can read all profiles" ON public.profiles FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins can read all profiles" ON public.profiles FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins can read all roles" ON public.user_roles FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins can read all roles" ON public.user_roles FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins can update any profile" ON public.profiles FOR UPDATE TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins can update any profile" ON public.profiles FOR UPDATE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins delete reports" ON public.reports FOR DELETE USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY "Admins delete reports" ON public.reports FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY "Admins delete sectors" ON public.sectors FOR DELETE TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins delete sectors" ON public.sectors FOR DELETE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins delete uploads" ON public.file_uploads FOR DELETE TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR (uploaded_by = auth.uid())));
+CREATE POLICY "Admins delete uploads" ON public.file_uploads FOR DELETE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR (uploaded_by = ( SELECT auth.uid() AS uid))));
 
-CREATE POLICY "Admins insert queue" ON public.job_queue FOR INSERT TO authenticated WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins insert queue" ON public.job_queue FOR INSERT TO authenticated WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins insert sectors" ON public.sectors FOR INSERT TO authenticated WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins insert sectors" ON public.sectors FOR INSERT TO authenticated WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage captcha configurations" ON public.captcha_configurations TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage captcha configurations" ON public.captcha_configurations TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage categories" ON public.categories TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage categories" ON public.categories TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage complaint types" ON public.complaint_types TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage complaint types" ON public.complaint_types TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage countries" ON public.countries TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage countries" ON public.countries TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage decision options" ON public.decision_options TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Admins manage decision options" ON public.decision_options TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage entity relationships" ON public.entity_relationships TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage entity relationships" ON public.entity_relationships TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage fee components" ON public.fee_components TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage fee components" ON public.fee_components TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage fee rules" ON public.fee_rules TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage fee rules" ON public.fee_rules TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage fee types" ON public.fee_types TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage fee types" ON public.fee_types TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage fees" ON public.fee_configurations TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage fees" ON public.fee_configurations TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage field conditions" ON public.field_conditions TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage field conditions" ON public.field_conditions TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage field dependencies" ON public.form_field_dependencies TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage field dependencies" ON public.form_field_dependencies TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage form fields" ON public.form_fields TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage form fields" ON public.form_fields TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage form versions" ON public.form_versions TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage form versions" ON public.form_versions TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage forms" ON public.forms TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage forms" ON public.forms TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage late fees" ON public.late_fee_structures TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage late fees" ON public.late_fee_structures TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage licensing gate configuration" ON public.licensing_gate_configs TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'system_settings'::text, 'edit'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'system_settings'::text, 'edit'::text)));
+CREATE POLICY "Admins manage licensing gate configuration" ON public.licensing_gate_configs TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'system_settings'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'system_settings'::text, 'edit'::text) AS has_permission)));
 
-CREATE POLICY "Admins manage master data items" ON public.master_data_items TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage master data items" ON public.master_data_items TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage master data types" ON public.master_data_types TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage master data types" ON public.master_data_types TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage notification event configs" ON public.notification_event_configs TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage notification event configs" ON public.notification_event_configs TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage notification templates" ON public.notification_templates TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage notification templates" ON public.notification_templates TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage penalty tiers" ON public.late_fee_penalty_tiers TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage penalty tiers" ON public.late_fee_penalty_tiers TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage permission_actions" ON public.permission_actions TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage permission_actions" ON public.permission_actions TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage permission_module_routes" ON public.permission_module_routes TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage permission_module_routes" ON public.permission_module_routes TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage permission_modules" ON public.permission_modules TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage permission_modules" ON public.permission_modules TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage ppoc mapping sectors" ON public.ppoc_mapping_sectors TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage ppoc mapping sectors" ON public.ppoc_mapping_sectors TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage rationale templates" ON public.decision_rationale_templates TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Admins manage rationale templates" ON public.decision_rationale_templates TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage refunds" ON public.refunds TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage refunds" ON public.refunds TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage registration form configs" ON public.registration_form_configs TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage registration form configs" ON public.registration_form_configs TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage regulators" ON public.regulators TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage regulators" ON public.regulators TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage reinsurance contracts" ON public.reinsurance_contracts TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage reinsurance contracts" ON public.reinsurance_contracts TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage risk ratings" ON public.risk_ratings TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "Admins manage risk ratings" ON public.risk_ratings TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage rule sets" ON public.sufficiency_rule_sets TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Admins manage rule sets" ON public.sufficiency_rule_sets TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage services" ON public.services TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage services" ON public.services TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage set items" ON public.sufficiency_rule_set_items TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Admins manage set items" ON public.sufficiency_rule_set_items TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage states" ON public.states TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage states" ON public.states TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage status catalogue" ON public.complaint_status_catalogue TO authenticated USING (public.has_role(auth.uid(), 'admin'::public.app_role)) WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+CREATE POLICY "Admins manage status catalogue" ON public.complaint_status_catalogue TO authenticated USING (( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)) WITH CHECK (( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role));
 
-CREATE POLICY "Admins manage sub_sectors" ON public.sub_sectors TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage sub_sectors" ON public.sub_sectors TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage sufficiency rules" ON public.sufficiency_rules TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Admins manage sufficiency rules" ON public.sufficiency_rules TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins manage weights" ON public.risk_score_weights TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins manage weights" ON public.risk_score_weights TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins or super_admins manage" ON public.business_calendar_holidays TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins or super_admins manage" ON public.business_calendar_holidays TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins or super_admins manage" ON public.business_calendar_process_assignments TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins or super_admins manage" ON public.business_calendar_process_assignments TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins or super_admins manage" ON public.business_calendar_profiles TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins or super_admins manage" ON public.business_calendar_profiles TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins or super_admins manage" ON public.sla_configurations TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins or super_admins manage" ON public.sla_configurations TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins or super_admins manage" ON public.sla_escalation_tiers TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins or super_admins manage" ON public.sla_escalation_tiers TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins or super_admins manage team leads" ON public.sla_process_team_leads TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins or super_admins manage team leads" ON public.sla_process_team_leads TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins read all site_settings" ON public.site_settings FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins read all site_settings" ON public.site_settings FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins read event preferences" ON public.notification_user_event_preferences FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins read event preferences" ON public.notification_user_event_preferences FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins read notification event configs" ON public.notification_event_configs FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins read notification event configs" ON public.notification_event_configs FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins read queue" ON public.job_queue FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins read queue" ON public.job_queue FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins update dispatch log" ON public.notification_dispatch_log FOR UPDATE TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins update dispatch log" ON public.notification_dispatch_log FOR UPDATE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins update payments" ON public.payments FOR UPDATE TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins update payments" ON public.payments FOR UPDATE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins update sectors" ON public.sectors FOR UPDATE TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins update sectors" ON public.sectors FOR UPDATE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins update site settings" ON public.site_settings FOR UPDATE TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Admins update site settings" ON public.site_settings FOR UPDATE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Admins update uploads" ON public.file_uploads FOR UPDATE TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR (uploaded_by = auth.uid())));
+CREATE POLICY "Admins update uploads" ON public.file_uploads FOR UPDATE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR (uploaded_by = ( SELECT auth.uid() AS uid))));
 
 CREATE POLICY "Allow anon registration file_uploads insert" ON public.file_uploads FOR INSERT TO anon WITH CHECK ((entity_type = ANY (ARRAY['registration'::text, 'form_field'::text, 'document_version'::text])));
 
@@ -597,7 +607,7 @@ CREATE POLICY "Applicants can read published application templates" ON public.fo
 
 CREATE POLICY "Applicants read own fee components" ON public.fee_components FOR SELECT TO authenticated USING (((EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = fee_components.application_id) AND (a.applicant_id = auth.uid())))) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role)));
+  WHERE ((a.id = fee_components.application_id) AND (a.applicant_id = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role)));
 
 CREATE POLICY "Auth read late fees" ON public.late_fee_structures FOR SELECT TO authenticated USING (true);
 
@@ -621,61 +631,61 @@ CREATE POLICY "Authenticated read sub_sectors" ON public.sub_sectors FOR SELECT 
 
 CREATE POLICY "Authenticated users can read regulators" ON public.regulators FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY "Author can delete own message" ON public.coordination_messages FOR DELETE TO authenticated USING (((author_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Author can delete own message" ON public.coordination_messages FOR DELETE TO authenticated USING (((author_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Author or admin can delete remarks" ON public.payment_remarks FOR DELETE TO authenticated USING (((author_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Author or admin can delete remarks" ON public.payment_remarks FOR DELETE TO authenticated USING (((author_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Author or admin can update remarks" ON public.payment_remarks FOR UPDATE TO authenticated USING (((author_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Author or admin can update remarks" ON public.payment_remarks FOR UPDATE TO authenticated USING (((author_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "Client queue inserts cannot forge file scan jobs" ON public.job_queue AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((type <> 'file_processing'::text));
 
-CREATE POLICY "Complainant insert own complaint evidence" ON public.complaint_evidence FOR INSERT TO authenticated WITH CHECK (((uploaded_by = auth.uid()) AND (EXISTS ( SELECT 1
+CREATE POLICY "Complainant insert own complaint evidence" ON public.complaint_evidence FOR INSERT TO authenticated WITH CHECK (((uploaded_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
    FROM public.complaints c
-  WHERE ((c.id = complaint_evidence.complaint_id) AND (c.complainant_id = auth.uid()))))));
+  WHERE ((c.id = complaint_evidence.complaint_id) AND (c.complainant_id = ( SELECT auth.uid() AS uid)))))));
 
 CREATE POLICY "Complainant read own complaint evidence" ON public.complaint_evidence FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.complaints c
-  WHERE ((c.id = complaint_evidence.complaint_id) AND (c.complainant_id = auth.uid())))));
+  WHERE ((c.id = complaint_evidence.complaint_id) AND (c.complainant_id = ( SELECT auth.uid() AS uid))))));
 
 CREATE POLICY "Complainant reads own correspondence" ON public.complaint_correspondence FOR SELECT TO authenticated USING (((direction <> 'internal_note'::text) AND (EXISTS ( SELECT 1
    FROM public.complaints c
-  WHERE ((c.id = complaint_correspondence.complaint_id) AND (c.complainant_id = auth.uid()))))));
+  WHERE ((c.id = complaint_correspondence.complaint_id) AND (c.complainant_id = ( SELECT auth.uid() AS uid)))))));
 
-CREATE POLICY "Complaint config manages qa policies" ON public.complaint_qa_policies TO authenticated USING (public.has_complaint_perm(auth.uid(), 'configure'::text)) WITH CHECK (public.has_complaint_perm(auth.uid(), 'configure'::text));
+CREATE POLICY "Complaint config manages qa policies" ON public.complaint_qa_policies TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'configure'::text) AS has_complaint_perm)) WITH CHECK (( SELECT public.has_complaint_perm(auth.uid(), 'configure'::text) AS has_complaint_perm));
 
-CREATE POLICY "Complaint config manages redress types" ON public.complaint_redress_types TO authenticated USING (public.has_complaint_perm(auth.uid(), 'configure'::text)) WITH CHECK (public.has_complaint_perm(auth.uid(), 'configure'::text));
+CREATE POLICY "Complaint config manages redress types" ON public.complaint_redress_types TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'configure'::text) AS has_complaint_perm)) WITH CHECK (( SELECT public.has_complaint_perm(auth.uid(), 'configure'::text) AS has_complaint_perm));
 
-CREATE POLICY "Complaint staff read outcomes" ON public.complaint_outcomes FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY "Complaint staff read outcomes" ON public.complaint_outcomes FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY "Complaint staff read qa policies" ON public.complaint_qa_policies FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY "Complaint staff read qa policies" ON public.complaint_qa_policies FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY "Complaint staff read reconsiderations" ON public.complaint_reconsiderations FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY "Complaint staff read reconsiderations" ON public.complaint_reconsiderations FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY "Complaint staff read redress" ON public.complaint_redress FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY "Complaint staff read redress" ON public.complaint_redress FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY "Complaint staff read redress types" ON public.complaint_redress_types FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY "Complaint staff read redress types" ON public.complaint_redress_types FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
 CREATE POLICY "Content managers read page versions" ON public.content_page_versions FOR SELECT TO authenticated USING ((( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'content_management'::text, 'view'::text) AS has_permission) AND ((status <> 'archived'::text) OR ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'content_management'::text, 'view_history'::text) AS has_permission))));
 
-CREATE POLICY "Create report filters" ON public.report_filters FOR INSERT TO authenticated WITH CHECK ((auth.uid() = created_by));
+CREATE POLICY "Create report filters" ON public.report_filters FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = created_by));
 
-CREATE POLICY "Creator or owner can delete flag" ON public.coordination_flags FOR DELETE TO authenticated USING (((created_by = auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY "Creator or owner can delete flag" ON public.coordination_flags FOR DELETE TO authenticated USING (((created_by = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
    FROM public.coordination_cases c
-  WHERE ((c.id = coordination_flags.case_id) AND (c.owner_user_id = auth.uid())))) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+  WHERE ((c.id = coordination_flags.case_id) AND (c.owner_user_id = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Delete own favorites" ON public.report_favorites FOR DELETE TO authenticated USING ((user_id = auth.uid()));
+CREATE POLICY "Delete own favorites" ON public.report_favorites FOR DELETE TO authenticated USING ((user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Delete own filters" ON public.report_filters FOR DELETE TO authenticated USING (((created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Delete own filters" ON public.report_filters FOR DELETE TO authenticated USING (((created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "Delete own form responses" ON public.form_responses FOR DELETE TO authenticated USING ((user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Delete own templates" ON public.report_templates FOR DELETE TO authenticated USING (((created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Delete own templates" ON public.report_templates FOR DELETE TO authenticated USING (((created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "Delete rows for own runs" ON public.report_run_rows FOR DELETE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.reports r
-  WHERE ((r.id = report_run_rows.report_run_id) AND ((r.created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))))));
+  WHERE ((r.id = report_run_rows.report_run_id) AND ((r.created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))))));
 
-CREATE POLICY "Delivery history readable with permission" ON public.notification_dispatch_log FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_permission(auth.uid(), 'notification_management'::text, 'view_delivery_history'::text)));
+CREATE POLICY "Delivery history readable with permission" ON public.notification_dispatch_log FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_permission(auth.uid(), 'notification_management'::text, 'view_delivery_history'::text) AS has_permission)));
 
 CREATE POLICY "Entity read own complaint rfi items" ON public.complaint_rfi_items FOR SELECT TO authenticated USING (public.is_complaint_rfi_entity_user(rfi_id));
 
@@ -687,39 +697,39 @@ CREATE POLICY "Entity read own complaint rfis" ON public.complaint_rfis FOR SELE
 
 CREATE POLICY "Entity users read own reinsurance contracts" ON public.reinsurance_contracts FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.entity_user_access eua
-  WHERE ((eua.user_id = auth.uid()) AND (eua.entity_id = reinsurance_contracts.entity_id) AND (eua.is_active = true) AND ((eua.end_date IS NULL) OR (eua.end_date > now()))))));
+  WHERE ((eua.user_id = ( SELECT auth.uid() AS uid)) AND (eua.entity_id = reinsurance_contracts.entity_id) AND (eua.is_active = true) AND ((eua.end_date IS NULL) OR (eua.end_date > now()))))));
 
-CREATE POLICY "Evidence may only be attached to a payment you may see" ON public.payment_attachments FOR INSERT TO authenticated WITH CHECK (((uploaded_by = auth.uid()) AND public.fee_can_view_payment(auth.uid(), payment_id)));
+CREATE POLICY "Evidence may only be attached to a payment you may see" ON public.payment_attachments FOR INSERT TO authenticated WITH CHECK (((uploaded_by = ( SELECT auth.uid() AS uid)) AND public.fee_can_view_payment(( SELECT auth.uid() AS uid), payment_id)));
 
-CREATE POLICY "Export downloads visible to owner or audit admin" ON public.audit_export_downloads FOR SELECT TO authenticated USING (((downloaded_by = auth.uid()) OR public.can_view_lineage(auth.uid())));
+CREATE POLICY "Export downloads visible to owner or audit admin" ON public.audit_export_downloads FOR SELECT TO authenticated USING (((downloaded_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.can_view_lineage(auth.uid()) AS can_view_lineage)));
 
-CREATE POLICY "Finance reviewers read payments in their regulators" ON public.payments FOR SELECT TO authenticated USING (public.payment_finance_can_read(( SELECT auth.uid() AS uid), id));
+CREATE POLICY "Finance reviewers read payments in their regulators" ON public.payments FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'fee_management'::text, 'verify_payment'::text) AS has_permission) AND public.payment_finance_can_read(( SELECT auth.uid() AS uid), id)));
 
-CREATE POLICY "Finance staff may read gateway confirmations" ON public.payment_gateway_events FOR SELECT TO authenticated USING ((public.is_internal_staff_user(auth.uid()) AND public.has_permission(auth.uid(), 'fee_management'::text, 'view'::text)));
+CREATE POLICY "Finance staff may read gateway confirmations" ON public.payment_gateway_events FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff_user(auth.uid()) AS is_internal_staff_user) AND ( SELECT public.has_permission(auth.uid(), 'fee_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Insert complaints" ON public.complaints FOR INSERT TO authenticated WITH CHECK ((auth.uid() = complainant_id));
+CREATE POLICY "Insert complaints" ON public.complaints FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = complainant_id));
 
 CREATE POLICY "Insert files for own runs" ON public.report_run_files FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM public.reports r
-  WHERE ((r.id = report_run_files.report_run_id) AND ((r.created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))))));
+  WHERE ((r.id = report_run_files.report_run_id) AND ((r.created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))))));
 
-CREATE POLICY "Insert own favorites" ON public.report_favorites FOR INSERT TO authenticated WITH CHECK ((user_id = auth.uid()));
+CREATE POLICY "Insert own favorites" ON public.report_favorites FOR INSERT TO authenticated WITH CHECK ((user_id = ( SELECT auth.uid() AS uid)));
 
 CREATE POLICY "Insert own form responses" ON public.form_responses FOR INSERT TO authenticated WITH CHECK ((user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Insert own report logs" ON public.report_logs FOR INSERT TO authenticated WITH CHECK ((executed_by = auth.uid()));
+CREATE POLICY "Insert own report logs" ON public.report_logs FOR INSERT TO authenticated WITH CHECK ((executed_by = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Insert own templates" ON public.report_templates FOR INSERT TO authenticated WITH CHECK ((created_by = auth.uid()));
+CREATE POLICY "Insert own templates" ON public.report_templates FOR INSERT TO authenticated WITH CHECK ((created_by = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Insert report logs" ON public.report_logs FOR INSERT TO authenticated WITH CHECK ((auth.uid() = executed_by));
+CREATE POLICY "Insert report logs" ON public.report_logs FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = executed_by));
 
 CREATE POLICY "Insert rows for own runs" ON public.report_run_rows FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM public.reports r
-  WHERE ((r.id = report_run_rows.report_run_id) AND ((r.created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))))));
+  WHERE ((r.id = report_run_rows.report_run_id) AND ((r.created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))))));
 
-CREATE POLICY "Internal can create coordination cases" ON public.coordination_cases FOR INSERT TO authenticated WITH CHECK ((auth.uid() = owner_user_id));
+CREATE POLICY "Internal can create coordination cases" ON public.coordination_cases FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = owner_user_id));
 
-CREATE POLICY "Internal can insert complaints" ON public.complaints FOR INSERT WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'create'::text)));
+CREATE POLICY "Internal can insert complaints" ON public.complaints FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'create'::text) AS has_permission)));
 
 CREATE POLICY "Internal can manage plan template actions" ON public.supervisory_plan_template_actions TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.user_roles ur
@@ -737,97 +747,97 @@ CREATE POLICY "Internal can read risk scores" ON public.entity_risk_scores FOR S
 
 CREATE POLICY "Internal can write risk scores" ON public.entity_risk_scores TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
 
-CREATE POLICY "Internal insert overrides" ON public.sufficiency_overrides FOR INSERT TO authenticated WITH CHECK ((auth.uid() = overridden_by));
+CREATE POLICY "Internal insert overrides" ON public.sufficiency_overrides FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = overridden_by));
 
-CREATE POLICY "Internal read complaint correspondence" ON public.complaint_correspondence FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text)));
+CREATE POLICY "Internal read complaint correspondence" ON public.complaint_correspondence FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Internal read complaint evidence" ON public.complaint_evidence FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text)));
+CREATE POLICY "Internal read complaint evidence" ON public.complaint_evidence FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) AS has_permission)));
 
 CREATE POLICY "Internal read complaint rfi items" ON public.complaint_rfi_items FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.complaint_rfis r
-  WHERE ((r.id = complaint_rfi_items.rfi_id) AND (public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)) AND ((r.approval_state = 'dispatched'::text) OR (r.raised_by = auth.uid()) OR (r.approver_id = auth.uid()) OR public.can_approve_complaint_rfi(auth.uid()))))));
+  WHERE ((r.id = complaint_rfi_items.rfi_id) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)) AND ((r.approval_state = 'dispatched'::text) OR (r.raised_by = ( SELECT auth.uid() AS uid)) OR (r.approver_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.can_approve_complaint_rfi(auth.uid()) AS can_approve_complaint_rfi))))));
 
-CREATE POLICY "Internal read complaint rfi settings" ON public.complaint_rfi_settings FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY "Internal read complaint rfi settings" ON public.complaint_rfi_settings FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
-CREATE POLICY "Internal read complaint rfis" ON public.complaint_rfis FOR SELECT TO authenticated USING (((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)) AND ((approval_state = 'dispatched'::text) OR (raised_by = auth.uid()) OR (approver_id = auth.uid()) OR public.can_approve_complaint_rfi(auth.uid()))));
+CREATE POLICY "Internal read complaint rfis" ON public.complaint_rfis FOR SELECT TO authenticated USING (((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)) AND ((approval_state = 'dispatched'::text) OR (raised_by = ( SELECT auth.uid() AS uid)) OR (approver_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.can_approve_complaint_rfi(auth.uid()) AS can_approve_complaint_rfi))));
 
-CREATE POLICY "Internal read complaint tasks" ON public.complaint_investigation_tasks FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text)));
+CREATE POLICY "Internal read complaint tasks" ON public.complaint_investigation_tasks FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Internal read submitted complaint rfi responses" ON public.complaint_rfi_responses FOR SELECT TO authenticated USING (((is_draft = false) AND (public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text))));
+CREATE POLICY "Internal read submitted complaint rfi responses" ON public.complaint_rfi_responses FOR SELECT TO authenticated USING (((is_draft = false) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm))));
 
-CREATE POLICY "Internal read thematic_reviews" ON public.thematic_reviews FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY "Internal read thematic_reviews" ON public.thematic_reviews FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
-CREATE POLICY "Internal read tre" ON public.thematic_review_entities FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY "Internal read tre" ON public.thematic_review_entities FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
-CREATE POLICY "Internal read tre_ev" ON public.thematic_review_evidence FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY "Internal read tre_ev" ON public.thematic_review_evidence FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
-CREATE POLICY "Internal read trr" ON public.thematic_review_reports FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY "Internal read trr" ON public.thematic_review_reports FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
-CREATE POLICY "Internal read weights" ON public.risk_score_weights FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal read weights" ON public.risk_score_weights FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
 CREATE POLICY "Internal staff can insert remarks" ON public.payment_remarks FOR INSERT TO authenticated WITH CHECK (((author_id = ( SELECT auth.uid() AS uid)) AND ( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff) AND public.fee_can_view_payment(( SELECT auth.uid() AS uid), payment_id)));
 
 CREATE POLICY "Internal staff can read audit logs" ON public.audit_logs FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff));
 
-CREATE POLICY "Internal staff can read profiles for triage" ON public.profiles FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff can read profiles for triage" ON public.profiles FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff can read the public config allowlist" ON public.config_public_read_allowlist FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY "Internal staff can read the public config allowlist" ON public.config_public_read_allowlist FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
-CREATE POLICY "Internal staff insert evaluations" ON public.sufficiency_evaluations FOR INSERT TO authenticated WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role)));
+CREATE POLICY "Internal staff insert evaluations" ON public.sufficiency_evaluations FOR INSERT TO authenticated WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff insert notifications" ON public.notifications FOR INSERT TO authenticated WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "Internal staff insert notifications" ON public.notifications FOR INSERT TO authenticated WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff insert results" ON public.sufficiency_evaluation_results FOR INSERT TO authenticated WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role)));
+CREATE POLICY "Internal staff insert results" ON public.sufficiency_evaluation_results FOR INSERT TO authenticated WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff manage correspondence templates" ON public.correspondence_templates TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff manage correspondence templates" ON public.correspondence_templates TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff read UBO policy" ON public.ubo_policies FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text)));
+CREATE POLICY "Internal staff read UBO policy" ON public.ubo_policies FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Internal staff read all registration submissions" ON public.registration_form_submissions FOR SELECT USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role)));
+CREATE POLICY "Internal staff read all registration submissions" ON public.registration_form_submissions FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff read all registrations" ON public.registrations FOR SELECT TO authenticated USING ((public.is_super_admin(( SELECT auth.uid() AS uid)) OR (public.sec_is_internal_user(( SELECT auth.uid() AS uid)) AND public.has_permission(( SELECT auth.uid() AS uid), 'registration_management'::text, 'view'::text))));
+CREATE POLICY "Internal staff read all registrations" ON public.registrations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin) OR (( SELECT public.sec_is_internal_user(( SELECT auth.uid() AS uid)) AS sec_is_internal_user) AND ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'registration_management'::text, 'view'::text) AS has_permission))));
 
-CREATE POLICY "Internal staff read audit determinations" ON public.licensing_audit_determinations FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff read audit determinations" ON public.licensing_audit_determinations FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff read audit risk profiles" ON public.licensing_audit_risk_profiles FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff read audit risk profiles" ON public.licensing_audit_risk_profiles FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff read document extractions" ON public.document_extractions FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff read document extractions" ON public.document_extractions FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff read reinsurance contracts" ON public.reinsurance_contracts FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff read reinsurance contracts" ON public.reinsurance_contracts FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff read sufficiency overrides" ON public.sufficiency_overrides FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff read sufficiency overrides" ON public.sufficiency_overrides FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff read sufficiency rule sets" ON public.sufficiency_rule_sets FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff read sufficiency rule sets" ON public.sufficiency_rule_sets FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Internal staff read sufficiency rules" ON public.sufficiency_rules FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Internal staff read sufficiency rules" ON public.sufficiency_rules FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
 CREATE POLICY "Internal staff read twinpeaks clearances" ON public.twinpeaks_clearances FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.user_roles ur
-  WHERE ((ur.user_id = auth.uid()) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
+  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
 
 CREATE POLICY "Internal staff read twinpeaks disagreements" ON public.twinpeaks_disagreements FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.user_roles ur
-  WHERE ((ur.user_id = auth.uid()) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
+  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
 
 CREATE POLICY "Internal staff update twinpeaks clearances" ON public.twinpeaks_clearances FOR UPDATE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.user_roles ur
-  WHERE ((ur.user_id = auth.uid()) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
+  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
 
 CREATE POLICY "Internal staff update twinpeaks disagreements" ON public.twinpeaks_disagreements FOR UPDATE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.user_roles ur
-  WHERE ((ur.user_id = auth.uid()) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
+  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
 
 CREATE POLICY "Internal staff write twinpeaks clearances" ON public.twinpeaks_clearances FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM public.user_roles ur
-  WHERE ((ur.user_id = auth.uid()) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
+  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
 
 CREATE POLICY "Internal staff write twinpeaks disagreements" ON public.twinpeaks_disagreements FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM public.user_roles ur
-  WHERE ((ur.user_id = auth.uid()) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
+  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['super_admin'::public.app_role, 'admin'::public.app_role, 'licensing_officer'::public.app_role, 'supervisor'::public.app_role, 'analyst'::public.app_role, 'legal_compliance'::public.app_role]))))));
 
-CREATE POLICY "Internal users create reports" ON public.reports FOR INSERT WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY "Internal users create reports" ON public.reports FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY "Internal users read reports" ON public.reports FOR SELECT USING ((public.is_super_admin(auth.uid()) OR ((created_by = auth.uid()) AND public.has_permission(auth.uid(), 'report_management'::text, 'view'::text))));
+CREATE POLICY "Internal users read reports" ON public.reports FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((created_by = ( SELECT auth.uid() AS uid)) AND ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission))));
 
 CREATE POLICY "Internal write tre" ON public.thematic_review_entities TO authenticated USING (public.can_manage_thematic_review(review_id)) WITH CHECK (public.can_manage_thematic_review(review_id));
 
@@ -835,33 +845,33 @@ CREATE POLICY "Internal write tre_ev" ON public.thematic_review_evidence TO auth
 
 CREATE POLICY "Internal write trr" ON public.thematic_review_reports TO authenticated USING (public.can_manage_thematic_review(review_id)) WITH CHECK (public.can_manage_thematic_review(review_id));
 
-CREATE POLICY "Legal reviewers insert legal notes" ON public.application_legal_notes FOR INSERT TO authenticated WITH CHECK ((public.has_legal_access(auth.uid()) AND (actor_id = auth.uid())));
+CREATE POLICY "Legal reviewers insert legal notes" ON public.application_legal_notes FOR INSERT TO authenticated WITH CHECK ((( SELECT public.has_legal_access(auth.uid()) AS has_legal_access) AND (actor_id = ( SELECT auth.uid() AS uid))));
 
-CREATE POLICY "Legal reviewers read legal notes" ON public.application_legal_notes FOR SELECT TO authenticated USING ((public.has_legal_access(auth.uid()) OR (actor_id = auth.uid())));
+CREATE POLICY "Legal reviewers read legal notes" ON public.application_legal_notes FOR SELECT TO authenticated USING ((( SELECT public.has_legal_access(auth.uid()) AS has_legal_access) OR (actor_id = ( SELECT auth.uid() AS uid))));
 
-CREATE POLICY "Licensing staff update audit determinations" ON public.licensing_audit_determinations FOR UPDATE TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role)));
+CREATE POLICY "Licensing staff update audit determinations" ON public.licensing_audit_determinations FOR UPDATE TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role)));
 
-CREATE POLICY "Licensing staff write audit determinations" ON public.licensing_audit_determinations FOR INSERT TO authenticated WITH CHECK (((issued_by = auth.uid()) AND (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role))));
+CREATE POLICY "Licensing staff write audit determinations" ON public.licensing_audit_determinations FOR INSERT TO authenticated WITH CHECK (((issued_by = ( SELECT auth.uid() AS uid)) AND (( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role))));
 
-CREATE POLICY "Licensing staff write audit risk profiles" ON public.licensing_audit_risk_profiles FOR INSERT TO authenticated WITH CHECK (((generated_by = auth.uid()) AND (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role))));
+CREATE POLICY "Licensing staff write audit risk profiles" ON public.licensing_audit_risk_profiles FOR INSERT TO authenticated WITH CHECK (((generated_by = ( SELECT auth.uid() AS uid)) AND (( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role))));
 
-CREATE POLICY "Manage alert thresholds" ON public.conduct_alert_thresholds TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Manage alert thresholds" ON public.conduct_alert_thresholds TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Manage conduct actions" ON public.conduct_actions USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'issue_enforcement_action'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'issue_enforcement_action'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text)));
+CREATE POLICY "Manage conduct actions" ON public.conduct_actions TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'issue_enforcement_action'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'issue_enforcement_action'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) AS has_permission)));
 
-CREATE POLICY "Manage conduct alerts" ON public.conduct_alerts USING ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'conduct_alerts'::text, 'edit'::text, id, licensee_id, ( SELECT l.sector_id
+CREATE POLICY "Manage conduct alerts" ON public.conduct_alerts TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_scoped_permission(auth.uid(), 'conduct_alerts'::text, 'edit'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'conduct_alerts'::text, 'edit'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'conduct_alerts'::text, 'edit'::text, id, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid) OR public.has_scoped_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text, NULL::uuid, licensee_id, ( SELECT l.sector_id
+  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid))) OR (( SELECT public.has_scoped_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'manage_complaints'::text, NULL::uuid, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'conduct_alerts'::text, 'edit'::text, id, licensee_id, ( SELECT l.sector_id
+  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid))))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR public.has_scoped_permission(( SELECT auth.uid() AS uid), 'conduct_alerts'::text, 'edit'::text, id, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid) OR public.has_scoped_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text, NULL::uuid, licensee_id, ( SELECT l.sector_id
+  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid) OR public.has_scoped_permission(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'manage_complaints'::text, NULL::uuid, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
   WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid)));
 
-CREATE POLICY "Manage form templates" ON public.form_templates TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'form_management'::text, 'edit'::text, NULL::uuid, sector_id, created_by))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'form_management'::text, 'edit'::text, NULL::uuid, sector_id, created_by)));
+CREATE POLICY "Manage form templates" ON public.form_templates TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_scoped_permission(auth.uid(), 'form_management'::text, 'edit'::text, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'edit'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'form_management'::text, 'edit'::text, NULL::uuid, sector_id, created_by))))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR public.has_scoped_permission(( SELECT auth.uid() AS uid), 'form_management'::text, 'edit'::text, NULL::uuid, sector_id, created_by)));
 
-CREATE POLICY "Manage report definitions" ON public.report_definitions USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY "Manage report definitions" ON public.report_definitions TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
 CREATE POLICY "No client access to captcha secrets" ON public.captcha_secrets TO authenticated USING (false) WITH CHECK (false);
 
@@ -871,63 +881,63 @@ CREATE POLICY "No client access to gateway version credentials" ON public.paymen
 
 CREATE POLICY "Notification staff read event configs" ON public.notification_event_configs FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'notification_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "Only super_admin can delete roles" ON public.user_roles FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'super_admin'::public.app_role));
+CREATE POLICY "Only super_admin can delete roles" ON public.user_roles FOR DELETE TO authenticated USING (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role));
 
-CREATE POLICY "Only super_admin can insert roles" ON public.user_roles FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'super_admin'::public.app_role));
+CREATE POLICY "Only super_admin can insert roles" ON public.user_roles FOR INSERT TO authenticated WITH CHECK (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role));
 
-CREATE POLICY "Only super_admin can update roles" ON public.user_roles FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'super_admin'::public.app_role)) WITH CHECK (public.has_role(auth.uid(), 'super_admin'::public.app_role));
+CREATE POLICY "Only super_admin can update roles" ON public.user_roles FOR UPDATE TO authenticated USING (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)) WITH CHECK (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role));
 
 CREATE POLICY "Owner can add participants" ON public.coordination_participants FOR INSERT TO authenticated WITH CHECK (((EXISTS ( SELECT 1
    FROM public.coordination_cases c
-  WHERE ((c.id = coordination_participants.case_id) AND (c.owner_user_id = auth.uid())))) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+  WHERE ((c.id = coordination_participants.case_id) AND (c.owner_user_id = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Owner can delete coordination case" ON public.coordination_cases FOR DELETE TO authenticated USING (((owner_user_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Owner can delete coordination case" ON public.coordination_cases FOR DELETE TO authenticated USING (((owner_user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "Owner can remove participants" ON public.coordination_participants FOR DELETE TO authenticated USING (((EXISTS ( SELECT 1
    FROM public.coordination_cases c
-  WHERE ((c.id = coordination_participants.case_id) AND (c.owner_user_id = auth.uid())))) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+  WHERE ((c.id = coordination_participants.case_id) AND (c.owner_user_id = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Owner can update coordination case" ON public.coordination_cases FOR UPDATE TO authenticated USING (((owner_user_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Owner can update coordination case" ON public.coordination_cases FOR UPDATE TO authenticated USING (((owner_user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Owners delete own conduct saved views" ON public.conduct_saved_views FOR DELETE TO authenticated USING (((owner_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Owners delete own conduct saved views" ON public.conduct_saved_views FOR DELETE TO authenticated USING (((owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Owners insert own conduct saved views" ON public.conduct_saved_views FOR INSERT TO authenticated WITH CHECK ((owner_id = auth.uid()));
+CREATE POLICY "Owners insert own conduct saved views" ON public.conduct_saved_views FOR INSERT TO authenticated WITH CHECK ((owner_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Owners read own conduct saved views" ON public.conduct_saved_views FOR SELECT TO authenticated USING (((owner_id = auth.uid()) OR is_shared OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Owners read own conduct saved views" ON public.conduct_saved_views FOR SELECT TO authenticated USING (((owner_id = ( SELECT auth.uid() AS uid)) OR is_shared OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Owners update own conduct saved views" ON public.conduct_saved_views FOR UPDATE TO authenticated USING (((owner_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK (((owner_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Owners update own conduct saved views" ON public.conduct_saved_views FOR UPDATE TO authenticated USING (((owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK (((owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Owners update reports" ON public.reports FOR UPDATE TO authenticated USING ((public.is_super_admin(auth.uid()) OR (created_by = auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR (created_by = auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY "Owners update reports" ON public.reports FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
 CREATE POLICY "PPOC views own mapping sectors" ON public.ppoc_mapping_sectors FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.ppoc_entity_mappings m
-  WHERE ((m.id = ppoc_mapping_sectors.mapping_id) AND (m.ppoc_user_id = auth.uid())))));
+  WHERE ((m.id = ppoc_mapping_sectors.mapping_id) AND (m.ppoc_user_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY "Participants can create flags" ON public.coordination_flags FOR INSERT TO authenticated WITH CHECK (((created_by = auth.uid()) AND public.is_coordination_participant(case_id, auth.uid())));
+CREATE POLICY "Participants can create flags" ON public.coordination_flags FOR INSERT TO authenticated WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND public.is_coordination_participant(case_id, ( SELECT auth.uid() AS uid))));
 
-CREATE POLICY "Participants can post messages" ON public.coordination_messages FOR INSERT TO authenticated WITH CHECK (((author_id = auth.uid()) AND public.is_coordination_participant(case_id, auth.uid())));
+CREATE POLICY "Participants can post messages" ON public.coordination_messages FOR INSERT TO authenticated WITH CHECK (((author_id = ( SELECT auth.uid() AS uid)) AND public.is_coordination_participant(case_id, ( SELECT auth.uid() AS uid))));
 
-CREATE POLICY "Participants can read messages" ON public.coordination_messages FOR SELECT TO authenticated USING ((public.is_coordination_participant(case_id, auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Participants can read messages" ON public.coordination_messages FOR SELECT TO authenticated USING ((public.is_coordination_participant(case_id, ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Participants can update flags" ON public.coordination_flags FOR UPDATE TO authenticated USING ((public.is_coordination_participant(case_id, auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Participants can update flags" ON public.coordination_flags FOR UPDATE TO authenticated USING ((public.is_coordination_participant(case_id, ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Participants can view coordination cases" ON public.coordination_cases FOR SELECT TO authenticated USING ((public.is_coordination_participant(id, auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Participants can view coordination cases" ON public.coordination_cases FOR SELECT TO authenticated USING ((public.is_coordination_participant(id, ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Participants can view flags" ON public.coordination_flags FOR SELECT TO authenticated USING ((public.is_coordination_participant(case_id, auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Participants can view flags" ON public.coordination_flags FOR SELECT TO authenticated USING ((public.is_coordination_participant(case_id, ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Participants can view participant list" ON public.coordination_participants FOR SELECT TO authenticated USING ((public.is_coordination_participant(case_id, auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Participants can view participant list" ON public.coordination_participants FOR SELECT TO authenticated USING ((public.is_coordination_participant(case_id, ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Participants raise escalations" ON public.coordination_escalations FOR INSERT TO authenticated WITH CHECK (((raised_by = auth.uid()) AND (public.is_coordination_participant(case_id, auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))));
+CREATE POLICY "Participants raise escalations" ON public.coordination_escalations FOR INSERT TO authenticated WITH CHECK (((raised_by = ( SELECT auth.uid() AS uid)) AND (public.is_coordination_participant(case_id, ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))));
 
-CREATE POLICY "Participants read escalations" ON public.coordination_escalations FOR SELECT TO authenticated USING ((public.is_coordination_participant(case_id, auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Participants read escalations" ON public.coordination_escalations FOR SELECT TO authenticated USING ((public.is_coordination_participant(case_id, ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Payment attachments are readable by those entitled to the payme" ON public.payment_attachments FOR SELECT TO authenticated USING (public.fee_can_view_payment(auth.uid(), payment_id));
+CREATE POLICY "Payment attachments are readable by those entitled to the payme" ON public.payment_attachments FOR SELECT TO authenticated USING (public.fee_can_view_payment(( SELECT auth.uid() AS uid), payment_id));
 
-CREATE POLICY "Payment receipts are readable by those entitled to the payment" ON public.payment_receipts FOR SELECT TO authenticated USING (public.fee_can_view_payment(auth.uid(), payment_id));
+CREATE POLICY "Payment receipts are readable by those entitled to the payment" ON public.payment_receipts FOR SELECT TO authenticated USING (public.fee_can_view_payment(( SELECT auth.uid() AS uid), payment_id));
 
-CREATE POLICY "Payment remarks are readable by those entitled to the payment" ON public.payment_remarks FOR SELECT TO authenticated USING (public.fee_can_view_payment(auth.uid(), payment_id));
+CREATE POLICY "Payment remarks are readable by those entitled to the payment" ON public.payment_remarks FOR SELECT TO authenticated USING (public.fee_can_view_payment(( SELECT auth.uid() AS uid), payment_id));
 
-CREATE POLICY "Prudential readers can view breach acknowledgements" ON public.return_threshold_breach_acknowledgements FOR SELECT TO authenticated USING ((( SELECT (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text))) OR (( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) AND ((entity_id IS NULL) OR (entity_id IN ( SELECT public.prudential_scope_entity_ids() AS prudential_scope_entity_ids))))));
+CREATE POLICY "Prudential readers can view breach acknowledgements" ON public.return_threshold_breach_acknowledgements FOR SELECT TO authenticated USING ((( SELECT (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission))) OR (( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) AND ((entity_id IS NULL) OR (entity_id IN ( SELECT public.prudential_scope_entity_ids() AS prudential_scope_entity_ids))))));
 
 CREATE POLICY "Public read active registration configs" ON public.registration_form_configs FOR SELECT TO authenticated, anon USING ((is_active = true));
 
@@ -941,114 +951,114 @@ CREATE POLICY "Public read master data types" ON public.master_data_types FOR SE
 
 CREATE POLICY "Public read sub_sectors" ON public.sub_sectors FOR SELECT USING (true);
 
-CREATE POLICY "Raiser assignee owner or admin update" ON public.coordination_escalations FOR UPDATE TO authenticated USING (((raised_by = auth.uid()) OR (assigned_to = auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY "Raiser assignee owner or admin update" ON public.coordination_escalations FOR UPDATE TO authenticated USING (((raised_by = ( SELECT auth.uid() AS uid)) OR (assigned_to = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
    FROM public.coordination_cases c
-  WHERE ((c.id = coordination_escalations.case_id) AND (c.owner_user_id = auth.uid())))) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+  WHERE ((c.id = coordination_escalations.case_id) AND (c.owner_user_id = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Read alert thresholds" ON public.conduct_alert_thresholds FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "Read alert thresholds" ON public.conduct_alert_thresholds FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
-CREATE POLICY "Read cmr" ON public.conduct_monitoring_rules FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read cmr" ON public.conduct_monitoring_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read cmres" ON public.conduct_monitoring_results FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text)));
+CREATE POLICY "Read cmres" ON public.conduct_monitoring_results FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text) AS has_permission)));
 
-CREATE POLICY "Read complaints" ON public.complaints FOR SELECT USING ((public.is_super_admin(auth.uid()) OR (auth.uid() = complainant_id) OR ((internal_created_by IS NOT NULL) AND (internal_created_by = auth.uid())) OR ((investigator_id IS NULL) AND public.is_internal_staff(auth.uid()) AND public.has_permission(auth.uid(), 'complaint_management'::text, 'assign'::text)) OR public.has_scoped_permission(auth.uid(), 'complaint_management'::text, 'view'::text, id, license_holder_id, ( SELECT l.sector_id
+CREATE POLICY "Read complaints" ON public.complaints FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT auth.uid() AS uid) = complainant_id) OR ((internal_created_by IS NOT NULL) AND (internal_created_by = ( SELECT auth.uid() AS uid))) OR ((investigator_id IS NULL) AND ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) AND ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'assign'::text) AS has_permission)) OR (( SELECT public.has_scoped_permission(auth.uid(), 'complaint_management'::text, 'view'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'complaint_management'::text, 'view'::text, id, license_holder_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = complaints.license_holder_id)), complainant_id)));
+  WHERE (l.id = complaints.license_holder_id)), complainant_id)))));
 
-CREATE POLICY "Read conduct AI insights" ON public.conduct_ai_insights FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY "Read conduct AI insights" ON public.conduct_ai_insights FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
-CREATE POLICY "Read conduct AI review history" ON public.conduct_ai_review_events FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY "Read conduct AI review history" ON public.conduct_ai_review_events FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
-CREATE POLICY "Read conduct AI use cases" ON public.conduct_ai_use_cases FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY "Read conduct AI use cases" ON public.conduct_ai_use_cases FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
-CREATE POLICY "Read conduct actions" ON public.conduct_actions FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct actions" ON public.conduct_actions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct alerts" ON public.conduct_alerts FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'conduct_alerts'::text, 'view'::text, id, licensee_id, ( SELECT l.sector_id
+CREATE POLICY "Read conduct alerts" ON public.conduct_alerts FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_scoped_permission(auth.uid(), 'conduct_alerts'::text, 'view'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'conduct_alerts'::text, 'view'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'conduct_alerts'::text, 'view'::text, id, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid) OR public.has_scoped_permission(auth.uid(), 'market_conduct'::text, 'view'::text, NULL::uuid, licensee_id, ( SELECT l.sector_id
+  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid))) OR (( SELECT public.has_scoped_permission(auth.uid(), 'market_conduct'::text, 'view'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'view'::text, NULL::uuid, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid)));
+  WHERE (l.id = conduct_alerts.licensee_id)), NULL::uuid)))));
 
-CREATE POLICY "Read conduct cluster history" ON public.conduct_cluster_history FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct cluster history" ON public.conduct_cluster_history FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct cluster members" ON public.conduct_cluster_members FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct cluster members" ON public.conduct_cluster_members FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct cluster metrics" ON public.conduct_cluster_metrics FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct cluster metrics" ON public.conduct_cluster_metrics FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct clusters" ON public.conduct_clusters FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct clusters" ON public.conduct_clusters FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct rule versions" ON public.conduct_monitoring_rule_versions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct rule versions" ON public.conduct_monitoring_rule_versions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct signal alert links" ON public.conduct_signal_alert_links FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct signal alert links" ON public.conduct_signal_alert_links FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct signal events" ON public.conduct_signal_events FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct signal events" ON public.conduct_signal_events FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct signal evidence" ON public.conduct_signal_evidence FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct signal evidence" ON public.conduct_signal_evidence FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct signal history" ON public.conduct_signal_history FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct signal history" ON public.conduct_signal_history FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct signal sources" ON public.conduct_signal_sources FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct signal sources" ON public.conduct_signal_sources FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read conduct signals" ON public.conduct_signals FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "Read conduct signals" ON public.conduct_signals FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read documents" ON public.documents FOR SELECT USING (((auth.uid() = uploaded_by) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY "Read documents" ON public.documents FOR SELECT TO authenticated USING (((( SELECT auth.uid() AS uid) = uploaded_by) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
 CREATE POLICY "Read files of accessible runs" ON public.report_run_files FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.reports r
-  WHERE ((r.id = report_run_files.report_run_id) AND ((r.created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role))))));
+  WHERE ((r.id = report_run_files.report_run_id) AND ((r.created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role))))));
 
-CREATE POLICY "Read form templates" ON public.form_templates FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'form_management'::text, 'view'::text, NULL::uuid, sector_id, created_by)));
+CREATE POLICY "Read form templates" ON public.form_templates FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_scoped_permission(auth.uid(), 'form_management'::text, 'view'::text, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'form_management'::text, 'view'::text, NULL::uuid, sector_id, created_by)))));
 
-CREATE POLICY "Read own favorites" ON public.report_favorites FOR SELECT TO authenticated USING ((user_id = auth.uid()));
+CREATE POLICY "Read own favorites" ON public.report_favorites FOR SELECT TO authenticated USING ((user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Read own or internal evaluations" ON public.sufficiency_evaluations FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role) OR (application_id IN ( SELECT applications.id
+CREATE POLICY "Read own or internal evaluations" ON public.sufficiency_evaluations FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role) OR (application_id IN ( SELECT applications.id
    FROM public.applications
-  WHERE (applications.applicant_id = auth.uid())))));
+  WHERE (applications.applicant_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY "Read own or internal results" ON public.sufficiency_evaluation_results FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role) OR (evaluation_id IN ( SELECT se.id
+CREATE POLICY "Read own or internal results" ON public.sufficiency_evaluation_results FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role) OR (evaluation_id IN ( SELECT se.id
    FROM (public.sufficiency_evaluations se
      JOIN public.applications a ON ((a.id = se.application_id)))
-  WHERE (a.applicant_id = auth.uid())))));
+  WHERE (a.applicant_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY "Read own or shared templates" ON public.report_templates FOR SELECT TO authenticated USING (((created_by = auth.uid()) OR (visibility = 'shared'::text) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Read own or shared templates" ON public.report_templates FOR SELECT TO authenticated USING (((created_by = ( SELECT auth.uid() AS uid)) OR (visibility = 'shared'::text) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Read own schedules" ON public.report_schedules FOR SELECT TO authenticated USING (((created_by = auth.uid()) OR public.is_super_admin(auth.uid())));
+CREATE POLICY "Read own schedules" ON public.report_schedules FOR SELECT TO authenticated USING (((created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
 CREATE POLICY "Read permitted form responses" ON public.form_responses FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(( SELECT auth.uid() AS uid), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(( SELECT auth.uid() AS uid), 'analyst'::public.app_role) AS has_role) OR ((entity_type = 'license_action'::text) AND (( SELECT public.has_role(( SELECT auth.uid() AS uid), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(( SELECT auth.uid() AS uid), 'legal_compliance'::public.app_role) AS has_role))) OR ((entity_type = 'return_filing_requirement'::text) AND public.returns_can_prepare_requirement(entity_id))));
 
-CREATE POLICY "Read report definitions" ON public.report_definitions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'view'::text)));
+CREATE POLICY "Read report definitions" ON public.report_definitions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Read report filters" ON public.report_filters FOR SELECT TO authenticated USING (((is_global = true) OR (created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Read report filters" ON public.report_filters FOR SELECT TO authenticated USING (((is_global = true) OR (created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Read report logs" ON public.report_logs FOR SELECT USING ((public.is_super_admin(auth.uid()) OR (executed_by = auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'report_management.view'::text)));
+CREATE POLICY "Read report logs" ON public.report_logs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (executed_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'report_management.view'::text) AS has_permission)));
 
 CREATE POLICY "Read rows of accessible runs" ON public.report_run_rows FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.reports r
-  WHERE ((r.id = report_run_rows.report_run_id) AND ((r.created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role))))));
+  WHERE ((r.id = report_run_rows.report_run_id) AND ((r.created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role))))));
 
-CREATE POLICY "Recipients read their own dispatches" ON public.correspondence_dispatches FOR SELECT TO authenticated USING ((recipient_user_id = auth.uid()));
+CREATE POLICY "Recipients read their own dispatches" ON public.correspondence_dispatches FOR SELECT TO authenticated USING ((recipient_user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Requesters create own tickets" ON public.support_tickets FOR INSERT TO authenticated WITH CHECK ((requester_id = auth.uid()));
+CREATE POLICY "Requesters create own tickets" ON public.support_tickets FOR INSERT TO authenticated WITH CHECK ((requester_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Requesters reply on own tickets" ON public.support_ticket_messages FOR INSERT TO authenticated WITH CHECK (((author_id = auth.uid()) AND (is_internal = false) AND (EXISTS ( SELECT 1
+CREATE POLICY "Requesters reply on own tickets" ON public.support_ticket_messages FOR INSERT TO authenticated WITH CHECK (((author_id = ( SELECT auth.uid() AS uid)) AND (is_internal = false) AND (EXISTS ( SELECT 1
    FROM public.support_tickets t
-  WHERE ((t.id = support_ticket_messages.ticket_id) AND (t.requester_id = auth.uid()))))));
+  WHERE ((t.id = support_ticket_messages.ticket_id) AND (t.requester_id = ( SELECT auth.uid() AS uid)))))));
 
 CREATE POLICY "Requesters view own ticket messages" ON public.support_ticket_messages FOR SELECT TO authenticated USING (((is_internal = false) AND (EXISTS ( SELECT 1
    FROM public.support_tickets t
-  WHERE ((t.id = support_ticket_messages.ticket_id) AND (t.requester_id = auth.uid()))))));
+  WHERE ((t.id = support_ticket_messages.ticket_id) AND (t.requester_id = ( SELECT auth.uid() AS uid)))))));
 
-CREATE POLICY "Requesters view own tickets" ON public.support_tickets FOR SELECT TO authenticated USING ((requester_id = auth.uid()));
+CREATE POLICY "Requesters view own tickets" ON public.support_tickets FOR SELECT TO authenticated USING ((requester_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Rule engine viewers read module test history" ON public.module_rule_tests FOR SELECT TO authenticated USING (public.can_view_rule_engine(auth.uid()));
+CREATE POLICY "Rule engine viewers read module test history" ON public.module_rule_tests FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine(auth.uid()) AS can_view_rule_engine));
 
 CREATE POLICY "Scoped staff read plan overrides" ON public.supervisory_assessment_question_plan_override FOR SELECT TO authenticated USING (public.supervisory_assessment_question_readable(auth.uid(), assessment_id));
 
 CREATE POLICY "Scoped staff read the assessment question plan" ON public.supervisory_assessment_question_plan FOR SELECT TO authenticated USING (public.supervisory_assessment_question_readable(auth.uid(), assessment_id));
 
-CREATE POLICY "Self or owner can update clearance" ON public.coordination_participants FOR UPDATE TO authenticated USING (((user_id = auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY "Self or owner can update clearance" ON public.coordination_participants FOR UPDATE TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
    FROM public.coordination_cases c
-  WHERE ((c.id = coordination_participants.case_id) AND (c.owner_user_id = auth.uid())))) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+  WHERE ((c.id = coordination_participants.case_id) AND (c.owner_user_id = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "Service manages twinpeaks clearances" ON public.twinpeaks_clearances TO service_role USING (true) WITH CHECK (true);
 
@@ -1062,11 +1072,11 @@ CREATE POLICY "Service role manages legal notes" ON public.application_legal_not
 
 CREATE POLICY "Service role manages queue" ON public.job_queue TO service_role USING (true) WITH CHECK (true);
 
-CREATE POLICY "Settings administrators read email test log" ON public.email_provider_test_log FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.is_internal_staff(auth.uid()) AND public.has_permission(auth.uid(), 'settings'::text, 'edit'::text))));
+CREATE POLICY "Settings administrators read email test log" ON public.email_provider_test_log FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) AND ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'edit'::text) AS has_permission))));
 
-CREATE POLICY "Settings readers may see gateway set-up versions" ON public.payment_gateway_config_versions FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'settings'::text, 'view'::text));
+CREATE POLICY "Settings readers may see gateway set-up versions" ON public.payment_gateway_config_versions FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'settings'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "Settings readers may see gateway set-ups" ON public.payment_gateway_configs FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'settings'::text, 'view'::text));
+CREATE POLICY "Settings readers may see gateway set-ups" ON public.payment_gateway_configs FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'settings'::text, 'view'::text) AS has_permission));
 
 CREATE POLICY "Signed-in read non-sensitive site_settings" ON public.site_settings FOR SELECT TO authenticated USING ((key <> 'email_sms_settings'::text));
 
@@ -1082,145 +1092,147 @@ CREATE POLICY "Signed-in users read package modules" ON public.system_package_mo
 
 CREATE POLICY "Signed-out read public site_settings" ON public.site_settings FOR SELECT TO anon USING ((key <> ALL (ARRAY['email_sms_settings'::text, 'license_expiry'::text])));
 
-CREATE POLICY "Staff can monitor licensing provisioning" ON public.licensing_provisioning_outbox FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'view'::text)));
+CREATE POLICY "Staff can monitor licensing provisioning" ON public.licensing_provisioning_outbox FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Staff can read event channel templates" ON public.notification_event_channel_templates FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'notification_management'::text, 'view'::text));
+CREATE POLICY "Staff can read event channel templates" ON public.notification_event_channel_templates FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'notification_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "Staff can read template versions" ON public.notification_template_versions FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'notification_management'::text, 'view'::text));
+CREATE POLICY "Staff can read template versions" ON public.notification_template_versions FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'notification_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "Staff can view licensing gate configuration" ON public.licensing_gate_configs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'system_settings'::text, 'view'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'view'::text)));
+CREATE POLICY "Staff can view licensing gate configuration" ON public.licensing_gate_configs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'system_settings'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Staff manage api keys" ON public.api_keys TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "Staff manage api keys" ON public.api_keys TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
-CREATE POLICY "Staff manage audit export jobs" ON public.audit_export_jobs TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "Staff manage audit export jobs" ON public.audit_export_jobs TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
-CREATE POLICY "Staff read dispatches" ON public.correspondence_dispatches FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY "Staff read dispatches" ON public.correspondence_dispatches FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 CREATE POLICY "Staff read holidays" ON public.business_calendar_holidays FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff));
 
 CREATE POLICY "Staff read sector alias map" ON public.sector_alias_map FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff));
 
-CREATE POLICY "Staff read triage audit" ON public.conduct_triage_audit_events FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY "Staff read triage audit" ON public.conduct_triage_audit_events FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
-CREATE POLICY "Staff view api key usage" ON public.api_key_usage FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "Staff view api key usage" ON public.api_key_usage FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
-CREATE POLICY "Staff with integration view can read fallback events" ON public.integration_fallback_events FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'view'::text)));
+CREATE POLICY "Staff with integration view can read fallback events" ON public.integration_fallback_events FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Staff with settings view can read dead letter" ON public.integration_dead_letter FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'view'::text)));
+CREATE POLICY "Staff with settings view can read dead letter" ON public.integration_dead_letter FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Staff with settings view can read retry queue" ON public.integration_retry_queue FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'view'::text)));
+CREATE POLICY "Staff with settings view can read retry queue" ON public.integration_retry_queue FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "Super admin reads package history" ON public.system_subscription_package_history FOR SELECT TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY "Super admin reads package history" ON public.system_subscription_package_history FOR SELECT TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY "Super administrators read held notices" ON public.scheduled_notice_holds FOR SELECT TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY "Super administrators read held notices" ON public.scheduled_notice_holds FOR SELECT TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
 CREATE POLICY "Super admins delete dynamic roles" ON public.user_dynamic_roles FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin));
 
 CREATE POLICY "Super admins insert dynamic roles" ON public.user_dynamic_roles FOR INSERT TO authenticated WITH CHECK (( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin));
 
-CREATE POLICY "Super admins manage permissions" ON public.permissions TO authenticated USING (public.has_role(auth.uid(), 'super_admin'::public.app_role)) WITH CHECK (public.has_role(auth.uid(), 'super_admin'::public.app_role));
+CREATE POLICY "Super admins manage permissions" ON public.permissions TO authenticated USING (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)) WITH CHECK (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role));
 
-CREATE POLICY "Super admins manage role_permissions" ON public.role_permissions TO authenticated USING (public.has_role(auth.uid(), 'super_admin'::public.app_role)) WITH CHECK (public.has_role(auth.uid(), 'super_admin'::public.app_role));
+CREATE POLICY "Super admins manage role_permissions" ON public.role_permissions TO authenticated USING (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)) WITH CHECK (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role));
 
-CREATE POLICY "Super admins manage roles" ON public.roles TO authenticated USING (public.has_role(auth.uid(), 'super_admin'::public.app_role)) WITH CHECK (public.has_role(auth.uid(), 'super_admin'::public.app_role));
+CREATE POLICY "Super admins manage roles" ON public.roles TO authenticated USING (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)) WITH CHECK (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role));
 
-CREATE POLICY "Super admins read credential sanitisation log" ON public.sec_credential_sanitisation_log FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'super_admin'::public.app_role));
+CREATE POLICY "Super admins read credential sanitisation log" ON public.sec_credential_sanitisation_log FOR SELECT TO authenticated USING (( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role));
 
 CREATE POLICY "Supervisory staff read evidence basis types" ON public.supervisory_evidence_basis_type FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'market_conduct.run_conduct_analytics'::text, 'aml_supervision.view'::text])));
 
 CREATE POLICY "Supervisory staff read question rules" ON public.supervisory_methodology_question_rule FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'market_conduct.run_conduct_analytics'::text, 'aml_supervision.view'::text])));
 
-CREATE POLICY "Support staff reply on tickets" ON public.support_ticket_messages FOR INSERT TO authenticated WITH CHECK (((author_id = auth.uid()) AND public.support_is_staff(auth.uid())));
+CREATE POLICY "Support staff reply on tickets" ON public.support_ticket_messages FOR INSERT TO authenticated WITH CHECK (((author_id = ( SELECT auth.uid() AS uid)) AND ( SELECT public.support_is_staff(auth.uid()) AS support_is_staff)));
 
-CREATE POLICY "Support staff update tickets" ON public.support_tickets FOR UPDATE TO authenticated USING (public.support_is_staff(auth.uid())) WITH CHECK (public.support_is_staff(auth.uid()));
+CREATE POLICY "Support staff update tickets" ON public.support_tickets FOR UPDATE TO authenticated USING (( SELECT public.support_is_staff(auth.uid()) AS support_is_staff)) WITH CHECK (( SELECT public.support_is_staff(auth.uid()) AS support_is_staff));
 
-CREATE POLICY "Support staff view all ticket messages" ON public.support_ticket_messages FOR SELECT TO authenticated USING (public.support_is_staff(auth.uid()));
+CREATE POLICY "Support staff view all ticket messages" ON public.support_ticket_messages FOR SELECT TO authenticated USING (( SELECT public.support_is_staff(auth.uid()) AS support_is_staff));
 
-CREATE POLICY "Support staff view all tickets" ON public.support_tickets FOR SELECT TO authenticated USING (public.support_is_staff(auth.uid()));
+CREATE POLICY "Support staff view all tickets" ON public.support_tickets FOR SELECT TO authenticated USING (( SELECT public.support_is_staff(auth.uid()) AS support_is_staff));
 
-CREATE POLICY "Update complaints" ON public.complaints FOR UPDATE USING ((public.is_super_admin(auth.uid()) OR (auth.uid() = investigator_id) OR public.has_scoped_permission(auth.uid(), 'complaint_management'::text, 'edit'::text, id, license_holder_id, ( SELECT l.sector_id
+CREATE POLICY "Update complaints" ON public.complaints FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT auth.uid() AS uid) = investigator_id) OR (( SELECT public.has_scoped_permission(auth.uid(), 'complaint_management'::text, 'edit'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'edit'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'complaint_management'::text, 'edit'::text, id, license_holder_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = complaints.license_holder_id)), complainant_id)));
+  WHERE (l.id = complaints.license_holder_id)), complainant_id)))));
 
-CREATE POLICY "Update own filters" ON public.report_filters FOR UPDATE TO authenticated USING (((created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Update own filters" ON public.report_filters FOR UPDATE TO authenticated USING (((created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Update own templates" ON public.report_templates FOR UPDATE TO authenticated USING (((created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK (((created_by = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "Update own templates" ON public.report_templates FOR UPDATE TO authenticated USING (((created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "Update permitted form responses" ON public.form_responses FOR UPDATE TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR ((entity_type = 'return_filing_requirement'::text) AND public.returns_can_prepare_requirement(entity_id)))) WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) OR ((entity_type = 'return_filing_requirement'::text) AND public.returns_can_prepare_requirement(entity_id))));
 
-CREATE POLICY "Upload documents" ON public.documents FOR INSERT TO authenticated WITH CHECK ((auth.uid() = uploaded_by));
+CREATE POLICY "Upload documents" ON public.documents FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = uploaded_by));
 
-CREATE POLICY "Users can insert own form submissions" ON public.registration_form_submissions FOR INSERT TO authenticated WITH CHECK ((auth.uid() = user_id));
+CREATE POLICY "User managers read staff in their regulators" ON public.profiles FOR SELECT TO authenticated USING ((id = ANY (( SELECT public.sec_visible_staff_ids(( SELECT auth.uid() AS uid)) AS sec_visible_staff_ids)::uuid[])));
 
-CREATE POLICY "Users can insert their own extraction requests" ON public.document_extractions FOR INSERT TO authenticated WITH CHECK (((requested_by = auth.uid()) OR (requested_by IS NULL)));
+CREATE POLICY "Users can insert own form submissions" ON public.registration_form_submissions FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "Users can insert their own rule overrides" ON public.rule_overrides FOR INSERT TO authenticated WITH CHECK ((user_id = auth.uid()));
+CREATE POLICY "Users can insert their own extraction requests" ON public.document_extractions FOR INSERT TO authenticated WITH CHECK (((requested_by = ( SELECT auth.uid() AS uid)) OR (requested_by IS NULL)));
 
-CREATE POLICY "Users can read own form submissions" ON public.registration_form_submissions FOR SELECT TO authenticated USING ((auth.uid() = user_id));
+CREATE POLICY "Users can insert their own rule overrides" ON public.rule_overrides FOR INSERT TO authenticated WITH CHECK ((user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT TO authenticated USING ((auth.uid() = id));
+CREATE POLICY "Users can read own form submissions" ON public.registration_form_submissions FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "Users can read own registrations" ON public.registrations FOR SELECT TO authenticated USING ((auth.uid() = user_id));
+CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = id));
 
-CREATE POLICY "Users can read own roles" ON public.user_roles FOR SELECT TO authenticated USING ((auth.uid() = user_id));
+CREATE POLICY "Users can read own registrations" ON public.registrations FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "Users can update own form submissions" ON public.registration_form_submissions FOR UPDATE TO authenticated USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
+CREATE POLICY "Users can read own roles" ON public.user_roles FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE TO authenticated USING ((auth.uid() = id)) WITH CHECK ((auth.uid() = id));
+CREATE POLICY "Users can update own form submissions" ON public.registration_form_submissions FOR UPDATE TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id)) WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "Users can update their own extraction requests" ON public.document_extractions FOR UPDATE TO authenticated USING ((requested_by = auth.uid()));
+CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE TO authenticated USING ((( SELECT auth.uid() AS uid) = id)) WITH CHECK ((( SELECT auth.uid() AS uid) = id));
 
-CREATE POLICY "Users can view own ppoc mappings" ON public.ppoc_entity_mappings FOR SELECT TO authenticated USING ((ppoc_user_id = auth.uid()));
+CREATE POLICY "Users can update their own extraction requests" ON public.document_extractions FOR UPDATE TO authenticated USING ((requested_by = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Users insert uploads" ON public.file_uploads FOR INSERT TO authenticated WITH CHECK ((auth.uid() = uploaded_by));
+CREATE POLICY "Users can view own ppoc mappings" ON public.ppoc_entity_mappings FOR SELECT TO authenticated USING ((ppoc_user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Users log their own exports" ON public.audit_export_jobs FOR INSERT TO authenticated WITH CHECK ((requested_by = auth.uid()));
+CREATE POLICY "Users insert uploads" ON public.file_uploads FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = uploaded_by));
 
-CREATE POLICY "Users manage own event preferences" ON public.notification_user_event_preferences TO authenticated USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
+CREATE POLICY "Users log their own exports" ON public.audit_export_jobs FOR INSERT TO authenticated WITH CHECK ((requested_by = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Users manage own notification prefs" ON public.notification_preferences USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
+CREATE POLICY "Users manage own event preferences" ON public.notification_user_event_preferences TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id)) WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY "Users manage own notification prefs" ON public.notification_preferences USING ((( SELECT auth.uid() AS uid) = user_id)) WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
 
 CREATE POLICY "Users read own OTP records" ON public.otp_verifications FOR SELECT TO authenticated USING ((user_email = (( SELECT users.email
    FROM auth.users
-  WHERE (users.id = auth.uid())))::text));
+  WHERE (users.id = ( SELECT auth.uid() AS uid))))::text));
 
 CREATE POLICY "Users read own digest items" ON public.notification_digest_items FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.notification_digest_runs r
-  WHERE ((r.id = notification_digest_items.run_id) AND (r.user_id = auth.uid())))));
+  WHERE ((r.id = notification_digest_items.run_id) AND (r.user_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY "Users read own digest runs" ON public.notification_digest_runs FOR SELECT TO authenticated USING ((user_id = auth.uid()));
+CREATE POLICY "Users read own digest runs" ON public.notification_digest_runs FOR SELECT TO authenticated USING ((user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Users read own document extractions" ON public.document_extractions FOR SELECT TO authenticated USING ((requested_by = auth.uid()));
+CREATE POLICY "Users read own document extractions" ON public.document_extractions FOR SELECT TO authenticated USING ((requested_by = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "Users read own notifications" ON public.notifications FOR SELECT TO authenticated USING ((auth.uid() = user_id));
+CREATE POLICY "Users read own notifications" ON public.notifications FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "Users read own payments" ON public.payments FOR SELECT TO authenticated USING (((auth.uid() = user_id) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Users read own payments" ON public.payments FOR SELECT TO authenticated USING (((( SELECT auth.uid() AS uid) = user_id) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "Users read own refunds" ON public.refunds FOR SELECT TO authenticated USING (((requested_by = ( SELECT auth.uid() AS uid)) OR public.fee_refund_can_read(payment_id)));
 
-CREATE POLICY "Users read own uploads" ON public.file_uploads FOR SELECT USING (((uploaded_by = auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY "Users read own uploads" ON public.file_uploads FOR SELECT TO authenticated USING (((uploaded_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY "Users request refunds" ON public.refunds FOR INSERT TO authenticated WITH CHECK ((auth.uid() = requested_by));
+CREATE POLICY "Users request refunds" ON public.refunds FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = requested_by));
 
-CREATE POLICY "Users see their own exports" ON public.audit_export_jobs FOR SELECT TO authenticated USING (((requested_by = auth.uid()) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "Users see their own exports" ON public.audit_export_jobs FOR SELECT TO authenticated USING (((requested_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
-CREATE POLICY "Users update own notifications" ON public.notifications FOR UPDATE TO authenticated USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
+CREATE POLICY "Users update own notifications" ON public.notifications FOR UPDATE TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id)) WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "Users view own digest log" ON public.notification_digest_log FOR SELECT USING (((auth.uid() = user_id) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Users view own digest log" ON public.notification_digest_log FOR SELECT TO authenticated USING (((( SELECT auth.uid() AS uid) = user_id) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "Users view own dynamic roles" ON public.user_dynamic_roles FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "Users view own dynamic roles" ON public.user_dynamic_roles FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "Visitors read active countries" ON public.countries FOR SELECT TO anon USING ((status = 'active'::text));
 
-CREATE POLICY "Write cmr" ON public.conduct_monitoring_rules USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text)));
+CREATE POLICY "Write cmr" ON public.conduct_monitoring_rules TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission)));
 
-CREATE POLICY "Write cmres" ON public.conduct_monitoring_results USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text)));
+CREATE POLICY "Write cmres" ON public.conduct_monitoring_results TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text) AS has_permission)));
 
-CREATE POLICY "acknowledgements readable by staff and the filing entity" ON public.post_license_acknowledgements FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "acknowledgements readable by staff and the filing entity" ON public.post_license_acknowledgements FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = post_license_acknowledgements.application_id) AND ((a.applicant_id = auth.uid()) OR (EXISTS ( SELECT 1
+  WHERE ((a.id = post_license_acknowledgements.application_id) AND ((a.applicant_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
            FROM public.entity_user_memberships m
-          WHERE ((m.entity_id = a.entity_id) AND (m.user_id = auth.uid()) AND public.entity_membership_current(m.status, m.effective_from, m.effective_to))))))))));
+          WHERE ((m.entity_id = a.entity_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND public.entity_membership_current(m.status, m.effective_from, m.effective_to))))))))));
 
 CREATE POLICY acknowledgements_no_client_insert ON public.application_acknowledgements FOR INSERT TO authenticated, anon WITH CHECK (false);
 
@@ -1228,59 +1240,59 @@ CREATE POLICY acknowledgements_no_delete ON public.application_acknowledgements 
 
 CREATE POLICY acknowledgements_no_update ON public.application_acknowledgements AS RESTRICTIVE FOR UPDATE TO authenticated, anon USING (false);
 
-CREATE POLICY acknowledgements_read ON public.application_acknowledgements FOR SELECT TO authenticated USING (public.can_read_application(auth.uid(), application_id));
+CREATE POLICY acknowledgements_read ON public.application_acknowledgements FOR SELECT TO authenticated USING ((application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest)));
 
 ALTER TABLE public.address_usages ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY address_usages_read ON public.address_usages FOR SELECT TO authenticated USING (public.address_usage_visible(auth.uid(), subject_kind, subject_id));
+CREATE POLICY address_usages_read ON public.address_usages FOR SELECT TO authenticated USING (public.address_usage_visible(( SELECT auth.uid() AS uid), subject_kind, subject_id));
 
 ALTER TABLE public.addresses ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY addresses_read ON public.addresses FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text)));
+CREATE POLICY addresses_read ON public.addresses FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "admins manage scoring config" ON public.complaint_duplicate_scoring_config TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "admins manage scoring config" ON public.complaint_duplicate_scoring_config TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "admins read deadletter" ON public.complaint_storage_cleanup_deadletter FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "admins read deadletter" ON public.complaint_storage_cleanup_deadletter FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
 ALTER TABLE public.ai_assurance_criteria_assessments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_assurance_criteria_assessments_read ON public.ai_assurance_criteria_assessments FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_assurance_criteria_assessments_read ON public.ai_assurance_criteria_assessments FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
 ALTER TABLE public.ai_assurance_reviews ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_assurance_reviews_read ON public.ai_assurance_reviews FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_assurance_reviews_read ON public.ai_assurance_reviews FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
-CREATE POLICY ai_gov_kill_read ON public.ai_governance_kill_switches FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_gov_kill_read ON public.ai_governance_kill_switches FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
-CREATE POLICY ai_gov_surfaces_read ON public.ai_governance_surfaces FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_gov_surfaces_read ON public.ai_governance_surfaces FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
 ALTER TABLE public.ai_governance_activity_attempts ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_governance_activity_attempts_read ON public.ai_governance_activity_attempts FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_governance_activity_attempts_read ON public.ai_governance_activity_attempts FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
 ALTER TABLE public.ai_governance_events ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_governance_events_read ON public.ai_governance_events FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_governance_events_read ON public.ai_governance_events FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
 ALTER TABLE public.ai_governance_instructions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_governance_instructions_read ON public.ai_governance_instructions FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_governance_instructions_read ON public.ai_governance_instructions FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
 ALTER TABLE public.ai_governance_kill_switches ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.ai_governance_models ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_governance_models_read ON public.ai_governance_models FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_governance_models_read ON public.ai_governance_models FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
 ALTER TABLE public.ai_governance_presentation_aliases ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_governance_presentation_aliases_read ON public.ai_governance_presentation_aliases FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_governance_presentation_aliases_read ON public.ai_governance_presentation_aliases FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
 ALTER TABLE public.ai_governance_surfaces ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.ai_governance_thresholds ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_governance_thresholds_read ON public.ai_governance_thresholds FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_governance_thresholds_read ON public.ai_governance_thresholds FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
 ALTER TABLE public.ai_insight_actions ENABLE ROW LEVEL SECURITY;
 
@@ -1292,27 +1304,27 @@ ALTER TABLE public.ai_insights ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY ai_insights_executive_author_only ON public.ai_insights AS RESTRICTIVE FOR SELECT TO authenticated USING (((module IS DISTINCT FROM 'executive'::text) OR (generated_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
-CREATE POLICY ai_insights_feedback_update ON public.ai_insights FOR UPDATE TO authenticated USING (((module = 'prudential'::text) AND public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text))) WITH CHECK (((module = 'prudential'::text) AND public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text)));
+CREATE POLICY ai_insights_feedback_update ON public.ai_insights FOR UPDATE TO authenticated USING (((module = 'prudential'::text) AND ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission))) WITH CHECK (((module = 'prudential'::text) AND ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission)));
 
 CREATE POLICY ai_insights_feedback_update_supervisory ON public.ai_insights FOR UPDATE TO authenticated USING (public.can_view_advisory_ai(module, source_modules)) WITH CHECK (public.can_view_advisory_ai(module, source_modules));
 
-CREATE POLICY ai_insights_insert ON public.ai_insights FOR INSERT TO authenticated WITH CHECK (((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)) AND (review_status = 'pending'::text) AND (reviewer_id IS NULL) AND (reviewed_at IS NULL)));
+CREATE POLICY ai_insights_insert ON public.ai_insights FOR INSERT TO authenticated WITH CHECK (((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)) AND (review_status = 'pending'::text) AND (reviewer_id IS NULL) AND (reviewed_at IS NULL)));
 
-CREATE POLICY ai_insights_insert_prudential ON public.ai_insights FOR INSERT TO authenticated WITH CHECK (((module = 'prudential'::text) AND public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AND (review_status = 'pending'::text) AND (reviewer_id IS NULL) AND (reviewed_at IS NULL)));
+CREATE POLICY ai_insights_insert_prudential ON public.ai_insights FOR INSERT TO authenticated WITH CHECK (((module = 'prudential'::text) AND ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) AND (review_status = 'pending'::text) AND (reviewer_id IS NULL) AND (reviewed_at IS NULL)));
 
-CREATE POLICY ai_insights_read ON public.ai_insights FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'executive_oversight'::text, 'receive_ils'::text)));
+CREATE POLICY ai_insights_read ON public.ai_insights FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'executive_oversight'::text, 'receive_ils'::text) AS has_permission)));
 
-CREATE POLICY ai_insights_read_prudential ON public.ai_insights FOR SELECT TO authenticated USING (((module = 'prudential'::text) AND public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text)));
+CREATE POLICY ai_insights_read_prudential ON public.ai_insights FOR SELECT TO authenticated USING (((module = 'prudential'::text) AND ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission)));
 
 CREATE POLICY ai_insights_read_supervisory ON public.ai_insights FOR SELECT TO authenticated USING (public.can_view_advisory_ai(module, source_modules));
 
 ALTER TABLE public.ai_prohibited_actions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ai_prohibited_actions_read ON public.ai_prohibited_actions FOR SELECT TO authenticated USING (public.ai_gov_can_read(auth.uid()));
+CREATE POLICY ai_prohibited_actions_read ON public.ai_prohibited_actions FOR SELECT TO authenticated USING (( SELECT public.ai_gov_can_read(auth.uid()) AS ai_gov_can_read));
 
-CREATE POLICY aia_read ON public.ai_insight_actions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'executive_oversight'::text, 'receive_ils'::text)));
+CREATE POLICY aia_read ON public.ai_insight_actions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'executive_oversight'::text, 'receive_ils'::text) AS has_permission)));
 
-CREATE POLICY aip_read ON public.appeal_independence_policies FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text) OR public.is_super_admin(auth.uid())));
+CREATE POLICY aip_read ON public.appeal_independence_policies FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
 CREATE POLICY aml_assess_read ON public.aml_assessments FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'aml_supervision'::text, 'view'::text)));
 
@@ -1326,45 +1338,45 @@ ALTER TABLE public.api_keys ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.app_environment_config ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY appeal_events_insert ON public.license_appeal_events FOR INSERT TO authenticated WITH CHECK (public.can_read_license_appeal(auth.uid(), appeal_id));
+CREATE POLICY appeal_events_insert ON public.license_appeal_events FOR INSERT TO authenticated WITH CHECK (public.can_read_license_appeal(( SELECT auth.uid() AS uid), appeal_id));
 
-CREATE POLICY appeal_events_select ON public.license_appeal_events FOR SELECT TO authenticated USING (public.can_read_license_appeal(auth.uid(), appeal_id));
+CREATE POLICY appeal_events_select ON public.license_appeal_events FOR SELECT TO authenticated USING (public.can_read_license_appeal(( SELECT auth.uid() AS uid), appeal_id));
 
 ALTER TABLE public.appeal_independence_policies ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY appeal_panel_members_manage ON public.license_appeal_panel_members TO authenticated USING (public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text)) WITH CHECK (public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text));
+CREATE POLICY appeal_panel_members_manage ON public.license_appeal_panel_members TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text) AS has_permission)) WITH CHECK (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text) AS has_permission));
 
-CREATE POLICY appeal_panel_members_select ON public.license_appeal_panel_members FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text));
+CREATE POLICY appeal_panel_members_select ON public.license_appeal_panel_members FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.appeal_panel_scopes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY appeal_panel_scopes_manage ON public.appeal_panel_scopes TO authenticated USING (public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text)) WITH CHECK (public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text));
+CREATE POLICY appeal_panel_scopes_manage ON public.appeal_panel_scopes TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text) AS has_permission)) WITH CHECK (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text) AS has_permission));
 
-CREATE POLICY appeal_panel_snapshots_select ON public.license_appeal_panel_snapshots FOR SELECT TO authenticated USING (public.can_read_license_appeal(auth.uid(), appeal_id));
+CREATE POLICY appeal_panel_snapshots_select ON public.license_appeal_panel_snapshots FOR SELECT TO authenticated USING (public.can_read_license_appeal(( SELECT auth.uid() AS uid), appeal_id));
 
-CREATE POLICY appeal_panels_manage ON public.license_appeal_panels TO authenticated USING (public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text)) WITH CHECK (public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text));
+CREATE POLICY appeal_panels_manage ON public.license_appeal_panels TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text) AS has_permission)) WITH CHECK (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'manage_config'::text) AS has_permission));
 
-CREATE POLICY appeal_panels_select ON public.license_appeal_panels FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text));
+CREATE POLICY appeal_panels_select ON public.license_appeal_panels FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY appeals_insert ON public.license_appeals FOR INSERT TO authenticated WITH CHECK (((filed_by = auth.uid()) AND ((EXISTS ( SELECT 1
+CREATE POLICY appeals_insert ON public.license_appeals FOR INSERT TO authenticated WITH CHECK (((filed_by = ( SELECT auth.uid() AS uid)) AND ((EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = license_appeals.application_id) AND (a.applicant_id = auth.uid())))) OR public.has_permission(auth.uid(), 'license_appeals'::text, 'create'::text))));
+  WHERE ((a.id = license_appeals.application_id) AND (a.applicant_id = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'create'::text) AS has_permission))));
 
-CREATE POLICY appeals_select ON public.license_appeals FOR SELECT TO authenticated USING (((filed_by = auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY appeals_select ON public.license_appeals FOR SELECT TO authenticated USING (((filed_by = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = license_appeals.application_id) AND (a.applicant_id = auth.uid())))) OR public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text)));
+  WHERE ((a.id = license_appeals.application_id) AND (a.applicant_id = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY appeals_select_panel_member ON public.license_appeals FOR SELECT TO authenticated USING (public.is_appeal_panel_member(auth.uid(), id));
+CREATE POLICY appeals_select_panel_member ON public.license_appeals FOR SELECT TO authenticated USING (public.is_appeal_panel_member(( SELECT auth.uid() AS uid), id));
 
-CREATE POLICY appeals_update_internal ON public.license_appeals FOR UPDATE TO authenticated USING (public.has_permission(auth.uid(), 'license_appeals'::text, 'edit'::text)) WITH CHECK (public.has_permission(auth.uid(), 'license_appeals'::text, 'edit'::text));
+CREATE POLICY appeals_update_internal ON public.license_appeals FOR UPDATE TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'edit'::text) AS has_permission)) WITH CHECK (( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'edit'::text) AS has_permission));
 
-CREATE POLICY appeals_update_owner_withdraw ON public.license_appeals FOR UPDATE TO authenticated USING (((filed_by = auth.uid()) AND (status = ANY (ARRAY['submitted'::text, 'under_review'::text])))) WITH CHECK (((filed_by = auth.uid()) AND (status = ANY (ARRAY['submitted'::text, 'withdrawn'::text, 'under_review'::text]))));
+CREATE POLICY appeals_update_owner_withdraw ON public.license_appeals FOR UPDATE TO authenticated USING (((filed_by = ( SELECT auth.uid() AS uid)) AND (status = ANY (ARRAY['submitted'::text, 'under_review'::text])))) WITH CHECK (((filed_by = ( SELECT auth.uid() AS uid)) AND (status = ANY (ARRAY['submitted'::text, 'withdrawn'::text, 'under_review'::text]))));
 
-CREATE POLICY "application requirement migration status readable" ON public.application_requirement_migration_status FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'regulatory_data_model'::text, 'view'::text)));
+CREATE POLICY "application requirement migration status readable" ON public.application_requirement_migration_status FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'regulatory_data_model'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "application requirements readable" ON public.application_form_requirements FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "application requirements readable" ON public.application_form_requirements FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = application_form_requirements.application_id) AND ((a.applicant_id = auth.uid()) OR public.wb_entity_member(a.entity_id)))))));
+  WHERE ((a.id = application_form_requirements.application_id) AND ((a.applicant_id = ( SELECT auth.uid() AS uid)) OR public.wb_entity_member(a.entity_id)))))));
 
 ALTER TABLE public.application_acknowledgements ENABLE ROW LEVEL SECURITY;
 
@@ -1372,13 +1384,13 @@ ALTER TABLE public.application_ai_assessments ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY application_ai_assessments_decide ON public.application_ai_assessments FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin) OR ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'application_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'application_management'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin) OR ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'application_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'application_management'::text, 'workflow_action'::text) AS has_permission)));
 
-CREATE POLICY application_ai_assessments_read ON public.application_ai_assessments FOR SELECT TO authenticated USING ((public.can_read_application(auth.uid(), application_id) AND (NOT public.has_external_role(auth.uid()))));
+CREATE POLICY application_ai_assessments_read ON public.application_ai_assessments FOR SELECT TO authenticated USING (((application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest)) AND (NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))));
 
 ALTER TABLE public.application_form_requirements ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.application_form_versions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY application_form_versions_read ON public.application_form_versions FOR SELECT TO authenticated USING (public.can_read_application(auth.uid(), application_id));
+CREATE POLICY application_form_versions_read ON public.application_form_versions FOR SELECT TO authenticated USING ((application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest)));
 
 ALTER TABLE public.application_fp_links ENABLE ROW LEVEL SECURITY;
 
@@ -1390,72 +1402,72 @@ ALTER TABLE public.application_requirement_migration_status ENABLE ROW LEVEL SEC
 
 ALTER TABLE public.application_rfi_auto_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY application_rfi_auto_rules_read ON public.application_rfi_auto_rules FOR SELECT TO authenticated USING ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY application_rfi_auto_rules_read ON public.application_rfi_auto_rules FOR SELECT TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY application_rfi_auto_rules_write ON public.application_rfi_auto_rules TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'manage_config'::text)));
+CREATE POLICY application_rfi_auto_rules_write ON public.application_rfi_auto_rules TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.application_rfi_items ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY application_rfi_items_read ON public.application_rfi_items FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.application_rfis r
-  WHERE ((r.id = application_rfi_items.rfi_id) AND public.can_read_application(auth.uid(), r.application_id)))));
+  WHERE ((r.id = application_rfi_items.rfi_id) AND (r.application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest))))));
 
-CREATE POLICY application_rfi_items_write ON public.application_rfi_items TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text)));
+CREATE POLICY application_rfi_items_write ON public.application_rfi_items TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.application_rfi_responses ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY application_rfi_responses_read ON public.application_rfi_responses FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM (public.application_rfi_items it
      JOIN public.application_rfis r ON ((r.id = it.rfi_id)))
-  WHERE ((it.id = application_rfi_responses.rfi_item_id) AND public.can_read_application(auth.uid(), r.application_id)))));
+  WHERE ((it.id = application_rfi_responses.rfi_item_id) AND (r.application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest))))));
 
-CREATE POLICY application_rfi_responses_write ON public.application_rfi_responses TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text))) WITH CHECK (((submitted_by = auth.uid()) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text))));
+CREATE POLICY application_rfi_responses_write ON public.application_rfi_responses TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK (((submitted_by = ( SELECT auth.uid() AS uid)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) AS has_permission))));
 
 ALTER TABLE public.application_rfis ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY application_rfis_read ON public.application_rfis FOR SELECT TO authenticated USING (public.can_read_application(auth.uid(), application_id));
+CREATE POLICY application_rfis_read ON public.application_rfis FOR SELECT TO authenticated USING ((application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest)));
 
-CREATE POLICY application_rfis_write ON public.application_rfis TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text)));
+CREATE POLICY application_rfis_write ON public.application_rfis TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.application_workflow_vocabulary ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.applications ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY applications_delete ON public.applications FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'delete'::text)));
+CREATE POLICY applications_delete ON public.applications FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY applications_insert ON public.applications FOR INSERT TO authenticated WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'create'::text) OR ((applicant_id = auth.uid()) AND ((NOT public.has_external_role(auth.uid())) OR public.has_role(auth.uid(), 'applicant'::public.app_role) OR public.has_role(auth.uid(), 'pre_licensee'::public.app_role) OR public.has_role(auth.uid(), 'licensee_primary'::public.app_role) OR public.has_role(auth.uid(), 'licensee_secondary'::public.app_role)))));
+CREATE POLICY applications_insert ON public.applications FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'create'::text) AS has_permission) OR ((applicant_id = ( SELECT auth.uid() AS uid)) AND ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR ( SELECT public.has_role(auth.uid(), 'applicant'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'pre_licensee'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensee_primary'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensee_secondary'::public.app_role) AS has_role)))));
 
-CREATE POLICY applications_read ON public.applications FOR SELECT TO authenticated USING ((( SELECT public.application_read_all(( SELECT auth.uid() AS uid)) AS application_read_all) OR ((regulator_id)::text = ANY (( SELECT public.application_read_keys(( SELECT auth.uid() AS uid)) AS application_read_keys)::text[])) OR ((((regulator_id)::text || ':'::text) || lower((data ->> 'sector_id'::text))) = ANY (( SELECT public.application_read_keys(( SELECT auth.uid() AS uid)) AS application_read_keys)::text[])) OR (((regulator_id IS NULL) OR (applicant_id = ( SELECT auth.uid() AS uid)) OR (COALESCE((data ->> 'sector_id'::text), ''::text) !~ '^[0-9a-fA-F-]{36}$'::text) OR (( SELECT public.application_read_keys(( SELECT auth.uid() AS uid)) AS application_read_keys) IS NULL)) AND public.can_read_application(( SELECT auth.uid() AS uid), id))));
+CREATE POLICY applications_read ON public.applications FOR SELECT TO authenticated USING ((( SELECT public.application_read_all(( SELECT auth.uid() AS uid)) AS application_read_all) OR ((regulator_id)::text = ANY (( SELECT public.application_read_keys(( SELECT auth.uid() AS uid)) AS application_read_keys)::text[])) OR ((((regulator_id)::text || ':'::text) || lower((data ->> 'sector_id'::text))) = ANY (( SELECT public.application_read_keys(( SELECT auth.uid() AS uid)) AS application_read_keys)::text[])) OR (id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest))));
 
-CREATE POLICY applications_update ON public.applications FOR UPDATE TO authenticated USING (public.can_mutate_application(auth.uid(), id)) WITH CHECK (public.can_mutate_application(auth.uid(), id));
+CREATE POLICY applications_update ON public.applications FOR UPDATE TO authenticated USING (public.can_mutate_application(( SELECT auth.uid() AS uid), id)) WITH CHECK (public.can_mutate_application(( SELECT auth.uid() AS uid), id));
 
-CREATE POLICY "appointments readable" ON public.entity_appointments FOR SELECT TO authenticated USING (((public.sec_is_internal_user(auth.uid()) AND (public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text))) OR public.wb_entity_member(entity_id)));
+CREATE POLICY "appointments readable" ON public.entity_appointments FOR SELECT TO authenticated USING (((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND (( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) AS has_permission))) OR public.wb_entity_member(entity_id)));
 
-CREATE POLICY approval_action_notif_read ON public.approval_action_notifications FOR SELECT TO authenticated USING (public.can_read_approval_config(auth.uid()));
+CREATE POLICY approval_action_notif_read ON public.approval_action_notifications FOR SELECT TO authenticated USING (( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config));
 
-CREATE POLICY approval_action_notif_write ON public.approval_action_notifications TO authenticated USING (public.can_mutate_approval_config(auth.uid())) WITH CHECK (public.can_mutate_approval_config(auth.uid()));
+CREATE POLICY approval_action_notif_write ON public.approval_action_notifications TO authenticated USING (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)) WITH CHECK (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config));
 
 ALTER TABLE public.approval_action_notifications ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.approval_actions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY approval_actions_delete ON public.approval_actions FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY approval_actions_delete ON public.approval_actions FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY approval_actions_insert ON public.approval_actions FOR INSERT TO authenticated WITH CHECK (((auth.uid() = actor_id) AND public.can_act_on_approval(auth.uid())));
+CREATE POLICY approval_actions_insert ON public.approval_actions FOR INSERT TO authenticated WITH CHECK (((( SELECT auth.uid() AS uid) = actor_id) AND ( SELECT public.can_act_on_approval(auth.uid()) AS can_act_on_approval)));
 
-CREATE POLICY approval_actions_read ON public.approval_actions FOR SELECT TO authenticated USING (((auth.uid() = actor_id) OR public.can_read_approval_config(auth.uid()) OR public.can_act_on_approval(auth.uid())));
+CREATE POLICY approval_actions_read ON public.approval_actions FOR SELECT TO authenticated USING (((( SELECT auth.uid() AS uid) = actor_id) OR ( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config) OR ( SELECT public.can_act_on_approval(auth.uid()) AS can_act_on_approval)));
 
-CREATE POLICY approval_actions_update ON public.approval_actions FOR UPDATE TO authenticated USING (public.can_mutate_approval_config(auth.uid())) WITH CHECK (public.can_mutate_approval_config(auth.uid()));
+CREATE POLICY approval_actions_update ON public.approval_actions FOR UPDATE TO authenticated USING (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)) WITH CHECK (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config));
 
 ALTER TABLE public.approval_step_actions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY approval_step_actions_read ON public.approval_step_actions FOR SELECT TO authenticated USING (public.can_read_approval_config(auth.uid()));
+CREATE POLICY approval_step_actions_read ON public.approval_step_actions FOR SELECT TO authenticated USING (( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config));
 
-CREATE POLICY approval_step_actions_write ON public.approval_step_actions TO authenticated USING (public.can_mutate_approval_config(auth.uid())) WITH CHECK (public.can_mutate_approval_config(auth.uid()));
+CREATE POLICY approval_step_actions_write ON public.approval_step_actions TO authenticated USING (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)) WITH CHECK (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config));
 
-CREATE POLICY approval_step_entry_notif_read ON public.approval_step_entry_notifications FOR SELECT TO authenticated USING (public.can_read_approval_config(auth.uid()));
+CREATE POLICY approval_step_entry_notif_read ON public.approval_step_entry_notifications FOR SELECT TO authenticated USING (( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config));
 
-CREATE POLICY approval_step_entry_notif_write ON public.approval_step_entry_notifications TO authenticated USING (public.can_mutate_approval_config(auth.uid())) WITH CHECK (public.can_mutate_approval_config(auth.uid()));
+CREATE POLICY approval_step_entry_notif_write ON public.approval_step_entry_notifications TO authenticated USING (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)) WITH CHECK (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config));
 
 ALTER TABLE public.approval_step_entry_notifications ENABLE ROW LEVEL SECURITY;
 
@@ -1479,6 +1491,8 @@ ALTER TABLE public.audit_export_jobs ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
+ALTER TABLE public.auth_app_sessions ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE public.auth_login_lockouts ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.auth_second_factor_sessions ENABLE ROW LEVEL SECURITY;
@@ -1497,9 +1511,9 @@ ALTER TABLE public.business_calendar_process_assignments ENABLE ROW LEVEL SECURI
 
 ALTER TABLE public.business_calendar_profiles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ca_staff_read ON public.complaint_allegations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY ca_staff_read ON public.complaint_allegations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
-CREATE POLICY cah_staff_read ON public.complaint_allegation_history FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY cah_staff_read ON public.complaint_allegation_history FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
 ALTER TABLE public.captcha_configurations ENABLE ROW LEVEL SECURITY;
 
@@ -1743,13 +1757,13 @@ CREATE POLICY case_regulator_boundary ON public.conduct_signals AS RESTRICTIVE T
 
 CREATE POLICY case_regulator_boundary ON public.conduct_supervision_annotations AS RESTRICTIVE TO authenticated USING ((( SELECT public.case_scope_open(auth.uid()) AS case_scope_open) OR (licensee_id IS NULL) OR (licensee_id = ANY (( SELECT public.module_entity_ids(auth.uid(), ARRAY['market_conduct'::text, 'market_conduct_investigation'::text, 'conduct_alerts'::text, 'conduct_investigations'::text]) AS module_entity_ids)::uuid[]))));
 
-CREATE POLICY case_regulator_boundary ON public.enforcement_actions AS RESTRICTIVE TO authenticated USING ((( SELECT public.case_scope_open(auth.uid()) AS case_scope_open) OR (entity_id IS NULL) OR (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), ARRAY['enforcement_management'::text]) AS module_entity_ids)::uuid[])) OR (((auth.uid() = referred_by) OR (auth.uid() = opened_by)) OR (auth.uid() = assigned_to))));
+CREATE POLICY case_regulator_boundary ON public.enforcement_actions AS RESTRICTIVE TO authenticated USING ((( SELECT public.case_scope_open(auth.uid()) AS case_scope_open) OR (entity_id IS NULL) OR (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), ARRAY['enforcement_management'::text]) AS module_entity_ids)::uuid[])) OR ((( SELECT auth.uid() AS uid) = referred_by) OR (( SELECT auth.uid() AS uid) = opened_by) OR (( SELECT auth.uid() AS uid) = assigned_to))));
 
 CREATE POLICY case_regulator_boundary ON public.entity_risk_state AS RESTRICTIVE TO authenticated USING ((( SELECT public.case_scope_open(auth.uid()) AS case_scope_open) OR (upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['AML_CFT'::text, 'AML'::text])) OR (entity_id IS NULL) OR ((upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['CONDUCT'::text, 'MARKET_CONDUCT'::text])) AND (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), ARRAY['market_conduct'::text, 'market_conduct_investigation'::text, 'conduct_alerts'::text, 'conduct_investigations'::text]) AS module_entity_ids)::uuid[]))) OR ((NOT (upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['CONDUCT'::text, 'MARKET_CONDUCT'::text]))) AND (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), ARRAY['prudential_supervision'::text, 'inspection_management'::text]) AS module_entity_ids)::uuid[])))));
 
 CREATE POLICY case_regulator_boundary ON public.entity_risk_state_movement AS RESTRICTIVE TO authenticated USING ((( SELECT public.case_scope_open(auth.uid()) AS case_scope_open) OR (upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['AML_CFT'::text, 'AML'::text])) OR (entity_id IS NULL) OR ((upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['CONDUCT'::text, 'MARKET_CONDUCT'::text])) AND (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), ARRAY['market_conduct'::text, 'market_conduct_investigation'::text, 'conduct_alerts'::text, 'conduct_investigations'::text]) AS module_entity_ids)::uuid[]))) OR ((NOT (upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['CONDUCT'::text, 'MARKET_CONDUCT'::text]))) AND (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), ARRAY['prudential_supervision'::text, 'inspection_management'::text]) AS module_entity_ids)::uuid[])))));
 
-CREATE POLICY case_regulator_boundary ON public.examinations AS RESTRICTIVE TO authenticated USING ((( SELECT public.case_scope_open(auth.uid()) AS case_scope_open) OR (upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['AML_CFT'::text, 'AML'::text])) OR (entity_id IS NULL) OR ((upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['CONDUCT'::text, 'MARKET_CONDUCT'::text])) AND (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), public.supervision_modules('CONDUCT'::text)) AS module_entity_ids)::uuid[]))) OR ((upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) <> ALL (ARRAY['CONDUCT'::text, 'MARKET_CONDUCT'::text])) AND (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), public.supervision_modules('PRUDENTIAL'::text)) AS module_entity_ids)::uuid[])))));
+CREATE POLICY case_regulator_boundary ON public.examinations AS RESTRICTIVE TO authenticated USING ((( SELECT public.case_scope_open(auth.uid()) AS case_scope_open) OR (upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['AML_CFT'::text, 'AML'::text])) OR (entity_id IS NULL) OR ((upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) = ANY (ARRAY['CONDUCT'::text, 'MARKET_CONDUCT'::text])) AND (entity_id = ANY (( SELECT public.module_entity_ids(( SELECT auth.uid() AS uid), ( SELECT public.supervision_modules('CONDUCT'::text) AS supervision_modules)) AS module_entity_ids)::uuid[]))) OR ((upper(COALESCE(domain_code, 'PRUDENTIAL'::text)) <> ALL (ARRAY['CONDUCT'::text, 'MARKET_CONDUCT'::text])) AND (entity_id = ANY (( SELECT public.module_entity_ids(( SELECT auth.uid() AS uid), ( SELECT public.supervision_modules('PRUDENTIAL'::text) AS supervision_modules)) AS module_entity_ids)::uuid[])))));
 
 CREATE POLICY case_regulator_boundary ON public.inspections AS RESTRICTIVE TO authenticated USING ((( SELECT public.case_scope_open(auth.uid()) AS case_scope_open) OR (entity_id IS NULL) OR (entity_id = ANY (( SELECT public.module_entity_ids(auth.uid(), ARRAY['inspection_management'::text]) AS module_entity_ids)::uuid[]))));
 
@@ -1837,49 +1851,49 @@ CREATE POLICY cbt_read ON public.classification_business_types FOR SELECT USING 
 
 CREATE POLICY ccp_own_read ON public.complaint_contact_preferences FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.complaints c
-  WHERE ((c.id = complaint_contact_preferences.complaint_id) AND (c.complainant_id = auth.uid())))));
+  WHERE ((c.id = complaint_contact_preferences.complaint_id) AND (c.complainant_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY ccp_staff_all ON public.complaint_contact_preferences TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'edit'::text)));
+CREATE POLICY ccp_staff_all ON public.complaint_contact_preferences TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'edit'::text) AS has_complaint_perm)));
 
-CREATE POLICY ccr_read ON public.complaint_closure_reviews FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY ccr_read ON public.complaint_closure_reviews FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY ce_read ON public.conduct_evidence FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'view'::text) OR public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'manage_evidence_repository'::text)));
+CREATE POLICY ce_read ON public.conduct_evidence FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'manage_evidence_repository'::text) AS has_permission)));
 
-CREATE POLICY ce_write ON public.conduct_evidence USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'manage_evidence_repository'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'manage_evidence_repository'::text)));
+CREATE POLICY ce_write ON public.conduct_evidence TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'manage_evidence_repository'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'manage_evidence_repository'::text) AS has_permission)));
 
-CREATE POLICY cea_staff_read ON public.complaint_evidence_allegations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY cea_staff_read ON public.complaint_evidence_allegations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
-CREATE POLICY ceal_ins ON public.conduct_evidence_access_log FOR INSERT TO authenticated WITH CHECK ((actor_id = auth.uid()));
+CREATE POLICY ceal_ins ON public.conduct_evidence_access_log FOR INSERT TO authenticated WITH CHECK ((actor_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY ceal_read ON public.conduct_evidence_access_log FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY ceal_read ON public.conduct_evidence_access_log FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "change items readable" ON public.entity_change_items FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.entity_change_sets cs
-  WHERE ((cs.id = entity_change_items.change_set_id) AND ((public.sec_is_internal_user(auth.uid()) AND public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text)) OR public.wb_entity_member(cs.entity_id))))));
+  WHERE ((cs.id = entity_change_items.change_set_id) AND ((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND ( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission)) OR public.wb_entity_member(cs.entity_id))))));
 
-CREATE POLICY "change sets readable" ON public.entity_change_sets FOR SELECT TO authenticated USING (((public.sec_is_internal_user(auth.uid()) AND public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text)) OR public.wb_entity_member(entity_id)));
+CREATE POLICY "change sets readable" ON public.entity_change_sets FOR SELECT TO authenticated USING (((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND ( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission)) OR public.wb_entity_member(entity_id)));
 
-CREATE POLICY ci_read ON public.conduct_investigations FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'conduct_investigations'::text, 'view'::text, id, licensee_id, ( SELECT l.sector_id
+CREATE POLICY ci_read ON public.conduct_investigations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_scoped_permission(auth.uid(), 'conduct_investigations'::text, 'view'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'conduct_investigations'::text, 'view'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'conduct_investigations'::text, 'view'::text, id, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid) OR public.has_scoped_permission(auth.uid(), 'market_conduct_investigation'::text, 'view'::text, id, licensee_id, ( SELECT l.sector_id
+  WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid))) OR (( SELECT public.has_scoped_permission(auth.uid(), 'market_conduct_investigation'::text, 'view'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'view'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'market_conduct_investigation'::text, 'view'::text, id, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
-  WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid) OR public.has_scoped_permission(auth.uid(), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text, id, licensee_id, ( SELECT l.sector_id
+  WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid))) OR (( SELECT public.has_scoped_permission(auth.uid(), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text, id, licensee_id, ( SELECT l.sector_id
+   FROM public.licensees l
+  WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid)))));
+
+CREATE POLICY ci_write ON public.conduct_investigations TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_scoped_permission(auth.uid(), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid) AS has_scoped_permission) OR (( SELECT public.has_permission(auth.uid(), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text) AS has_permission) AND public.has_scoped_permission(( SELECT auth.uid() AS uid), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text, id, licensee_id, ( SELECT l.sector_id
+   FROM public.licensees l
+  WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid))))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR public.has_scoped_permission(( SELECT auth.uid() AS uid), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text, id, licensee_id, ( SELECT l.sector_id
    FROM public.licensees l
   WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid)));
 
-CREATE POLICY ci_write ON public.conduct_investigations USING ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text, id, licensee_id, ( SELECT l.sector_id
-   FROM public.licensees l
-  WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_scoped_permission(auth.uid(), 'market_conduct_investigation'::text, 'access_investigation_workspace'::text, id, licensee_id, ( SELECT l.sector_id
-   FROM public.licensees l
-  WHERE (l.id = conduct_investigations.licensee_id)), NULL::uuid)));
-
-CREATE POLICY cib_read ON public.complaint_import_batches FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY cib_read ON public.complaint_import_batches FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
 CREATE POLICY cid_own_read ON public.complaint_intake_details FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.complaints c
-  WHERE ((c.id = complaint_intake_details.complaint_id) AND (c.complainant_id = auth.uid())))));
+  WHERE ((c.id = complaint_intake_details.complaint_id) AND (c.complainant_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY cid_staff_all ON public.complaint_intake_details TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'edit'::text)));
+CREATE POLICY cid_staff_all ON public.complaint_intake_details TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'edit'::text) AS has_complaint_perm)));
 
 CREATE POLICY cintv_read ON public.conduct_interviews FOR SELECT TO authenticated USING (public.can_view_conduct_investigation(investigation_id));
 
@@ -1905,48 +1919,48 @@ CREATE POLICY cintvp_write ON public.conduct_interview_participants TO authentic
    FROM public.conduct_interviews i
   WHERE ((i.id = conduct_interview_participants.interview_id) AND public.can_manage_conduct_investigation(i.investigation_id)))));
 
-CREATE POLICY cip_staff_read ON public.complaint_investigation_plans FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY cip_staff_read ON public.complaint_investigation_plans FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
 CREATE POLICY "cir entity read published" ON public.conduct_intelligence_reports FOR SELECT TO authenticated USING (((status = 'published'::text) AND (EXISTS ( SELECT 1
    FROM public.conduct_intelligence_report_recipients r
   WHERE ((r.report_id = conduct_intelligence_reports.id) AND public.can_current_user_access_licensee(r.licensee_id))))));
 
-CREATE POLICY "cir internal read" ON public.conduct_intelligence_reports FOR SELECT TO authenticated USING (public.can_view_conduct_intelligence());
+CREATE POLICY "cir internal read" ON public.conduct_intelligence_reports FOR SELECT TO authenticated USING (( SELECT public.can_view_conduct_intelligence() AS can_view_conduct_intelligence));
 
-CREATE POLICY "cir write" ON public.conduct_intelligence_reports TO authenticated USING (public.can_manage_conduct_intelligence()) WITH CHECK (public.can_manage_conduct_intelligence());
+CREATE POLICY "cir write" ON public.conduct_intelligence_reports TO authenticated USING (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence)) WITH CHECK (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence));
 
-CREATE POLICY cir_read ON public.complaint_import_rows FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY cir_read ON public.complaint_import_rows FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
 CREATE POLICY "cirr entity read" ON public.conduct_intelligence_report_recipients FOR SELECT TO authenticated USING (public.can_current_user_access_licensee(licensee_id));
 
-CREATE POLICY "cirr internal read" ON public.conduct_intelligence_report_recipients FOR SELECT TO authenticated USING (public.can_view_conduct_intelligence());
+CREATE POLICY "cirr internal read" ON public.conduct_intelligence_report_recipients FOR SELECT TO authenticated USING (( SELECT public.can_view_conduct_intelligence() AS can_view_conduct_intelligence));
 
-CREATE POLICY "cirr write" ON public.conduct_intelligence_report_recipients TO authenticated USING (public.can_manage_conduct_intelligence()) WITH CHECK (public.can_manage_conduct_intelligence());
+CREATE POLICY "cirr write" ON public.conduct_intelligence_report_recipients TO authenticated USING (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence)) WITH CHECK (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence));
 
 CREATE POLICY "cirv entity read published" ON public.conduct_intelligence_report_versions FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM (public.conduct_intelligence_reports rep
      JOIN public.conduct_intelligence_report_recipients r ON ((r.report_id = rep.id)))
   WHERE ((rep.id = conduct_intelligence_report_versions.report_id) AND (rep.status = 'published'::text) AND (rep.current_version = conduct_intelligence_report_versions.version) AND public.can_current_user_access_licensee(r.licensee_id)))));
 
-CREATE POLICY "cirv internal read" ON public.conduct_intelligence_report_versions FOR SELECT TO authenticated USING (public.can_view_conduct_intelligence());
+CREATE POLICY "cirv internal read" ON public.conduct_intelligence_report_versions FOR SELECT TO authenticated USING (( SELECT public.can_view_conduct_intelligence() AS can_view_conduct_intelligence));
 
-CREATE POLICY "cirv write" ON public.conduct_intelligence_report_versions TO authenticated USING (public.can_manage_conduct_intelligence()) WITH CHECK (public.can_manage_conduct_intelligence());
+CREATE POLICY "cirv write" ON public.conduct_intelligence_report_versions TO authenticated USING (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence)) WITH CHECK (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence));
 
-CREATE POLICY "cit read" ON public.conduct_intelligence_templates FOR SELECT TO authenticated USING ((public.can_view_conduct_intelligence() OR is_active));
+CREATE POLICY "cit read" ON public.conduct_intelligence_templates FOR SELECT TO authenticated USING ((( SELECT public.can_view_conduct_intelligence() AS can_view_conduct_intelligence) OR is_active));
 
-CREATE POLICY "cit write" ON public.conduct_intelligence_templates TO authenticated USING (public.can_manage_conduct_intelligence()) WITH CHECK (public.can_manage_conduct_intelligence());
+CREATE POLICY "cit write" ON public.conduct_intelligence_templates TO authenticated USING (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence)) WITH CHECK (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence));
 
-CREATE POLICY cja_staff_all ON public.complaint_jurisdiction_assessments TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'edit'::text)));
+CREATE POLICY cja_staff_all ON public.complaint_jurisdiction_assessments TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'edit'::text) AS has_complaint_perm)));
 
-CREATE POLICY cjf_read ON public.complaint_jurisdiction_factors FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY cjf_read ON public.complaint_jurisdiction_factors FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY cjfc_read ON public.complaint_jurisdiction_factor_catalogue FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY cjfc_read ON public.complaint_jurisdiction_factor_catalogue FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY cjir_read ON public.complaint_jurisdiction_info_requests FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY cjir_read ON public.complaint_jurisdiction_info_requests FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY cjrs_read ON public.complaint_jurisdiction_rule_sets FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY cjrs_read ON public.complaint_jurisdiction_rule_sets FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY cjrsf_read ON public.complaint_jurisdiction_rule_set_factors FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY cjrsf_read ON public.complaint_jurisdiction_rule_set_factors FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
 ALTER TABLE public.classification_aliases ENABLE ROW LEVEL SECURITY;
 
@@ -1958,15 +1972,15 @@ ALTER TABLE public.classification_change_log ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.classification_schemes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY classification_schemes_read ON public.classification_schemes FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY classification_schemes_read ON public.classification_schemes FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.classification_values ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY classification_values_read ON public.classification_values FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY classification_values_read ON public.classification_values FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
-CREATE POLICY cmrr_read ON public.conduct_monitoring_rule_runs FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY cmrr_read ON public.conduct_monitoring_rule_runs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY cmrr_write ON public.conduct_monitoring_rule_runs USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text)));
+CREATE POLICY cmrr_write ON public.conduct_monitoring_rule_runs TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'run_conduct_analytics'::text) AS has_permission)));
 
 ALTER TABLE public.common_sector_families ENABLE ROW LEVEL SECURITY;
 
@@ -2104,7 +2118,7 @@ ALTER TABLE public.complaint_referrals ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY complaint_referrals_follow_complaint_scope ON public.complaint_referrals AS RESTRICTIVE TO authenticated USING (public.complaint_child_row_allowed(complaint_id)) WITH CHECK (public.complaint_child_row_allowed(complaint_id));
 
-CREATE POLICY complaint_referrals_read ON public.complaint_referrals FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY complaint_referrals_read ON public.complaint_referrals FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
 ALTER TABLE public.complaint_representation_allegations ENABLE ROW LEVEL SECURITY;
 
@@ -2158,7 +2172,11 @@ CREATE POLICY complaint_vulnerability_assessments_follow_complaint_scope ON publ
 
 ALTER TABLE public.complaints ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY complaints_select_portfolio_narrowing ON public.complaints AS RESTRICTIVE FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (complainant_id = auth.uid()) OR ((internal_created_by IS NOT NULL) AND (internal_created_by = auth.uid())) OR (NOT public.is_internal_staff(auth.uid())) OR public.complaint_read_within_portfolio(auth.uid(), regulator_id, licensee_id)));
+CREATE POLICY complaints_select_portfolio_narrowing ON public.complaints AS RESTRICTIVE FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (complainant_id = ( SELECT auth.uid() AS uid)) OR ((internal_created_by IS NOT NULL) AND (internal_created_by = ( SELECT auth.uid() AS uid))) OR (NOT ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)) OR
+CASE
+    WHEN ( SELECT (public.complaint_home_regulators(( SELECT auth.uid() AS uid)) IS NULL)) THEN public.complaint_read_within_portfolio(( SELECT auth.uid() AS uid), regulator_id, licensee_id)
+    ELSE (( SELECT (cardinality(public.complaint_home_regulators(( SELECT auth.uid() AS uid))) > 0)) AND ((regulator_id IS NULL) OR (regulator_id = ANY (( SELECT public.complaint_home_regulators(( SELECT auth.uid() AS uid)) AS complaint_home_regulators)::uuid[]))))
+END));
 
 ALTER TABLE public.compliance_audit_logs ENABLE ROW LEVEL SECURITY;
 
@@ -2166,13 +2184,13 @@ CREATE POLICY compliance_audit_logs_read ON public.compliance_audit_logs FOR SEL
 
 ALTER TABLE public.compliance_returns ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY compliance_returns_delete ON public.compliance_returns FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'compliance_management'::text, 'delete'::text)));
+CREATE POLICY compliance_returns_delete ON public.compliance_returns FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'compliance_management'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY compliance_returns_insert ON public.compliance_returns FOR INSERT TO authenticated WITH CHECK (((submitter_id = auth.uid()) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'compliance_management'::text, 'create'::text) OR ((on_behalf_of_licensee_id IS NOT NULL) AND (on_behalf_of_licensee_id IN ( SELECT public.ppoc_mapped_licensee_ids(auth.uid()) AS ppoc_mapped_licensee_ids)) AND ((license_id IS NULL) OR (license_id IN ( SELECT public.ppoc_accessible_license_ids(auth.uid()) AS ppoc_accessible_license_ids)))) OR (public.has_external_role(auth.uid()) AND public.external_can_access_compliance_return_values(auth.uid(), license_id, on_behalf_of_licensee_id, submitter_id, 'can_submit_returns'::text)))));
+CREATE POLICY compliance_returns_insert ON public.compliance_returns FOR INSERT TO authenticated WITH CHECK (((submitter_id = ( SELECT auth.uid() AS uid)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'compliance_management'::text, 'create'::text) AS has_permission) OR ((on_behalf_of_licensee_id IS NOT NULL) AND (on_behalf_of_licensee_id IN ( SELECT public.ppoc_mapped_licensee_ids(( SELECT auth.uid() AS uid)) AS ppoc_mapped_licensee_ids)) AND ((license_id IS NULL) OR (license_id IN ( SELECT public.ppoc_accessible_license_ids(( SELECT auth.uid() AS uid)) AS ppoc_accessible_license_ids)))) OR (( SELECT public.has_external_role(auth.uid()) AS has_external_role) AND public.external_can_access_compliance_return_values(( SELECT auth.uid() AS uid), license_id, on_behalf_of_licensee_id, submitter_id, 'can_submit_returns'::text)))));
 
-CREATE POLICY compliance_returns_read ON public.compliance_returns FOR SELECT TO authenticated USING (public.can_read_compliance_return(auth.uid(), id));
+CREATE POLICY compliance_returns_read ON public.compliance_returns FOR SELECT TO authenticated USING (public.can_read_compliance_return(( SELECT auth.uid() AS uid), id));
 
-CREATE POLICY compliance_returns_update ON public.compliance_returns FOR UPDATE TO authenticated USING (public.can_mutate_compliance_return(auth.uid(), id)) WITH CHECK ((public.can_mutate_compliance_return(auth.uid(), id) AND ((NOT public.has_external_role(auth.uid())) OR public.external_can_access_compliance_return_values(auth.uid(), license_id, on_behalf_of_licensee_id, submitter_id, 'can_submit_returns'::text))));
+CREATE POLICY compliance_returns_update ON public.compliance_returns FOR UPDATE TO authenticated USING (public.can_mutate_compliance_return(( SELECT auth.uid() AS uid), id)) WITH CHECK ((public.can_mutate_compliance_return(( SELECT auth.uid() AS uid), id) AND ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_compliance_return_values(( SELECT auth.uid() AS uid), license_id, on_behalf_of_licensee_id, submitter_id, 'can_submit_returns'::text))));
 
 CREATE POLICY "component type catalogue readable by authenticated staff" ON public.supervisory_policy_component_type FOR SELECT TO authenticated USING (( SELECT (public.is_super_admin(( SELECT auth.uid() AS uid)) OR public.has_any_permission(( SELECT auth.uid() AS uid), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'market_conduct.run_conduct_analytics'::text, 'aml_supervision.view'::text]))));
 
@@ -2228,25 +2246,25 @@ CREATE POLICY conduct_attention_reassessments_read ON public.supervisory_attenti
    FROM public.supervisory_attention a
   WHERE (a.id = supervisory_attention_reassessment.attention_id))));
 
-CREATE POLICY conduct_cfg_read ON public.conduct_alert_thresholds FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY conduct_cfg_read ON public.conduct_alert_thresholds FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_read ON public.conduct_channels FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'create'::text)));
+CREATE POLICY conduct_cfg_read ON public.conduct_channels FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_read ON public.conduct_products FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'create'::text)));
+CREATE POLICY conduct_cfg_read ON public.conduct_products FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_read ON public.conduct_risk_categories FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'create'::text)));
+CREATE POLICY conduct_cfg_read ON public.conduct_risk_categories FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_complaints'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_read ON public.conduct_triage_rules FOR SELECT USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY conduct_cfg_read ON public.conduct_triage_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_write ON public.conduct_alert_thresholds USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text)));
+CREATE POLICY conduct_cfg_write ON public.conduct_alert_thresholds TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_write ON public.conduct_channels USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text)));
+CREATE POLICY conduct_cfg_write ON public.conduct_channels TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_write ON public.conduct_products USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text)));
+CREATE POLICY conduct_cfg_write ON public.conduct_products TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_write ON public.conduct_risk_categories USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text)));
+CREATE POLICY conduct_cfg_write ON public.conduct_risk_categories TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission)));
 
-CREATE POLICY conduct_cfg_write ON public.conduct_triage_rules USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text)));
+CREATE POLICY conduct_cfg_write ON public.conduct_triage_rules TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'manage_monitoring_rules'::text) AS has_permission)));
 
 ALTER TABLE public.conduct_channels ENABLE ROW LEVEL SECURITY;
 
@@ -2276,7 +2294,7 @@ CREATE POLICY conduct_emerging_risk_records_read ON public.conduct_emerging_risk
 
 ALTER TABLE public.conduct_emerging_risks ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY conduct_emerging_risks_read ON public.conduct_emerging_risks FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AND public.regulatory_scope_allows(auth.uid(), 'market_conduct'::text, 'view'::text, regulator_id, sector_id, NULL::uuid, NULL::uuid, auth.uid()))));
+CREATE POLICY conduct_emerging_risks_read ON public.conduct_emerging_risks FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) AND public.regulatory_scope_allows(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'view'::text, regulator_id, sector_id, NULL::uuid, NULL::uuid, ( SELECT auth.uid() AS uid)))));
 
 CREATE POLICY conduct_er_assessments_read ON public.conduct_emerging_risk_assessments FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.conduct_emerging_risks r
@@ -2290,21 +2308,21 @@ ALTER TABLE public.conduct_evidence_pack_exports ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY conduct_evidence_pack_exports_read ON public.conduct_evidence_pack_exports FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.conduct_evidence_packs p
-  WHERE ((p.id = conduct_evidence_pack_exports.pack_id) AND (public.is_super_admin(auth.uid()) OR ((NOT public.has_external_role(auth.uid())) AND public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AND public.regulatory_scope_allows(auth.uid(), 'market_conduct'::text, 'view'::text, p.regulator_id, p.sector_id, NULL::uuid, NULL::uuid, auth.uid())))))));
+  WHERE ((p.id = conduct_evidence_pack_exports.pack_id) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) AND public.regulatory_scope_allows(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'view'::text, p.regulator_id, p.sector_id, NULL::uuid, NULL::uuid, ( SELECT auth.uid() AS uid))))))));
 
 ALTER TABLE public.conduct_evidence_pack_versions ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY conduct_evidence_pack_versions_read ON public.conduct_evidence_pack_versions FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.conduct_evidence_packs p
-  WHERE ((p.id = conduct_evidence_pack_versions.pack_id) AND (public.is_super_admin(auth.uid()) OR ((NOT public.has_external_role(auth.uid())) AND public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AND public.regulatory_scope_allows(auth.uid(), 'market_conduct'::text, 'view'::text, p.regulator_id, p.sector_id, NULL::uuid, NULL::uuid, auth.uid())))))));
+  WHERE ((p.id = conduct_evidence_pack_versions.pack_id) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) AND public.regulatory_scope_allows(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'view'::text, p.regulator_id, p.sector_id, NULL::uuid, NULL::uuid, ( SELECT auth.uid() AS uid))))))));
 
 ALTER TABLE public.conduct_evidence_packs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY conduct_evidence_packs_read ON public.conduct_evidence_packs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR ((NOT public.has_external_role(auth.uid())) AND public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AND public.regulatory_scope_allows(auth.uid(), 'market_conduct'::text, 'view'::text, regulator_id, sector_id, NULL::uuid, NULL::uuid, auth.uid()))));
+CREATE POLICY conduct_evidence_packs_read ON public.conduct_evidence_packs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) AND public.regulatory_scope_allows(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'view'::text, regulator_id, sector_id, NULL::uuid, NULL::uuid, ( SELECT auth.uid() AS uid)))));
 
 ALTER TABLE public.conduct_findings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY conduct_findings_internal_read ON public.conduct_findings FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text));
+CREATE POLICY conduct_findings_internal_read ON public.conduct_findings FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.conduct_intelligence_report_recipients ENABLE ROW LEVEL SECURITY;
 
@@ -2332,7 +2350,7 @@ ALTER TABLE public.conduct_investigations ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.conduct_mi_definitions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY conduct_mi_definitions_read ON public.conduct_mi_definitions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR ((NOT public.has_external_role(auth.uid())) AND public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY conduct_mi_definitions_read ON public.conduct_mi_definitions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
 ALTER TABLE public.conduct_monitoring_results ENABLE ROW LEVEL SECURITY;
 
@@ -2356,17 +2374,17 @@ ALTER TABLE public.conduct_post_closure_monitoring ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.conduct_priority_configs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY conduct_priority_configs_read ON public.conduct_priority_configs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY conduct_priority_configs_read ON public.conduct_priority_configs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.conduct_priority_runs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY conduct_priority_runs_read ON public.conduct_priority_runs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AND ((computed_by = auth.uid()) OR (sector_id IS NULL) OR public.regulatory_scope_allows(auth.uid(), 'market_conduct'::text, 'view'::text, regulator_id, sector_id, NULL::uuid, NULL::uuid, auth.uid())))));
+CREATE POLICY conduct_priority_runs_read ON public.conduct_priority_runs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) AND ((computed_by = ( SELECT auth.uid() AS uid)) OR (sector_id IS NULL) OR public.regulatory_scope_allows(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'view'::text, regulator_id, sector_id, NULL::uuid, NULL::uuid, ( SELECT auth.uid() AS uid))))));
 
 ALTER TABLE public.conduct_priority_scores ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY conduct_priority_scores_read ON public.conduct_priority_scores FOR SELECT TO authenticated USING (((EXISTS ( SELECT 1
    FROM public.conduct_priority_runs r
-  WHERE (r.id = conduct_priority_scores.run_id))) AND (public.is_super_admin(auth.uid()) OR (sector_id IS NULL) OR public.regulatory_scope_allows(auth.uid(), 'market_conduct'::text, 'view'::text, NULL::uuid, sector_id, NULL::uuid, NULL::uuid, auth.uid()))));
+  WHERE (r.id = conduct_priority_scores.run_id))) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (sector_id IS NULL) OR public.regulatory_scope_allows(( SELECT auth.uid() AS uid), 'market_conduct'::text, 'view'::text, NULL::uuid, sector_id, NULL::uuid, NULL::uuid, ( SELECT auth.uid() AS uid)))));
 
 ALTER TABLE public.conduct_products ENABLE ROW LEVEL SECURITY;
 
@@ -2398,11 +2416,11 @@ ALTER TABLE public.conduct_triage_rules ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.config_change_log ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY config_change_log_read ON public.config_change_log FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'view'::text) OR public.has_permission(auth.uid(), 'fee_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'workflow_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text)));
+CREATE POLICY config_change_log_read ON public.config_change_log FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fee_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'workflow_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.config_governed_tables ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY config_governed_tables_read ON public.config_governed_tables FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY config_governed_tables_read ON public.config_governed_tables FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.config_public_read_allowlist ENABLE ROW LEVEL SECURITY;
 
@@ -2418,35 +2436,35 @@ ALTER TABLE public.coordination_messages ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.coordination_participants ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY corr_attachments_insert ON public.correspondence_attachments FOR INSERT TO authenticated WITH CHECK (public.correspondence_thread_visible(thread_id, auth.uid()));
+CREATE POLICY corr_attachments_insert ON public.correspondence_attachments FOR INSERT TO authenticated WITH CHECK (public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY corr_attachments_read ON public.correspondence_attachments FOR SELECT TO authenticated USING (public.correspondence_thread_visible(thread_id, auth.uid()));
+CREATE POLICY corr_attachments_read ON public.correspondence_attachments FOR SELECT TO authenticated USING (public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY corr_events_read ON public.correspondence_events FOR SELECT TO authenticated USING ((public.correspondence_thread_visible(thread_id, auth.uid()) AND ((visible_to_licensee = true) OR public.is_internal_staff(auth.uid()))));
+CREATE POLICY corr_events_read ON public.correspondence_events FOR SELECT TO authenticated USING ((public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid)) AND ((visible_to_licensee = true) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff))));
 
-CREATE POLICY corr_messages_insert ON public.correspondence_messages FOR INSERT TO authenticated WITH CHECK ((public.correspondence_thread_visible(thread_id, auth.uid()) AND ((is_internal_note = false) OR public.is_internal_staff(auth.uid()))));
+CREATE POLICY corr_messages_insert ON public.correspondence_messages FOR INSERT TO authenticated WITH CHECK ((public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid)) AND ((is_internal_note = false) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff))));
 
-CREATE POLICY corr_messages_read ON public.correspondence_messages FOR SELECT TO authenticated USING ((public.correspondence_thread_visible(thread_id, auth.uid()) AND ((is_internal_note = false) OR public.is_internal_staff(auth.uid())) AND ((is_draft = false) OR (author_id = auth.uid()) OR public.is_internal_staff(auth.uid()))));
+CREATE POLICY corr_messages_read ON public.correspondence_messages FOR SELECT TO authenticated USING ((public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid)) AND ((is_internal_note = false) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)) AND ((is_draft = false) OR (author_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff))));
 
-CREATE POLICY corr_participants_read ON public.correspondence_thread_participants FOR SELECT USING ((public.correspondence_thread_visible(thread_id, auth.uid()) AND (public.is_internal_staff(auth.uid()) OR (COALESCE(is_internal, false) = false))));
+CREATE POLICY corr_participants_read ON public.correspondence_thread_participants FOR SELECT TO authenticated USING ((public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid)) AND (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (COALESCE(is_internal, false) = false))));
 
-CREATE POLICY corr_participants_update ON public.correspondence_thread_participants FOR UPDATE TO authenticated USING (public.correspondence_thread_visible(thread_id, auth.uid())) WITH CHECK (public.correspondence_thread_visible(thread_id, auth.uid()));
+CREATE POLICY corr_participants_update ON public.correspondence_thread_participants FOR UPDATE TO authenticated USING (public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid))) WITH CHECK (public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY corr_participants_write ON public.correspondence_thread_participants FOR INSERT TO authenticated WITH CHECK (public.correspondence_thread_visible(thread_id, auth.uid()));
+CREATE POLICY corr_participants_write ON public.correspondence_thread_participants FOR INSERT TO authenticated WITH CHECK (public.correspondence_thread_visible(thread_id, ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY corr_rules_manage ON public.correspondence_routing_rules TO authenticated USING ((public.is_internal_staff(auth.uid()) AND public.has_permission(auth.uid(), 'settings'::text, 'edit'::text))) WITH CHECK ((public.is_internal_staff(auth.uid()) AND public.has_permission(auth.uid(), 'settings'::text, 'edit'::text)));
+CREATE POLICY corr_rules_manage ON public.correspondence_routing_rules TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) AND ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) AND ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'edit'::text) AS has_permission)));
 
-CREATE POLICY corr_rules_read ON public.correspondence_routing_rules FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY corr_rules_read ON public.correspondence_routing_rules FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
-CREATE POLICY corr_threads_insert ON public.correspondence_threads FOR INSERT TO authenticated WITH CHECK ((public.is_internal_staff(auth.uid()) OR ((licensee_id IS NOT NULL) AND (licensee_id = public.user_licensee_id(auth.uid())))));
+CREATE POLICY corr_threads_insert ON public.correspondence_threads FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ((licensee_id IS NOT NULL) AND (licensee_id = ( SELECT public.user_licensee_id(auth.uid()) AS user_licensee_id)))));
 
-CREATE POLICY corr_threads_read ON public.correspondence_threads FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR ((is_entity_facing = true) AND ((EXISTS ( SELECT 1
+CREATE POLICY corr_threads_read ON public.correspondence_threads FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ((is_entity_facing = true) AND ((EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = correspondence_threads.source_id) AND (correspondence_threads.source_type = 'application'::text) AND (a.applicant_id = auth.uid())))) OR ((NOT (EXISTS ( SELECT 1
+  WHERE ((a.id = correspondence_threads.source_id) AND (correspondence_threads.source_type = 'application'::text) AND (a.applicant_id = ( SELECT auth.uid() AS uid))))) OR ((NOT (EXISTS ( SELECT 1
    FROM public.pre_license_users u
-  WHERE ((u.id = auth.uid()) AND (public.user_licensee_id(auth.uid()) IS NULL))))) AND (((licensee_id IS NOT NULL) AND (licensee_id = public.user_licensee_id(auth.uid()))) OR (created_by = auth.uid())))))));
+  WHERE ((u.id = ( SELECT auth.uid() AS uid)) AND (( SELECT public.user_licensee_id(auth.uid()) AS user_licensee_id) IS NULL))))) AND (((licensee_id IS NOT NULL) AND (licensee_id = ( SELECT public.user_licensee_id(auth.uid()) AS user_licensee_id))) OR (created_by = ( SELECT auth.uid() AS uid))))))));
 
-CREATE POLICY corr_threads_staff_write ON public.correspondence_threads FOR UPDATE TO authenticated USING (public.is_internal_staff(auth.uid())) WITH CHECK (public.is_internal_staff(auth.uid()));
+CREATE POLICY corr_threads_staff_write ON public.correspondence_threads FOR UPDATE TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)) WITH CHECK (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.correspondence_attachments ENABLE ROW LEVEL SECURITY;
 
@@ -2456,7 +2474,7 @@ ALTER TABLE public.correspondence_dispatches ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.correspondence_events ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY correspondence_follows_institution ON public.correspondence_threads AS RESTRICTIVE TO authenticated USING ((( SELECT ((NOT public.is_internal_staff(( SELECT auth.uid() AS uid))) OR public.is_super_admin(( SELECT auth.uid() AS uid)))) OR (id = ANY (( SELECT public.correspondence_staff_thread_ids(( SELECT auth.uid() AS uid)) AS correspondence_staff_thread_ids)::uuid[])))) WITH CHECK (true);
+CREATE POLICY correspondence_follows_institution ON public.correspondence_threads AS RESTRICTIVE TO authenticated USING ((( SELECT ((NOT ( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff)) OR ( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin))) OR (id = ANY (( SELECT public.correspondence_staff_thread_ids(( SELECT auth.uid() AS uid)) AS correspondence_staff_thread_ids)::uuid[])))) WITH CHECK (true);
 
 ALTER TABLE public.correspondence_messages ENABLE ROW LEVEL SECURITY;
 
@@ -2472,55 +2490,55 @@ ALTER TABLE public.countries ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY cparties_own_read ON public.complaint_parties FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.complaints c
-  WHERE ((c.id = complaint_parties.complaint_id) AND (c.complainant_id = auth.uid())))));
+  WHERE ((c.id = complaint_parties.complaint_id) AND (c.complainant_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY cparties_staff_all ON public.complaint_parties TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'edit'::text)));
+CREATE POLICY cparties_staff_all ON public.complaint_parties TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'edit'::text) AS has_complaint_perm)));
 
-CREATE POLICY cpic_admin_write ON public.complaint_public_intake_config TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'edit'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'complaint_management'::text, 'edit'::text)));
+CREATE POLICY cpic_admin_write ON public.complaint_public_intake_config TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'complaint_management'::text, 'edit'::text) AS has_permission)));
 
 CREATE POLICY cpic_public_read ON public.complaint_public_intake_config FOR SELECT TO authenticated, anon USING (true);
 
 CREATE POLICY crep_entity_read ON public.complaint_representations FOR SELECT TO authenticated USING (((status <> 'DRAFT_INVITATION'::text) AND (licensee_id IS NOT NULL) AND public.can_current_user_access_licensee(licensee_id, NULL::uuid)));
 
-CREATE POLICY crep_staff_read ON public.complaint_representations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY crep_staff_read ON public.complaint_representations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
-CREATE POLICY crepa_read ON public.complaint_representation_allegations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY crepa_read ON public.complaint_representation_allegations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
-CREATE POLICY crepe_read ON public.complaint_representation_events FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY crepe_read ON public.complaint_representation_events FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
 CREATE POLICY cresp_own_read ON public.complaint_respondents FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.complaints c
-  WHERE ((c.id = complaint_respondents.complaint_id) AND (c.complainant_id = auth.uid())))));
+  WHERE ((c.id = complaint_respondents.complaint_id) AND (c.complainant_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY cresp_staff_all ON public.complaint_respondents TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'edit'::text)));
+CREATE POLICY cresp_staff_all ON public.complaint_respondents TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'edit'::text) AS has_complaint_perm)));
 
-CREATE POLICY crfia_read ON public.complaint_rfi_allegations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY crfia_read ON public.complaint_rfi_allegations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
-CREATE POLICY "csa internal read" ON public.conduct_supervision_annotations FOR SELECT TO authenticated USING (public.can_view_conduct_intelligence());
+CREATE POLICY "csa internal read" ON public.conduct_supervision_annotations FOR SELECT TO authenticated USING (( SELECT public.can_view_conduct_intelligence() AS can_view_conduct_intelligence));
 
-CREATE POLICY "csa manage" ON public.conduct_supervision_annotations TO authenticated USING (public.can_manage_conduct_intelligence()) WITH CHECK (public.can_manage_conduct_intelligence());
+CREATE POLICY "csa manage" ON public.conduct_supervision_annotations TO authenticated USING (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence)) WITH CHECK (( SELECT public.can_manage_conduct_intelligence() AS can_manage_conduct_intelligence));
 
 CREATE POLICY ctc_service_only ON public.complaint_tracking_credentials TO service_role USING (true) WITH CHECK (true);
 
-CREATE POLICY cte_read ON public.complaint_triage_evaluations FOR SELECT TO authenticated USING (public.has_complaint_perm(auth.uid(), 'view'::text));
+CREATE POLICY cte_read ON public.complaint_triage_evaluations FOR SELECT TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm));
 
-CREATE POLICY ctrv_read ON public.conduct_triage_rule_versions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) OR public.has_complaint_perm(auth.uid(), 'view'::text)));
+CREATE POLICY ctrv_read ON public.conduct_triage_rule_versions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm)));
 
 ALTER TABLE public.currencies ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "currencies readable" ON public.currencies FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY cva_staff_all ON public.complaint_vulnerability_assessments TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'view'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_complaint_perm(auth.uid(), 'edit'::text)));
+CREATE POLICY cva_staff_all ON public.complaint_vulnerability_assessments TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view'::text) AS has_complaint_perm))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_complaint_perm(auth.uid(), 'edit'::text) AS has_complaint_perm)));
 
 ALTER TABLE public.data_concepts ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.data_domains ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY data_domains_read ON public.data_domains FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY data_domains_read ON public.data_domains FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.decision_artifacts ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY decision_artifacts_internal_read ON public.decision_artifacts FOR SELECT TO authenticated USING ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY decision_artifacts_internal_read ON public.decision_artifacts FOR SELECT TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
 CREATE POLICY decision_artifacts_no_client_insert ON public.decision_artifacts FOR INSERT TO authenticated, anon WITH CHECK (false);
 
@@ -2530,11 +2548,11 @@ CREATE POLICY decision_artifacts_no_update ON public.decision_artifacts AS RESTR
 
 ALTER TABLE public.decision_authority_observations ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY decision_authority_observations_read ON public.decision_authority_observations FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'audit_logs'::text, 'view'::text) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY decision_authority_observations_read ON public.decision_authority_observations FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'audit_logs'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 ALTER TABLE public.decision_authority_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY decision_authority_rules_read ON public.decision_authority_rules FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY decision_authority_rules_read ON public.decision_authority_rules FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.decision_options ENABLE ROW LEVEL SECURITY;
 
@@ -2544,45 +2562,45 @@ ALTER TABLE public.declaration_invitations ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.delegation_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY delegation_rules_read ON public.delegation_rules FOR SELECT TO authenticated USING (public.can_read_approval_config(auth.uid()));
+CREATE POLICY delegation_rules_read ON public.delegation_rules FOR SELECT TO authenticated USING (( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config));
 
-CREATE POLICY delegation_rules_write ON public.delegation_rules TO authenticated USING (public.can_mutate_approval_config(auth.uid())) WITH CHECK (public.can_mutate_approval_config(auth.uid()));
+CREATE POLICY delegation_rules_write ON public.delegation_rules TO authenticated USING (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)) WITH CHECK (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config));
 
-CREATE POLICY "detection runs readable by supervisors" ON public.prudential_detection_runs FOR SELECT TO authenticated USING ((( SELECT (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text))) OR (( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) AND ((entity_id IS NULL) OR (entity_id IN ( SELECT public.prudential_scope_entity_ids() AS prudential_scope_entity_ids))))));
+CREATE POLICY "detection runs readable by supervisors" ON public.prudential_detection_runs FOR SELECT TO authenticated USING ((( SELECT (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission))) OR (( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) AND ((entity_id IS NULL) OR (entity_id IN ( SELECT public.prudential_scope_entity_ids() AS prudential_scope_entity_ids))))));
 
 CREATE POLICY "dimension evidence links readable within assessment authority" ON public.supervisory_assessment_dimension_evidence FOR SELECT TO authenticated USING (public.supervisory_assessment_question_readable(auth.uid(), assessment_id));
 
 ALTER TABLE public.dms_ingest_sessions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY dms_ingest_sessions_read_own ON public.dms_ingest_sessions FOR SELECT TO authenticated USING (((actor_id = auth.uid()) OR public.is_super_admin(auth.uid()) OR public.dms_has('bulk_manage'::text)));
+CREATE POLICY dms_ingest_sessions_read_own ON public.dms_ingest_sessions FOR SELECT TO authenticated USING (((actor_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.dms_has('bulk_manage'::text) AS dms_has)));
 
-CREATE POLICY doc_action_logs_insert_self ON public.document_action_logs FOR INSERT TO authenticated WITH CHECK (((actor_id = auth.uid()) AND (EXISTS ( SELECT 1
+CREATE POLICY doc_action_logs_insert_self ON public.document_action_logs FOR INSERT TO authenticated WITH CHECK (((actor_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
    FROM public.document_groups g
-  WHERE ((g.id = document_action_logs.group_id) AND ((g.owner_id = auth.uid()) OR public.is_doc_staff(auth.uid())))))));
+  WHERE ((g.id = document_action_logs.group_id) AND ((g.owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff)))))));
 
 CREATE POLICY doc_action_logs_select_via_group ON public.document_action_logs FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.document_groups g
-  WHERE ((g.id = document_action_logs.group_id) AND ((g.owner_id = auth.uid()) OR ((public.is_super_admin(auth.uid()) OR public.is_doc_staff(auth.uid())) AND public.dms_can_view_document(g.id)))))));
+  WHERE ((g.id = document_action_logs.group_id) AND ((g.owner_id = ( SELECT auth.uid() AS uid)) OR ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff)) AND public.dms_can_view_document(g.id)))))));
 
-CREATE POLICY doc_groups_delete_own_or_staff ON public.document_groups FOR DELETE TO authenticated USING (((owner_id = auth.uid()) OR public.is_super_admin(auth.uid())));
+CREATE POLICY doc_groups_delete_own_or_staff ON public.document_groups FOR DELETE TO authenticated USING (((owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
-CREATE POLICY doc_groups_insert_own ON public.document_groups FOR INSERT TO authenticated WITH CHECK ((owner_id = auth.uid()));
+CREATE POLICY doc_groups_insert_own ON public.document_groups FOR INSERT TO authenticated WITH CHECK ((owner_id = ( SELECT auth.uid() AS uid)));
 
 CREATE POLICY doc_groups_select_own_or_staff ON public.document_groups FOR SELECT TO authenticated USING (
 CASE
-    WHEN (disposition_status = 'disposed'::text) THEN (public.is_super_admin(auth.uid()) OR public.dms_has('manage_retention'::text))
-    ELSE ((owner_id = auth.uid()) OR public.dms_staff_reads_source(auth.uid(), entity_type) OR public.dms_can_view_document(id))
+    WHEN (disposition_status = 'disposed'::text) THEN (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.dms_has('manage_retention'::text) AS dms_has))
+    ELSE ((owner_id = ( SELECT auth.uid() AS uid)) OR public.dms_staff_reads_source(( SELECT auth.uid() AS uid), entity_type) OR public.dms_can_view_document(id))
 END);
 
 CREATE POLICY doc_groups_update_own_or_staff ON public.document_groups FOR UPDATE TO authenticated USING (((owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin))) WITH CHECK (((owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin)));
 
-CREATE POLICY doc_versions_insert_via_group ON public.document_versions FOR INSERT TO authenticated WITH CHECK (((uploaded_by = auth.uid()) AND (EXISTS ( SELECT 1
+CREATE POLICY doc_versions_insert_via_group ON public.document_versions FOR INSERT TO authenticated WITH CHECK (((uploaded_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
    FROM public.document_groups g
-  WHERE ((g.id = document_versions.group_id) AND ((g.owner_id = auth.uid()) OR public.is_doc_staff(auth.uid())))))));
+  WHERE ((g.id = document_versions.group_id) AND ((g.owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff)))))));
 
 CREATE POLICY doc_versions_select_via_group ON public.document_versions FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.document_groups g
-  WHERE ((g.id = document_versions.group_id) AND ((g.owner_id = auth.uid()) OR public.is_doc_staff(auth.uid()))))));
+  WHERE ((g.id = document_versions.group_id) AND ((g.owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff))))));
 
 CREATE POLICY doc_versions_update_via_group ON public.document_versions FOR UPDATE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.document_groups g
@@ -2594,13 +2612,13 @@ ALTER TABLE public.document_action_logs ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.document_categories ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY document_categories_admin_write ON public.document_categories TO authenticated USING (public.is_super_admin(auth.uid())) WITH CHECK (public.is_super_admin(auth.uid()));
+CREATE POLICY document_categories_admin_write ON public.document_categories TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)) WITH CHECK (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
 CREATE POLICY document_categories_read ON public.document_categories FOR SELECT TO authenticated USING (true);
 
 ALTER TABLE public.document_disposal_requests ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY document_disposal_requests_read_with_document ON public.document_disposal_requests FOR SELECT TO authenticated USING (((public.is_super_admin(auth.uid()) OR public.is_doc_staff(auth.uid())) AND public.dms_can_view_document(document_group_id)));
+CREATE POLICY document_disposal_requests_read_with_document ON public.document_disposal_requests FOR SELECT TO authenticated USING (((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff)) AND public.dms_can_view_document(document_group_id)));
 
 ALTER TABLE public.document_extractions ENABLE ROW LEVEL SECURITY;
 
@@ -2618,23 +2636,23 @@ ALTER TABLE public.document_groups ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.document_holds ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY document_holds_read_with_document ON public.document_holds FOR SELECT TO authenticated USING (((public.is_super_admin(auth.uid()) OR public.is_doc_staff(auth.uid())) AND public.dms_can_view_document(document_group_id)));
+CREATE POLICY document_holds_read_with_document ON public.document_holds FOR SELECT TO authenticated USING (((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff)) AND public.dms_can_view_document(document_group_id)));
 
 ALTER TABLE public.document_relationships ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY document_relationships_select_via_group ON public.document_relationships FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.document_groups g
-  WHERE ((g.id = document_relationships.document_group_id) AND ((g.owner_id = auth.uid()) OR public.is_doc_staff(auth.uid()))))));
+  WHERE ((g.id = document_relationships.document_group_id) AND ((g.owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff))))));
 
-CREATE POLICY document_relationships_staff_write ON public.document_relationships TO authenticated USING (public.is_doc_staff(auth.uid())) WITH CHECK (public.is_doc_staff(auth.uid()));
+CREATE POLICY document_relationships_staff_write ON public.document_relationships TO authenticated USING (( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff)) WITH CHECK (( SELECT public.is_doc_staff(auth.uid()) AS is_doc_staff));
 
 ALTER TABLE public.document_retention_policies ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY document_retention_policies_admin_write ON public.document_retention_policies TO authenticated USING (public.is_super_admin(auth.uid())) WITH CHECK (public.is_super_admin(auth.uid()));
+CREATE POLICY document_retention_policies_admin_write ON public.document_retention_policies TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)) WITH CHECK (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
 ALTER TABLE public.document_types ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY document_types_admin_write ON public.document_types TO authenticated USING (public.is_super_admin(auth.uid())) WITH CHECK (public.is_super_admin(auth.uid()));
+CREATE POLICY document_types_admin_write ON public.document_types TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)) WITH CHECK (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
 CREATE POLICY document_types_read ON public.document_types FOR SELECT TO authenticated USING (true);
 
@@ -2644,79 +2662,79 @@ ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "domain component requirement floor readable by staff" ON public.supervisory_policy_domain_component_requirement FOR SELECT TO authenticated USING (( SELECT (public.is_super_admin(( SELECT auth.uid() AS uid)) OR public.has_any_permission(( SELECT auth.uid() AS uid), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'market_conduct.run_conduct_analytics'::text, 'aml_supervision.view'::text]))));
 
-CREATE POLICY dup_clusters_read ON public.complaint_duplicate_clusters FOR SELECT TO authenticated USING ((public.has_complaint_perm(auth.uid(), 'triage'::text) OR public.has_complaint_perm(auth.uid(), 'view_all'::text)));
+CREATE POLICY dup_clusters_read ON public.complaint_duplicate_clusters FOR SELECT TO authenticated USING ((( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view_all'::text) AS has_complaint_perm)));
 
-CREATE POLICY dup_clusters_write ON public.complaint_duplicate_clusters TO authenticated USING (public.has_complaint_perm(auth.uid(), 'triage'::text)) WITH CHECK (public.has_complaint_perm(auth.uid(), 'triage'::text));
+CREATE POLICY dup_clusters_write ON public.complaint_duplicate_clusters TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm)) WITH CHECK (( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm));
 
-CREATE POLICY dup_pairs_read ON public.complaint_duplicate_pairs FOR SELECT TO authenticated USING ((public.has_complaint_perm(auth.uid(), 'triage'::text) OR public.has_complaint_perm(auth.uid(), 'view_all'::text)));
+CREATE POLICY dup_pairs_read ON public.complaint_duplicate_pairs FOR SELECT TO authenticated USING ((( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view_all'::text) AS has_complaint_perm)));
 
-CREATE POLICY dup_rules_read ON public.complaint_duplicate_rules FOR SELECT TO authenticated USING ((public.has_complaint_perm(auth.uid(), 'triage'::text) OR public.has_complaint_perm(auth.uid(), 'view_all'::text)));
+CREATE POLICY dup_rules_read ON public.complaint_duplicate_rules FOR SELECT TO authenticated USING ((( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view_all'::text) AS has_complaint_perm)));
 
-CREATE POLICY dup_rules_write ON public.complaint_duplicate_rules TO authenticated USING (public.has_complaint_perm(auth.uid(), 'triage'::text)) WITH CHECK (public.has_complaint_perm(auth.uid(), 'triage'::text));
+CREATE POLICY dup_rules_write ON public.complaint_duplicate_rules TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm)) WITH CHECK (( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm));
 
-CREATE POLICY ea_delete ON public.enforcement_actions FOR DELETE TO authenticated USING (public.can_act_on_enforcement(auth.uid(), 'delete'::text));
+CREATE POLICY ea_delete ON public.enforcement_actions FOR DELETE TO authenticated USING (( SELECT public.can_act_on_enforcement(auth.uid(), 'delete'::text) AS can_act_on_enforcement));
 
-CREATE POLICY ea_insert ON public.enforcement_actions FOR INSERT TO authenticated WITH CHECK ((public.can_act_on_enforcement(auth.uid(), 'create'::text) AND ((opened_by IS NULL) OR (opened_by = auth.uid()))));
+CREATE POLICY ea_insert ON public.enforcement_actions FOR INSERT TO authenticated WITH CHECK ((( SELECT public.can_act_on_enforcement(auth.uid(), 'create'::text) AS can_act_on_enforcement) AND ((opened_by IS NULL) OR (opened_by = ( SELECT auth.uid() AS uid)))));
 
-CREATE POLICY ea_select ON public.enforcement_actions FOR SELECT TO authenticated USING (public.can_read_enforcement(auth.uid(), entity_id));
+CREATE POLICY ea_select ON public.enforcement_actions FOR SELECT TO authenticated USING (public.can_read_enforcement(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY ea_update ON public.enforcement_actions FOR UPDATE TO authenticated USING ((public.can_act_on_enforcement(auth.uid(), 'edit'::text) OR public.can_act_on_enforcement(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_enforcement(auth.uid(), 'edit'::text) OR public.can_act_on_enforcement(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY ea_update ON public.enforcement_actions FOR UPDATE TO authenticated USING ((( SELECT public.can_act_on_enforcement(auth.uid(), 'edit'::text) AS can_act_on_enforcement) OR ( SELECT public.can_act_on_enforcement(auth.uid(), 'workflow_action'::text) AS can_act_on_enforcement))) WITH CHECK ((( SELECT public.can_act_on_enforcement(auth.uid(), 'edit'::text) AS can_act_on_enforcement) OR ( SELECT public.can_act_on_enforcement(auth.uid(), 'workflow_action'::text) AS can_act_on_enforcement)));
 
-CREATE POLICY ece_delete ON public.enforcement_case_events FOR DELETE TO authenticated USING (public.can_act_on_enforcement(auth.uid(), 'delete'::text));
+CREATE POLICY ece_delete ON public.enforcement_case_events FOR DELETE TO authenticated USING (( SELECT public.can_act_on_enforcement(auth.uid(), 'delete'::text) AS can_act_on_enforcement));
 
-CREATE POLICY ece_insert ON public.enforcement_case_events FOR INSERT TO authenticated WITH CHECK ((public.can_act_on_enforcement(auth.uid(), 'workflow_action'::text) AND ((actor_id IS NULL) OR (actor_id = auth.uid()))));
+CREATE POLICY ece_insert ON public.enforcement_case_events FOR INSERT TO authenticated WITH CHECK ((( SELECT public.can_act_on_enforcement(auth.uid(), 'workflow_action'::text) AS can_act_on_enforcement) AND ((actor_id IS NULL) OR (actor_id = ( SELECT auth.uid() AS uid)))));
 
-CREATE POLICY ece_insert ON public.enforcement_compliance_evidence FOR INSERT TO authenticated WITH CHECK (public.can_act_on_enforcement(auth.uid(), 'edit'::text));
+CREATE POLICY ece_insert ON public.enforcement_compliance_evidence FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_act_on_enforcement(auth.uid(), 'edit'::text) AS can_act_on_enforcement));
 
 CREATE POLICY ece_read ON public.enforcement_compliance_evidence FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.enforcement_actions ea
-  WHERE ((ea.id = enforcement_compliance_evidence.case_id) AND public.can_read_enforcement(auth.uid(), ea.entity_id)))));
+  WHERE ((ea.id = enforcement_compliance_evidence.case_id) AND public.can_read_enforcement(( SELECT auth.uid() AS uid), ea.entity_id)))));
 
 CREATE POLICY ece_select ON public.enforcement_case_events FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.enforcement_actions ea
-  WHERE ((ea.id = enforcement_case_events.case_id) AND public.can_read_enforcement(auth.uid(), ea.entity_id)))));
+  WHERE ((ea.id = enforcement_case_events.case_id) AND public.can_read_enforcement(( SELECT auth.uid() AS uid), ea.entity_id)))));
 
-CREATE POLICY ece_update ON public.enforcement_case_events FOR UPDATE TO authenticated USING (public.can_act_on_enforcement(auth.uid(), 'edit'::text)) WITH CHECK (public.can_act_on_enforcement(auth.uid(), 'edit'::text));
+CREATE POLICY ece_update ON public.enforcement_case_events FOR UPDATE TO authenticated USING (( SELECT public.can_act_on_enforcement(auth.uid(), 'edit'::text) AS can_act_on_enforcement)) WITH CHECK (( SELECT public.can_act_on_enforcement(auth.uid(), 'edit'::text) AS can_act_on_enforcement));
 
-CREATE POLICY ece_update ON public.enforcement_compliance_evidence FOR UPDATE TO authenticated USING (public.can_act_on_enforcement(auth.uid(), 'edit'::text));
+CREATE POLICY ece_update ON public.enforcement_compliance_evidence FOR UPDATE TO authenticated USING (( SELECT public.can_act_on_enforcement(auth.uid(), 'edit'::text) AS can_act_on_enforcement));
 
-CREATE POLICY ecp_read ON public.entity_currency_profiles FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'returns_management'::text, 'view'::text) OR public.entity_membership_capability(auth.uid(), entity_id, 'returns.view'::text)));
+CREATE POLICY ecp_read ON public.entity_currency_profiles FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'view'::text) AS has_permission) OR public.entity_membership_capability(( SELECT auth.uid() AS uid), entity_id, 'returns.view'::text)));
 
-CREATE POLICY "effect bindings readable by internal staff" ON public.post_license_effect_service_bindings FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'license_management'::text, 'view'::text));
+CREATE POLICY "effect bindings readable by internal staff" ON public.post_license_effect_service_bindings FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "effect ledger readable by staff and the filing entity" ON public.post_license_effects FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "effect ledger readable by staff and the filing entity" ON public.post_license_effects FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = post_license_effects.application_id) AND ((a.applicant_id = auth.uid()) OR (EXISTS ( SELECT 1
+  WHERE ((a.id = post_license_effects.application_id) AND ((a.applicant_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
            FROM public.entity_user_memberships m
-          WHERE ((m.entity_id = a.entity_id) AND (m.user_id = auth.uid()) AND public.entity_membership_current(m.status, m.effective_from, m.effective_to))))))))));
+          WHERE ((m.entity_id = a.entity_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND public.entity_membership_current(m.status, m.effective_from, m.effective_to))))))))));
 
-CREATE POLICY "effect map readable by internal staff" ON public.post_license_effect_map FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'license_management'::text, 'view'::text));
+CREATE POLICY "effect map readable by internal staff" ON public.post_license_effect_map FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY eire_audit_read ON public.entity_identity_resolution_events FOR SELECT TO authenticated USING (public.onboarding_can_view_audit(auth.uid()));
+CREATE POLICY eire_audit_read ON public.entity_identity_resolution_events FOR SELECT TO authenticated USING (( SELECT public.onboarding_can_view_audit(auth.uid()) AS onboarding_can_view_audit));
 
-CREATE POLICY em_read ON public.entity_merges FOR SELECT TO authenticated USING (public.sec_has_permission(auth.uid(), 'entity_resolution'::text, 'view'::text));
+CREATE POLICY em_read ON public.entity_merges FOR SELECT TO authenticated USING (( SELECT public.sec_has_permission(auth.uid(), 'entity_resolution'::text, 'view'::text) AS sec_has_permission));
 
 ALTER TABLE public.email_provider_secrets ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.email_provider_test_log ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY emc_read ON public.entity_match_candidates FOR SELECT TO authenticated USING (public.sec_has_permission(auth.uid(), 'entity_resolution'::text, 'view'::text));
+CREATE POLICY emc_read ON public.entity_match_candidates FOR SELECT TO authenticated USING (( SELECT public.sec_has_permission(auth.uid(), 'entity_resolution'::text, 'view'::text) AS sec_has_permission));
 
 CREATE POLICY emr_read ON public.entity_membership_roles FOR SELECT TO authenticated, anon USING (is_active);
 
-CREATE POLICY encc_read ON public.enforcement_case_number_counters FOR SELECT TO authenticated USING (public.can_act_on_enforcement(auth.uid(), 'view'::text));
+CREATE POLICY encc_read ON public.enforcement_case_number_counters FOR SELECT TO authenticated USING (( SELECT public.can_act_on_enforcement(auth.uid(), 'view'::text) AS can_act_on_enforcement));
 
 CREATE POLICY enf_appeal_read ON public.enforcement_appeals FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.enforcement_actions ea
-  WHERE ((ea.id = enforcement_appeals.case_id) AND public.can_read_enforcement(auth.uid(), ea.entity_id)))));
+  WHERE ((ea.id = enforcement_appeals.case_id) AND public.can_read_enforcement(( SELECT auth.uid() AS uid), ea.entity_id)))));
 
 CREATE POLICY enf_pay_read ON public.enforcement_penalty_payments FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.enforcement_actions ea
-  WHERE ((ea.id = enforcement_penalty_payments.case_id) AND public.can_read_enforcement(auth.uid(), ea.entity_id)))));
+  WHERE ((ea.id = enforcement_penalty_payments.case_id) AND public.can_read_enforcement(( SELECT auth.uid() AS uid), ea.entity_id)))));
 
 CREATE POLICY enf_rep_read ON public.enforcement_representations FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.enforcement_actions ea
-  WHERE ((ea.id = enforcement_representations.case_id) AND public.can_read_enforcement(auth.uid(), ea.entity_id)))));
+  WHERE ((ea.id = enforcement_representations.case_id) AND public.can_read_enforcement(( SELECT auth.uid() AS uid), ea.entity_id)))));
 
 ALTER TABLE public.enforcement_actions ENABLE ROW LEVEL SECURITY;
 
@@ -2740,49 +2758,49 @@ ALTER TABLE public.enforcement_workflow_transitions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.engine_rule_action_results ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY engine_rule_action_results_read ON public.engine_rule_action_results FOR SELECT TO authenticated USING (public.can_view_rule_engine());
+CREATE POLICY engine_rule_action_results_read ON public.engine_rule_action_results FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
 ALTER TABLE public.engine_rule_alerts ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY engine_rule_alerts_read ON public.engine_rule_alerts FOR SELECT TO authenticated USING (public.can_view_rule_engine());
+CREATE POLICY engine_rule_alerts_read ON public.engine_rule_alerts FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
-CREATE POLICY engine_rule_alerts_update ON public.engine_rule_alerts FOR UPDATE TO authenticated USING (public.can_view_rule_engine()) WITH CHECK (public.can_view_rule_engine());
+CREATE POLICY engine_rule_alerts_update ON public.engine_rule_alerts FOR UPDATE TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine)) WITH CHECK (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
 ALTER TABLE public.engine_rule_executions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY engine_rule_executions_read ON public.engine_rule_executions FOR SELECT TO authenticated USING (public.can_view_rule_engine());
+CREATE POLICY engine_rule_executions_read ON public.engine_rule_executions FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
 ALTER TABLE public.engine_rule_lifecycle_events ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.engine_rule_suppressions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY engine_rule_suppressions_read ON public.engine_rule_suppressions FOR SELECT TO authenticated USING (public.can_view_rule_engine());
+CREATE POLICY engine_rule_suppressions_read ON public.engine_rule_suppressions FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
 ALTER TABLE public.engine_rule_tasks ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY engine_rule_tasks_read ON public.engine_rule_tasks FOR SELECT TO authenticated USING (public.can_view_rule_engine());
+CREATE POLICY engine_rule_tasks_read ON public.engine_rule_tasks FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
-CREATE POLICY engine_rule_tasks_update ON public.engine_rule_tasks FOR UPDATE TO authenticated USING (public.can_view_rule_engine()) WITH CHECK (public.can_view_rule_engine());
+CREATE POLICY engine_rule_tasks_update ON public.engine_rule_tasks FOR UPDATE TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine)) WITH CHECK (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
 ALTER TABLE public.engine_rule_tests ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY engine_rule_tests_read ON public.engine_rule_tests FOR SELECT TO authenticated USING (public.can_view_rule_engine());
+CREATE POLICY engine_rule_tests_read ON public.engine_rule_tests FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
-CREATE POLICY engine_rule_tests_write ON public.engine_rule_tests FOR INSERT TO authenticated WITH CHECK (public.can_manage_rule_engine());
+CREATE POLICY engine_rule_tests_write ON public.engine_rule_tests FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_manage_rule_engine() AS can_manage_rule_engine));
 
 ALTER TABLE public.engine_rule_versions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY engine_rule_versions_read ON public.engine_rule_versions FOR SELECT TO authenticated USING (public.can_view_rule_engine());
+CREATE POLICY engine_rule_versions_read ON public.engine_rule_versions FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
-CREATE POLICY engine_rule_versions_write ON public.engine_rule_versions FOR INSERT TO authenticated WITH CHECK (public.can_manage_rule_engine());
+CREATE POLICY engine_rule_versions_write ON public.engine_rule_versions FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_manage_rule_engine() AS can_manage_rule_engine));
 
 ALTER TABLE public.engine_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY engine_rules_read ON public.engine_rules FOR SELECT TO authenticated USING (public.can_view_rule_engine());
+CREATE POLICY engine_rules_read ON public.engine_rules FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine() AS can_view_rule_engine));
 
-CREATE POLICY engine_rules_write ON public.engine_rules TO authenticated USING (public.can_manage_rule_engine()) WITH CHECK (public.can_manage_rule_engine());
+CREATE POLICY engine_rules_write ON public.engine_rules TO authenticated USING (( SELECT public.can_manage_rule_engine() AS can_manage_rule_engine)) WITH CHECK (( SELECT public.can_manage_rule_engine() AS can_manage_rule_engine));
 
-CREATE POLICY "entity facts readable" ON public.entity_facts FOR SELECT TO authenticated USING (((public.sec_is_internal_user(auth.uid()) AND (public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text))) OR public.wb_entity_member(entity_id)));
+CREATE POLICY "entity facts readable" ON public.entity_facts FOR SELECT TO authenticated USING (((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND (( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text) AS has_permission))) OR public.wb_entity_member(entity_id)));
 
 ALTER TABLE public.entity_appointments ENABLE ROW LEVEL SECURITY;
 
@@ -2796,35 +2814,35 @@ ALTER TABLE public.entity_currency_profiles ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.entity_data_authority_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_data_authority_rules_read ON public.entity_data_authority_rules FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) AND public.rdm_can_read()));
+CREATE POLICY entity_data_authority_rules_read ON public.entity_data_authority_rules FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) AND ( SELECT public.rdm_can_read() AS rdm_can_read)));
 
 ALTER TABLE public.entity_external_references ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_external_references_read ON public.entity_external_references FOR SELECT TO authenticated USING (public.can_read_licensee(auth.uid(), entity_id));
+CREATE POLICY entity_external_references_read ON public.entity_external_references FOR SELECT TO authenticated USING (((entity_id IS NOT NULL) AND (( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (entity_id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[])))));
 
 ALTER TABLE public.entity_facts ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.entity_identifier_types ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_identifier_types_read ON public.entity_identifier_types FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY entity_identifier_types_read ON public.entity_identifier_types FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.entity_identifiers ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_identifiers_read ON public.entity_identifiers FOR SELECT TO authenticated USING (public.can_read_licensee(auth.uid(), entity_id));
+CREATE POLICY entity_identifiers_read ON public.entity_identifiers FOR SELECT TO authenticated USING (((entity_id IS NOT NULL) AND (( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (entity_id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[])))));
 
 ALTER TABLE public.entity_identity_resolution_events ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.entity_identity_snapshots ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_identity_snapshots_read ON public.entity_identity_snapshots FOR SELECT TO authenticated USING (public.can_read_licensee(auth.uid(), entity_id));
+CREATE POLICY entity_identity_snapshots_read ON public.entity_identity_snapshots FOR SELECT TO authenticated USING (((entity_id IS NOT NULL) AND (( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (entity_id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[])))));
 
 ALTER TABLE public.entity_identity_statuses ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_identity_statuses_read ON public.entity_identity_statuses FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY entity_identity_statuses_read ON public.entity_identity_statuses FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.entity_licenses ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_licenses_read ON public.entity_licenses FOR SELECT TO authenticated USING (public.can_read_licensee(auth.uid(), entity_id));
+CREATE POLICY entity_licenses_read ON public.entity_licenses FOR SELECT TO authenticated USING (((entity_id IS NOT NULL) AND (( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (entity_id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[])))));
 
 ALTER TABLE public.entity_match_candidates ENABLE ROW LEVEL SECURITY;
 
@@ -2840,15 +2858,15 @@ ALTER TABLE public.entity_merges ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.entity_registry_bindings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_registry_bindings_read ON public.entity_registry_bindings FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) AND public.rdm_can_read()));
+CREATE POLICY entity_registry_bindings_read ON public.entity_registry_bindings FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) AND ( SELECT public.rdm_can_read() AS rdm_can_read)));
 
 ALTER TABLE public.entity_registry_failure_policies ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_registry_failure_policies_read ON public.entity_registry_failure_policies FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY entity_registry_failure_policies_read ON public.entity_registry_failure_policies FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.entity_registry_sync_states ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_registry_sync_states_read ON public.entity_registry_sync_states FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY entity_registry_sync_states_read ON public.entity_registry_sync_states FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.entity_relationships ENABLE ROW LEVEL SECURITY;
 
@@ -2860,7 +2878,7 @@ ALTER TABLE public.entity_resolution_events ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.entity_resolution_policies ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_resolution_policies_read ON public.entity_resolution_policies FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY entity_resolution_policies_read ON public.entity_resolution_policies FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.entity_risk_scores ENABLE ROW LEVEL SECURITY;
 
@@ -2876,7 +2894,7 @@ ALTER TABLE public.entity_supervision_assignments ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.entity_sync_conflicts ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY entity_sync_conflicts_read ON public.entity_sync_conflicts FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY entity_sync_conflicts_read ON public.entity_sync_conflicts FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.entity_user_access ENABLE ROW LEVEL SECURITY;
 
@@ -2886,25 +2904,25 @@ ALTER TABLE public.entity_user_access_requests ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.entity_user_memberships ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY eo_insert ON public.enforcement_obligations FOR INSERT TO authenticated WITH CHECK (public.can_act_on_enforcement(auth.uid(), 'edit'::text));
+CREATE POLICY eo_insert ON public.enforcement_obligations FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_act_on_enforcement(auth.uid(), 'edit'::text) AS can_act_on_enforcement));
 
 CREATE POLICY eo_read ON public.enforcement_obligations FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.enforcement_actions ea
-  WHERE ((ea.id = enforcement_obligations.case_id) AND public.can_read_enforcement(auth.uid(), ea.entity_id)))));
+  WHERE ((ea.id = enforcement_obligations.case_id) AND public.can_read_enforcement(( SELECT auth.uid() AS uid), ea.entity_id)))));
 
-CREATE POLICY eo_update ON public.enforcement_obligations FOR UPDATE TO authenticated USING (public.can_act_on_enforcement(auth.uid(), 'edit'::text));
+CREATE POLICY eo_update ON public.enforcement_obligations FOR UPDATE TO authenticated USING (( SELECT public.can_act_on_enforcement(auth.uid(), 'edit'::text) AS can_act_on_enforcement));
 
-CREATE POLICY erc_read ON public.entity_resolution_cases FOR SELECT TO authenticated USING (public.sec_has_permission(auth.uid(), 'entity_resolution'::text, 'view'::text));
+CREATE POLICY erc_read ON public.entity_resolution_cases FOR SELECT TO authenticated USING (( SELECT public.sec_has_permission(auth.uid(), 'entity_resolution'::text, 'view'::text) AS sec_has_permission));
 
-CREATE POLICY ere_read ON public.entity_resolution_events FOR SELECT TO authenticated USING (public.sec_has_permission(auth.uid(), 'entity_resolution'::text, 'view'::text));
+CREATE POLICY ere_read ON public.entity_resolution_events FOR SELECT TO authenticated USING (( SELECT public.sec_has_permission(auth.uid(), 'entity_resolution'::text, 'view'::text) AS sec_has_permission));
 
-CREATE POLICY ero_read ON public.entity_reporting_obligations FOR SELECT TO authenticated USING (public.can_read_entity_returns(auth.uid(), entity_id));
+CREATE POLICY ero_read ON public.entity_reporting_obligations FOR SELECT TO authenticated USING (public.can_read_entity_returns(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY esa_read ON public.entity_supervision_assignments FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text)));
+CREATE POLICY esa_read ON public.entity_supervision_assignments FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY esc_cases_read ON public.complaint_escalation_cases FOR SELECT TO authenticated USING ((public.has_complaint_perm(auth.uid(), 'triage'::text) OR public.has_complaint_perm(auth.uid(), 'view_all'::text) OR public.has_complaint_perm(auth.uid(), 'escalate'::text)));
+CREATE POLICY esc_cases_read ON public.complaint_escalation_cases FOR SELECT TO authenticated USING ((( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view_all'::text) AS has_complaint_perm) OR ( SELECT public.has_complaint_perm(auth.uid(), 'escalate'::text) AS has_complaint_perm)));
 
-CREATE POLICY esc_log_read ON public.complaint_escalation_log FOR SELECT TO authenticated USING ((public.has_complaint_perm(auth.uid(), 'triage'::text) OR public.has_complaint_perm(auth.uid(), 'view_all'::text)));
+CREATE POLICY esc_log_read ON public.complaint_escalation_log FOR SELECT TO authenticated USING ((( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view_all'::text) AS has_complaint_perm)));
 
 CREATE POLICY esc_notif_events_read ON public.escalation_notification_events FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.escalations e
@@ -2914,9 +2932,9 @@ CREATE POLICY esc_owner_events_read ON public.escalation_ownership_events FOR SE
    FROM public.escalations e
   WHERE (e.id = escalation_ownership_events.escalation_id))));
 
-CREATE POLICY esc_rules_read ON public.complaint_escalation_rules FOR SELECT TO authenticated USING ((public.has_complaint_perm(auth.uid(), 'triage'::text) OR public.has_complaint_perm(auth.uid(), 'view_all'::text)));
+CREATE POLICY esc_rules_read ON public.complaint_escalation_rules FOR SELECT TO authenticated USING ((( SELECT public.has_complaint_perm(auth.uid(), 'triage'::text) AS has_complaint_perm) OR ( SELECT public.has_complaint_perm(auth.uid(), 'view_all'::text) AS has_complaint_perm)));
 
-CREATE POLICY esc_rules_write ON public.complaint_escalation_rules TO authenticated USING (public.has_complaint_perm(auth.uid(), 'escalate'::text)) WITH CHECK (public.has_complaint_perm(auth.uid(), 'escalate'::text));
+CREATE POLICY esc_rules_write ON public.complaint_escalation_rules TO authenticated USING (( SELECT public.has_complaint_perm(auth.uid(), 'escalate'::text) AS has_complaint_perm)) WITH CHECK (( SELECT public.has_complaint_perm(auth.uid(), 'escalate'::text) AS has_complaint_perm));
 
 CREATE POLICY esc_tier_events_read ON public.escalation_tier_events FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.escalations e
@@ -2928,9 +2946,9 @@ ALTER TABLE public.escalation_ownership_events ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.escalation_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY escalation_rules_read ON public.escalation_rules FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY escalation_rules_read ON public.escalation_rules FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
-CREATE POLICY escalation_rules_write ON public.escalation_rules TO authenticated USING (public.has_permission(auth.uid(), 'escalation_management'::text, 'configure'::text)) WITH CHECK (public.has_permission(auth.uid(), 'escalation_management'::text, 'configure'::text));
+CREATE POLICY escalation_rules_write ON public.escalation_rules TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'escalation_management'::text, 'configure'::text) AS has_permission)) WITH CHECK (( SELECT public.has_permission(auth.uid(), 'escalation_management'::text, 'configure'::text) AS has_permission));
 
 ALTER TABLE public.escalation_tier_events ENABLE ROW LEVEL SECURITY;
 
@@ -2938,238 +2956,238 @@ ALTER TABLE public.escalations ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY escalations_no_direct_write ON public.escalations FOR UPDATE TO authenticated USING (false) WITH CHECK (false);
 
-CREATE POLICY escalations_read ON public.escalations FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) AND (public.has_permission(auth.uid(), 'escalation_management'::text, 'view'::text) OR (assigned_user_id = auth.uid()) OR (created_by = auth.uid()) OR public.has_module_access_for_escalation(auth.uid(), source_module))));
+CREATE POLICY escalations_read ON public.escalations FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) AND (( SELECT public.has_permission(auth.uid(), 'escalation_management'::text, 'view'::text) AS has_permission) OR (assigned_user_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR public.has_module_access_for_escalation(( SELECT auth.uid() AS uid), source_module))));
 
 CREATE POLICY "establishment events readable by staff and owning entity" ON public.regulated_establishment_events FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.regulated_establishments e
-  WHERE ((e.id = regulated_establishment_events.establishment_id) AND (public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+  WHERE ((e.id = regulated_establishment_events.establishment_id) AND (( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
            FROM public.entity_user_memberships m
-          WHERE ((m.entity_id = e.entity_id) AND (m.user_id = auth.uid()) AND public.entity_membership_current(m.status, m.effective_from, m.effective_to)))))))));
+          WHERE ((m.entity_id = e.entity_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND public.entity_membership_current(m.status, m.effective_from, m.effective_to)))))))));
 
-CREATE POLICY "establishments readable by staff and owning entity" ON public.regulated_establishments FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "establishments readable by staff and owning entity" ON public.regulated_establishments FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.entity_user_memberships m
-  WHERE ((m.entity_id = regulated_establishments.entity_id) AND (m.user_id = auth.uid()) AND public.entity_membership_current(m.status, m.effective_from, m.effective_to))))));
+  WHERE ((m.entity_id = regulated_establishments.entity_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND public.entity_membership_current(m.status, m.effective_from, m.effective_to))))));
 
-CREATE POLICY eua_admin_write ON public.entity_user_access USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY eua_admin_write ON public.entity_user_access TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
-CREATE POLICY eua_select ON public.entity_user_access FOR SELECT USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR public.has_role(auth.uid(), 'licensing_officer'::public.app_role) OR public.has_role(auth.uid(), 'analyst'::public.app_role) OR (user_id = auth.uid()) OR (entity_id IN ( SELECT profiles.licensee_id
+CREATE POLICY eua_select ON public.entity_user_access FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'licensing_officer'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'analyst'::public.app_role) AS has_role) OR (user_id = ( SELECT auth.uid() AS uid)) OR (entity_id IN ( SELECT profiles.licensee_id
    FROM public.profiles
-  WHERE ((profiles.id = auth.uid()) AND (profiles.licensee_id IS NOT NULL))))));
+  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.licensee_id IS NOT NULL))))));
 
-CREATE POLICY eum_manage ON public.entity_user_memberships TO authenticated USING ((public.sec_is_internal_user(auth.uid()) AND public.sec_has_permission(auth.uid(), 'entity_membership'::text, 'manage'::text) AND ((user_id <> auth.uid()) OR public.is_super_admin(auth.uid())))) WITH CHECK ((public.sec_is_internal_user(auth.uid()) AND public.sec_has_permission(auth.uid(), 'entity_membership'::text, 'manage'::text) AND ((user_id <> auth.uid()) OR public.is_super_admin(auth.uid()))));
+CREATE POLICY eum_manage ON public.entity_user_memberships TO authenticated USING ((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND ( SELECT public.sec_has_permission(auth.uid(), 'entity_membership'::text, 'manage'::text) AS sec_has_permission) AND ((user_id <> ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)))) WITH CHECK ((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND ( SELECT public.sec_has_permission(auth.uid(), 'entity_membership'::text, 'manage'::text) AS sec_has_permission) AND ((user_id <> ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin))));
 
-CREATE POLICY eum_read_own_or_internal ON public.entity_user_memberships FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR (public.sec_is_internal_user(auth.uid()) AND public.sec_has_permission(auth.uid(), 'entity_membership'::text, 'view'::text))));
+CREATE POLICY eum_read_own_or_internal ON public.entity_user_memberships FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR (( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND ( SELECT public.sec_has_permission(auth.uid(), 'entity_membership'::text, 'view'::text) AS sec_has_permission))));
 
 CREATE POLICY "evidence basis readable within assessment authority" ON public.supervisory_assessment_evidence_basis FOR SELECT TO authenticated USING (public.supervisory_assessment_question_readable(auth.uid(), assessment_id));
 
 CREATE POLICY "evidence exceptions readable with their assessment" ON public.supervisory_assessment_evidence_exception FOR SELECT TO authenticated USING (public.supervisory_assessment_question_readable(auth.uid(), assessment_id));
 
-CREATE POLICY ews_read ON public.enforcement_workflow_stages FOR SELECT TO authenticated USING ((public.can_act_on_enforcement(auth.uid(), 'view'::text) OR public.can_read_enforcement(auth.uid(), NULL::uuid)));
+CREATE POLICY ews_read ON public.enforcement_workflow_stages FOR SELECT TO authenticated USING ((( SELECT public.can_act_on_enforcement(auth.uid(), 'view'::text) AS can_act_on_enforcement) OR ( SELECT public.can_read_enforcement(auth.uid(), NULL::uuid) AS can_read_enforcement)));
 
-CREATE POLICY ewt_read ON public.enforcement_workflow_transitions FOR SELECT TO authenticated USING ((public.can_act_on_enforcement(auth.uid(), 'view'::text) OR public.can_read_enforcement(auth.uid(), NULL::uuid)));
+CREATE POLICY ewt_read ON public.enforcement_workflow_transitions FOR SELECT TO authenticated USING ((( SELECT public.can_act_on_enforcement(auth.uid(), 'view'::text) AS can_act_on_enforcement) OR ( SELECT public.can_read_enforcement(auth.uid(), NULL::uuid) AS can_read_enforcement)));
 
 CREATE POLICY exam_dr_read ON public.examination_data_requests FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.examinations e
-  WHERE ((e.id = examination_data_requests.examination_id) AND (public.can_read_examination(auth.uid(), e.entity_id) OR ((examination_data_requests.status <> 'draft'::text) AND public.can_current_user_access_licensee(e.entity_id)))))));
+  WHERE ((e.id = examination_data_requests.examination_id) AND (public.can_read_examination(( SELECT auth.uid() AS uid), e.entity_id) OR ((examination_data_requests.status <> 'draft'::text) AND public.can_current_user_access_licensee(e.entity_id)))))));
 
-CREATE POLICY exam_dr_write ON public.examination_data_requests TO authenticated USING ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY exam_dr_write ON public.examination_data_requests TO authenticated USING ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination))) WITH CHECK ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination)));
 
 CREATE POLICY exam_events_read ON public.examination_events FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.examinations e
-  WHERE ((e.id = examination_events.examination_id) AND public.can_read_examination(auth.uid(), e.entity_id)))));
+  WHERE ((e.id = examination_events.examination_id) AND public.can_read_examination(( SELECT auth.uid() AS uid), e.entity_id)))));
 
 CREATE POLICY exam_exit_read ON public.examination_exit_meetings FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.examinations e
-  WHERE ((e.id = examination_exit_meetings.examination_id) AND public.can_read_examination(auth.uid(), e.entity_id)))));
+  WHERE ((e.id = examination_exit_meetings.examination_id) AND public.can_read_examination(( SELECT auth.uid() AS uid), e.entity_id)))));
 
-CREATE POLICY exam_exit_write ON public.examination_exit_meetings TO authenticated USING ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY exam_exit_write ON public.examination_exit_meetings TO authenticated USING ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination))) WITH CHECK ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination)));
 
 CREATE POLICY exam_findings_read ON public.examination_findings FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.examinations e
-  WHERE ((e.id = examination_findings.examination_id) AND public.can_read_examination_in_domain(auth.uid(), e.entity_id, e.domain_code)))));
+  WHERE ((e.id = examination_findings.examination_id) AND public.can_read_examination_in_domain(( SELECT auth.uid() AS uid), e.entity_id, e.domain_code)))));
 
-CREATE POLICY exam_findings_write ON public.examination_findings TO authenticated USING ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY exam_findings_write ON public.examination_findings TO authenticated USING ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination))) WITH CHECK ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination)));
 
 CREATE POLICY exam_reports_read ON public.examination_reports FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.examinations e
-  WHERE ((e.id = examination_reports.examination_id) AND (public.can_read_examination(auth.uid(), e.entity_id) OR ((examination_reports.issued_at IS NOT NULL) AND public.can_current_user_access_licensee(e.entity_id)))))));
+  WHERE ((e.id = examination_reports.examination_id) AND (public.can_read_examination(( SELECT auth.uid() AS uid), e.entity_id) OR ((examination_reports.issued_at IS NOT NULL) AND public.can_current_user_access_licensee(e.entity_id)))))));
 
-CREATE POLICY exam_reports_write ON public.examination_reports TO authenticated USING ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY exam_reports_write ON public.examination_reports TO authenticated USING ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination))) WITH CHECK ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination)));
 
 CREATE POLICY exam_team_read ON public.examination_team_members FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.examinations e
-  WHERE ((e.id = examination_team_members.examination_id) AND public.can_read_examination(auth.uid(), e.entity_id)))));
+  WHERE ((e.id = examination_team_members.examination_id) AND public.can_read_examination(( SELECT auth.uid() AS uid), e.entity_id)))));
 
-CREATE POLICY exam_team_write ON public.examination_team_members TO authenticated USING ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY exam_team_write ON public.examination_team_members TO authenticated USING ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination))) WITH CHECK ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination)));
 
 CREATE POLICY exam_wp_read ON public.examination_workpapers FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.examinations e
-  WHERE ((e.id = examination_workpapers.examination_id) AND public.can_read_examination(auth.uid(), e.entity_id)))));
+  WHERE ((e.id = examination_workpapers.examination_id) AND public.can_read_examination(( SELECT auth.uid() AS uid), e.entity_id)))));
 
-CREATE POLICY exam_wp_write ON public.examination_workpapers TO authenticated USING ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY exam_wp_write ON public.examination_workpapers TO authenticated USING ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination))) WITH CHECK ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination)));
 
 ALTER TABLE public.examination_data_requests ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_data_requests_scope_delete ON public.examination_data_requests AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_data_requests_scope_delete ON public.examination_data_requests AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_data_requests_scope_insert ON public.examination_data_requests AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_data_requests_scope_insert ON public.examination_data_requests AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_data_requests_scope_read ON public.examination_data_requests AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_data_requests_scope_read ON public.examination_data_requests AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_data_requests_scope_update ON public.examination_data_requests AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_data_requests_scope_update ON public.examination_data_requests AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
 ALTER TABLE public.examination_events ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.examination_exit_meetings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_exit_meetings_scope_delete ON public.examination_exit_meetings AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_exit_meetings_scope_delete ON public.examination_exit_meetings AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_exit_meetings_scope_insert ON public.examination_exit_meetings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_exit_meetings_scope_insert ON public.examination_exit_meetings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_exit_meetings_scope_read ON public.examination_exit_meetings AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_exit_meetings_scope_read ON public.examination_exit_meetings AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_exit_meetings_scope_update ON public.examination_exit_meetings AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_exit_meetings_scope_update ON public.examination_exit_meetings AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
 ALTER TABLE public.examination_findings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_findings_scope_delete ON public.examination_findings AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_findings_scope_delete ON public.examination_findings AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_findings_scope_insert ON public.examination_findings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_findings_scope_insert ON public.examination_findings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_findings_scope_read ON public.examination_findings AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_findings_scope_read ON public.examination_findings AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_findings_scope_update ON public.examination_findings AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_findings_scope_update ON public.examination_findings AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
 ALTER TABLE public.examination_origin ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_origin_read ON public.examination_origin FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'market_conduct.run_conduct_analytics'::text, 'aml_supervision.view'::text])));
+CREATE POLICY examination_origin_read ON public.examination_origin FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'market_conduct.run_conduct_analytics'::text, 'aml_supervision.view'::text]) AS has_any_permission)));
 
-CREATE POLICY examination_origin_write ON public.examination_origin FOR INSERT TO authenticated WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.create'::text, 'supervisory_spine.edit'::text, 'prudential_supervision.record_camels_assessment'::text, 'market_conduct.run_conduct_analytics'::text])));
+CREATE POLICY examination_origin_write ON public.examination_origin FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.create'::text, 'supervisory_spine.edit'::text, 'prudential_supervision.record_camels_assessment'::text, 'market_conduct.run_conduct_analytics'::text]) AS has_any_permission)));
 
 ALTER TABLE public.examination_reports ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_reports_scope_delete ON public.examination_reports AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_reports_scope_delete ON public.examination_reports AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_reports_scope_insert ON public.examination_reports AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_reports_scope_insert ON public.examination_reports AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_reports_scope_read ON public.examination_reports AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_reports_scope_read ON public.examination_reports AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_reports_scope_update ON public.examination_reports AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_reports_scope_update ON public.examination_reports AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_reports_staff_direct_read ON public.examination_reports AS RESTRICTIVE FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR public.is_super_admin(auth.uid())));
+CREATE POLICY examination_reports_staff_direct_read ON public.examination_reports AS RESTRICTIVE FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
 ALTER TABLE public.examination_scope_area ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_scope_area_read ON public.examination_scope_area FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'aml_supervision.view'::text, 'market_conduct.view'::text, 'inspection_management.view'::text])));
+CREATE POLICY examination_scope_area_read ON public.examination_scope_area FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'aml_supervision.view'::text, 'market_conduct.view'::text, 'inspection_management.view'::text]) AS has_any_permission)));
 
 ALTER TABLE public.examination_scope_dimension ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_scope_dimension_read ON public.examination_scope_dimension FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'aml_supervision.view'::text, 'market_conduct.view'::text, 'inspection_management.view'::text])));
+CREATE POLICY examination_scope_dimension_read ON public.examination_scope_dimension FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'aml_supervision.view'::text, 'market_conduct.view'::text, 'inspection_management.view'::text]) AS has_any_permission)));
 
 ALTER TABLE public.examination_scoping ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY examination_scoping_read ON public.examination_scoping FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.examinations e
-  WHERE ((e.id = examination_scoping.examination_id) AND public.can_read_examination(auth.uid(), e.entity_id)))));
+  WHERE ((e.id = examination_scoping.examination_id) AND public.can_read_examination(( SELECT auth.uid() AS uid), e.entity_id)))));
 
-CREATE POLICY examination_scoping_scope_delete ON public.examination_scoping AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_scoping_scope_delete ON public.examination_scoping AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_scoping_scope_insert ON public.examination_scoping AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_scoping_scope_insert ON public.examination_scoping AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_scoping_scope_read ON public.examination_scoping AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_scoping_scope_read ON public.examination_scoping AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_scoping_scope_update ON public.examination_scoping AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_scoping_scope_update ON public.examination_scoping AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_scoping_write ON public.examination_scoping TO authenticated USING ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY examination_scoping_write ON public.examination_scoping TO authenticated USING ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination))) WITH CHECK ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination)));
 
 ALTER TABLE public.examination_team_members ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_team_members_scope_delete ON public.examination_team_members AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_team_members_scope_delete ON public.examination_team_members AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_team_members_scope_insert ON public.examination_team_members AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_team_members_scope_insert ON public.examination_team_members AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_team_members_scope_read ON public.examination_team_members AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_team_members_scope_read ON public.examination_team_members AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_team_members_scope_update ON public.examination_team_members AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_team_members_scope_update ON public.examination_team_members AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
 ALTER TABLE public.examination_workpapers ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examination_workpapers_scope_delete ON public.examination_workpapers AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_workpapers_scope_delete ON public.examination_workpapers AS RESTRICTIVE FOR DELETE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_workpapers_scope_insert ON public.examination_workpapers AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_workpapers_scope_insert ON public.examination_workpapers AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_workpapers_scope_read ON public.examination_workpapers AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_workpapers_scope_read ON public.examination_workpapers AS RESTRICTIVE FOR SELECT TO authenticated USING (public.examination_child_read_allowed(( SELECT auth.uid() AS uid), examination_id));
 
-CREATE POLICY examination_workpapers_scope_update ON public.examination_workpapers AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(auth.uid(), examination_id));
+CREATE POLICY examination_workpapers_scope_update ON public.examination_workpapers AS RESTRICTIVE FOR UPDATE TO authenticated USING (public.examination_child_write_allowed(( SELECT auth.uid() AS uid), examination_id));
 
 ALTER TABLE public.examinations ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY examinations_delete ON public.examinations FOR DELETE TO authenticated USING (public.can_act_on_examination(auth.uid(), 'delete'::text));
+CREATE POLICY examinations_delete ON public.examinations FOR DELETE TO authenticated USING (( SELECT public.can_act_on_examination(auth.uid(), 'delete'::text) AS can_act_on_examination));
 
-CREATE POLICY examinations_insert ON public.examinations FOR INSERT TO authenticated WITH CHECK (public.can_act_on_examination(auth.uid(), 'create'::text));
+CREATE POLICY examinations_insert ON public.examinations FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_act_on_examination(auth.uid(), 'create'::text) AS can_act_on_examination));
 
-CREATE POLICY examinations_read ON public.examinations FOR SELECT USING ((public.can_read_examination_in_domain(auth.uid(), entity_id, domain_code) OR (public.has_external_role(auth.uid()) AND public.can_current_user_access_licensee(entity_id) AND public.examination_has_issued_report(id))));
+CREATE POLICY examinations_read ON public.examinations FOR SELECT TO authenticated USING ((public.can_read_examination_in_domain(( SELECT auth.uid() AS uid), entity_id, domain_code) OR (( SELECT public.has_external_role(auth.uid()) AS has_external_role) AND public.can_current_user_access_licensee(entity_id) AND public.examination_has_issued_report(id))));
 
-CREATE POLICY examinations_update ON public.examinations FOR UPDATE TO authenticated USING ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_examination(auth.uid(), 'edit'::text) OR public.can_act_on_examination(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY examinations_update ON public.examinations FOR UPDATE TO authenticated USING ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination))) WITH CHECK ((( SELECT public.can_act_on_examination(auth.uid(), 'edit'::text) AS can_act_on_examination) OR ( SELECT public.can_act_on_examination(auth.uid(), 'workflow_action'::text) AS can_act_on_examination)));
 
-CREATE POLICY "exec snapshots captured by dashboard viewers" ON public.executive_dashboard_snapshots FOR INSERT TO authenticated WITH CHECK (((captured_by = auth.uid()) AND public.has_permission(auth.uid(), 'admin_dashboard'::text, 'view'::text)));
+CREATE POLICY "exec snapshots captured by dashboard viewers" ON public.executive_dashboard_snapshots FOR INSERT TO authenticated WITH CHECK (((captured_by = ( SELECT auth.uid() AS uid)) AND ( SELECT public.has_permission(auth.uid(), 'admin_dashboard'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "exec snapshots readable by own capture or dashboard viewers" ON public.executive_dashboard_snapshots FOR SELECT TO authenticated USING (((captured_by = auth.uid()) OR public.has_permission(auth.uid(), 'admin_dashboard'::text, 'view'::text)));
+CREATE POLICY "exec snapshots readable by own capture or dashboard viewers" ON public.executive_dashboard_snapshots FOR SELECT TO authenticated USING (((captured_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'admin_dashboard'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.executive_dashboard_snapshots ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "external users denied supervisory actions" ON public.legacy_supervisory_plan_actions AS RESTRICTIVE TO authenticated USING ((NOT public.has_external_role(auth.uid()))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY "external users denied supervisory actions" ON public.legacy_supervisory_plan_actions AS RESTRICTIVE TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY "external users denied supervisory plans" ON public.legacy_supervisory_plans AS RESTRICTIVE TO authenticated USING ((NOT public.has_external_role(auth.uid()))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY "external users denied supervisory plans" ON public.legacy_supervisory_plans AS RESTRICTIVE TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY external_complaints_insert_capability_gate ON public.complaints AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((public.is_internal_staff(auth.uid()) OR (NOT public.has_external_role(auth.uid())) OR public.external_can_access_complaint_values(auth.uid(), complainant_id, license_holder_id, 'can_submit_complaints'::text)));
+CREATE POLICY external_complaints_insert_capability_gate ON public.complaints AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_complaint_values(( SELECT auth.uid() AS uid), complainant_id, license_holder_id, 'can_submit_complaints'::text)));
 
-CREATE POLICY external_complaints_select_capability_gate ON public.complaints AS RESTRICTIVE FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR (NOT public.has_external_role(auth.uid())) OR (complainant_id = auth.uid()) OR public.external_can_access_complaint(auth.uid(), id, 'can_view_status'::text) OR public.external_can_access_complaint(auth.uid(), id, 'can_submit_complaints'::text)));
+CREATE POLICY external_complaints_select_capability_gate ON public.complaints AS RESTRICTIVE FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR (complainant_id = ( SELECT auth.uid() AS uid))));
 
-CREATE POLICY external_complaints_update_capability_gate ON public.complaints AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT public.has_external_role(auth.uid()))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY external_complaints_update_capability_gate ON public.complaints AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY external_documents_insert_capability_gate ON public.documents AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (((NOT public.has_external_role(auth.uid())) OR ((uploaded_by = auth.uid()) AND public.external_can_upload_document_ref(auth.uid(), entity_type, entity_id))));
+CREATE POLICY external_documents_insert_capability_gate ON public.documents AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR ((uploaded_by = ( SELECT auth.uid() AS uid)) AND public.external_can_upload_document_ref(( SELECT auth.uid() AS uid), entity_type, entity_id))));
 
-CREATE POLICY external_documents_select_capability_gate ON public.documents AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) OR public.external_can_access_document_ref(auth.uid(), entity_type, entity_id, 'can_view_status'::text) OR public.external_can_access_document_ref(auth.uid(), entity_type, entity_id, 'can_submit_returns'::text) OR public.external_can_access_document_ref(auth.uid(), entity_type, entity_id, 'can_submit_complaints'::text)));
+CREATE POLICY external_documents_select_capability_gate ON public.documents AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_document_ref(( SELECT auth.uid() AS uid), entity_type, entity_id, 'can_view_status'::text) OR public.external_can_access_document_ref(( SELECT auth.uid() AS uid), entity_type, entity_id, 'can_submit_returns'::text) OR public.external_can_access_document_ref(( SELECT auth.uid() AS uid), entity_type, entity_id, 'can_submit_complaints'::text)));
 
-CREATE POLICY external_file_uploads_select_capability_gate ON public.file_uploads FOR SELECT TO authenticated USING ((public.external_can_access_document_ref(auth.uid(), entity_type, public.safe_uuid(entity_id), 'can_view_status'::text) OR public.external_can_access_document_ref(auth.uid(), entity_type, public.safe_uuid(entity_id), 'can_submit_returns'::text) OR public.external_can_access_document_ref(auth.uid(), entity_type, public.safe_uuid(entity_id), 'can_submit_complaints'::text) OR ((lower(COALESCE(entity_type, ''::text)) = ANY (ARRAY['rfi_response'::text, 'application_rfi_response'::text, 'rfi'::text, 'application_rfi'::text])) AND public.external_can_upload_document_ref(auth.uid(), entity_type, public.safe_uuid(entity_id)))));
+CREATE POLICY external_file_uploads_select_capability_gate ON public.file_uploads FOR SELECT TO authenticated USING ((public.external_can_access_document_ref(( SELECT auth.uid() AS uid), entity_type, public.safe_uuid(entity_id), 'can_view_status'::text) OR public.external_can_access_document_ref(( SELECT auth.uid() AS uid), entity_type, public.safe_uuid(entity_id), 'can_submit_returns'::text) OR public.external_can_access_document_ref(( SELECT auth.uid() AS uid), entity_type, public.safe_uuid(entity_id), 'can_submit_complaints'::text) OR ((lower(COALESCE(entity_type, ''::text)) = ANY (ARRAY['rfi_response'::text, 'application_rfi_response'::text, 'rfi'::text, 'application_rfi'::text])) AND public.external_can_upload_document_ref(( SELECT auth.uid() AS uid), entity_type, public.safe_uuid(entity_id)))));
 
-CREATE POLICY external_payment_attachments_capability_gate ON public.payment_attachments AS RESTRICTIVE TO authenticated USING (((NOT public.has_external_role(auth.uid())) OR public.external_can_access_payment(auth.uid(), payment_id, 'can_view_status'::text) OR public.external_can_access_payment(auth.uid(), payment_id, 'can_submit'::text))) WITH CHECK (((NOT public.has_external_role(auth.uid())) OR ((uploaded_by = auth.uid()) AND (public.external_can_access_payment(auth.uid(), payment_id, 'can_submit'::text) OR public.external_can_access_payment(auth.uid(), payment_id, 'can_view_status'::text)))));
+CREATE POLICY external_payment_attachments_capability_gate ON public.payment_attachments AS RESTRICTIVE TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), payment_id, 'can_view_status'::text) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), payment_id, 'can_submit'::text))) WITH CHECK (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR ((uploaded_by = ( SELECT auth.uid() AS uid)) AND (public.external_can_access_payment(( SELECT auth.uid() AS uid), payment_id, 'can_submit'::text) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), payment_id, 'can_view_status'::text)))));
 
-CREATE POLICY external_payment_receipts_capability_gate ON public.payment_receipts AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) OR public.external_can_access_payment(auth.uid(), payment_id, 'can_view_status'::text) OR public.external_can_access_payment(auth.uid(), payment_id, 'can_submit'::text)));
+CREATE POLICY external_payment_receipts_capability_gate ON public.payment_receipts AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), payment_id, 'can_view_status'::text) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), payment_id, 'can_submit'::text)));
 
-CREATE POLICY external_payment_remarks_capability_gate ON public.payment_remarks AS RESTRICTIVE TO authenticated USING (((NOT public.has_external_role(auth.uid())) OR public.external_can_access_payment(auth.uid(), payment_id, 'can_view_status'::text) OR public.external_can_access_payment(auth.uid(), payment_id, 'can_submit'::text))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY external_payment_remarks_capability_gate ON public.payment_remarks AS RESTRICTIVE TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), payment_id, 'can_view_status'::text) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), payment_id, 'can_submit'::text))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY external_payments_insert_capability_gate ON public.payments AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (((NOT public.has_external_role(auth.uid())) OR public.external_can_access_payment_values(auth.uid(), user_id, application_id, 'can_submit'::text) OR public.external_can_access_payment_values(auth.uid(), user_id, application_id, 'can_view_status'::text)));
+CREATE POLICY external_payments_insert_capability_gate ON public.payments AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_payment_values(( SELECT auth.uid() AS uid), user_id, application_id, 'can_submit'::text) OR public.external_can_access_payment_values(( SELECT auth.uid() AS uid), user_id, application_id, 'can_view_status'::text)));
 
-CREATE POLICY external_payments_select_capability_gate ON public.payments AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) OR public.external_can_access_payment(auth.uid(), id, 'can_view_status'::text) OR public.external_can_access_payment(auth.uid(), id, 'can_submit'::text)));
+CREATE POLICY external_payments_select_capability_gate ON public.payments AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR ((user_id = ( SELECT auth.uid() AS uid)) AND (public.external_can_access_payment(( SELECT auth.uid() AS uid), id, 'can_view_status'::text) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), id, 'can_submit'::text)))));
 
-CREATE POLICY external_payments_update_capability_gate ON public.payments AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT public.has_external_role(auth.uid())) OR public.external_can_access_payment(auth.uid(), id, 'can_submit'::text) OR public.external_can_access_payment(auth.uid(), id, 'can_view_status'::text))) WITH CHECK (((NOT public.has_external_role(auth.uid())) OR public.external_can_access_payment_values(auth.uid(), user_id, application_id, 'can_submit'::text) OR public.external_can_access_payment_values(auth.uid(), user_id, application_id, 'can_view_status'::text)));
+CREATE POLICY external_payments_update_capability_gate ON public.payments AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), id, 'can_submit'::text) OR public.external_can_access_payment(( SELECT auth.uid() AS uid), id, 'can_view_status'::text))) WITH CHECK (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) OR public.external_can_access_payment_values(( SELECT auth.uid() AS uid), user_id, application_id, 'can_submit'::text) OR public.external_can_access_payment_values(( SELECT auth.uid() AS uid), user_id, application_id, 'can_view_status'::text)));
 
-CREATE POLICY external_users_denied_report_definitions ON public.report_definitions AS RESTRICTIVE TO authenticated USING ((NOT public.has_external_role(auth.uid()))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY external_users_denied_report_definitions ON public.report_definitions AS RESTRICTIVE TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY external_users_denied_reports ON public.reports AS RESTRICTIVE TO authenticated USING ((NOT public.has_external_role(auth.uid()))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY external_users_denied_reports ON public.reports AS RESTRICTIVE TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY external_users_denied_risk_ratings ON public.risk_ratings AS RESTRICTIVE TO authenticated USING ((NOT public.has_external_role(auth.uid()))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY external_users_denied_risk_ratings ON public.risk_ratings AS RESTRICTIVE TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY external_users_denied_rule_overrides ON public.rule_overrides AS RESTRICTIVE TO authenticated USING ((NOT public.has_external_role(auth.uid()))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY external_users_denied_rule_overrides ON public.rule_overrides AS RESTRICTIVE TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
-CREATE POLICY external_users_denied_security_event_logs ON public.security_event_logs AS RESTRICTIVE TO authenticated USING ((NOT public.has_external_role(auth.uid()))) WITH CHECK ((NOT public.has_external_role(auth.uid())));
+CREATE POLICY external_users_denied_security_event_logs ON public.security_event_logs AS RESTRICTIVE TO authenticated USING ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role))) WITH CHECK ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)));
 
 CREATE POLICY "fee process settings readable by internal staff" ON public.license_fee_process_settings FOR SELECT TO authenticated USING (( SELECT public.license_config_staff_may_view(( SELECT auth.uid() AS uid)) AS license_config_staff_may_view));
 
 ALTER TABLE public.fee_assessment_lines ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fee_assessment_lines_read ON public.fee_assessment_lines FOR SELECT TO authenticated USING ((public.is_internal_staff_user(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY fee_assessment_lines_read ON public.fee_assessment_lines FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff_user(auth.uid()) AS is_internal_staff_user) OR (EXISTS ( SELECT 1
    FROM (public.fee_assessments fa
      JOIN public.applications a ON ((a.id = fa.application_id)))
-  WHERE ((fa.id = fee_assessment_lines.assessment_id) AND (a.applicant_id = auth.uid()))))));
+  WHERE ((fa.id = fee_assessment_lines.assessment_id) AND (a.applicant_id = ( SELECT auth.uid() AS uid)))))));
 
 ALTER TABLE public.fee_assessments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fee_assessments_read ON public.fee_assessments FOR SELECT TO authenticated USING ((public.is_internal_staff_user(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY fee_assessments_read ON public.fee_assessments FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff_user(auth.uid()) AS is_internal_staff_user) OR (EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = fee_assessments.application_id) AND (a.applicant_id = auth.uid()))))));
+  WHERE ((a.id = fee_assessments.application_id) AND (a.applicant_id = ( SELECT auth.uid() AS uid)))))));
 
 ALTER TABLE public.fee_components ENABLE ROW LEVEL SECURITY;
 
@@ -3177,15 +3195,15 @@ ALTER TABLE public.fee_configurations ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.fee_ledger_entries ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fee_ledger_read ON public.fee_ledger_entries FOR SELECT TO authenticated USING ((public.is_internal_staff_user(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY fee_ledger_read ON public.fee_ledger_entries FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff_user(auth.uid()) AS is_internal_staff_user) OR (EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = fee_ledger_entries.application_id) AND (a.applicant_id = auth.uid()))))));
+  WHERE ((a.id = fee_ledger_entries.application_id) AND (a.applicant_id = ( SELECT auth.uid() AS uid)))))));
 
 ALTER TABLE public.fee_payment_allocations ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fee_payment_allocations_read ON public.fee_payment_allocations FOR SELECT TO authenticated USING ((public.is_internal_staff_user(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY fee_payment_allocations_read ON public.fee_payment_allocations FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff_user(auth.uid()) AS is_internal_staff_user) OR (EXISTS ( SELECT 1
    FROM public.payments p
-  WHERE ((p.id = fee_payment_allocations.payment_id) AND (p.user_id = auth.uid()))))));
+  WHERE ((p.id = fee_payment_allocations.payment_id) AND (p.user_id = ( SELECT auth.uid() AS uid)))))));
 
 ALTER TABLE public.fee_payment_references ENABLE ROW LEVEL SECURITY;
 
@@ -3207,23 +3225,23 @@ ALTER TABLE public.fee_waivers ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY fee_waivers_read ON public.fee_waivers FOR SELECT TO authenticated USING (((requested_by = ( SELECT auth.uid() AS uid)) OR public.fee_waiver_can_read(assessment_id)));
 
-CREATE POLICY fg_delete ON public.financial_groups FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY fg_delete ON public.financial_groups FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY fg_insert ON public.financial_groups FOR INSERT TO authenticated WITH CHECK (public.can_manage_financial_group(auth.uid()));
+CREATE POLICY fg_insert ON public.financial_groups FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_manage_financial_group(auth.uid()) AS can_manage_financial_group));
 
-CREATE POLICY fg_read ON public.financial_groups FOR SELECT TO authenticated USING (public.can_read_financial_group(auth.uid(), id));
+CREATE POLICY fg_read ON public.financial_groups FOR SELECT TO authenticated USING (public.can_read_financial_group(( SELECT auth.uid() AS uid), id));
 
-CREATE POLICY fg_update ON public.financial_groups FOR UPDATE TO authenticated USING (public.can_manage_financial_group_in_scope(auth.uid(), id)) WITH CHECK (public.can_manage_financial_group(auth.uid()));
+CREATE POLICY fg_update ON public.financial_groups FOR UPDATE TO authenticated USING (public.can_manage_financial_group_in_scope(( SELECT auth.uid() AS uid), id)) WITH CHECK (( SELECT public.can_manage_financial_group(auth.uid()) AS can_manage_financial_group));
 
-CREATE POLICY fgm_read ON public.financial_group_members FOR SELECT TO authenticated USING (public.can_read_financial_group(auth.uid(), group_id));
+CREATE POLICY fgm_read ON public.financial_group_members FOR SELECT TO authenticated USING (public.can_read_financial_group(( SELECT auth.uid() AS uid), group_id));
 
-CREATE POLICY fgm_write ON public.financial_group_members TO authenticated USING (public.can_manage_financial_group_in_scope(auth.uid(), group_id)) WITH CHECK (public.can_manage_financial_group_in_scope(auth.uid(), group_id));
+CREATE POLICY fgm_write ON public.financial_group_members TO authenticated USING (public.can_manage_financial_group_in_scope(( SELECT auth.uid() AS uid), group_id)) WITH CHECK (public.can_manage_financial_group_in_scope(( SELECT auth.uid() AS uid), group_id));
 
 ALTER TABLE public.field_conditions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.file_scan_settings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY file_scan_settings_staff_read ON public.file_scan_settings FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY file_scan_settings_staff_read ON public.file_scan_settings FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
 ALTER TABLE public.file_upload_scan_events ENABLE ROW LEVEL SECURITY;
 
@@ -3233,17 +3251,17 @@ ALTER TABLE public.financial_group_members ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.financial_groups ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "form applicability readable" ON public.form_applicability_rules FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'form_management'::text, 'view'::text));
+CREATE POLICY "form applicability readable" ON public.form_applicability_rules FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "form domains readable" ON public.form_data_domains FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'form_management'::text, 'view'::text));
+CREATE POLICY "form domains readable" ON public.form_data_domains FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "form field definitions readable" ON public.form_field_definitions FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'regulatory_data_model'::text, 'view'::text)));
+CREATE POLICY "form field definitions readable" ON public.form_field_definitions FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'regulatory_data_model'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "form lifecycle readable" ON public.form_lifecycle_applicability FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'form_management'::text, 'view'::text));
+CREATE POLICY "form lifecycle readable" ON public.form_lifecycle_applicability FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "form package items readable" ON public.form_package_items FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'form_management'::text, 'view'::text));
+CREATE POLICY "form package items readable" ON public.form_package_items FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission));
 
-CREATE POLICY "form packages readable" ON public.form_packages FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'form_management'::text, 'view'::text));
+CREATE POLICY "form packages readable" ON public.form_packages FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.form_applicability_rules ENABLE ROW LEVEL SECURITY;
 
@@ -3263,7 +3281,7 @@ ALTER TABLE public.form_packages ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.form_purposes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY form_purposes_read ON public.form_purposes FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY form_purposes_read ON public.form_purposes FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.form_responses ENABLE ROW LEVEL SECURITY;
 
@@ -3273,35 +3291,35 @@ ALTER TABLE public.form_templates ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.form_trigger_types ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY form_trigger_types_read ON public.form_trigger_types FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY form_trigger_types_read ON public.form_trigger_types FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.form_versions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.forms ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "fp links readable by licensing and applicant" ON public.application_fp_links FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "fp links readable by licensing and applicant" ON public.application_fp_links FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE ((a.id = application_fp_links.application_id) AND ((a.applicant_id = auth.uid()) OR public.wb_entity_member(a.entity_id)))))));
+  WHERE ((a.id = application_fp_links.application_id) AND ((a.applicant_id = ( SELECT auth.uid() AS uid)) OR public.wb_entity_member(a.entity_id)))))));
 
-CREATE POLICY "fp person links readable" ON public.fp_individual_party_links FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR ((public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) OR public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text)) AND public.fp_staff_covers_individual(auth.uid(), fp_individual_id))));
+CREATE POLICY "fp person links readable" ON public.fp_individual_party_links FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission)) AND public.fp_staff_covers_individual(( SELECT auth.uid() AS uid), fp_individual_id))));
 
-CREATE POLICY "fp subject provenance readable by fp and licensing staff" ON public.post_license_fp_subject_links FOR SELECT TO authenticated USING ((public.is_fp_staff(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'view'::text)));
+CREATE POLICY "fp subject provenance readable by fp and licensing staff" ON public.post_license_fp_subject_links FOR SELECT TO authenticated USING ((( SELECT public.is_fp_staff(auth.uid()) AS is_fp_staff) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.fp_appeals ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_appeals_read ON public.fp_appeals FOR SELECT TO authenticated USING (public.can_read_fp_individual(auth.uid(), individual_id));
+CREATE POLICY fp_appeals_read ON public.fp_appeals FOR SELECT TO authenticated USING (public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id));
 
-CREATE POLICY fp_appeals_write ON public.fp_appeals TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text)));
+CREATE POLICY fp_appeals_write ON public.fp_appeals TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.fp_assessments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_assessments_delete ON public.fp_assessments FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'delete'::text)));
+CREATE POLICY fp_assessments_delete ON public.fp_assessments FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY fp_assessments_insert ON public.fp_assessments FOR INSERT TO authenticated WITH CHECK (((created_by = auth.uid()) AND public.can_act_on_fp(auth.uid()) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view_all_entities'::text) OR public.user_has_entity_assignment(auth.uid(), licensee_id, public.regulatory_function_for_module('fit_and_proper'::text)))));
+CREATE POLICY fp_assessments_insert ON public.fp_assessments FOR INSERT TO authenticated WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND ( SELECT public.can_act_on_fp(auth.uid()) AS can_act_on_fp) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view_all_entities'::text) AS has_permission) OR public.user_has_entity_assignment(( SELECT auth.uid() AS uid), licensee_id, ( SELECT public.regulatory_function_for_module('fit_and_proper'::text) AS regulatory_function_for_module)))));
 
-CREATE POLICY fp_assessments_read ON public.fp_assessments FOR SELECT TO authenticated USING ((public.can_read_fp_assessment(auth.uid(), id) OR public.can_read_fp_individual(auth.uid(), individual_id)));
+CREATE POLICY fp_assessments_read ON public.fp_assessments FOR SELECT TO authenticated USING ((public.can_read_fp_assessment(( SELECT auth.uid() AS uid), id) OR public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id)));
 
-CREATE POLICY fp_assessments_update ON public.fp_assessments FOR UPDATE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text)));
+CREATE POLICY fp_assessments_update ON public.fp_assessments FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission)));
 
 CREATE POLICY fp_caller_gate ON public.fp_assessments AS RESTRICTIVE FOR SELECT TO authenticated USING (( SELECT public.fp_caller_reads_any(( SELECT auth.uid() AS uid)) AS fp_caller_reads_any));
 
@@ -3315,101 +3333,101 @@ ALTER TABLE public.fp_committee_decision_snapshots ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.fp_committee_members ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_committee_members_scoped_read ON public.fp_committee_members FOR SELECT TO authenticated USING (public.fp_committee_readable(auth.uid(), committee_id));
+CREATE POLICY fp_committee_members_scoped_read ON public.fp_committee_members FOR SELECT TO authenticated USING (public.fp_committee_readable(( SELECT auth.uid() AS uid), committee_id));
 
-CREATE POLICY fp_committee_members_write ON public.fp_committee_members TO authenticated USING (public.can_manage_fp_config(auth.uid())) WITH CHECK (public.can_manage_fp_config(auth.uid()));
+CREATE POLICY fp_committee_members_write ON public.fp_committee_members TO authenticated USING (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config)) WITH CHECK (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config));
 
 ALTER TABLE public.fp_committee_recusals ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_committee_recusals_read ON public.fp_committee_recusals FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR ((public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view_all_entities'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY fp_committee_recusals_read ON public.fp_committee_recusals FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view_all_entities'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.fp_committee_members m
-  WHERE ((m.committee_id = fp_committee_recusals.committee_id) AND (m.user_id = auth.uid()))))) AND public.fp_staff_covers_assessment(auth.uid(), assessment_id))));
+  WHERE ((m.committee_id = fp_committee_recusals.committee_id) AND (m.user_id = ( SELECT auth.uid() AS uid)))))) AND public.fp_staff_covers_assessment(( SELECT auth.uid() AS uid), assessment_id))));
 
 ALTER TABLE public.fp_committee_votes ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY fp_committee_votes_insert ON public.fp_committee_votes FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM public.fp_committee_members m
-  WHERE ((m.id = fp_committee_votes.member_id) AND (m.user_id = auth.uid()) AND m.is_active AND (m.committee_id = fp_committee_votes.committee_id)))));
+  WHERE ((m.id = fp_committee_votes.member_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND m.is_active AND (m.committee_id = fp_committee_votes.committee_id)))));
 
-CREATE POLICY fp_committee_votes_read ON public.fp_committee_votes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR ((public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view_all_entities'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY fp_committee_votes_read ON public.fp_committee_votes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view_all_entities'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.fp_committee_members m
-  WHERE ((m.committee_id = fp_committee_votes.committee_id) AND (m.user_id = auth.uid()) AND m.is_active)))) AND public.fp_staff_covers_assessment(auth.uid(), assessment_id))));
+  WHERE ((m.committee_id = fp_committee_votes.committee_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND m.is_active)))) AND public.fp_staff_covers_assessment(( SELECT auth.uid() AS uid), assessment_id))));
 
 CREATE POLICY fp_committee_votes_update ON public.fp_committee_votes FOR UPDATE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.fp_committee_members m
-  WHERE ((m.id = fp_committee_votes.member_id) AND (m.user_id = auth.uid()) AND m.is_active)))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((m.id = fp_committee_votes.member_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND m.is_active)))) WITH CHECK ((EXISTS ( SELECT 1
    FROM public.fp_committee_members m
-  WHERE ((m.id = fp_committee_votes.member_id) AND (m.user_id = auth.uid()) AND m.is_active))));
+  WHERE ((m.id = fp_committee_votes.member_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND m.is_active))));
 
 ALTER TABLE public.fp_committees ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_committees_scoped_read ON public.fp_committees FOR SELECT TO authenticated USING (public.fp_committee_readable(auth.uid(), id));
+CREATE POLICY fp_committees_scoped_read ON public.fp_committees FOR SELECT TO authenticated USING (public.fp_committee_readable(( SELECT auth.uid() AS uid), id));
 
-CREATE POLICY fp_committees_write ON public.fp_committees TO authenticated USING (public.can_manage_fp_config(auth.uid())) WITH CHECK (public.can_manage_fp_config(auth.uid()));
+CREATE POLICY fp_committees_write ON public.fp_committees TO authenticated USING (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config)) WITH CHECK (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config));
 
 ALTER TABLE public.fp_condition_events ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_condition_events_read ON public.fp_condition_events FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) AND (((individual_id IS NULL) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(auth.uid(), individual_id))));
+CREATE POLICY fp_condition_events_read ON public.fp_condition_events FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) AS has_permission) AND (((individual_id IS NULL) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id))));
 
 ALTER TABLE public.fp_condition_evidence ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_condition_evidence_read ON public.fp_condition_evidence FOR SELECT TO authenticated USING ((((individual_id IS NULL) AND public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(auth.uid(), individual_id)));
+CREATE POLICY fp_condition_evidence_read ON public.fp_condition_evidence FOR SELECT TO authenticated USING ((((individual_id IS NULL) AND ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) AS has_permission) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id)));
 
-CREATE POLICY fp_condition_evidence_review ON public.fp_condition_evidence FOR UPDATE TO authenticated USING ((public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AND (((individual_id IS NULL) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(auth.uid(), individual_id)))) WITH CHECK ((public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AND (((individual_id IS NULL) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(auth.uid(), individual_id))));
+CREATE POLICY fp_condition_evidence_review ON public.fp_condition_evidence FOR UPDATE TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) AND (((individual_id IS NULL) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id)))) WITH CHECK ((( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) AND (((individual_id IS NULL) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id))));
 
-CREATE POLICY fp_condition_evidence_write ON public.fp_condition_evidence FOR INSERT TO authenticated WITH CHECK ((public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AND (((individual_id IS NULL) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(auth.uid(), individual_id))));
+CREATE POLICY fp_condition_evidence_write ON public.fp_condition_evidence FOR INSERT TO authenticated WITH CHECK ((( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) AND (((individual_id IS NULL) AND public.fp_regulator_visible(regulator_id)) OR public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id))));
 
 ALTER TABLE public.fp_conditions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_conditions_read ON public.fp_conditions FOR SELECT TO authenticated USING (public.can_read_fp_individual(auth.uid(), individual_id));
+CREATE POLICY fp_conditions_read ON public.fp_conditions FOR SELECT TO authenticated USING (public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id));
 
-CREATE POLICY fp_conditions_write ON public.fp_conditions TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text)));
+CREATE POLICY fp_conditions_write ON public.fp_conditions TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.fp_determinations ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_determinations_read ON public.fp_determinations FOR SELECT TO authenticated USING ((public.can_read_fp_individual(auth.uid(), individual_id) OR public.can_read_fp_assessment(auth.uid(), assessment_id)));
+CREATE POLICY fp_determinations_read ON public.fp_determinations FOR SELECT TO authenticated USING ((public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id) OR public.can_read_fp_assessment(( SELECT auth.uid() AS uid), assessment_id)));
 
-CREATE POLICY fp_determinations_write ON public.fp_determinations TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text)));
+CREATE POLICY fp_determinations_write ON public.fp_determinations TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.fp_findings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_findings_read ON public.fp_findings FOR SELECT TO authenticated USING ((public.can_read_fp_individual(auth.uid(), individual_id) OR public.can_read_fp_assessment(auth.uid(), assessment_id)));
+CREATE POLICY fp_findings_read ON public.fp_findings FOR SELECT TO authenticated USING ((public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id) OR public.can_read_fp_assessment(( SELECT auth.uid() AS uid), assessment_id)));
 
-CREATE POLICY fp_findings_write ON public.fp_findings TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text)));
+CREATE POLICY fp_findings_write ON public.fp_findings TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.fp_individual_party_links ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.fp_individual_roles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_individual_roles_delete ON public.fp_individual_roles FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'delete'::text)));
+CREATE POLICY fp_individual_roles_delete ON public.fp_individual_roles FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY fp_individual_roles_insert ON public.fp_individual_roles FOR INSERT TO authenticated WITH CHECK (((created_by = auth.uid()) AND public.can_act_on_fp(auth.uid()) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view_all_entities'::text) OR public.user_has_entity_assignment(auth.uid(), licensee_id, public.regulatory_function_for_module('fit_and_proper'::text)))));
+CREATE POLICY fp_individual_roles_insert ON public.fp_individual_roles FOR INSERT TO authenticated WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND ( SELECT public.can_act_on_fp(auth.uid()) AS can_act_on_fp) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view_all_entities'::text) AS has_permission) OR public.user_has_entity_assignment(( SELECT auth.uid() AS uid), licensee_id, ( SELECT public.regulatory_function_for_module('fit_and_proper'::text) AS regulatory_function_for_module)))));
 
-CREATE POLICY fp_individual_roles_read ON public.fp_individual_roles FOR SELECT TO authenticated USING ((public.can_read_fp_licensee(auth.uid(), licensee_id) OR public.can_read_fp_individual(auth.uid(), individual_id)));
+CREATE POLICY fp_individual_roles_read ON public.fp_individual_roles FOR SELECT TO authenticated USING ((public.can_read_fp_licensee(( SELECT auth.uid() AS uid), licensee_id) OR public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id)));
 
-CREATE POLICY fp_individual_roles_update ON public.fp_individual_roles FOR UPDATE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text)));
+CREATE POLICY fp_individual_roles_update ON public.fp_individual_roles FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission)));
 
 ALTER TABLE public.fp_individuals ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_individuals_delete ON public.fp_individuals FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'delete'::text)));
+CREATE POLICY fp_individuals_delete ON public.fp_individuals FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY fp_individuals_insert ON public.fp_individuals FOR INSERT TO authenticated WITH CHECK (((created_by = auth.uid()) AND (public.can_act_on_fp(auth.uid()) OR (user_id = auth.uid()))));
+CREATE POLICY fp_individuals_insert ON public.fp_individuals FOR INSERT TO authenticated WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND (( SELECT public.can_act_on_fp(auth.uid()) AS can_act_on_fp) OR (user_id = ( SELECT auth.uid() AS uid)))));
 
-CREATE POLICY fp_individuals_read ON public.fp_individuals FOR SELECT TO authenticated USING (public.can_read_fp_individual(auth.uid(), id));
+CREATE POLICY fp_individuals_read ON public.fp_individuals FOR SELECT TO authenticated USING (public.can_read_fp_individual(( SELECT auth.uid() AS uid), id));
 
-CREATE POLICY fp_individuals_update ON public.fp_individuals FOR UPDATE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) OR (user_id = auth.uid()))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) OR (user_id = auth.uid())));
+CREATE POLICY fp_individuals_update ON public.fp_individuals FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission) OR (user_id = ( SELECT auth.uid() AS uid)))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission) OR (user_id = ( SELECT auth.uid() AS uid))));
 
 ALTER TABLE public.fp_manual_screening_tasks ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_manual_screening_tasks_read ON public.fp_manual_screening_tasks FOR SELECT TO authenticated USING ((public.can_read_fp_individual(auth.uid(), individual_id) OR public.can_read_fp_assessment(auth.uid(), assessment_id) OR (assigned_to = auth.uid())));
+CREATE POLICY fp_manual_screening_tasks_read ON public.fp_manual_screening_tasks FOR SELECT TO authenticated USING ((public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id) OR public.can_read_fp_assessment(( SELECT auth.uid() AS uid), assessment_id) OR (assigned_to = ( SELECT auth.uid() AS uid))));
 
-CREATE POLICY fp_manual_screening_tasks_write ON public.fp_manual_screening_tasks TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) OR (assigned_to = auth.uid()))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) OR (assigned_to = auth.uid())));
+CREATE POLICY fp_manual_screening_tasks_write ON public.fp_manual_screening_tasks TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission) OR (assigned_to = ( SELECT auth.uid() AS uid)))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission) OR (assigned_to = ( SELECT auth.uid() AS uid))));
 
 ALTER TABLE public.fp_monitoring_events ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_monitoring_events_read ON public.fp_monitoring_events FOR SELECT TO authenticated USING (public.can_read_fp_individual(auth.uid(), individual_id));
+CREATE POLICY fp_monitoring_events_read ON public.fp_monitoring_events FOR SELECT TO authenticated USING (public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id));
 
-CREATE POLICY fp_monitoring_events_write ON public.fp_monitoring_events TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text)));
+CREATE POLICY fp_monitoring_events_write ON public.fp_monitoring_events TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission)));
 
 CREATE POLICY fp_regulator_scope_read ON public.fp_appeals AS RESTRICTIVE FOR SELECT TO authenticated USING (public.fp_row_in_scope(NULL::uuid, individual_id, determination_id));
 
@@ -3421,7 +3439,7 @@ CREATE POLICY fp_regulator_scope_read ON public.fp_determinations AS RESTRICTIVE
 
 CREATE POLICY fp_regulator_scope_read ON public.fp_findings AS RESTRICTIVE FOR SELECT TO authenticated USING (public.fp_row_in_scope(assessment_id, individual_id));
 
-CREATE POLICY fp_regulator_scope_read ON public.fp_individuals AS RESTRICTIVE FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR public.fp_row_in_scope(NULL::uuid, id)));
+CREATE POLICY fp_regulator_scope_read ON public.fp_individuals AS RESTRICTIVE FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR public.fp_row_in_scope(NULL::uuid, id)));
 
 CREATE POLICY fp_regulator_scope_read ON public.fp_manual_screening_tasks AS RESTRICTIVE FOR SELECT TO authenticated USING (public.fp_row_in_scope(assessment_id, individual_id));
 
@@ -3435,47 +3453,47 @@ CREATE POLICY fp_regulator_scope_read ON public.fp_task_evidence AS RESTRICTIVE 
 
 ALTER TABLE public.fp_screening_configs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_screening_configs_write ON public.fp_screening_configs TO authenticated USING (public.can_manage_fp_config(auth.uid())) WITH CHECK (public.can_manage_fp_config(auth.uid()));
+CREATE POLICY fp_screening_configs_write ON public.fp_screening_configs TO authenticated USING (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config)) WITH CHECK (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config));
 
 ALTER TABLE public.fp_screening_execution_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_screening_execution_rules_write ON public.fp_screening_execution_rules TO authenticated USING (public.can_manage_fp_config(auth.uid())) WITH CHECK (public.can_manage_fp_config(auth.uid()));
+CREATE POLICY fp_screening_execution_rules_write ON public.fp_screening_execution_rules TO authenticated USING (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config)) WITH CHECK (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config));
 
 ALTER TABLE public.fp_screening_runs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_screening_runs_read ON public.fp_screening_runs FOR SELECT TO authenticated USING ((public.can_read_fp_individual(auth.uid(), individual_id) OR public.can_read_fp_assessment(auth.uid(), assessment_id)));
+CREATE POLICY fp_screening_runs_read ON public.fp_screening_runs FOR SELECT TO authenticated USING ((public.can_read_fp_individual(( SELECT auth.uid() AS uid), individual_id) OR public.can_read_fp_assessment(( SELECT auth.uid() AS uid), assessment_id)));
 
-CREATE POLICY fp_screening_runs_write ON public.fp_screening_runs TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text)));
+CREATE POLICY fp_screening_runs_write ON public.fp_screening_runs TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.fp_sector_decision_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_sector_decision_rules_write ON public.fp_sector_decision_rules TO authenticated USING (public.can_manage_fp_config(auth.uid())) WITH CHECK (public.can_manage_fp_config(auth.uid()));
+CREATE POLICY fp_sector_decision_rules_write ON public.fp_sector_decision_rules TO authenticated USING (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config)) WITH CHECK (( SELECT public.can_manage_fp_config(auth.uid()) AS can_manage_fp_config));
 
-CREATE POLICY fp_snapshots_read ON public.fp_committee_decision_snapshots FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) AND public.can_read_fp_assessment(auth.uid(), assessment_id)));
+CREATE POLICY fp_snapshots_read ON public.fp_committee_decision_snapshots FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'view'::text) AS has_permission) AND public.can_read_fp_assessment(( SELECT auth.uid() AS uid), assessment_id)));
 
-CREATE POLICY fp_staff_insert_invitations ON public.declaration_invitations FOR INSERT TO authenticated WITH CHECK (public.fp_invitation_access(auth.uid(), individual_id, assessment_id, 'edit'::text));
+CREATE POLICY fp_staff_insert_invitations ON public.declaration_invitations FOR INSERT TO authenticated WITH CHECK (public.fp_invitation_access(( SELECT auth.uid() AS uid), individual_id, assessment_id, 'edit'::text));
 
-CREATE POLICY fp_staff_read_invitations ON public.declaration_invitations FOR SELECT TO authenticated USING (public.fp_invitation_access(auth.uid(), individual_id, assessment_id, 'view'::text));
+CREATE POLICY fp_staff_read_invitations ON public.declaration_invitations FOR SELECT TO authenticated USING (public.fp_invitation_access(( SELECT auth.uid() AS uid), individual_id, assessment_id, 'view'::text));
 
-CREATE POLICY fp_staff_update_invitations ON public.declaration_invitations FOR UPDATE TO authenticated USING (public.fp_invitation_access(auth.uid(), individual_id, assessment_id, 'edit'::text)) WITH CHECK (public.fp_invitation_access(auth.uid(), individual_id, assessment_id, 'edit'::text));
+CREATE POLICY fp_staff_update_invitations ON public.declaration_invitations FOR UPDATE TO authenticated USING (public.fp_invitation_access(( SELECT auth.uid() AS uid), individual_id, assessment_id, 'edit'::text)) WITH CHECK (public.fp_invitation_access(( SELECT auth.uid() AS uid), individual_id, assessment_id, 'edit'::text));
 
 ALTER TABLE public.fp_task_evidence ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY fp_task_evidence_read ON public.fp_task_evidence FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.fp_manual_screening_tasks t
-  WHERE ((t.id = fp_task_evidence.task_id) AND (public.can_read_fp_individual(auth.uid(), t.individual_id) OR (t.assigned_to = auth.uid()))))));
+  WHERE ((t.id = fp_task_evidence.task_id) AND (public.can_read_fp_individual(( SELECT auth.uid() AS uid), t.individual_id) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))));
 
-CREATE POLICY fp_task_evidence_write ON public.fp_task_evidence TO authenticated USING (((uploaded_by = auth.uid()) OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text))) WITH CHECK (((uploaded_by = auth.uid()) AND (EXISTS ( SELECT 1
+CREATE POLICY fp_task_evidence_write ON public.fp_task_evidence TO authenticated USING (((uploaded_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission))) WITH CHECK (((uploaded_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
    FROM public.fp_manual_screening_tasks t
-  WHERE ((t.id = fp_task_evidence.task_id) AND ((t.assigned_to = auth.uid()) OR public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) OR public.is_super_admin(auth.uid())))))));
+  WHERE ((t.id = fp_task_evidence.task_id) AND ((t.assigned_to = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'fit_and_proper'::text, 'edit'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)))))));
 
 ALTER TABLE public.fp_training_attestations ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY fp_training_attestations_insert ON public.fp_training_attestations FOR INSERT TO authenticated WITH CHECK ((user_id = auth.uid()));
+CREATE POLICY fp_training_attestations_insert ON public.fp_training_attestations FOR INSERT TO authenticated WITH CHECK ((user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY fp_training_attestations_read ON public.fp_training_attestations FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR public.is_super_admin(auth.uid()) OR public.is_fp_staff(auth.uid())));
+CREATE POLICY fp_training_attestations_read ON public.fp_training_attestations FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_fp_staff(auth.uid()) AS is_fp_staff)));
 
-CREATE POLICY "fx conversions readable by finance" ON public.fx_conversions FOR SELECT TO authenticated USING (public.fee_can_administer(auth.uid()));
+CREATE POLICY "fx conversions readable by finance" ON public.fx_conversions FOR SELECT TO authenticated USING (( SELECT public.fee_can_administer(auth.uid()) AS fee_can_administer));
 
 CREATE POLICY "fx rates readable" ON public.fx_rates FOR SELECT TO authenticated USING (true);
 
@@ -3483,23 +3501,23 @@ ALTER TABLE public.fx_conversions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.fx_rates ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY gcm_read ON public.group_consolidation_methods FOR SELECT TO authenticated USING (public.can_read_financial_group(auth.uid(), group_id));
+CREATE POLICY gcm_read ON public.group_consolidation_methods FOR SELECT TO authenticated USING (public.can_read_financial_group(( SELECT auth.uid() AS uid), group_id));
 
-CREATE POLICY gcm_write ON public.group_consolidation_methods TO authenticated USING (public.can_manage_financial_group_in_scope(auth.uid(), group_id)) WITH CHECK (public.can_manage_financial_group_in_scope(auth.uid(), group_id));
+CREATE POLICY gcm_write ON public.group_consolidation_methods TO authenticated USING (public.can_manage_financial_group_in_scope(( SELECT auth.uid() AS uid), group_id)) WITH CHECK (public.can_manage_financial_group_in_scope(( SELECT auth.uid() AS uid), group_id));
 
-CREATE POLICY gcr_read ON public.group_consolidation_runs FOR SELECT TO authenticated USING (public.can_read_financial_group(auth.uid(), group_id));
+CREATE POLICY gcr_read ON public.group_consolidation_runs FOR SELECT TO authenticated USING (public.can_read_financial_group(( SELECT auth.uid() AS uid), group_id));
 
-CREATE POLICY gcs_read ON public.group_consolidated_snapshots FOR SELECT TO authenticated USING (public.can_read_financial_group(auth.uid(), group_id));
+CREATE POLICY gcs_read ON public.group_consolidated_snapshots FOR SELECT TO authenticated USING (public.can_read_financial_group(( SELECT auth.uid() AS uid), group_id));
 
-CREATE POLICY gea_delete ON public.group_ewi_alerts FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY gea_delete ON public.group_ewi_alerts FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY gea_insert ON public.group_ewi_alerts FOR INSERT TO authenticated WITH CHECK (public.can_manage_financial_group(auth.uid()));
+CREATE POLICY gea_insert ON public.group_ewi_alerts FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_manage_financial_group(auth.uid()) AS can_manage_financial_group));
 
-CREATE POLICY gea_read ON public.group_ewi_alerts FOR SELECT TO authenticated USING (public.can_read_financial_group(auth.uid(), group_id));
+CREATE POLICY gea_read ON public.group_ewi_alerts FOR SELECT TO authenticated USING (public.can_read_financial_group(( SELECT auth.uid() AS uid), group_id));
 
-CREATE POLICY gea_update ON public.group_ewi_alerts FOR UPDATE TO authenticated USING (public.can_manage_financial_group(auth.uid())) WITH CHECK (public.can_manage_financial_group(auth.uid()));
+CREATE POLICY gea_update ON public.group_ewi_alerts FOR UPDATE TO authenticated USING (( SELECT public.can_manage_financial_group(auth.uid()) AS can_manage_financial_group)) WITH CHECK (( SELECT public.can_manage_financial_group(auth.uid()) AS can_manage_financial_group));
 
-CREATE POLICY ger_write ON public.group_ewi_rules TO authenticated USING (public.can_manage_financial_group(auth.uid())) WITH CHECK (public.can_manage_financial_group(auth.uid()));
+CREATE POLICY ger_write ON public.group_ewi_rules TO authenticated USING (( SELECT public.can_manage_financial_group(auth.uid()) AS can_manage_financial_group)) WITH CHECK (( SELECT public.can_manage_financial_group(auth.uid()) AS can_manage_financial_group));
 
 ALTER TABLE public.group_consolidated_snapshots ENABLE ROW LEVEL SECURITY;
 
@@ -3513,7 +3531,7 @@ ALTER TABLE public.group_ewi_rules ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.group_risk_scores ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY grs_read ON public.group_risk_scores FOR SELECT TO authenticated USING (public.can_read_financial_group(auth.uid(), group_id));
+CREATE POLICY grs_read ON public.group_risk_scores FOR SELECT TO authenticated USING (public.can_read_financial_group(( SELECT auth.uid() AS uid), group_id));
 
 ALTER TABLE public.identity_capability_register ENABLE ROW LEVEL SECURITY;
 
@@ -3521,47 +3539,47 @@ ALTER TABLE public.identity_data_remediation_register ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.identity_governed_tables ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ige_read ON public.intragroup_exposures FOR SELECT TO authenticated USING (public.can_read_financial_group(auth.uid(), group_id));
+CREATE POLICY ige_read ON public.intragroup_exposures FOR SELECT TO authenticated USING (public.can_read_financial_group(( SELECT auth.uid() AS uid), group_id));
 
-CREATE POLICY ige_write ON public.intragroup_exposures TO authenticated USING (public.can_manage_financial_group_in_scope(auth.uid(), group_id)) WITH CHECK (public.can_manage_financial_group_in_scope(auth.uid(), group_id));
+CREATE POLICY ige_write ON public.intragroup_exposures TO authenticated USING (public.can_manage_financial_group_in_scope(( SELECT auth.uid() AS uid), group_id)) WITH CHECK (public.can_manage_financial_group_in_scope(( SELECT auth.uid() AS uid), group_id));
 
-CREATE POLICY inf_delete ON public.inspection_findings FOR DELETE TO authenticated USING (public.can_act_on_inspection(auth.uid(), 'delete'::text));
+CREATE POLICY inf_delete ON public.inspection_findings FOR DELETE TO authenticated USING (( SELECT public.can_act_on_inspection(auth.uid(), 'delete'::text) AS can_act_on_inspection));
 
-CREATE POLICY inf_insert ON public.inspection_findings FOR INSERT TO authenticated WITH CHECK ((public.can_act_on_inspection(auth.uid(), 'create'::text) AND ((created_by IS NULL) OR (created_by = auth.uid()))));
+CREATE POLICY inf_insert ON public.inspection_findings FOR INSERT TO authenticated WITH CHECK ((( SELECT public.can_act_on_inspection(auth.uid(), 'create'::text) AS can_act_on_inspection) AND ((created_by IS NULL) OR (created_by = ( SELECT auth.uid() AS uid)))));
 
 CREATE POLICY inf_select ON public.inspection_findings FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.inspections i
-  WHERE ((i.id = inspection_findings.inspection_id) AND public.can_read_inspection(auth.uid(), i.entity_id)))));
+  WHERE ((i.id = inspection_findings.inspection_id) AND public.can_read_inspection(( SELECT auth.uid() AS uid), i.entity_id)))));
 
-CREATE POLICY inf_update ON public.inspection_findings FOR UPDATE TO authenticated USING ((public.can_act_on_inspection(auth.uid(), 'edit'::text) OR public.can_act_on_inspection(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_inspection(auth.uid(), 'edit'::text) OR public.can_act_on_inspection(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY inf_update ON public.inspection_findings FOR UPDATE TO authenticated USING ((( SELECT public.can_act_on_inspection(auth.uid(), 'edit'::text) AS can_act_on_inspection) OR ( SELECT public.can_act_on_inspection(auth.uid(), 'workflow_action'::text) AS can_act_on_inspection))) WITH CHECK ((( SELECT public.can_act_on_inspection(auth.uid(), 'edit'::text) AS can_act_on_inspection) OR ( SELECT public.can_act_on_inspection(auth.uid(), 'workflow_action'::text) AS can_act_on_inspection)));
 
-CREATE POLICY ins_delete ON public.inspections FOR DELETE TO authenticated USING (public.can_act_on_inspection(auth.uid(), 'delete'::text));
+CREATE POLICY ins_delete ON public.inspections FOR DELETE TO authenticated USING (( SELECT public.can_act_on_inspection(auth.uid(), 'delete'::text) AS can_act_on_inspection));
 
-CREATE POLICY ins_insert ON public.inspections FOR INSERT TO authenticated WITH CHECK (public.can_act_on_inspection(auth.uid(), 'create'::text));
+CREATE POLICY ins_insert ON public.inspections FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_act_on_inspection(auth.uid(), 'create'::text) AS can_act_on_inspection));
 
-CREATE POLICY ins_select ON public.inspections FOR SELECT TO authenticated USING (public.can_read_inspection(auth.uid(), entity_id));
+CREATE POLICY ins_select ON public.inspections FOR SELECT TO authenticated USING (public.can_read_inspection(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY ins_update ON public.inspections FOR UPDATE TO authenticated USING ((public.can_act_on_inspection(auth.uid(), 'edit'::text) OR public.can_act_on_inspection(auth.uid(), 'workflow_action'::text))) WITH CHECK ((public.can_act_on_inspection(auth.uid(), 'edit'::text) OR public.can_act_on_inspection(auth.uid(), 'workflow_action'::text)));
+CREATE POLICY ins_update ON public.inspections FOR UPDATE TO authenticated USING ((( SELECT public.can_act_on_inspection(auth.uid(), 'edit'::text) AS can_act_on_inspection) OR ( SELECT public.can_act_on_inspection(auth.uid(), 'workflow_action'::text) AS can_act_on_inspection))) WITH CHECK ((( SELECT public.can_act_on_inspection(auth.uid(), 'edit'::text) AS can_act_on_inspection) OR ( SELECT public.can_act_on_inspection(auth.uid(), 'workflow_action'::text) AS can_act_on_inspection)));
 
 ALTER TABLE public.inspection_findings ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.inspections ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY intake_rules_admin_write ON public.complaint_intake_rules TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY intake_rules_admin_write ON public.complaint_intake_rules TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY intake_rules_read_staff ON public.complaint_intake_rules FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff));
 
 ALTER TABLE public.integration_alert_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY integration_alert_rules_read ON public.integration_alert_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'view'::text)));
+CREATE POLICY integration_alert_rules_read ON public.integration_alert_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY integration_alert_rules_write ON public.integration_alert_rules TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'edit'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'edit'::text)));
+CREATE POLICY integration_alert_rules_write ON public.integration_alert_rules TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'edit'::text) AS has_permission)));
 
 ALTER TABLE public.integration_connections ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY integration_connections_read ON public.integration_connections FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'view'::text)));
+CREATE POLICY integration_connections_read ON public.integration_connections FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY integration_connections_write ON public.integration_connections TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'edit'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'settings'::text, 'edit'::text)));
+CREATE POLICY integration_connections_write ON public.integration_connections TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'settings'::text, 'edit'::text) AS has_permission)));
 
 ALTER TABLE public.integration_credentials ENABLE ROW LEVEL SECURITY;
 
@@ -3577,7 +3595,7 @@ CREATE POLICY "integration_logs admin read" ON public.integration_logs FOR SELEC
 
 ALTER TABLE public.integration_retry_queue ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "internal market conduct staff read adopted narratives" ON public.conduct_reporting_adopted_narratives FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)));
+CREATE POLICY "internal market conduct staff read adopted narratives" ON public.conduct_reporting_adopted_narratives FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)));
 
 CREATE POLICY "internal read license_decision_appeals" ON public.license_decision_appeals FOR SELECT TO authenticated USING (( SELECT public.license_staff_may_view(( SELECT auth.uid() AS uid)) AS license_staff_may_view));
 
@@ -3595,27 +3613,27 @@ CREATE POLICY "internal read license_verification_items" ON public.license_verif
 
 CREATE POLICY "internal read license_verification_templates" ON public.license_verification_templates FOR SELECT TO authenticated USING (( SELECT public.license_config_staff_may_view(( SELECT auth.uid() AS uid)) AS license_config_staff_may_view));
 
-CREATE POLICY "internal staff read sla stage events" ON public.sla_stage_events FOR SELECT TO authenticated USING (public.has_any_internal_role(auth.uid()));
+CREATE POLICY "internal staff read sla stage events" ON public.sla_stage_events FOR SELECT TO authenticated USING (( SELECT public.has_any_internal_role(auth.uid()) AS has_any_internal_role));
 
-CREATE POLICY "internal staff read sla stage instances" ON public.sla_stage_instances FOR SELECT TO authenticated USING (public.has_any_internal_role(auth.uid()));
+CREATE POLICY "internal staff read sla stage instances" ON public.sla_stage_instances FOR SELECT TO authenticated USING (( SELECT public.has_any_internal_role(auth.uid()) AS has_any_internal_role));
 
 ALTER TABLE public.intragroup_exposures ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.job_queue ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY lap_read ON public.license_appeal_participation FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text) OR (user_id = auth.uid())));
+CREATE POLICY lap_read ON public.license_appeal_participation FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_appeals'::text, 'view'::text) AS has_permission) OR (user_id = ( SELECT auth.uid() AS uid))));
 
 ALTER TABLE public.late_fee_penalty_tiers ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.late_fee_structures ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY lce_read ON public.license_condition_evidence FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY lce_read ON public.license_condition_evidence FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.licenses l
-  WHERE ((l.id = license_condition_evidence.license_id) AND (l.holder_id = auth.uid()))))));
+  WHERE ((l.id = license_condition_evidence.license_id) AND (l.holder_id = ( SELECT auth.uid() AS uid)))))));
 
-CREATE POLICY ldec_read ON public.license_decisions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY ldec_read ON public.license_decisions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.licenses l
-  WHERE ((l.id = license_decisions.license_id) AND (l.holder_id = auth.uid()))))));
+  WHERE ((l.id = license_decisions.license_id) AND (l.holder_id = ( SELECT auth.uid() AS uid)))))));
 
 ALTER TABLE public.legacy_supervisory_plan_actions ENABLE ROW LEVEL SECURITY;
 
@@ -3625,19 +3643,19 @@ CREATE POLICY legal_notes_no_delete ON public.application_legal_notes AS RESTRIC
 
 CREATE POLICY legal_notes_no_update ON public.application_legal_notes AS RESTRICTIVE FOR UPDATE TO authenticated, anon USING (false);
 
-CREATE POLICY legal_referrals_insert ON public.application_legal_referrals FOR INSERT TO authenticated WITH CHECK (((referred_by = auth.uid()) AND (status = 'referred'::text) AND (returned_at IS NULL) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text))));
+CREATE POLICY legal_referrals_insert ON public.application_legal_referrals FOR INSERT TO authenticated WITH CHECK (((referred_by = ( SELECT auth.uid() AS uid)) AND (status = 'referred'::text) AND (returned_at IS NULL) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'edit'::text) AS has_permission))));
 
 CREATE POLICY legal_referrals_no_delete ON public.application_legal_referrals AS RESTRICTIVE FOR DELETE TO authenticated, anon USING (false);
 
-CREATE POLICY legal_referrals_read ON public.application_legal_referrals FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_legal_access(auth.uid()) OR (referred_to = auth.uid()) OR (referred_by = auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text)));
+CREATE POLICY legal_referrals_read ON public.application_legal_referrals FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_legal_access(auth.uid()) AS has_legal_access) OR (referred_to = ( SELECT auth.uid() AS uid)) OR (referred_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'workflow_action'::text) AS has_permission)));
 
-CREATE POLICY legal_referrals_update ON public.application_legal_referrals FOR UPDATE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_legal_access(auth.uid()) OR (referred_to = auth.uid()) OR (referred_by = auth.uid()))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_legal_access(auth.uid()) OR (referred_to = auth.uid()) OR (referred_by = auth.uid())));
+CREATE POLICY legal_referrals_update ON public.application_legal_referrals FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_legal_access(auth.uid()) AS has_legal_access) OR (referred_to = ( SELECT auth.uid() AS uid)) OR (referred_by = ( SELECT auth.uid() AS uid)))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_legal_access(auth.uid()) AS has_legal_access) OR (referred_to = ( SELECT auth.uid() AS uid)) OR (referred_by = ( SELECT auth.uid() AS uid))));
 
-CREATE POLICY lesr_read ON public.license_expiry_sweep_runs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'view'::text)));
+CREATE POLICY lesr_read ON public.license_expiry_sweep_runs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.license_action_form_configs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY license_action_form_configs_write ON public.license_action_form_configs TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'manage_config'::text)));
+CREATE POLICY license_action_form_configs_write ON public.license_action_form_configs TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.license_actions ENABLE ROW LEVEL SECURITY;
 
@@ -3657,21 +3675,21 @@ ALTER TABLE public.license_appeals ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.license_certificate_signatures ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY license_certificate_signatures_read ON public.license_certificate_signatures FOR SELECT TO authenticated USING (public.can_read_license(auth.uid(), license_id));
+CREATE POLICY license_certificate_signatures_read ON public.license_certificate_signatures FOR SELECT TO authenticated USING (((license_id IS NOT NULL) AND (( SELECT public.license_read_all(( SELECT auth.uid() AS uid)) AS license_read_all) OR (license_id = ANY (( SELECT public.license_readable_ids(( SELECT auth.uid() AS uid)) AS license_readable_ids)::uuid[])))));
 
 ALTER TABLE public.license_certificates ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY license_certificates_read ON public.license_certificates FOR SELECT TO authenticated USING (public.can_read_license(auth.uid(), license_id));
+CREATE POLICY license_certificates_read ON public.license_certificates FOR SELECT TO authenticated USING (((license_id IS NOT NULL) AND (( SELECT public.license_read_all(( SELECT auth.uid() AS uid)) AS license_read_all) OR (license_id = ANY (( SELECT public.license_readable_ids(( SELECT auth.uid() AS uid)) AS license_readable_ids)::uuid[])))));
 
-CREATE POLICY license_certificates_write ON public.license_certificates TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'manage_certificates'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'manage_certificates'::text)));
+CREATE POLICY license_certificates_write ON public.license_certificates TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'manage_certificates'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'manage_certificates'::text) AS has_permission)));
 
 ALTER TABLE public.license_condition_evidence ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.license_conditions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY license_conditions_read ON public.license_conditions FOR SELECT TO authenticated USING (public.can_read_license(auth.uid(), license_id));
+CREATE POLICY license_conditions_read ON public.license_conditions FOR SELECT TO authenticated USING (((license_id IS NOT NULL) AND (( SELECT public.license_read_all(( SELECT auth.uid() AS uid)) AS license_read_all) OR (license_id = ANY (( SELECT public.license_readable_ids(( SELECT auth.uid() AS uid)) AS license_readable_ids)::uuid[])))));
 
-CREATE POLICY license_conditions_write ON public.license_conditions TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'manage_conditions'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'manage_conditions'::text)));
+CREATE POLICY license_conditions_write ON public.license_conditions TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'manage_conditions'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'manage_conditions'::text) AS has_permission)));
 
 ALTER TABLE public.license_decision_appeals ENABLE ROW LEVEL SECURITY;
 
@@ -3695,11 +3713,11 @@ ALTER TABLE public.license_matter_representations ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.license_renewals ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY license_renewals_read ON public.license_renewals FOR SELECT TO authenticated USING ((public.can_read_license(auth.uid(), license_id) OR (initiated_by = auth.uid())));
+CREATE POLICY license_renewals_read ON public.license_renewals FOR SELECT TO authenticated USING ((((license_id IS NOT NULL) AND (( SELECT public.license_read_all(( SELECT auth.uid() AS uid)) AS license_read_all) OR (license_id = ANY (( SELECT public.license_readable_ids(( SELECT auth.uid() AS uid)) AS license_readable_ids)::uuid[])))) OR (initiated_by = ( SELECT auth.uid() AS uid))));
 
 ALTER TABLE public.license_terms ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY license_terms_read ON public.license_terms FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR public.can_read_license(auth.uid(), license_id)));
+CREATE POLICY license_terms_read ON public.license_terms FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR ((license_id IS NOT NULL) AND (( SELECT public.license_read_all(( SELECT auth.uid() AS uid)) AS license_read_all) OR (license_id = ANY (( SELECT public.license_readable_ids(( SELECT auth.uid() AS uid)) AS license_readable_ids)::uuid[]))))));
 
 ALTER TABLE public.license_variation_items ENABLE ROW LEVEL SECURITY;
 
@@ -3713,35 +3731,35 @@ ALTER TABLE public.license_verification_templates ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.licensee_channels ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY licensee_channels_read ON public.licensee_channels FOR SELECT TO authenticated USING (public.can_read_licensee(auth.uid(), licensee_id));
+CREATE POLICY licensee_channels_read ON public.licensee_channels FOR SELECT TO authenticated USING (((licensee_id IS NOT NULL) AND (( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (licensee_id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[])))));
 
-CREATE POLICY licensee_channels_write ON public.licensee_channels TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_products_channels'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_products_channels'::text)));
+CREATE POLICY licensee_channels_write ON public.licensee_channels TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_products_channels'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_products_channels'::text) AS has_permission)));
 
 ALTER TABLE public.licensee_products ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY licensee_products_read ON public.licensee_products FOR SELECT TO authenticated USING (public.can_read_licensee(auth.uid(), licensee_id));
+CREATE POLICY licensee_products_read ON public.licensee_products FOR SELECT TO authenticated USING (((licensee_id IS NOT NULL) AND (( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (licensee_id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[])))));
 
-CREATE POLICY licensee_products_write ON public.licensee_products TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_products_channels'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_products_channels'::text)));
+CREATE POLICY licensee_products_write ON public.licensee_products TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_products_channels'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_products_channels'::text) AS has_permission)));
 
 ALTER TABLE public.licensees ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY licensees_delete ON public.licensees FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'delete'::text)));
+CREATE POLICY licensees_delete ON public.licensees FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY licensees_insert ON public.licensees FOR INSERT TO authenticated WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'create'::text)));
+CREATE POLICY licensees_insert ON public.licensees FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'create'::text) AS has_permission)));
 
 CREATE POLICY licensees_read ON public.licensees FOR SELECT TO authenticated USING ((( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[]))));
 
-CREATE POLICY licensees_update ON public.licensees FOR UPDATE TO authenticated USING (public.can_mutate_licensee(auth.uid(), id)) WITH CHECK (public.can_mutate_licensee(auth.uid(), id));
+CREATE POLICY licensees_update ON public.licensees FOR UPDATE TO authenticated USING (public.can_mutate_licensee(( SELECT auth.uid() AS uid), id)) WITH CHECK (public.can_mutate_licensee(( SELECT auth.uid() AS uid), id));
 
 ALTER TABLE public.licenses ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY licenses_delete ON public.licenses FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'delete'::text)));
+CREATE POLICY licenses_delete ON public.licenses FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY licenses_insert ON public.licenses FOR INSERT TO authenticated WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'create'::text)));
+CREATE POLICY licenses_insert ON public.licenses FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'create'::text) AS has_permission)));
 
 CREATE POLICY licenses_read ON public.licenses FOR SELECT TO authenticated USING ((( SELECT public.license_read_all(( SELECT auth.uid() AS uid)) AS license_read_all) OR (id = ANY (( SELECT public.license_readable_ids(( SELECT auth.uid() AS uid)) AS license_readable_ids)::uuid[]))));
 
-CREATE POLICY licenses_update ON public.licenses FOR UPDATE TO authenticated USING (public.can_mutate_license(auth.uid(), id)) WITH CHECK (public.can_mutate_license(auth.uid(), id));
+CREATE POLICY licenses_update ON public.licenses FOR UPDATE TO authenticated USING (public.can_mutate_license(( SELECT auth.uid() AS uid), id)) WITH CHECK (public.can_mutate_license(( SELECT auth.uid() AS uid), id));
 
 ALTER TABLE public.licensing_audit_determinations ENABLE ROW LEVEL SECURITY;
 
@@ -3753,35 +3771,35 @@ ALTER TABLE public.licensing_provisioning_outbox ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.lifecycle_stages ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY lifecycle_stages_read ON public.lifecycle_stages FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY lifecycle_stages_read ON public.lifecycle_stages FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
-CREATE POLICY llm_read ON public.license_lifecycle_matters FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY llm_read ON public.license_lifecycle_matters FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.licenses l
-  WHERE ((l.id = license_lifecycle_matters.license_id) AND (l.holder_id = auth.uid()))))));
+  WHERE ((l.id = license_lifecycle_matters.license_id) AND (l.holder_id = ( SELECT auth.uid() AS uid)))))));
 
-CREATE POLICY lmn_read ON public.license_matter_notices FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY lmn_read ON public.license_matter_notices FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.licenses l
-  WHERE ((l.id = license_matter_notices.license_id) AND (l.holder_id = auth.uid()))))));
+  WHERE ((l.id = license_matter_notices.license_id) AND (l.holder_id = ( SELECT auth.uid() AS uid)))))));
 
-CREATE POLICY lmr_read ON public.license_matter_representations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY lmr_read ON public.license_matter_representations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'license_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.licenses l
-  WHERE ((l.id = license_matter_representations.license_id) AND (l.holder_id = auth.uid()))))));
+  WHERE ((l.id = license_matter_representations.license_id) AND (l.holder_id = ( SELECT auth.uid() AS uid)))))));
 
 ALTER TABLE public.master_data_items ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.master_data_types ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY mcr_read ON public.metric_calculation_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY mcr_read ON public.metric_calculation_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
 CREATE POLICY "members and staff read request events" ON public.entity_user_access_request_events FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.entity_user_access_requests r
-  WHERE ((r.id = entity_user_access_request_events.request_id) AND (public.is_internal_staff(auth.uid()) OR public.is_super_admin(auth.uid()) OR public.entity_access_is_member(auth.uid(), r.entity_id))))));
+  WHERE ((r.id = entity_user_access_request_events.request_id) AND (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR public.entity_access_is_member(( SELECT auth.uid() AS uid), r.entity_id))))));
 
-CREATE POLICY "members and staff read requests" ON public.entity_user_access_requests FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR public.is_super_admin(auth.uid()) OR public.entity_access_is_member(auth.uid(), entity_id)));
+CREATE POLICY "members and staff read requests" ON public.entity_user_access_requests FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR public.entity_access_is_member(( SELECT auth.uid() AS uid), entity_id)));
 
 ALTER TABLE public.metric_calculation_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "migration decisions readable" ON public.rdm_migration_decisions FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'regulatory_data_model'::text, 'view'::text) OR public.has_permission(auth.uid(), 'form_management'::text, 'view'::text)));
+CREATE POLICY "migration decisions readable" ON public.rdm_migration_decisions FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'regulatory_data_model'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.module_rule_tests ENABLE ROW LEVEL SECURITY;
 
@@ -3789,7 +3807,7 @@ CREATE POLICY "monetary config readable" ON public.monetary_configs FOR SELECT T
 
 ALTER TABLE public.monetary_configs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY neq_governed_read ON public.notification_event_queue FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'notification_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'compliance_management'::text, 'view_audit_logs'::text))));
+CREATE POLICY neq_governed_read ON public.notification_event_queue FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'notification_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'compliance_management'::text, 'view_audit_logs'::text) AS has_permission))));
 
 ALTER TABLE public.notification_digest_items ENABLE ROW LEVEL SECURITY;
 
@@ -3817,11 +3835,11 @@ ALTER TABLE public.notification_user_event_preferences ENABLE ROW LEVEL SECURITY
 
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY oar_internal_read ON public.onboarding_alert_rules FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR public.is_super_admin(auth.uid())));
+CREATE POLICY oar_internal_read ON public.onboarding_alert_rules FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
-CREATE POLICY oas_audit_read ON public.onboarding_alert_signals FOR SELECT TO authenticated USING (public.onboarding_can_view_audit(auth.uid()));
+CREATE POLICY oas_audit_read ON public.onboarding_alert_signals FOR SELECT TO authenticated USING (( SELECT public.onboarding_can_view_audit(auth.uid()) AS onboarding_can_view_audit));
 
-CREATE POLICY ojs_owner_read ON public.onboarding_journey_state FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY ojs_owner_read ON public.onboarding_journey_state FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
 ALTER TABLE public.onboarding_alert_rules ENABLE ROW LEVEL SECURITY;
 
@@ -3839,7 +3857,7 @@ ALTER TABLE public.onboarding_stage_catalogue ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY onboarding_stage_catalogue_read ON public.onboarding_stage_catalogue FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY "organization names readable" ON public.organization_names FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "organization names readable" ON public.organization_names FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.licensees l
   WHERE ((l.party_id = organization_names.party_id) AND public.wb_entity_member(l.id))))));
 
@@ -3847,21 +3865,21 @@ ALTER TABLE public.organization_names ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.organizations ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY organizations_read ON public.organizations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view_all_entities'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY organizations_read ON public.organizations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view_all_entities'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.licensees e
-  WHERE ((e.party_id = organizations.party_id) AND public.can_read_licensee(auth.uid(), e.id))))));
+  WHERE ((e.party_id = organizations.party_id) AND ((e.id IS NOT NULL) AND (( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (e.id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[])))))))));
 
-CREATE POLICY orp_internal_read ON public.onboarding_retention_policies FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR public.is_super_admin(auth.uid())));
+CREATE POLICY orp_internal_read ON public.onboarding_retention_policies FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
-CREATE POLICY ort_owner_read ON public.onboarding_resolution_tokens FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR public.is_super_admin(auth.uid())));
+CREATE POLICY ort_owner_read ON public.onboarding_resolution_tokens FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
-CREATE POLICY osm_elevated_read ON public.onboarding_security_metadata FOR SELECT TO authenticated USING (public.onboarding_can_view_security_audit(auth.uid()));
+CREATE POLICY osm_elevated_read ON public.onboarding_security_metadata FOR SELECT TO authenticated USING (( SELECT public.onboarding_can_view_security_audit(auth.uid()) AS onboarding_can_view_security_audit));
 
 ALTER TABLE public.otp_verifications ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY outbox_admin_read ON public.notification_outbox FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY outbox_admin_read ON public.notification_outbox FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
-CREATE POLICY "ownership readable" ON public.ownership_interests FOR SELECT TO authenticated USING (((public.sec_is_internal_user(auth.uid()) AND public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text)) OR public.wb_entity_member(owned_entity_id)));
+CREATE POLICY "ownership readable" ON public.ownership_interests FOR SELECT TO authenticated USING (((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND ( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission)) OR public.wb_entity_member(owned_entity_id)));
 
 CREATE POLICY "ownership types readable" ON public.ownership_types FOR SELECT TO authenticated USING (true);
 
@@ -3915,37 +3933,37 @@ CREATE POLICY package_module_on ON public.fp_task_evidence AS RESTRICTIVE TO aut
 
 CREATE POLICY package_module_on ON public.fp_training_attestations AS RESTRICTIVE TO authenticated USING (( SELECT public.package_module_enabled('fit_and_proper'::text) AS package_module_enabled)) WITH CHECK (( SELECT public.package_module_enabled('fit_and_proper'::text) AS package_module_enabled));
 
-CREATE POLICY pacr_delete ON public.prudential_assessment_component_ratings FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'delete'::text)));
+CREATE POLICY pacr_delete ON public.prudential_assessment_component_ratings FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY pacr_insert ON public.prudential_assessment_component_ratings FOR INSERT TO authenticated WITH CHECK ((public.can_act_on_prudential(auth.uid()) AND (EXISTS ( SELECT 1
+CREATE POLICY pacr_insert ON public.prudential_assessment_component_ratings FOR INSERT TO authenticated WITH CHECK ((( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) AND (EXISTS ( SELECT 1
    FROM public.prudential_assessments a
-  WHERE ((a.id = prudential_assessment_component_ratings.assessment_id) AND public.can_read_prudential_entity(auth.uid(), a.entity_id))))));
+  WHERE ((a.id = prudential_assessment_component_ratings.assessment_id) AND public.can_read_prudential_entity(( SELECT auth.uid() AS uid), a.entity_id))))));
 
 CREATE POLICY pacr_read ON public.prudential_assessment_component_ratings FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.prudential_assessments a
-  WHERE ((a.id = prudential_assessment_component_ratings.assessment_id) AND public.can_read_prudential_entity(auth.uid(), a.entity_id)))));
+  WHERE ((a.id = prudential_assessment_component_ratings.assessment_id) AND public.can_read_prudential_entity(( SELECT auth.uid() AS uid), a.entity_id)))));
 
-CREATE POLICY pacr_update ON public.prudential_assessment_component_ratings FOR UPDATE TO authenticated USING ((public.can_act_on_prudential(auth.uid()) AND (EXISTS ( SELECT 1
+CREATE POLICY pacr_update ON public.prudential_assessment_component_ratings FOR UPDATE TO authenticated USING ((( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) AND (EXISTS ( SELECT 1
    FROM public.prudential_assessments a
-  WHERE ((a.id = prudential_assessment_component_ratings.assessment_id) AND public.can_read_prudential_entity(auth.uid(), a.entity_id)))))) WITH CHECK (public.can_act_on_prudential(auth.uid()));
+  WHERE ((a.id = prudential_assessment_component_ratings.assessment_id) AND public.can_read_prudential_entity(( SELECT auth.uid() AS uid), a.entity_id)))))) WITH CHECK (( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential));
 
-CREATE POLICY pae_read ON public.prudential_action_events FOR SELECT TO authenticated USING ((public.prudential_action_staff_can_read(auth.uid(), action_id) OR ((actor_id = auth.uid()) AND public.prudential_action_visible_to_institution_user(auth.uid(), action_id))));
+CREATE POLICY pae_read ON public.prudential_action_events FOR SELECT TO authenticated USING ((public.prudential_action_staff_can_read(( SELECT auth.uid() AS uid), action_id) OR ((actor_id = ( SELECT auth.uid() AS uid)) AND public.prudential_action_visible_to_institution_user(( SELECT auth.uid() AS uid), action_id))));
 
-CREATE POLICY par_read ON public.prudential_action_responses FOR SELECT TO authenticated USING ((public.prudential_action_staff_can_read(auth.uid(), action_id) OR public.prudential_action_visible_to_institution_user(auth.uid(), action_id)));
+CREATE POLICY par_read ON public.prudential_action_responses FOR SELECT TO authenticated USING ((public.prudential_action_staff_can_read(( SELECT auth.uid() AS uid), action_id) OR public.prudential_action_visible_to_institution_user(( SELECT auth.uid() AS uid), action_id)));
 
 ALTER TABLE public.parties ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY parties_read ON public.parties FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view_all_entities'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY parties_read ON public.parties FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view_all_entities'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.licensees e
-  WHERE ((e.party_id = parties.id) AND public.can_read_licensee(auth.uid(), e.id))))));
+  WHERE ((e.party_id = parties.id) AND ((e.id IS NOT NULL) AND (( SELECT public.licensee_read_all(( SELECT auth.uid() AS uid)) AS licensee_read_all) OR (e.id = ANY (( SELECT public.licensee_readable_ids(( SELECT auth.uid() AS uid)) AS licensee_readable_ids)::uuid[])))))))));
 
-CREATE POLICY "party identity via appointment context" ON public.parties FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "party identity via appointment context" ON public.parties FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.entity_appointments a
   WHERE ((a.person_party_id = parties.id) AND public.wb_entity_member(a.entity_id)))) OR (EXISTS ( SELECT 1
    FROM public.ownership_interests o
   WHERE ((o.owner_party_id = parties.id) AND public.wb_entity_member(o.owned_entity_id))))));
 
-CREATE POLICY "party relationships readable" ON public.party_relationships FOR SELECT TO authenticated USING (((public.sec_is_internal_user(auth.uid()) AND public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text)) OR ((entity_id IS NOT NULL) AND public.wb_entity_member(entity_id))));
+CREATE POLICY "party relationships readable" ON public.party_relationships FOR SELECT TO authenticated USING (((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND ( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission)) OR ((entity_id IS NOT NULL) AND public.wb_entity_member(entity_id))));
 
 ALTER TABLE public.party_kinds ENABLE ROW LEVEL SECURITY;
 
@@ -3953,9 +3971,9 @@ CREATE POLICY party_kinds_read_internal ON public.party_kinds FOR SELECT TO auth
 
 ALTER TABLE public.party_relationships ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY pay_cfg_read ON public.payment_oversight_config FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY pay_cfg_read ON public.payment_oversight_config FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
-CREATE POLICY pay_cfg_write ON public.payment_oversight_config TO authenticated USING (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text)) WITH CHECK (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text));
+CREATE POLICY pay_cfg_write ON public.payment_oversight_config TO authenticated USING (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight)) WITH CHECK (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight));
 
 ALTER TABLE public.payment_attachments ENABLE ROW LEVEL SECURITY;
 
@@ -3999,21 +4017,21 @@ ALTER TABLE public.permission_modules ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.permissions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "person identity via appointment context" ON public.persons FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "person identity via appointment context" ON public.persons FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.entity_appointments a
   WHERE ((a.person_party_id = persons.party_id) AND public.wb_entity_member(a.entity_id))))));
 
 ALTER TABLE public.persons ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY persons_read ON public.persons FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view_all_entities'::text)));
+CREATE POLICY persons_read ON public.persons FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view_all_entities'::text) AS has_permission)));
 
-CREATE POLICY pfmi_ap_read ON public.pfmi_assessment_principles FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY pfmi_ap_read ON public.pfmi_assessment_principles FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
-CREATE POLICY pfmi_appl_read ON public.pfmi_principle_applicability FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY pfmi_appl_read ON public.pfmi_principle_applicability FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
-CREATE POLICY pfmi_appl_write ON public.pfmi_principle_applicability TO authenticated USING (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text)) WITH CHECK (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text));
+CREATE POLICY pfmi_appl_write ON public.pfmi_principle_applicability TO authenticated USING (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight)) WITH CHECK (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight));
 
-CREATE POLICY pfmi_assess_read ON public.pfmi_assessments FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY pfmi_assess_read ON public.pfmi_assessments FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
 ALTER TABLE public.pfmi_assessment_principles ENABLE ROW LEVEL SECURITY;
 
@@ -4023,9 +4041,9 @@ ALTER TABLE public.pfmi_principle_applicability ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.pfmi_principles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY pfmi_principles_read ON public.pfmi_principles FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY pfmi_principles_read ON public.pfmi_principles FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
-CREATE POLICY poe_read ON public.payment_oversight_events FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY poe_read ON public.payment_oversight_events FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
 CREATE POLICY "policy basis readable with its assessment" ON public.supervisory_assessment_policy_snapshot FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.supervisory_assessment a
@@ -4071,9 +4089,9 @@ CREATE POLICY portal_users_no_update ON public.application_rfis AS RESTRICTIVE F
 
 CREATE POLICY portal_users_own_records ON public.application_ai_assessments AS RESTRICTIVE TO authenticated USING ((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only))) WITH CHECK ((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)));
 
-CREATE POLICY portal_users_own_records ON public.application_form_requirements AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR public.can_read_application(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY portal_users_own_records ON public.application_form_requirements AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR (application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest))));
 
-CREATE POLICY portal_users_own_records ON public.application_fp_links AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR public.can_read_application(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY portal_users_own_records ON public.application_fp_links AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR (application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest))));
 
 CREATE POLICY portal_users_own_records ON public.entity_currency_profiles AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR (entity_id = ANY (( SELECT public.institution_scope_ids(( SELECT auth.uid() AS uid)) AS institution_scope_ids)::uuid[]))));
 
@@ -4091,9 +4109,9 @@ CREATE POLICY portal_users_own_records ON public.license_expiry_sweep_runs AS RE
 
 CREATE POLICY portal_users_own_records ON public.licensing_provisioning_outbox AS RESTRICTIVE FOR SELECT TO authenticated USING ((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)));
 
-CREATE POLICY portal_users_own_records ON public.post_license_acknowledgements AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR public.can_read_application(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY portal_users_own_records ON public.post_license_acknowledgements AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR (application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest))));
 
-CREATE POLICY portal_users_own_records ON public.post_license_effects AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR public.can_read_application(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY portal_users_own_records ON public.post_license_effects AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)) OR (application_id IN ( SELECT unnest(public.application_readable_ids(( SELECT auth.uid() AS uid))) AS unnest))));
 
 CREATE POLICY portal_users_own_records ON public.post_license_fp_subject_links AS RESTRICTIVE FOR SELECT TO authenticated USING ((NOT ( SELECT public.portal_user_only(( SELECT auth.uid() AS uid)) AS portal_user_only)));
 
@@ -4137,13 +4155,13 @@ ALTER TABLE public.ppoc_mapping_sectors ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.pre_license_users ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY pre_license_users_admin_write ON public.pre_license_users TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_pre_license'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_pre_license'::text)));
+CREATE POLICY pre_license_users_admin_write ON public.pre_license_users TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_pre_license'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_pre_license'::text) AS has_permission)));
 
-CREATE POLICY pre_license_users_insert_self ON public.pre_license_users FOR INSERT TO authenticated WITH CHECK ((id = auth.uid()));
+CREATE POLICY pre_license_users_insert_self ON public.pre_license_users FOR INSERT TO authenticated WITH CHECK ((id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY pre_license_users_read ON public.pre_license_users FOR SELECT TO authenticated USING (((id = auth.uid()) OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_pre_license'::text) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view_all_entities'::text)));
+CREATE POLICY pre_license_users_read ON public.pre_license_users FOR SELECT TO authenticated USING (((id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'manage_pre_license'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view_all_entities'::text) AS has_permission)));
 
-CREATE POLICY pre_license_users_update_self ON public.pre_license_users FOR UPDATE TO authenticated USING ((id = auth.uid())) WITH CHECK ((id = auth.uid()));
+CREATE POLICY pre_license_users_update_self ON public.pre_license_users FOR UPDATE TO authenticated USING ((id = ( SELECT auth.uid() AS uid))) WITH CHECK ((id = ( SELECT auth.uid() AS uid)));
 
 CREATE POLICY "process templates readable by internal staff" ON public.process_templates FOR SELECT TO authenticated USING (( SELECT public.license_config_staff_may_view(( SELECT auth.uid() AS uid)) AS license_config_staff_may_view));
 
@@ -4168,17 +4186,17 @@ CREATE POLICY "programmes follow their programme set scope" ON public.supervisor
 
 ALTER TABLE public.provider_engagements ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY provider_engagements_read ON public.provider_engagements FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY provider_engagements_read ON public.provider_engagements FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (EXISTS ( SELECT 1
    FROM public.service_provider_members m
-  WHERE ((m.provider_id = provider_engagements.provider_id) AND (m.user_id = auth.uid()) AND (m.status = 'active'::text))))));
+  WHERE ((m.provider_id = provider_engagements.provider_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'active'::text))))));
 
 ALTER TABLE public.provider_work_package_events ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY provider_work_package_events_read ON public.provider_work_package_events FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR public.provider_can_access_work_package(auth.uid(), work_package_id)));
+CREATE POLICY provider_work_package_events_read ON public.provider_work_package_events FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR public.provider_can_access_work_package(( SELECT auth.uid() AS uid), work_package_id)));
 
 ALTER TABLE public.provider_work_packages ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY provider_work_packages_read ON public.provider_work_packages FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR public.provider_can_access_work_package(auth.uid(), id)));
+CREATE POLICY provider_work_packages_read ON public.provider_work_packages FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR public.provider_can_access_work_package(( SELECT auth.uid() AS uid), id)));
 
 ALTER TABLE public.prudential_action_events ENABLE ROW LEVEL SECURITY;
 
@@ -4188,31 +4206,31 @@ ALTER TABLE public.prudential_action_responses ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.prudential_actions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_actions_delete ON public.prudential_actions FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'delete'::text)));
+CREATE POLICY prudential_actions_delete ON public.prudential_actions FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY prudential_actions_insert ON public.prudential_actions FOR INSERT TO authenticated WITH CHECK (((created_by = auth.uid()) AND public.can_act_on_prudential(auth.uid()) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) OR public.user_has_entity_assignment(auth.uid(), entity_id, public.regulatory_function_for_module('prudential_supervision'::text)))));
+CREATE POLICY prudential_actions_insert ON public.prudential_actions FOR INSERT TO authenticated WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND ( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission) OR public.user_has_entity_assignment(( SELECT auth.uid() AS uid), entity_id, ( SELECT public.regulatory_function_for_module('prudential_supervision'::text) AS regulatory_function_for_module)))));
 
-CREATE POLICY prudential_actions_read ON public.prudential_actions FOR SELECT TO authenticated USING ((public.can_read_prudential_entity(auth.uid(), entity_id) OR public.can_read_examination_linked_action(auth.uid(), source_type, source_id)));
+CREATE POLICY prudential_actions_read ON public.prudential_actions FOR SELECT TO authenticated USING ((public.can_read_prudential_entity(( SELECT auth.uid() AS uid), entity_id) OR public.can_read_examination_linked_action(( SELECT auth.uid() AS uid), source_type, source_id)));
 
-CREATE POLICY prudential_actions_update ON public.prudential_actions FOR UPDATE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text)));
+CREATE POLICY prudential_actions_update ON public.prudential_actions FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.prudential_assessment_component_ratings ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.prudential_assessment_components ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_assessment_components_read ON public.prudential_assessment_components FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) OR public.can_act_on_prudential(auth.uid()) OR public.can_manage_prudential_config(auth.uid())));
+CREATE POLICY prudential_assessment_components_read ON public.prudential_assessment_components FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission) OR ( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) OR ( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)));
 
 ALTER TABLE public.prudential_assessment_contributors ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.prudential_assessments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_assessments_delete ON public.prudential_assessments FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'delete'::text)));
+CREATE POLICY prudential_assessments_delete ON public.prudential_assessments FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY prudential_assessments_insert ON public.prudential_assessments FOR INSERT TO authenticated WITH CHECK (((created_by = auth.uid()) AND public.can_act_on_prudential(auth.uid()) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) OR public.user_has_entity_assignment(auth.uid(), entity_id, public.regulatory_function_for_module('prudential_supervision'::text)))));
+CREATE POLICY prudential_assessments_insert ON public.prudential_assessments FOR INSERT TO authenticated WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND ( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission) OR public.user_has_entity_assignment(( SELECT auth.uid() AS uid), entity_id, ( SELECT public.regulatory_function_for_module('prudential_supervision'::text) AS regulatory_function_for_module)))));
 
-CREATE POLICY prudential_assessments_read ON public.prudential_assessments FOR SELECT TO authenticated USING (public.can_read_prudential_entity(auth.uid(), entity_id));
+CREATE POLICY prudential_assessments_read ON public.prudential_assessments FOR SELECT TO authenticated USING (public.can_read_prudential_entity(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY prudential_assessments_update ON public.prudential_assessments FOR UPDATE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text)));
+CREATE POLICY prudential_assessments_update ON public.prudential_assessments FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.prudential_breach_run_links ENABLE ROW LEVEL SECURITY;
 
@@ -4222,65 +4240,65 @@ CREATE POLICY prudential_breach_run_links_read ON public.prudential_breach_run_l
 
 ALTER TABLE public.prudential_data_feed_logs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_data_feed_logs_read ON public.prudential_data_feed_logs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) OR public.can_act_on_prudential(auth.uid())));
+CREATE POLICY prudential_data_feed_logs_read ON public.prudential_data_feed_logs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission) OR ( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential)));
 
 ALTER TABLE public.prudential_detection_runs ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.prudential_escalations ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_escalations_delete ON public.prudential_escalations FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'delete'::text)));
+CREATE POLICY prudential_escalations_delete ON public.prudential_escalations FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY prudential_escalations_insert ON public.prudential_escalations FOR INSERT TO authenticated WITH CHECK (((created_by = auth.uid()) AND public.can_act_on_prudential(auth.uid()) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) OR public.user_has_entity_assignment(auth.uid(), entity_id, public.regulatory_function_for_module('prudential_supervision'::text)))));
+CREATE POLICY prudential_escalations_insert ON public.prudential_escalations FOR INSERT TO authenticated WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND ( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission) OR public.user_has_entity_assignment(( SELECT auth.uid() AS uid), entity_id, ( SELECT public.regulatory_function_for_module('prudential_supervision'::text) AS regulatory_function_for_module)))));
 
-CREATE POLICY prudential_escalations_read ON public.prudential_escalations FOR SELECT TO authenticated USING (public.can_read_prudential_entity(auth.uid(), entity_id));
+CREATE POLICY prudential_escalations_read ON public.prudential_escalations FOR SELECT TO authenticated USING (public.can_read_prudential_entity(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY prudential_escalations_update ON public.prudential_escalations FOR UPDATE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text)));
+CREATE POLICY prudential_escalations_update ON public.prudential_escalations FOR UPDATE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'workflow_action'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) AS has_permission)));
 
 ALTER TABLE public.prudential_ewi_alerts ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_ewi_alerts_insert ON public.prudential_ewi_alerts FOR INSERT TO authenticated WITH CHECK ((public.can_act_on_prudential(auth.uid()) AND public.can_read_prudential_entity(auth.uid(), entity_id)));
+CREATE POLICY prudential_ewi_alerts_insert ON public.prudential_ewi_alerts FOR INSERT TO authenticated WITH CHECK ((( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) AND public.can_read_prudential_entity(( SELECT auth.uid() AS uid), entity_id)));
 
-CREATE POLICY prudential_ewi_alerts_read ON public.prudential_ewi_alerts FOR SELECT TO authenticated USING (public.can_read_prudential_entity(auth.uid(), entity_id));
+CREATE POLICY prudential_ewi_alerts_read ON public.prudential_ewi_alerts FOR SELECT TO authenticated USING (public.can_read_prudential_entity(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY prudential_ewi_alerts_update ON public.prudential_ewi_alerts FOR UPDATE TO authenticated USING ((public.can_act_on_prudential(auth.uid()) AND public.can_read_prudential_entity(auth.uid(), entity_id))) WITH CHECK ((public.can_act_on_prudential(auth.uid()) AND public.can_read_prudential_entity(auth.uid(), entity_id)));
+CREATE POLICY prudential_ewi_alerts_update ON public.prudential_ewi_alerts FOR UPDATE TO authenticated USING ((( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) AND public.can_read_prudential_entity(( SELECT auth.uid() AS uid), entity_id))) WITH CHECK ((( SELECT public.can_act_on_prudential(auth.uid()) AS can_act_on_prudential) AND public.can_read_prudential_entity(( SELECT auth.uid() AS uid), entity_id)));
 
 ALTER TABLE public.prudential_ewi_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_ewi_rules_read ON public.prudential_ewi_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) OR public.can_manage_prudential_config(auth.uid())));
+CREATE POLICY prudential_ewi_rules_read ON public.prudential_ewi_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission) OR ( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)));
 
-CREATE POLICY prudential_ewi_rules_write ON public.prudential_ewi_rules TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_ewi_rules_write ON public.prudential_ewi_rules TO authenticated USING (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)) WITH CHECK (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config));
 
 ALTER TABLE public.prudential_process_sla_config ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.prudential_ratio_versions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_ratio_versions_write ON public.prudential_ratio_versions TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_ratio_versions_write ON public.prudential_ratio_versions TO authenticated USING (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)) WITH CHECK (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config));
 
 ALTER TABLE public.prudential_ratios ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_ratios_write ON public.prudential_ratios TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_ratios_write ON public.prudential_ratios TO authenticated USING (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)) WITH CHECK (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config));
 
 ALTER TABLE public.prudential_risk_of_record ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_risk_of_record_read ON public.prudential_risk_of_record FOR SELECT TO authenticated USING (public.prudential_risk_of_record_can_read(auth.uid(), entity_id));
+CREATE POLICY prudential_risk_of_record_read ON public.prudential_risk_of_record FOR SELECT TO authenticated USING (public.prudential_risk_of_record_can_read(( SELECT auth.uid() AS uid), entity_id));
 
 ALTER TABLE public.prudential_risk_taxonomy ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_risk_taxonomy_write ON public.prudential_risk_taxonomy TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_risk_taxonomy_write ON public.prudential_risk_taxonomy TO authenticated USING (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)) WITH CHECK (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config));
 
-CREATE POLICY prudential_sla_config_read ON public.prudential_process_sla_config FOR SELECT TO authenticated USING (public.sup_can_read_domain(auth.uid(), 'prudential'::text));
+CREATE POLICY prudential_sla_config_read ON public.prudential_process_sla_config FOR SELECT TO authenticated USING (( SELECT public.sup_can_read_domain(auth.uid(), 'prudential'::text) AS sup_can_read_domain));
 
-CREATE POLICY prudential_sla_config_write ON public.prudential_process_sla_config TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_sla_config_write ON public.prudential_process_sla_config TO authenticated USING (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)) WITH CHECK (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config));
 
 ALTER TABLE public.prudential_stress_events ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_stress_events_read ON public.prudential_stress_events FOR SELECT TO authenticated USING (public.can_read_prudential_entity(auth.uid(), entity_id));
+CREATE POLICY prudential_stress_events_read ON public.prudential_stress_events FOR SELECT TO authenticated USING (public.can_read_prudential_entity(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY prudential_stress_events_write ON public.prudential_stress_events TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'manage_config'::text)));
+CREATE POLICY prudential_stress_events_write ON public.prudential_stress_events TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.prudential_stress_indicators ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_stress_indicators_write ON public.prudential_stress_indicators TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_stress_indicators_write ON public.prudential_stress_indicators TO authenticated USING (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)) WITH CHECK (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config));
 
 ALTER TABLE public.prudential_stress_scenario_contributors ENABLE ROW LEVEL SECURITY;
 
@@ -4292,41 +4310,41 @@ ALTER TABLE public.prudential_stress_scenarios ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.prudential_threshold_versions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_threshold_versions_write ON public.prudential_threshold_versions TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_threshold_versions_write ON public.prudential_threshold_versions TO authenticated USING (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)) WITH CHECK (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config));
 
 ALTER TABLE public.prudential_thresholds ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY prudential_thresholds_read ON public.prudential_thresholds FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY prudential_thresholds_read ON public.prudential_thresholds FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (EXISTS ( SELECT 1
    FROM public.returns_filed rf
-  WHERE ((rf.return_configuration_id = prudential_thresholds.return_config_id) AND public.can_read_return_filed(auth.uid(), rf.id))))));
+  WHERE ((rf.return_configuration_id = prudential_thresholds.return_config_id) AND public.can_read_return_filed(( SELECT auth.uid() AS uid), rf.id))))));
 
-CREATE POLICY prudential_thresholds_write ON public.prudential_thresholds TO authenticated USING (public.can_manage_prudential_config(auth.uid())) WITH CHECK (public.can_manage_prudential_config(auth.uid()));
+CREATE POLICY prudential_thresholds_write ON public.prudential_thresholds TO authenticated USING (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config)) WITH CHECK (( SELECT public.can_manage_prudential_config(auth.uid()) AS can_manage_prudential_config));
 
-CREATE POLICY prv_read ON public.payment_retail_volumes FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY prv_read ON public.payment_retail_volumes FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
-CREATE POLICY prv_write ON public.payment_retail_volumes TO authenticated USING (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text)) WITH CHECK (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text));
+CREATE POLICY prv_write ON public.payment_retail_volumes TO authenticated USING (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight)) WITH CHECK (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight));
 
-CREATE POLICY psi_read ON public.payment_system_incidents FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY psi_read ON public.payment_system_incidents FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
-CREATE POLICY psi_write ON public.payment_system_incidents TO authenticated USING (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text)) WITH CHECK (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text));
+CREATE POLICY psi_write ON public.payment_system_incidents TO authenticated USING (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight)) WITH CHECK (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight));
 
-CREATE POLICY pso_delete ON public.payment_system_operators FOR DELETE TO authenticated USING (public.can_act_on_payment_oversight(auth.uid(), 'delete'::text));
+CREATE POLICY pso_delete ON public.payment_system_operators FOR DELETE TO authenticated USING (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'delete'::text) AS can_act_on_payment_oversight));
 
-CREATE POLICY pso_insert ON public.payment_system_operators FOR INSERT TO authenticated WITH CHECK (public.can_act_on_payment_oversight(auth.uid(), 'create'::text));
+CREATE POLICY pso_insert ON public.payment_system_operators FOR INSERT TO authenticated WITH CHECK (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'create'::text) AS can_act_on_payment_oversight));
 
-CREATE POLICY pso_read ON public.payment_system_operators FOR SELECT TO authenticated USING (public.can_read_payment_oversight(auth.uid()));
+CREATE POLICY pso_read ON public.payment_system_operators FOR SELECT TO authenticated USING (( SELECT public.can_read_payment_oversight(auth.uid()) AS can_read_payment_oversight));
 
-CREATE POLICY pso_update ON public.payment_system_operators FOR UPDATE TO authenticated USING (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text)) WITH CHECK (public.can_act_on_payment_oversight(auth.uid(), 'edit'::text));
+CREATE POLICY pso_update ON public.payment_system_operators FOR UPDATE TO authenticated USING (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight)) WITH CHECK (( SELECT public.can_act_on_payment_oversight(auth.uid(), 'edit'::text) AS can_act_on_payment_oversight));
 
-CREATE POLICY pss_read ON public.prudential_stress_scenarios FOR SELECT TO authenticated USING (public.prudential_stress_scenario_can_read(auth.uid()));
+CREATE POLICY pss_read ON public.prudential_stress_scenarios FOR SELECT TO authenticated USING (( SELECT public.prudential_stress_scenario_can_read(auth.uid()) AS prudential_stress_scenario_can_read));
 
-CREATE POLICY pssc_read ON public.prudential_stress_scenario_contributors FOR SELECT TO authenticated USING (public.prudential_stress_scenario_can_read(auth.uid()));
+CREATE POLICY pssc_read ON public.prudential_stress_scenario_contributors FOR SELECT TO authenticated USING (( SELECT public.prudential_stress_scenario_can_read(auth.uid()) AS prudential_stress_scenario_can_read));
 
-CREATE POLICY pssr_read ON public.prudential_stress_scenario_runs FOR SELECT TO authenticated USING (public.prudential_stress_run_can_read(auth.uid(), entity_id));
+CREATE POLICY pssr_read ON public.prudential_stress_scenario_runs FOR SELECT TO authenticated USING (public.prudential_stress_run_can_read(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY psss_read ON public.prudential_stress_scenario_shocks FOR SELECT TO authenticated USING (public.prudential_stress_scenario_can_read(auth.uid()));
+CREATE POLICY psss_read ON public.prudential_stress_scenario_shocks FOR SELECT TO authenticated USING (( SELECT public.prudential_stress_scenario_can_read(auth.uid()) AS prudential_stress_scenario_can_read));
 
-CREATE POLICY "public intake events readable by staff" ON public.public_intake_events FOR SELECT TO authenticated USING (public.sec_is_internal_user(auth.uid()));
+CREATE POLICY "public intake events readable by staff" ON public.public_intake_events FOR SELECT TO authenticated USING (( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user));
 
 ALTER TABLE public.public_intake_events ENABLE ROW LEVEL SECURITY;
 
@@ -4342,19 +4360,19 @@ CREATE POLICY "question evidence links readable within assessment authority" ON 
 
 ALTER TABLE public.rbac_module_scopes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY rd_read ON public.return_definitions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY rd_read ON public.return_definitions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.entity_reporting_obligations o
-  WHERE ((o.return_definition_id = return_definitions.id) AND public.entity_membership_capability(auth.uid(), o.entity_id, 'returns.view'::text))))));
+  WHERE ((o.return_definition_id = return_definitions.id) AND public.entity_membership_capability(( SELECT auth.uid() AS uid), o.entity_id, 'returns.view'::text))))));
 
-CREATE POLICY rdf_read ON public.return_definition_forms FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'view'::text)));
+CREATE POLICY rdf_read ON public.return_definition_forms FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY "rdm config readable by permitted staff" ON public.data_concepts FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'regulatory_data_model'::text, 'view'::text) OR public.has_permission(auth.uid(), 'form_management'::text, 'view'::text)));
+CREATE POLICY "rdm config readable by permitted staff" ON public.data_concepts FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'regulatory_data_model'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.rdm_migration_decisions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY reb_read ON public.registration_entity_bindings FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR public.is_super_admin(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY reb_read ON public.registration_entity_bindings FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (EXISTS ( SELECT 1
    FROM public.registrations r
-  WHERE ((r.id = registration_entity_bindings.registration_id) AND (r.user_id = auth.uid()))))));
+  WHERE ((r.id = registration_entity_bindings.registration_id) AND (r.user_id = ( SELECT auth.uid() AS uid)))))));
 
 ALTER TABLE public.refunds ENABLE ROW LEVEL SECURITY;
 
@@ -4390,25 +4408,25 @@ ALTER TABLE public.regulated_establishments ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.regulator_mandate_enforcement ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY regulator_mandate_enforcement_read ON public.regulator_mandate_enforcement FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text)));
+CREATE POLICY regulator_mandate_enforcement_read ON public.regulator_mandate_enforcement FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.regulator_mandates ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY regulator_mandates_read ON public.regulator_mandates FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text)));
+CREATE POLICY regulator_mandates_read ON public.regulator_mandates FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.regulator_operating_scopes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY regulator_operating_scopes_read ON public.regulator_operating_scopes FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY regulator_operating_scopes_read ON public.regulator_operating_scopes FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.regulators ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "regulatory requests readable" ON public.regulatory_requests FOR SELECT TO authenticated USING (((public.sec_is_internal_user(auth.uid()) AND public.has_permission(auth.uid(), 'regulatory_requests'::text, 'view'::text)) OR public.wb_entity_member(entity_id)));
+CREATE POLICY "regulatory requests readable" ON public.regulatory_requests FOR SELECT TO authenticated USING (((( SELECT public.sec_is_internal_user(auth.uid()) AS sec_is_internal_user) AND ( SELECT public.has_permission(auth.uid(), 'regulatory_requests'::text, 'view'::text) AS has_permission)) OR public.wb_entity_member(entity_id)));
 
 ALTER TABLE public.regulatory_function_assignment_requirements ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.regulatory_functions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY regulatory_functions_read ON public.regulatory_functions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text)));
+CREATE POLICY regulatory_functions_read ON public.regulatory_functions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.regulatory_metrics ENABLE ROW LEVEL SECURITY;
 
@@ -4422,29 +4440,29 @@ ALTER TABLE public.regulatory_requests ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.regulatory_service_tasks ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY regulatory_service_tasks_read ON public.regulatory_service_tasks FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY regulatory_service_tasks_read ON public.regulatory_service_tasks FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.regulatory_team_mandates ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY regulatory_team_mandates_read ON public.regulatory_team_mandates FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text)));
+CREATE POLICY regulatory_team_mandates_read ON public.regulatory_team_mandates FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.regulatory_team_members ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY regulatory_team_members_read ON public.regulatory_team_members FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text)));
+CREATE POLICY regulatory_team_members_read ON public.regulatory_team_members FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.regulatory_teams ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY regulatory_teams_read ON public.regulatory_teams FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text)));
+CREATE POLICY regulatory_teams_read ON public.regulatory_teams FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.reinsurance_contracts ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.relationship_types ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY relationship_types_read ON public.relationship_types FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY relationship_types_read ON public.relationship_types FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.release_debt_register ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY release_debt_register_read ON public.release_debt_register FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR ((NOT public.has_external_role(auth.uid())) AND (public.has_permission(auth.uid(), 'audit'::text, 'view'::text) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text)))));
+CREATE POLICY release_debt_register_read ON public.release_debt_register FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.has_permission(auth.uid(), 'audit'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission)))));
 
 ALTER TABLE public.report_dashboard_layouts ENABLE ROW LEVEL SECURITY;
 
@@ -4460,7 +4478,7 @@ ALTER TABLE public.report_logs ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.report_option_sets ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "report_option_sets admin write" ON public.report_option_sets TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "report_option_sets admin write" ON public.report_option_sets TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "report_option_sets read" ON public.report_option_sets FOR SELECT TO authenticated USING (true);
 
@@ -4470,7 +4488,7 @@ ALTER TABLE public.report_run_rows ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.report_runtime_config ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "report_runtime_config admin write" ON public.report_runtime_config TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "report_runtime_config admin write" ON public.report_runtime_config TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 ALTER TABLE public.report_schedules ENABLE ROW LEVEL SECURITY;
 
@@ -4482,7 +4500,7 @@ ALTER TABLE public.report_sources ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.report_status_options ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "report_status_options admin write" ON public.report_status_options TO authenticated USING ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'super_admin'::public.app_role)));
+CREATE POLICY "report_status_options admin write" ON public.report_status_options TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role)));
 
 CREATE POLICY "report_status_options read" ON public.report_status_options FOR SELECT TO authenticated USING (true);
 
@@ -4494,19 +4512,19 @@ ALTER TABLE public.reporting_periods ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.reports ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "request requirements readable" ON public.regulatory_request_form_requirements FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'regulatory_requests'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "request requirements readable" ON public.regulatory_request_form_requirements FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'regulatory_requests'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.regulatory_requests rr
   WHERE ((rr.id = regulatory_request_form_requirements.request_id) AND public.wb_entity_member(rr.entity_id))))));
 
 CREATE POLICY "request types readable" ON public.regulatory_request_types FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY res_arr_read ON public.resilience_arrangements FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'operational_resilience'::text, 'view'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text)));
+CREATE POLICY res_arr_read ON public.resilience_arrangements FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'operational_resilience'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY res_arr_write ON public.resilience_arrangements TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'operational_resilience'::text, 'edit'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'operational_resilience'::text, 'edit'::text)));
+CREATE POLICY res_arr_write ON public.resilience_arrangements TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'operational_resilience'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'operational_resilience'::text, 'edit'::text) AS has_permission)));
 
-CREATE POLICY res_inc_read ON public.resilience_incidents FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'operational_resilience'::text, 'view'::text) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text)));
+CREATE POLICY res_inc_read ON public.resilience_incidents FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'operational_resilience'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY res_inc_write ON public.resilience_incidents TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'operational_resilience'::text, 'edit'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'operational_resilience'::text, 'edit'::text)));
+CREATE POLICY res_inc_write ON public.resilience_incidents TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'operational_resilience'::text, 'edit'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'operational_resilience'::text, 'edit'::text) AS has_permission)));
 
 ALTER TABLE public.resilience_arrangements ENABLE ROW LEVEL SECURITY;
 
@@ -4514,67 +4532,67 @@ ALTER TABLE public.resilience_incidents ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.return_audit_log ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_audit_log_insert ON public.return_audit_log FOR INSERT TO authenticated WITH CHECK (((performed_by = auth.uid()) AND public.can_read_return_filed(auth.uid(), return_id)));
+CREATE POLICY return_audit_log_insert ON public.return_audit_log FOR INSERT TO authenticated WITH CHECK (((performed_by = ( SELECT auth.uid() AS uid)) AND public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id)));
 
-CREATE POLICY return_audit_log_read ON public.return_audit_log FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_audit_log_read ON public.return_audit_log FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
 ALTER TABLE public.return_calculated_ratios ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_calculated_ratios_delete ON public.return_calculated_ratios FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_calculated_ratios_delete ON public.return_calculated_ratios FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY return_calculated_ratios_read ON public.return_calculated_ratios FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_calculated_ratios_read ON public.return_calculated_ratios FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
-CREATE POLICY return_calculated_ratios_update ON public.return_calculated_ratios FOR UPDATE TO authenticated USING (public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text)) WITH CHECK (public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text));
+CREATE POLICY return_calculated_ratios_update ON public.return_calculated_ratios FOR UPDATE TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission)) WITH CHECK (( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission));
 
-CREATE POLICY return_calculated_ratios_write ON public.return_calculated_ratios FOR INSERT TO authenticated WITH CHECK (public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text));
+CREATE POLICY return_calculated_ratios_write ON public.return_calculated_ratios FOR INSERT TO authenticated WITH CHECK (( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission));
 
 ALTER TABLE public.return_comments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_comments_delete ON public.return_comments FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'delete'::text)));
+CREATE POLICY return_comments_delete ON public.return_comments FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY return_comments_insert ON public.return_comments FOR INSERT TO authenticated WITH CHECK ((public.can_read_return_filed(auth.uid(), return_id) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) OR public.can_mutate_return_filed(auth.uid(), return_id))));
+CREATE POLICY return_comments_insert ON public.return_comments FOR INSERT TO authenticated WITH CHECK ((public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission) OR public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id))));
 
-CREATE POLICY return_comments_read ON public.return_comments FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_comments_read ON public.return_comments FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
-CREATE POLICY return_comments_update ON public.return_comments FOR UPDATE TO authenticated USING (public.can_mutate_return_filed(auth.uid(), return_id)) WITH CHECK (public.can_mutate_return_filed(auth.uid(), return_id));
+CREATE POLICY return_comments_update ON public.return_comments FOR UPDATE TO authenticated USING (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id)) WITH CHECK (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id));
 
 ALTER TABLE public.return_config_forms ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_config_forms_write ON public.return_config_forms TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_config_forms_write ON public.return_config_forms TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_configs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_configs_write ON public.return_configs TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_configs_write ON public.return_configs TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_configurations ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY return_configurations_read ON public.return_configurations FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY return_configurations_write ON public.return_configurations TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_configurations_write ON public.return_configurations TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_consolidated_analysis ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_consolidated_analysis_delete ON public.return_consolidated_analysis FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_consolidated_analysis_delete ON public.return_consolidated_analysis FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY return_consolidated_analysis_read ON public.return_consolidated_analysis FOR SELECT TO authenticated USING ((public.can_read_return_filed(auth.uid(), return_id) OR public.has_permission(auth.uid(), 'report_management'::text, 'view'::text)));
+CREATE POLICY return_consolidated_analysis_read ON public.return_consolidated_analysis FOR SELECT TO authenticated USING ((public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY return_consolidated_analysis_update ON public.return_consolidated_analysis FOR UPDATE TO authenticated USING (public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text)) WITH CHECK (public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text));
+CREATE POLICY return_consolidated_analysis_update ON public.return_consolidated_analysis FOR UPDATE TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission)) WITH CHECK (( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission));
 
-CREATE POLICY return_consolidated_analysis_write ON public.return_consolidated_analysis FOR INSERT TO authenticated WITH CHECK (public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text));
+CREATE POLICY return_consolidated_analysis_write ON public.return_consolidated_analysis FOR INSERT TO authenticated WITH CHECK (( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission));
 
 ALTER TABLE public.return_cutoff_config ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY return_cutoff_config_read ON public.return_cutoff_config FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY return_cutoff_config_write ON public.return_cutoff_config TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_cutoff_config_write ON public.return_cutoff_config TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_data_revisions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_data_revisions_delete ON public.return_data_revisions FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_data_revisions_delete ON public.return_data_revisions FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY return_data_revisions_insert ON public.return_data_revisions FOR INSERT TO authenticated WITH CHECK ((public.can_mutate_return_filed(auth.uid(), return_id) AND ((created_by IS NULL) OR (created_by = auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text))));
+CREATE POLICY return_data_revisions_insert ON public.return_data_revisions FOR INSERT TO authenticated WITH CHECK ((public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id) AND ((created_by IS NULL) OR (created_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission))));
 
-CREATE POLICY return_data_revisions_read ON public.return_data_revisions FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_data_revisions_read ON public.return_data_revisions FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
 ALTER TABLE public.return_definition_forms ENABLE ROW LEVEL SECURITY;
 
@@ -4582,35 +4600,35 @@ ALTER TABLE public.return_definitions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.return_documents ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_documents_delete ON public.return_documents FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.can_mutate_return_filed(auth.uid(), return_id) AND ((uploaded_by = auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text)))));
+CREATE POLICY return_documents_delete ON public.return_documents FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id) AND ((uploaded_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission)))));
 
-CREATE POLICY return_documents_insert ON public.return_documents FOR INSERT TO authenticated WITH CHECK ((public.can_mutate_return_filed(auth.uid(), return_id) AND ((uploaded_by IS NULL) OR (uploaded_by = auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text))));
+CREATE POLICY return_documents_insert ON public.return_documents FOR INSERT TO authenticated WITH CHECK ((public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id) AND ((uploaded_by IS NULL) OR (uploaded_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission))));
 
-CREATE POLICY return_documents_read ON public.return_documents FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_documents_read ON public.return_documents FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
-CREATE POLICY return_documents_update ON public.return_documents FOR UPDATE TO authenticated USING (public.can_mutate_return_filed(auth.uid(), return_id)) WITH CHECK (public.can_mutate_return_filed(auth.uid(), return_id));
+CREATE POLICY return_documents_update ON public.return_documents FOR UPDATE TO authenticated USING (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id)) WITH CHECK (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id));
 
 ALTER TABLE public.return_due_dates ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_due_dates_write ON public.return_due_dates TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_due_dates_write ON public.return_due_dates TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_edit_requests ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_edit_requests_delete ON public.return_edit_requests FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_edit_requests_delete ON public.return_edit_requests FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY return_edit_requests_insert ON public.return_edit_requests FOR INSERT TO authenticated WITH CHECK ((public.can_read_return_filed(auth.uid(), return_id) OR public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text)));
+CREATE POLICY return_edit_requests_insert ON public.return_edit_requests FOR INSERT TO authenticated WITH CHECK ((public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission)));
 
-CREATE POLICY return_edit_requests_read ON public.return_edit_requests FOR SELECT TO authenticated USING ((public.can_read_return_filed(auth.uid(), return_id) OR public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text)));
+CREATE POLICY return_edit_requests_read ON public.return_edit_requests FOR SELECT TO authenticated USING ((public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission)));
 
-CREATE POLICY return_edit_requests_update ON public.return_edit_requests FOR UPDATE TO authenticated USING ((public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) OR public.is_super_admin(auth.uid()))) WITH CHECK ((public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) OR public.is_super_admin(auth.uid())));
+CREATE POLICY return_edit_requests_update ON public.return_edit_requests FOR UPDATE TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin))) WITH CHECK ((( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
 ALTER TABLE public.return_filing_evidence ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_filing_evidence_read ON public.return_filing_evidence FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.returns_can_view_filing_scope(entity_id)));
+CREATE POLICY return_filing_evidence_read ON public.return_filing_evidence FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR public.returns_can_view_filing_scope(entity_id)));
 
 ALTER TABLE public.return_filing_extensions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_filing_extensions_read ON public.return_filing_extensions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.returns_can_view_filing_scope(entity_id)));
+CREATE POLICY return_filing_extensions_read ON public.return_filing_extensions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR public.returns_can_view_filing_scope(entity_id)));
 
 ALTER TABLE public.return_filing_form_requirements ENABLE ROW LEVEL SECURITY;
 
@@ -4660,21 +4678,21 @@ CREATE POLICY return_follows_institution_delete ON public.compliance_returns AS 
 
 ALTER TABLE public.return_form_data ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_form_data_delete ON public.return_form_data FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'delete'::text)));
+CREATE POLICY return_form_data_delete ON public.return_form_data FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY return_form_data_insert ON public.return_form_data FOR INSERT TO authenticated WITH CHECK (public.can_mutate_return_filed(auth.uid(), return_id));
+CREATE POLICY return_form_data_insert ON public.return_form_data FOR INSERT TO authenticated WITH CHECK (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id));
 
-CREATE POLICY return_form_data_read ON public.return_form_data FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_form_data_read ON public.return_form_data FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
-CREATE POLICY return_form_data_update ON public.return_form_data FOR UPDATE TO authenticated USING (public.can_mutate_return_filed(auth.uid(), return_id)) WITH CHECK (public.can_mutate_return_filed(auth.uid(), return_id));
+CREATE POLICY return_form_data_update ON public.return_form_data FOR UPDATE TO authenticated USING (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id)) WITH CHECK (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id));
 
 ALTER TABLE public.return_form_validation_rules ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.return_form_versions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_form_versions_read ON public.return_form_versions FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_form_versions_read ON public.return_form_versions FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
-CREATE POLICY return_form_versions_write ON public.return_form_versions TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_form_versions_write ON public.return_form_versions TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_metric_values ENABLE ROW LEVEL SECURITY;
 
@@ -4682,236 +4700,236 @@ ALTER TABLE public.return_notification_templates ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY return_notification_templates_read ON public.return_notification_templates FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin) OR ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'returns_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'settings'::text, 'view'::text) AS has_permission)));
 
-CREATE POLICY return_notification_templates_write ON public.return_notification_templates TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_notification_templates_write ON public.return_notification_templates TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_notifications_log ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_notifications_log_read ON public.return_notifications_log FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_notifications_log_read ON public.return_notifications_log FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
 ALTER TABLE public.return_overdue_events ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_overdue_events_read ON public.return_overdue_events FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.returns_can_view_filing_scope(entity_id)));
+CREATE POLICY return_overdue_events_read ON public.return_overdue_events FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR public.returns_can_view_filing_scope(entity_id)));
 
 ALTER TABLE public.return_requests ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_requests_delete ON public.return_requests FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_requests_delete ON public.return_requests FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY return_requests_insert ON public.return_requests FOR INSERT TO authenticated WITH CHECK ((public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) OR public.can_mutate_return_filed(auth.uid(), return_id)));
+CREATE POLICY return_requests_insert ON public.return_requests FOR INSERT TO authenticated WITH CHECK ((( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission) OR public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id)));
 
-CREATE POLICY return_requests_read ON public.return_requests FOR SELECT TO authenticated USING ((public.can_read_return_filed(auth.uid(), return_id) OR public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text)));
+CREATE POLICY return_requests_read ON public.return_requests FOR SELECT TO authenticated USING ((public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission)));
 
-CREATE POLICY return_requests_update ON public.return_requests FOR UPDATE TO authenticated USING ((public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) OR public.is_super_admin(auth.uid()))) WITH CHECK ((public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) OR public.is_super_admin(auth.uid())));
+CREATE POLICY return_requests_update ON public.return_requests FOR UPDATE TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin))) WITH CHECK ((( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
 ALTER TABLE public.return_template_downloads ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_template_downloads_insert ON public.return_template_downloads FOR INSERT TO authenticated WITH CHECK ((auth.uid() = downloaded_by));
+CREATE POLICY return_template_downloads_insert ON public.return_template_downloads FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = downloaded_by));
 
-CREATE POLICY return_template_downloads_read ON public.return_template_downloads FOR SELECT TO authenticated USING (((auth.uid() = downloaded_by) OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'view_all_entities'::text) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_template_downloads_read ON public.return_template_downloads FOR SELECT TO authenticated USING (((( SELECT auth.uid() AS uid) = downloaded_by) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'view_all_entities'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_templates ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY return_templates_read ON public.return_templates FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY return_templates_write ON public.return_templates TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_templates_write ON public.return_templates TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_threshold_breach_acknowledgements ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.return_threshold_breaches ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_threshold_breaches_delete ON public.return_threshold_breaches FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_threshold_breaches_delete ON public.return_threshold_breaches FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY return_threshold_breaches_insert ON public.return_threshold_breaches FOR INSERT TO authenticated WITH CHECK (public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text));
+CREATE POLICY return_threshold_breaches_insert ON public.return_threshold_breaches FOR INSERT TO authenticated WITH CHECK (( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission));
 
-CREATE POLICY return_threshold_breaches_read ON public.return_threshold_breaches FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_threshold_breaches_read ON public.return_threshold_breaches FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
-CREATE POLICY return_threshold_breaches_read_canonical ON public.return_threshold_breaches FOR SELECT TO authenticated USING ((( SELECT (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text))) OR (( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) AND ((entity_id IS NULL) OR (entity_id IN ( SELECT public.prudential_scope_entity_ids() AS prudential_scope_entity_ids))))));
+CREATE POLICY return_threshold_breaches_read_canonical ON public.return_threshold_breaches FOR SELECT TO authenticated USING ((( SELECT (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view_all_entities'::text) AS has_permission))) OR (( SELECT public.has_permission(auth.uid(), 'prudential_supervision'::text, 'view'::text) AS has_permission) AND ((entity_id IS NULL) OR (entity_id IN ( SELECT public.prudential_scope_entity_ids() AS prudential_scope_entity_ids))))));
 
-CREATE POLICY return_threshold_breaches_update ON public.return_threshold_breaches FOR UPDATE TO authenticated USING ((public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text))) WITH CHECK ((public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) OR public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text)));
+CREATE POLICY return_threshold_breaches_update ON public.return_threshold_breaches FOR UPDATE TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission))) WITH CHECK ((( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'workflow_action'::text) AS has_permission)));
 
 ALTER TABLE public.return_types ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY return_types_read ON public.return_types FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY return_types_write ON public.return_types TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_types_write ON public.return_types TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_upload_attempts ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_upload_attempts_delete ON public.return_upload_attempts FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_upload_attempts_delete ON public.return_upload_attempts FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY return_upload_attempts_insert ON public.return_upload_attempts FOR INSERT TO authenticated WITH CHECK (((uploaded_by = auth.uid()) AND ((return_id IS NULL) OR public.can_mutate_return_filed(auth.uid(), return_id) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text))));
+CREATE POLICY return_upload_attempts_insert ON public.return_upload_attempts FOR INSERT TO authenticated WITH CHECK (((uploaded_by = ( SELECT auth.uid() AS uid)) AND ((return_id IS NULL) OR public.can_mutate_return_filed(( SELECT auth.uid() AS uid), return_id) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission))));
 
-CREATE POLICY return_upload_attempts_read ON public.return_upload_attempts FOR SELECT TO authenticated USING (((uploaded_by = auth.uid()) OR ((return_id IS NOT NULL) AND public.can_read_return_filed(auth.uid(), return_id)) OR public.has_permission(auth.uid(), 'returns_management'::text, 'view_all_entities'::text) OR public.is_super_admin(auth.uid())));
+CREATE POLICY return_upload_attempts_read ON public.return_upload_attempts FOR SELECT TO authenticated USING (((uploaded_by = ( SELECT auth.uid() AS uid)) OR ((return_id IS NOT NULL) AND public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id)) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'view_all_entities'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
-CREATE POLICY return_upload_attempts_update ON public.return_upload_attempts FOR UPDATE TO authenticated USING (((uploaded_by = auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) OR public.is_super_admin(auth.uid()))) WITH CHECK (((uploaded_by = auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) OR public.is_super_admin(auth.uid())));
+CREATE POLICY return_upload_attempts_update ON public.return_upload_attempts FOR UPDATE TO authenticated USING (((uploaded_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin))) WITH CHECK (((uploaded_by = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
 ALTER TABLE public.return_upload_imports ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_upload_imports_delete ON public.return_upload_imports FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_upload_imports_delete ON public.return_upload_imports FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
 CREATE POLICY return_upload_imports_insert ON public.return_upload_imports FOR INSERT TO authenticated WITH CHECK (((EXISTS ( SELECT 1
    FROM public.return_upload_attempts a
-  WHERE ((a.id = return_upload_imports.upload_id) AND (a.uploaded_by = auth.uid())))) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text)));
+  WHERE ((a.id = return_upload_imports.upload_id) AND (a.uploaded_by = ( SELECT auth.uid() AS uid))))) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission)));
 
-CREATE POLICY return_upload_imports_read ON public.return_upload_imports FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'view_all_entities'::text) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY return_upload_imports_read ON public.return_upload_imports FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'view_all_entities'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.return_upload_attempts a
-  WHERE ((a.id = return_upload_imports.upload_id) AND ((a.uploaded_by = auth.uid()) OR ((a.return_id IS NOT NULL) AND public.can_read_return_filed(auth.uid(), a.return_id))))))));
+  WHERE ((a.id = return_upload_imports.upload_id) AND ((a.uploaded_by = ( SELECT auth.uid() AS uid)) OR ((a.return_id IS NOT NULL) AND public.can_read_return_filed(( SELECT auth.uid() AS uid), a.return_id))))))));
 
 ALTER TABLE public.return_validation_rule_versions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_validation_rule_versions_write ON public.return_validation_rule_versions FOR INSERT TO authenticated WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_validation_rule_versions_write ON public.return_validation_rule_versions FOR INSERT TO authenticated WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_validation_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_validation_rules_write ON public.return_validation_rules TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY return_validation_rules_write ON public.return_validation_rules TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
 ALTER TABLE public.return_validation_run_log ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY return_validation_run_log_delete ON public.return_validation_run_log FOR DELETE TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY return_validation_run_log_delete ON public.return_validation_run_log FOR DELETE TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY return_validation_run_log_read ON public.return_validation_run_log FOR SELECT TO authenticated USING (public.can_read_return_filed(auth.uid(), return_id));
+CREATE POLICY return_validation_run_log_read ON public.return_validation_run_log FOR SELECT TO authenticated USING (public.can_read_return_filed(( SELECT auth.uid() AS uid), return_id));
 
-CREATE POLICY return_validation_run_log_write ON public.return_validation_run_log FOR INSERT TO authenticated WITH CHECK (public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text));
+CREATE POLICY return_validation_run_log_write ON public.return_validation_run_log FOR INSERT TO authenticated WITH CHECK (( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission));
 
 ALTER TABLE public.returns_filed ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY returns_filed_delete ON public.returns_filed FOR DELETE TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'delete'::text)));
+CREATE POLICY returns_filed_delete ON public.returns_filed FOR DELETE TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'delete'::text) AS has_permission)));
 
-CREATE POLICY returns_filed_insert ON public.returns_filed FOR INSERT TO authenticated WITH CHECK (((auth.uid() = created_by) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'create'::text) OR public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY returns_filed_insert ON public.returns_filed FOR INSERT TO authenticated WITH CHECK (((( SELECT auth.uid() AS uid) = created_by) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'create'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'edit'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.profiles pr
-  WHERE ((pr.id = auth.uid()) AND (pr.licensee_id IS NOT NULL) AND ((pr.licensee_id = returns_filed.entity_id) OR (pr.licensee_id = returns_filed.on_behalf_of_licensee_id))))) OR (EXISTS ( SELECT 1
-   FROM public.ppoc_mapped_licensee_ids(auth.uid()) m(licensee_id)
-  WHERE ((m.licensee_id = returns_filed.entity_id) OR (m.licensee_id = returns_filed.on_behalf_of_licensee_id)))) OR (public.has_external_role(auth.uid()) AND public.external_can_access_return_filed_values(auth.uid(), entity_id, on_behalf_of_licensee_id, created_by, 'can_submit_returns'::text)))));
+  WHERE ((pr.id = ( SELECT auth.uid() AS uid)) AND (pr.licensee_id IS NOT NULL) AND ((pr.licensee_id = returns_filed.entity_id) OR (pr.licensee_id = returns_filed.on_behalf_of_licensee_id))))) OR (EXISTS ( SELECT 1
+   FROM public.ppoc_mapped_licensee_ids(( SELECT auth.uid() AS uid)) m(licensee_id)
+  WHERE ((m.licensee_id = returns_filed.entity_id) OR (m.licensee_id = returns_filed.on_behalf_of_licensee_id)))) OR (( SELECT public.has_external_role(auth.uid()) AS has_external_role) AND public.external_can_access_return_filed_values(( SELECT auth.uid() AS uid), entity_id, on_behalf_of_licensee_id, created_by, 'can_submit_returns'::text)))));
 
-CREATE POLICY returns_filed_read ON public.returns_filed FOR SELECT TO authenticated USING (public.can_read_return_filed_row(auth.uid(), entity_id, on_behalf_of_licensee_id, created_by, id));
+CREATE POLICY returns_filed_read ON public.returns_filed FOR SELECT TO authenticated USING (public.can_read_return_filed_row(( SELECT auth.uid() AS uid), entity_id, on_behalf_of_licensee_id, created_by, id));
 
-CREATE POLICY returns_filed_update ON public.returns_filed FOR UPDATE TO authenticated USING (public.can_mutate_return_filed(auth.uid(), id)) WITH CHECK (public.can_mutate_return_filed(auth.uid(), id));
+CREATE POLICY returns_filed_update ON public.returns_filed FOR UPDATE TO authenticated USING (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), id)) WITH CHECK (public.can_mutate_return_filed(( SELECT auth.uid() AS uid), id));
 
 ALTER TABLE public.returns_job_state ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY returns_job_state_read ON public.returns_job_state FOR SELECT TO authenticated USING ((public.is_super_admin(( SELECT auth.uid() AS uid)) OR (public.sec_is_internal_user(( SELECT auth.uid() AS uid)) AND (NOT public.has_external_role(( SELECT auth.uid() AS uid))) AND public.has_permission(( SELECT auth.uid() AS uid), 'returns_management'::text, 'view'::text))));
+CREATE POLICY returns_job_state_read ON public.returns_job_state FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(( SELECT auth.uid() AS uid)) AS is_super_admin) OR (( SELECT public.sec_is_internal_user(( SELECT auth.uid() AS uid)) AS sec_is_internal_user) AND (NOT ( SELECT public.has_external_role(( SELECT auth.uid() AS uid)) AS has_external_role)) AND ( SELECT public.has_permission(( SELECT auth.uid() AS uid), 'returns_management'::text, 'view'::text) AS has_permission))));
 
 ALTER TABLE public.returns_legacy_mappings ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.review_comments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY review_comments_delete ON public.review_comments FOR DELETE TO authenticated USING (((auth.uid() = author_user_id) OR public.is_collab_admin(auth.uid())));
+CREATE POLICY review_comments_delete ON public.review_comments FOR DELETE TO authenticated USING (((( SELECT auth.uid() AS uid) = author_user_id) OR ( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin)));
 
-CREATE POLICY review_comments_insert ON public.review_comments FOR INSERT TO authenticated WITH CHECK (((auth.uid() = author_user_id) AND public.can_access_review_entity(auth.uid(), entity_type, entity_id)));
+CREATE POLICY review_comments_insert ON public.review_comments FOR INSERT TO authenticated WITH CHECK (((( SELECT auth.uid() AS uid) = author_user_id) AND public.can_access_review_entity(( SELECT auth.uid() AS uid), entity_type, entity_id)));
 
-CREATE POLICY review_comments_select ON public.review_comments FOR SELECT TO authenticated USING (public.can_access_review_entity(auth.uid(), entity_type, entity_id));
+CREATE POLICY review_comments_select ON public.review_comments FOR SELECT TO authenticated USING (public.can_access_review_entity(( SELECT auth.uid() AS uid), entity_type, entity_id));
 
-CREATE POLICY review_comments_update ON public.review_comments FOR UPDATE TO authenticated USING (((auth.uid() = author_user_id) OR public.is_collab_admin(auth.uid()))) WITH CHECK (((auth.uid() = author_user_id) OR public.is_collab_admin(auth.uid())));
+CREATE POLICY review_comments_update ON public.review_comments FOR UPDATE TO authenticated USING (((( SELECT auth.uid() AS uid) = author_user_id) OR ( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin))) WITH CHECK (((( SELECT auth.uid() AS uid) = author_user_id) OR ( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin)));
 
 ALTER TABLE public.review_narrative_fields ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY review_narrative_write ON public.review_narrative_fields TO authenticated USING ((public.is_collab_admin(auth.uid()) OR public.can_mutate_approval_config(auth.uid()))) WITH CHECK ((public.is_collab_admin(auth.uid()) OR public.can_mutate_approval_config(auth.uid())));
+CREATE POLICY review_narrative_write ON public.review_narrative_fields TO authenticated USING ((( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin) OR ( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config))) WITH CHECK ((( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin) OR ( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)));
 
 ALTER TABLE public.review_role_display_settings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY review_role_display_write ON public.review_role_display_settings TO authenticated USING (public.is_collab_admin(auth.uid())) WITH CHECK (public.is_collab_admin(auth.uid()));
+CREATE POLICY review_role_display_write ON public.review_role_display_settings TO authenticated USING (( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin)) WITH CHECK (( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin));
 
 ALTER TABLE public.review_step_permissions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY review_step_perms_write ON public.review_step_permissions TO authenticated USING (public.is_collab_admin(auth.uid())) WITH CHECK (public.is_collab_admin(auth.uid()));
+CREATE POLICY review_step_perms_write ON public.review_step_permissions TO authenticated USING (( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin)) WITH CHECK (( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin));
 
 ALTER TABLE public.review_suggestions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY review_suggestions_delete ON public.review_suggestions FOR DELETE TO authenticated USING (((auth.uid() = author_user_id) OR public.is_collab_admin(auth.uid())));
+CREATE POLICY review_suggestions_delete ON public.review_suggestions FOR DELETE TO authenticated USING (((( SELECT auth.uid() AS uid) = author_user_id) OR ( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin)));
 
-CREATE POLICY review_suggestions_insert ON public.review_suggestions FOR INSERT TO authenticated WITH CHECK (((auth.uid() = author_user_id) AND public.can_access_review_entity(auth.uid(), entity_type, entity_id)));
+CREATE POLICY review_suggestions_insert ON public.review_suggestions FOR INSERT TO authenticated WITH CHECK (((( SELECT auth.uid() AS uid) = author_user_id) AND public.can_access_review_entity(( SELECT auth.uid() AS uid), entity_type, entity_id)));
 
-CREATE POLICY review_suggestions_select ON public.review_suggestions FOR SELECT TO authenticated USING (public.can_access_review_entity(auth.uid(), entity_type, entity_id));
+CREATE POLICY review_suggestions_select ON public.review_suggestions FOR SELECT TO authenticated USING (public.can_access_review_entity(( SELECT auth.uid() AS uid), entity_type, entity_id));
 
-CREATE POLICY review_suggestions_update ON public.review_suggestions FOR UPDATE TO authenticated USING (((auth.uid() = author_user_id) OR public.is_collab_admin(auth.uid()))) WITH CHECK (((auth.uid() = author_user_id) OR public.is_collab_admin(auth.uid())));
+CREATE POLICY review_suggestions_update ON public.review_suggestions FOR UPDATE TO authenticated USING (((( SELECT auth.uid() AS uid) = author_user_id) OR ( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin))) WITH CHECK (((( SELECT auth.uid() AS uid) = author_user_id) OR ( SELECT public.is_collab_admin(auth.uid()) AS is_collab_admin)));
 
-CREATE POLICY rf_read ON public.return_filings FOR SELECT TO authenticated USING (public.can_read_entity_returns(auth.uid(), entity_id));
+CREATE POLICY rf_read ON public.return_filings FOR SELECT TO authenticated USING (public.can_read_entity_returns(( SELECT auth.uid() AS uid), entity_id));
 
-CREATE POLICY rfar_read ON public.regulatory_function_assignment_requirements FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text)));
+CREATE POLICY rfar_read ON public.regulatory_function_assignment_requirements FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'licensee_management'::text, 'view'::text) AS has_permission)));
 
 CREATE POLICY rffr_read ON public.return_filing_form_requirements FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM (public.return_filing_versions v
      JOIN public.return_filings f ON ((f.id = v.return_filing_id)))
-  WHERE ((v.id = return_filing_form_requirements.return_filing_version_id) AND public.can_read_entity_returns(auth.uid(), f.entity_id)))));
+  WHERE ((v.id = return_filing_form_requirements.return_filing_version_id) AND public.can_read_entity_returns(( SELECT auth.uid() AS uid), f.entity_id)))));
 
 CREATE POLICY rfreq_read ON public.return_filing_requests FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.return_filings f
-  WHERE ((f.id = return_filing_requests.return_filing_id) AND public.can_read_entity_returns(auth.uid(), f.entity_id)))));
+  WHERE ((f.id = return_filing_requests.return_filing_id) AND public.can_read_entity_returns(( SELECT auth.uid() AS uid), f.entity_id)))));
 
 CREATE POLICY rfv_read ON public.return_filing_versions FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.return_filings f
-  WHERE ((f.id = return_filing_versions.return_filing_id) AND public.can_read_entity_returns(auth.uid(), f.entity_id)))));
+  WHERE ((f.id = return_filing_versions.return_filing_id) AND public.can_read_entity_returns(( SELECT auth.uid() AS uid), f.entity_id)))));
 
-CREATE POLICY rfvr_manage_staff ON public.return_form_validation_rules TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY rfvr_manage_staff ON public.return_form_validation_rules TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
 CREATE POLICY rfvr_read ON public.return_filing_validation_results FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.return_filings f
-  WHERE ((f.id = return_filing_validation_results.return_filing_id) AND public.can_read_entity_returns(auth.uid(), f.entity_id)))));
+  WHERE ((f.id = return_filing_validation_results.return_filing_id) AND public.can_read_entity_returns(( SELECT auth.uid() AS uid), f.entity_id)))));
 
 ALTER TABLE public.risk_ratings ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.risk_score_weights ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY rje_read ON public.registration_journey_events FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR public.onboarding_can_view_audit(auth.uid())));
+CREATE POLICY rje_read ON public.registration_journey_events FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.onboarding_can_view_audit(auth.uid()) AS onboarding_can_view_audit)));
 
-CREATE POLICY rjt_internal_read ON public.registration_journey_types FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR public.is_super_admin(auth.uid())));
+CREATE POLICY rjt_internal_read ON public.registration_journey_types FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR ( SELECT public.is_super_admin(auth.uid()) AS is_super_admin)));
 
 CREATE POLICY rjt_public_read ON public.registration_journey_types FOR SELECT USING ((is_enabled AND is_public));
 
-CREATE POLICY rlh_read ON public.registration_licensing_handoffs FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY rlh_read ON public.registration_licensing_handoffs FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (EXISTS ( SELECT 1
    FROM public.registrations r
-  WHERE ((r.id = registration_licensing_handoffs.registration_id) AND (r.user_id = auth.uid()))))));
+  WHERE ((r.id = registration_licensing_handoffs.registration_id) AND (r.user_id = ( SELECT auth.uid() AS uid)))))));
 
-CREATE POLICY rlm_read ON public.returns_legacy_mappings FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text)));
+CREATE POLICY rlm_read ON public.returns_legacy_mappings FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'manage_config'::text) AS has_permission)));
 
-CREATE POLICY rm_read ON public.regulatory_metrics FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid()) OR (sensitivity = 'PUBLIC'::text)));
+CREATE POLICY rm_read ON public.regulatory_metrics FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (sensitivity = 'PUBLIC'::text)));
 
-CREATE POLICY rmv_read ON public.return_metric_values FOR SELECT TO authenticated USING (public.can_read_entity_returns(auth.uid(), entity_id));
+CREATE POLICY rmv_read ON public.return_metric_values FOR SELECT TO authenticated USING (public.can_read_entity_returns(( SELECT auth.uid() AS uid), entity_id));
 
 ALTER TABLE public.role_migration_log ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY role_migration_log_super_admin_read ON public.role_migration_log FOR SELECT TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY role_migration_log_super_admin_read ON public.role_migration_log FOR SELECT TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY role_migration_log_super_admin_write ON public.role_migration_log FOR INSERT TO authenticated WITH CHECK (public.is_super_admin(auth.uid()));
+CREATE POLICY role_migration_log_super_admin_write ON public.role_migration_log FOR INSERT TO authenticated WITH CHECK (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
 ALTER TABLE public.role_permissions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.role_types ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY role_types_read ON public.role_types FOR SELECT TO authenticated USING (public.rdm_can_read());
+CREATE POLICY role_types_read ON public.role_types FOR SELECT TO authenticated USING (( SELECT public.rdm_can_read() AS rdm_can_read));
 
 ALTER TABLE public.roles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY ror_read ON public.reporting_obligation_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'returns_management'::text, 'view'::text)));
+CREATE POLICY ror_read ON public.reporting_obligation_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'returns_management'::text, 'view'::text) AS has_permission)));
 
 CREATE POLICY rp_read ON public.reporting_periods FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.entity_reporting_obligations o
-  WHERE ((o.id = reporting_periods.entity_reporting_obligation_id) AND public.can_read_entity_returns(auth.uid(), o.entity_id)))));
+  WHERE ((o.id = reporting_periods.entity_reporting_obligation_id) AND public.can_read_entity_returns(( SELECT auth.uid() AS uid), o.entity_id)))));
 
 CREATE POLICY rpp_read ON public.registry_publication_policies FOR SELECT USING (true);
 
-CREATE POLICY rpt_cfg_read ON public.report_dashboard_layouts FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AND (NOT public.has_external_role(auth.uid())))));
+CREATE POLICY rpt_cfg_read ON public.report_dashboard_layouts FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission) AND (NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)))));
 
-CREATE POLICY rpt_cfg_read ON public.report_dashboard_widgets FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AND (NOT public.has_external_role(auth.uid())))));
+CREATE POLICY rpt_cfg_read ON public.report_dashboard_widgets FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission) AND (NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)))));
 
-CREATE POLICY rpt_cfg_read ON public.report_source_columns FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AND (NOT public.has_external_role(auth.uid())))));
+CREATE POLICY rpt_cfg_read ON public.report_source_columns FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission) AND (NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)))));
 
-CREATE POLICY rpt_cfg_read ON public.report_source_filters FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AND (NOT public.has_external_role(auth.uid())))));
+CREATE POLICY rpt_cfg_read ON public.report_source_filters FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission) AND (NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)))));
 
-CREATE POLICY rpt_cfg_read ON public.report_sources FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR (public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AND (NOT public.has_external_role(auth.uid())))));
+CREATE POLICY rpt_cfg_read ON public.report_sources FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR (( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'view'::text) AS has_permission) AND (NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)))));
 
-CREATE POLICY rpt_cfg_write ON public.report_dashboard_layouts USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY rpt_cfg_write ON public.report_dashboard_layouts TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY rpt_cfg_write ON public.report_dashboard_widgets USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY rpt_cfg_write ON public.report_dashboard_widgets TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY rpt_cfg_write ON public.report_source_columns USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY rpt_cfg_write ON public.report_source_columns TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY rpt_cfg_write ON public.report_source_filters USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY rpt_cfg_write ON public.report_source_filters TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY rpt_cfg_write ON public.report_sources USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text))) WITH CHECK ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'report_management'::text, 'create'::text)));
+CREATE POLICY rpt_cfg_write ON public.report_sources TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission))) WITH CHECK ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'report_management'::text, 'create'::text) AS has_permission)));
 
-CREATE POLICY ruf_internal_read ON public.registration_upload_files FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY ruf_internal_read ON public.registration_upload_files FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY "rule lifecycle events readable by rule engine viewers" ON public.engine_rule_lifecycle_events FOR SELECT TO authenticated USING (public.can_view_rule_engine(auth.uid()));
+CREATE POLICY "rule lifecycle events readable by rule engine viewers" ON public.engine_rule_lifecycle_events FOR SELECT TO authenticated USING (( SELECT public.can_view_rule_engine(auth.uid()) AS can_view_rule_engine));
 
 ALTER TABLE public.rule_overrides ENABLE ROW LEVEL SECURITY;
 
@@ -4935,9 +4953,9 @@ CREATE POLICY sarp_read ON public.supervisory_assessment_risk_publication FOR SE
 
 CREATE POLICY sarr_read ON public.supervisory_assessment_review_round FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'prudential_supervision.view'::text, 'market_conduct.view'::text, 'aml_supervision.view'::text])));
 
-CREATE POLICY "scan events readable by owner or internal staff" ON public.file_upload_scan_events FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY "scan events readable by owner or internal staff" ON public.file_upload_scan_events FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (EXISTS ( SELECT 1
    FROM public.file_uploads fu
-  WHERE ((fu.id = file_upload_scan_events.file_upload_id) AND (fu.uploaded_by = auth.uid()))))));
+  WHERE ((fu.id = file_upload_scan_events.file_upload_id) AND (fu.uploaded_by = ( SELECT auth.uid() AS uid)))))));
 
 CREATE POLICY scar_read ON public.supervisory_calculation_applicability_rule FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_any_permission(auth.uid(), ARRAY['supervisory_spine.view'::text, 'aml_supervision.view'::text, 'prudential_supervision.view'::text, 'supervisory_spine.manage_config'::text, 'aml_supervision.manage_config'::text, 'prudential_supervision.manage_config'::text])));
 
@@ -4959,115 +4977,115 @@ ALTER TABLE public.sec_anon_execute_allowlist ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.sec_credential_sanitisation_log ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_crit01_internal_read ON public.appeal_panel_scopes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.appeal_panel_scopes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.authorization_class_activities FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.authorization_class_activities FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.authorization_classes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.authorization_classes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.authorization_schemes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.authorization_schemes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.business_calendar_process_assignments FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.business_calendar_process_assignments FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.classification_change_log FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.classification_change_log FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.decision_options FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.decision_options FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.decision_rationale_templates FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.decision_rationale_templates FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.document_retention_policies FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.document_retention_policies FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.entity_membership_role_permissions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.entity_membership_role_permissions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.entity_relationships FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.entity_relationships FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.fp_screening_configs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.fp_screening_configs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.fp_screening_execution_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.fp_screening_execution_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.fp_sector_decision_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.fp_sector_decision_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.group_ewi_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.group_ewi_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.identity_capability_register FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.identity_capability_register FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.identity_data_remediation_register FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.identity_data_remediation_register FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.license_action_form_configs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.license_action_form_configs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.license_lifecycle_configs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.license_lifecycle_configs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.notification_templates FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.notification_templates FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.permission_actions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.permission_actions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.permission_dependent_actions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.permission_dependent_actions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.permission_module_routes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.permission_module_routes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.permission_modules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.permission_modules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.permissions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.permissions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.prudential_ratio_versions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.prudential_ratio_versions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.prudential_ratios FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.prudential_ratios FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.prudential_risk_taxonomy FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.prudential_risk_taxonomy FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.prudential_stress_indicators FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.prudential_stress_indicators FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.prudential_threshold_versions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.prudential_threshold_versions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.rbac_module_scopes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.rbac_module_scopes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.regulatory_profiles FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.regulatory_profiles FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.report_runtime_config FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.report_runtime_config FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.return_due_dates FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.return_due_dates FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.return_validation_rule_versions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.return_validation_rule_versions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.return_validation_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.return_validation_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.review_narrative_fields FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.review_narrative_fields FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.review_role_display_settings FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.review_role_display_settings FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.review_step_permissions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.review_step_permissions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.risk_ratings FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.risk_ratings FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.role_permissions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.role_permissions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_anon_execute_allowlist FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_anon_execute_allowlist FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_legacy_permission_map FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_legacy_permission_map FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_module_scopes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_module_scopes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_modules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_modules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_navigation_items FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_navigation_items FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_permission_dependencies FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_permission_dependencies FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_permissions FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_permissions FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_routes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_routes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sec_scope_types FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sec_scope_types FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sla_configurations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sla_configurations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sla_escalation_tiers FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sla_escalation_tiers FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sla_process_team_leads FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sla_process_team_leads FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.subject_forms FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.subject_forms FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
-CREATE POLICY sec_crit01_internal_read ON public.sufficiency_rule_set_items FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
+CREATE POLICY sec_crit01_internal_read ON public.sufficiency_rule_set_items FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff)));
 
 CREATE POLICY sec_crit01_internal_read ON public.supervisory_assessment_programme_vocabulary FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
 
@@ -5085,17 +5103,17 @@ CREATE POLICY sec_crit01_internal_read ON public.supervisory_methodology_semanti
 
 CREATE POLICY sec_crit01_internal_read ON public.supervisory_rating_scale FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid())));
 
-CREATE POLICY sec_crit01_roles_read ON public.roles FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid()) OR (id IN ( SELECT public.sec_own_role_ids() AS sec_own_role_ids))));
+CREATE POLICY sec_crit01_roles_read ON public.roles FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (id IN ( SELECT public.sec_own_role_ids() AS sec_own_role_ids))));
 
-CREATE POLICY sec_crit01_scoped_read ON public.return_config_forms FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid()) OR public.sec_external_return_config_visible(return_configuration_id)));
+CREATE POLICY sec_crit01_scoped_read ON public.return_config_forms FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR public.sec_external_return_config_visible(return_configuration_id)));
 
-CREATE POLICY sec_crit01_scoped_read ON public.return_configs FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid()) OR public.sec_external_return_config_visible(id)));
+CREATE POLICY sec_crit01_scoped_read ON public.return_configs FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR public.sec_external_return_config_visible(id)));
 
-CREATE POLICY sec_crit01_scoped_read ON public.return_form_validation_rules FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.is_internal_staff(auth.uid()) OR public.sec_external_return_form_visible(form_template_id)));
+CREATE POLICY sec_crit01_scoped_read ON public.return_form_validation_rules FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR public.sec_external_return_form_visible(form_template_id)));
 
-CREATE POLICY sec_crit01_security_admin_read ON public.app_environment_config FOR SELECT TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY sec_crit01_security_admin_read ON public.app_environment_config FOR SELECT TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
-CREATE POLICY sec_crit01_security_admin_read ON public.identity_governed_tables FOR SELECT TO authenticated USING (public.is_super_admin(auth.uid()));
+CREATE POLICY sec_crit01_security_admin_read ON public.identity_governed_tables FOR SELECT TO authenticated USING (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin));
 
 ALTER TABLE public.sec_legacy_permission_map ENABLE ROW LEVEL SECURITY;
 
@@ -5111,19 +5129,19 @@ ALTER TABLE public.sec_permissions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.sec_role_permissions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_role_permissions_read ON public.sec_role_permissions FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'role_management'::text, 'view'::text));
+CREATE POLICY sec_role_permissions_read ON public.sec_role_permissions FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.sec_role_scope_values ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_role_scope_values_read ON public.sec_role_scope_values FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'role_management'::text, 'view'::text));
+CREATE POLICY sec_role_scope_values_read ON public.sec_role_scope_values FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.sec_role_scopes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_role_scopes_read ON public.sec_role_scopes FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'role_management'::text, 'view'::text));
+CREATE POLICY sec_role_scopes_read ON public.sec_role_scopes FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.sec_role_template_permissions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_role_template_permissions_read ON public.sec_role_template_permissions FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'role_management'::text, 'view'::text));
+CREATE POLICY sec_role_template_permissions_read ON public.sec_role_template_permissions FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.sec_role_template_scope_values ENABLE ROW LEVEL SECURITY;
 
@@ -5131,27 +5149,27 @@ ALTER TABLE public.sec_role_template_scopes ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.sec_role_templates ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_role_templates_read ON public.sec_role_templates FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'role_management'::text, 'view'::text));
+CREATE POLICY sec_role_templates_read ON public.sec_role_templates FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.sec_roles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_roles_read ON public.sec_roles FOR SELECT TO authenticated USING (public.has_permission(auth.uid(), 'role_management'::text, 'view'::text));
+CREATE POLICY sec_roles_read ON public.sec_roles FOR SELECT TO authenticated USING (( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission));
 
 ALTER TABLE public.sec_routes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_rts_read ON public.sec_role_template_scopes FOR SELECT TO authenticated USING ((public.sec_has_permission(auth.uid(), 'role_management'::text, 'view_catalog'::text) OR public.sec_has_permission(auth.uid(), 'role_management'::text, 'view'::text)));
+CREATE POLICY sec_rts_read ON public.sec_role_template_scopes FOR SELECT TO authenticated USING ((( SELECT public.sec_has_permission(auth.uid(), 'role_management'::text, 'view_catalog'::text) AS sec_has_permission) OR ( SELECT public.sec_has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS sec_has_permission)));
 
-CREATE POLICY sec_rtsv_read ON public.sec_role_template_scope_values FOR SELECT TO authenticated USING ((public.sec_has_permission(auth.uid(), 'role_management'::text, 'view_catalog'::text) OR public.sec_has_permission(auth.uid(), 'role_management'::text, 'view'::text)));
+CREATE POLICY sec_rtsv_read ON public.sec_role_template_scope_values FOR SELECT TO authenticated USING ((( SELECT public.sec_has_permission(auth.uid(), 'role_management'::text, 'view_catalog'::text) AS sec_has_permission) OR ( SELECT public.sec_has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS sec_has_permission)));
 
 ALTER TABLE public.sec_scope_types ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.sec_seed_reports ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_seed_reports_read ON public.sec_seed_reports FOR SELECT TO authenticated USING (public.sec_has_permission(auth.uid(), 'role_management'::text, 'view'::text));
+CREATE POLICY sec_seed_reports_read ON public.sec_seed_reports FOR SELECT TO authenticated USING (( SELECT public.sec_has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS sec_has_permission));
 
 ALTER TABLE public.sec_user_roles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY sec_user_roles_read ON public.sec_user_roles FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text)));
+CREATE POLICY sec_user_roles_read ON public.sec_user_roles FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission)));
 
 CREATE POLICY second_factor_required ON public.approval_workflows AS RESTRICTIVE TO authenticated USING (( SELECT public.second_factor_satisfied() AS second_factor_satisfied)) WITH CHECK (( SELECT public.second_factor_satisfied() AS second_factor_satisfied));
 
@@ -5173,29 +5191,29 @@ CREATE POLICY sel_admin_read ON public.security_event_logs FOR SELECT TO authent
 
 ALTER TABLE public.service_config_expectations ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY service_config_expectations_read ON public.service_config_expectations FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY service_config_expectations_read ON public.service_config_expectations FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.service_provider_members ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY service_provider_members_read ON public.service_provider_members FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR (user_id = auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY service_provider_members_read ON public.service_provider_members FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (user_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
    FROM public.service_provider_members me
-  WHERE ((me.provider_id = service_provider_members.provider_id) AND (me.user_id = auth.uid()) AND (me.status = 'active'::text) AND (me.member_role = 'provider_admin'::text))))));
+  WHERE ((me.provider_id = service_provider_members.provider_id) AND (me.user_id = ( SELECT auth.uid() AS uid)) AND (me.status = 'active'::text) AND (me.member_role = 'provider_admin'::text))))));
 
 ALTER TABLE public.service_providers ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY service_providers_read ON public.service_providers FOR SELECT TO authenticated USING ((public.is_internal_staff(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY service_providers_read ON public.service_providers FOR SELECT TO authenticated USING ((( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff) OR (EXISTS ( SELECT 1
    FROM public.service_provider_members m
-  WHERE ((m.provider_id = service_providers.id) AND (m.user_id = auth.uid()) AND (m.status = 'active'::text))))));
+  WHERE ((m.provider_id = service_providers.id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'active'::text))))));
 
 ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "share classes readable" ON public.share_classes FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) OR ((entity_id IS NOT NULL) AND public.wb_entity_member(entity_id))));
+CREATE POLICY "share classes readable" ON public.share_classes FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'entity_structure'::text, 'view'::text) AS has_permission) OR ((entity_id IS NOT NULL) AND public.wb_entity_member(entity_id))));
 
 ALTER TABLE public.share_classes ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "sla escalation dispatches admin read" ON public.sla_escalation_dispatches FOR SELECT TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role)));
+CREATE POLICY "sla escalation dispatches admin read" ON public.sla_escalation_dispatches FOR SELECT TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role)));
 
 ALTER TABLE public.sla_configurations ENABLE ROW LEVEL SECURITY;
 
@@ -5623,11 +5641,11 @@ ALTER TABLE public.staff_function_routine ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.staff_portfolio_scopes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY staff_portfolio_scopes_read ON public.staff_portfolio_scopes FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text)));
+CREATE POLICY staff_portfolio_scopes_read ON public.staff_portfolio_scopes FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission)));
 
 ALTER TABLE public.staff_portfolios ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY staff_portfolios_read ON public.staff_portfolios FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'user_management'::text, 'view'::text)));
+CREATE POLICY staff_portfolios_read ON public.staff_portfolios FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'security_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'role_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'user_management'::text, 'view'::text) AS has_permission)));
 
 CREATE POLICY staff_regulator_scope ON public.entity_appointments AS RESTRICTIVE FOR SELECT TO authenticated USING ((( SELECT public.institution_scope_open(( SELECT auth.uid() AS uid), 'record'::text) AS institution_scope_open) OR (entity_id = ANY (( SELECT public.institution_scope_ids(( SELECT auth.uid() AS uid)) AS institution_scope_ids)::uuid[]))));
 
@@ -5685,43 +5703,43 @@ CREATE POLICY staff_regulator_scope ON public.license_verification_items AS REST
    FROM public.license_verification_cases c
   WHERE (c.id = license_verification_items.case_id))));
 
-CREATE POLICY staff_responsibility_application_read ON public.correspondence_threads AS RESTRICTIVE FOR SELECT TO authenticated USING (((source_type IS DISTINCT FROM 'application'::text) OR public.application_within_responsibility(auth.uid(), source_id)));
+CREATE POLICY staff_responsibility_application_read ON public.correspondence_threads AS RESTRICTIVE FOR SELECT TO authenticated USING (((source_type IS DISTINCT FROM 'application'::text) OR public.application_within_responsibility(( SELECT auth.uid() AS uid), source_id)));
 
-CREATE POLICY staff_responsibility_application_read ON public.documents AS RESTRICTIVE FOR SELECT TO authenticated USING (((entity_type IS NULL) OR (entity_type <> ALL (ARRAY['application'::text, 'pre_application'::text, 'post_application'::text])) OR public.application_within_responsibility(auth.uid(), public.safe_uuid((entity_id)::text))));
+CREATE POLICY staff_responsibility_application_read ON public.documents AS RESTRICTIVE FOR SELECT TO authenticated USING (((entity_type IS NULL) OR (entity_type <> ALL (ARRAY['application'::text, 'pre_application'::text, 'post_application'::text])) OR public.application_within_responsibility(( SELECT auth.uid() AS uid), public.safe_uuid((entity_id)::text))));
 
-CREATE POLICY staff_responsibility_application_read ON public.file_uploads AS RESTRICTIVE FOR SELECT TO authenticated USING (((entity_type IS NULL) OR (entity_type <> ALL (ARRAY['application'::text, 'pre_application'::text, 'post_application'::text])) OR public.application_within_responsibility(auth.uid(), public.safe_uuid(entity_id))));
+CREATE POLICY staff_responsibility_application_read ON public.file_uploads AS RESTRICTIVE FOR SELECT TO authenticated USING (((entity_type IS NULL) OR (entity_type <> ALL (ARRAY['application'::text, 'pre_application'::text, 'post_application'::text])) OR public.application_within_responsibility(( SELECT auth.uid() AS uid), public.safe_uuid(entity_id))));
 
-CREATE POLICY staff_responsibility_application_read ON public.form_responses AS RESTRICTIVE FOR SELECT TO authenticated USING (((entity_type IS NULL) OR (entity_type <> ALL (ARRAY['application'::text, 'pre_application'::text, 'post_application'::text])) OR public.application_within_responsibility(auth.uid(), public.safe_uuid((entity_id)::text))));
+CREATE POLICY staff_responsibility_application_read ON public.form_responses AS RESTRICTIVE FOR SELECT TO authenticated USING (((entity_type IS NULL) OR (entity_type <> ALL (ARRAY['application'::text, 'pre_application'::text, 'post_application'::text])) OR public.application_within_responsibility(( SELECT auth.uid() AS uid), public.safe_uuid((entity_id)::text))));
 
-CREATE POLICY staff_responsibility_read ON public.application_acknowledgements AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.application_acknowledgements AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.application_ai_assessments AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.application_ai_assessments AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.application_form_requirements AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.application_form_requirements AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.application_form_versions AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.application_form_versions AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
 CREATE POLICY staff_responsibility_read ON public.application_fp_links AS RESTRICTIVE FOR SELECT TO authenticated USING (public.application_fp_within_responsibility(( SELECT auth.uid() AS uid), application_id));
 
-CREATE POLICY staff_responsibility_read ON public.application_legal_notes AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.application_legal_notes AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(( SELECT auth.uid() AS uid), application_id)));
 
-CREATE POLICY staff_responsibility_read ON public.application_legal_referrals AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.application_legal_referrals AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.application_requirement_migration_status AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY staff_responsibility_read ON public.application_requirement_migration_status AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR ((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest))))));
 
-CREATE POLICY staff_responsibility_read ON public.application_rfis AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.application_rfis AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.approval_actions AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.approval_actions AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.decision_artifacts AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.decision_artifacts AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
 CREATE POLICY staff_responsibility_read ON public.fee_assessment_lines AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff)) OR (EXISTS ( SELECT 1
    FROM public.fee_assessments fa
   WHERE (fa.id = fee_assessment_lines.assessment_id)))));
 
-CREATE POLICY staff_responsibility_read ON public.fee_assessments AS RESTRICTIVE FOR SELECT TO authenticated USING (public.application_finance_within_responsibility(( SELECT auth.uid() AS uid), application_id));
+CREATE POLICY staff_responsibility_read ON public.fee_assessments AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'finance'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.fee_components AS RESTRICTIVE FOR SELECT TO authenticated USING (public.application_finance_within_responsibility(( SELECT auth.uid() AS uid), application_id));
+CREATE POLICY staff_responsibility_read ON public.fee_components AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'finance'::text)) AS unnest)))));
 
 CREATE POLICY staff_responsibility_read ON public.fee_ledger_entries AS RESTRICTIVE FOR SELECT TO authenticated USING (public.application_finance_within_responsibility(( SELECT auth.uid() AS uid), application_id));
 
@@ -5729,41 +5747,41 @@ CREATE POLICY staff_responsibility_read ON public.fee_payment_allocations AS RES
    FROM public.fee_assessments fa
   WHERE (fa.id = fee_payment_allocations.assessment_id)))));
 
-CREATE POLICY staff_responsibility_read ON public.license_appeals AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (filed_by = ( SELECT auth.uid() AS uid)) OR public.is_appeal_panel_member(( SELECT auth.uid() AS uid), id) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY staff_responsibility_read ON public.license_appeals AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (filed_by = ( SELECT auth.uid() AS uid)) OR public.is_appeal_panel_member(( SELECT auth.uid() AS uid), id) OR ((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest))))));
 
-CREATE POLICY staff_responsibility_read ON public.licensing_provisioning_outbox AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.licensing_provisioning_outbox AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.payments AS RESTRICTIVE FOR SELECT TO authenticated USING (public.application_finance_within_responsibility(( SELECT auth.uid() AS uid), application_id));
+CREATE POLICY staff_responsibility_read ON public.payments AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'finance'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.post_license_acknowledgements AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY staff_responsibility_read ON public.post_license_acknowledgements AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR ((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest))))));
 
-CREATE POLICY staff_responsibility_read ON public.post_license_effects AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY staff_responsibility_read ON public.post_license_effects AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR ((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest))))));
 
 CREATE POLICY staff_responsibility_read ON public.post_license_fp_subject_links AS RESTRICTIVE FOR SELECT TO authenticated USING (public.application_fp_within_responsibility(( SELECT auth.uid() AS uid), application_id));
 
-CREATE POLICY staff_responsibility_read ON public.registration_licensing_handoffs AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY staff_responsibility_read ON public.registration_licensing_handoffs AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR ((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest))))));
 
-CREATE POLICY staff_responsibility_read ON public.sla_stage_instances AS RESTRICTIVE FOR SELECT TO authenticated USING (public.application_link_within_responsibility(( SELECT auth.uid() AS uid), public.safe_uuid((entity_id)::text)));
+CREATE POLICY staff_responsibility_read ON public.sla_stage_instances AS RESTRICTIVE FOR SELECT TO authenticated USING (((public.safe_uuid((entity_id)::text) IS NULL) OR (NOT (public.safe_uuid((entity_id)::text) IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
-CREATE POLICY staff_responsibility_read ON public.sufficiency_determinations AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.sufficiency_determinations AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
 CREATE POLICY staff_responsibility_read ON public.sufficiency_evaluation_results AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff)) OR (EXISTS ( SELECT 1
    FROM public.sufficiency_evaluations e
   WHERE (e.id = sufficiency_evaluation_results.evaluation_id)))));
 
-CREATE POLICY staff_responsibility_read ON public.sufficiency_evaluations AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_within_responsibility(auth.uid(), application_id)));
+CREATE POLICY staff_responsibility_read ON public.sufficiency_evaluations AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))));
 
 CREATE POLICY staff_responsibility_read ON public.sufficiency_overrides AS RESTRICTIVE FOR SELECT TO authenticated USING (((NOT ( SELECT public.is_internal_staff(( SELECT auth.uid() AS uid)) AS is_internal_staff)) OR (EXISTS ( SELECT 1
    FROM public.sufficiency_evaluation_results r
   WHERE (r.id = sufficiency_overrides.evaluation_result_id)))));
 
-CREATE POLICY staff_responsibility_read ON public.twinpeaks_clearances AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY staff_responsibility_read ON public.twinpeaks_clearances AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR ((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest))))));
 
-CREATE POLICY staff_responsibility_read ON public.twinpeaks_disagreements AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), application_id)));
+CREATE POLICY staff_responsibility_read ON public.twinpeaks_disagreements AS RESTRICTIVE FOR SELECT TO authenticated USING (((application_id IS NULL) OR ((application_id IS NULL) OR (NOT (application_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest))))));
 
 CREATE POLICY staff_responsibility_scope ON public.workflow_instances AS RESTRICTIVE TO authenticated USING (((entity_type = ANY (ARRAY['registration'::text, 'complaint'::text, 'return'::text, 'return_filing'::text])) OR (EXISTS ( SELECT 1
    FROM public.applications a
-  WHERE (a.id = workflow_instances.entity_id))) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), entity_id))) WITH CHECK (((EXISTS ( SELECT 1
+  WHERE (a.id = workflow_instances.entity_id))) OR ((entity_id IS NULL) OR (NOT (entity_id IN ( SELECT unnest(public.application_outside_ids(( SELECT auth.uid() AS uid), 'licensing'::text)) AS unnest)))))) WITH CHECK (((EXISTS ( SELECT 1
    FROM public.applications a
   WHERE (a.id = workflow_instances.entity_id))) OR public.application_link_within_responsibility(( SELECT auth.uid() AS uid), entity_id)));
 
@@ -5773,9 +5791,9 @@ ALTER TABLE public.sub_sectors ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.subject_forms ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "submission values readable by staff" ON public.form_submission_values FOR SELECT TO authenticated USING ((public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) OR public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) OR (EXISTS ( SELECT 1
+CREATE POLICY "submission values readable by staff" ON public.form_submission_values FOR SELECT TO authenticated USING ((( SELECT public.has_permission(auth.uid(), 'form_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) AS has_permission) OR (EXISTS ( SELECT 1
    FROM public.form_responses r
-  WHERE ((r.id = form_submission_values.response_id) AND (r.user_id = auth.uid()))))));
+  WHERE ((r.id = form_submission_values.response_id) AND (r.user_id = ( SELECT auth.uid() AS uid)))))));
 
 ALTER TABLE public.sufficiency_determinations ENABLE ROW LEVEL SECURITY;
 
@@ -5785,7 +5803,7 @@ CREATE POLICY sufficiency_determinations_no_delete ON public.sufficiency_determi
 
 CREATE POLICY sufficiency_determinations_no_update ON public.sufficiency_determinations AS RESTRICTIVE FOR UPDATE TO authenticated, anon USING (false);
 
-CREATE POLICY sufficiency_determinations_read ON public.sufficiency_determinations FOR SELECT TO authenticated USING ((public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) OR public.has_role(auth.uid(), 'legal_compliance'::public.app_role)));
+CREATE POLICY sufficiency_determinations_read ON public.sufficiency_determinations FOR SELECT TO authenticated USING ((( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'application_management'::text, 'view'::text) AS has_permission) OR ( SELECT public.has_role(auth.uid(), 'legal_compliance'::public.app_role) AS has_role)));
 
 ALTER TABLE public.sufficiency_evaluation_results ENABLE ROW LEVEL SECURITY;
 
@@ -5799,18 +5817,18 @@ ALTER TABLE public.sufficiency_rule_sets ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.sufficiency_rules ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "supervisory actions admin manage" ON public.legacy_supervisory_plan_actions TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "supervisory actions admin manage" ON public.legacy_supervisory_plan_actions TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
 CREATE POLICY "supervisory actions entity read" ON public.legacy_supervisory_plan_actions FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM (public.legacy_supervisory_plans p
      JOIN public.entity_user_access eua ON ((eua.entity_id = p.entity_id)))
-  WHERE ((p.id = legacy_supervisory_plan_actions.plan_id) AND (eua.user_id = auth.uid()) AND public.entity_link_current(eua.is_active, eua.start_date, eua.end_date)))));
+  WHERE ((p.id = legacy_supervisory_plan_actions.plan_id) AND (eua.user_id = ( SELECT auth.uid() AS uid)) AND public.entity_link_current(eua.is_active, eua.start_date, eua.end_date)))));
 
-CREATE POLICY "supervisory plans admin manage" ON public.legacy_supervisory_plans TO authenticated USING ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(auth.uid(), 'super_admin'::public.app_role) OR public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'supervisor'::public.app_role)));
+CREATE POLICY "supervisory plans admin manage" ON public.legacy_supervisory_plans TO authenticated USING ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role))) WITH CHECK ((( SELECT public.has_role(auth.uid(), 'super_admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'admin'::public.app_role) AS has_role) OR ( SELECT public.has_role(auth.uid(), 'supervisor'::public.app_role) AS has_role)));
 
 CREATE POLICY "supervisory plans entity read" ON public.legacy_supervisory_plans FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.entity_user_access eua
-  WHERE ((eua.entity_id = legacy_supervisory_plans.entity_id) AND (eua.user_id = auth.uid()) AND public.entity_link_current(eua.is_active, eua.start_date, eua.end_date)))));
+  WHERE ((eua.entity_id = legacy_supervisory_plans.entity_id) AND (eua.user_id = ( SELECT auth.uid() AS uid)) AND public.entity_link_current(eua.is_active, eua.start_date, eua.end_date)))));
 
 ALTER TABLE public.supervisory_assessment ENABLE ROW LEVEL SECURITY;
 
@@ -6115,15 +6133,15 @@ ALTER TABLE public.supervisory_work_assignment ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.supervisory_work_type ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "support attachments insertable by requester or staff" ON public.support_ticket_attachments FOR INSERT TO authenticated WITH CHECK (((uploaded_by = auth.uid()) AND (public.support_is_staff(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY "support attachments insertable by requester or staff" ON public.support_ticket_attachments FOR INSERT TO authenticated WITH CHECK (((uploaded_by = ( SELECT auth.uid() AS uid)) AND (( SELECT public.support_is_staff(auth.uid()) AS support_is_staff) OR (EXISTS ( SELECT 1
    FROM public.support_tickets t
-  WHERE ((t.id = support_ticket_attachments.ticket_id) AND (t.requester_id = auth.uid())))))));
+  WHERE ((t.id = support_ticket_attachments.ticket_id) AND (t.requester_id = ( SELECT auth.uid() AS uid))))))));
 
-CREATE POLICY "support attachments readable by requester or staff" ON public.support_ticket_attachments FOR SELECT TO authenticated USING ((public.support_is_staff(auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY "support attachments readable by requester or staff" ON public.support_ticket_attachments FOR SELECT TO authenticated USING ((( SELECT public.support_is_staff(auth.uid()) AS support_is_staff) OR (EXISTS ( SELECT 1
    FROM public.support_tickets t
-  WHERE ((t.id = support_ticket_attachments.ticket_id) AND (t.requester_id = auth.uid()))))));
+  WHERE ((t.id = support_ticket_attachments.ticket_id) AND (t.requester_id = ( SELECT auth.uid() AS uid)))))));
 
-CREATE POLICY "support audit readable by staff" ON public.support_ticket_audit FOR SELECT TO authenticated USING (public.support_is_staff(auth.uid()));
+CREATE POLICY "support audit readable by staff" ON public.support_ticket_audit FOR SELECT TO authenticated USING (( SELECT public.support_is_staff(auth.uid()) AS support_is_staff));
 
 ALTER TABLE public.support_ticket_attachments ENABLE ROW LEVEL SECURITY;
 
@@ -6149,7 +6167,7 @@ ALTER TABLE public.system_subscription_package_history ENABLE ROW LEVEL SECURITY
 
 ALTER TABLE public.thematic_review_actions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY thematic_review_actions_internal_read ON public.thematic_review_actions FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY thematic_review_actions_internal_read ON public.thematic_review_actions FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
 ALTER TABLE public.thematic_review_entities ENABLE ROW LEVEL SECURITY;
 
@@ -6157,15 +6175,15 @@ ALTER TABLE public.thematic_review_evidence ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.thematic_review_findings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY thematic_review_findings_internal_read ON public.thematic_review_findings FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY thematic_review_findings_internal_read ON public.thematic_review_findings FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
 ALTER TABLE public.thematic_review_letters ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY thematic_review_letters_internal_read ON public.thematic_review_letters FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY thematic_review_letters_internal_read ON public.thematic_review_letters FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
 ALTER TABLE public.thematic_review_products ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY thematic_review_products_internal_read ON public.thematic_review_products FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY thematic_review_products_internal_read ON public.thematic_review_products FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
 CREATE POLICY thematic_review_products_internal_write ON public.thematic_review_products TO authenticated USING (public.can_manage_thematic_review(review_id)) WITH CHECK (public.can_manage_thematic_review(review_id));
 
@@ -6173,27 +6191,27 @@ ALTER TABLE public.thematic_review_reports ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.thematic_review_status_history ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY thematic_review_status_history_internal_read ON public.thematic_review_status_history FOR SELECT TO authenticated USING (((NOT public.has_external_role(auth.uid())) AND (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text))));
+CREATE POLICY thematic_review_status_history_internal_read ON public.thematic_review_status_history FOR SELECT TO authenticated USING (((NOT ( SELECT public.has_external_role(auth.uid()) AS has_external_role)) AND (( SELECT public.is_super_admin(auth.uid()) AS is_super_admin) OR ( SELECT public.has_permission(auth.uid(), 'market_conduct'::text, 'view'::text) AS has_permission))));
 
 ALTER TABLE public.thematic_reviews ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY thematic_scope_read ON public.thematic_review_actions AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), review_id));
+CREATE POLICY thematic_scope_read ON public.thematic_review_actions AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), review_id));
 
-CREATE POLICY thematic_scope_read ON public.thematic_review_entities AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), review_id));
+CREATE POLICY thematic_scope_read ON public.thematic_review_entities AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), review_id));
 
-CREATE POLICY thematic_scope_read ON public.thematic_review_evidence AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), review_id));
+CREATE POLICY thematic_scope_read ON public.thematic_review_evidence AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), review_id));
 
-CREATE POLICY thematic_scope_read ON public.thematic_review_findings AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), review_id));
+CREATE POLICY thematic_scope_read ON public.thematic_review_findings AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), review_id));
 
-CREATE POLICY thematic_scope_read ON public.thematic_review_letters AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), review_id));
+CREATE POLICY thematic_scope_read ON public.thematic_review_letters AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), review_id));
 
-CREATE POLICY thematic_scope_read ON public.thematic_review_products AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), review_id));
+CREATE POLICY thematic_scope_read ON public.thematic_review_products AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), review_id));
 
-CREATE POLICY thematic_scope_read ON public.thematic_review_reports AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), review_id));
+CREATE POLICY thematic_scope_read ON public.thematic_review_reports AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), review_id));
 
-CREATE POLICY thematic_scope_read ON public.thematic_review_status_history AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), review_id));
+CREATE POLICY thematic_scope_read ON public.thematic_review_status_history AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), review_id));
 
-CREATE POLICY thematic_scope_read ON public.thematic_reviews AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(auth.uid(), id));
+CREATE POLICY thematic_scope_read ON public.thematic_reviews AS RESTRICTIVE FOR SELECT TO authenticated USING (public.thematic_review_in_scope(( SELECT auth.uid() AS uid), id));
 
 ALTER TABLE public.twinpeaks_clearances ENABLE ROW LEVEL SECURITY;
 
@@ -6207,30 +6225,30 @@ ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.work_allocation_policies ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY work_allocation_policies_read ON public.work_allocation_policies FOR SELECT TO authenticated USING (public.is_internal_staff(auth.uid()));
+CREATE POLICY work_allocation_policies_read ON public.work_allocation_policies FOR SELECT TO authenticated USING (( SELECT public.is_internal_staff(auth.uid()) AS is_internal_staff));
 
 ALTER TABLE public.worker_invocation_tokens ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY worker_invocation_tokens_no_client_access ON public.worker_invocation_tokens TO authenticated, anon USING (false) WITH CHECK (false);
 
-CREATE POLICY workflow_config_read ON public.approval_workflows FOR SELECT TO authenticated USING (public.can_read_approval_config(auth.uid()));
+CREATE POLICY workflow_config_read ON public.approval_workflows FOR SELECT TO authenticated USING (( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config));
 
-CREATE POLICY workflow_config_write ON public.approval_workflows TO authenticated USING (public.can_mutate_approval_config(auth.uid())) WITH CHECK (public.can_mutate_approval_config(auth.uid()));
+CREATE POLICY workflow_config_write ON public.approval_workflows TO authenticated USING (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)) WITH CHECK (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config));
 
 ALTER TABLE public.workflow_instances ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY workflow_instances_read ON public.workflow_instances FOR SELECT TO authenticated USING ((( SELECT public.can_view_workflow_records(( SELECT auth.uid() AS uid)) AS can_view_workflow_records) OR public.can_read_workflow_instance(( SELECT auth.uid() AS uid), entity_id)));
+CREATE POLICY workflow_instances_read ON public.workflow_instances FOR SELECT TO authenticated USING ((( SELECT public.can_view_workflow_records(( SELECT auth.uid() AS uid)) AS can_view_workflow_records) OR (entity_id = ANY (( SELECT public.own_workflow_entity_ids(( SELECT auth.uid() AS uid)) AS own_workflow_entity_ids)::uuid[]))));
 
 CREATE POLICY workflow_instances_write ON public.workflow_instances TO authenticated USING ((( SELECT public.can_act_on_approval(( SELECT auth.uid() AS uid)) AS can_act_on_approval) OR ( SELECT public.can_mutate_approval_config(( SELECT auth.uid() AS uid)) AS can_mutate_approval_config))) WITH CHECK ((( SELECT public.can_act_on_approval(( SELECT auth.uid() AS uid)) AS can_act_on_approval) OR ( SELECT public.can_mutate_approval_config(( SELECT auth.uid() AS uid)) AS can_mutate_approval_config)));
 
 ALTER TABLE public.workflow_templates ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY workflow_templates_read ON public.workflow_templates FOR SELECT TO authenticated USING (public.can_read_approval_config(auth.uid()));
+CREATE POLICY workflow_templates_read ON public.workflow_templates FOR SELECT TO authenticated USING (( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config));
 
-CREATE POLICY workflow_templates_write ON public.workflow_templates TO authenticated USING (public.can_mutate_approval_config(auth.uid())) WITH CHECK (public.can_mutate_approval_config(auth.uid()));
+CREATE POLICY workflow_templates_write ON public.workflow_templates TO authenticated USING (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)) WITH CHECK (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config));
 
-CREATE POLICY workflow_types_read ON public.approval_workflow_types FOR SELECT TO authenticated USING (public.can_read_approval_config(auth.uid()));
+CREATE POLICY workflow_types_read ON public.approval_workflow_types FOR SELECT TO authenticated USING (( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config));
 
-CREATE POLICY workflow_types_write ON public.approval_workflow_types TO authenticated USING (public.can_mutate_approval_config(auth.uid())) WITH CHECK (public.can_mutate_approval_config(auth.uid()));
+CREATE POLICY workflow_types_write ON public.approval_workflow_types TO authenticated USING (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config)) WITH CHECK (( SELECT public.can_mutate_approval_config(auth.uid()) AS can_mutate_approval_config));
 
-CREATE POLICY workflow_versions_read ON public.approval_workflow_versions FOR SELECT TO authenticated USING (public.can_read_approval_config(auth.uid()));
+CREATE POLICY workflow_versions_read ON public.approval_workflow_versions FOR SELECT TO authenticated USING (( SELECT public.can_read_approval_config(auth.uid()) AS can_read_approval_config));

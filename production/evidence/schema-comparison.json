@@ -8,8 +8,8 @@
   "different": []
  },
  "columns": {
-  "release": 11730,
-  "installed": 11667,
+  "release": 11731,
+  "installed": 11668,
   "accepted": 0,
   "missing": [],
   "extra": [],
@@ -24,8 +24,8 @@
   "different": []
  },
  "functions": {
-  "release": 3083,
-  "installed": 3026,
+  "release": 3087,
+  "installed": 3030,
   "accepted": 0,
   "missing": [],
   "extra": [],
@@ -48,16 +48,16 @@
   "different": []
  },
  "triggers": {
-  "release": 1067,
-  "installed": 1067,
+  "release": 1068,
+  "installed": 1068,
   "accepted": 0,
   "missing": [],
   "extra": [],
   "different": []
  },
  "policies": {
-  "release": 1796,
-  "installed": 1788,
+  "release": 1797,
+  "installed": 1789,
   "accepted": 1,
   "missing": [],
   "extra": [],
@@ -72,8 +72,8 @@
   "different": []
  },
  "function_rights": {
-  "release": 9249,
-  "installed": 9078,
+  "release": 9261,
+  "installed": 9090,
   "accepted": 0,
   "missing": [],
   "extra": [],

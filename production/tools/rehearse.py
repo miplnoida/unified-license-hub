@@ -39,9 +39,11 @@ for package in packages:
     if not files:
         raise SystemExit(f'Unknown package: {package}')
     pieces += [p.read_text() for p in files]
-pieces += [p.read_text() for prefix in ('02-', '03-', '04-') for p in sorted((candidate / 'install').glob(prefix + '*.sql'))]
-pieces += ['SET search_path = public, extensions;']
-pieces += [p.read_text() for p in sorted((candidate / 'updates').glob('*.sql'))]
+pieces += [p.read_text() for prefix in ('02-', '03-', '04-', '05-', '06-') for p in sorted((candidate / 'install').glob(prefix + '*.sql'))]
+# The release migrations (0418 onwards) are not replayed: the structure files above were dumped
+# from a database that already has every one of them applied, and replaying them would either
+# duplicate work or trip their own "is this the old definition?" guards. Their files stay in
+# drizzle/migrations as the record of how the structure came about.
 pieces += ["""DO $validate$
 DECLARE c record;
 BEGIN

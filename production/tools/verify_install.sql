@@ -28,6 +28,20 @@ BEGIN
   END IF;
   IF EXISTS (SELECT 1 FROM public.sec_user_roles) THEN RAISE EXCEPTION 'Development role grants were transferred'; END IF;
   IF EXISTS (SELECT 1 FROM auth.users) THEN RAISE EXCEPTION 'Development authentication accounts were transferred'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                 WHERE NOT t.tgisinternal AND n.nspname = 'auth' AND c.relname = 'users' AND t.tgname = 'on_auth_user_created') THEN
+    RAISE EXCEPTION 'New sign-ups would not receive their application record';
+  END IF;
+  IF EXISTS (SELECT 1 FROM (VALUES ('documents'), ('secure-documents'), ('avatars'), ('branding-assets'),
+      ('correspondence'), ('entity-access-requests'), ('entity-change-evidence'), ('fp-evidence'),
+      ('license-certificates'), ('payment-documents'), ('return-uploads'), ('support-attachments'),
+      ('audit-exports'), ('certificate-assets')) AS need(name)
+      WHERE NOT EXISTS (SELECT 1 FROM storage.buckets b WHERE b.id = need.name)) THEN
+    RAISE EXCEPTION 'A file storage bucket is missing';
+  END IF;
+  IF (SELECT count(*) FROM pg_policies WHERE schemaname = 'storage') < 40 THEN
+    RAISE EXCEPTION 'File storage access rules are missing';
+  END IF;
   IF public.cert_v2_guard_ok() THEN RAISE EXCEPTION 'Certification tooling enabled'; END IF;
   IF EXISTS (SELECT 1 FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND NOT convalidated) THEN
     RAISE EXCEPTION 'Unvalidated constraints remain';

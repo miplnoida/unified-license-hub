@@ -3,6 +3,248 @@ SET check_function_bodies = false;
 SET client_min_messages = warning;
 SET search_path = '';
 
+CREATE FUNCTION public.licensing_provisioning_task_list(_status text DEFAULT NULL::text) RETURNS TABLE(id uuid, application_id uuid, application_number text, task_key text, status text, attempts integer, max_attempts integer, last_error text, last_attempt_at timestamp with time zone, next_attempt_at timestamp with time zone, succeeded_at timestamp with time zone, created_at timestamp with time zone, replay_count integer, replayed_at timestamp with time zone, replay_note text)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  IF auth.uid() IS NULL OR NOT (public.is_super_admin(auth.uid())
+       OR public.has_permission(auth.uid(), 'integration_management', 'view')
+       OR public.has_permission(auth.uid(), 'settings', 'view')) THEN
+    RAISE EXCEPTION 'not_authorized_provisioning_tasks' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT o.id, o.application_id, a.application_number, o.task_key, o.status, o.attempts, o.max_attempts,
+         o.last_error, o.last_attempt_at, o.next_attempt_at, o.succeeded_at, o.created_at,
+         o.replay_count, o.replayed_at, o.replay_note
+    FROM public.licensing_provisioning_outbox o
+    JOIN public.applications a ON a.id = o.application_id
+   WHERE (_status IS NULL OR o.status = _status) AND public.application_within_responsibility(auth.uid(),o.application_id)
+   ORDER BY (o.status = 'succeeded'), o.updated_at DESC, o.id
+   LIMIT 500;
+END; $$;
+
+CREATE FUNCTION public.licensing_restricted_approver_role() RETURNS uuid
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'public'
+    AS $$ SELECT 'a7c10e00-0000-4000-8000-000000000002'::uuid $$;
+
+CREATE FUNCTION public.licensing_restricted_officer_role() RETURNS uuid
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'public'
+    AS $$ SELECT 'a7c10e00-0000-4000-8000-000000000001'::uuid $$;
+
+CREATE FUNCTION public.licensing_restricted_role_ids() RETURNS uuid[]
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'public'
+    AS $$ SELECT ARRAY[public.licensing_restricted_officer_role(), public.licensing_restricted_approver_role()] $$;
+
+CREATE FUNCTION public.link_complaint_licensee(_complaint_id uuid, _licensee_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  actor uuid := auth.uid();
+  v_old uuid;
+  v_name text;
+BEGIN
+  PERFORM public.complaint_scope_require(_complaint_id);
+  IF actor IS NULL THEN RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '42501'; END IF;
+  IF NOT (public.has_complaint_perm(actor, 'triage') OR public.has_complaint_perm(actor, 'escalate') OR public.has_complaint_perm(actor, 'assign')) THEN
+    RAISE EXCEPTION 'Not permitted' USING ERRCODE = '42501';
+  END IF;
+  IF _licensee_id IS NULL THEN RAISE EXCEPTION 'Licensee is required'; END IF;
+  SELECT name INTO v_name FROM public.licensees WHERE id = _licensee_id;
+  IF v_name IS NULL THEN RAISE EXCEPTION 'Licensee not found'; END IF;
+
+  SELECT licensee_id INTO v_old FROM public.complaints WHERE id = _complaint_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Complaint not found'; END IF;
+
+  UPDATE public.complaints
+     SET licensee_id = _licensee_id,
+         updated_at = now()
+   WHERE id = _complaint_id;
+
+  INSERT INTO public.audit_logs (user_id, action, entity_type, entity_id, old_value, new_value)
+  VALUES (actor, 'licensee_linked', 'complaint', _complaint_id,
+          jsonb_build_object('licensee_id', v_old),
+          jsonb_build_object('licensee_id', _licensee_id, 'licensee_name', v_name));
+END;
+$$;
+
+CREATE FUNCTION public.list_complaint_assignment_teams(_regulator_id uuid DEFAULT NULL::uuid) RETURNS TABLE(team text, complaint_count bigint)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT assigned_team AS team, count(*)::bigint AS complaint_count
+    FROM public.complaints
+   WHERE (auth.uid() IS NULL OR public.is_internal_staff(auth.uid()))
+     AND assigned_team IS NOT NULL
+     AND btrim(assigned_team) <> ''
+     AND (_regulator_id IS NULL OR regulator_id = _regulator_id)
+   GROUP BY assigned_team
+   ORDER BY assigned_team;
+$$;
+
+CREATE FUNCTION public.list_complaints(_filters jsonb DEFAULT '{}'::jsonb, _sort text DEFAULT 'created_at.desc'::text, _page integer DEFAULT 1, _page_size integer DEFAULT 25, _search text DEFAULT NULL::text) RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_offset int; v_limit int; v_sort_col text; v_sort_dir text;
+  v_total bigint; v_rows jsonb; v_is_internal boolean;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Unauthorized' USING ERRCODE = '42501'; END IF;
+  v_is_internal := public.has_complaint_perm(v_uid,'view_all') OR public.has_complaint_perm(v_uid,'triage');
+  v_limit := LEAST(GREATEST(COALESCE(_page_size,25),1),200);
+  v_offset := GREATEST((COALESCE(_page,1)-1)*v_limit, 0);
+  v_sort_col := split_part(_sort,'.',1);
+  v_sort_dir := LOWER(COALESCE(NULLIF(split_part(_sort,'.',2),''),'desc'));
+  IF v_sort_col NOT IN ('created_at','updated_at','severity','status','sla_due_at','complaint_number','priority') THEN
+    v_sort_col := 'created_at';
+  END IF;
+  IF v_sort_dir NOT IN ('asc','desc') THEN v_sort_dir := 'desc'; END IF;
+
+  WITH filtered AS (
+    SELECT c.* FROM public.complaints c
+     WHERE ((v_is_internal AND (public.is_super_admin(v_uid)
+              OR public.complaint_read_within_portfolio(v_uid, c.regulator_id, c.licensee_id)))
+            OR c.complainant_id = v_uid)
+       AND (NULLIF(_filters->>'status','') IS NULL
+            OR (_filters->>'status'='open' AND c.status IN ('submitted','under_investigation'))
+            OR c.status = _filters->>'status')
+       AND (NULLIF(_filters->>'severity','') IS NULL OR c.severity = _filters->>'severity')
+       AND (NULLIF(_filters->>'priority','') IS NULL OR c.priority = _filters->>'priority')
+       AND (NULLIF(_filters->>'complaint_type_id','') IS NULL OR c.complaint_type_id = (_filters->>'complaint_type_id')::uuid)
+       AND (NULLIF(_filters->>'product_id','') IS NULL OR c.product_id = (_filters->>'product_id')::uuid)
+       AND (NULLIF(_filters->>'channel_id','') IS NULL OR c.channel_id = (_filters->>'channel_id')::uuid)
+       AND (NULLIF(_filters->>'conduct_risk_category_id','') IS NULL OR c.conduct_risk_category_id = (_filters->>'conduct_risk_category_id')::uuid)
+       AND (NULLIF(_filters->>'assigned_team','') IS NULL OR c.assigned_team = _filters->>'assigned_team')
+       AND (NULLIF(_filters->>'intake_source','') IS NULL OR c.intake_source = _filters->>'intake_source')
+       AND (NULLIF(_filters->>'triage_override_status','') IS NULL OR c.triage_override_status = _filters->>'triage_override_status')
+       AND (NULLIF(_filters->>'vulnerability_indicator','') IS NULL OR c.vulnerability_indicator = (_filters->>'vulnerability_indicator')::boolean)
+       AND (NULLIF(_filters->>'licensee_id','') IS NULL OR c.licensee_id = (_filters->>'licensee_id')::uuid)
+       AND (NULLIF(_filters->>'regulator_id','') IS NULL OR c.regulator_id = (_filters->>'regulator_id')::uuid)
+       AND (NULLIF(_filters->>'date_from','') IS NULL OR c.created_at >= (_filters->>'date_from')::timestamptz)
+       AND (NULLIF(_filters->>'date_to','')   IS NULL OR c.created_at <= (_filters->>'date_to')::timestamptz)
+       AND (NULLIF(_filters->>'sla','') IS NULL
+            OR public.complaint_sla_status(c.created_at,c.sla_due_at,c.sla_days,c.resolved_at) = _filters->>'sla')
+       AND (NULLIF(_search,'') IS NULL
+            OR c.complaint_number ILIKE '%'||_search||'%'
+            OR c.subject ILIKE '%'||_search||'%'
+            OR c.description ILIKE '%'||_search||'%'
+            OR COALESCE(c.email,'') ILIKE '%'||_search||'%')
+  ), paged AS (
+    SELECT f.*, public.complaint_sla_status(f.created_at,f.sla_due_at,f.sla_days,f.resolved_at) AS sla_status
+      FROM filtered f
+     ORDER BY
+       CASE WHEN v_sort_col='created_at' AND v_sort_dir='asc'  THEN f.created_at END ASC NULLS LAST,
+       CASE WHEN v_sort_col='created_at' AND v_sort_dir='desc' THEN f.created_at END DESC NULLS LAST,
+       CASE WHEN v_sort_col='updated_at' AND v_sort_dir='asc'  THEN f.updated_at END ASC NULLS LAST,
+       CASE WHEN v_sort_col='updated_at' AND v_sort_dir='desc' THEN f.updated_at END DESC NULLS LAST,
+       CASE WHEN v_sort_col='severity'   AND v_sort_dir='asc'  THEN f.severity   END ASC NULLS LAST,
+       CASE WHEN v_sort_col='severity'   AND v_sort_dir='desc' THEN f.severity   END DESC NULLS LAST,
+       CASE WHEN v_sort_col='status'     AND v_sort_dir='asc'  THEN f.status     END ASC NULLS LAST,
+       CASE WHEN v_sort_col='status'     AND v_sort_dir='desc' THEN f.status     END DESC NULLS LAST,
+       CASE WHEN v_sort_col='sla_due_at' AND v_sort_dir='asc'  THEN f.sla_due_at END ASC NULLS LAST,
+       CASE WHEN v_sort_col='sla_due_at' AND v_sort_dir='desc' THEN f.sla_due_at END DESC NULLS LAST,
+       CASE WHEN v_sort_col='complaint_number' AND v_sort_dir='asc'  THEN f.complaint_number END ASC NULLS LAST,
+       CASE WHEN v_sort_col='complaint_number' AND v_sort_dir='desc' THEN f.complaint_number END DESC NULLS LAST,
+       CASE WHEN v_sort_col='priority'   AND v_sort_dir='asc'  THEN f.priority END ASC NULLS LAST,
+       CASE WHEN v_sort_col='priority'   AND v_sort_dir='desc' THEN f.priority END DESC NULLS LAST
+     LIMIT v_limit OFFSET v_offset
+  )
+  SELECT (SELECT count(*) FROM filtered), COALESCE(jsonb_agg(to_jsonb(p.*)), '[]'::jsonb)
+    INTO v_total, v_rows FROM paged p;
+
+  RETURN jsonb_build_object('total',v_total,'page',GREATEST(_page,1),'page_size',v_limit,'rows',v_rows);
+END;
+$$;
+
+CREATE FUNCTION public.list_duplicate_clusters(_dimension text DEFAULT NULL::text) RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE v_uid uuid := auth.uid(); v_rows jsonb;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Unauthorized' USING ERRCODE = '42501'; END IF;
+  IF NOT (public.has_complaint_perm(v_uid,'triage') OR public.has_complaint_perm(v_uid,'view_all')) THEN
+    RAISE EXCEPTION 'Not permitted' USING ERRCODE = '42501';
+  END IF;
+  SELECT COALESCE(jsonb_agg(to_jsonb(c.*) ORDER BY array_length(c.member_ids,1) DESC NULLS LAST), '[]'::jsonb)
+    INTO v_rows FROM public.complaint_duplicate_clusters c
+   WHERE _dimension IS NULL OR c.dimension = _dimension;
+  RETURN v_rows;
+END; $$;
+
+CREATE FUNCTION public.list_fp_assessments(_filters jsonb DEFAULT '{}'::jsonb, _sort text DEFAULT 'created_at.desc'::text, _page integer DEFAULT 1, _page_size integer DEFAULT 25, _search text DEFAULT NULL::text) RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_offset int; v_limit int; v_sort_col text; v_sort_dir text;
+  v_total bigint; v_rows jsonb;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Unauthorized' USING ERRCODE = '42501'; END IF;
+
+  v_limit := LEAST(GREATEST(COALESCE(_page_size,25),1),200);
+  v_offset := GREATEST((COALESCE(_page,1)-1)*v_limit, 0);
+  v_sort_col := split_part(_sort,'.',1);
+  v_sort_dir := LOWER(COALESCE(NULLIF(split_part(_sort,'.',2),''),'desc'));
+  IF v_sort_col NOT IN ('created_at','status','assessment_type','last_activity_at') THEN
+    v_sort_col := 'created_at';
+  END IF;
+  IF v_sort_dir NOT IN ('asc','desc') THEN v_sort_dir := 'desc'; END IF;
+
+  WITH scoped AS (
+    SELECT
+      a.id, a.individual_id, a.assessment_type, a.status, a.regulator_id,
+      a.committee_id, a.created_at, a.submitted_at, a.determined_at, a.closed_at,
+      COALESCE(NULLIF(btrim(a.external_reference),''), 'FP-' || upper(substr(a.id::text,1,8))) AS reference,
+      GREATEST(a.created_at, COALESCE(a.submitted_at, a.created_at), COALESCE(a.determined_at, a.created_at), COALESCE(a.closed_at, a.created_at)) AS last_activity_at,
+      i.full_name AS individual_name,
+      i.national_id AS individual_national_id,
+      r.name AS regulator_name
+    FROM public.fp_assessments a
+    JOIN public.fp_individuals i ON i.id = a.individual_id
+    LEFT JOIN public.regulators r ON r.id = a.regulator_id
+    WHERE public.can_read_fp_assessment(v_uid, a.id)
+  ), filtered AS (
+    SELECT * FROM scoped s
+     WHERE (NULLIF(_filters->>'status','') IS NULL
+            OR (_filters->>'status'='open' AND s.status IN ('draft','submitted','screening','awaiting_committee'))
+            OR s.status = _filters->>'status')
+       AND (NULLIF(_filters->>'assessment_type','') IS NULL OR s.assessment_type = _filters->>'assessment_type')
+       AND (NULLIF(_filters->>'regulator_id','') IS NULL OR s.regulator_id = (_filters->>'regulator_id')::uuid)
+       AND (NULLIF(_filters->>'date_from','') IS NULL OR s.created_at >= (_filters->>'date_from')::timestamptz)
+       AND (NULLIF(_filters->>'date_to','')   IS NULL OR s.created_at <= (_filters->>'date_to')::timestamptz)
+       AND (NULLIF(_search,'') IS NULL
+            OR s.individual_name ILIKE '%'||_search||'%'
+            OR COALESCE(s.individual_national_id,'') ILIKE '%'||_search||'%'
+            OR s.id::text ILIKE '%'||_search||'%'
+            OR s.reference ILIKE '%'||_search||'%')
+  ), paged AS (
+    SELECT * FROM filtered f
+     ORDER BY
+       CASE WHEN v_sort_col='created_at'       AND v_sort_dir='asc'  THEN f.created_at END ASC NULLS LAST,
+       CASE WHEN v_sort_col='created_at'       AND v_sort_dir='desc' THEN f.created_at END DESC NULLS LAST,
+       CASE WHEN v_sort_col='status'           AND v_sort_dir='asc'  THEN f.status END ASC NULLS LAST,
+       CASE WHEN v_sort_col='status'           AND v_sort_dir='desc' THEN f.status END DESC NULLS LAST,
+       CASE WHEN v_sort_col='assessment_type'  AND v_sort_dir='asc'  THEN f.assessment_type END ASC NULLS LAST,
+       CASE WHEN v_sort_col='assessment_type'  AND v_sort_dir='desc' THEN f.assessment_type END DESC NULLS LAST,
+       CASE WHEN v_sort_col='last_activity_at' AND v_sort_dir='asc'  THEN f.last_activity_at END ASC NULLS LAST,
+       CASE WHEN v_sort_col='last_activity_at' AND v_sort_dir='desc' THEN f.last_activity_at END DESC NULLS LAST
+     LIMIT v_limit OFFSET v_offset
+  )
+  SELECT (SELECT count(*) FROM filtered), COALESCE(jsonb_agg(to_jsonb(p.*)), '[]'::jsonb)
+    INTO v_total, v_rows FROM paged p;
+
+  RETURN jsonb_build_object('total', v_total, 'page', GREATEST(_page,1), 'page_size', v_limit, 'rows', v_rows);
+END;
+$$;
+
 CREATE FUNCTION public.list_internal_users(_search text DEFAULT NULL::text, _include_ids uuid[] DEFAULT NULL::uuid[]) RETURNS TABLE(id uuid, full_name text, email text, primary_role text, status text)
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -1568,6 +1810,14 @@ CREATE FUNCTION public.my_ended_responsibility_modules() RETURNS text[]
     SET search_path TO 'public'
     AS $$
   SELECT COALESCE(array_agg(m.key ORDER BY m.key),'{}') FROM public.sec_modules m WHERE auth.uid() IS NOT NULL AND public.staff_module_ended(auth.uid(),m.key);
+$$;
+
+CREATE FUNCTION public.my_regulator_scopes(_checks jsonb) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT COALESCE(jsonb_agg(public.user_regulator_scope_for(auth.uid(), c.x ->> 'module', c.x ->> 'action') ORDER BY c.n), '[]'::jsonb)
+    FROM (SELECT x, n FROM jsonb_array_elements(_checks) WITH ORDINALITY t(x, n) WHERE auth.uid() IS NOT NULL LIMIT 20) c
 $$;
 
 CREATE FUNCTION public.my_supervisory_actions() RETURNS jsonb
@@ -3923,16 +4173,21 @@ CREATE FUNCTION public.notification_worker_kick(_function_name text) RETURNS big
     SET search_path TO 'public', 'extensions'
     AS $$
 DECLARE
-  v_token text;
-  v_req bigint;
+  v_token text; v_req bigint; v_url text;
 BEGIN
   IF NOT public.package_job_enabled(_function_name) THEN
     RAISE LOG 'notification_worker_kick(%): skipped, module switched off', _function_name;
     RETURN NULL;
   END IF;
+  SELECT functions_url INTO v_url FROM public.app_environment_config LIMIT 1;
+  IF v_url IS NULL THEN
+    RAISE LOG 'notification_worker_kick(%): skipped, no service address set for this environment', _function_name;
+    RETURN NULL;
+  END IF;
+  IF NOT public.worker_has_work(_function_name) THEN RETURN NULL; END IF;
   v_token := public.issue_worker_token(_function_name);
   SELECT net.http_post(
-    url := NULL::text || _function_name,
+    url := v_url || '/' || _function_name,
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-worker-token', v_token),
     body := jsonb_build_object('triggered_by', 'cron', 'at', now())
   ) INTO v_req;
@@ -5078,6 +5333,15 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
+
+CREATE FUNCTION public.own_workflow_entity_ids(_user uuid) RETURNS uuid[]
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT COALESCE(array_agg(id), '{}') FROM (
+    SELECT id FROM public.applications WHERE applicant_id = _user UNION SELECT id FROM public.registrations WHERE user_id = _user) x
+   WHERE public.application_link_within_responsibility(_user, id)
+$$;
 
 CREATE FUNCTION public.ownership_change_conflicts(_owned_party uuid, _owner_party uuid, _economic numeric, _voting numeric, _ownership_type uuid) RETURNS text[]
     LANGUAGE plpgsql STABLE SECURITY DEFINER
@@ -29072,7 +29336,8 @@ BEGIN
         'allowed', (
           n.required_permission_id IS NULL
           OR is_bypass
-          OR (NOT (m.key = ANY(ended)) AND public.sec_has_permission(uid, m.key, p.key))
+          -- the same rules as sec_has_permission, read once for the person instead of once per menu entry
+          OR (NOT (m.key = ANY(ended)) AND (m.key, p.key) IN (SELECT up.module_key, up.action_key FROM public.sec_user_permissions(uid) up))
         ))
         ORDER BY n.sort_order)
       FROM public.sec_navigation_items n
@@ -29586,6 +29851,20 @@ BEGIN
   RETURN NEW;
 END $$;
 
+CREATE FUNCTION public.sec_visible_staff_ids(_actor uuid) RETURNS uuid[]
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  IF _actor IS NULL OR NOT public.is_internal_staff(_actor) OR NOT public.has_permission(_actor, 'user_management', 'view') THEN
+    RETURN '{}';
+  END IF;
+  RETURN (SELECT COALESCE(array_agg(p.id), '{}') FROM public.profiles p
+           WHERE p.user_type = 'employee' AND p.licensee_id IS NULL AND p.id <> _actor
+             AND NOT public.sec_user_is_privileged(p.id)
+             AND public.sec_actor_covers_regulators(_actor, public.sec_user_regulators(p.id)));
+END $$;
+
 CREATE FUNCTION public.second_factor_record(_session_id uuid, _user_id uuid, _otp_id uuid, _ttl_minutes integer DEFAULT 720) RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -29613,7 +29892,7 @@ CREATE FUNCTION public.second_factor_request_gate() RETURNS void
     SET search_path TO 'public'
     AS $$
 DECLARE
-  v_path text;
+  v_path text := COALESCE(current_setting('request.path', true), '');
 BEGIN
   -- Observable marker that the gate ran for this request.
   PERFORM set_config('response.headers', '[{"X-Second-Factor-Gate": "on"}]', true);
@@ -29625,12 +29904,15 @@ BEGIN
       USING ERRCODE = '42501', HINT = 'Sign-in for this account is temporarily locked.';
   END IF;
   IF public.second_factor_satisfied() THEN
-    PERFORM public.staff_function_request_gate(COALESCE(current_setting('request.path', true), ''));
+    PERFORM public.staff_function_request_gate(v_path);
     RETURN;
   END IF;
-  v_path := COALESCE(current_setting('request.path', true), '');
   IF v_path IN ('/rpc/second_factor_satisfied', '/rpc/second_factor_revoke_current') THEN
     RETURN;
+  END IF;
+  IF NOT public.auth_session_admitted() THEN
+    RAISE EXCEPTION 'APP_SIGN_IN_REQUIRED'
+      USING ERRCODE = '42501', HINT = 'Sign in on the sign-in page to continue.';
   END IF;
   RAISE EXCEPTION 'SECOND_FACTOR_REQUIRED'
     USING ERRCODE = '42501', HINT = 'Complete the sign-in code check for this session.';
@@ -29651,6 +29933,7 @@ CREATE FUNCTION public.second_factor_satisfied() RETURNS boolean
     AS $$
   SELECT CASE
     WHEN auth.uid() IS NULL THEN true
+    WHEN NOT public.auth_session_admitted() THEN false
     WHEN public.auth_session_locked() THEN false
     WHEN NOT (
       COALESCE((SELECT p.two_factor_enabled FROM public.profiles p WHERE p.id = auth.uid()), false)
@@ -30576,332 +30859,4 @@ CREATE FUNCTION public.sla_stage_open(_process_type text, _entity_type text, _en
   SELECT public.sla_stage_open(_process_type, _entity_type, _entity_id, _workflow_instance_id,
                                _step_id, _stage_name, _started_at,
                                NULL::numeric, NULL::uuid, NULL::text, NULL::jsonb);
-$$;
-
-CREATE FUNCTION public.sla_stage_open(_process_type text, _entity_type text, _entity_id uuid, _workflow_instance_id uuid, _step_id uuid, _stage_name text, _started_at timestamp with time zone, _sla_hours_override numeric, _calendar_profile_override uuid, _sla_source_override text, _metadata jsonb) RETURNS uuid
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE
-  v_res RECORD;
-  v_id uuid;
-  v_start timestamptz := COALESCE(_started_at, now());
-  v_name text := COALESCE(_stage_name, (SELECT name FROM public.approval_steps WHERE id = _step_id));
-  v_hours numeric; v_cal uuid; v_src text; v_cfg uuid;
-BEGIN
-  -- Close any still-open stage for the same workflow instance.
-  PERFORM public.sla_stage_complete(id, 'superseded')
-  FROM public.sla_stage_instances
-  WHERE state IN ('active','paused','breached')
-    AND (
-      (_workflow_instance_id IS NOT NULL AND workflow_instance_id = _workflow_instance_id)
-      OR (_workflow_instance_id IS NULL AND entity_type = _entity_type AND entity_id = _entity_id)
-    );
-
-  SELECT * INTO v_res FROM public.resolve_stage_sla(_process_type, v_name, _step_id);
-
-  IF _sla_hours_override IS NOT NULL THEN
-    v_hours := _sla_hours_override;
-    v_cal   := _calendar_profile_override;
-    v_src   := COALESCE(_sla_source_override, 'policy');
-    v_cfg   := NULL;
-  ELSE
-    v_hours := v_res.sla_hours;
-    v_cal   := COALESCE(_calendar_profile_override, v_res.calendar_profile_id);
-    v_src   := COALESCE(_sla_source_override, v_res.sla_source, 'step');
-    v_cfg   := v_res.sla_config_id;
-  END IF;
-
-  INSERT INTO public.sla_stage_instances(
-    process_type, entity_type, entity_id, workflow_instance_id, step_id, stage_name,
-    sla_config_id, sla_hours, sla_source, calendar_profile_id, started_at, due_at, state, metadata
-  ) VALUES (
-    _process_type, _entity_type, _entity_id, _workflow_instance_id, _step_id, v_name,
-    v_cfg, v_hours, v_src, v_cal,
-    v_start, public.sla_add_duration(v_start, v_hours, v_cal), 'active',
-    COALESCE(_metadata, '{}'::jsonb)
-  ) RETURNING id INTO v_id;
-
-  PERFORM public.sla_stage_log_event(v_id, 'started', NULL, 'active', NULL,
-    COALESCE(_metadata,'{}'::jsonb) || jsonb_build_object('sla_hours', v_hours, 'sla_source', v_src));
-  RETURN v_id;
-END; $$;
-
-CREATE FUNCTION public.sla_stage_pause(_entity_type text, _entity_id uuid, _reason text DEFAULT NULL::text, _metadata jsonb DEFAULT '{}'::jsonb) RETURNS void
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE v_row public.sla_stage_instances;
-BEGIN
-  SELECT * INTO v_row FROM public.sla_stage_instances
-  WHERE entity_type = _entity_type AND entity_id = _entity_id AND state IN ('active','breached')
-  ORDER BY started_at DESC LIMIT 1;
-  IF v_row.id IS NULL THEN RETURN; END IF;
-
-  UPDATE public.sla_stage_instances
-    SET state = 'paused', paused_at = COALESCE(paused_at, now())
-    WHERE id = v_row.id;
-  PERFORM public.sla_stage_log_event(v_row.id, 'paused', v_row.state, 'paused', _reason, _metadata);
-END; $$;
-
-CREATE FUNCTION public.sla_stage_resume(_entity_type text, _entity_id uuid, _reason text DEFAULT NULL::text, _metadata jsonb DEFAULT '{}'::jsonb) RETURNS void
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE
-  v_row public.sla_stage_instances;
-  v_added int;
-BEGIN
-  SELECT * INTO v_row FROM public.sla_stage_instances
-  WHERE entity_type = _entity_type AND entity_id = _entity_id AND state = 'paused'
-  ORDER BY started_at DESC LIMIT 1;
-  IF v_row.id IS NULL THEN RETURN; END IF;
-
-  v_added := GREATEST(0, EXTRACT(EPOCH FROM (now() - COALESCE(v_row.paused_at, now())))::int);
-
-  UPDATE public.sla_stage_instances SET
-    state = 'active',
-    paused_at = NULL,
-    pause_seconds = pause_seconds + v_added,
-    due_at = CASE WHEN due_at IS NULL THEN NULL ELSE due_at + make_interval(secs => v_added) END
-  WHERE id = v_row.id;
-
-  PERFORM public.sla_stage_log_event(v_row.id, 'resumed', 'paused', 'active', _reason,
-    COALESCE(_metadata,'{}'::jsonb) || jsonb_build_object('pause_seconds_added', v_added));
-END; $$;
-
-CREATE FUNCTION public.smra_integrity_guard() RETURNS trigger
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE _m public.supervisory_methodology; _perm text;
-BEGIN
-  IF TG_OP = 'UPDATE' THEN
-    IF NEW.methodology_id <> OLD.methodology_id
-       OR COALESCE(NEW.regulator_id::text,'*') <> COALESCE(OLD.regulator_id::text,'*')
-       OR NEW.decision <> OLD.decision
-       OR COALESCE(NEW.decided_by::text,'') <> COALESCE(OLD.decided_by::text,'')
-       OR COALESCE(NEW.submitted_by::text,'') <> COALESCE(OLD.submitted_by::text,'')
-       OR COALESCE(NEW.rationale,'') <> COALESCE(OLD.rationale,'') THEN
-      RAISE EXCEPTION 'approval_record_immutable: a recorded methodology approval decision cannot be rewritten; record a new decision instead'
-        USING ERRCODE = '42501';
-    END IF;
-    RETURN NEW;
-  END IF;
-
-  SELECT * INTO _m FROM public.supervisory_methodology WHERE id = NEW.methodology_id;
-  IF _m.id IS NULL THEN
-    RAISE EXCEPTION 'not_found: methodology' USING ERRCODE = '22023'; END IF;
-
-  IF _m.origin = 'MIPL_REFERENCE' THEN
-    RAISE EXCEPTION 'reference_template_cannot_carry_regulator_approval: % % is a MIPL reference template',
-      _m.code, _m.version USING ERRCODE = '42501'; END IF;
-
-  IF _m.origin NOT IN ('REGULATOR_ADOPTED','REGULATOR_AUTHORED') THEN
-    RAISE EXCEPTION 'approval_origin_invalid: origin % cannot carry a regulator approval', _m.origin
-      USING ERRCODE = '42501'; END IF;
-
-  IF COALESCE(NEW.regulator_id::text,'*') <> COALESCE(_m.regulator_id::text,'*') THEN
-    RAISE EXCEPTION 'approval_regulator_mismatch: approval regulator does not match the methodology regulator'
-      USING ERRCODE = '42501'; END IF;
-
-  IF NEW.decided_by IS NULL THEN
-    RAISE EXCEPTION 'approval_decider_required' USING ERRCODE = '42501'; END IF;
-
-  IF NEW.submitted_by IS NOT NULL AND NEW.submitted_by = NEW.decided_by THEN
-    RAISE EXCEPTION 'maker_checker_violation: the submitter of a methodology version cannot be its approver'
-      USING ERRCODE = '42501'; END IF;
-
-  SELECT methodology_approval_permission INTO _perm
-    FROM public.supervisory_domain_authority WHERE domain_code = _m.domain_code;
-  IF _perm IS NULL THEN
-    RAISE EXCEPTION 'not_authorized: no dedicated methodology approval permission is registered for domain %', _m.domain_code
-      USING ERRCODE = '42501'; END IF;
-
-  IF NOT public.user_has_regulator_authority(
-        NEW.decided_by, split_part(_perm,'.',1), split_part(_perm,'.',2), NEW.regulator_id) THEN
-    RAISE EXCEPTION 'approval_decider_not_regulator_authorised: the recorded decider does not hold % within the regulator scope of this methodology', _perm
-      USING ERRCODE = '42501'; END IF;
-
-  NEW.authority_permission := _perm;
-  RETURN NEW;
-END $$;
-
-CREATE FUNCTION public.snapshot_return_revision(_return_id uuid, _reason text, _previous_status text DEFAULT NULL::text, _new_status text DEFAULT NULL::text, _actor_id uuid DEFAULT NULL::uuid) RETURNS uuid
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE
-  v_snapshot JSONB;
-  v_versions JSONB;
-  v_next INT;
-  v_id UUID;
-  v_actor UUID;
-BEGIN
-  PERFORM public.return_filed_require(_return_id);
-  IF _reason NOT IN ('submitted','edit_requested','resubmitted','admin_edit') THEN
-    RAISE EXCEPTION 'invalid snapshot_reason: %', _reason;
-  END IF;
-
-  v_actor := COALESCE(auth.uid(), _actor_id);
-
-  -- Aggregate current form data grouped by form_id
-  SELECT
-    COALESCE(jsonb_object_agg(form_id, data), '{}'::jsonb),
-    COALESCE(jsonb_object_agg(form_id, ver), '{}'::jsonb)
-  INTO v_snapshot, v_versions
-  FROM (
-    SELECT
-      form_id::text AS form_id,
-      jsonb_object_agg(field_name, to_jsonb(field_value)) AS data,
-      COALESCE(MAX(form_version_id::text), NULL) AS ver
-    FROM public.return_form_data
-    WHERE return_id = _return_id
-    GROUP BY form_id
-  ) grouped;
-
-  SELECT COALESCE(MAX(revision_number), 0) + 1
-  INTO v_next
-  FROM public.return_data_revisions
-  WHERE return_id = _return_id;
-
-  INSERT INTO public.return_data_revisions
-    (return_id, revision_number, snapshot_reason, previous_status, new_status, snapshot, form_version_ids, created_by)
-  VALUES
-    (_return_id, v_next, _reason, _previous_status, _new_status, COALESCE(v_snapshot,'{}'::jsonb), COALESCE(v_versions,'{}'::jsonb), v_actor)
-  RETURNING id INTO v_id;
-
-  -- Best-effort audit entry
-  BEGIN
-    INSERT INTO public.return_audit_log (return_id, action, previous_status, new_status, performed_by, event_key, source, metadata)
-    VALUES (
-      _return_id,
-      'revision_snapshot_created',
-      _previous_status,
-      _new_status,
-      v_actor,
-      'return.revision.snapshot',
-      'rpc:snapshot_return_revision',
-      jsonb_build_object('revision_id', v_id, 'revision_number', v_next, 'reason', _reason)
-    );
-  EXCEPTION WHEN OTHERS THEN NULL;
-  END;
-
-  RETURN v_id;
-END;
-$$;
-
-CREATE FUNCTION public.staff_application_regulators(_user uuid, _area text DEFAULT 'licensing'::text) RETURNS uuid[]
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
- SELECT COALESCE(array_agg(DISTINCT x.r),'{}'::uuid[]) FROM (
-  SELECT p.regulator_id r FROM public.profiles p WHERE p.id=_user AND p.regulator_id IS NOT NULL
-  UNION SELECT sp.regulator_id FROM public.staff_portfolios sp LEFT JOIN public.regulatory_functions f ON f.id=sp.regulatory_function_id
-   WHERE sp.user_id=_user AND sp.regulator_id IS NOT NULL AND sp.status='active' AND sp.effective_from<=now() AND (sp.effective_to IS NULL OR sp.effective_to>now()) AND public.staff_portfolio_attaches(sp.id,sp.coverage_mode,sp.regulatory_function_id)
-     AND (sp.regulatory_function_id IS NULL OR f.id=public.staff_module_function(CASE _area WHEN 'finance' THEN 'fee_management' WHEN 'fit_and_proper' THEN 'fit_and_proper' ELSE 'license_management' END))
-  UNION SELECT v.value_id FROM public.sec_user_roles ur JOIN public.sec_roles ro ON ro.id=ur.role_id AND COALESCE(ro.status,'active')='active'
-    JOIN public.sec_role_scopes rs ON rs.role_id=ro.id JOIN public.sec_modules m ON m.id=rs.module_id JOIN public.sec_scope_types st ON st.id=rs.scope_type_id AND st.key='regulator'
-    JOIN public.sec_role_scope_values v ON v.role_scope_id=rs.id AND v.value_id IS NOT NULL
-   WHERE ur.user_id=_user AND COALESCE(ur.status,'active')='active' AND (ur.effective_from IS NULL OR ur.effective_from<=now()) AND (ur.effective_until IS NULL OR ur.effective_until>=now())
-     AND m.key=CASE _area WHEN 'finance' THEN 'fee_management' WHEN 'fit_and_proper' THEN 'fit_and_proper' ELSE 'application_management' END
- ) x $$;
-
-CREATE FUNCTION public.staff_function_ended(_user uuid, _function_id uuid) RETURNS boolean
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-  SELECT CASE
-    WHEN _user IS NULL OR _function_id IS NULL THEN false
-    WHEN NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user) THEN false
-    WHEN _function_id=(SELECT id FROM public.regulatory_functions WHERE module_key='aml_supervision') THEN false
-    WHEN public.is_super_admin(_user) THEN false
-    ELSE EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user AND (p.regulatory_function_id IS NULL OR p.regulatory_function_id=_function_id) AND public.staff_portfolio_started(p))
-     AND NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user AND p.status='active' AND (p.regulatory_function_id IS NULL OR p.regulatory_function_id=_function_id)
-           AND p.effective_from<=now() AND (p.effective_to IS NULL OR p.effective_to>now())
-           AND (p.coverage_mode='all' OR EXISTS(SELECT 1 FROM public.staff_portfolio_scopes s WHERE s.portfolio_id=p.id AND s.ended_at IS NULL
-                 AND COALESCE(s.effective_from,p.effective_from)<=now() AND (COALESCE(s.effective_to,p.effective_to) IS NULL OR COALESCE(s.effective_to,p.effective_to)>now()))))
-  END;
-$$;
-
-CREATE FUNCTION public.staff_function_request_gate(_path text) RETURNS void
-    LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE mods text[];
-BEGIN
- IF _path IS NULL OR left(_path,5)<>'/rpc/' OR auth.uid() IS NULL THEN RETURN; END IF;
- IF NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=auth.uid()) THEN RETURN; END IF;
- SELECT r.modules INTO mods FROM public.staff_function_routine r WHERE r.routine=substr(_path,6);
- IF mods IS NOT NULL AND NOT public.staff_modules_open(mods) THEN
-  RAISE EXCEPTION 'RESPONSIBILITY_ENDED: your responsibility for this area of work has ended. Ask an administrator to assign a new one.' USING ERRCODE='42501';
- END IF;
-END $$;
-
-CREATE FUNCTION public.staff_licensing_narrowed(_user uuid) RETURNS boolean
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
- SELECT _user IS NOT NULL AND public.is_internal_staff(_user) AND NOT public.is_super_admin(_user) AND EXISTS(
-  SELECT 1 FROM public.staff_portfolios p LEFT JOIN public.regulatory_functions f ON f.id=p.regulatory_function_id
-   WHERE p.user_id=_user AND (p.regulatory_function_id IS NULL OR f.module_key='license_management') AND public.staff_portfolio_started(p)) $$;
-
-CREATE FUNCTION public.staff_module_ended(_user uuid, _module text) RETURNS boolean
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-  SELECT CASE WHEN _user IS NULL OR NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user) THEN false
-              ELSE public.staff_function_ended(_user,public.staff_module_function(_module)) END;
-$$;
-
-CREATE FUNCTION public.staff_module_function(_module text) RETURNS uuid
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-  SELECT f.id FROM public.regulatory_functions f
-   WHERE f.status='active' AND f.key = CASE
-     WHEN _module IN ('license_management','application_management','licensing') THEN 'licensing'
-     WHEN _module IN ('registration_management','onboarding') THEN 'registration'
-     WHEN _module = 'returns_management' THEN 'returns'
-     WHEN _module = 'prudential_supervision' THEN 'prudential'
-     WHEN _module IN ('market_conduct','market_conduct_investigation') THEN 'market_conduct'
-     WHEN _module = 'complaint_management' THEN 'complaints'
-     WHEN _module = 'inspection_management' THEN 'inspection'
-     WHEN _module = 'enforcement_management' THEN 'enforcement'
-     WHEN _module = 'fit_and_proper' OR _module LIKE 'fit\_and\_proper\_%' THEN 'fit_and_proper'
-     WHEN _module = 'prudential_payment_systems' THEN 'payment_systems'
-     WHEN _module = 'coordination' OR _module LIKE 'coordination\_%' THEN 'coordination'
-     WHEN _module = 'aml_supervision' THEN 'aml_cft' END
-   LIMIT 1;
-$$;
-
-CREATE FUNCTION public.staff_modules_open(_modules text[]) RETURNS boolean
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-  SELECT public.staff_modules_open_for(auth.uid(),_modules);
-$$;
-
-CREATE FUNCTION public.staff_modules_open_for(_user uuid, _modules text[]) RETURNS boolean
-    LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE m text; held text[]; closed boolean:=false;
-BEGIN
- IF _user IS NULL OR NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user) THEN RETURN true; END IF;
- IF public.is_super_admin(_user) OR NOT EXISTS(SELECT 1 FROM unnest(_modules) x WHERE public.staff_module_ended(_user,x)) THEN RETURN true; END IF;
- SELECT COALESCE(array_agg(DISTINCT up.module_key),'{}') INTO held FROM public.sec_user_permissions(_user) up;
- FOREACH m IN ARRAY _modules LOOP
-  IF m='supervisory_spine' THEN CONTINUE; END IF;  -- shared supervision tools are not an area of work
-  IF public.staff_module_ended(_user,m) THEN closed:=closed OR m=ANY(held) OR 'supervisory_spine'=ANY(held);
-  ELSIF m=ANY(held) THEN RETURN true; END IF;
- END LOOP;
- RETURN NOT closed;
-END $$;
-
-CREATE FUNCTION public.staff_portfolio_allows(_user_id uuid, _regulator_id uuid, _sector_id uuid, _sub_sector_id uuid, _entity_id uuid) RETURNS boolean
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-  SELECT public.staff_portfolio_allows(_user_id, _regulator_id, NULL::uuid, _sector_id, _sub_sector_id, _entity_id);
 $$;

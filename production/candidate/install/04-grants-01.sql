@@ -542,6 +542,10 @@ REVOKE ALL ON FUNCTION public.application_open_rfi_count(_application_id uuid) F
 GRANT ALL ON FUNCTION public.application_open_rfi_count(_application_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.application_open_rfi_count(_application_id uuid) TO service_role;
 
+REVOKE ALL ON FUNCTION public.application_outside_ids(_user uuid, _area text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.application_outside_ids(_user uuid, _area text) TO authenticated;
+GRANT ALL ON FUNCTION public.application_outside_ids(_user uuid, _area text) TO service_role;
+
 REVOKE ALL ON FUNCTION public.application_payment_verify(_payment_id uuid, _application_id uuid, _note text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.application_payment_verify(_payment_id uuid, _application_id uuid, _note text) TO authenticated;
 GRANT ALL ON FUNCTION public.application_payment_verify(_payment_id uuid, _application_id uuid, _note text) TO service_role;
@@ -561,6 +565,10 @@ GRANT ALL ON FUNCTION public.application_read_keys(_user uuid) TO service_role;
 REVOKE ALL ON FUNCTION public.application_read_regulators(_user uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.application_read_regulators(_user uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.application_read_regulators(_user uuid) TO service_role;
+
+REVOKE ALL ON FUNCTION public.application_readable_ids(_user uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.application_readable_ids(_user uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.application_readable_ids(_user uuid) TO service_role;
 
 REVOKE ALL ON FUNCTION public.application_reconcile_form_requirements(_application_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.application_reconcile_form_requirements(_application_id uuid) TO service_role;
@@ -804,8 +812,13 @@ GRANT ALL ON FUNCTION public.audit_logs_prevent_mutation() TO service_role;
 REVOKE ALL ON FUNCTION public.audit_step_assignee_label(_step_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.audit_step_assignee_label(_step_id uuid) TO service_role;
 
+REVOKE ALL ON FUNCTION public.auth_app_session_record(_session_id uuid, _user_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.auth_app_session_record(_session_id uuid, _user_id uuid) TO service_role;
+
+REVOKE ALL ON FUNCTION public.auth_lockout_clear_after_password_saved(_user_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.auth_lockout_clear_after_password_saved(_user_id uuid) TO service_role;
+
 REVOKE ALL ON FUNCTION public.auth_lockout_clear_after_reset() FROM PUBLIC;
-GRANT ALL ON FUNCTION public.auth_lockout_clear_after_reset() TO authenticated;
 GRANT ALL ON FUNCTION public.auth_lockout_clear_after_reset() TO service_role;
 
 GRANT ALL ON FUNCTION public.auth_lockout_key(_email text) TO authenticated;
@@ -825,6 +838,10 @@ GRANT ALL ON FUNCTION public.auth_lockout_scope_key(_email text, _source text) T
 
 REVOKE ALL ON FUNCTION public.auth_lockout_status(_email text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.auth_lockout_status(_email text) TO service_role;
+
+REVOKE ALL ON FUNCTION public.auth_session_admitted() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.auth_session_admitted() TO authenticated;
+GRANT ALL ON FUNCTION public.auth_session_admitted() TO service_role;
 
 REVOKE ALL ON FUNCTION public.auth_session_locked() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.auth_session_locked() TO authenticated;
@@ -1398,6 +1415,10 @@ GRANT ALL ON FUNCTION public.complaint_evidence_withdraw(_evidence_id uuid, _rea
 REVOKE ALL ON FUNCTION public.complaint_harm_to_severity(_harm text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.complaint_harm_to_severity(_harm text) TO authenticated;
 GRANT ALL ON FUNCTION public.complaint_harm_to_severity(_harm text) TO service_role;
+
+REVOKE ALL ON FUNCTION public.complaint_home_regulators(_uid uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.complaint_home_regulators(_uid uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.complaint_home_regulators(_uid uuid) TO service_role;
 
 REVOKE ALL ON FUNCTION public.complaint_id_for(_kind text, _id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.complaint_id_for(_kind text, _id uuid) TO authenticated;
@@ -2179,6 +2200,10 @@ REVOKE ALL ON FUNCTION public.conduct_investigation_update(_investigation_id uui
 GRANT ALL ON FUNCTION public.conduct_investigation_update(_investigation_id uuid, _patch jsonb, _justification text) TO authenticated;
 GRANT ALL ON FUNCTION public.conduct_investigation_update(_investigation_id uuid, _patch jsonb, _justification text) TO service_role;
 
+REVOKE ALL ON FUNCTION public.conduct_loop_view_allowed() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.conduct_loop_view_allowed() TO authenticated;
+GRANT ALL ON FUNCTION public.conduct_loop_view_allowed() TO service_role;
+
 REVOKE ALL ON FUNCTION public.conduct_mi_dashboard(_period_start date, _period_end date, _sector_id uuid, _regulator_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.conduct_mi_dashboard(_period_start date, _period_end date, _sector_id uuid, _regulator_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.conduct_mi_dashboard(_period_start date, _period_end date, _sector_id uuid, _regulator_id uuid) TO service_role;
@@ -2584,6 +2609,12 @@ GRANT ALL ON FUNCTION public.correspondence_reopen_thread(_thread_id uuid, _reas
 
 REVOKE ALL ON FUNCTION public.correspondence_route_decide(_category text, _channel text, _subject text, _priority text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.correspondence_route_decide(_category text, _channel text, _subject text, _priority text) TO service_role;
+
+GRANT ALL ON FUNCTION public.correspondence_routing_rule_officer_guard() TO authenticated;
+GRANT ALL ON FUNCTION public.correspondence_routing_rule_officer_guard() TO service_role;
+
+REVOKE ALL ON FUNCTION public.correspondence_rule_officer(_officer uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.correspondence_rule_officer(_officer uuid) TO service_role;
 
 REVOKE ALL ON FUNCTION public.correspondence_set_pending_response(_thread_id uuid, _due_at timestamp with time zone, _note text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.correspondence_set_pending_response(_thread_id uuid, _due_at timestamp with time zone, _note text) TO authenticated;
@@ -4855,6 +4886,9 @@ REVOKE ALL ON FUNCTION public.institution_staff_regulators(_user uuid) FROM PUBL
 GRANT ALL ON FUNCTION public.institution_staff_regulators(_user uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.institution_staff_regulators(_user uuid) TO service_role;
 
+REVOKE ALL ON FUNCTION public.institutions_of_regulators(_regs uuid[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.institutions_of_regulators(_regs uuid[]) TO service_role;
+
 REVOKE ALL ON FUNCTION public.integration_alert_rule_save(_payload jsonb) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.integration_alert_rule_save(_payload jsonb) TO authenticated;
 GRANT ALL ON FUNCTION public.integration_alert_rule_save(_payload jsonb) TO service_role;
@@ -5181,6 +5215,9 @@ REVOKE ALL ON FUNCTION public.license_decision_appeal_view(_license_id uuid) FRO
 GRANT ALL ON FUNCTION public.license_decision_appeal_view(_license_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.license_decision_appeal_view(_license_id uuid) TO service_role;
 
+REVOKE ALL ON FUNCTION public.license_entities() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.license_entities() TO service_role;
+
 REVOKE ALL ON FUNCTION public.license_expiry_sweep(_limit integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.license_expiry_sweep(_limit integer) TO service_role;
 
@@ -5300,6 +5337,9 @@ GRANT ALL ON FUNCTION public.license_scope_open(_user uuid, _kind text) TO servi
 REVOKE ALL ON FUNCTION public.license_scope_require(_license uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.license_scope_require(_license uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.license_scope_require(_license uuid) TO service_role;
+
+REVOKE ALL ON FUNCTION public.license_staff_ids(_user uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.license_staff_ids(_user uuid) TO service_role;
 
 REVOKE ALL ON FUNCTION public.license_staff_may_view(_uid uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.license_staff_may_view(_uid uuid) TO authenticated;
@@ -5632,6 +5672,10 @@ GRANT ALL ON FUNCTION public.monitoring_result_risk_feedback() TO service_role;
 REVOKE ALL ON FUNCTION public.my_ended_responsibility_modules() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.my_ended_responsibility_modules() TO authenticated;
 GRANT ALL ON FUNCTION public.my_ended_responsibility_modules() TO service_role;
+
+REVOKE ALL ON FUNCTION public.my_regulator_scopes(_checks jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.my_regulator_scopes(_checks jsonb) TO authenticated;
+GRANT ALL ON FUNCTION public.my_regulator_scopes(_checks jsonb) TO service_role;
 
 REVOKE ALL ON FUNCTION public.my_supervisory_actions() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.my_supervisory_actions() TO authenticated;
@@ -6025,6 +6069,10 @@ GRANT ALL ON FUNCTION public.onboarding_user_journey_events(_user_id uuid) TO se
 
 GRANT ALL ON FUNCTION public.organization_legal_name_display_projection() TO authenticated;
 GRANT ALL ON FUNCTION public.organization_legal_name_display_projection() TO service_role;
+
+REVOKE ALL ON FUNCTION public.own_workflow_entity_ids(_user uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.own_workflow_entity_ids(_user uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.own_workflow_entity_ids(_user uuid) TO service_role;
 
 REVOKE ALL ON FUNCTION public.ownership_change_conflicts(_owned_party uuid, _owner_party uuid, _economic numeric, _voting numeric, _ownership_type uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.ownership_change_conflicts(_owned_party uuid, _owner_party uuid, _economic numeric, _voting numeric, _ownership_type uuid) TO service_role;
@@ -8015,6 +8063,10 @@ GRANT ALL ON FUNCTION public.sec_user_regulators(_user_id uuid, _modules text[])
 
 REVOKE ALL ON FUNCTION public.sec_user_roles_no_self_grant() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sec_user_roles_no_self_grant() TO service_role;
+
+REVOKE ALL ON FUNCTION public.sec_visible_staff_ids(_actor uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.sec_visible_staff_ids(_actor uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.sec_visible_staff_ids(_actor uuid) TO service_role;
 
 REVOKE ALL ON FUNCTION public.second_factor_record(_session_id uuid, _user_id uuid, _otp_id uuid, _ttl_minutes integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.second_factor_record(_session_id uuid, _user_id uuid, _otp_id uuid, _ttl_minutes integer) TO service_role;
@@ -11171,6 +11223,9 @@ REVOKE ALL ON FUNCTION public.work_allocation_policy_upsert(_allocation_mode tex
 GRANT ALL ON FUNCTION public.work_allocation_policy_upsert(_allocation_mode text, _named_relationship_policy text, _routing_mode text, _regulator_id uuid, _regulatory_function_id uuid, _sector_id uuid, _sub_sector_id uuid, _service_id uuid, _risk_trigger text, _allow_multi_function_officers boolean, _require_independent_reviewer boolean, _notes text, _id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.work_allocation_policy_upsert(_allocation_mode text, _named_relationship_policy text, _routing_mode text, _regulator_id uuid, _regulatory_function_id uuid, _sector_id uuid, _sub_sector_id uuid, _service_id uuid, _risk_trigger text, _allow_multi_function_officers boolean, _require_independent_reviewer boolean, _notes text, _id uuid) TO service_role;
 
+REVOKE ALL ON FUNCTION public.worker_has_work(_function_name text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.worker_has_work(_function_name text) TO service_role;
+
 REVOKE ALL ON FUNCTION public.worker_kick(_function_name text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.worker_kick(_function_name text) TO service_role;
 
@@ -11536,14 +11591,14 @@ GRANT SELECT ON TABLE public.security_event_logs TO authenticated;
 GRANT ALL ON TABLE public.audit_timeline TO service_role;
 GRANT SELECT ON TABLE public.audit_timeline TO authenticated;
 
+GRANT ALL ON TABLE public.auth_app_sessions TO service_role;
+
 GRANT ALL ON TABLE public.auth_login_lockouts TO anon;
 GRANT ALL ON TABLE public.auth_login_lockouts TO authenticated;
 GRANT ALL ON TABLE public.auth_login_lockouts TO service_role;
 
 GRANT ALL ON TABLE public.auth_second_factor_sessions TO service_role;
 
-GRANT ALL ON TABLE public.auth_sign_in_attempts TO anon;
-GRANT ALL ON TABLE public.auth_sign_in_attempts TO authenticated;
 GRANT ALL ON TABLE public.auth_sign_in_attempts TO service_role;
 
 GRANT ALL ON SEQUENCE public.auth_sign_in_attempts_id_seq TO anon;
@@ -13217,8 +13272,6 @@ GRANT ALL ON TABLE public.public_intake_events TO anon;
 GRANT ALL ON TABLE public.public_intake_events TO authenticated;
 GRANT ALL ON TABLE public.public_intake_events TO service_role;
 
-GRANT ALL ON TABLE public.public_request_counts TO anon;
-GRANT ALL ON TABLE public.public_request_counts TO authenticated;
 GRANT ALL ON TABLE public.public_request_counts TO service_role;
 
 GRANT ALL ON TABLE public.qa_identity_registry TO service_role;

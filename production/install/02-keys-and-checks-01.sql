@@ -189,6 +189,9 @@ ALTER TABLE ONLY public.audit_export_jobs
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT audit_logs_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY public.auth_app_sessions
+    ADD CONSTRAINT auth_app_sessions_pkey PRIMARY KEY (session_id);
+
 ALTER TABLE ONLY public.auth_login_lockouts
     ADD CONSTRAINT auth_login_lockouts_pkey PRIMARY KEY (email_key);
 
@@ -3405,6 +3408,8 @@ CREATE INDEX approval_steps_approver_role_id_idx ON public.approval_steps USING 
 
 CREATE UNIQUE INDEX approval_workflows_unique_scope_used_for ON public.approval_workflows USING btree (COALESCE((regulator_id)::text, '__global__'::text), COALESCE((sector_id)::text, '__all_sectors__'::text), COALESCE((sub_sector_id)::text, '__all_sub_sectors__'::text), COALESCE((category_id)::text, '__all_categories__'::text), COALESCE((service_id)::text, '__all_services__'::text), entity_type) WHERE (is_active = true);
 
+CREATE INDEX auth_app_sessions_user_idx ON public.auth_app_sessions USING btree (user_id);
+
 CREATE UNIQUE INDEX auth_class_code_uniq ON public.authorization_classes USING btree (scheme_id, upper(btrim(local_class_code)));
 
 CREATE UNIQUE INDEX auth_class_name_uniq ON public.authorization_classes USING btree (scheme_id, lower(regexp_replace(btrim(name), '\s+'::text, ' '::text, 'g'::text)));
@@ -3684,6 +3689,10 @@ CREATE INDEX idx_applications_applicant_status_created ON public.applications US
 CREATE INDEX idx_applications_application_number_lower ON public.applications USING btree (lower(application_number) text_pattern_ops);
 
 CREATE INDEX idx_applications_created ON public.applications USING btree (created_at DESC);
+
+CREATE INDEX idx_applications_data_licensee ON public.applications USING btree (((data ->> 'licensee_id'::text))) WHERE ((data ->> 'licensee_id'::text) IS NOT NULL);
+
+CREATE INDEX idx_applications_entity ON public.applications USING btree (entity_id) WHERE (entity_id IS NOT NULL);
 
 CREATE INDEX idx_applications_form_version ON public.applications USING btree (form_version_id);
 
@@ -4473,6 +4482,8 @@ CREATE INDEX idx_ppoc_mapping_sectors_sector ON public.ppoc_mapping_sectors USIN
 
 CREATE INDEX idx_pr_config ON public.prudential_ratios USING btree (return_config_id);
 
+CREATE INDEX idx_profiles_licensee ON public.profiles USING btree (licensee_id) WHERE (licensee_id IS NOT NULL);
+
 CREATE INDEX idx_profiles_regulator ON public.profiles USING btree (regulator_id) WHERE (regulator_id IS NOT NULL);
 
 CREATE INDEX idx_profiles_search ON public.profiles USING gin (search_vector);
@@ -4826,6 +4837,8 @@ CREATE INDEX idx_val_run_log_batch ON public.return_validation_run_log USING btr
 CREATE INDEX idx_val_run_log_return ON public.return_validation_run_log USING btree (return_id, executed_at DESC);
 
 CREATE INDEX idx_workflow_instances_entity ON public.workflow_instances USING btree (entity_type, entity_id);
+
+CREATE INDEX idx_workflow_instances_entity_only ON public.workflow_instances USING btree (entity_id);
 
 CREATE INDEX idx_workflow_instances_entity_status ON public.workflow_instances USING btree (entity_type, entity_id, status);
 
@@ -6424,6 +6437,8 @@ CREATE TRIGGER trg_correspondence_awaiting_response_notification AFTER UPDATE ON
 CREATE TRIGGER trg_correspondence_dispatches_updated BEFORE UPDATE ON public.correspondence_dispatches FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
 
 CREATE TRIGGER trg_correspondence_message_work_guard BEFORE INSERT ON public.correspondence_messages FOR EACH ROW EXECUTE FUNCTION public.tg_correspondence_message_work_guard();
+
+CREATE TRIGGER trg_correspondence_routing_rule_officer BEFORE INSERT OR UPDATE ON public.correspondence_routing_rules FOR EACH ROW EXECUTE FUNCTION public.correspondence_routing_rule_officer_guard();
 
 CREATE TRIGGER trg_correspondence_scope_guard BEFORE INSERT OR UPDATE ON public.correspondence_threads FOR EACH ROW EXECUTE FUNCTION public.tg_correspondence_scope_guard();
 

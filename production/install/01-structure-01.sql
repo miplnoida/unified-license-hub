@@ -6088,6 +6088,52 @@ CREATE FUNCTION public.application_open_rfi_count(_application_id uuid) RETURNS 
    WHERE application_id = _application_id AND status = 'open';
 $$;
 
+CREATE FUNCTION public.application_outside_ids(_user uuid, _area text DEFAULT 'licensing'::text) RETURNS uuid[]
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE regs uuid[]; fn uuid; ext boolean; has_portfolio boolean; by_entity boolean; by_sub boolean; all_regs uuid[]; ids uuid[];
+BEGIN
+  IF auth.uid() IS NOT NULL AND auth.uid() <> _user AND NOT public.is_internal_staff_user(auth.uid()) THEN RETURN '{}'; END IF;
+  IF _user IS NULL THEN RETURN COALESCE((SELECT array_agg(id) FROM public.applications), '{}'); END IF;
+  IF public.is_super_admin(_user) OR NOT public.is_internal_staff(_user) THEN RETURN '{}'; END IF;
+  ext := public.has_external_role(_user);
+  regs := public.staff_application_regulators(_user, _area);
+  fn := (SELECT id FROM public.regulatory_functions WHERE module_key = 'license_management' AND status = 'active');
+  has_portfolio := EXISTS (SELECT 1 FROM public.staff_portfolios p WHERE p.user_id = _user
+    AND (p.regulatory_function_id IS NULL OR p.regulatory_function_id = fn) AND public.staff_portfolio_started(p));
+  by_entity := has_portfolio AND EXISTS (SELECT 1 FROM public.staff_portfolios p JOIN public.staff_portfolio_scopes s ON s.portfolio_id = p.id
+    WHERE p.user_id = _user AND s.scope_kind = 'entity');
+  by_sub := has_portfolio AND EXISTS (SELECT 1 FROM public.staff_portfolios p JOIN public.staff_portfolio_scopes s ON s.portfolio_id = p.id
+    WHERE p.user_id = _user AND s.scope_kind = 'sub_sector');
+  all_regs := ARRAY(SELECT p.regulator_id FROM public.staff_portfolios p WHERE p.user_id = _user AND p.status = 'active' AND p.coverage_mode = 'all'
+    AND p.effective_from <= now() AND (p.effective_to IS NULL OR p.effective_to > now()) AND (p.regulatory_function_id IS NULL OR p.regulatory_function_id = fn));
+  WITH a AS MATERIALIZED (
+    SELECT a.id, a.regulator_id AS reg, public.safe_uuid(a.data ->> 'sector_id') AS sec, public.safe_uuid(a.data ->> 'sub_sector_id') AS sub
+      FROM public.applications a WHERE a.applicant_id IS DISTINCT FROM _user
+  ), full_scope AS MATERIALIZED (
+    -- what the application itself does not say is read from its licence, form and workflow
+    SELECT a.id, s.regulator_id AS reg, s.sector_id AS sec, s.sub_sector_id AS sub, s.entity_id AS ent
+      FROM a, LATERAL public.application_responsibility_scope(a.id) s
+     WHERE a.reg IS NULL OR ((has_portfolio AND (a.sec IS NULL OR (by_sub AND a.sub IS NULL) OR by_entity)) AND a.reg = ANY (regs))
+  ), scope AS (
+    SELECT a.id, CASE WHEN f.id IS NULL THEN a.reg ELSE f.reg END AS reg, CASE WHEN f.id IS NULL THEN a.sec ELSE f.sec END AS sec,
+           CASE WHEN by_sub THEN CASE WHEN f.id IS NULL THEN a.sub ELSE f.sub END END AS sub, CASE WHEN by_entity THEN f.ent END AS ent
+      FROM a LEFT JOIN full_scope f ON f.id = a.id
+  ), kinds AS MATERIALIZED (
+    SELECT k.reg, k.sec, k.sub, k.ent,
+           CASE WHEN k.reg IS NULL OR NOT (k.reg = ANY (regs)) OR fn IS NULL THEN false
+                WHEN NOT has_portfolio THEN true
+                WHEN k.sec IS NULL AND NOT (k.reg = ANY (all_regs)) THEN false
+                ELSE COALESCE(public.staff_portfolio_allows(_user, k.reg, fn, k.sec, k.sub, k.ent), false) END AS ok
+      FROM (SELECT DISTINCT reg, sec, sub, ent FROM scope) k
+  )
+  SELECT COALESCE(array_agg(s.id), '{}') INTO ids
+    FROM scope s JOIN kinds k ON k.reg IS NOT DISTINCT FROM s.reg AND k.sec IS NOT DISTINCT FROM s.sec AND k.sub IS NOT DISTINCT FROM s.sub AND k.ent IS NOT DISTINCT FROM s.ent
+   WHERE NOT k.ok AND NOT (ext AND public.external_can_access_application(_user, s.id, 'can_view'));
+  RETURN ids;
+END $$;
+
 CREATE FUNCTION public.application_payment_verify(_payment_id uuid, _application_id uuid, _note text) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -6196,6 +6242,43 @@ CREATE FUNCTION public.application_read_regulators(_user uuid) RETURNS uuid[]
    AND (public.has_permission(_user,'application_management','view') OR public.has_permission(_user,'application_management','view_all_entities'))
    AND NOT EXISTS(SELECT 1 FROM public.staff_portfolios p WHERE p.user_id=_user AND (p.regulatory_function_id IS NULL OR p.regulatory_function_id=(SELECT id FROM public.regulatory_functions WHERE module_key='license_management')) AND public.staff_portfolio_started(p))
   THEN public.staff_application_regulators(_user,'licensing') END $$;
+
+CREATE FUNCTION public.application_readable_ids(_user uuid) RETURNS uuid[]
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE ext boolean; own_entity uuid; ents uuid[]; outside uuid[];
+BEGIN
+  IF auth.uid() IS NOT NULL AND auth.uid() <> _user AND NOT public.is_internal_staff_user(auth.uid()) THEN RETURN '{}'; END IF;
+  IF _user IS NULL THEN RETURN '{}'; END IF;
+  IF public.is_super_admin(_user) THEN RETURN COALESCE((SELECT array_agg(id) FROM public.applications), '{}'); END IF;
+  ext := public.has_external_role(_user);
+  IF public.has_permission(_user, 'application_management', 'view_all_entities') OR (NOT ext AND public.has_permission(_user, 'application_management', 'view')) THEN
+    outside := public.application_outside_ids(_user, 'licensing');
+    RETURN COALESCE((SELECT array_agg(id) FROM public.applications WHERE NOT (id IN (SELECT unnest(outside)))), '{}');
+  END IF;
+  IF ext AND public.is_internal_staff_user(_user) THEN
+    RETURN COALESCE((SELECT array_agg(id) FROM public.applications a WHERE public.can_read_application(_user, a.id)), '{}');
+  END IF;
+  own_entity := public.user_licensee_id(_user);
+  -- every institution external_user_belongs_to_entity could accept, before that rule itself is applied
+  ents := ARRAY(SELECT e FROM (
+      SELECT public.external_user_entity_ids(_user) e
+      UNION SELECT m.entity_id FROM public.entity_user_memberships m WHERE m.user_id = _user
+      UNION SELECT m.licensee_id FROM public.ppoc_entity_mappings m WHERE m.ppoc_user_id = _user
+      UNION SELECT u.entity_id FROM public.entity_user_access u WHERE u.user_id = _user
+      UNION SELECT l.id FROM public.licensees l WHERE l.applicant_id = _user
+      UNION SELECT l.id FROM public.licensees l JOIN public.licenses lic ON lic.id = l.license_id WHERE lic.holder_id = _user
+      UNION SELECT own_entity) x WHERE e IS NOT NULL);
+  RETURN COALESCE((SELECT array_agg(c.id) FROM (
+      SELECT a.id FROM public.applications a WHERE a.applicant_id = _user
+      UNION SELECT public.application_ids_for_licensee(own_entity)
+      UNION SELECT a.id FROM public.applications a JOIN public.profiles p ON p.id = a.applicant_id WHERE p.licensee_id = ANY (ents)
+      UNION SELECT a.id FROM public.applications a WHERE a.data ->> 'licensee_id' = ANY (ents::text[])
+      UNION SELECT lic.application_id FROM public.licenses lic JOIN public.licensees l ON l.license_id = lic.id WHERE l.id = ANY (ents)
+      UNION SELECT lic.application_id FROM public.licenses lic WHERE lic.holder_id = ANY (ents)
+    ) c WHERE c.id IS NOT NULL AND public.can_read_application(_user, c.id)), '{}');
+END $$;
 
 CREATE FUNCTION public.application_reconcile_form_requirements(_application_id uuid) RETURNS integer
     LANGUAGE plpgsql SECURITY DEFINER
@@ -9575,6 +9658,34 @@ BEGIN
 END;
 $$;
 
+CREATE FUNCTION public.auth_app_session_record(_session_id uuid, _user_id uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'auth'
+    AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM auth.sessions s WHERE s.id = _session_id AND s.user_id = _user_id) THEN RETURN false; END IF;
+  DELETE FROM public.auth_app_sessions a WHERE a.user_id = _user_id
+     AND NOT EXISTS (SELECT 1 FROM auth.sessions s WHERE s.id = a.session_id);
+  INSERT INTO public.auth_app_sessions (session_id, user_id) VALUES (_session_id, _user_id) ON CONFLICT (session_id) DO NOTHING;
+  RETURN true;
+END $$;
+
+CREATE FUNCTION public.auth_lockout_clear_after_password_saved(_user_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'auth'
+    AS $$
+DECLARE _email text; _was timestamptz;
+BEGIN
+  SELECT u.email INTO _email FROM auth.users u WHERE u.id = _user_id;
+  SELECT max(l.locked_until) INTO _was FROM public.auth_login_lockouts l WHERE l.user_id = _user_id;
+  UPDATE public.auth_login_lockouts SET failed_at = '{}', locked_at = NULL, locked_until = NULL, updated_at = now() WHERE user_id = _user_id;
+  UPDATE public.auth_sign_in_attempts SET caused_lock = false WHERE email_key = public.auth_lockout_key(_email) AND caused_lock;
+  IF _was IS NOT NULL AND _was > now() THEN
+    PERFORM public.auth_lockout_log(_user_id, 'ACCOUNT_UNLOCKED', NULL, NULL,
+      jsonb_build_object('reason', 'verified_password_reset', 'locked_until', _was));
+  END IF;
+END $$;
+
 CREATE FUNCTION public.auth_lockout_clear_after_reset() RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'auth'
@@ -9725,6 +9836,19 @@ BEGIN
     jsonb_build_object('reason', 'lock_period_ended', 'locked_at', _locked_at, 'locked_until', _locked_until));
   RETURN jsonb_build_object('locked', false);
 END $$;
+
+CREATE FUNCTION public.auth_session_admitted() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $_$
+  SELECT auth.uid() IS NULL
+    OR EXISTS (SELECT 1 FROM public.auth_app_sessions a
+                WHERE a.session_id::text = NULLIF(auth.jwt() ->> 'session_id', '') AND a.user_id = auth.uid())
+    OR EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(auth.jwt() -> 'amr') = 'array' THEN auth.jwt() -> 'amr' ELSE '[]'::jsonb END) m
+                WHERE m ->> 'method' = 'password' AND (m ->> 'timestamp') ~ '^[0-9]+$'
+                  AND to_timestamp((m ->> 'timestamp')::bigint)
+                      < COALESCE((SELECT c.app_sign_in_enforced_from FROM public.app_environment_config c LIMIT 1), '-infinity'::timestamptz))
+$_$;
 
 CREATE FUNCTION public.auth_session_locked() RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
@@ -13665,6 +13789,20 @@ CREATE FUNCTION public.complaint_harm_to_severity(_harm text) RETURNS text
            WHEN 'LOW' THEN 'low' WHEN 'MODERATE' THEN 'medium'
            WHEN 'HIGH' THEN 'high' WHEN 'SEVERE' THEN 'critical' ELSE NULL END;
 $$;
+
+CREATE FUNCTION public.complaint_home_regulators(_uid uuid) RETURNS uuid[]
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE fn uuid := public.staff_module_function('complaint_management');
+BEGIN
+  IF _uid IS NULL THEN RETURN '{}'; END IF;
+  IF EXISTS (SELECT 1 FROM public.staff_portfolios sp WHERE sp.user_id = _uid AND sp.status = 'active' AND sp.effective_from <= now()
+      AND (sp.effective_to IS NULL OR sp.effective_to > now()) AND (sp.regulatory_function_id IS NULL OR fn IS NULL OR sp.regulatory_function_id = fn)) THEN RETURN NULL; END IF;
+  IF public.staff_module_ended(_uid, 'complaint_management') THEN RETURN '{}'; END IF;
+  RETURN public.sec_user_regulators(_uid, ARRAY['complaint_management'])
+      || COALESCE(ARRAY(SELECT x::uuid FROM jsonb_array_elements_text(public.user_regulator_scope_for(_uid, 'complaint_management', 'view') -> 'regulators') x), '{}'::uuid[]);
+END $$;
 
 CREATE FUNCTION public.complaint_id_for(_kind text, _id uuid) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
@@ -23179,6 +23317,14 @@ BEGIN
   RETURN _after;
 END; $$;
 
+CREATE FUNCTION public.conduct_loop_view_allowed() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT public.can_view_conduct_intelligence()
+      OR (public.is_internal_staff(auth.uid()) AND public.has_permission(auth.uid(), 'market_conduct', 'view'))
+$$;
+
 CREATE FUNCTION public.conduct_mi_dashboard(_period_start date DEFAULT NULL::date, _period_end date DEFAULT NULL::date, _sector_id uuid DEFAULT NULL::uuid, _regulator_id uuid DEFAULT NULL::uuid) RETURNS jsonb
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -26139,7 +26285,7 @@ CREATE FUNCTION public.conduct_supervision_learning(_limit integer DEFAULT 25) R
     AS $$
 DECLARE res jsonb;
 BEGIN
-  IF NOT public.can_view_conduct_intelligence() THEN
+  IF NOT public.conduct_loop_view_allowed() THEN
     RAISE EXCEPTION 'Not authorised to view conduct supervision data';
   END IF;
 
@@ -26191,7 +26337,7 @@ CREATE FUNCTION public.conduct_supervision_log_view(_scope jsonb DEFAULT '{}'::j
     SET search_path TO 'public'
     AS $$
 BEGIN
-  IF NOT public.can_view_conduct_intelligence() THEN
+  IF NOT public.conduct_loop_view_allowed() THEN
     RAISE EXCEPTION 'Not authorised';
   END IF;
   PERFORM public.log_self_audit('SUPERVISION_LOOP_DASHBOARD_VIEWED','conduct_supervision_loop',
@@ -26207,7 +26353,7 @@ DECLARE
   ents uuid[];
   out_rows jsonb;
 BEGIN
-  IF NOT public.can_view_conduct_intelligence() THEN
+  IF NOT public.conduct_loop_view_allowed() THEN
     RAISE EXCEPTION 'Not authorised to view conduct supervision data';
   END IF;
 
@@ -26301,7 +26447,7 @@ DECLARE
   v jsonb;
   ents uuid[];
 BEGIN
-  IF NOT public.can_view_conduct_intelligence() THEN
+  IF NOT public.conduct_loop_view_allowed() THEN
     RAISE EXCEPTION 'Not authorised to view conduct supervision data';
   END IF;
 
@@ -26394,7 +26540,7 @@ CREATE FUNCTION public.conduct_supervision_timeline(_entity_id uuid, _from date 
     AS $$
 DECLARE res jsonb;
 BEGIN
-  IF NOT public.can_view_conduct_intelligence() THEN
+  IF NOT public.conduct_loop_view_allowed() THEN
     RAISE EXCEPTION 'Not authorised to view conduct supervision data';
   END IF;
 
@@ -26442,7 +26588,7 @@ CREATE FUNCTION public.conduct_supervision_unresolved_risks(_entity_id uuid DEFA
     AS $$
 DECLARE ents uuid[]; res jsonb;
 BEGIN
-  IF NOT public.can_view_conduct_intelligence() THEN
+  IF NOT public.conduct_loop_view_allowed() THEN
     RAISE EXCEPTION 'Not authorised to view conduct supervision data';
   END IF;
 
@@ -27723,6 +27869,27 @@ BEGIN
   );
 END;
 $$;
+
+CREATE FUNCTION public.correspondence_routing_rule_officer_guard() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  IF NEW.assign_officer_id IS NULL THEN
+    NEW.assign_officer := NULL;
+  ELSIF TG_OP = 'INSERT' OR NEW.assign_officer_id IS DISTINCT FROM OLD.assign_officer_id THEN
+    IF public.correspondence_rule_officer(NEW.assign_officer_id) IS NULL THEN
+      RAISE EXCEPTION 'The selected officer is not an active staff account.' USING ERRCODE = '22023';
+    END IF;
+    SELECT COALESCE(full_name, email) INTO NEW.assign_officer FROM public.profiles WHERE id = NEW.assign_officer_id;
+  END IF;
+  RETURN NEW;
+END $$;
+
+CREATE FUNCTION public.correspondence_rule_officer(_officer uuid) RETURNS uuid
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$ SELECT p.id FROM public.profiles p WHERE p.id = _officer AND p.status = 'active' AND public.is_internal_staff(p.id) $$;
 
 CREATE FUNCTION public.correspondence_set_pending_response(_thread_id uuid, _due_at timestamp with time zone DEFAULT NULL::timestamp with time zone, _note text DEFAULT NULL::text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
@@ -29014,12 +29181,12 @@ BEGIN
   INSERT INTO public.correspondence_threads (
     subject, summary, sender_name, sender_org, sender_email, channel, category,
     priority, licensee_id, tags, sla_days, due_at, retention_expires_at,
-    assigned_unit, assigned_officer, status, created_by
+    assigned_unit, assigned_officer, assigned_officer_id, status, created_by
   ) VALUES (
     _subject, _summary, _sender_name, _sender_org, _sender_email, _channel, _category,
     v_priority, v_licensee, COALESCE(_tags, '{}'), v_sla, now() + (v_sla || ' days')::interval,
     now() + interval '7 years',
-    v_rule.assign_unit, v_rule.assign_officer,
+    v_rule.assign_unit, CASE WHEN public.correspondence_rule_officer(v_rule.assign_officer_id) IS NOT NULL THEN v_rule.assign_officer END, public.correspondence_rule_officer(v_rule.assign_officer_id),
     CASE WHEN v_rule.id IS NOT NULL THEN 'assigned' ELSE 'received' END,
     v_user
   ) RETURNING id INTO v_id;
@@ -29042,180 +29209,3 @@ BEGIN
 
   RETURN v_id;
 END; $$;
-
-CREATE FUNCTION public.create_correspondence_thread(_subject text, _summary text, _sender_name text, _sender_org text DEFAULT NULL::text, _sender_email text DEFAULT NULL::text, _channel text DEFAULT 'email'::text, _category text DEFAULT 'General'::text, _priority text DEFAULT NULL::text, _licensee_id uuid DEFAULT NULL::uuid, _tags text[] DEFAULT '{}'::text[], _body text DEFAULT NULL::text, _thread_type text DEFAULT 'general_correspondence'::text, _source_type text DEFAULT NULL::text, _source_id uuid DEFAULT NULL::uuid, _source_reference text DEFAULT NULL::text, _is_entity_facing boolean DEFAULT true, _participants jsonb DEFAULT '[]'::jsonb, _captured_inbound boolean DEFAULT false) RETURNS uuid
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE
-  v_user uuid := auth.uid();
-  v_staff boolean;
-  v_licensee uuid := _licensee_id;
-  v_rule public.correspondence_routing_rules%ROWTYPE;
-  v_priority text := COALESCE(_priority, 'normal');
-  v_sla integer := 5;
-  v_id uuid;
-  v_actor text;
-  v_entity_facing boolean := COALESCE(_is_entity_facing, true);
-  v_module text;
-  v_p jsonb;
-  v_route jsonb;
-  v_capture boolean := false;
-  v_source_type text := _source_type;
-  v_source_id uuid := _source_id;
-  v_source_reference text := _source_reference;
-  v_application public.applications%ROWTYPE;
-BEGIN
-  IF v_user IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF;
-  v_staff := public.is_internal_staff(v_user);
-  IF NOT v_staff THEN
-    v_licensee := public.user_licensee_id(v_user);
-    IF v_licensee IS NULL THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF;
-  END IF;
-  IF _thread_type = 'internal_discussion' THEN v_entity_facing := false; END IF;
-
-  IF lower(COALESCE(v_source_type, '')) = 'fp_assessment' THEN IF v_source_id IS NULL OR NOT public.can_read_fp_assessment(v_user,v_source_id) THEN RAISE EXCEPTION 'case_not_accessible' USING ERRCODE='42501'; END IF; SELECT licensee_id INTO v_licensee FROM public.fp_assessments WHERE id=v_source_id; IF v_licensee IS NULL THEN RAISE EXCEPTION 'Assessment is not linked to an institution' USING ERRCODE='22023'; END IF; END IF; IF lower(COALESCE(v_source_type, '')) IN ('application', 'applications', 'registration') THEN
-    IF v_source_id IS NULL AND NULLIF(btrim(v_source_reference), '') IS NOT NULL THEN
-      IF NOT v_staff THEN RAISE EXCEPTION 'case_not_accessible' USING ERRCODE = '42501'; END IF;
-      SELECT a.* INTO v_application
-        FROM public.applications a
-       WHERE upper(a.application_number) = upper(btrim(v_source_reference));
-      IF NOT FOUND THEN RAISE EXCEPTION 'application_not_found' USING ERRCODE = 'P0002'; END IF;
-      v_source_id := v_application.id;
-    ELSIF v_source_id IS NOT NULL THEN
-      SELECT a.* INTO v_application FROM public.applications a WHERE a.id = v_source_id;
-      IF NOT FOUND THEN RAISE EXCEPTION 'application_not_found' USING ERRCODE = 'P0002'; END IF;
-    END IF;
-
-    IF v_application.id IS NOT NULL THEN
-      v_source_type := 'application';
-      v_source_id := v_application.id;
-      v_source_reference := v_application.application_number;
-      v_licensee := v_application.entity_id;
-    END IF;
-  END IF;
-
-  IF _thread_type NOT IN ('general_correspondence', 'internal_discussion')
-     AND v_source_id IS NULL AND v_source_reference IS NULL THEN
-    RAISE EXCEPTION 'linked_case_required';
-  END IF;
-  IF v_source_id IS NOT NULL AND NOT public.correspondence_case_readable(v_source_type, v_source_id, v_user) THEN
-    RAISE EXCEPTION 'case_not_accessible' USING ERRCODE = '42501';
-  END IF;
-  v_actor := public.correspondence_actor_label(v_user);
-  -- staff explicitly capturing correspondence received from an external sender
-  v_capture := v_staff AND v_entity_facing AND COALESCE(_captured_inbound, false);
-  v_module := public.correspondence_module_for(v_source_type, _category, _thread_type);
-
-  -- Routing decision (single source of truth: public.correspondence_route_decide)
-  v_route := public.correspondence_route_decide(_category, _channel, _subject, v_priority);
-  IF COALESCE((v_route->>'matched')::boolean, false) THEN
-    SELECT * INTO v_rule FROM public.correspondence_routing_rules
-     WHERE id = (v_route->>'rule_id')::uuid;
-    v_sla := COALESCE((v_route->>'sla_days')::int, v_sla);
-    IF _priority IS NULL THEN v_priority := COALESCE(v_route->>'priority', v_priority); END IF;
-  END IF;
-
-  INSERT INTO public.correspondence_threads (
-    subject, summary, sender_name, sender_org, sender_email, channel, category,
-    priority, licensee_id, tags, sla_days, sla_hours, due_at, retention_expires_at,
-    assigned_unit, assigned_officer, status, created_by,
-    thread_type, thread_state, source_type, source_id, source_reference,
-    is_entity_facing, last_message_at, module
-  ) VALUES (
-    _subject, _summary, _sender_name, _sender_org, _sender_email, _channel, _category,
-    v_priority, v_licensee, COALESCE(_tags, '{}'), v_sla, v_sla * 24,
-    now() + (v_sla || ' days')::interval, now() + interval '7 years',
-    v_rule.assign_unit, v_rule.assign_officer,
-    CASE WHEN v_rule.id IS NOT NULL THEN 'assigned' ELSE 'received' END,
-    v_user,
-    COALESCE(_thread_type, 'general_correspondence'), 'open',
-    v_source_type, v_source_id, v_source_reference, v_entity_facing, now(), v_module
-  ) RETURNING id INTO v_id;
-
-  INSERT INTO public.correspondence_events (thread_id, actor_id, actor_name, actor_role, action, detail, visible_to_licensee)
-  VALUES (v_id, v_user, v_actor, CASE WHEN v_staff THEN 'Staff' ELSE 'Licensee' END,
-          'THREAD_CREATED',
-          'Type: ' || COALESCE(_thread_type, 'general_correspondence') || ' · Module: ' || v_module || ' · Channel: ' || _channel,
-          v_entity_facing);
-
-  IF v_rule.id IS NOT NULL THEN
-    INSERT INTO public.correspondence_events (thread_id, actor_id, actor_name, actor_role, action, detail, visible_to_licensee)
-    VALUES (v_id, v_user, 'Routing Engine', 'System', 'THREAD_STATUS_CHANGED',
-            'Routed to ' || v_rule.assign_unit || COALESCE(' -> ' || v_rule.assign_officer, '') || ' (rule: ' || v_rule.name || ')', false);
-  END IF;
-
-  INSERT INTO public.correspondence_thread_participants (thread_id, user_id, party_type, display_name, party_role, last_read_at, is_internal)
-  VALUES (v_id, v_user, CASE WHEN v_staff THEN 'officer' ELSE 'entity' END, v_actor,
-          CASE WHEN v_staff THEN 'Officer' ELSE 'Entity' END, now(), v_staff)
-  ON CONFLICT (thread_id, user_id) DO NOTHING;
-
-  IF _participants IS NOT NULL THEN
-    FOR v_p IN SELECT * FROM jsonb_array_elements(_participants) LOOP
-      INSERT INTO public.correspondence_thread_participants (thread_id, user_id, party_type, display_name, party_role, is_internal)
-      VALUES (v_id,
-              NULLIF(v_p->>'user_id', '')::uuid,
-              COALESCE(v_p->>'party_type', 'officer'),
-              COALESCE(v_p->>'display_name', 'Participant'),
-              v_p->>'party_role',
-              COALESCE((v_p->>'is_internal')::boolean,
-                       CASE WHEN NULLIF(v_p->>'user_id','') IS NOT NULL
-                            THEN public.is_internal_staff((v_p->>'user_id')::uuid) ELSE false END))
-      ON CONFLICT (thread_id, user_id) DO NOTHING;
-    END LOOP;
-  END IF;
-
-  IF _body IS NOT NULL AND length(TRIM(_body)) > 0 THEN
-    INSERT INTO public.correspondence_messages (
-      thread_id, direction, channel, subject, body, author_id, author_name, author_role,
-      message_kind, delivery_status, is_internal_note
-    ) VALUES (
-      v_id, CASE WHEN v_staff AND NOT v_capture THEN 'outbound' ELSE 'inbound' END, _channel, _subject, _body, v_user,
-      COALESCE(_sender_name, v_actor),
-      CASE WHEN v_capture THEN 'External sender' WHEN v_staff THEN 'Staff' ELSE 'Licensee' END,
-      CASE WHEN NOT v_entity_facing THEN 'internal'
-           WHEN v_staff AND NOT v_capture THEN 'external_outbound' ELSE 'external_inbound' END,
-      CASE WHEN v_capture THEN 'received' ELSE 'sent' END,
-      NOT v_entity_facing
-    );
-  END IF;
-
-  RETURN v_id;
-END;
-$$;
-
-CREATE FUNCTION public.create_document_version(_group_id uuid, _file_upload_id uuid, _change_note text DEFAULT NULL::text, _action text DEFAULT 'new_version'::text) RETURNS TABLE(version_id uuid, version integer)
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-DECLARE
-  _caller uuid := auth.uid();
-  _owner uuid;
-  _next int;
-  _new_id uuid;
-BEGIN
-  IF _caller IS NULL THEN
-    RAISE EXCEPTION 'not_authenticated';
-  END IF;
-  SELECT owner_id INTO _owner FROM public.document_groups WHERE id = _group_id FOR UPDATE;
-  IF _owner IS NULL THEN RAISE EXCEPTION 'group_not_found'; END IF;
-  IF _owner <> _caller AND NOT public.is_doc_staff(_caller) THEN RAISE EXCEPTION 'forbidden'; END IF;
-
-  SELECT COALESCE(MAX(v.version), 0) + 1 INTO _next
-    FROM public.document_versions v WHERE v.group_id = _group_id;
-
-  INSERT INTO public.document_versions (group_id, version, file_upload_id, uploaded_by, change_note)
-  VALUES (_group_id, _next, _file_upload_id, _caller, _change_note)
-  RETURNING id INTO _new_id;
-
-  UPDATE public.document_groups
-     SET current_version_id = _new_id, updated_at = now()
-   WHERE id = _group_id;
-
-  INSERT INTO public.document_action_logs (group_id, version_id, actor_id, action, details)
-  VALUES (_group_id, _new_id, _caller, _action,
-          jsonb_build_object('version', _next, 'file_upload_id', _file_upload_id));
-
-  RETURN QUERY SELECT _new_id, _next;
-END;
-$$;

@@ -1,0 +1,4 @@
+The production structure files in install/ already contain every migration from 0418 onwards,
+because they were dumped from a database that has them all applied. Nothing is replayed here.
+The migration files themselves remain in drizzle/migrations as the record of how the structure
+came about, and remain the way an older database is brought forward.
