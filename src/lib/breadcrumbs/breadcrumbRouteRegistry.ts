@@ -315,6 +315,7 @@ export const breadcrumbRouteRegistry: BreadcrumbRule[] = [
 
   { pattern: '/admin/approved-licensees', label: 'Approved licensees', parent: '/admin/licensees' },
   { pattern: '/admin/web-users', label: 'Web users', parent: '/admin' },
+  { pattern: '/licensing/applications/:id', label: 'Application', parent: '/applications' },
   { pattern: '/admin/user-access-requests', label: 'User access requests', parent: '/admin' },
   { pattern: '/admin/return-config', label: 'Return configuration', parent: '/admin/config/returns-prudential' },
   { pattern: '/admin/returns/config', label: 'Return configuration', parent: '/admin/config/returns-prudential' },
