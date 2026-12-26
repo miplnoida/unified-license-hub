@@ -10,6 +10,11 @@
 ## The correction
 1. **Explicit choice.** When an administrator edits a person's existing Licensing & Authorisation responsibility under Apex, Real Estate can be ticked and saved there. The regulator is the one named on that responsibility.
 2. **No guessing.** The app stops working out Real Estate's regulator from a person's other sectors. It uses only the person's own recorded regulator or an existing Real Estate entry. Otherwise it refuses and explains where to add the sector.
+3. **Checked on the server.** The server makes the same checks on every save, so a direct request cannot get around the screen:
+   - Only an authorised administrator can save, only for a regulator they manage, and never for themselves unless they are a Super Administrator.
+   - A sector with no regulator can be placed under an explicitly chosen regulator only for Licensing & Authorisation. That regulator must be active.
+   - A sector owned by one regulator cannot be added under another, unless a recorded regulator duty already covers it.
+   - A saved Real Estate entry cannot later be moved to another regulator or area of work to get around these checks.
 
 Nothing else changes: the sector list, applications, licences, workflows, fees, forms, roles and approval rules stay as they are. This change edits no existing records, and no real employee is given anything.
 
@@ -25,10 +30,12 @@ Example officers matching Anisha's and Aarti's planned responsibilities and role
 | An officer with no responsibility for Real Estate | Refused |
 | A Real Estate application with no recorded regulator | Super Administrator only |
 | Real Estate access opening other areas, such as complaints, returns or finance | Refused |
+| Direct requests: an officer without administrator rights, an administrator of another regulator, or an administrator adding their own entry | Refused; nothing saved |
+| Direct requests: Real Estate under Apex for another area of work, under an inactive regulator, or another regulator's sector under Apex | Refused; nothing saved |
 | Real Estate's regulator after every step | Still empty |
 | Administrator steps for both people, on screen from start to finish | Every entry saves as approved |
 
-Then I run only the tests that touch responsibilities, licensing stages, approval independence and regulator boundaries, plus the build and code checks.
+Then I run only the tests that touch responsibilities, licensing stages, approval independence and regulator boundaries, plus the build and code checks. All existing release gates stay in force, including the AML/CFT freeze.
 
 ## Aarti's Saint Lucia entry
 Your answer is recorded: ten active sectors, listed separately. The edit screen lets an administrator tick them together, so I will trial that shorter route and include it in the steps if it works.
@@ -40,4 +47,4 @@ Your answer is recorded: ten active sectors, listed separately. The edit screen 
 
 Still pending and not acceptance blockers: the AI Investment fee, Fit & Proper for Education & Training and AI Investment, and the Finance check on APP-2026-002033.
 
-I will not accept, merge, publish or deploy anything.
+Once you approve, I go through to the final verdict without another planning round. I will not accept, merge, publish or deploy anything.
