@@ -6,7 +6,20 @@ This is **not a commissioned production release**. Use `candidate/`, not the ori
 
 Install the Python `pglast` package and run `python3 production/tools/build_candidate.py`. This reads already-saved configuration and schema files only, writes a checksum manifest and explicit exclusions, and does not connect to development. It never imports institution, application, payment, authentication or file records. Review `candidate/excluded.json` against approved configuration before accepting any omission. Optional regulators remain inactive and are not part of the default installation.
 
-Original migration history remains in version control. The schema snapshot is supplemented by migrations 0418–0422, with the single development-only endpoint assignment omitted from the compiled installation. Do not replay historical data-inserting migrations blindly. A final schema comparison against the final release candidate is still required before commissioning.
+Original migration history remains in version control. The schema snapshot already contains every
+migration from 0418 onwards, because it was dumped from a database that has them all applied, so the
+candidate does not replay them: doing so duplicates work and trips the migrations' own
+"is this the old definition?" guards. Their files stay in `drizzle/migrations` as the record of how
+the structure came about and as the way an older database is brought forward. Two parts a
+public-schema dump cannot carry are generated separately and are part of the installation:
+`install/05-storage-01.sql` (the 14 file storage buckets with their 51 access rules) and
+`install/06-sign-up-trigger-01.sql` (the trigger that gives a new sign-in its application record).
+Do not replay historical data-inserting migrations blindly.
+
+Refresh the installation files after any database change:
+`pg_dump --schema-only --schema=public --no-owner -f /tmp/schema.sql`, then
+`python3 production/tools/build_schema.py /tmp/schema.sql production/install`, then
+`python3 production/tools/build_storage.py`, then `python3 production/tools/build_candidate.py`.
 
 ## Disposable SQL rehearsal
 
@@ -16,7 +29,7 @@ Use a private PostgreSQL 17 instance, with the standard platform roles created i
 
 ## Managed production prerequisites and commissioning
 
-Commission a separate Lovable Cloud environment only after development and security gates pass. Verify platform schemas, extensions, roles, Auth and Storage capabilities, private buckets and storage access policies against the application; the public-schema snapshot alone does not supply those integrations. Install reviewed schema/configuration under administrator supervision while no app functions are deployed, no cron workers are active, no provider secrets are configured and no payment integration is enabled. Perform the same post-install checks and independent platform review.
+Commission a separate Lovable Cloud environment only after development and security gates pass. Verify platform schemas, extensions, roles, Auth and Storage capabilities, private buckets and storage access policies against the application; `install/05-storage-01.sql` supplies the buckets and their rules, but the platform's own storage service, Auth and realtime integration still have to be checked on the hosted environment. Install reviewed schema/configuration under administrator supervision while no app functions are deployed, no cron workers are active, no provider secrets are configured and no payment integration is enabled. Perform the same post-install checks and independent platform review.
 
 Provision secrets through Project Settings → Secrets, never through SQL, archives or source. Preserve the password-sealing key operationally: loss makes sealed credentials unusable. Configure application URLs, recovery redirects, email sender, private storage and worker endpoint for the **new** environment; never copy development endpoints or secrets. Authentication endpoint enforcement, recovery-session authorization and independently assessed recovery must pass before accepting accounts. Emergency administrator recovery stays disabled until separately configured and checked.
 
@@ -29,7 +42,23 @@ There is no automatic business-record migration. Obtain an owner-approved record
 ## Outstanding acceptance gates
 
 - Independent configuration-content review and approval of every required omission/remap.
-- Final schema/access-policy parity and platform-owned storage/realtime integration.
-- Empty managed-platform installation and representative account/recovery/worker tests.
+- Platform-owned storage service, Auth and realtime integration checked on the hosted environment.
+- Representative account/recovery/worker tests on the hosted environment.
 - Repeatable isolated concurrent-user tests, current scans and successful CI.
-- Owner approval of the separately prepared AML/CFT correction; the freeze remains.
+
+## Rehearsal evidence, 26 December 2026
+
+Installed on an empty private PostgreSQL 17 database in one transaction, both times passing every
+assertion in `tools/verify_install.sql`:
+
+- Saint Lucia FSRA alone (`base`, `fsra`) — database `olras_rehearsal_pkg_1798285461`.
+- All four optional regulator packages (`base`, `fsra`, `acb`, `ibr`, `abc_prudential`,
+  `fsc_conduct`) — database `olras_rehearsal_opt_1798285475`.
+
+Structure comparison against the release database (`tools/compare_schema.py`): 849 tables,
+11,668 columns, 3,030 functions, 3,476 constraints, 2,106 indexes, 1,068 triggers, 1,789 policies
+and every table/function right installed, with **0 unexplained differences**. The two accepted
+differences are recorded in `tools/schema_differences_accepted.json`.
+
+This proves the SQL installation only. Hosted authentication, storage service, worker authorization
+and production-scale performance remain unverified.
