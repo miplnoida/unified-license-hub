@@ -158,7 +158,9 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
     let how: string;
     if (mandated.size && owners.size) {
       const both = [...mandated].filter((id) => owners.has(id));
-      ids = both.length ? both : [...mandated];
+      // A mandate over a whole regulator covers its own sectors only; another regulator's sector needs a mandate naming it.
+      const named = rows.filter((m: any) => m.sector_id).map((m: any) => m.regulator_id as string);
+      ids = both.length ? both : named.length ? [...new Set(named)] : [...owners];
       how = 'Derived from the selected coverage and the active regulator mandate for this area of work.';
     } else if (mandated.size) {
       ids = [...mandated];

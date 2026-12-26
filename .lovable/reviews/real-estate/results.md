@@ -9,6 +9,10 @@ Change 0407 plus the edit form. No sector, application, licence, workflow, fee, 
 - Live app, read-only: no existing entry breaks the new rule; 331 app changes are an unchanged prefix of the draft's 408.
 - Undo rehearsed (rollback.sql).
 
+- Independent review: no bypass, no change to application or licence access, undo text identical to the previous rules. One issue found and fixed: the "Specific work" form chose Saint Lucia for other regulators' sectors because of its whole-regulator duties, which the server now refuses; the form now uses the sector's own regulator. 2 more screen tests, 4 on-screen checks, administrator steps repeated on the final version.
+- Known, harmless: the several-areas routine's trial mode (not used by any screen) does not run the placement check; the real save does.
+- After that fix only the related app tests were repeated (57; one failure, already in the list below).
+
 ## 17 recorded failures
 - src/test/amlAssessmentReview.test.tsx > AML-07 review, decision and publication surface > UI-REV-09: raises a structured challenge through the governed operation
 - src/test/amlSupervisoryActivityContract.test.tsx > OSUI-13 — one object, many views > OSUI-13 has no offsite-specific workspace, page, route or panel

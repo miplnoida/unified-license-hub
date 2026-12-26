@@ -29,8 +29,8 @@
 - [ ] Before acceptance: check for further submitted applications without a workflow in these two sectors; only the four are attached.
 - [ ] Administrator (HOLD): Aarti's entry for AI Investment at International Bank Regulators, with her other planned entries.
 - [ ] Administrator: remaining Saint Lucia/Apex responsibilities and approved real-account grants, then read-only verification and independent stage journey.
-- [ ] SAFE TO ACCEPT withheld until workflow eligibility, operational coverage and final staff impact are verified. Three open appeals need existing separate decision authority.
-- [x] (0407) Owner request 26 Dec: Real Estate explicitly authorised under Apex for licensing only, sector master still without a regulator; checked on the server for every save routine. 81 server checks, 4 screen tests, administrator steps and both stages trialled on screen; undo rehearsed.
+- [x] Final verdict 26 Dec: SAFE TO ACCEPT (enhancement). Waits on the owner to accept; then the administrator steps in .lovable/reviews/real-estate/administrator-steps.md. Publishing still waits on the AML/CFT portfolio report decision. Three open appeals stay with Super Administrators.
+- [x] (0407) Owner request 26 Dec: Real Estate explicitly authorised under Apex for licensing only, sector master still without a regulator; checked on the server for every save routine. 81 server checks, 4 screen tests, administrator steps and both stages trialled on screen; undo rehearsed; independent review closed (one form issue fixed).
 - [x] Owner chose ten active Saint Lucia sectors for Aarti (26 Dec), recorded as separate sectors.
 - [x] Checked 26 Dec: no further submitted application without a workflow in the two new sectors; the four are attached on acceptance.
 - Never accept, merge into the app, publish, deploy, send emails, repeat completed duties or alter ownership/fees/forms/standard roles/AML settings automatically.

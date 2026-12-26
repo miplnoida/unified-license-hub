@@ -7,10 +7,11 @@ const APEX = { id: 'apex', name: 'Apex' };
 const SAINT_LUCIA = { id: 'sl', name: 'Saint Lucia' };
 const context = vi.fn();
 let active = [APEX, SAINT_LUCIA];
+let mandates: Record<string, unknown>[] = [];
 vi.mock('@/hooks/useOperatingStructure', () => ({
   sectorRegulatorContext: (...a: unknown[]) => context(...a),
   useActiveRegulators: () => ({ data: active }),
-  useRegulatorMandates: () => ({ data: { mandates: [] } }),
+  useRegulatorMandates: () => ({ data: { mandates } }),
   useSubSectors: () => ({ data: [] }),
   useSupervisedEntities: () => ({ data: [] }),
   useSectors: () => ({ data: [
@@ -42,5 +43,18 @@ describe('a sector with no regulator of its own', () => {
     const { result } = resolve(['education', 'real-estate']);
     await waitFor(() => expect(result.current.reason).toBe('works for more than one'));
     expect(result.current.resolved).toBeNull();
+  });
+});
+
+describe('a whole-regulator mandate', () => {
+  const whole = { regulator_id: 'sl', regulatory_function_id: 'licensing', sector_id: null, status: 'active' };
+  it('never takes another regulator’s sector', () => {
+    mandates = [whole];
+    expect(resolve(['education']).result.current.resolved).toEqual(APEX);
+    expect(resolve(['credit-unions']).result.current.resolved).toEqual(SAINT_LUCIA);
+  });
+  it('that names the sector is still honoured', () => {
+    mandates = [{ ...whole, sector_id: 'education' }];
+    expect(resolve(['education']).result.current.resolved).toEqual(SAINT_LUCIA);
   });
 });
