@@ -1,0 +1,468 @@
+[
+ {
+  "id": "T14-01-A",
+  "title": "Finding from examination workpaper",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
+   "Check Provenance tab shows the examination and workpaper."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Source, entity, severity kept."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T14-01-B",
+  "title": "Finding from examination workpaper – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T14-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
+   "Click Raise finding with Finding empty.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the finding raised in T13-04 (Findings tab, Open finding workspace) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Raise finding stays disabled.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-01-C",
+  "title": "Finding from examination workpaper – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T14-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T14-01-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-02-A",
+  "title": "Independent officer issues finding",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T14-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
+   "As raiser see note 'You raised this finding, so you cannot issue or close it.'; as inspection_supervisor@mishainfotech.com issue it; institution sees it."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Issued by second officer; institution sees it."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T14-02-B",
+  "title": "Independent officer issues finding – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T14-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
+   "As raiser look for Issue.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the finding raised in T13-04 (Findings tab, Open finding workspace) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Not offered.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-02-C",
+  "title": "Independent officer issues finding – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T14-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T14-02-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-03-A",
+  "title": "Remediation response and resubmission",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T14-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions.",
+   "Submit action plan with PDF; officer rejects; resubmit."
+  ],
+  "values": [],
+  "files": [
+   "one PDF to accept"
+  ],
+  "expect": [
+   "Both entries kept."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T14-03-B",
+  "title": "Remediation response and resubmission – refusals",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "prudential_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T14-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions.",
+   "Officer-recorded response with Received date 2026-12-29 (future).",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open My Work > Supervisory Actions and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-03-C",
+  "title": "Remediation response and resubmission – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T14-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open the record from T14-03-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-04-A",
+  "title": "Independent verification and closure",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "regulatory_analyst@mishainfotech.com"
+  ],
+  "before": [
+   "T14-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
+   "An officer who did not raise or progress the action validates and closes it, then closes the finding."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Closed by independent officer."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T14-04-B",
+  "title": "Independent verification and closure – refusals",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "regulatory_analyst@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T14-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
+   "Close before validation.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the finding raised in T13-04 (Findings tab, Open finding workspace) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "'Cannot close finding' with reasons.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-04-C",
+  "title": "Independent verification and closure – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T14-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T14-04-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-05-A",
+  "title": "SLA and escalation",
+  "run": "HOLD",
+  "hold_reason": "Needs a corrective action past its target date; none exists in QA-B1 and the clock cannot be moved during the test days.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T14-05-B",
+  "title": "SLA and escalation",
+  "run": "HOLD",
+  "hold_reason": "Needs a corrective action past its target date; none exists in QA-B1 and the clock cannot be moved during the test days.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T14-05-C",
+  "title": "SLA and escalation",
+  "run": "HOLD",
+  "hold_reason": "Needs a corrective action past its target date; none exists in QA-B1 and the clock cannot be moved during the test days.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T14-06-A",
+  "title": "Reopen and refer to enforcement",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "enforcement_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T14-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
+   "Reopen closed finding; on new action validate Ineffective; Refer to enforcement with rationale of at least 20 characters."
+  ],
+  "values": [
+   [
+    "Referral rationale (minimum 20 characters)",
+    "Repeated failure to reconcile loan files within the agreed period."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Earlier closure kept; enforcement case linked."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T14-06-B",
+  "title": "Reopen and refer to enforcement – refusals",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "enforcement_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T14-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
+   "Refer with rationale 'late'.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the finding raised in T13-04 (Findings tab, Open finding workspace) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refer button stays disabled.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-06-C",
+  "title": "Reopen and refer to enforcement – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "enforcement_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T14-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T14-06-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ }
+]

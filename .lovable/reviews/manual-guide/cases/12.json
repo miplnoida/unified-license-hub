@@ -1,0 +1,308 @@
+[
+ {
+  "id": "T12-01-A",
+  "title": "Risk-based annual plan",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T12-01-B",
+  "title": "Risk-based annual plan",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T12-01-C",
+  "title": "Risk-based annual plan",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T12-02-A",
+  "title": "Off-site review of Soufriere",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Onsite Examinations (/prudential/examinations).",
+   "Create an off-site review for Soufriere Credit Services Ltd (ad hoc), prepare scope; second officer approves.",
+   "Send an information request; qa-m04-primary@qa.olras.invalid answers under My Work > Examination Requests with a PDF; accept it.",
+   "Add a workpaper, reviewer signs off; raise a finding; prepare, approve and issue report; close."
+  ],
+  "values": [
+   [
+    "Title",
+    "QA-B1 2026 off-site review of Soufriere credit quality 01"
+   ]
+  ],
+  "files": [
+   "one PDF to accept"
+  ],
+  "expect": [
+   "Review closed with finding and corrective action linked."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T12-02-B",
+  "title": "Off-site review of Soufriere – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T12-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Onsite Examinations (/prudential/examinations).",
+   "Approve your own scope.",
+   "Close before the final report is issued.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Onsite Examinations (/prudential/examinations) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T12-02-C",
+  "title": "Off-site review of Soufriere – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T12-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T12-02-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T12-03-A",
+  "title": "Thematic review across QA-B1 institutions",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Market Conduct > Thematic Reviews (/supervision/thematic-reviews).",
+   "Create a review with both QA-B1 institutions, add findings, report; second officer approves and closure is approved."
+  ],
+  "values": [
+   [
+    "Title",
+    "QA-B1 Thematic review of loan affordability 01"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Review closed; findings and actions linked."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T12-03-B",
+  "title": "Thematic review across QA-B1 institutions – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T12-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Market Conduct > Thematic Reviews (/supervision/thematic-reviews).",
+   "Save with empty title.",
+   "Approve your own report.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Market Conduct > Thematic Reviews (/supervision/thematic-reviews) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T12-03-C",
+  "title": "Thematic review across QA-B1 institutions – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T12-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T12-03-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T12-04-A",
+  "title": "Plan changes",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T12-04-B",
+  "title": "Plan changes",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T12-04-C",
+  "title": "Plan changes",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T12-05-A",
+  "title": "Calendar and follow-up",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T12-05-B",
+  "title": "Calendar and follow-up",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T12-05-C",
+  "title": "Calendar and follow-up",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ }
+]

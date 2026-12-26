@@ -1,0 +1,544 @@
+[
+ {
+  "id": "T05-01-A",
+  "title": "Start a Fit & Proper case for a QA-B1 key person",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Click Add Individual, fill values, click Register.",
+   "Open Initiation Paths (/fpa/initiation), choose the individual, link Soufriere Credit Services Ltd and role Director, click the initiate button (name to confirm)."
+  ],
+  "values": [
+   [
+    "Full Name *",
+    "Marcus Joseph St. Rose"
+   ],
+   [
+    "National ID",
+    "LC-784512"
+   ],
+   [
+    "Nationality",
+    "Saint Lucian"
+   ],
+   [
+    "Date of Birth",
+    "1978-04-12"
+   ],
+   [
+    "Email",
+    "marcus.strose@qa.olras.invalid"
+   ],
+   [
+    "Address",
+    "12 Bridge Street, Castries, Saint Lucia"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Individual registered; case linked to Soufriere and the Director role; visible on the institution page."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T05-01-B",
+  "title": "Start a Fit & Proper case for a QA-B1 key person – refusals",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T05-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Individual Register (/fpa/individuals).",
+   "Click Add Individual and leave Full Name empty.",
+   "On Initiation Paths try to initiate with no individual chosen.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Individual Register (/fpa/individuals) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Register refused / disabled; initiate button disabled until an individual is chosen.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-01-C",
+  "title": "Start a Fit & Proper case for a QA-B1 key person – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T05-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T05-01-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-02-A",
+  "title": "Declaration by secure link",
+  "run": "HOLD",
+  "hold_reason": "Needs the declaration link emailed to the individual; real email delivery to an outside person is not available in testing.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T05-02-B",
+  "title": "Declaration by secure link",
+  "run": "HOLD",
+  "hold_reason": "Needs the declaration link emailed to the individual; real email delivery to an outside person is not available in testing.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T05-02-C",
+  "title": "Declaration by secure link",
+  "run": "HOLD",
+  "hold_reason": "Needs the declaration link emailed to the individual; real email delivery to an outside person is not available in testing.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T05-03-A",
+  "title": "Screening and adverse findings with evidence",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T05-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Screening Hub (/fpa/screening).",
+   "Run screening for Marcus Joseph St. Rose.",
+   "In Findings Console clear one hit with a reason and attach a PDF; confirm one as adverse with a court record PDF."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Name match only; date of birth and ID differ (LC-784512)."
+   ]
+  ],
+  "files": [
+   "two PDFs to accept from the sample ZIP"
+  ],
+  "expect": [
+   "Findings recorded with reasons and attachments."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T05-03-B",
+  "title": "Screening and adverse findings with evidence – refusals",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T05-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Screening Hub (/fpa/screening).",
+   "Clear a hit with no reason.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Screening Hub (/fpa/screening) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused with a message.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-03-C",
+  "title": "Screening and adverse findings with evidence – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T05-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T05-03-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-04-A",
+  "title": "Committee vote, recusal, determination and override",
+  "run": "RUN",
+  "login": [
+   "fit_proper_supervisor@mishainfotech.com",
+   "committee_member@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T05-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Committee Voting (/fpa/committee).",
+   "Click New Committee, fill values, click Create Committee; assign the case.",
+   "Sign out. Open the app's own sign-in page and sign in as committee_member@mishainfotech.com with the shared testing password you were given separately. Vote 'Approve with conditions' with rationale.",
+   "Sign out. Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately. Open Determinations, click New Determination, fill Outcome and Rationale *, click Record Determination."
+  ],
+  "values": [
+   [
+    "Name *",
+    "QA-B1 Fit & Proper Panel 01"
+   ],
+   [
+    "Regulator *",
+    "QA-B1 Regulator"
+   ],
+   [
+    "Quorum *",
+    "1"
+   ],
+   [
+    "Approval Threshold % *",
+    "60"
+   ],
+   [
+    "Rationale *",
+    "Experienced director; one historic finding disclosed and explained."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Votes, tally and determination with rationale shown on the case."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T05-04-B",
+  "title": "Committee vote, recusal, determination and override – refusals",
+  "run": "RUN",
+  "login": [
+   "fit_proper_supervisor@mishainfotech.com",
+   "committee_member@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T05-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Committee Voting (/fpa/committee).",
+   "Try New Determination with Rationale 'ok' (under 10 characters).",
+   "Try a determination on a case still in screening.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Committee Voting (/fpa/committee) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Record Determination disabled / refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-04-C",
+  "title": "Committee vote, recusal, determination and override – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "fit_proper_supervisor@mishainfotech.com",
+   "fit_proper_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T05-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T05-04-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-05-A",
+  "title": "Conditions and reassessment",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T05-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions).",
+   "Click Add Condition, fill values, tick 'Must be met before licensing', click Add Condition.",
+   "Open Reassessment Scheduler and set the next reassessment."
+  ],
+  "values": [
+   [
+    "Individual *",
+    "Marcus Joseph St. Rose"
+   ],
+   [
+    "Description *",
+    "Complete the regulator's director induction programme."
+   ],
+   [
+    "Category *",
+    "Training"
+   ],
+   [
+    "Due Date *",
+    "2027-03-31"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Condition listed as Before licensing; reassessment date shown on the profile."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T05-05-B",
+  "title": "Conditions and reassessment – refusals",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T05-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions).",
+   "As the officer try to close the condition.",
+   "Try waiving without a reason.",
+   "Set reassessment cycle 0 months.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Conditions & SLA (/fpa/conditions) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Each refused with a message.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-05-C",
+  "title": "Conditions and reassessment – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "fit_proper_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T05-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T05-05-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-06-A",
+  "title": "Approved persons register follows appointment changes",
+  "run": "RUN",
+  "login": [
+   "fit_proper_supervisor@mishainfotech.com",
+   "committee_member@mishainfotech.com"
+  ],
+  "before": [
+   "T05-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Individual Register.",
+   "Open Marcus Joseph St. Rose, cease the Director appointment with a reason."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Resigned from the board on 2026-12-28."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Register shows Ceased; Soufriere page lists only current appointments."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T05-06-B",
+  "title": "Approved persons register follows appointment changes – refusals",
+  "run": "RUN",
+  "login": [
+   "fit_proper_supervisor@mishainfotech.com",
+   "committee_member@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T05-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Fit & Proper > Individual Register.",
+   "Sign out. Open the app's own sign-in page and sign in as committee_member@mishainfotech.com with the shared testing password you were given separately. Look for Cease.",
+   "As supervisor cease without a reason.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Fit & Proper > Individual Register and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Committee member has no Cease button; no-reason refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T05-06-C",
+  "title": "Approved persons register follows appointment changes – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "fit_proper_supervisor@mishainfotech.com",
+   "fit_proper_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T05-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T05-06-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ }
+]

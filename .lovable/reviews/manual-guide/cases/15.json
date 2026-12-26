@@ -1,0 +1,690 @@
+[
+ {
+  "id": "T15-01-A",
+  "title": "Public complaint about Soufriere",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "complaints_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the public complaint page (signed out) and Supervision > Market Conduct > Complaints.",
+   "Signed out, submit a complaint about Soufriere Credit Services Ltd with a PDF; note reference.",
+   "Sign in as officer and open it."
+  ],
+  "values": [
+   [
+    "Complainant name",
+    "Delia Charlemagne"
+   ],
+   [
+    "Email",
+    "delia.charlemagne@qa.olras.invalid"
+   ],
+   [
+    "Description",
+    "Loan repayment taken twice from my account on 2026-12-15."
+   ]
+  ],
+  "files": [
+   "one PDF to accept"
+  ],
+  "expect": [
+   "Reference shown; complaint routed to QA-B1."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T15-01-B",
+  "title": "Public complaint about Soufriere – refusals",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "complaints_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T15-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the public complaint page (signed out) and Supervision > Market Conduct > Complaints.",
+   "Signed out, click next with step 1 empty.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the public complaint page (signed out) and Supervision > Market Conduct > Complaints and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Clear message; nothing sent.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-01-C",
+  "title": "Public complaint about Soufriere – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "complaints_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T15-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T15-01-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-02-A",
+  "title": "Triage, duplicates and jurisdiction",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "complaints_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T15-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Market Conduct > Duplicate Detection.",
+   "Submit a second similar complaint; run detection; link the pair; record triage."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Pair scored and linked; classification saved."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T15-02-B",
+  "title": "Triage, duplicates and jurisdiction – refusals",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "complaints_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T15-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Market Conduct > Duplicate Detection.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. open /complaints.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Market Conduct > Duplicate Detection and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-02-C",
+  "title": "Triage, duplicates and jurisdiction – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "complaints_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T15-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T15-02-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-03-A",
+  "title": "Information request and redress",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid",
+   "complaints_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T15-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the complaint from T15-01.",
+   "Raise information request to Soufriere; qa-m04-primary@qa.olras.invalid answers under My Work > Information Requests; complete outcome review, add redress, other officer verifies."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Complainant private details not shown to institution; redress verified."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T15-03-B",
+  "title": "Information request and redress – refusals",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid",
+   "complaints_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T15-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the complaint from T15-01.",
+   "Add redress before outcome review.",
+   "Verify your own redress.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the complaint from T15-01 and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-03-C",
+  "title": "Information request and redress – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "complaints_officer@mishainfotech.com",
+   "complaints_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T15-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as complaints_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T15-03-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-04-A",
+  "title": "Conduct signal to investigation",
+  "run": "RUN",
+  "login": [
+   "conduct_analyst@mishainfotech.com",
+   "conduct_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Market Conduct > Conduct Signals (/conduct/signals).",
+   "Click Raise signal (Signal title, Institution Soufriere, Supervisory rationale of 10+ characters), validate, escalate, open investigation, add evidence; closure approved by conduct_supervisor@mishainfotech.com."
+  ],
+  "values": [
+   [
+    "Signal title",
+    "Duplicate loan repayments at Soufriere"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Investigation and finding linked."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T15-04-B",
+  "title": "Conduct signal to investigation – refusals",
+  "run": "RUN",
+  "login": [
+   "conduct_analyst@mishainfotech.com",
+   "conduct_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T15-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Market Conduct > Conduct Signals (/conduct/signals).",
+   "Raise signal with no institution and no sector.",
+   "Approve your own closure.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Market Conduct > Conduct Signals (/conduct/signals) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-04-C",
+  "title": "Conduct signal to investigation – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "conduct_analyst@mishainfotech.com",
+   "conduct_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T15-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T15-04-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as conduct_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-05-A",
+  "title": "Enforcement case from referral",
+  "run": "RUN",
+  "login": [
+   "enforcement_officer@mishainfotech.com",
+   "legal_counsel@mishainfotech.com"
+  ],
+  "before": [
+   "T14-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "Accept the referral from T14-06, record assessment, prepare notice, legal review by legal_counsel@mishainfotech.com, issue notice."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Case with notice issued."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T15-05-B",
+  "title": "Enforcement case from referral – refusals",
+  "run": "RUN",
+  "login": [
+   "enforcement_officer@mishainfotech.com",
+   "legal_counsel@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T15-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Market Conduct > Enforcement Cases (/enforcement).",
+   "As officer without decide authority try to decide.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Market Conduct > Enforcement Cases (/enforcement) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Disabled: 'Requires the decide authority'.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-05-C",
+  "title": "Enforcement case from referral – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "enforcement_officer@mishainfotech.com",
+   "legal_counsel@mishainfotech.com"
+  ],
+  "before": [
+   "T15-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T15-05-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as legal_counsel@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-06-A",
+  "title": "Representation and decision",
+  "run": "RUN",
+  "login": [
+   "enforcement_officer@mishainfotech.com",
+   "enforcement_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T15-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the enforcement case from T15-05.",
+   "Record representation, evidence review; enforcement_supervisor@mishainfotech.com decides 'Breach Established' with rationale."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Decision with rationale."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T15-06-B",
+  "title": "Representation and decision – refusals",
+  "run": "RUN",
+  "login": [
+   "enforcement_officer@mishainfotech.com",
+   "enforcement_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T15-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the enforcement case from T15-05.",
+   "Referring officer tries to decide.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the enforcement case from T15-05 and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-06-C",
+  "title": "Representation and decision – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "enforcement_officer@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T15-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T15-06-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-07-A",
+  "title": "Appeal and independent review",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "enforcement_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T15-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work (institution) and the enforcement case.",
+   "Institution lodges appeal; an officer other than the decision maker determines it."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Original decision kept; appeal outcome shown."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T15-07-B",
+  "title": "Appeal and independent review – refusals",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "enforcement_officer@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T15-07-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work (institution) and the enforcement case.",
+   "Decision maker tries to determine the appeal.",
+   "Second appeal while one pending.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open My Work (institution) and the enforcement case and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-07-C",
+  "title": "Appeal and independent review – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "enforcement_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T15-07-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open the record from T15-07-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-08-A",
+  "title": "Penalty monitoring and publication",
+  "run": "RUN",
+  "login": [
+   "enforcement_supervisor@mishainfotech.com",
+   "enforcement_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T15-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the enforcement case from T15-05.",
+   "Impose penalty XCD 5,000; record payments 2,000 and 3,000; close; request publication; independent officer authorises; check public page."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Outstanding 0.00; public page shows only institution, action type, outcome, date and summary."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T15-08-B",
+  "title": "Penalty monitoring and publication – refusals",
+  "run": "RUN",
+  "login": [
+   "enforcement_supervisor@mishainfotech.com",
+   "enforcement_officer@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T15-08-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the enforcement case from T15-05.",
+   "Payment 6,000 above the penalty.",
+   "Close with balance outstanding.",
+   "Requester authorises own publication.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the enforcement case from T15-05 and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T15-08-C",
+  "title": "Penalty monitoring and publication – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "enforcement_supervisor@mishainfotech.com",
+   "enforcement_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T15-08-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T15-08-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as enforcement_officer@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ }
+]

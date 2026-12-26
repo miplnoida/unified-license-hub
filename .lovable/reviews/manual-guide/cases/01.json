@@ -1,0 +1,689 @@
+[
+ {
+  "id": "T01-01-A",
+  "title": "Create QA-B1 sub-sector and category and confirm they are used",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Administration > Configuration > Forms & Master Data, open Sub-Sectors (page address /admin/masters/sub-sectors).",
+   "Click Add Sub-Sector, fill the values below, click Create.",
+   "Open Categories, click Add Category, fill the values, click Create.",
+   "Reload the page and search for both names.",
+   "Go to Licensing & Registration > Regulators (/admin/regulators), click Edit on QA-B1 Regulator and check QA-B1 Sector is ticked under Assign Sectors. Click Cancel (change nothing).",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Start a new pre-licensing application and open the sector list: the new sub-sector and category are offered under QA-B1 Sector. Do not submit."
+  ],
+  "values": [
+   [
+    "Sector *",
+    "QA-B1 Sector"
+   ],
+   [
+    "Sub-Sector Name *",
+    "QA-B1 Credit Union 01"
+   ],
+   [
+    "Status",
+    "Active"
+   ],
+   [
+    "Sector * (category)",
+    "QA-B1 Sector"
+   ],
+   [
+    "Sub-Sector * (category)",
+    "QA-B1 Credit Union 01"
+   ],
+   [
+    "Category Name *",
+    "QA-B1 Community Credit Union 01"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Created successfully' after each Create.",
+   "Both records listed as Active after reload.",
+   "QA-B1 Regulator shows QA-B1 Sector ticked.",
+   "The new sub-sector and category are offered to the institution under QA-B1 Sector only."
+  ],
+  "not_ok": [
+   "Record missing after reload, or offered under another sector/regulator."
+  ],
+  "after": [
+   "Leave active for T01-01-C; at end of day set both to Inactive."
+  ]
+ },
+ {
+  "id": "T01-01-B",
+  "title": "Duplicate, empty and unauthorised taxonomy changes are refused",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T01-01-A done (QA-B1 Credit Union 01 exists)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Sub-Sectors, click Add Sub-Sector, choose Sector QA-B1 Sector, leave Sub-Sector Name empty, click Create.",
+   "Type 'qa-b1 credit union 01' (same name, small letters), click Create.",
+   "Open Regulators, click Add Regulator, type Name 'QA-B1 Regulator' and Code 'QAB1', click Create.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open /admin/masters/sub-sectors."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Empty name: message 'Name is required', dialog stays open.",
+   "Same name: 'Duplicate Entry' with 'A sub-sector with this name already exists in the selected sector.'",
+   "Regulator: 'A regulator record with these details already exists.'",
+   "Read Only sees no Add Sub-Sector button and no edit/delete icons, or an access notice."
+  ],
+  "not_ok": [
+   "Any duplicate saved, or Read Only can add or change."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-01-C",
+  "title": "Taxonomy change is kept and recorded in history",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T01-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Categories, click the edit icon on QA-B1 Community Credit Union 01, set Status Inactive, click Update.",
+   "Reload: status Inactive.",
+   "Open Administration > Security & Audit > System Events and the Compliance Audit page (/admin/compliance-audit-logs); search 'Credit Union 01'.",
+   "Sign out. Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Open Categories and find the record.",
+   "As Super Admin set it back to Active."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Status change kept after reload and seen by the second account.",
+   "History lists create and update with the acting account and time."
+  ],
+  "not_ok": [
+   "Change lost, or no history entry."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-02-A",
+  "title": "New post-licence service is offered only to QA-B1 institutions",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Administration > Configuration > Forms & Master Data > Services (/admin/masters/services), click Add Service, fill the values, click Create.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Go to Licensing & Authorisation > Applications > Post-Licensing and start a new post-licence request; open the service list.",
+   "As Super Admin edit the service: Used for 'New licence application', click Update; check again as the institution.",
+   "Set Used for back to 'Post-licence request'."
+  ],
+  "values": [
+   [
+    "Sector *",
+    "QA-B1 Sector"
+   ],
+   [
+    "Sub-Sector *",
+    "QA-B1 Sub-Sector"
+   ],
+   [
+    "Service Name *",
+    "QA-B1 Branch Opening Notice 01"
+   ],
+   [
+    "Used for",
+    "Post-licence request"
+   ],
+   [
+    "Status",
+    "Active"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Created successfully'.",
+   "The institution sees QA-B1 services only, including QA-B1 Branch Opening Notice 01; no other regulator's services.",
+   "With 'New licence application' it is no longer offered; after resetting it is offered again."
+  ],
+  "not_ok": [
+   "Service offered to wrong stage or other regulators' services shown."
+  ],
+  "after": [
+   "Service needed by T01-03 and T01-06."
+  ]
+ },
+ {
+  "id": "T01-02-B",
+  "title": "Invalid or unauthorised service changes are refused",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T01-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Services, click Add Service, leave Sector empty, type a name, click Create.",
+   "Choose QA-B1 Sector / QA-B1 Sub-Sector, type only spaces in Service Name, click Create.",
+   "Type 'qa-b1 branch opening notice 01', click Create.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open /admin/masters/services.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open /admin/masters/services."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "'Sector & Sub-Sector are required'.",
+   "'Name is required'.",
+   "'Duplicate Entry' – 'A service with this name already exists for this sector and sub-sector.'",
+   "Read Only: no Add Service button. Institution user: access notice."
+  ],
+  "not_ok": [
+   "Any of these saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-02-C",
+  "title": "Service change kept and shown in history",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T01-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Reload Services; find QA-B1 Branch Opening Notice 01.",
+   "Open Compliance Audit (/admin/compliance-audit-logs) and search the service name.",
+   "Sign out. Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Open Services and find it."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Service Active, Post-licence request, after reload and for the second account.",
+   "History lists create and each update with account and time."
+  ],
+  "not_ok": [
+   "Missing history or record."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-03-A",
+  "title": "Build and publish a form with sections, validation, upload and a condition",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "T01-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Administration > Configuration > Licensing & Registration > Form Management (/admin/forms), tab Post-License, click 'Add Post-License Form'.",
+   "Fill Form Details (values).",
+   "Click Add Section; Section Title 'Branch details'. From Field Types click Text Input (Label 'Branch address', Required on, Min Length 10), Dropdown (Label 'Premises owned', Options Yes / No), File Upload (Label 'Lease agreement', Allowed File Types PDF).",
+   "On 'Lease agreement' under Conditional Logic click add, choose field 'Premises owned', Equals, value 'No', action 'Show this field'.",
+   "Click Save Form. Back in Form Management open the row menu and change status to Published (leave Start Date empty).",
+   "Edit the form, change the help text of 'Branch address', Save Form, then use 'Publish V2.0' from the row menu."
+  ],
+  "values": [
+   [
+    "Sector *",
+    "QA-B1 Sector"
+   ],
+   [
+    "Sub-Sector *",
+    "QA-B1 Sub-Sector"
+   ],
+   [
+    "Category *",
+    "QA-B1 Category Edited"
+   ],
+   [
+    "Service",
+    "QA-B1 Branch Opening Notice 01"
+   ],
+   [
+    "Form Name *",
+    "QA-B1 Branch Opening Notice Form 01"
+   ]
+  ],
+  "files": [
+   "one PDF to accept from the sample ZIP, used in T01-03-C"
+  ],
+  "expect": [
+   "Form saved, V1 published, then V2 published; the draft V2 was not visible to institutions until published."
+  ],
+  "not_ok": [
+   "Save refused with all details filled, or publishing fails."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-03-B",
+  "title": "Form Builder refuses incomplete forms and wrong actors",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Form Management, click 'Add Post-License Form', click Save Form with nothing filled.",
+   "Fill Sector, Sub-Sector, Category and type Form Name 'QA-B1 Empty Form 01' but add no field; click Save Form.",
+   "In Form Management try Delete on 'QA-B1 Licence Renewal Form' (published, has answers).",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. open /admin/forms/create. Repeat as qa-m04-primary@qa.olras.invalid."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "'Please complete the required form details before saving.' with 'Please select a sector.' etc. beside each field.",
+   "'Please add at least one field before saving the form.'",
+   "Delete refused with a message that the form is still used; it stays Published.",
+   "Read Only and the institution user see an access notice instead of the builder."
+  ],
+  "not_ok": [
+   "Any empty form saved, the used form deleted, or builder usable by wrong actors."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-03-C",
+  "title": "Institution sees the published form; earlier submission keeps its version",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "T01-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Start a new post-licence request for QA-B1 Branch Opening Notice 01; note the form count shown.",
+   "Answer 'Premises owned' = No: 'Lease agreement' appears. Answer Yes: it hides.",
+   "Save the draft.",
+   "As Super Admin open the form's Version history in Form Builder."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Message like '1 mandatory form(s) to complete'.",
+   "Condition works.",
+   "Version history shows V1 and V2; the draft uses the published version at start."
+  ],
+  "not_ok": [
+   "Form missing, condition ignored, or versions lost."
+  ],
+  "after": [
+   "Withdraw or leave the draft; do not submit."
+  ]
+ },
+ {
+  "id": "T01-04-A",
+  "title": "Draft, approve, activate and retire a prudential policy component version",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Administration > Configuration > Supervision > Supervisory Policy Components (/admin/supervisory-policy-components), click New component version.",
+   "Fill the values, click Create draft. Add its entries and effective date as the screen asks; send for approval (name to confirm).",
+   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. approve and activate it (name to confirm).",
+   "Look for a simulate / test run action on the version (name to confirm) and run it.",
+   "Create version 1.1 the same way, approve it; check 1.0 shows as superseded/retired."
+  ],
+  "values": [
+   [
+    "Policy area",
+    "a prudential policy area offered in the list"
+   ],
+   [
+    "Supervisory domain",
+    "Prudential (never AML/CFT)"
+   ],
+   [
+    "Regulator",
+    "QA-B1 Regulator"
+   ],
+   [
+    "Code",
+    "QAB1-PRU-LIQ-01"
+   ],
+   [
+    "Version",
+    "1.0"
+   ],
+   [
+    "Name",
+    "QA-B1 Liquidity Policy 01"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Version history shows 1.0 then 1.1 with dates and approvers; only the approved version is active.",
+   "Simulation result shown (if no simulate action exists, write Not OK with 'no simulation')."
+  ],
+  "not_ok": [
+   "Draft becomes active without approval, history lost, or no simulation."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-04-B",
+  "title": "Policy component: invalid input, own approval and editing active version refused",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T01-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Click New component version, leave Code and Name empty: Create draft stays disabled.",
+   "Set an effective-to date before effective-from on the draft (2026-12-27 before 2026-12-28) and save.",
+   "Try to approve your own draft.",
+   "After T01-04-A, try to edit the active 1.0 entries.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. open the page."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Create draft disabled; date error shown; self-approval refused; active version not editable; Read Only gets access notice."
+  ],
+  "not_ok": [
+   "Any accepted."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-04-C",
+  "title": "Policy history kept and visible to next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T01-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open QA-B1 Liquidity Policy 01 versions after reload."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Both versions with status, dates, makers and approvers."
+  ],
+  "not_ok": [
+   "History incomplete."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-05-A",
+  "title": "Workflow with SLA and escalation is published and followed",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T01-02-A and T01-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Administration > Workflow Engine > Workflow Definitions (/workflows), click New Workflow, fill values, click Create Workflow.",
+   "On step 1 set name 'Officer Review', role Licensing Officer, SLA hours 1, Escalate after 1 hours past SLA, Escalation recipient Licensing Supervisor; add a second step 'Supervisor Approval'. Turn the workflow on.",
+   "Click Publish New Version, then Publish.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. submit a post-licence request for QA-B1 Branch Opening Notice 01 (form from T01-03).",
+   "Next morning (or after at least 2 hours and the next scheduled run) sign in as licensing_supervisor@mishainfotech.com and open Notifications."
+  ],
+  "values": [
+   [
+    "Regulator *",
+    "QA-B1 Regulator"
+   ],
+   [
+    "Workflow Name *",
+    "QA-B1 Branch Opening Approval 01"
+   ],
+   [
+    "Used For *",
+    "the post-licence type offered"
+   ],
+   [
+    "Sector",
+    "QA-B1 Sector"
+   ],
+   [
+    "Service",
+    "QA-B1 Branch Opening Notice 01"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Published v1'. The request shows workflow 'QA-B1 Branch Opening Approval 01' v1 at step Officer Review.",
+   "After the time limit: notice 'Escalated: Officer Review overdue - <application number>' for the Licensing Supervisor."
+  ],
+  "not_ok": [
+   "No escalation, or request not following the workflow."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-05-B",
+  "title": "Workflow: blank names, zero due time and wrong actors refused",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T01-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Click New Workflow and leave Workflow Name empty; click Create Workflow.",
+   "Open 'QA-B1 Branch Opening Approval 01', clear the step name and leave the field.",
+   "Type 0 in SLA hours.",
+   "Type 150 in Warning threshold.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. open /workflows. Repeat as qa-m04-primary@qa.olras.invalid."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "'Please give the workflow a name'.",
+   "'Step name is required' and old name kept.",
+   "'Must be a positive number'.",
+   "'Warning threshold must be between 1 and 100'.",
+   "Read Only and institution cannot change steps (no buttons or access notice)."
+  ],
+  "not_ok": [
+   "Any saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-05-C",
+  "title": "Workflow versions kept; old cases keep old version",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "workflow_administrator@mishainfotech.com"
+  ],
+  "before": [
+   "T01-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Change SLA hours of Supervisor Approval to 8, Publish New Version.",
+   "Open History: v1 and v2.",
+   "Open the request from T01-05-A: still v1.",
+   "Sign out; sign in as workflow_administrator@mishainfotech.com and open the workflow.",
+   "Open Compliance Audit and search the workflow name."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "v1 and v2 listed after reload; existing request stays on v1; audit lists step updates and publishing with account and time."
+  ],
+  "not_ok": [
+   "Existing case moved to v2 or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-06-A",
+  "title": "Fee and business calendar give correct amounts and deadlines",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T01-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Licensing & Registration > Fee Management (/admin/fees), click Add Fee, fill values, click Create Fee.",
+   "Open Workflow Engine > Rules & Approvals > SLA Manager (/admin/sla-manager), Business Calendar part: create calendar with values; add holiday 2027-01-01 'New Year's Day'. Save, reload.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. open the Fees tab of the request from T01-05-A (or a new one)."
+  ],
+  "values": [
+   [
+    "Fee Scope *",
+    "Category"
+   ],
+   [
+    "Sector",
+    "QA-B1 Sector"
+   ],
+   [
+    "Category *",
+    "QA-B1 Category Edited"
+   ],
+   [
+    "Fee Name *",
+    "QA-B1 Branch Opening Fee 01"
+   ],
+   [
+    "Fee Type(s) *",
+    "Application Fee"
+   ],
+   [
+    "Currency",
+    "XCD — East Caribbean Dollar"
+   ],
+   [
+    "Amount",
+    "50"
+   ],
+   [
+    "Calendar name",
+    "QA-B1 Business Calendar 01"
+   ],
+   [
+    "Working days and hours",
+    "Monday-Friday 09:00-17:00, America/St_Lucia"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Fee 'QA-B1 Branch Opening Fee 01' XCD 50.00 shown on the request.",
+   "Calendar and holiday kept after reload."
+  ],
+  "not_ok": [
+   "Wrong amount or calendar lost."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-06-B",
+  "title": "Fee and calendar invalid input refused",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T01-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Add Fee with Fee Name empty; then amount -10; then a second active fee with the same scope and type.",
+   "In Business Calendar set end time 08:00 before start 09:00; add holiday 2027-01-01 again.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. open /admin/fees."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Each refused with a message; duplicate holiday refused; Read Only cannot add."
+  ],
+  "not_ok": [
+   "Any saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T01-06-C",
+  "title": "Fee and calendar kept and recorded",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T01-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Reload Fee Management and the calendar.",
+   "Open Compliance Audit / configuration history and search 'QA-B1 Branch Opening Fee 01'."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Both kept; history lists create and updates."
+  ],
+  "not_ok": [
+   "Missing."
+  ],
+  "after": [
+   "End of day: set fee and calendar inactive."
+  ]
+ }
+]

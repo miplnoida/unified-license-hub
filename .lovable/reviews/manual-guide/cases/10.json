@@ -1,0 +1,621 @@
+[
+ {
+  "id": "T10-01-A",
+  "title": "Threshold and ratio for QA-B1 match a hand calculation",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "prudential_analyst@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Prudential Thresholds (/admin/returns/prudential/thresholds).",
+   "Check the active NPL_RATIO threshold for QA-B1 Sector: warning 5, breach 10.",
+   "Open Prudential Ratios and confirm the NPL ratio for Soufriere's accepted Q4 return: loans 8,550,000, NPL 352,000, ratio 4.1170%."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Shown ratio 4.1170% = 352,000 / 8,550,000; status below warning."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T10-01-B",
+  "title": "Threshold and ratio for QA-B1 match a hand calculation – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "prudential_analyst@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T10-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Prudential Thresholds (/admin/returns/prudential/thresholds).",
+   "Click Add Threshold with Metric key NPL_RATIO, Breach value 3 and Warn value 8 (warning above breach for 'Must be ≤').",
+   "Save with Metric key empty.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Prudential Thresholds (/admin/returns/prudential/thresholds) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Both refused; nothing saved.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-01-C",
+  "title": "Threshold and ratio for QA-B1 match a hand calculation – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "prudential_analyst@mishainfotech.com"
+  ],
+  "before": [
+   "T10-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T10-01-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-02-A",
+  "title": "Risk assessment from accepted return, three-person approval",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Assessments (/prudential/assessments).",
+   "Click New assessment, fill values, click Create.",
+   "Rate the components, add rationale, submit for review.",
+   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. review. Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. approve."
+  ],
+  "values": [
+   [
+    "Entity",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Period start",
+    "2026-10-01"
+   ],
+   [
+    "Period end",
+    "2026-12-31"
+   ],
+   [
+    "Accepted return relied on (optional)",
+    "the accepted Q4 return"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Assessment approved; risk of record version shown with the return as evidence."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T10-02-B",
+  "title": "Risk assessment from accepted return, three-person approval – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T10-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Assessments (/prudential/assessments).",
+   "Submit for review with no rating.",
+   "As analyst try to approve.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Assessments (/prudential/assessments) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Both refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-02-C",
+  "title": "Risk assessment from accepted return, three-person approval – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T10-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T10-02-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-03-A",
+  "title": "Breach detection and escalation",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Early Warnings (/prudential/escalations).",
+   "Click New escalation, fill values, click Create.",
+   "As supervisor acknowledge with a note of at least 10 characters."
+  ],
+  "values": [
+   [
+    "Entity",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Type",
+    "senior supervisor review"
+   ],
+   [
+    "Priority",
+    "medium"
+   ],
+   [
+    "Reason / evidence *",
+    "NPL ratio 4.1170% close to the 5% warning level; monitor Q1 2027."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Escalation listed and acknowledged with note and account."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T10-03-B",
+  "title": "Breach detection and escalation – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T10-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Early Warnings (/prudential/escalations).",
+   "Acknowledge with note 'ok'.",
+   "Escalate the same item twice.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Early Warnings (/prudential/escalations) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-03-C",
+  "title": "Breach detection and escalation – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T10-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T10-03-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-04-A",
+  "title": "Financial group consolidation",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Financial Groups (/prudential/groups).",
+   "Click New group, step 1 values, Next through steps 2-4 adding Soufriere and QA-E3 Registration Applicant Limited as members, method and run."
+  ],
+  "values": [
+   [
+    "Group code",
+    "QAB1-GRP-01"
+   ],
+   [
+    "Group name",
+    "QA-B1 Soufriere Group 01"
+   ],
+   [
+    "Status",
+    "Active"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Group saved with consolidated figures equal to a hand calculation."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T10-04-B",
+  "title": "Financial group consolidation – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T10-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Financial Groups (/prudential/groups).",
+   "Leave Group code empty (message 'Enter a group code.').",
+   "Add the same member twice.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Financial Groups (/prudential/groups) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-04-C",
+  "title": "Financial group consolidation – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T10-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T10-04-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-05-A",
+  "title": "Stress scenario approved by second supervisor",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Stress scenarios (/prudential/stress-scenarios).",
+   "Click New scenario, fill values, Add shock -20% on loans, Save draft.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. approve, then run on Soufriere's Q4 return."
+  ],
+  "values": [
+   [
+    "Name *",
+    "QA-B1 Loan Loss Shock 01"
+   ],
+   [
+    "Regulator *",
+    "QA-B1 Regulator"
+   ],
+   [
+    "Sector",
+    "QA-B1 Sector"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Before/after ratios shown and equal to hand calculation."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T10-05-B",
+  "title": "Stress scenario approved by second supervisor – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T10-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Stress scenarios (/prudential/stress-scenarios).",
+   "Run the draft before approval.",
+   "Approve your own scenario.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Stress scenarios (/prudential/stress-scenarios) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Both refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-05-C",
+  "title": "Stress scenario approved by second supervisor – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T10-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T10-05-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-06-A",
+  "title": "Payment operator PFMI assessment",
+  "run": "RUN",
+  "login": [
+   "payment_systems_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Payment Systems & FMI Oversight (/prudential/payment-systems).",
+   "Click Add operator, fill values, Save.",
+   "Click Start PFMI assessment, rate applicable principles, submit; second supervisor approves."
+  ],
+  "values": [
+   [
+    "Operator name",
+    "QA-B1 Island Pay Ltd 01"
+   ],
+   [
+    "Operator type",
+    "E-money"
+   ],
+   [
+    "Licence status",
+    "Active"
+   ],
+   [
+    "Contact email",
+    "ops@islandpay.qa.olras.invalid"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Assessment PFMI-2026-xxxx with overall rating and actions linked."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T10-06-B",
+  "title": "Payment operator PFMI assessment – refusals",
+  "run": "RUN",
+  "login": [
+   "payment_systems_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T10-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Payment Systems & FMI Oversight (/prudential/payment-systems).",
+   "Save operator with no name (Save disabled).",
+   "Approve own assessment.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Payment Systems & FMI Oversight (/prudential/payment-systems) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-06-C",
+  "title": "Payment operator PFMI assessment – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "payment_systems_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T10-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T10-06-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T10-07-A",
+  "title": "Prudential plan and follow-up",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings, so no plan can be built.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T10-07-B",
+  "title": "Prudential plan and follow-up",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings, so no plan can be built.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T10-07-C",
+  "title": "Prudential plan and follow-up",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings, so no plan can be built.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ }
+]

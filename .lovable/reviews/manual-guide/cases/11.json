@@ -1,0 +1,772 @@
+[
+ {
+  "id": "T11-01-A",
+  "title": "Positive - positive (Methodology governance)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Administration > Configuration > Supervision > Supervisory Policy Profiles / Supervisory Policy Components.",
+   "2. Choose Soufriere Credit Services Ltd (QA-B1) and carry out: Draft profile, dimensions, weights and approved questions.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Review and approve what the officer prepared, with a reason of at least 10 characters.",
+   "4. Reload and check the result."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Risk rating confirmed against the 2026-Q4 accepted return and the December 2026 compliance report."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Published version controls assessment"
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-01-B",
+  "title": "Negative / exception - refusals (Methodology governance)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Administration > Configuration > Supervision > Supervisory Policy Profiles / Supervisory Policy Components.",
+   "2. Try each invalid action: save with required fields empty, the officer approving their own work, a reason shorter than 10 characters, and a past review date where a date is asked.",
+   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address of the same screen."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Applicable invalid operation blocked server-side; no unauthorized mutation; actionable error and audit where required.",
+   "Each invalid action is refused with a plain message; nothing changes.",
+   "The institution user is refused (Access Denied)."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-01-C",
+  "title": "Integration / persistence - persists across reload and roles (Methodology governance)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Administration > Configuration > Supervision > Supervisory Policy Profiles / Supervisory Policy Components.",
+   "2. Open the record created in the positive case and reload.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Published version controls assessment Persisted record, scope, audit and related data reconcile; no manual DB intervention."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-02-A",
+  "title": "Positive - positive (Programme and applicability)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Administration > Configuration > Supervision > Supervisory Assessment Programmes ('Create programme package').",
+   "2. Choose Soufriere Credit Services Ltd (QA-B1) and carry out: Configure programme and materiality; select institution.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Review and approve what the officer prepared, with a reason of at least 10 characters.",
+   "4. Reload and check the result."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Risk rating confirmed against the 2026-Q4 accepted return and the December 2026 compliance report."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Relevant questions only; exceptions justified"
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-02-B",
+  "title": "Negative / exception - refusals (Programme and applicability)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Administration > Configuration > Supervision > Supervisory Assessment Programmes ('Create programme package').",
+   "2. Try each invalid action: save with required fields empty, the officer approving their own work, a reason shorter than 10 characters, and a past review date where a date is asked.",
+   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address of the same screen."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Applicable invalid operation blocked server-side; no unauthorized mutation; actionable error and audit where required.",
+   "Each invalid action is refused with a plain message; nothing changes.",
+   "The institution user is refused (Access Denied)."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-02-C",
+  "title": "Integration / persistence - persists across reload and roles (Programme and applicability)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Administration > Configuration > Supervision > Supervisory Assessment Programmes ('Create programme package').",
+   "2. Open the record created in the positive case and reload.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Relevant questions only; exceptions justified Persisted record, scope, audit and related data reconcile; no manual DB intervention."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-03-A",
+  "title": "Positive - positive (Evidence and fact binding)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Choose Soufriere Credit Services Ltd (QA-B1) and carry out: Map data source and collect verified evidence.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Review and approve what the officer prepared, with a reason of at least 10 characters.",
+   "4. Reload and check the result."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Risk rating confirmed against the 2026-Q4 accepted return and the December 2026 compliance report."
+   ]
+  ],
+  "files": [
+   "15-monthly-compliance-report.pdf"
+  ],
+  "expect": [
+   "Facts trace to versioned sources"
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-03-B",
+  "title": "Negative / exception - refusals (Evidence and fact binding)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Try each invalid action: save with required fields empty, the officer approving their own work, a reason shorter than 10 characters, and a past review date where a date is asked.",
+   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address of the same screen."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Applicable invalid operation blocked server-side; no unauthorized mutation; actionable error and audit where required.",
+   "Each invalid action is refused with a plain message; nothing changes.",
+   "The institution user is refused (Access Denied)."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-03-C",
+  "title": "Integration / persistence - persists across reload and roles (Evidence and fact binding)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Open the record created in the positive case and reload.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Facts trace to versioned sources Persisted record, scope, audit and related data reconcile; no manual DB intervention."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-04-A",
+  "title": "Positive - positive (Scoring and residual risk)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Choose Soufriere Credit Services Ltd (QA-B1) and carry out: Calculate inherent risk, controls and residual score.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Review and approve what the officer prepared, with a reason of at least 10 characters.",
+   "4. Reload and check the result."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Risk rating confirmed against the 2026-Q4 accepted return and the December 2026 compliance report."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Golden dataset matches independently"
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-04-B",
+  "title": "Negative / exception - refusals (Scoring and residual risk)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Try each invalid action: save with required fields empty, the officer approving their own work, a reason shorter than 10 characters, and a past review date where a date is asked.",
+   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address of the same screen."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Applicable invalid operation blocked server-side; no unauthorized mutation; actionable error and audit where required.",
+   "Each invalid action is refused with a plain message; nothing changes.",
+   "The institution user is refused (Access Denied)."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-04-C",
+  "title": "Integration / persistence - persists across reload and roles (Scoring and residual risk)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Open the record created in the positive case and reload.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Golden dataset matches independently Persisted record, scope, audit and related data reconcile; no manual DB intervention."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-05-A",
+  "title": "Positive - positive (Judgment and approval)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Choose Soufriere Credit Services Ltd (QA-B1) and carry out: Record override, reason, reviewer and publish.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Review and approve what the officer prepared, with a reason of at least 10 characters.",
+   "4. Reload and check the result."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Risk rating confirmed against the 2026-Q4 accepted return and the December 2026 compliance report."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Authorized risk of record with history"
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-05-B",
+  "title": "Negative / exception - refusals (Judgment and approval)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Try each invalid action: save with required fields empty, the officer approving their own work, a reason shorter than 10 characters, and a past review date where a date is asked.",
+   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address of the same screen."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Applicable invalid operation blocked server-side; no unauthorized mutation; actionable error and audit where required.",
+   "Each invalid action is refused with a plain message; nothing changes.",
+   "The institution user is refused (Access Denied)."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-05-C",
+  "title": "Integration / persistence - persists across reload and roles (Judgment and approval)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Risk Assessments, open the assessment.",
+   "2. Open the record created in the positive case and reload.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Authorized risk of record with history Persisted record, scope, audit and related data reconcile; no manual DB intervention."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-06-A",
+  "title": "Positive - positive (Supervisory consequences)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Findings & Remediation and AML/CFT Work Queue.",
+   "2. Choose Soufriere Credit Services Ltd (QA-B1) and carry out: Issue risk-based actions, SLA and escalation.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Review and approve what the officer prepared, with a reason of at least 10 characters.",
+   "4. Reload and check the result."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Risk rating confirmed against the 2026-Q4 accepted return and the December 2026 compliance report."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Action linked to published assessment"
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-06-B",
+  "title": "Negative / exception - refusals (Supervisory consequences)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Findings & Remediation and AML/CFT Work Queue.",
+   "2. Try each invalid action: save with required fields empty, the officer approving their own work, a reason shorter than 10 characters, and a past review date where a date is asked.",
+   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address of the same screen."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Applicable invalid operation blocked server-side; no unauthorized mutation; actionable error and audit where required.",
+   "Each invalid action is refused with a plain message; nothing changes.",
+   "The institution user is refused (Access Denied)."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-06-C",
+  "title": "Integration / persistence - persists across reload and roles (Supervisory consequences)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Findings & Remediation and AML/CFT Work Queue.",
+   "2. Open the record created in the positive case and reload.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Action linked to published assessment Persisted record, scope, audit and related data reconcile; no manual DB intervention."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-07-A",
+  "title": "Positive - positive (Surveillance and reassessment)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Supervised Entities and AML/CFT Work Queue.",
+   "2. Choose Soufriere Credit Services Ltd (QA-B1) and carry out: Trigger due reassessment and changed-risk alerts.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Review and approve what the officer prepared, with a reason of at least 10 characters.",
+   "4. Reload and check the result."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Risk rating confirmed against the 2026-Q4 accepted return and the December 2026 compliance report."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Prior risk retained; next review scheduled"
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-07-B",
+  "title": "Negative / exception - refusals (Surveillance and reassessment)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Supervised Entities and AML/CFT Work Queue.",
+   "2. Try each invalid action: save with required fields empty, the officer approving their own work, a reason shorter than 10 characters, and a past review date where a date is asked.",
+   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address of the same screen."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Applicable invalid operation blocked server-side; no unauthorized mutation; actionable error and audit where required.",
+   "Each invalid action is refused with a plain message; nothing changes.",
+   "The institution user is refused (Access Denied)."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-07-C",
+  "title": "Integration / persistence - persists across reload and roles (Surveillance and reassessment)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Supervised Entities and AML/CFT Work Queue.",
+   "2. Open the record created in the positive case and reload.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Prior risk retained; next review scheduled Persisted record, scope, audit and related data reconcile; no manual DB intervention."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-08-A",
+  "title": "Positive - positive (Portfolio and effectiveness)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Portfolio Risk Report (page address /supervision/aml/portfolio).",
+   "2. Choose Soufriere Credit Services Ltd (QA-B1) and carry out: Compare exposure and action outcomes across sector.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Review and approve what the officer prepared, with a reason of at least 10 characters.",
+   "4. Reload and check the result."
+  ],
+  "values": [
+   [
+    "Reason",
+    "Risk rating confirmed against the 2026-Q4 accepted return and the December 2026 compliance report."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Metrics reconcile to assessments"
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-08-B",
+  "title": "Negative / exception - refusals (Portfolio and effectiveness)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Portfolio Risk Report (page address /supervision/aml/portfolio).",
+   "2. Try each invalid action: save with required fields empty, the officer approving their own work, a reason shorter than 10 characters, and a past review date where a date is asked.",
+   "3. Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address of the same screen."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Applicable invalid operation blocked server-side; no unauthorized mutation; actionable error and audit where required.",
+   "Each invalid action is refused with a plain message; nothing changes.",
+   "The institution user is refused (Access Denied)."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T11-08-C",
+  "title": "Integration / persistence - persists across reload and roles (Portfolio and effectiveness)",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the owner's AML/CFT approval (module 11 frozen, AML-CLOSE-08). Do not run until released.",
+  "login": [
+   "aml_supervision_officer@mishainfotech.com",
+   "aml_supervision_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Module 11 released by the owner.",
+   "AML/CFT screens checked against the released version before testing; use QA-B1 institution Soufriere Credit Services Ltd only."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as aml_supervision_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "1. Open Supervision > AML/CFT > Portfolio Risk Report (page address /supervision/aml/portfolio).",
+   "2. Open the record created in the positive case and reload.",
+   "3. Sign out. Open the app's own sign-in page and sign in as aml_supervision_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its history."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Metrics reconcile to assessments Persisted record, scope, audit and related data reconcile; no manual DB intervention."
+  ],
+  "not_ok": [
+   "Any refused action is saved, or results differ after reload or for the second person."
+  ],
+  "after": []
+ }
+]

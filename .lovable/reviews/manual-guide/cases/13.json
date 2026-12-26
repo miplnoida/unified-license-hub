@@ -1,0 +1,515 @@
+[
+ {
+  "id": "T13-01-A",
+  "title": "Open an examination and approve scope",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Onsite Examinations (/prudential/examinations).",
+   "Create an ad hoc examination for Soufriere with lead prudential_supervisor@mishainfotech.com; prepare scoping memo; second officer approves."
+  ],
+  "values": [
+   [
+    "Title",
+    "QA-B1 targeted onsite review of credit files 01"
+   ],
+   [
+    "Fieldwork",
+    "2027-01-18 to 2027-01-22"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Examination with approved scope linked to Soufriere."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T13-01-B",
+  "title": "Open an examination and approve scope – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T13-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Onsite Examinations (/prudential/examinations).",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. try to open /prudential/examinations.",
+   "Edit the approved scope.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Onsite Examinations (/prudential/examinations) and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-01-C",
+  "title": "Open an examination and approve scope – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T13-01-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-02-A",
+  "title": "Team and conflicts",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Add inspection_supervisor@mishainfotech.com as reviewer and prudential_analyst@mishainfotech.com as examiner with a declared conflict."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Team listed with roles and conflict."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T13-02-B",
+  "title": "Team and conflicts – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T13-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Add an officer outside QA-B1 scope.",
+   "Sign off a workpaper as a non-member.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-02-C",
+  "title": "Team and conflicts – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-02-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T13-02-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-03-A",
+  "title": "Information request and response",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T13-01-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Send an information request; qa-m04-primary@qa.olras.invalid answers with a PDF under My Work > Examination Requests; officer records receipt."
+  ],
+  "values": [],
+  "files": [
+   "one PDF to accept"
+  ],
+  "expect": [
+   "Request, answer and documents linked."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T13-03-B",
+  "title": "Information request and response – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T13-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "As institution answer with under 10 characters.",
+   "Delete a sent request.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-03-C",
+  "title": "Information request and response – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T13-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T13-03-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-04-A",
+  "title": "Findings and report",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-03-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Add workpaper, Raise finding (dialog fields Finding, Severity, What was observed, Requirement breached, Remediation due date 2027-03-31, Required action); Prepare report; second officer approves and issues."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Report prepared, reviewed, approved by another officer, issued."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T13-04-B",
+  "title": "Findings and report – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T13-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Approve your own report.",
+   "Review your own workpaper.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-04-C",
+  "title": "Findings and report – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T13-04-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-05-A",
+  "title": "Exit meeting and response",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-04-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Click Record exit meeting with date 2026-12-28, attendees and matters; record management response."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Exit meeting and response saved."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T13-05-B",
+  "title": "Exit meeting and response – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T13-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Exit meeting date 2026-12-29 (future).",
+   "Leave date empty.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-05-C",
+  "title": "Exit meeting and response – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T13-05-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-06-A",
+  "title": "Closure with open follow-up",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-05-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Issue final report, then close; corrective action stays open."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Closed; open corrective action counted (1)."
+  ],
+  "not_ok": [
+   "Expected result not shown or record not saved."
+  ],
+  "after": [
+   "Keep the record for the -B and -C cases."
+  ]
+ },
+ {
+  "id": "T13-06-B",
+  "title": "Closure with open follow-up – refusals",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T13-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the examination from T13-01.",
+   "Close while a draft finding remains.",
+   "Add a request after closure.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Refused.",
+   "Read Only can read at most; no create, change or approve buttons work."
+  ],
+  "not_ok": [
+   "Any invalid or unauthorised change saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T13-06-C",
+  "title": "Closure with open follow-up – kept after reload and for next role",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "T13-06-A done."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the record from T13-06-A and reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same details, status and history (who and when) for both accounts."
+  ],
+  "not_ok": [
+   "Details differ or history missing."
+  ],
+  "after": []
+ }
+]
