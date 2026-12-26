@@ -6,7 +6,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Built-in dedupe (3600s window) prevents alert spam.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  const __workerGate = requireWorkerInvocation(req);
+  const __workerGate = await requireWorkerInvocationAsync(req, "notification-failure-sweep");
   if (!__workerGate.ok) return __workerGate.response;
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;

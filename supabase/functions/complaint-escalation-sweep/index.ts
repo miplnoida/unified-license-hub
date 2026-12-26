@@ -4,7 +4,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Scheduled via pg_cron; safe to invoke ad-hoc.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 import { packageJobRefusal } from "../_shared/packageGate.ts";
 
 const corsHeaders = {
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
 
 
-  const __workerGate = requireWorkerInvocation(req);
+  const __workerGate = await requireWorkerInvocationAsync(req, "complaint-escalation-sweep");
   if (!__workerGate.ok) return __workerGate.response;
   { const __pkgRefusal = await packageJobRefusal("complaint-escalation-sweep"); if (__pkgRefusal) return __pkgRefusal; }
   const startedAt = Date.now();

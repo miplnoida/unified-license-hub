@@ -2885,6 +2885,20 @@
       "when": 1798269401344,
       "tag": "0411_record_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 412,
+      "version": "7",
+      "when": 1798270849436,
+      "tag": "0412_scheduled_jobs_repair",
+      "breakpoints": true
+    },
+    {
+      "idx": 413,
+      "version": "7",
+      "when": 1798270889543,
+      "tag": "0413_held_escalations_stay_quiet",
+      "breakpoints": true
     }
   ]
 }

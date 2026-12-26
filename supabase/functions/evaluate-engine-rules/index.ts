@@ -13,7 +13,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 //          source_event + rule + version + entity + action index.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { requireWorkerInvocation } from '../_shared/workerAuth.ts';
+import { requireWorkerInvocationAsync } from '../_shared/workerAuth.ts';
 import { requireUserPermission } from '../_shared/authz.ts';
 import {
   Any,
@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     userId = gate.userId;
     callerClient = gate.authClient;
   } else {
-    const gate = requireWorkerInvocation(req);
+    const gate = await requireWorkerInvocationAsync(req, "evaluate-engine-rules");
     if (!gate.ok) return gate.response;
   }
 

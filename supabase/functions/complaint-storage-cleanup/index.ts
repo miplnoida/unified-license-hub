@@ -4,7 +4,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Failed storage deletions are recorded in complaint_storage_cleanup_deadletter.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
 
 
-  const __workerGate = requireWorkerInvocation(req);
+  const __workerGate = await requireWorkerInvocationAsync(req, "complaint-storage-cleanup");
   if (!__workerGate.ok) return __workerGate.response;
   const startedAt = Date.now();
   const url = Deno.env.get("SUPABASE_URL")!;

@@ -1,6 +1,7 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
+import { heldNoticeIds, isOverdueReminderDay } from "../_shared/overdueReminder.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,7 +16,7 @@ const WINDOWS = [
 Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  const gate = requireWorkerInvocation(req);
+  const gate = await requireWorkerInvocationAsync(req, "complaint-rfi-reminder-sweep");
   if (!gate.ok) return gate.response;
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -32,11 +33,14 @@ Deno.serve(async (req) => {
 
     const today = new Date(); today.setUTCHours(0, 0, 0, 0);
 
+    const held = await heldNoticeIds(admin, "complaint.rfi_due_reminder");
+
     for (const rfi of rfis || []) {
       summary.scanned++;
+      if (held.has(String(rfi.id))) { summary.skipped++; continue; }
       const due = new Date(rfi.due_at as string); due.setUTCHours(0, 0, 0, 0);
       const daysLeft = Math.round((due.getTime() - today.getTime()) / 86400000);
-      const win = WINDOWS.find((w) => w.days === daysLeft) ?? (daysLeft < 0 ? { label: "overdue", days: daysLeft } : null);
+      const win = WINDOWS.find((w) => w.days === daysLeft) ?? (isOverdueReminderDay(daysLeft) ? { label: "overdue", days: daysLeft } : null);
       if (!win) { summary.skipped++; continue; }
 
       const { data: complaint } = await admin.from("complaints")
@@ -71,7 +75,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  return new Response(JSON.stringify({ ok: true, ...summary }), {
+  return new Response(JSON.stringify({ ok: summary.errors === 0, ...summary }), {
     status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 });

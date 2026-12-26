@@ -2,10 +2,11 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Overdue-return notification sweep.
 // Finds returns_filed rows whose due date has passed and are still in
 // draft/pending state, and dispatches a `return.overdue` notification.
-// Intended to be called on a schedule (e.g. daily via pg_cron + pg_net).
+// Not scheduled: it reads the earlier returns table, and `returns_daily_run` sends the staged
+// late-return notices for current filings. Running both would tell institutions twice.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 import { packageJobRefusal } from "../_shared/packageGate.ts";
 
 const cors = {
@@ -18,7 +19,7 @@ Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
-  const __workerGate = requireWorkerInvocation(req);
+  const __workerGate = await requireWorkerInvocationAsync(req, "overdue-returns-sweep");
   if (!__workerGate.ok) return __workerGate.response;
   { const __pkgRefusal = await packageJobRefusal("overdue-returns-sweep"); if (__pkgRefusal) return __pkgRefusal; }
   try {
@@ -35,10 +36,11 @@ Deno.serve(async (req) => {
     if (error) throw error;
 
     let dispatched = 0;
+    let failed = 0;
     for (const r of (overdue as any[])) {
       const licenseeId = r.on_behalf_of_licensee_id || r.entity_id;
       try {
-        await admin.functions.invoke("dispatch-notification-event", {
+        const { error: noticeError } = await admin.functions.invoke("dispatch-notification-event", {
           body: {
             event_key: "return.overdue",
             entity_type: "return",
@@ -58,12 +60,12 @@ Deno.serve(async (req) => {
             },
           },
         });
-        dispatched++;
-      } catch (_) { /* best effort */ }
+        if (noticeError) failed++; else dispatched++;
+      } catch (_) { failed++; }
     }
 
 
-    return new Response(JSON.stringify({ ok: true, scanned: overdue.length, dispatched }), {
+    return new Response(JSON.stringify({ ok: failed === 0, scanned: overdue?.length ?? 0, dispatched, failed }), {
       status: 200, headers: { ...cors, "Content-Type": "application/json" },
     });
   } catch (e) {

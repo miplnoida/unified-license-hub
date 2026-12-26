@@ -3,7 +3,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Aggregates supervisory signals per licensee and writes a composite score/band.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 
 interface Weights {
   prudential_breaches: number;
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
 
-  const __workerGate = requireWorkerInvocation(req);
+  const __workerGate = await requireWorkerInvocationAsync(req, "risk-score-recompute");
   if (!__workerGate.ok) return __workerGate.response;
   try {
     const supabase = createClient(
@@ -72,60 +72,29 @@ Deno.serve(async (req) => {
     const { data: licensees, error: licErr } = await licQ;
     if (licErr) throw licErr;
 
+    // Counted in one database call from the registers in use; a failed count stops the run
+    // instead of being scored as zero.
+    const { data: countRows, error: countErr } = await supabase.rpc('risk_score_signal_counts', {
+      _entity_id: singleEntityId ?? null,
+    }).range(0, 9999);
+    if (countErr) throw countErr;
+    const counts = new Map(((countRows ?? []) as any[]).map((r) => [String(r.entity_id), r]));
+
     const results: any[] = [];
     const failures: Array<{ entity_id: string; error: string }> = [];
 
     for (const lic of licensees ?? []) {
       const eid = (lic as any).id as string;
 
-      // Prudential breaches: canonical breaches carry the institution directly
-      // (their legacy return id is empty), so count them by institution. Only
-      // current, unacknowledged, breach-level rows count — warnings do not.
-      const breachR = await supabase.from('v_prudential_current_breaches')
-        .select('id', { count: 'exact', head: true })
-        .eq('entity_id', eid)
-        .eq('level', 'breach')
-        .is('acknowledged_at', null);
-      if (breachR.error) {
-        failures.push({ entity_id: eid, error: `breach count: ${breachR.error.message}` });
-        continue;
-      }
-      const breachCount = breachR.count ?? 0;
-
-      // Fetch remaining signal counts in parallel.
-      const [complaintsR, overdueR, enforcementR, findingsR, rolesR] = await Promise.all([
-        supabase.from('complaints').select('id', { count: 'exact', head: true })
-          .eq('licensee_id', eid).neq('status', 'resolved'),
-        supabase.from('returns_filed').select('id', { count: 'exact', head: true })
-          .or(`entity_id.eq.${eid},on_behalf_of_licensee_id.eq.${eid}`)
-          .eq('ontime_status', 'overdue'),
-        supabase.from('enforcement_actions').select('id', { count: 'exact', head: true })
-          .eq('entity_id', eid).eq('status', 'open'),
-        supabase.from('inspection_findings')
-          .select('id, inspections!inner(entity_id)', { count: 'exact', head: true })
-          .eq('inspections.entity_id', eid)
-          .in('severity', ['high', 'critical'])
-          .neq('status', 'closed'),
-        supabase.from('fp_individual_roles').select('individual_id').eq('licensee_id', eid).eq('is_current', true),
-      ]);
-
-      let fpAlerts = 0;
-      const individualIds = (rolesR.data ?? []).map((r: any) => r.individual_id).filter(Boolean);
-      if (individualIds.length > 0) {
-        const { count } = await supabase.from('fp_monitoring_events')
-          .select('id', { count: 'exact', head: true })
-          .in('individual_id', individualIds)
-          .is('acknowledged_at', null);
-        fpAlerts = count ?? 0;
-      }
-
-      const components = {
-        prudential_breaches: breachCount,
-        open_complaints: complaintsR.count ?? 0,
-        overdue_returns: overdueR.count ?? 0,
-        open_enforcement: enforcementR.count ?? 0,
-        inspection_findings: findingsR.count ?? 0,
-        fp_alerts: fpAlerts,
+      const c = counts.get(eid);
+      if (!c) { failures.push({ entity_id: eid, error: 'signal counts missing' }); continue; }
+      const components: Record<keyof Weights, number> = {
+        prudential_breaches: Number(c.prudential_breaches),
+        open_complaints: Number(c.open_complaints),
+        overdue_returns: Number(c.overdue_returns),
+        open_enforcement: Number(c.open_enforcement),
+        inspection_findings: Number(c.inspection_findings),
+        fp_alerts: Number(c.fp_alerts),
       };
 
       // Weighted normalised score 0..100.
@@ -141,9 +110,10 @@ Deno.serve(async (req) => {
       const b = band(score, thresholds);
 
       // Mark previous current record as historical then upsert.
-      await supabase.from('entity_risk_scores')
+      const { error: prevErr } = await supabase.from('entity_risk_scores')
         .update({ is_current: false })
         .eq('entity_id', eid).neq('period_key', pKey).eq('is_current', true);
+      if (prevErr) { failures.push({ entity_id: eid, error: `previous score: ${prevErr.message}` }); continue; }
 
       const { error: upErr } = await supabase.from('entity_risk_scores')
         .upsert({

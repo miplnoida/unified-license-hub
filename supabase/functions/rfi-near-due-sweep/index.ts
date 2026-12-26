@@ -7,11 +7,12 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 //   - application.rfi_overdue   → due_at < now and not yet notified
 //
 // Idempotency: `near_due_notified_at` / `overdue_notified_at` columns
-// on `application_rfis`. Intended to be invoked hourly by pg_cron.
+// on `application_rfis`. Not scheduled: `notify_application_rfi_deadlines` sends these
+// reminders every day, and running both would tell people twice.
 // Returns HTTP 200 with a summary body per project convention.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,7 +35,7 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
-  const __workerGate = requireWorkerInvocation(req);
+  const __workerGate = await requireWorkerInvocationAsync(req, "rfi-near-due-sweep");
   if (!__workerGate.ok) return __workerGate.response;
 
   const startedAt = Date.now();
@@ -67,7 +68,7 @@ Deno.serve(async (req) => {
       // Overdue takes precedence
       if (dueMs < now.getTime()) {
         if (rfi.overdue_notified_at) continue;
-        await admin.functions.invoke("dispatch-notification-event", {
+        const { error: noticeError } = await admin.functions.invoke("dispatch-notification-event", {
           body: {
             event_key: "application.rfi_overdue",
             entity_type: "applications",
@@ -78,7 +79,8 @@ Deno.serve(async (req) => {
               summary: rfi.summary,
             },
           },
-        }).catch((e) => console.warn("[rfi-sweep] dispatch overdue failed:", e));
+        });
+        if (noticeError) { console.warn("[rfi-sweep] overdue notice failed:", noticeError); continue; }
 
         await admin
           .from("application_rfis")
@@ -90,7 +92,7 @@ Deno.serve(async (req) => {
 
       // Near-due window
       if (rfi.due_at <= soonCutoff && !rfi.near_due_notified_at) {
-        await admin.functions.invoke("dispatch-notification-event", {
+        const { error: noticeError } = await admin.functions.invoke("dispatch-notification-event", {
           body: {
             event_key: "application.rfi_near_due",
             entity_type: "applications",
@@ -104,7 +106,8 @@ Deno.serve(async (req) => {
               ),
             },
           },
-        }).catch((e) => console.warn("[rfi-sweep] dispatch near-due failed:", e));
+        });
+        if (noticeError) { console.warn("[rfi-sweep] near-due notice failed:", noticeError); continue; }
 
         await admin
           .from("application_rfis")

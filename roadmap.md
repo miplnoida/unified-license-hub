@@ -1,3 +1,22 @@
+# Finish development and security — 26 Dec 2026 (approved plan 07:35 UTC)
+Order: jobs and regression, security decisions, quality checks, functional gaps, production package, guide. Not published.
+- [ ] 1a. 13 refused scheduled jobs: list missed obligations first, repair, verify outcome/recipients/duplicates. Old notices to real people need the owner's yes before any email.
+- [ ] 1b. Payment verification and institution creation through the authorised server process (approval + full Finance verification, either order).
+- [ ] 1c. On-screen regression of today's restrictions (annual plan, inspections, licensing/payments, complaint tracking, registration, sign-in, staff and institution access).
+- [ ] 1d. Record the 1,779 closed-email reconciliation.
+- [ ] 2a. Two AML/CFT permission labels, only if they match the server's permission.
+- [ ] 2b. Neutral registration answer (screen, server, timing); withdraw the public address check.
+- [ ] 2c. Lockout safeguards (source limit, robot check, no repeat lockout, reset clears it) on all sign-in routes.
+- [ ] 2d. PRODUCTION BLOCKER: direct sign-in service address may bypass the lockout; test, correct, needs independent assessment.
+- [ ] 2e. Set-up emails tied to an authorised account operation, no duplicates/excess, audited, single-use links.
+- [ ] 2f. Remaining scan findings; fresh quick and deep scans.
+- [ ] 2g. AML/CFT portfolio correction prepared separately for owner approval (freeze stays).
+- [ ] 3. Two failing tests, vulnerable packages, lint baseline, CI and database checks.
+- [ ] 4. Open defects across 19 modules; cross-module journeys.
+- [ ] 5. Production installation package, rehearsed on an empty isolated database.
+- [ ] 6. Manual testing guide, all 369 cases, Monday's modules first.
+- [ ] Checkpoint by 08:05 UTC: time left per batch and whether today's target is achievable.
+
 # Final main configuration and production readiness — 2026-12-26
 - [x] Approved final brief read; current main 455c0f927 and supported migration inspection confirms 408/408 applied, consistent.
 - [ ] Administrator configuration: Rohit confirmed personal sign-in at 05:47 UTC, but available session still identifies Anisha; do not impersonate or bypass. Provide exact supported screen actions until Rohit's session is actually available.

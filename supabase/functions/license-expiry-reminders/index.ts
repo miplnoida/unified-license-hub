@@ -4,7 +4,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // For each active license, if valid_until - today matches any window in
 // REMINDER_WINDOWS, dispatch `license.expiring_soon` (or `license.expired` for the
 // 0-day window). Each (license, window) pair is dispatched at most once thanks to
-// the dedupe key (event_key + entity_id + recipient + channel + reminder_window).
+// the dedupe key (event_key + entity_id + recipient + channel + reminder_window + expiry date).
 //
 // Trigger manually for testing:
 //   POST /functions/v1/license-expiry-reminders   body: {}              (all windows)
@@ -14,7 +14,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // Returns 200 with a summary; never throws to caller.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  const __workerGate = requireWorkerInvocation(req);
+  const __workerGate = await requireWorkerInvocationAsync(req, "license-expiry-reminders");
   if (!__workerGate.ok) return __workerGate.response;
   const summary: Record<string, any> = { scanned: 0, dispatched: 0, skipped: 0, errors: 0, by_window: {} as Record<string, number> };
   try {
@@ -192,7 +192,8 @@ Deno.serve(async (req) => {
                 event_key: win.event,
                 entity_type: "license",
                 entity_id: lic.id,
-                reminder_window: win.label,
+                // The expiry date is part of the key, so next year's reminder is a new one after a renewal.
+                reminder_window: `${win.label}:${dateOnly(lic.valid_until)}`,
                 payload: {
                   license_id: lic.id,
                   license_number: lic.license_number,
@@ -222,12 +223,12 @@ Deno.serve(async (req) => {
         // Also dispatch officer-targeted event (recipient rules resolve via sector_regulators / supervisor role).
         if (policy.auto_notify_officer && win.event === "license.expiring_soon") {
           try {
-            await admin.functions.invoke("dispatch-notification-event", {
+            const officer = await admin.functions.invoke("dispatch-notification-event", {
               body: {
                 event_key: "license.expiring_soon_officer",
                 entity_type: "license",
                 entity_id: lic.id,
-                reminder_window: `${win.label}-officer`,
+                reminder_window: `${win.label}-officer:${dateOnly(lic.valid_until)}`,
                 payload: {
                   license_id: lic.id,
                   license_number: lic.license_number,
@@ -237,6 +238,7 @@ Deno.serve(async (req) => {
                 },
               },
             });
+            if (officer?.error) { console.error("officer dispatch error", lic.id, win.label, officer.error); summary.errors++; }
           } catch (e: any) {
             console.error("officer dispatch failed", lic.id, win.label, e?.message || e);
           }
@@ -246,7 +248,7 @@ Deno.serve(async (req) => {
 
 
 
-    return new Response(JSON.stringify({ ok: true, ...summary }), {
+    return new Response(JSON.stringify({ ok: summary.errors === 0, ...summary }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

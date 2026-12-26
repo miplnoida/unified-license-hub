@@ -61,6 +61,14 @@ interface Props {
   issues?: PaymentIssue[];
 }
 
+/** The payment stands even when the server could not yet create the institution; say so instead of hiding it. */
+const institutionSetupProblem = (provision: unknown): string | null => {
+  if (!provision || typeof provision !== 'object') return null;
+  return (provision as { success?: boolean }).success === true
+    ? null
+    : 'Payment verified, but the institution and licence could not be created yet. Verify the payment again to retry, or contact an administrator.';
+};
+
 const normalizePaymentStatus = (status?: string | null) => {
   const normalized = (status || '').toLowerCase();
   if (['completed', 'success', 'paid'].includes(normalized)) return 'paid';
@@ -130,10 +138,12 @@ export function PaymentVerificationDialog({
           : null,
       });
       if (error) throw error;
-      const result = data as { ok?: boolean; message?: string } | null;
+      const result = data as { ok?: boolean; message?: string; provision?: unknown } | null;
       if (!result?.ok) throw new Error(result?.message || 'Could not update the payment.');
 
-      toast.success(approve ? 'Offline payment verified and invoice issued.' : 'Offline payment rejected.');
+      const setupProblem = institutionSetupProblem(result.provision);
+      if (setupProblem) toast.warning(setupProblem);
+      else toast.success(approve ? 'Offline payment verified and invoice issued.' : 'Offline payment rejected.');
       setDraftRemark('');
       onOpenChange(false);
       onVerified?.();
@@ -180,29 +190,13 @@ export function PaymentVerificationDialog({
       }
 
       // 2. Mark the payment verified via the governed operation: the verifier,
-      //    timestamp and audit entry are derived server-side.
-      await applicationPaymentVerify({
+      //    timestamp, audit entry and, once the application is approved, the
+      //    institution and licence are all handled by the server.
+      const verified = await applicationPaymentVerify({
         payment_id: payment.application_id ? null : payment.id,
         application_id: payment.application_id ?? null,
         note: comment,
       });
-
-      // Entity provisioning (if applicable)
-      if (payment.application_id) {
-        try {
-          const { data: prov } = await supabase.rpc(
-            'provision_application_entity' as any,
-            { _application_id: payment.application_id },
-          );
-          if ((prov as any)?.success && (prov as any)?.licensee_id) {
-            await supabase.functions.invoke('approve-pre-licensee', {
-              body: { application_id: payment.application_id },
-            });
-          }
-        } catch (e) {
-          console.error('entity provisioning after payment failed', e);
-        }
-      }
 
       // Notification dispatch
       supabase.functions.invoke('dispatch-notification-event', {
@@ -222,7 +216,9 @@ export function PaymentVerificationDialog({
         },
       }).catch(() => {});
 
-      toast.success('Payment verified and notification sent to licensee.');
+      const setupProblem = institutionSetupProblem((verified as { finance_result?: { provision?: unknown } }).finance_result?.provision);
+      if (setupProblem) toast.warning(setupProblem);
+      else toast.success('Payment verified and notification sent to licensee.');
       setDraftRemark('');
       onOpenChange(false);
       onVerified?.();

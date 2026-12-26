@@ -44402,6 +44402,55 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduled_notice_holds: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          description: string
+          due_at: string | null
+          entity_id: string
+          entity_type: string
+          event_key: string
+          id: string
+          job_key: string
+          payload: NonNullable<Json>
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          description: string
+          due_at?: string | null
+          entity_id: string
+          entity_type: string
+          event_key: string
+          id?: string
+          job_key: string
+          payload?: NonNullable<Json>
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          description?: string
+          due_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          event_key?: string
+          id?: string
+          job_key?: string
+          payload?: NonNullable<Json>
+          status?: string
+        }
+        Relationships: []
+      }
       sec_anon_execute_allowlist: {
         Row: {
           classification: string
@@ -74023,6 +74072,18 @@ export type Database = {
         Args: { _action_id: string; _decision: string; _notes: string }
         Returns: Json
       }
+      risk_score_signal_counts: {
+        Args: { _entity_id?: string }
+        Returns: {
+          entity_id: string
+          fp_alerts: number
+          inspection_findings: number
+          open_complaints: number
+          open_enforcement: number
+          overdue_returns: number
+          prudential_breaches: number
+        }[]
+      }
       role_scope_for: {
         Args: { _module: string; _role_id: string }
         Returns: Json
@@ -74135,6 +74196,10 @@ export type Database = {
           _reason?: string
           _venue?: string
         }
+        Returns: Json
+      }
+      scheduled_notice_hold_decide: {
+        Args: { _decision: string; _hold_id: string; _reason: string }
         Returns: Json
       }
       search_licensees: {

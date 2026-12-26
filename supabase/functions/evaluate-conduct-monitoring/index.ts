@@ -1,9 +1,10 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { requireWorkerInvocation } from "../_shared/workerAuth.ts";
+import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
 import { packageJobRefusal } from "../_shared/packageGate.ts";
+import { type ComplaintRow, evaluateComplaintMetric, ruleIsDue, ruleSettings } from "../_shared/conductRuleEval.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -17,7 +18,7 @@ Deno.serve(async (req) => {
   let executedBy: string | null = null;
   // null = every institution (scheduled run or Super Administrator).
   let allowedEntities: Set<string> | null = null;
-  const __workerGate = requireWorkerInvocation(req);
+  const __workerGate = await requireWorkerInvocationAsync(req, "evaluate-conduct-monitoring");
   if (!__workerGate.ok) {
     const __userGate = await requireUserPermission(req, 'market_conduct', 'run_conduct_analytics');
     if (!__userGate.ok) return __workerGate.response;
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
   const onlyRuleId: string | undefined = body?.rule_id;
   const onDemand: boolean = !!body?.on_demand;
 
-  const summary = { evaluated: 0, matched: 0, results_written: 0, alerts_created: 0, errors: [] as string[] };
+  const summary = { evaluated: 0, not_due: 0, matched: 0, results_written: 0, alerts_created: 0, errors: [] as string[] };
 
 
   try {
@@ -52,7 +53,23 @@ Deno.serve(async (req) => {
     if (error) throw new Error(error.message);
 
     for (const rule of (rules as Any[]) || []) {
+      const isPattern = rule.rule_type === 'pattern' || !!rule.pattern_type;
+      if (!onDemand && !onlyRuleId) {
+        const { data: last, error: lastErr } = await supa.from('conduct_monitoring_rule_runs')
+          .select('started_at').eq('rule_id', rule.id).in('status', ['success', 'completed'])
+          .is('executed_by', null).order('started_at', { ascending: false }).limit(1).maybeSingle();
+        if (lastErr) { summary.errors.push(`rule:${rule.id}:${lastErr.message}`); continue; }
+        if (!ruleIsDue(rule.frequency, (last as Any)?.started_at ?? null, new Date())) { summary.not_due++; continue; }
+      }
+      // Pattern rules have their own run, which staff start from the Patterns screen.
+      if (isPattern && executedBy) continue;
       summary.evaluated++;
+      if (isPattern) {
+        const { data: run, error: patternErr } = await supa.rpc('conduct_pattern_detect', { _rule_id: rule.id });
+        if (patternErr) summary.errors.push(`rule:${rule.id}:${patternErr.message}`);
+        else summary.matched += Number((run as Any)?.matched ?? 0);
+        continue;
+      }
       // Start a run-log row for auditability
       const { data: runRow } = await supa.from('conduct_monitoring_rule_runs')
         .insert({ rule_id: rule.id, status: 'started', executed_by: executedBy }).select('id').maybeSingle();
@@ -83,9 +100,17 @@ Deno.serve(async (req) => {
 
           if (ev.matched) {
             const dedupeDay = new Date().toISOString().slice(0, 10);
-            const dedupeKey = `mon:${rule.id}:${ev.entity_id || 'g'}:${ev.product_id || 'x'}:${dedupeDay}`;
-            const { data: existing } = await supa.from('conduct_alerts')
-              .select('id').eq('dedupe_key', dedupeKey).maybeSingle();
+            const dedupeKey = `mon:${rule.id}:${ev.entity_id || 'g'}:${ev.product_id || 'x'}:${(ev.metrics as Any)?.group ? `${(ev.metrics as Any).group}:` : ''}${dedupeDay}`;
+            // One open alert per rule, institution and product: a repeat finding is recorded, not announced again.
+            let openAlerts = supa.from('conduct_alerts').select('id, detail')
+              .eq('source', 'evaluate-conduct-monitoring').eq('kind', 'rule_triggered')
+              .contains('detail', { rule_id: rule.id }).not('status', 'in', '(closed,resolved,dismissed)');
+            openAlerts = ev.entity_id ? openAlerts.eq('licensee_id', ev.entity_id) : openAlerts.is('licensee_id', null);
+            openAlerts = ev.product_id ? openAlerts.eq('product_id', ev.product_id) : openAlerts.is('product_id', null);
+            const { data: open, error: openErr } = await openAlerts.limit(20);
+            if (openErr) { summary.errors.push(`alert:${rule.id}:${openErr.message}`); continue; }
+            const group = (ev.metrics as Any)?.group ?? null;
+            const existing = ((open as Any[]) ?? []).find((a) => (a.detail?.metrics?.group ?? null) === group);
             if (!existing) {
               const { data: alert, error: aErr } = await supa.from('conduct_alerts').insert({
                 dedupe_key: dedupeKey,
@@ -149,7 +174,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  return new Response(JSON.stringify({ ok: true, ...summary }), {
+  return new Response(JSON.stringify({ ok: summary.errors.length === 0, ...summary }), {
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 });
@@ -166,8 +191,29 @@ async function evaluateRule(supa: Any, rule: Any) {
     case 'complaint_upheld_rate': return await evalUpheldRate(supa, rule, since, threshold, defn);
     case 'sla_breach_rate': return await evalSlaBreach(supa, rule, since, threshold, defn);
     case 'repeat_offender': return await evalRepeatOffender(supa, rule, since, threshold, defn);
-    default: return [{ matched: false, entity_id: null, product_id: null, metrics: { note: 'unsupported rule_type' }, notes: null }];
+    case 'metric_threshold': return await evalMetric(supa, rule);
+    default: throw new Error(`Rules of type "${rule.rule_type}" cannot be calculated.`);
   }
+}
+
+async function evalMetric(supa: Any, rule: Any) {
+  const { windowDays } = ruleSettings(rule);
+  const from = new Date(Date.now() - windowDays * 86_400_000).toISOString();
+  const complaints: ComplaintRow[] = [];
+  for (let at = 0; ; ) {
+    const { data, error } = await supa.from('complaints')
+      .select('id, licensee_id, product_id, channel_id, complaint_type_id, status, created_at')
+      .gte('created_at', from).order('id').range(at, at + 999);
+    if (error) throw new Error(error.message);
+    if (!data?.length) break;
+    complaints.push(...(data as ComplaintRow[]));
+    at += data.length;
+  }
+  const { data: done, error: doneErr } = await supa.from('conduct_actions')
+    .select('entity_id, closed_at').eq('status', 'completed').not('closed_at', 'is', null).order('closed_at');
+  if (doneErr) throw new Error(doneErr.message);
+  const remediated = new Map<string, string>(((done as Any[]) ?? []).filter((d) => d.entity_id).map((d) => [String(d.entity_id), String(d.closed_at)]));
+  return evaluateComplaintMetric(rule, complaints, remediated, new Date());
 }
 
 async function evalComplaintVolume(supa: Any, rule: Any, since: string, threshold: number, defn: Any) {
@@ -182,7 +228,8 @@ async function evalComplaintVolume(supa: Any, rule: Any, since: string, threshol
   if (licenseeIds) q = q.in('licensee_id', licenseeIds);
   if (defn.complaint_type_id) q = q.eq('complaint_type_id', defn.complaint_type_id);
   if (defn.product_id) q = q.eq('product_id', defn.product_id);
-  const { data } = await q;
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
 
   const groupByProduct = !!defn.group_by_product;
   const counts = new Map<string, number>();
@@ -212,7 +259,8 @@ async function evalComplaintVolume(supa: Any, rule: Any, since: string, threshol
 
 
 async function evalUpheldRate(supa: Any, rule: Any, since: string, threshold: number, _defn: Any) {
-  const { data } = await supa.from('complaints').select('licensee_id, status, resolution').gte('created_at', since);
+  const { data, error } = await supa.from('complaints').select('licensee_id, status, resolution').gte('created_at', since);
+  if (error) throw new Error(error.message);
   const stats = new Map<string, { total: number; upheld: number }>();
   for (const c of (data as Any[]) || []) {
     if (!c.licensee_id) continue;
@@ -231,7 +279,8 @@ async function evalUpheldRate(supa: Any, rule: Any, since: string, threshold: nu
 }
 
 async function evalSlaBreach(supa: Any, rule: Any, since: string, threshold: number, _defn: Any) {
-  const { data } = await supa.from('complaints').select('licensee_id, sla_due_at, status, resolved_at').gte('created_at', since);
+  const { data, error } = await supa.from('complaints').select('licensee_id, sla_due_at, status, resolved_at').gte('created_at', since);
+  if (error) throw new Error(error.message);
   const stats = new Map<string, { total: number; breached: number }>();
   for (const c of (data as Any[]) || []) {
     if (!c.licensee_id || !c.sla_due_at) continue;
@@ -252,7 +301,8 @@ async function evalSlaBreach(supa: Any, rule: Any, since: string, threshold: num
 
 async function evalRepeatOffender(supa: Any, rule: Any, since: string, threshold: number, defn: Any) {
   // enforcement_actions keys the regulated entity as entity_id (FK -> licensees.id).
-  const { data } = await supa.from('enforcement_actions').select('entity_id, id').gte('created_at', since);
+  const { data, error } = await supa.from('enforcement_actions').select('entity_id, id').gte('created_at', since);
+  if (error) throw new Error(error.message);
   const counts = new Map<string, number>();
   for (const e of (data as Any[]) || []) {
     if (!e.entity_id) continue;
