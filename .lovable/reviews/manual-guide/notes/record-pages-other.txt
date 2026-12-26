@@ -1,0 +1,84 @@
+### /fpa/assessments/8061af98-4e56-4985-964b-23b9b585abf6
+  
+  == initial /fpa/assessments/8061af98-4e56-4985-964b-23b9b585abf6
+  LNK[Home] | LNK[Fit & proper] | LNK[Back to F&P processes] | "You do not have access to this assessment case."
+### /fpa/individuals/8be81937-ada9-48c9-948d-1ab2ea03a9b4
+  
+  == initial /fpa/individuals/8be81937-ada9-48c9-948d-1ab2ea03a9b4
+  LNK[Home] | LNK[Individuals] | "Failed to load subject profile" | "Cannot coerce the result to a single JSON object" | B[Retry] | LNK[Back to Individuals]
+### /prudential/payment-systems/c94eb07e-9f6c-4177-8a96-ac7ff194fb7d
+  
+  == initial /prudential/payment-systems/c94eb07e-9f6c-4177-8a96-ac7ff194fb7d
+  LNK[Home] | LNK[Prudential supervision] | LNK[Payment systems] | B[Oversight] | H[National Payment Switch Ltd] | "PSO-2026-0001" | "PFMI not assessed" | B[Edit] | B[Start PFMI assessment] | TAB[Profile] | TAB[PFMI assessments] | TAB[Incidents] | TAB[Retail payments] | TAB[Audit trail] | H[Register details] | "Operator type" | "ACH" | "Licence number" | "LIC-2026-000022" | "Licence status" | "Active" | "Designation date" | "8/1/2026" | "Active agents" | ""5"" | "AML compliance" | "Not assessed" | "Contact" | "—" | "Contact email" | "Contact phone"
+---- DIALOG via [Edit]
+  H[Edit operator] | "Operator name" | IN[e.g. National Payments Switch Ltd=National Payment Switch Ltd] | "Operator type" | SEL[Operator type=ACH] | "Licence status" | SEL[Licence status=Active] | "Linked supervised entity" | SEL[Linked supervised entity] | "Licence number" | textbox: LIC-2026-000022 | "Designation date" | textbox: 2026-08-01 | "Active agents" | spinbutton: "5" | "AML compliance status" | SEL[AML compliance status=Not assessed] | "Systemically important" | "Flag for heightened oversight" | "Contact name" | textbox | "Contact email" | textbox | "Contact phone" | textbox | "Notes" | textbox | B[Cancel] | B[Save] | "Close"
+---- INLINE via [Start PFMI assessment]
+  
+  == TAB PFMI assessments
+  LNK[Home] | B[Oversight] | B[Edit] | B[Start PFMI assessment] | TAB[Profile] | TAB[Incidents] | COL[Reference] | COL[Year] | COL[Status] | COL[Overall rating] | COL[Completed] | COL[Actions] | ROW<PFMI-2026-0001 2026 In progress — — Open":> | LNK[Open]
+  == TAB Incidents
+  LNK[Home] | B[Oversight] | B[Edit] | B[Start PFMI assessment] | TAB[Profile] | TAB[Incidents] | "Open incidents" | ""0"" | "Late notifications" | "Notification window (hours)" | spinbutton: "2" | B[Save](off) | SEL[All statuses] | B[Record incident] | H[Incident register] | COL[Reference] | COL[Operator] | COL[Type] | COL[Severity] | COL[Occurred] | COL[Notified] | COL[Affected txns] | COL[Status] | COL[Actions] | ROW<No incidents recorded.":>
+---- DIALOG via [Record incident]
+  H[Record payment system incident] | "Title" | textbox | "Incident type" | SEL[Incident type=System outage] | "Severity" | SEL[Severity=Medium] | "Occurred at" | textbox | "Notification received at" | textbox | "Affected transactions" | spinbutton | "Affected value" | spinbutton | "Description" | textbox | B[Cancel] | B[Record incident](off) | "Close"
+  == TAB Retail payments
+  LNK[Home] | B[Oversight] | B[Edit] | B[Start PFMI assessment] | TAB[Profile] | TAB[Incidents] | "Cards" | ""0"" | "—" | "ACH credit" | "ACH debit" | "RTGS transfer" | "E-money" | "Remittance" | "Cheque" | "Other" | B[Record period figures] | H[Retail payments volumes] | COL[Operator] | COL[Period] | COL[Instrument] | COL[Transactions] | COL[Value] | COL[Currency] | ROW<No retail payments figures recorded.":>
+---- DIALOG via [Record period figures]
+  H[Record retail payments figures] | "Period start" | textbox | "Period end" | textbox | "Instrument" | SEL[Instrument] | "Currency" | SEL[Currency=XCD — East Caribbean Dollar] | "Transaction count" | spinbutton | "Transaction value" | spinbutton | B[Cancel] | B[Save](off) | "Close"
+  == TAB Audit trail
+  LNK[Home] | B[Oversight] | B[Edit] | B[Start PFMI assessment] | TAB[Profile] | TAB[Incidents] | H[Oversight audit trail] | "8/23/2026, 4:18:01 PM" | "PFMI ASSESSMENT INITIATED"
+### /returns/filings/bf7a41a3-8e01-4452-a4eb-afd174b32192
+  
+  == initial /returns/filings/bf7a41a3-8e01-4452-a4eb-afd174b32192
+  LNK[Home] | LNK[Filing queue] | "Filing not found or not visible to your role."
+### /returns/filings/5feb49ee-9785-4ff7-a193-47f43fb18e1c
+  
+  == initial /returns/filings/5feb49ee-9785-4ff7-a193-47f43fb18e1c
+  LNK[Home]
+### /admin/returns/types
+  
+  == initial /admin/returns/types
+  LNK[Home] | LNK[Returns & Prudential] | H[Return Types] | "Manage return frequency types (Annual, Quarterly, Monthly, etc.)" | B[Add Return Type] | COL[Name] | COL[Code] | COL[Description] | COL[Status] | COL[Actions] | ROW<Annual ANNUAL Annual regulatory return filed once per year active Row actions":> | B[Row actions] | ROW<Monthly MONTHLY Monthly return filed every month active Row actions":> | ROW<Quarterly QUARTERLY Quarterly return filed every 3 months active Row actions":>
+---- DIALOG via [Add Return Type]
+  H[New Return Type] | "Name *" | IN[e.g. Annual] | "Code *" | IN[e.g. ANNUAL] | "Description" | textbox | "Active" | B[Create] | "Close"
+### /correspondence/thread/0803de28-2098-4f3b-a97b-69ca1a290079
+  
+  == initial /correspondence/0803de28-2098-4f3b-a97b-69ca1a290079
+  LNK[Home] | LNK[Correspondence] | "COR-2026-000024 Correspondence · General" | H[Notice of on-site review of lending files] | LNK[Notice of on-site review of lending files] | "normal priority" | "On track · 2027-01-02, 04:47 am" | LNK[Work queue] | "Stage Awaiting response Status In Review Owner" | ""Certification - Correspondence Officer Team Registry Waiting on entity Last activity 2026-12-23, 04:47 am Next required action: Await entity response"" | "COR-2026-000024" | B[Export PDF] | B[Close thread] | "General General Correspondence Pending Response email normal" | LNK[Meridian Commercial Bank Limited] | "Response due Jan 2, 2027, 4:47 AM" | "Certification - Correspondence Officer (Officer)" | "read 4 days ago" | B[Add colleague] | "Supervision Department External sender Inbound Visible to entity Dec 22, 2026, 3:20 PM Planned on-site review of lending files in January 2027. Certification - Correspondence Officer Staff O" | "sent Dec 22, 2026, 3:20 PM The Authority will review a sample of lending files on 18 January 2027. Please confirm the contact officer. Certification - Correspondence Officer Staff Outbound V" | "sent Dec 23, 2026, 4:47 AM" | "Please confirm the files will be available for the on-site review." | "Post a message or internal note 0 / 5000" | B[Bold] | B[Italic] | B[Underline] | B[Bulleted list] | B[Numbered list] | IN[Write your message…] | B[Choose File] | ""Allowed formats: PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX, PDF"" | CHK[Internal note (never visible to the entity)] | B[Preview](off) | B[Save draft] | B[Send] | TAB[Classify] | TAB[Assign] | TAB[Attachments] | TAB[Audit trail] | "Category" | SEL[Category=General] | "Priority" | SEL[Priority=Normal] |
+---- DIALOG via [Close thread]
+  H[Close this thread] | "A response is still outstanding. Record why the thread is being closed early (minimum 10 characters)." | IN[Justification / closing note] | B[Cancel] | B[Close thread]
+---- DIALOG via [Add colleague]
+  H[Add an internal colleague] | "The colleague is added as an internal participant and notified. Internal participants never appear to external users." | SEL[Select a colleague] | B[Cancel] | B[Add colleague](off) | "Close"
+  == TAB Assign
+  LNK[Home] | B[Export PDF] | B[Close thread] | B[Add colleague] | B[Bold] | B[Italic] | B[Underline] | B[Bulleted list] | B[Numbered list] | B[Choose File] | B[Preview](off) | B[Save draft] | B[Send] | TAB[Classify] | TAB[Assign] | ""Currently assigned: Registry → Certification - Correspondence Officer Assign to unit"" | SEL[Assign to unit=Registry] | SEL[Officer=Certification - Correspondence Officer] | B[Save assignment] | "licensee"
+  == TAB Attachments
+  LNK[Home] | B[Export PDF] | B[Close thread] | B[Add colleague] | B[Bold] | B[Italic] | B[Underline] | B[Bulleted list] | B[Numbered list] | B[Choose File] | B[Preview](off) | B[Save draft] | B[Send] | TAB[Classify] | TAB[Assign] | H[Attachments & versions] | "No attachments on this thread." | "Re-uploading a file with the same name creates a new version." | "licensee"
+  == TAB Audit trail
+  LNK[Home] | B[Export PDF] | B[Close thread] | B[Add colleague] | B[Bold] | B[Italic] | B[Underline] | B[Bulleted list] | B[Numbered list] | B[Choose File] | B[Preview](off) | B[Save draft] | B[Send] | TAB[Classify] | TAB[Assign] | "MESSAGE_SENT Certification - Correspondence Officer · Staff · 3 days ago External Outbound" | "THREAD_STATUS_CHANGED SLA Monitor · System · 3 days ago Response deadline breached (23 Dec 2026 04:33)" | "THREAD_STATUS_CHANGED Certification - Licensing Supervisor · Staff · 3 days ago Pending response · response due 23 Dec 2026 04:33" | "Assigned Certification - Correspondence Officer · Staff · 3 days ago Registry -> Certification - Correspondence Officer" | "MESSAGE_SENT Certification - Correspondence Officer · Staff · 4 days ago External Outbound" | ""THREAD_CREATED Certification - Correspondence Officer · Staff · 4 days ago Type: general_correspondence · Module: general · Channel: email"" | ""THREAD_STATUS_CHANGED Routing Engine · System · 4 days ago Routed to Registry (rule: General enquiries to Registry)"" | "licensee"
+### /returns/obligations
+  
+  == initial /returns/obligations
+  LNK[Home] | H[Reporting Obligations] | "Derive an entity's return obligations from the configured rules and manage its reporting periods" | H[Entity] | IN[Search regulated entities by name or identifier…] | "Searching…"
+### /entity/profile
+  
+  == initial /entity/profile
+  LNK[Home] | H[My Institution] | "Your institution's details as recorded by the regulator" | H[Soufriere Credit Services Ltd] | "Active" | "Sector" | "QA-B1 Sector" | "Sub-sector" | "QA-B1 Sub-Sector" | "Lead regulator" | "—" | "On register since" | "2026-12-21" | TAB[Licences (3)] | TAB[Key persons (0)] | TAB[Authorised users (1)] | TAB[Changes] | TAB[Fit & Proper requests] | COL[Licence] | COL[Type] | COL[Status] | COL[Issued] | COL[Valid until] | ROW<LIC-2026-000175 QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited Active 2026-12-22 2027-12-22":> | LNK[LIC-2026-000175] | ROW<LIC-2026-000174 QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited Revoked 2026-12-21 2027-12-21":> | ROW<LIC-2026-000173 QA-B1 Sector - QA-B1 Sub-Sector - QA-B1 Category Edited Surrendered 2026-12-21 2027-12-21":>
+  == TAB Key persons (0)
+  LNK[Home] | "Active" | "Sector" | "QA-B1 Sector" | "Sub-sector" | "—" | "2026-12-21" | TAB[Changes] | "Director and key person changes need regulator approval and are filed as post-licence requests." | LNK[Appoint / change key person] | LNK[Report resignation] | COL[Name] | COL[Position] | COL[Approval] | COL[Since] | ROW<No key persons on record":>
+  == TAB Authorised users (1)
+  LNK[Home] | "Active" | "Sector" | "QA-B1 Sector" | "Sub-sector" | "—" | "2026-12-21" | TAB[Changes] | COL[Name] | COL[Email] | COL[Role] | COL[Status] | COL[Approved] | ROW<Mr. Jerome Alcide qa-m04-primary@qa.olras.invalid Primary Representative Primary Approved 2026-12-22":> | H[User access requests] | B[Request user change] | B[Change Primary User] | ROW<Reference Request User Status Submitted":> | COL[Reference] | COL[Request] | COL[User] | COL[Submitted]
+---- DIALOG via [Request user change]
+  H[Request user change] | "Attach an authorisation letter signed by an authorised signatory. The regulator reviews and approves the change." | "Request type" | SEL[Request type=Add a new user] | "Full name" | textbox | "Email" | textbox | "Phone" | textbox | "Position / title" | textbox | "Role" | SEL[Role=Select role] | "Requested effective date (optional)" | textbox | "Reason" | textbox | "Authorisation letter (required, max 20 MB)" | B[Choose File] | ""Allowed formats: PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX, PDF"" | "Supporting documents (optional)" | ""Maximum file size: 20 MB"" | B[Cancel] | B[Submit request] | "Close"
+---- DIALOG via [Change Primary User]
+  H[Change Primary User] | "The regulator reviews this request and a second officer approves it before the Primary User role moves. Attach a board resolution or letter signed by an authorised signatory." | "New Primary User" | "Full name" | textbox | "Email" | textbox | "Phone" | textbox | "Position / title" | textbox | "Requested effective date (optional)" | textbox | "Reason" | textbox | "Board resolution / authorisation letter (required, max 20 MB)" | B[Choose File] | ""Allowed formats: PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX, PDF"" | "Supporting documents (optional, e.g. ID of new Primary User)" | ""Maximum file size: 20 MB"" | B[Cancel] | B[Submit request] | "Close"
+  == TAB Changes
+  LNK[Home] | "Active" | "Sector" | "QA-B1 Sector" | "Sub-sector" | "—" | "2026-12-21" | TAB[Changes] | "Registered address" | "Not recorded" | "Recorded owners" | "None recorded" | H[Changes sent for review] | COL[Reference] | COL[Reason] | COL[Status] | COL[Effective] | COL[Details]
+  == TAB Fit & Proper requests
+  LNK[Home] | "Active" | "Sector" | "QA-B1 Sector" | "Sub-sector" | "—" | "2026-12-21" | TAB[Changes] | H[Fit & Proper requests] | "Requests addressed to your institution. Each individual completes their personal declaration privately through their secure invitation." | COL[Reference] | COL[Request] | COL[Response due] | COL[Status] | COL[Action] | ROW<Loading Fit & Proper requests…":>
+### /entity/returns
+  
+  == initial /entity/returns
+  LNK[Home] | H[Returns] | "Regulatory returns, filings and obligations for your organisation" | B[New Return] | "Acting as Primary Representative for Soufriere Credit Services Ltd" | "Active obligations" | ""3"" | "Next due" | "Credit Institution Monthly Lending Return — 2027-01-05" | "Overdue" | ""2"" | "Correction requested" | ""0"" | TAB[My Returns] | TAB[Obligations Calendar] | H[My returns]
+---- DIALOG via [New Return]
+  H[New Return] | "Start an eligible regulatory return for your organisation." | B[Cancel] | B[Start Return](off) | "Close"
+  == TAB Obligations Calendar
+  LNK[Home] | H[Returns] | B[New Return] | ""3"" | "Next due" | "Overdue" | ""2"" | ""0"" | H[Obligations calendar] | COL[Return] | COL[Period] | COL[Due date] | COL[Status] | COL[Progress] | COL[Version] | COL[Action] | ROW<No obligations found":>

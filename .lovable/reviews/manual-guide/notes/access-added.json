@@ -1,0 +1,89 @@
+{
+ "returns_officer@mishainfotech.com": [
+  "Regulatory Returns"
+ ],
+ "returns_supervisor@mishainfotech.com": [
+  "Regulatory Returns"
+ ],
+ "prudential_analyst@mishainfotech.com": [
+  "Prudential Supervision",
+  "Regulatory Returns"
+ ],
+ "prudential_supervisor@mishainfotech.com": [
+  "Prudential Supervision",
+  "Regulatory Returns"
+ ],
+ "payment_systems_supervisor@mishainfotech.com": [
+  "Prudential Supervision"
+ ],
+ "operational_resilience_officer@mishainfotech.com": [
+  "Prudential Supervision"
+ ],
+ "conduct_analyst@mishainfotech.com": [
+  "Market Conduct Supervision"
+ ],
+ "conduct_supervisor@mishainfotech.com": [
+  "Market Conduct Supervision"
+ ],
+ "complaints_officer@mishainfotech.com": [
+  "Complaints Handling"
+ ],
+ "complaints_supervisor@mishainfotech.com": [
+  "Complaints Handling",
+  "Market Conduct Supervision",
+  "Enforcement"
+ ],
+ "correspondence_officer@mishainfotech.com": [
+  "Complaints Handling"
+ ],
+ "inspector@mishainfotech.com": [
+  "Onsite Examination"
+ ],
+ "inspection_supervisor@mishainfotech.com": [
+  "Onsite Examination",
+  "Prudential Supervision"
+ ],
+ "enforcement_officer@mishainfotech.com": [
+  "Enforcement"
+ ],
+ "enforcement_supervisor@mishainfotech.com": [
+  "Enforcement",
+  "Market Conduct Supervision"
+ ],
+ "legal_counsel@mishainfotech.com": [
+  "Enforcement",
+  "Licensing & Authorisation"
+ ],
+ "fit_proper_officer@mishainfotech.com": [
+  "Fit & Proper"
+ ],
+ "fit_proper_supervisor@mishainfotech.com": [
+  "Fit & Proper"
+ ],
+ "committee_member@mishainfotech.com": [
+  "Fit & Proper"
+ ],
+ "read_only@mishainfotech.com": [
+  "Licensing & Authorisation",
+  "Regulatory Returns"
+ ],
+ "regulatory_analyst@mishainfotech.com": [
+  "Prudential Supervision",
+  "Market Conduct Supervision"
+ ],
+ "qa-e4-officer@qa.olras.invalid": [
+  "Licensing & Authorisation"
+ ],
+ "qa-e4-supervisor@qa.olras.invalid": [
+  "Licensing & Authorisation"
+ ],
+ "qa-e4-approver@qa.olras.invalid": [
+  "Licensing & Authorisation"
+ ],
+ "qa-e4-analyst@qa.olras.invalid": [
+  "Licensing & Authorisation"
+ ],
+ "appeals_panel_member@mishainfotech.com": [
+  "Licensing & Authorisation"
+ ]
+}
