@@ -16,16 +16,18 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 export default function ChangePassword() {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
-  const [errors, setErrors] = useState<{ new?: string; confirm?: string }>({});
+  const [errors, setErrors] = useState<{ current?: string; new?: string; confirm?: string }>({});
 
   const isForced = !!user?.forcePasswordChange;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: typeof errors = {};
+    if (!currentPassword) nextErrors.current = 'Current Password is required.';
     if (!newPassword) nextErrors.new = 'New Password is required.';
     else if (passwordWhitespaceError(newPassword)) nextErrors.new = passwordWhitespaceError(newPassword);
     else if (newPassword.length < 8) nextErrors.new = 'Password must be at least 8 characters';
@@ -33,8 +35,8 @@ export default function ChangePassword() {
     else if (passwordWhitespaceError(confirmPassword)) nextErrors.confirm = passwordWhitespaceError(confirmPassword);
     else if (newPassword && newPassword !== confirmPassword) nextErrors.confirm = 'Passwords do not match';
     setErrors(nextErrors);
-    if (nextErrors.new || nextErrors.confirm) {
-      document.getElementById(nextErrors.new ? 'new' : 'confirm')?.focus();
+    if (nextErrors.current || nextErrors.new || nextErrors.confirm) {
+      document.getElementById(nextErrors.current ? 'current' : nextErrors.new ? 'new' : 'confirm')?.focus();
       return;
     }
 
@@ -42,7 +44,7 @@ export default function ChangePassword() {
     // The password is changed and the "change required" flag cleared by one
     // backend step; the flag is not writable from the browser.
     const { data, error } = await supabase.functions.invoke('complete-password-change', {
-      body: { new_password: newPassword },
+      body: { new_password: newPassword, current_password: currentPassword },
     });
     type ChangeResult = { ok?: boolean; code?: string; error_code?: string; message?: string } | null;
     let result: ChangeResult = data as ChangeResult;
@@ -106,6 +108,14 @@ export default function ChangePassword() {
               </Alert>
             )}
             <form noValidate onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="current">Current Password</Label>
+                <PasswordInput id="current" placeholder="Enter current or temporary password" autoComplete="current-password"
+                  value={currentPassword} onChange={e => { setCurrentPassword(e.target.value); setErrors(current => ({ ...current, current: undefined })); }}
+                  aria-required="true" aria-invalid={Boolean(errors.current)} aria-describedby={errors.current ? 'current-error' : undefined}
+                  className={errors.current ? 'border-destructive focus-visible:ring-destructive' : undefined} />
+                {errors.current && <p id="current-error" className="text-sm text-destructive" role="alert">{errors.current}</p>}
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="new">New Password</Label>
                 <PasswordInput

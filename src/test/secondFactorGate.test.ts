@@ -1,10 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { classifyBearer, decideFromAnswer } from '../../supabase/functions/_shared/secondFactorGate';
+import { classifyBearer, decideFromAnswer, secondFactorRefusal } from '../../supabase/functions/_shared/secondFactorGate';
 
 const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const token = (claims: unknown) => `${b64({ alg: 'HS256' })}.${b64(claims)}.sig`;
 
 describe('second sign-in gate for backend functions', () => {
+  it('refuses recovery-only tokens before any full-rights function can run', async () => {
+    const response = await secondFactorRefusal(new Request('https://app.invalid/function', {
+      headers: { Authorization: `Bearer ${token({ sub: 'u1', role: 'authenticated', amr: [{ method: 'recovery' }] })}` },
+    }));
+    expect(response?.status).toBe(403);
+    expect(await response?.json()).toMatchObject({ code: 'PASSWORD_RECOVERY_ONLY' });
+  });
   it('treats a token naming a user as a user session, whatever role it claims to hold', () => {
     expect(classifyBearer(`Bearer ${token({ sub: 'u1', role: 'authenticated' })}`)).toBe('user');
     expect(classifyBearer(`Bearer ${token({ sub: 'u1' })}`)).toBe('user');

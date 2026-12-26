@@ -29,6 +29,7 @@ describe('other password-update entry points', () => {
       await screen.findByRole('button', { name: /^Update Password$/ });
       fireEvent.change(screen.getByLabelText('Current Password'), { target: { value: 'CurrentPassword42!' } });
     }
+    if (page === 'change') fireEvent.change(screen.getByLabelText('Current Password'), { target: { value: 'CurrentPassword42!' } });
     fireEvent.change(screen.getByLabelText('New Password'), { target: { value: '        ' } });
     fireEvent.change(screen.getByLabelText('Confirm New Password'), { target: { value: '        ' } });
     fireEvent.click(screen.getByRole('button', { name: /^Update Password$/ }));
@@ -42,7 +43,8 @@ describe('other password-update entry points', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Update Password$/ }));
     expect(screen.getByLabelText('New Password')).toHaveAccessibleDescription('New Password is required.');
     expect(screen.getByLabelText('Confirm New Password')).toHaveAccessibleDescription('Confirm Password is required.');
-    expect(screen.getByLabelText('New Password')).toHaveFocus();
+    expect(screen.getByLabelText('Current Password')).toHaveAccessibleDescription('Current Password is required.');
+    expect(screen.getByLabelText('Current Password')).toHaveFocus();
     expect(screen.getByLabelText('Confirm New Password')).toHaveClass('border-destructive');
     expect(mocks.error).not.toHaveBeenCalled();
     expect(mocks.invoke).not.toHaveBeenCalled();

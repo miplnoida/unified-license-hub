@@ -1,0 +1,31 @@
+-- Read-only assertions. Raises on the first failure; installer transaction cannot commit.
+DO $verify$
+DECLARE t text; n bigint;
+BEGIN
+  IF (SELECT count(*) FROM public.regulators WHERE status = 'active') <> 1
+     OR NOT EXISTS (SELECT 1 FROM public.regulators WHERE code = 'FSRA' AND status = 'active') THEN
+    RAISE EXCEPTION 'Initial activation must contain Saint Lucia FSRA only';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.sectors WHERE name NOT IN (
+    'Credit Unions', 'Domestic Insurance & Pension', 'International Insurance', 'International Mutual Funds',
+    'Money Services Business', 'Registered Agents & Trustees', 'Saint Lucia Development Bank', 'Virtual Asset Business')) THEN
+    RAISE EXCEPTION 'Unconfirmed sector in initial production data';
+  END IF;
+  IF EXISTS (SELECT 1 FROM cron.job WHERE active) THEN RAISE EXCEPTION 'Scheduled workers are active during initialization'; END IF;
+  IF EXISTS (SELECT 1 FROM public.notification_event_configs WHERE is_active) THEN RAISE EXCEPTION 'Notification delivery is active'; END IF;
+  IF EXISTS (SELECT 1 FROM public.app_environment_config WHERE functions_url IS NOT NULL) THEN RAISE EXCEPTION 'Worker endpoint configured before commissioning'; END IF;
+  FOREACH t IN ARRAY ARRAY['applications', 'licensees', 'licenses', 'complaints', 'examinations', 'return_filings',
+    'notification_event_queue', 'notification_outbox', 'payment_gateway_configs', 'payment_gateway_credentials',
+    'email_provider_secrets', 'integration_connections', 'profiles', 'pre_license_users', 'qa_identity_registry'] LOOP
+    IF to_regclass('public.' || t) IS NOT NULL THEN
+      EXECUTE format('SELECT count(*) FROM public.%I', t) INTO n;
+      IF n <> 0 THEN RAISE EXCEPTION 'Unexpected business, credential or test rows: % (%)', t, n; END IF;
+    END IF;
+  END LOOP;
+  IF EXISTS (SELECT 1 FROM auth.users) THEN RAISE EXCEPTION 'Development authentication accounts were transferred'; END IF;
+  IF public.cert_v2_guard_ok() THEN RAISE EXCEPTION 'Certification tooling enabled'; END IF;
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND NOT convalidated) THEN
+    RAISE EXCEPTION 'Unvalidated constraints remain';
+  END IF;
+END $verify$;
+SELECT 'SQL installation assertions passed; hosted services NOT certified' AS result;

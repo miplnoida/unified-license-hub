@@ -1,7 +1,8 @@
 // What the sign-in service stores is never the password a person types. Every password is first
 // turned into a value only this server can calculate (keyed with PASSWORD_SEAL_KEY). Sending a
-// person's real password straight to the sign-in service therefore never works, so its public
-// address cannot be used to guess passwords around the account lock.
+// person's real password straight to the sign-in service fails for accounts already sealed.
+// Dormant legacy accounts and upstream password writes still require platform-level protection;
+// this transformation alone does not close those independently reachable authentication routes.
 //
 // The sign-in service then keeps only a bcrypt hash of that value: nothing stored can be turned back
 // into a password, and the key alone reveals none.
@@ -11,8 +12,7 @@
 // its next sign-in. An account whose password was set before sealing is converted the same way.
 // Without a key no password is accepted, set or checked, so a missing setting can never weaken one.
 
-// deno-lint-ignore no-explicit-any
-const serverSetting = (name: string): string => (globalThis as any).Deno?.env.get(name) ?? "";
+const serverSetting = (name: string): string => (globalThis as { Deno?: { env: { get(name: string): string | undefined } } }).Deno?.env.get(name) ?? "";
 
 export async function sealWithKey(password: string, key: string): Promise<string> {
   const enc = new TextEncoder();

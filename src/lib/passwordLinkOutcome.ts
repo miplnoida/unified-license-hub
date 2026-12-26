@@ -20,6 +20,7 @@ export function nextStepForPasswordLink(result: PasswordLinkResult): PasswordLin
     return { kind: 'stop', message: 'This is already your current password. Please choose a different one.' };
   }
   if (result?.code === 'password_rejected' && result.message) return { kind: 'stop', message: result.message };
+  if (result?.code?.startsWith('current_password_') && result.message) return { kind: 'stop', message: result.message };
   return {
     kind: 'stop',
     message: 'The password could not be changed right now. Nothing was changed — please try again.',

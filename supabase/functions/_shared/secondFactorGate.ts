@@ -7,6 +7,8 @@
 // Not a user session (signed-out visitor, publishable key, backend credential,
 // worker token): the function's own authorization decides, as before.
 
+import { isPasswordLinkToken } from './passwordChangeAuthority.ts';
+
 const GATE_CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -45,7 +47,7 @@ export function classifyBearer(authorization: string | null | undefined): Bearer
   return "user";
 }
 
-export type GateDecision = "allow" | "second_factor_required" | "unauthenticated" | "unavailable";
+export type GateDecision = "allow" | "second_factor_required" | "unauthenticated" | "unavailable" | "recovery_only";
 
 /** Maps the database answer to a decision. Only a literal `true` allows. */
 export function decideFromAnswer(status: number, body: unknown): GateDecision {
@@ -62,9 +64,9 @@ function refusal(decision: Exclude<GateDecision, "allow">): Response {
       ? "SECOND_FACTOR_REQUIRED"
       : decision === "unauthenticated"
         ? "UNAUTHENTICATED"
-        : "SECOND_FACTOR_CHECK_UNAVAILABLE";
+        : decision === "recovery_only" ? "PASSWORD_RECOVERY_ONLY" : "SECOND_FACTOR_CHECK_UNAVAILABLE";
   return new Response(JSON.stringify({ success: false, error: code, code }), {
-    status,
+    status: decision === 'recovery_only' ? 403 : status,
     headers: { ...GATE_CORS, "Content-Type": "application/json" },
   });
 }
@@ -77,6 +79,10 @@ export async function secondFactorRefusal(req: Request): Promise<Response | null
   if (req.method === "OPTIONS") return null;
   const authorization = req.headers.get("Authorization") || req.headers.get("authorization");
   if (classifyBearer(authorization) !== "user") return null;
+  // Decoding is used only to refuse, never to authorize. Password completion validates the
+  // bearer itself and bypasses this generic gate only for its narrow recovery operation.
+  const token = /^Bearer\s+(.+)$/i.exec(authorization!.trim())?.[1] ?? '';
+  if (isPasswordLinkToken(token)) return refusal('recovery_only');
 
   // Read through globalThis so the pure decisions above stay importable by the app's tests.
   const env = (globalThis as { Deno?: { env: { get(name: string): string | undefined } } }).Deno?.env;
