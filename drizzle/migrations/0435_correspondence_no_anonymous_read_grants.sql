@@ -1,0 +1,2 @@
+REVOKE SELECT ON public.correspondence_threads,public.correspondence_messages,public.correspondence_attachments,public.correspondence_events FROM anon;
+DO $$ BEGIN IF has_table_privilege('anon','public.correspondence_threads','SELECT') OR has_table_privilege('anon','public.correspondence_messages','SELECT') OR has_table_privilege('anon','public.correspondence_attachments','SELECT') OR has_table_privilege('anon','public.correspondence_events','SELECT') THEN RAISE EXCEPTION 'Anonymous correspondence read grants remain'; END IF; END $$;

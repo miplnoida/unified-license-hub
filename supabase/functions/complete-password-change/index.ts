@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
   // Only this narrow password-setting operation accepts a verified link without the login code.
   // The bearer is validated above; a caller-supplied recovery flag is never consulted.
   if (!isPasswordLinkToken(token)) {
-    const secondFactor = await secondFactorRefusal(req);
+    const secondFactor = await secondFactorRefusal(req, 'password_completion');
     if (secondFactor) return secondFactor;
   }
 

@@ -168,8 +168,10 @@ for number in range(418, max(migrations) + 1):
 # and trip their own definition guards. They stay in drizzle/migrations as the version-controlled
 # record of how the structure came about.
 (OUT / 'updates' / 'NOTES.txt').write_text(
-    'The production structure files in install/ already contain every migration from 0418 onwards,\n'
-    'because they were dumped from a database that has them all applied. Nothing is replayed here.\n'
+    'The structure snapshot is followed by explicit forward corrections in install/07-*.sql.\n'
+    'These contain 0428 through 0433; 0434 only stages development compatibility and is not installed.\n'
+    'Production activation requires matching sign-in services; the candidate is not commissioned.\n'
+    'No historical migration containing test or business records is blindly replayed.\n'
     'The migration files themselves remain in drizzle/migrations as the record of how the structure\n'
     'came about, and remain the way an older database is brought forward.\n'
 )

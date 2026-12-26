@@ -34,6 +34,7 @@
     "install/03-access-rules-01.sql": "e3982263270783caca8bbf1722fc54ea492ba6fc3660f405d15dbe899e00ac5c",
     "install/04-grants-01.sql": "a0e467fcd7a8fc320fd12654c3be6a67bc6e8b3d447e53703248f3c1c59c20eb",
     "install/05-storage-01.sql": "442b792bf96cd646729f0d569e4a370b4ce2d3aec7af1ae58e634cd211169a3e",
-    "install/06-sign-up-trigger-01.sql": "55cb4c756a875510cb1c36f06caf3664e435868d7b9f17ee49b6f3976f8a3590"
+    "install/06-sign-up-trigger-01.sql": "55cb4c756a875510cb1c36f06caf3664e435868d7b9f17ee49b6f3976f8a3590",
+    "install/07-release-corrections-01.sql": "754fc16cf2c98fe5cc2f76c8a840f5a8c2353fa62f8c0b21b8cc254115e05ca0"
   }
 }

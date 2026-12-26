@@ -21,7 +21,7 @@ export function signedInRecently(validatedToken: string, now = Date.now() / 1000
     const part = validatedToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
     return Array.isArray(claims.amr) && claims.amr.some((e: { method?: unknown; timestamp?: unknown }) =>
-      e?.method === 'password' && typeof e.timestamp === 'number' && now - e.timestamp <= FRESH_SIGN_IN_SECONDS);
+      e?.method === 'password' && typeof e.timestamp === 'number' && now >= e.timestamp && now - e.timestamp <= FRESH_SIGN_IN_SECONDS);
   } catch { return false; }
 }
 

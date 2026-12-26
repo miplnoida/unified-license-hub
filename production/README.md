@@ -70,6 +70,19 @@ against a production-size synthetic population (1,000 institutions, 4,000 applic
 isolated rehearsal database. Worst case 185.97 ms, mean 176–184 ms per round, and every session
 read exactly its own 800 rows and none of anyone else's.
 
+## Post-snapshot release corrections, 26 December 2026
+
+`install/07-release-corrections-01.sql` explicitly applies corrections 0428–0433 after the saved
+schema snapshot. It contains no business/test inserts. Development-only staging correction 0434
+is intentionally excluded: production must enforce required password change across records,
+files and service calls, with the matching sign-in and password-completion service code.
+Do not activate that stronger rule on the existing published environment before its services
+are updated and checked. No services are automatically deployed by this package.
+
+The shared development database retains published compatibility, so its two password-gate
+definitions intentionally differ from this stricter candidate. This is a disclosed rollout
+dependency, not a claim that the authentication finding is closed.
+
 This measures the list queries and their access rules only. It is not hosted sign-in, browser
 rendering, or the 20-session target in the certification workbook, which still needs an approved
 isolated environment.

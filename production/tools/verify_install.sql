@@ -27,6 +27,17 @@ BEGIN
     RAISE EXCEPTION 'Sessions from outside the app''s own sign-in would be accepted';
   END IF;
   IF EXISTS (SELECT 1 FROM public.sec_user_roles) THEN RAISE EXCEPTION 'Development role grants were transferred'; END IF;
+  IF to_regprocedure('public.return_workflow_view(uuid)') IS NULL
+     OR to_regprocedure('public.password_change_session_allowed()') IS NULL THEN
+    RAISE EXCEPTION 'Latest scoped workflow/password correction is missing';
+  END IF;
+  IF pg_get_functiondef('public.second_factor_satisfied()'::regprocedure) NOT LIKE '%force_password_change%' THEN
+    RAISE EXCEPTION 'Production password-change boundary is not enforced';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='review_comments'
+      AND policyname='review_comments_select' AND qual LIKE '%can_read_review_comments%') THEN
+    RAISE EXCEPTION 'Latest internal review privacy correction is missing';
+  END IF;
   IF EXISTS (SELECT 1 FROM auth.users) THEN RAISE EXCEPTION 'Development authentication accounts were transferred'; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
                  WHERE NOT t.tgisinternal AND n.nspname = 'auth' AND c.relname = 'users' AND t.tgname = 'on_auth_user_created') THEN

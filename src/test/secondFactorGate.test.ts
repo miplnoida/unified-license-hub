@@ -1,10 +1,29 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { classifyBearer, decideFromAnswer, secondFactorRefusal } from '../../supabase/functions/_shared/secondFactorGate';
 
 const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const token = (claims: unknown) => `${b64({ alg: 'HS256' })}.${b64(claims)}.sig`;
 
 describe('second sign-in gate for backend functions', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('blocks protected work while permitting only the independently checked password completion operation', async () => {
+    vi.stubGlobal('Deno', { env: { get: (name: string) => name === 'SUPABASE_URL' ? 'https://service.invalid' : 'publishable' } });
+    const fetcher = vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith('/password_change_session_allowed')), { status: 200 }));
+    vi.stubGlobal('fetch', fetcher);
+    const req = new Request('https://app.invalid/function', { headers: { Authorization: `Bearer ${token({ sub: 'u1', role: 'authenticated', amr: [{ method: 'password' }] })}` } });
+    expect((await secondFactorRefusal(req))?.status).toBe(403);
+    expect(await secondFactorRefusal(req, 'password_completion')).toBeNull();
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      'https://service.invalid/rest/v1/rpc/second_factor_satisfied',
+      'https://service.invalid/rest/v1/rpc/password_change_session_allowed',
+    ]);
+  });
+  it('the completion exception still fails closed when its session check is refused', async () => {
+    vi.stubGlobal('Deno', { env: { get: (name: string) => name === 'SUPABASE_URL' ? 'https://service.invalid' : 'publishable' } });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('false', { status: 200 })));
+    const req = new Request('https://app.invalid/function', { headers: { Authorization: `Bearer ${token({ sub: 'u1', role: 'authenticated' })}` } });
+    expect((await secondFactorRefusal(req, 'password_completion'))?.status).toBe(403);
+  });
   it('refuses recovery-only tokens before any full-rights function can run', async () => {
     const response = await secondFactorRefusal(new Request('https://app.invalid/function', {
       headers: { Authorization: `Bearer ${token({ sub: 'u1', role: 'authenticated', amr: [{ method: 'recovery' }] })}` },

@@ -24,6 +24,7 @@ import { isUuid, fileScopeDecision } from "../_shared/recordScope.ts";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { emailGateDecision, originHoldCode, resolveEmailOrigin } from "../_shared/qa-suppression.ts";
 import { fillNoticeDetails, sendOutcome, staffRemark } from "../_shared/noticeDetails.ts";
+import { externalNotificationVars } from "./externalContent.ts";
 import { renderBrandedEmail, stripUnresolvedTemplateTokens } from "../_shared/email-layout.ts";
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 import { buildReturnNotificationPayload } from "../_shared/return-notification-payload.ts";
@@ -1622,16 +1623,15 @@ Deno.serve(async (req) => {
       );
       // Reviewer-supplied subject/body overrides take precedence when the
       // workflow action was confirmed through the Email Preview dialog.
-      const subjectOverride = typeof vars.subject_override === "string" && vars.subject_override.length > 0
-        ? stripUnresolvedTemplateTokens(render(vars.subject_override, vars))
-        : null;
-      const bodyOverride = typeof vars.body_override === "string" && vars.body_override.length > 0
-        ? stripUnresolvedTemplateTokens(render(vars.body_override, vars))
-        : null;
-      const emailSubject = subjectOverride
-        ?? stripUnresolvedTemplateTokens(render(emailTpl?.subject || dispatchCfg.cfg.email_subject_template, vars) || title);
-      const emailBody = bodyOverride
-        ?? stripUnresolvedTemplateTokens(render(emailTpl?.body || dispatchCfg.cfg.email_body_template, vars) || message);
+      // External content is opt-in and never inherits generic/internal remarks or overrides.
+      // Direct callers cannot designate external wording merely by having read access.
+      const externalVars = externalNotificationVars(vars, __workerGate.ok);
+      const emailSubject = stripUnresolvedTemplateTokens(
+        render(emailTpl?.subject || dispatchCfg.cfg.email_subject_template || dispatchCfg.cfg.title_template, externalVars) || String(dispatchCfg.eventKey),
+      );
+      const emailBody = stripUnresolvedTemplateTokens(
+        render(emailTpl?.body || dispatchCfg.cfg.email_body_template || dispatchCfg.cfg.message_template, externalVars),
+      );
       const templateForChannel = (channel: string): ChannelTemplate | undefined =>
         channel === "email" ? emailTpl : channel === "sms" ? smsTpl : inAppTpl;
       const templateIdFor = (channel: string): string | null =>
@@ -1650,7 +1650,7 @@ Deno.serve(async (req) => {
         brandColor: emailBranding.brandColor,
         heading: emailSubject,
         paragraphs: emailBody ? emailBody.split(/\n{2,}/) : [],
-        details: detailsFromVars(vars as Record<string, unknown>),
+        details: detailsFromVars(externalVars),
         ctaUrl: typeof vars.cta_url === "string" ? vars.cta_url : "",
         ctaLabel: typeof vars.cta_label === "string" ? vars.cta_label : "Open Portal",
         supportEmail: typeof vars.support_email === "string" && vars.support_email ? vars.support_email : emailBranding.supportEmail,

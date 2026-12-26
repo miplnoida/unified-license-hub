@@ -35,39 +35,23 @@ export async function getGlobalReturnReviewEnabled(): Promise<boolean> {
 }
 
 export async function resolveReturnWorkflow(ctx: ReturnApprovalContext): Promise<ReturnApprovalResolution> {
-  const globalReviewEnabled = await getGlobalReturnReviewEnabled();
-  if (!globalReviewEnabled) {
-    return { enabled: false, reason: 'global_disabled', globalReviewEnabled, matchedWorkflowId: null, stepCount: 0 };
+  // Record-authorised projection: configuration RLS must not decide whether a return has steps.
+  const { data, error } = await supabase.rpc('return_workflow_view', { _return_id: ctx.return.id });
+  if (error) throw new Error(error.message || 'Unable to load the return workflow.');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Unable to load the return workflow.');
+  const row = data as Record<string, unknown>;
+  const reasons: ReturnApprovalResolution['reason'][] = ['global_disabled', 'no_matched_workflow', 'workflow_inactive', 'no_steps', 'enabled'];
+  if (typeof row.enabled !== 'boolean' || typeof row.global_review_enabled !== 'boolean'
+    || !reasons.includes(row.reason as ReturnApprovalResolution['reason'])
+    || typeof row.step_count !== 'number' || !Number.isInteger(row.step_count) || row.step_count < 0
+    || (row.workflow_id !== null && typeof row.workflow_id !== 'string')) {
+    throw new Error('Unable to load the return workflow.');
   }
-
-  // Always resolve through the backend RPC so the match is strictly driven by
-  // the return's current sector / sub-sector / category. We deliberately do
-  // NOT fall back to ctx.return.workflow_id here — that would surface a stale
-  // workflow even after admin reconfigured routing.
-  const { data: workflowIdRpc } = await (supabase as any).rpc('resolve_return_workflow', { _return_id: ctx.return.id });
-  const workflowId = (workflowIdRpc as string | null) || null;
-
-  if (!workflowId) {
-    return { enabled: false, reason: 'no_matched_workflow', globalReviewEnabled, matchedWorkflowId: null, stepCount: 0 };
-  }
-
-  const { data: wf } = await supabase
-    .from('approval_workflows')
-    .select('id, is_active')
-    .eq('id', workflowId)
-    .maybeSingle();
-  if (!wf || !(wf as any).is_active) {
-    return { enabled: false, reason: 'workflow_inactive', globalReviewEnabled, matchedWorkflowId: workflowId, stepCount: 0 };
-  }
-
-  const { count } = await supabase
-    .from('approval_steps')
-    .select('id', { count: 'exact', head: true })
-    .eq('workflow_id', workflowId);
-  const stepCount = count || 0;
-  if (stepCount === 0) {
-    return { enabled: false, reason: 'no_steps', globalReviewEnabled, matchedWorkflowId: workflowId, stepCount: 0 };
-  }
-
-  return { enabled: true, reason: 'enabled', globalReviewEnabled, matchedWorkflowId: workflowId, stepCount };
+  return {
+    enabled: row.enabled,
+    reason: row.reason as ReturnApprovalResolution['reason'],
+    globalReviewEnabled: row.global_review_enabled,
+    matchedWorkflowId: row.workflow_id as string | null,
+    stepCount: row.step_count,
+  };
 }

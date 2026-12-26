@@ -29,20 +29,26 @@ describe('Web Users listing follows the all-regulators rule', () => {
   it('an officer sees only institutions they fully cover', () => {
     expect(
       visibleProfiles(rows, new Set(['inst-1']), new Set(['reg-1']), false).map((r) => r.id),
-    ).toEqual(['a', 'c', 'd', 'e']);
+    ).toEqual(['a', 'c', 'e']);
   });
 
   it('an officer covering no institution sees no institution account', () => {
-    expect(visibleProfiles(rows, new Set(), new Set(), false).map((r) => r.id)).toEqual(['d']);
+    expect(visibleProfiles(rows, new Set(), new Set(), false).map((r) => r.id)).toEqual([]);
   });
 
   it('an officer who covers one regulator sees only the staff account naming it', () => {
     expect(
       visibleProfiles(rows, new Set(['inst-1']), new Set(['reg-2']), false).map((r) => r.id),
-    ).toEqual(['a', 'c', 'd', 'f']);
+    ).toEqual(['a', 'c', 'f']);
   });
 
   it('a Super Administrator sees every account', () => {
     expect(visibleProfiles(rows, new Set(), new Set(), true)).toHaveLength(6);
+  });
+  it('preserves approved current responsibility access without assigning a home regulator', () => {
+    const scope = new Map([['d', ['reg-1', 'reg-2']]]);
+    expect(visibleProfiles(rows, new Set(), new Set(['reg-1', 'reg-2']), false, scope).map(r => r.id)).toEqual(['d', 'e', 'f']);
+    expect(visibleProfiles(rows, new Set(), new Set(['reg-1']), false, scope).map(r => r.id)).toEqual(['e']);
+    expect(staffRegulatorIds([rows[3]], scope).sort()).toEqual(['reg-1', 'reg-2']);
   });
 });

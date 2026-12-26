@@ -37,7 +37,6 @@ const UNAVAILABLE = 'Sign-in is temporarily unavailable. Please try again shortl
 const LOCKED = 'Too many unsuccessful sign-in attempts. Please try again in 15 minutes, or reset your password.';
 
 Deno.serve(async (req) => {
-  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
   const cors = buildCorsHeaders(req);
@@ -52,6 +51,9 @@ Deno.serve(async (req) => {
   // A malformed address or empty password gets the same answer as a wrong password.
   if (!parsed.success) return json({ ok: false, code: 'invalid_credentials', message: INVALID }, 200);
   const { email, password, verify_only, captcha_verification_id } = parsed.data;
+  // Only password verification may use the limited completion check; it returns no session.
+  const sessionRefusal = await secondFactorRefusal(req, verify_only ? 'password_completion' : 'protected');
+  if (sessionRefusal) return sessionRefusal;
 
   const url = Deno.env.get('SUPABASE_URL')!;
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? '';

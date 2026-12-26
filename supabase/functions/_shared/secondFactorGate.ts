@@ -75,7 +75,10 @@ function refusal(decision: Exclude<GateDecision, "allow">): Response {
  * Returns a refusal response, or null when the request may proceed.
  * Anything other than a positive answer for a user session is refused.
  */
-export async function secondFactorRefusal(req: Request): Promise<Response | null> {
+export async function secondFactorRefusal(
+  req: Request,
+  operation: 'protected' | 'password_completion' = 'protected',
+): Promise<Response | null> {
   if (req.method === "OPTIONS") return null;
   const authorization = req.headers.get("Authorization") || req.headers.get("authorization");
   if (classifyBearer(authorization) !== "user") return null;
@@ -90,7 +93,8 @@ export async function secondFactorRefusal(req: Request): Promise<Response | null
   const key = env?.get("SUPABASE_ANON_KEY") ?? env?.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
   if (!url || !key) return refusal("unavailable");
   try {
-    const res = await fetch(`${url}/rest/v1/rpc/second_factor_satisfied`, {
+    const check = operation === 'password_completion' ? 'password_change_session_allowed' : 'second_factor_satisfied';
+    const res = await fetch(`${url}/rest/v1/rpc/${check}`, {
       method: "POST",
       headers: { apikey: key, Authorization: authorization as string, "Content-Type": "application/json" },
       body: "{}",

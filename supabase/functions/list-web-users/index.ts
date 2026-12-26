@@ -66,7 +66,26 @@ Deno.serve(async (req) => {
     const isSuperAdmin = superAdmin === true;
     const covered = new Set<string>();
     const coveredRegulators = new Set<string>();
+    const staffScopes = new Map<string, string[]>();
     if (!isSuperAdmin) {
+      // A missing home regulator need not mean a missing approved responsibility.
+      // Use only current, attached portfolios; never invent or assign a scope.
+      const now = new Date().toISOString();
+      const { data: portfolios, error: portfoliosError } = await supabaseAdmin.from('staff_portfolios')
+        .select('id,user_id,regulator_id,regulatory_function_id,coverage_mode')
+        .eq('status', 'active').lte('effective_from', now)
+        .or(`effective_to.is.null,effective_to.gt.${now}`);
+      if (portfoliosError) throw new Error('Unable to verify staff responsibilities.');
+      for (let i = 0; i < (portfolios ?? []).length; i += 10) {
+        await Promise.all((portfolios ?? []).slice(i, i + 10).map(async portfolio => {
+          const { data: attached, error: attachmentError } = await supabaseAdmin.rpc('staff_portfolio_attaches', {
+            _portfolio: portfolio.id, _coverage_mode: portfolio.coverage_mode, _function: portfolio.regulatory_function_id,
+          });
+          if (!attachmentError && attached === true) {
+            staffScopes.set(portfolio.user_id, [...(staffScopes.get(portfolio.user_id) ?? []), portfolio.regulator_id]);
+          }
+        }));
+      }
       const ids = institutionIds(profiles ?? []);
       for (let i = 0; i < ids.length; i += 10) {
         await Promise.all(ids.slice(i, i + 10).map(async (entityId) => {
@@ -76,7 +95,7 @@ Deno.serve(async (req) => {
       }
       // Internal staff accounts are scoped by the regulator they name; a check that fails
       // or errors counts as not covered.
-      const regulatorIds = staffRegulatorIds(profiles ?? []);
+      const regulatorIds = staffRegulatorIds(profiles ?? [], staffScopes);
       for (let i = 0; i < regulatorIds.length; i += 10) {
         await Promise.all(regulatorIds.slice(i, i + 10).map(async (regulatorId) => {
           const { data: covers, error: coverErr } = await supabaseAdmin.rpc("sec_actor_covers_regulators", { _actor: actor, _regulators: [regulatorId] });
@@ -94,7 +113,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ profiles: visibleProfiles(profiles ?? [], covered, coveredRegulators, isSuperAdmin) }), {
+    return new Response(JSON.stringify({ profiles: visibleProfiles(profiles ?? [], covered, coveredRegulators, isSuperAdmin, staffScopes) }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

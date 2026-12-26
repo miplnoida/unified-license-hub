@@ -70962,6 +70962,10 @@ export type Database = {
       pass:
         | { Args: Record<PropertyKey, never>; Returns: string }
         | { Args: { "": string }; Returns: string }
+      password_change_session_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       payment_application_is_qa: {
         Args: { _application_id: string }
         Returns: boolean
@@ -73715,6 +73719,7 @@ export type Database = {
         Args: { _status: string }
         Returns: boolean
       }
+      return_workflow_view: { Args: { _return_id: string }; Returns: Json }
       returns_adopt_legacy_config: {
         Args: { _config_id: string }
         Returns: string
