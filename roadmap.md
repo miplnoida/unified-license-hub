@@ -16,7 +16,11 @@
 - [x] Populated replay and split rollback trials preserve 11 record/configuration/permission/history populations. Main's 331 migrations/snapshots exact; 73 draft additions recorded.
 - [x] Full suite: 3,648/3,665 pass, same 17 saved baseline failures; final independent review confirms identified scope gaps closed. Unaffected failures remain disclosed, not fixed here.
 - [x] Read-only live staff review: both approved mandates and Anisha's three IBR sectors retained; 19 real applications have proposed record coverage, not certified stage eligibility.
-- [ ] Owner decision: approve exact restricted permission proposals and decide whether unchanged workflow stage eligibility may list new roles; no implicit equivalence.
+- [x] Owner approved (26 Dec): both exact permission proposals (no real grants) and an eligibility-list-only change to the Real Estate Licence Approval Workflow.
+- [x] (0404) Recorded both restricted roles and added each to its Real Estate stage; stage authority enforced on the server, including direct requests.
+- [x] Synthetic-account verification (two on-screen journeys, direct requests, 23-check permanent test, undo rehearsed): officer never gives final approval, approver never approves own work, regulator/sector/function isolation, standard roles unchanged.
+- [x] Reported equivalent eligibility needs in the other Saint Lucia/Apex licensing workflows for approval; change none.
+- [ ] Owner decision: eligibility additions in the other Saint Lucia/Apex licensing workflows, and an approval route for four submitted applications that have none (APP-2026-002027, 002033, 002041, 002045).
 - [ ] Administrator: remaining Saint Lucia/Apex responsibilities and approved real-account grants, then read-only verification and independent stage journey.
 - [ ] SAFE TO ACCEPT withheld until workflow eligibility, operational coverage and final staff impact are verified. Three open appeals need existing separate decision authority.
 - Never accept, merge into the app, publish, deploy, send emails, repeat completed duties or alter ownership/fees/forms/standard roles/AML settings automatically.

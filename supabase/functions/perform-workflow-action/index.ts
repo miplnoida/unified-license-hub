@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { logComplianceAudit, logSecurityEvent } from "../_shared/audit.ts";
 import { requireUserPermission } from "../_shared/authz.ts";
+import { internalInvokeHeaders } from "../_shared/notification-dispatch.ts";
 import { finishWorkflowNotifications } from "../_shared/workflowNotificationTask.ts";
 
 /**
@@ -372,7 +373,9 @@ export async function handler(req: Request): Promise<Response> {
       try {
         provRes = await fetch(`${supabaseUrl}/functions/v1/approve-pre-licensee`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          // The database has already checked this officer's authority and committed the approval;
+          // the setup that follows is system work, sent with the same credentials as the background worker.
+          headers: { "Content-Type": "application/json", ...internalInvokeHeaders() },
           body: JSON.stringify({ application_id }),
           signal: AbortSignal.timeout(25000),
         });

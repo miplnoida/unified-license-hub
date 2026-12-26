@@ -67765,6 +67765,10 @@ export type Database = {
             Returns: boolean
           }
       has_unique: { Args: { "": string }; Returns: string }
+      holds_restricted_licensing_role: {
+        Args: { _roles: string[]; _user: string }
+        Returns: boolean
+      }
       identity_integrity_report: { Args: never; Returns: Json }
       import_applications_bulk: { Args: { _payload: Json }; Returns: Json }
       import_return_form_data: {
@@ -68543,6 +68547,9 @@ export type Database = {
           task_key: string
         }[]
       }
+      licensing_restricted_approver_role: { Args: never; Returns: string }
+      licensing_restricted_officer_role: { Args: never; Returns: string }
+      licensing_restricted_role_ids: { Args: never; Returns: string[] }
       link_complaint_licensee: {
         Args: { _complaint_id: string; _licensee_id: string }
         Returns: undefined
@@ -76628,6 +76635,10 @@ export type Database = {
       workflow_instance_start: {
         Args: { _entity_id: string; _entity_type: string; _workflow_id: string }
         Returns: string
+      }
+      workflow_lists_restricted_licensing_role: {
+        Args: { _workflow: string }
+        Returns: boolean
       }
       workflow_notification_emit: {
         Args: {
