@@ -6,6 +6,7 @@
  * `application_work_queue_counts`. Filters are deep-linkable query params and
  * paging is server-side (no capped client fetch, no client SLA maths).
  */
+import { usePrivateSearch } from '@/hooks/usePrivateSearch';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -94,7 +95,7 @@ export default function ApplicationQueue() {
   const sectorFilter = params.get('sector') ?? 'all';
   const sort = params.get('sort') ?? 'priority';
   const page = Math.max(1, Number(params.get('page') ?? '1'));
-  const search = params.get('q') ?? '';
+  const [search, setSearch] = usePrivateSearch('application-queue', params.get('q') ?? '');
 
   const [searchDraft, setSearchDraft] = useState(search);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -303,7 +304,7 @@ export default function ApplicationQueue() {
             <div className="min-w-[220px] flex-1 space-y-1">
               <Label className="text-xs">Search</Label>
               <form
-                onSubmit={(e) => { e.preventDefault(); setParam({ q: searchDraft || null }); }}
+                onSubmit={(e) => { e.preventDefault(); setSearch(searchDraft); setParam({ q: null }); }}
               >
                 <Input
                   value={searchDraft}

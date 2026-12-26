@@ -135,6 +135,24 @@ Deno.serve(async (req) => {
       });
     }
 
+    // This function reads with full rights, so the named institution or licence must be one the
+    // caller may read; unknown and out-of-scope records are refused identically.
+    {
+      const { data: isSuper } = await admin.rpc("is_super_admin", { _user_id: userId });
+      const { data: mayRead, error: scopeErr } = inputEntity.id
+        ? await admin.rpc("can_read_licensee", { _user: userId, _licensee_id: inputEntity.id })
+        : inputEntity.license_id
+          ? await admin.rpc("can_read_license", { _user: userId, _license_id: inputEntity.license_id })
+          : { data: false, error: null };
+      if (isSuper !== true && (scopeErr || mayRead !== true)) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      // A licence named beside an institution never widens the answer: the institution's own record decides.
+      if (inputEntity.id) inputEntity.license_id = null;
+    }
+
     let entityRecord = inputEntity;
     if (inputEntity.id) {
       const { data: licenseeRow, error: licenseeError } = await admin

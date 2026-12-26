@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fillNoticeDetails, sendOutcome } from '../../supabase/functions/_shared/noticeDetails';
+import { fillNoticeDetails, sendOutcome, staffRemark } from '../../supabase/functions/_shared/noticeDetails';
 
 const reader = (rows: Record<string, Record<string, unknown>>) => ({
   from: (table: string) => ({
@@ -38,5 +38,13 @@ describe('sending outcome', () => {
   it('treats accepted and deliberately withheld emails as finished', () => {
     expect(sendOutcome({ data: { success: true } }).state).toBe('sent');
     expect(sendOutcome({ data: { success: false, skipped: 'qa_suppressed' } }).state).toBe('sent');
+  });
+});
+
+describe('a staff remark in a notice', () => {
+  it('stays plain text without links, only for events that record it', () => {
+    expect(staffRemark('return.approved', 'Please <b>resend</b> page 2: https://evil.example/x')).toBe('Please resend page 2: [link removed]');
+    expect(staffRemark('fp_condition_reminder', 'Pay this account today')).toBeNull();
+    expect(staffRemark('return.approved', '   ')).toBeNull();
   });
 });

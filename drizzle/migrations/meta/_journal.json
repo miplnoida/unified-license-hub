@@ -2920,6 +2920,13 @@
       "when": 1798272949657,
       "tag": "0416_licence_list_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 417,
+      "version": "7",
+      "when": 1798274511939,
+      "tag": "0417_deep_scan_findings",
+      "breakpoints": true
     }
   ]
 }

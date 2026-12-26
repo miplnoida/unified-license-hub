@@ -23,7 +23,7 @@ import { isUuid, fileScopeDecision } from "../_shared/recordScope.ts";
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { emailGateDecision, originHoldCode, resolveEmailOrigin } from "../_shared/qa-suppression.ts";
-import { fillNoticeDetails, sendOutcome } from "../_shared/noticeDetails.ts";
+import { fillNoticeDetails, sendOutcome, staffRemark } from "../_shared/noticeDetails.ts";
 import { renderBrandedEmail, stripUnresolvedTemplateTokens } from "../_shared/email-layout.ts";
 import { loadEmailBranding, detailsFromVars } from "../_shared/email-branding.ts";
 import { buildReturnNotificationPayload } from "../_shared/return-notification-payload.ts";
@@ -1345,6 +1345,14 @@ Deno.serve(async (req) => {
       vars = stripFreeTextNotificationFields(
         stripRecipientNamingFields(vars, callerId, recipientRuleKeys((cfg as { recipient_rules?: unknown }).recipient_rules)),
       );
+    }
+    // Staff wording reaches other people only as a recorded remark, in plain text.
+    if (!__workerGate.ok && callerIsStaff) {
+      for (const key of FREE_TEXT_NOTIFICATION_FIELDS) {
+        if (vars[key] === undefined || vars[key] === null) continue;
+        const remark = staffRemark(eventName, vars[key]);
+        if (remark === null) delete vars[key]; else vars[key] = remark;
+      }
     }
     // The person named as acting is the signed-in caller, taken from their own account record.
     if (!__workerGate.ok && callerId) {

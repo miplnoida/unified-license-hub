@@ -5,6 +5,7 @@ import { logIntegration } from '../_shared/integration-log.ts';
 import { requireUserPermission } from "../_shared/authz.ts";
 import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 import { packageJobRefusal } from "../_shared/packageGate.ts";
+import { rowsForPerson } from "../_shared/manualRunScope.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -19,9 +20,11 @@ Deno.serve(async (req) => {
   // The schedule (single-use worker token or backend credential) or a signed-in
   // staff member holding fit_and_proper.execute (manual run from the screen).
   const __workerGate = await requireWorkerInvocationAsync(req, "fp-monitoring-sweep");
+  let personId: string | null = null;
   if (!__workerGate.ok) {
     const __authzGate = await requireUserPermission(req, "fit_and_proper", "execute");
     if (!__authzGate.ok) return __authzGate.response;
+    personId = (__authzGate as { userId: string }).userId;
   }
   { const __pkgRefusal = await packageJobRefusal("fp-monitoring-sweep"); if (__pkgRefusal) return __pkgRefusal; }
   const started = Date.now();
@@ -58,7 +61,11 @@ Deno.serve(async (req) => {
       .in('outcome', ['approved', 'conditional']);
     if (dErr) throw new Error(dErr.message);
 
-    for (const det of dets ?? []) {
+    // A manual run covers only the individuals this person may read.
+    const mine = <T extends { individual_id: string | null }>(rows: T[] | null) =>
+      rowsForPerson(supa, personId, rows ?? [], 'can_read_fp_individual', (r) => r.individual_id ? { _individual_id: r.individual_id } : null);
+
+    for (const det of await mine(dets)) {
       summary.scanned++;
       try {
         // Latest screening run for this individual
@@ -132,7 +139,7 @@ Deno.serve(async (req) => {
       .eq('status', 'open')
       .lt('due_date', today);
 
-    for (const c of overdueConds ?? []) {
+    for (const c of await mine(overdueConds)) {
       try {
         // Stamp overdue_at if the lifecycle trigger hasn't yet
         if (!c.overdue_at) {
@@ -177,7 +184,7 @@ Deno.serve(async (req) => {
       .lte('due_date', lookahead)
       .is('reminder_sent_at', null);
 
-    for (const c of soonConds ?? []) {
+    for (const c of await mine(soonConds)) {
       try {
         await supa.from('fp_monitoring_events').insert({
           individual_id: c.individual_id,

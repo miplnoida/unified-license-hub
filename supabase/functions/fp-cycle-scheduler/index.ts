@@ -4,6 +4,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireUserPermission } from "../_shared/authz.ts";
 import { requireWorkerInvocationAsync } from "../_shared/workerAuth.ts";
 import { packageJobRefusal } from "../_shared/packageGate.ts";
+import { rowsForPerson } from "../_shared/manualRunScope.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -20,9 +21,11 @@ Deno.serve(async (req) => {
   // The schedule (single-use worker token or backend credential) or a signed-in
   // staff member holding fit_and_proper.execute (manual run from the screen).
   const __workerGate = await requireWorkerInvocationAsync(req, "fp-cycle-scheduler");
+  let personId: string | null = null;
   if (!__workerGate.ok) {
     const __authzGate = await requireUserPermission(req, "fit_and_proper", "execute");
     if (!__authzGate.ok) return __authzGate.response;
+    personId = (__authzGate as { userId: string }).userId;
   }
   { const __pkgRefusal = await packageJobRefusal("fp-cycle-scheduler"); if (__pkgRefusal) return __pkgRefusal; }
   const supa = createClient(
@@ -41,9 +44,10 @@ Deno.serve(async (req) => {
       .not('reassessment_cycle_months', 'is', null);
     if (error) throw new Error(error.message);
 
-    const due = (roles ?? []).filter((r: Any) =>
+    // A manual run covers only the individuals this person may read.
+    const due = await rowsForPerson(supa, personId, (roles ?? []).filter((r: Any) =>
       !r.next_reassessment_due || r.next_reassessment_due <= todayStr
-    );
+    ), 'can_read_fp_individual', (r: Any) => r.individual_id ? { _individual_id: r.individual_id } : null);
 
     let opened = 0;
     const errors: string[] = [];

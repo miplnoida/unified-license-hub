@@ -2,6 +2,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireWorkerOrPrudentialUser } from "../_shared/prudentialSweepAuth.ts";
+import { rowsForPerson } from "../_shared/manualRunScope.ts";
 
 Deno.serve(async (req) => {
   { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
@@ -57,14 +58,16 @@ Deno.serve(async (req) => {
 
   try {
     // 1. Mark overdue on conduct_actions
-    const { data: overdue, error } = await supa.from('conduct_actions')
+    const { data: due, error } = await supa.from('conduct_actions')
       .select('id, title, due_date, status, source_module, source_id, entity_id')
       .lt('due_date', new Date().toISOString())
       .in('status', ['open', 'in_progress']);
     if (error) throw error;
 
-    summary.scanned = (overdue || []).length;
-    for (const a of overdue || []) {
+    // A person's manual run marks only actions of institutions they may read; the nightly run covers the rest.
+    const overdue = await rowsForPerson(supa, __workerGate.actorId, due ?? [], 'can_read_prudential_entity', (a) => a.entity_id ? { _entity_id: a.entity_id } : null);
+    summary.scanned = overdue.length;
+    for (const a of overdue) {
       const { error: uErr } = await supa.from('conduct_actions').update({ status: 'overdue' }).eq('id', a.id);
       if (uErr) throw uErr;
       summary.marked_overdue++;
@@ -72,8 +75,8 @@ Deno.serve(async (req) => {
       // Do not insert a second alert using a different dedupe-key format here.
     }
 
-    // 2. Mirror overdue for thematic review actions
-    await supa.from('thematic_review_actions')
+    // 2. Mirror overdue for thematic review actions (they span institutions: the schedule only)
+    if (!__workerGate.actorId) await supa.from('thematic_review_actions')
       .update({ status: 'overdue' })
       .lt('due_date', new Date().toISOString())
       .in('status', ['open', 'in_progress']);

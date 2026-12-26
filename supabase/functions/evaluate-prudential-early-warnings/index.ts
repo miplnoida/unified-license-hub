@@ -2,6 +2,7 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireWorkerOrPrudentialUser } from "../_shared/prudentialSweepAuth.ts";
+import { rowsForPerson } from "../_shared/manualRunScope.ts";
 
 // Announces open critical early-warning alerts from the alert register
 // (`prudential_ewi_alerts`). The retired ratio store is not read.
@@ -57,7 +58,7 @@ Deno.serve(async (req) => {
 
     // Open critical alerts, paged in a fixed order.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const critical: any[] = [];
+    let critical: any[] = [];
     let cursor: string | null = null;
     for (;;) {
       let q = supa.from('prudential_ewi_alerts')
@@ -72,6 +73,7 @@ Deno.serve(async (req) => {
       if (rows.length < PAGE_SIZE) break;
       cursor = rows[rows.length - 1].id;
     }
+    critical = await rowsForPerson(supa, __workerGate.actorId, critical, 'can_read_prudential_entity', (a) => a.entity_id ? { _entity_id: a.entity_id } : null);
     summary.critical = critical.length;
 
     // Institution names and regulators for the notice.

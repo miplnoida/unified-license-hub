@@ -1,3 +1,4 @@
+import { forgetPrivateSearches } from '@/hooks/usePrivateSearch';
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
 import { watchRemoteSession } from '@/lib/remoteSessionGuard';
 import { isEmailedLinkSession } from '@/lib/passwordRecoveryExit';
@@ -323,6 +324,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [login]);
 
   const logout = useCallback(async () => {
+    forgetPrivateSearches();
     // Log BEFORE signOut so auth.uid() is still available server-side.
     const currentUserId = session?.user?.id;
     if (currentUserId) {

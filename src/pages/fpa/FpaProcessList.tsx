@@ -1,3 +1,4 @@
+import { usePrivateSearch } from '@/hooks/usePrivateSearch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -61,7 +62,7 @@ export default function FpaProcessList() {
   const pageSize = [25, 50, 100].includes(parseInt(getParam('pageSize', '25'), 10)) ? parseInt(getParam('pageSize', '25'), 10) : 25;
   const sortCol = getParam('sort', 'last_activity_at');
   const sortDir = (getParam('dir', 'desc') === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc';
-  const search = getParam('q', '');
+  const [search, setSearch] = usePrivateSearch('fit-and-proper', getParam('q', ''));
   // Defaults to the open/in-progress bucket — this is the screen's core
   // requirement: users land on work still in flight, not a full history dump.
   const statusFilter = getParam('status', 'open');
@@ -86,7 +87,7 @@ export default function FpaProcessList() {
   const onSearchChange = (v: string) => {
     setSearchDraft(v);
     if (searchTimer.current) window.clearTimeout(searchTimer.current);
-    searchTimer.current = window.setTimeout(() => updateUrl({ q: v }, { resetPage: true }), 300);
+    searchTimer.current = window.setTimeout(() => { setSearch(v); updateUrl({ q: null }, { resetPage: true }); }, 300);
   };
 
   const filtersPayload = useMemo(() => {

@@ -1,3 +1,4 @@
+import { usePrivateSearch } from '@/hooks/usePrivateSearch';
 import { formatFileSize } from '@/lib/fileSize';
 import { FileReviewActions } from '@/components/shared/FileReviewActions';
 import { Fragment, useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -104,7 +105,7 @@ export default function ComplaintsList() {
     ? parseInt(getParam('pageSize','25'),10) : 25;
   const sortCol = getParam('sort','created_at');
   const sortDir = (getParam('dir','desc') === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc';
-  const search = getParam('q','');
+  const [search, setSearch] = usePrivateSearch('complaints', getParam('q', ''));
   const statusFilter   = getParam('status','all');
   const severityFilter = getParam('severity','all');
   const priorityFilter = getParam('priority','all');
@@ -131,7 +132,7 @@ export default function ComplaintsList() {
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // Debounced search — write to URL after 300ms of no typing
+  // Debounced search, applied after 300ms of no typing
   const [searchDraft, setSearchDraft] = useState(search);
   useEffect(() => { setSearchDraft(search); }, [search]);
   const searchTimer = useRef<number | undefined>(undefined);
@@ -139,7 +140,8 @@ export default function ComplaintsList() {
     setSearchDraft(v);
     if (searchTimer.current) window.clearTimeout(searchTimer.current);
     searchTimer.current = window.setTimeout(() => {
-      updateUrl({ q: v }, { resetPage: true });
+      setSearch(v);
+      updateUrl({ q: null }, { resetPage: true });
     }, 300);
   };
 

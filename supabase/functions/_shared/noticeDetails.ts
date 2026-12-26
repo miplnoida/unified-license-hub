@@ -50,3 +50,18 @@ export function sendOutcome(result: { data?: unknown; error?: unknown } | null |
   if (data && data.success === false && !data.skipped) return { state: "recorded", message: text(data.error) || "send_failed" };
   return { state: "sent" };
 }
+
+/** Events whose screens record the same remark on the record before the notice is raised. */
+const STAFF_REMARK_EVENTS = /^(return\.|payment\.)/;
+
+/**
+ * A staff remark placed in someone else's notice: plain text of limited length, without markup or
+ * addresses to follow, and only for the events whose screens record that remark. Null drops it.
+ */
+export function staffRemark(eventKey: string, value: unknown): string | null {
+  if (!STAFF_REMARK_EVENTS.test(eventKey) || typeof value !== "string") return null;
+  const plain = value.replace(/<[^>]*>/g, " ")
+    .replace(/\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S+/gi, "[link removed]")
+    .replace(/[^\S\n]+/g, " ").trim();
+  return plain ? plain.slice(0, 2000) : null;
+}
