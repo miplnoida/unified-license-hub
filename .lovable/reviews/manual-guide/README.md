@@ -15,8 +15,8 @@ Not done
 - Module 10-14 screens for QA-B1 not walked end to end.
 
 Defects confirmed in the running app (no code changed)
-- GB-01 High: Inspector and Inspection Supervisor get Access Denied on Onsite Examinations and the examination schedule. dashboardRoutes.tsx wraps both lists in prudential_supervision; the database accepts inspection_management.view. Inspector rechecked 26 Dec without any request filter.
-- GB-02 High: New annual plan cannot load ratings for anyone. Coral Harbour Bank's published rating is blank and AnnualPlanNew.tsx sorts it with localeCompare. Blocks T12-01, T12-04, T12-05 and the plan part of T10-07.
+- GB-01 High: Inspector and Inspection Supervisor get Access Denied on Onsite Examinations and the examination schedule. dashboardRoutes.tsx wraps both lists in prudential_supervision; the database accepts inspection_management.view. Inspector rechecked 26 Dec without any request filter. **Fixed 26 Dec:** `ExaminationRegisterRoute` and `useExaminationGateModule` in src/routes/ExaminationDomainRoute.tsx now return `inspection_management` when a person holds `inspection_management.view` but not `prudential_supervision.view`, mirroring `can_read_examination`.
+- GB-02 High: New annual plan cannot load ratings for anyone. Coral Harbour Bank's published rating is blank and AnnualPlanNew.tsx sorts it with localeCompare. Blocks T12-01, T12-04, T12-05 and the plan part of T10-07. **Fixed 26 Dec:** the `rated` query in the annual plan screen filters to records that actually carry a rating before sorting.
 - GB-03 Medium: registration_officer sees "Queue unavailable" on the identity resolution queue (opened by address; not in their menu).
 Not a defect: Entity Web Users failed only because of my read-only filter; it loads normally.
 
