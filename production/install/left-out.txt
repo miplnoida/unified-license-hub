@@ -1,0 +1,163 @@
+Test-only parts of the development database that production does not get:
+ACL FUNCTION a2_detection_reset_nonproduction()
+ACL FUNCTION cert_reset_classify_tables()
+ACL FUNCTION cert_reset_dependency_order(_hard_edges_only boolean)
+ACL FUNCTION cert_reset_detach_optional_links(_tables text[])
+ACL FUNCTION cert_reset_force_delete(_tables text[])
+ACL FUNCTION cert_reset_nonproduction_business_data_v1(_confirmation text, _project_ref text)
+ACL FUNCTION cert_reset_preserved_tables()
+ACL FUNCTION cert_seed_identity_v1()
+ACL FUNCTION cert_seed_returns_v1()
+ACL FUNCTION cert_seed_structure_v1()
+ACL FUNCTION cert_seed_wave_d_v1()
+ACL FUNCTION cert_uuid(_key text)
+ACL FUNCTION cert_v2_assert_allowed()
+ACL FUNCTION cert_v2_auth_identity_classification()
+ACL FUNCTION cert_v2_auth_purge_precheck()
+ACL FUNCTION cert_v2_begin_run(_fixture_version text, _notes text)
+ACL FUNCTION cert_v2_cascade_delete(_table text, _ids uuid[], _depth integer)
+ACL FUNCTION cert_v2_clean_message_runtime()
+ACL FUNCTION cert_v2_clear_message_runtime()
+ACL FUNCTION cert_v2_complete_run(_run_id uuid, _status text)
+ACL FUNCTION cert_v2_config_integrity_gate()
+ACL FUNCTION cert_v2_detach_users(_keep_user_ids uuid[], _reassign_to uuid)
+ACL FUNCTION cert_v2_entity_spec()
+ACL FUNCTION cert_v2_exec_unguarded(_table text, _sql text, _ids uuid[])
+ACL FUNCTION cert_v2_filing_plan()
+ACL FUNCTION cert_v2_golden_ratios()
+ACL FUNCTION cert_v2_integrity_gate()
+ACL FUNCTION cert_v2_loss_ratio_series(_code text)
+ACL FUNCTION cert_v2_operational_area_matrix()
+ACL FUNCTION cert_v2_pk_column(_table text)
+ACL FUNCTION cert_v2_protected_tables()
+ACL FUNCTION cert_v2_put_metric(_version_id uuid, _entity_id uuid, _period_id uuid, _code text, _value numeric)
+ACL FUNCTION cert_v2_ratio_series(_scenario text, _key text)
+ACL FUNCTION cert_v2_register_legacy_baseline(_notes text)
+ACL FUNCTION cert_v2_register_object(_run_id uuid, _scenario_code text, _object_type text, _object_id uuid, _object_reference text, _cleanup_policy text, _metadata jsonb)
+ACL FUNCTION cert_v2_repair_web_user_links()
+ACL FUNCTION cert_v2_report(_dataset_key text)
+ACL FUNCTION cert_v2_reported_inputs(_code text, _scenario text, _ret_kind text, _size numeric, _series_idx integer, _is_newest boolean)
+ACL FUNCTION cert_v2_reset(_dataset_key text)
+ACL FUNCTION cert_v2_role_catalogue()
+ACL FUNCTION cert_v2_seed_calculate(_run_id uuid)
+ACL FUNCTION cert_v2_seed_entities(_run_id uuid)
+ACL FUNCTION cert_v2_seed_reference(_run_id uuid)
+ACL FUNCTION cert_v2_seed_returns(_run_id uuid)
+ACL FUNCTION cert_v2_seed_universe(_notes text)
+ACL FUNCTION cert_v2_table_classification()
+ACL FUNCTION cert_v2_table_classification_base()
+ACL FUNCTION cert_v2_universe_gate()
+ACL FUNCTION cert_v2_user_identity_tables()
+ACL FUNCTION cert_v2_uuid(_key text)
+ACL FUNCTION cert_v2_verify(_dataset_key text)
+ACL FUNCTION cert_v2_zero_message_runtime()
+ACL FUNCTION cert_v2_zero_runtime(_keep_user_ids uuid[])
+ACL FUNCTION cert_v2_zero_state_gate()
+ACL FUNCTION cert_verify_dataset_v1()
+ACL FUNCTION rc1_time_as_user_ms(_uid uuid, _sql text, _reps integer)
+ACL FUNCTION rc1_time_ms(_sql text, _reps integer)
+ACL TABLE cert_certification_users
+ACL TABLE cert_fixture_object_types
+ACL TABLE cert_fixture_objects
+ACL TABLE cert_fixture_runs
+ACL TABLE cert_machine_identities
+ACL TABLE cert_nonproduction_guard
+ACL TABLE cert_v2_diag
+ACL TABLE certification_seed_manifest
+COMMENT FUNCTION cert_uuid(_key text)
+COMMENT TABLE cert_v2_diag
+CONSTRAINT cert_certification_users cert_certification_users_email_key
+CONSTRAINT cert_certification_users cert_certification_users_pkey
+CONSTRAINT cert_fixture_object_types cert_fixture_object_types_pkey
+CONSTRAINT cert_fixture_objects cert_fixture_objects_pkey
+CONSTRAINT cert_fixture_objects cert_fixture_objects_unique
+CONSTRAINT cert_fixture_runs cert_fixture_runs_pkey
+CONSTRAINT cert_machine_identities cert_machine_identities_pkey
+CONSTRAINT cert_nonproduction_guard cert_nonproduction_guard_pkey
+CONSTRAINT certification_seed_manifest certification_seed_manifest_dataset_key_scenario_key_record_key
+CONSTRAINT certification_seed_manifest certification_seed_manifest_pkey
+FK CONSTRAINT cert_fixture_objects cert_fixture_objects_object_type_fkey
+FK CONSTRAINT cert_fixture_objects cert_fixture_objects_run_id_fkey
+FUNCTION a2_detection_reset_nonproduction()
+FUNCTION cert_reset_classify_tables()
+FUNCTION cert_reset_dependency_order(boolean)
+FUNCTION cert_reset_detach_optional_links(text[])
+FUNCTION cert_reset_force_delete(text[])
+FUNCTION cert_reset_nonproduction_business_data_v1(text, text)
+FUNCTION cert_reset_preserved_tables()
+FUNCTION cert_seed_identity_v1()
+FUNCTION cert_seed_returns_v1()
+FUNCTION cert_seed_structure_v1()
+FUNCTION cert_seed_wave_d_v1()
+FUNCTION cert_uuid(text)
+FUNCTION cert_v2_assert_allowed()
+FUNCTION cert_v2_auth_identity_classification()
+FUNCTION cert_v2_auth_purge_precheck()
+FUNCTION cert_v2_begin_run(text, text)
+FUNCTION cert_v2_cascade_delete(text, uuid[], integer)
+FUNCTION cert_v2_clean_message_runtime()
+FUNCTION cert_v2_clear_message_runtime()
+FUNCTION cert_v2_complete_run(uuid, text)
+FUNCTION cert_v2_config_integrity_gate()
+FUNCTION cert_v2_detach_users(uuid[], uuid)
+FUNCTION cert_v2_entity_spec()
+FUNCTION cert_v2_exec_unguarded(text, text, uuid[])
+FUNCTION cert_v2_filing_plan()
+FUNCTION cert_v2_golden_ratios()
+FUNCTION cert_v2_integrity_gate()
+FUNCTION cert_v2_loss_ratio_series(text)
+FUNCTION cert_v2_operational_area_matrix()
+FUNCTION cert_v2_pk_column(text)
+FUNCTION cert_v2_protected_tables()
+FUNCTION cert_v2_put_metric(uuid, uuid, uuid, text, numeric)
+FUNCTION cert_v2_ratio_series(text, text)
+FUNCTION cert_v2_register_legacy_baseline(text)
+FUNCTION cert_v2_register_object(uuid, text, text, uuid, text, text, jsonb)
+FUNCTION cert_v2_repair_web_user_links()
+FUNCTION cert_v2_report(text)
+FUNCTION cert_v2_reported_inputs(text, text, text, numeric, integer, boolean)
+FUNCTION cert_v2_reset(text)
+FUNCTION cert_v2_role_catalogue()
+FUNCTION cert_v2_seed_calculate(uuid)
+FUNCTION cert_v2_seed_entities(uuid)
+FUNCTION cert_v2_seed_reference(uuid)
+FUNCTION cert_v2_seed_returns(uuid)
+FUNCTION cert_v2_seed_universe(text)
+FUNCTION cert_v2_table_classification()
+FUNCTION cert_v2_table_classification_base()
+FUNCTION cert_v2_universe_gate()
+FUNCTION cert_v2_user_identity_tables()
+FUNCTION cert_v2_uuid(text)
+FUNCTION cert_v2_verify(text)
+FUNCTION cert_v2_zero_message_runtime()
+FUNCTION cert_v2_zero_runtime(uuid[])
+FUNCTION cert_v2_zero_state_gate()
+FUNCTION cert_verify_dataset_v1()
+FUNCTION rc1_time_as_user_ms(uuid, text, integer)
+FUNCTION rc1_time_ms(text, integer)
+INDEX cert_fixture_objects_run_idx
+INDEX cert_fixture_objects_scenario_idx
+POLICY cert_certification_users cert_users_admin_read
+POLICY cert_fixture_object_types Admins read cert fixture object types
+POLICY cert_fixture_objects Admins read cert fixture objects
+POLICY cert_fixture_runs Admins read cert fixture runs
+POLICY cert_machine_identities cert_machine_admin_read
+POLICY cert_nonproduction_guard cert_guard_no_app_access
+POLICY cert_v2_diag cert_v2_diag deny by default
+POLICY certification_seed_manifest Admins read certification seed manifest
+ROW SECURITY cert_certification_users
+ROW SECURITY cert_fixture_object_types
+ROW SECURITY cert_fixture_objects
+ROW SECURITY cert_fixture_runs
+ROW SECURITY cert_machine_identities
+ROW SECURITY cert_nonproduction_guard
+ROW SECURITY cert_v2_diag
+ROW SECURITY certification_seed_manifest
+TABLE cert_certification_users
+TABLE cert_fixture_object_types
+TABLE cert_fixture_objects
+TABLE cert_fixture_runs
+TABLE cert_machine_identities
+TABLE cert_nonproduction_guard
+TABLE cert_v2_diag
+TABLE certification_seed_manifest
