@@ -62,3 +62,14 @@ differences are recorded in `tools/schema_differences_accepted.json`.
 
 This proves the SQL installation only. Hosted authentication, storage service, worker authorization
 and production-scale performance remain unverified.
+
+## Concurrent-user measurement, 26 December 2026
+
+`evidence/concurrent-lists-five-users.json` records three rounds of five simultaneous sessions
+against a production-size synthetic population (1,000 institutions, 4,000 applications) on the
+isolated rehearsal database. Worst case 185.97 ms, mean 176–184 ms per round, and every session
+read exactly its own 800 rows and none of anyone else's.
+
+This measures the list queries and their access rules only. It is not hosted sign-in, browser
+rendering, or the 20-session target in the certification workbook, which still needs an approved
+isolated environment.

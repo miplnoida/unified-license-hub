@@ -1,0 +1,47 @@
+{
+  "scope": "isolated SQL/RLS list calls only; not hosted sign-in or browser performance",
+  "institutions": 1000,
+  "applications": 4000,
+  "rounds": [
+    {
+      "round": 1,
+      "sessions": 5,
+      "milliseconds": [
+        177.68,
+        179.23,
+        177.63,
+        172.17,
+        173.6
+      ],
+      "max_ms": 179.23,
+      "mean_ms": 176.06199999999998
+    },
+    {
+      "round": 2,
+      "sessions": 5,
+      "milliseconds": [
+        183.05,
+        184.58,
+        181.18,
+        185.97,
+        183.8
+      ],
+      "max_ms": 185.97,
+      "mean_ms": 183.716
+    },
+    {
+      "round": 3,
+      "sessions": 5,
+      "milliseconds": [
+        177.05,
+        177.41,
+        174.9,
+        174.02,
+        185.49
+      ],
+      "max_ms": 185.49,
+      "mean_ms": 177.774
+    }
+  ],
+  "population_verified": "800 own / 0 other-user rows for every session"
+}
