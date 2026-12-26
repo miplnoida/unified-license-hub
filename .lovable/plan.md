@@ -1,17 +1,16 @@
 # Resume the approved release work
 
-This continues the work you already approved, in your priority order. Approving it only unlocks changes. Nothing is published. The AML/CFT freeze stays, the 19 complaint notices stay pending, and the `database_export_08_12_26` folder stays untouched.
+This continues the work you already approved, in your priority order. Approving it only unlocks changes. The site is not published. Database and sign-in service corrections do take effect in the shared environment, which your published site also uses, so each one goes in only after its compatibility check passes. The AML/CFT freeze stays, the 19 complaint notices stay pending, and the `database_export_08_12_26` folder stays untouched.
 
-## Where things stand (checked 26 Dec, 10:51 UTC)
+## Where things stand (checked 26 Dec, 10:54 UTC)
 
+- **Automated tests:** 3,710 of 3,710 passed at 10:51 UTC, including the latest password corrections.
 - **Saved:** the password corrections, the production package tools and today's database corrections.
-- **Not saved:** the generated production package files and the AML/CFT draft. Both must be rebuilt.
-- **Automated tests:** the full run against the latest changes has not finished. The last completed run passed 3,701 of 3,701, before those changes.
-- **Security scans:** the last scan is older than the latest corrections, so it does not count as final.
+- **Not saved:** the generated production package files and the AML/CFT draft. Both are recreated and committed early.
+- **Security scans:** older than the latest corrections, so fresh scans are still required.
 - **Code style:** 148 entries above the accepted level.
-- **Defect register:** out of date. Several items marked open were corrected today.
 
-## Work, in order
+## Work, in your new order
 
 1. **Sign-in and recovery**
    - Make a reset link able to set a password and nothing else, enforced by the server.
@@ -19,36 +18,47 @@ This continues the work you already approved, in your priority order. Approving 
    - Unlock a locked account only after the new password is really saved.
    - Show "signed out" after a reset only when sign-out succeeded.
    - Refuse access to anyone who signs in around the app's own sign-in.
-   - Prove on an isolated copy that no production account starts with the older, exposed password form.
    - Test sign-in, lockout, password change, staff reset, emailed recovery, expired and reused links, and login codes with test accounts only.
-2. **Production installation package**
-   - Rebuild it, install it on an empty private database, and compare its structure with the release.
-   - Test each optional regulator package, all inactive.
-   - Add the controlled transfer process, setup guide and checklist, then have it reviewed independently.
-3. **Speed**
-   - Apply the last institution-list improvement after its access comparison passes.
-   - Repeat five-user tests on staff, company, complaint and licence lists in the isolated copy, and save the timings.
-4. **Defects and journeys across the 19 modules**
-   - Re-check each open defect once, then fix those still present, high severity first.
-   - Start with the Fit & Proper screening deadlock, examination scope checks, notices with unknown origin, and the supervision loop refusal.
-   - Walk through registration, application, payment with institution creation, licence, returns, annual plan, complaint and enforcement on screen with test records.
-5. **AML/CFT correction:** recreate the draft, test it on the private copy, and bring it to you. It is not applied.
-6. **Final checks on the release candidate:** code style, full tests, every GitHub check step, database checks, then fresh quick and deep security scans.
-7. **Manual testing guide:** all 369 cases with logins, steps, example values and expected results, using the existing sample files. It is written alongside the other work and finalised last, so its wording matches the final screens.
+2. **Compatibility with the published app**
+   - Check each correction against the version people use now, before it takes effect.
+   - Hold back any correction that would break that version until you publish.
+3. **Production installation package**
+   - Rebuild it, install it on an empty private database, compare its structure and commit the files with the evidence.
+   - Test the optional regulator packages, all inactive.
+   - Add the setup guide, checklist and controlled transfer process, then have it reviewed independently.
+4. **AML/CFT correction:** recreate the draft, test it on the private copy, commit it and bring it to you. It is not applied.
+5. **Speed and remaining defects**
+   - Apply the last institution-list improvement after its access comparison passes, then repeat five-user timings in the isolated copy.
+   - Fix confirmed open defects, high severity first: the Fit & Proper screening deadlock, examination scope checks, notices with unknown origin, and the supervision loop refusal.
+   - Walk only the unfinished critical journeys: payment with institution creation, annual plan and registration. Passed cases are not repeated.
+6. **Mandatory final checks:** code style, full tests, every GitHub check step, database checks, then fresh quick and deep security scans.
+
+**Alongside:** Monday's guide for all 369 cases, starting with the modules planned for Monday. The package, the AML/CFT draft and the guide run beside the sign-in work. Database changes go one at a time.
 
 ## Expected working time after approval
 
-| Batch | Remaining time |
+| Work | Remaining time |
 |---|---|
 | 1. Sign-in and recovery | about 45 minutes |
-| 2. Production package | about 35 minutes |
-| 3. Speed | about 30 minutes |
-| 4. Defects and journeys | about 90 to 120 minutes |
-| 5. AML/CFT draft | about 10 minutes |
+| 2. Compatibility | about 15 minutes |
+| 3. Production package | about 35 minutes, mostly in parallel |
+| 4. AML/CFT draft | about 10 minutes, in parallel |
+| 5. Speed and defects | about 2 to 2.5 hours |
 | 6. Final checks and scans | about 45 minutes |
-| 7. Guide | about 60 minutes, partly in parallel |
+| Guide | about 60 minutes, mostly in parallel |
 
-Overall: about 4 to 5 hours. Batch 4 is the least certain, because it depends on how many defects are still real.
+Overall: about 4 to 5 hours. The defects are the least certain part.
+
+## If today's time runs out
+
+Everything finished is committed as it is completed. The task list in the project records:
+
+- the exact remaining tasks and the exact next step
+- the latest test and scan results
+- unresolved production blockers
+- a measured time estimate
+
+Tomorrow's work resumes from that point, with no new assessment or plan. Unfinished work is never marked complete.
 
 ## What will still need people before go-live
 
