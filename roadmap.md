@@ -22,7 +22,12 @@
 - [x] Reported equivalent eligibility needs in the other Saint Lucia/Apex licensing workflows for approval; change none.
 - [x] (0405) Owner approved (26 Dec): operations role at the officer stage of two Apex and four Saint Lucia workflows only; all six tested (133 checks, on screen and direct); undo rehearsed; real grants stay on HOLD.
 - [x] Proposed (not activated) approval workflows for Apex Education & Training and International Bank Regulators AI Investment; entry of APP-2026-002027/002033/002041/002045 trialled without resubmission or second payment (.lovable/reviews/workflow-proposals).
-- [ ] Waits on owner: approve both proposed workflows; name the AI Investment stage-1 officer; Fit & Proper and AI Investment fee decisions. Then record the proposal as a change and re-run its trial.
+- [x] (0406) Owner approved both workflows (26 Dec); recorded here, the four submitted applications join stage 1 on acceptance; 60 server checks, 23 on-screen/direct checks, undo rehearsed. Record: .lovable/reviews/workflow-proposals/proposal.md.
+- [x] Owner chose Aarti as AI Investment stage-1 officer; scope tested with a synthetic officer.
+- [ ] Configuration gap, waits on business confirmation: AI Investment fee (none exists in the app). Never treat it as "no fee", invent an amount, or charge APP-2026-002041/002045 retrospectively.
+- [ ] Waits on the regulator: Fit & Proper declaration for Education & Training and AI Investment (question skipped; left undeclared, so final approval stays refused).
+- [ ] Before acceptance: check for further submitted applications without a workflow in these two sectors; only the four are attached.
+- [ ] Administrator (HOLD): Aarti's entry for AI Investment at International Bank Regulators, with her other planned entries.
 - [ ] Administrator: remaining Saint Lucia/Apex responsibilities and approved real-account grants, then read-only verification and independent stage journey.
 - [ ] SAFE TO ACCEPT withheld until workflow eligibility, operational coverage and final staff impact are verified. Three open appeals need existing separate decision authority.
 - Never accept, merge into the app, publish, deploy, send emails, repeat completed duties or alter ownership/fees/forms/standard roles/AML settings automatically.

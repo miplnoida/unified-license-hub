@@ -63,7 +63,7 @@ Update, 26 December: the owner approved the officer-stage addition for the two A
 The 19 real open applications:
 - **10 are not submitted yet.**
 - **5 wait at a stage.** APP-2026-002073 (Apex renewal, officer stage) needs the addition above for Aarti. APP-2026-002024 (Saint Lucia, stage 1) can be taken by Anisha. APP-2026-002022 and APP-2026-000163 (Saint Lucia, final approval) need a Super Administrator. APP-2026-002025 (Saint Lucia, stage 1) is in Demo sector, which is excluded for Anisha, so it also needs a Super Administrator.
-- **4 were submitted with no approval workflow**, so no stage exists for anyone to act on: APP-2026-002027 and APP-2026-002033 (Apex, Education & Training), APP-2026-002041 and APP-2026-002045 (International Bank Regulators, AI Investment).
+- **4 were submitted with no approval workflow**, so no stage exists for anyone to act on (workflows since approved and set up in this draft; see workflow-proposals/proposal.md): APP-2026-002027 and APP-2026-002033 (Apex, Education & Training), APP-2026-002041 and APP-2026-002045 (International Bank Regulators, AI Investment).
 
 Correction: earlier working notes named a workflow from this draft's example data. The live workflow is `ca9bbe0a-6d29-40b4-891b-861a214070c2`; its two stages were read from the live app and are the ones changed here.
 

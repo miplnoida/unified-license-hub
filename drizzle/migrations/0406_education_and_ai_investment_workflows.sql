@@ -1,9 +1,11 @@
--- PROPOSAL ONLY - NOT A MIGRATION AND NOT APPLIED ANYWHERE. Needs the owner's approval before it is recorded.
--- Two new-licence approval workflows, each a copy of the approved Real Estate Licence Approval Workflow (stages, actions,
--- remarks and target hours), then the four submitted applications enter their workflow at stage 1.
+-- Approved by the owner 26 December 2026. Two new-licence approval workflows, each a copy of the approved Real Estate Licence
+-- Approval Workflow (stages, actions, remarks and target hours); then the four submitted applications enter theirs at stage 1.
+-- Fit & Proper and fee rules for these sectors are deliberately not declared here: final approval stays refused until they are.
 DO $p$
 DECLARE src constant uuid:='ca9bbe0a-6d29-40b4-891b-861a214070c2'; w record; a record; n int; st record; nid uuid; r jsonb; before jsonb;
 BEGIN
+ -- a database set up from scratch has none of this configuration
+ IF NOT EXISTS(SELECT 1 FROM public.approval_workflows WHERE id=src) AND NOT EXISTS(SELECT 1 FROM public.sectors WHERE id IN('580485b1-c837-453e-8c70-d0a8b578dd6e','6c4faa23-9cc6-41d3-9027-38b3345f76de')) THEN RETURN; END IF;
  IF (SELECT count(*) FROM public.approval_steps WHERE workflow_id=src)<>2 THEN RAISE EXCEPTION 'the reference workflow has changed; review the proposal again'; END IF;
  FOR w IN SELECT * FROM (VALUES
   ('b7d20e00-0000-4000-8000-000000000001'::uuid,'Education & Training Licence Approval Workflow','Licence applications in the Education & Training sector: officer review, then final approval.','074dbd46-12dd-43da-9076-8a335d88b9cf'::uuid,'580485b1-c837-453e-8c70-d0a8b578dd6e'::uuid),
@@ -16,6 +18,7 @@ BEGIN
    INSERT INTO public.approval_steps SELECT (jsonb_populate_record(NULL::public.approval_steps,to_jsonb(st)||jsonb_build_object('id',nid,'workflow_id',w.id,'created_at',now()))).*;
    INSERT INTO public.approval_step_actions SELECT (jsonb_populate_record(NULL::public.approval_step_actions,to_jsonb(x)||jsonb_build_object('id',gen_random_uuid(),'step_id',nid,'created_at',now(),'updated_at',now()))).* FROM public.approval_step_actions x WHERE x.step_id=st.id;
   END LOOP;
+  INSERT INTO public.audit_logs(user_id,action,entity_type,entity_id,new_value) VALUES(NULL,'workflow.created_with_owner_approval','approval_workflows',w.id::text,jsonb_build_object('name',w.name,'copied_from',src,'stages',(SELECT jsonb_agg(to_jsonb(x) ORDER BY x.step_order) FROM public.approval_steps x WHERE x.workflow_id=w.id)));
  END LOOP;
  -- Entry without resubmission: the existing attach routine; nothing the applicant filed or paid is touched.
  FOR a IN SELECT * FROM public.applications WHERE application_number IN('APP-2026-002027','APP-2026-002033','APP-2026-002041','APP-2026-002045') AND status='submitted' AND workflow_id IS NULL ORDER BY application_number LOOP
