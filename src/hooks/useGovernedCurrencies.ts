@@ -22,8 +22,11 @@ interface ResolvedMonetaryConfig {
 }
 
 export function useCurrencyMaster() {
+  // Same rule as the configuration below: signed-in users only, asked again after sign-in.
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['currency_master'],
+    queryKey: ['currency_master', user?.id ?? null],
+    enabled: !!user,
     staleTime: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase

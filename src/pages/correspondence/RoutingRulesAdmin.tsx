@@ -11,20 +11,21 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { CATEGORIES, UNITS, OFFICERS } from './seed';
+import { CATEGORIES, UNITS } from './seed';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useDeleteRoutingRule, useRoutingRules, useSaveRoutingRule, type RoutingRuleRow } from '@/hooks/useCorrespondence';
+import { useDeleteRoutingRule, useInternalOfficers, useRoutingRules, useSaveRoutingRule, type RoutingRuleRow } from '@/hooks/useCorrespondence';
 
 const emptyRule: Partial<RoutingRuleRow> = {
   name: '', match_type: 'category', match_value: CATEGORIES[0], assign_unit: UNITS[0],
-  assign_officer: null, priority: 'normal', sla_days: 5, allow_manual_override: true, sort_order: 10, is_active: true,
+  assign_officer_id: null, priority: 'normal', sla_days: 5, allow_manual_override: true, sort_order: 10, is_active: true,
 };
 
 export default function RoutingRulesAdmin() {
   const { data: rules = [], isLoading } = useRoutingRules();
   const save = useSaveRoutingRule();
   const del = useDeleteRoutingRule();
+  const { data: officers = [], isError: officersFailed } = useInternalOfficers();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Partial<RoutingRuleRow>>(emptyRule);
 
@@ -98,13 +99,14 @@ export default function RoutingRulesAdmin() {
                     </div>
                     <div>
                       <Label className="text-xs">Officer (optional)</Label>
-                      <Select value={draft.assign_officer ?? 'none'} onValueChange={(v) => setDraft({ ...draft, assign_officer: v === 'none' ? null : v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                      <Select value={draft.assign_officer_id ?? 'none'} onValueChange={(v) => setDraft({ ...draft, assign_officer_id: v === 'none' ? null : v })}>
+                        <SelectTrigger aria-label="Officer (optional)"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="none">No officer</SelectItem>
-                          {OFFICERS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                          {officers.map((o) => <SelectItem key={o.id} value={o.id}>{o.full_name || o.email}</SelectItem>)}
                         </SelectContent>
                       </Select>
+                      {officersFailed && <p className="text-xs text-destructive mt-1">Staff could not be loaded. You can still save the rule without an officer.</p>}
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-3">

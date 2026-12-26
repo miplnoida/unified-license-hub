@@ -13654,6 +13654,7 @@ export type Database = {
         Row: {
           allow_manual_override: boolean
           assign_officer: string | null
+          assign_officer_id: string | null
           assign_unit: string
           created_at: string
           created_by: string | null
@@ -13671,6 +13672,7 @@ export type Database = {
         Insert: {
           allow_manual_override?: boolean
           assign_officer?: string | null
+          assign_officer_id?: string | null
           assign_unit: string
           created_at?: string
           created_by?: string | null
@@ -13687,6 +13689,7 @@ export type Database = {
         Update: {
           allow_manual_override?: boolean
           assign_officer?: string | null
+          assign_officer_id?: string | null
           assign_unit?: string
           created_at?: string
           created_by?: string | null
@@ -64637,6 +64640,10 @@ export type Database = {
         }
         Returns: Json
       }
+      conduct_loop_view_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       conduct_mi_dashboard: {
         Args: {
           _period_end?: string
@@ -65496,6 +65503,10 @@ export type Database = {
           _subject: string
         }
         Returns: Json
+      }
+      correspondence_rule_officer: {
+        Args: { _officer: string }
+        Returns: string
       }
       correspondence_set_pending_response: {
         Args: { _due_at?: string; _note?: string; _thread_id: string }
@@ -74509,6 +74520,7 @@ export type Database = {
       sec_user_regulators:
         | { Args: { _user_id: string }; Returns: string[] }
         | { Args: { _modules: string[]; _user_id: string }; Returns: string[] }
+      sec_visible_staff_ids: { Args: { _actor: string }; Returns: string[] }
       second_factor_record: {
         Args: {
           _otp_id: string

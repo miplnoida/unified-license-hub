@@ -342,6 +342,8 @@ export function useInternalOfficers(search = '') {
         .from('profiles')
         .select('id, full_name, email, licensee_id')
         .is('licensee_id', null)
+        .eq('user_type', 'employee')
+        .eq('status', 'active')
         .order('full_name', { ascending: true })
         .limit(50);
       if (search.trim()) q = q.ilike('full_name', `%${search.trim()}%`);
@@ -641,6 +643,7 @@ export interface RoutingRuleRow {
   match_value: string;
   assign_unit: string;
   assign_officer: string | null;
+  assign_officer_id: string | null;
   priority: string;
   sla_days: number;
   allow_manual_override: boolean;

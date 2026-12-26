@@ -1,3 +1,4 @@
+import { formatBaseMoney } from '@/lib/money';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -73,7 +74,7 @@ export function ChartWidget({ widget }: Props) {
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
               <XAxis dataKey={cfg.xKey || 'month'} className="text-xs" />
               <YAxis className="text-xs" />
-              <Tooltip formatter={(v: number) => cfg.format === 'currency' ? `$${v.toLocaleString()}` : v.toLocaleString()} />
+              <Tooltip formatter={(v: number) => cfg.format === 'currency' ? formatBaseMoney(v) : v.toLocaleString()} />
               <Area type="monotone" dataKey={cfg.yKey || 'amount'} stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.2)" />
             </AreaChart>
           </ResponsiveContainer>

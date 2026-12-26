@@ -24,4 +24,3 @@ export const UNITS = [
   'Executive Office',
 ];
 
-export const OFFICERS = ['S. Reid', 'K. Bailey', 'T. Ellis', 'A. Osei', 'L. Powell', 'M. Grant', 'D. Fraser'];

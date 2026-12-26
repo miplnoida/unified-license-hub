@@ -5,7 +5,8 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".oj-cache"] },
+  // supabase/functions/mcp/index.ts is written by the MCP build plugin; its source, src/lib/mcp, is linted.
+  { ignores: ["dist", ".oj-cache", "supabase/functions/mcp/index.ts"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

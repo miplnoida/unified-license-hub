@@ -1,0 +1,8 @@
+Private rehearsal database, made-up institutions: 25 under Saint Lucia FSRA, 15 under another regulator.
+before | AML/CFT supervisor of one regulator | view=true | shown=25 | of another regulator=0
+before | conduct supervisor without AML/CFT responsibility | view=true | shown=40 | of another regulator=15
+before | outcome totals still answer=true
+after | AML/CFT supervisor of one regulator | view=true | shown=25 | of another regulator=0
+after | conduct supervisor without AML/CFT responsibility | view=true | shown=25 | of another regulator=0
+after | outcome totals still answer=true
+undone | true | true
