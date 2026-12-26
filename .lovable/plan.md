@@ -1,67 +1,96 @@
-# Save the licensing duties for Apex, International Banks, Anisha and Aarti, then give the draft verdict
+# Save the three safe entries now, hold the rest until duties stay function-specific
 
-Nothing has been saved yet. Approving this card starts the work, and I run it to the end without another planning step.
+Nothing has been saved yet. Approving this card saves entries 1–3 below through Rohit's Super Administrator session, then runs the checks. No code change, migration, draft acceptance or publishing.
 
-## What I checked today
-- Rohit's Super Administrator sign-in is available to me, so the changes will be saved and logged under his name.
-- Saint Lucia is the only regulator with recorded duties. Apex and International Bank Regulators have none. Enforcement is off everywhere.
-- Neither Anisha nor Aarti has a recorded responsibility. Anisha's International Bank Regulators link comes only from her profile.
-- "Anisha" is Anisha Thakur, Licensing Supervisor (anisha.k@yopmail.com). Kumari Anisha is a company user and is not touched.
-- Saint Lucia has exactly nine active sectors besides Demo sector.
+## Save now
+All are for Licensing & Authorisation only.
 
-## What will be saved
-All entries are for Licensing & Authorisation only, in this order.
+| # | Who | Entry | Why it is safe |
+|---|---|---|---|
+| 1 | Apex | LEAD duty: Education & Training | Duties open no records, and enforcement stays off |
+| 2 | International Bank Regulators | LEAD duty: International Banks | Same |
+| 3 | Anisha Thakur | International Bank Regulators: International Banks, AI Investment, International Peace place | It is already her own regulator, so no other area opens |
 
+## On HOLD
 | # | Who | Entry |
 |---|---|---|
-| 1 | Apex | LEAD duty: Education & Training |
-| 2 | International Bank Regulators | LEAD duty: International Banks |
-| 3 | Anisha | International Bank Regulators, whole regulator |
-| 4 | Anisha | Saint Lucia: Credit Unions, Domestic Insurance & Pension, Internation Services, International Insurance, International Mutual Funds, Money Services Business, Registered Agents & Trustees, Saint Lucia Development Bank, Virtual Asset Business |
+| 4 | Anisha | Saint Lucia: the nine approved sectors, without Demo sector |
 | 5 | Anisha | Apex: Education & Training, Real Estate |
-| 6 | Aarti | Saint Lucia, whole regulator |
+| 6 | Aarti Saraswat | Saint Lucia, whole regulator |
 | 7 | Aarti | Apex: Education & Training, Real Estate |
 
-Entry 3 comes before Anisha's other entries on purpose. Once she has any licensing responsibility, only the listed ones count, so without it she would lose International Bank Regulators.
+These stay approved but are not saved yet, because today they would open other areas. Holding them costs nothing now: the current app does not use licensing responsibilities to limit licensing work, so both can already open these applications.
 
-Enforcement stays off. Sector ownership, roles, forms, fees, workflows, AML/CFT and all other staff stay unchanged.
+## The exact issue
+The app keeps one list of "regulators this person belongs to". Any responsibility adds its regulator to that list, whatever the area of work. Three places then use the list without checking the area:
+- **Complaints:** both would open Saint Lucia complaints (21 today) and any future Apex ones.
+- **Fit & Proper:** Anisha would gain Saint Lucia and Apex records. Aarti's role has no Fit & Proper rights.
+- **Notices:** staff notices for a regulator also go to anyone with any responsibility there, if their role covers the subject.
 
-## One side effect you accept by approving
-The entries are licensing-only, but the app also uses them to decide which regulators a person belongs to. Both roles already include complaint rights, so:
-- **Aarti**, who reaches no regulator's complaints today, will be able to open Saint Lucia complaints (21 today) and any future Apex ones.
-- **Anisha** will gain the same complaints, and Fit & Proper records for those two regulators.
+Fees and some supervision checks use the same list. Neither role has fee rights, but the correction should cover them too. The latest version of the draft I can read has the same issue, so accepting it would not solve this.
 
-The draft keeps this complaint rule. No existing setting prevents it, and stopping it would need a code change. If this is not acceptable, reject the card and tell me.
+**Correction needed, in the draft only:** a responsibility counts only for its own area of work. A person's own regulator and existing role permissions keep working as today, and AML/CFT is untouched. The draft already uses this rule for supervision, conduct and examinations, so it is one focused change with tests.
+
+## Real Estate
+- The sector keeps no owning regulator. Nothing is derived from selecting it with Education & Training.
+- Entries 5 and 7 will name Apex explicitly, on your instruction. The Real Estate applications and approval workflows already name Apex themselves.
+
+## Existing staff you can choose from
+No real operational employee holds either role today.
+
+**Licensing Officer: people who hold the role now**
+| Person | Status |
+|---|---|
+| Certification - Licensing Officer | Active test account, last signed in 24 Dec, no regulator |
+| QA-E4 Officer | Test account, never signed in |
+
+**Real Estate final approver (Approver/Decision-Maker): people who hold the role now**
+| Person | Status |
+|---|---|
+| QA-E4 Approver | Test account, never signed in |
+
+**Real employees who would first need the role, with your approval**
+| Person | Current role | Note |
+|---|---|---|
+| Aarti Saraswat | Licensing Analyst | Closest fit for Licensing Officer; has never signed in |
+| Anisha Thakur | Licensing Supervisor | Closest fit for final approver; already covers the Supervisor Decision step |
+| Isha Chaudhary | Demo role | No application rights |
+
+Rohit and Manjeet Kumar are Super Administrators. They can step in, but that is an override rather than operational cover. The officer and the final approver must be different people. I will not assign any role until you name them.
+
+## The 13 open applications without a regulator
+No records will be changed.
+- **APP-2026-002015:** Commercial Bank (an inactive sector), in progress, not submitted.
+- **12 submitted test records** from the Certification - Pre-Licensee account, dated 29 Aug to 10 Sep, with no sector or answers:
+  VRF-RS-11960e32, 26fdd603, 3471a53d, 426c6c75, 5a3b666f, a2f9e50c, a3845614, a6323e45, b92ddac0, bbde4750, c5f66c2b, f13a0ef7
+
+Once the draft is accepted, only Super Administrators could open these 13.
 
 ## Checks after saving
-1. Read every entry back after a reload, and confirm enforcement is still off.
-2. Confirm each change is in the activity log with Rohit as the actor.
-3. Confirm no other employee, role, sector, form, fee, workflow or AML/CFT setting changed.
-4. For each open Apex, Saint Lucia and International Bank Regulators application, list who can work on it, who can act on its current step, and who can approve it independently.
-5. Run the read-only staff impact assessment using the draft's access rules: who gains access, who loses it, and what work is left without an officer.
-6. Save the results as a document in Files.
+1. Read entries 1–3 back after a reload, and confirm enforcement is still off.
+2. Confirm the activity log shows each change with Rohit as the actor.
+3. Compare before and after: no other employee, role, sector, form, fee, workflow or AML/CFT setting changed, and Anisha reaches no new regulator.
+4. Run the read-only staff impact assessment twice: as things stand, and with entries 4–7 added. It lists who gains or loses access, and which open work has no officer.
+5. Save the results as a document in Files.
 
-## Expected verdict: HOLD
-The four open Apex applications are APP-2026-002027, 002033, 002073 and 002074. The new entries will cover all four, but these gaps remain:
+## Shortest path to acceptance
+1. **Now:** approve this card. Entries 1–3 are saved and checked.
+2. **You:** name the Licensing Officer for Apex and Saint Lucia, and the Real Estate final approver.
+3. **In the draft's chat:** update the draft from the app, make the one correction, and test that a licensing responsibility opens no Complaints, Fit & Proper, fee or other records or notices. I will give you the exact message to paste.
+4. **Here:** repeat the read-only impact assessment against the corrected draft and give the final verdict.
+5. **You accept the draft.** I then save entries 4–7 straight away, plus any roles you approved, and check them. In between, only Super Administrators can work on Saint Lucia and Apex applications.
 
-- **No Licensing Officer for Apex or Saint Lucia.** APP-2026-002073 is waiting at Officer Review, which needs that role. Aarti is a Licensing Analyst and Anisha a Licensing Supervisor, so only a Super Administrator could act on it. The Saint Lucia new-licence workflow also has a Licensing Officer step.
-- **No operational final approver for Real Estate new licences.** The only account with that role is a QA account that has never signed in.
-- **Aarti has never signed in** and must first change her temporary password.
-- **Demo sector (3 applications) and Merchant Bank (1)** would have Aarti as the only operational officer. **International Bank Regulators (3)** would have only Anisha.
-- **13 open applications have no regulator** and would be open to Super Administrators only once the draft is accepted.
-- **Draft release items.** The last draft checkpoint I can read says HOLD: one check was incomplete, and a visibility issue in supervision reports awaited your decision. I cannot see later work from here.
-
-The verdict changes to SAFE TO ACCEPT only if these are closed.
-
-## Decision needed from you afterwards
-Name the Licensing Officer for Apex and Saint Lucia, and the final approver for Real Estate. I will not change any role or other employee without that.
+## Current verdict: HOLD
+- Responsibilities are not yet limited to their own area.
+- No operational Licensing Officer or Real Estate final approver exists. APP-2026-002073 is waiting for a Licensing Officer now.
+- Aarti must sign in and change her temporary password.
+- The draft needs updating from the app. Its last checkpoint I can read also listed one incomplete check and one supervision-report visibility decision.
 
 ## Technical details
-- Entries 1–2: Operating Structure → Authority & Governance → New mandate (`regulator_mandate_upsert`), under Rohit's session.
-- Entries 4, 5 and 7: Operating Structure → People & Responsibilities → Add responsibility. For a second regulator, tick "Update existing responsibilities"; the save matches on person, regulator and function, so it creates a separate entry.
-- Entries 3 and 6: the screen cannot choose a regulator for "All sectors" when several are active. I call the same command the screen uses, `staff_responsibilities_batch_save`, with `applies_to: all`, under the same session and with a dry run first. No direct table writes.
-- Real Estate has no owning regulator. The screen resolves it to Apex only when selected together with Education & Training and after entry 1 exists. I confirm the resolved regulator before each save.
-- Complaint side effect: `complaint_read_within_portfolio` falls back to `sec_user_regulators`, which counts any active responsibility. `fp_staff_covers` uses the same list.
-- If a save is refused or the session is unavailable, I stop, report what was saved, and give the remaining screen steps.
-- To undo: end each responsibility and retire each duty on the same screens. History is kept.
-- No code, migration, draft acceptance, merge, publish or deployment.
+- Root cause: `sec_user_regulators(_user_id)` unions the profile regulator with every active `staff_portfolios.regulator_id` and ignores `regulatory_function_id`.
+- Users of it: `complaint_read_within_portfolio` (when no complaints responsibility exists), `fp_staff_covers`, `fp_regulator_visible`, `fp_my_regulators`, and `sec_actor_covers_regulators` / `sec_actor_covers_entity`. `notification_regulator_permission_holders` has the same gap in its own query.
+- Draft: `0329` and `0380` redefine these but keep the area-blind list. `module_staff_regulators(_user, _modules)` from `0345` is the existing area-aware pattern to reuse.
+- Entries 1–2: Operating Structure → Authority & Governance → New mandate (`regulator_mandate_upsert`).
+- Entry 3: Operating Structure → People & Responsibilities → Add responsibility (`staff_responsibilities_batch_save`). All three sectors are owned by International Bank Regulators, and I confirm that regulator before saving. No direct table writes.
+- Entries 5–7 later use the same command with the regulator stated explicitly. The current screen would derive it from the sector selection.
+- To undo entries 1–3: retire the duties and end the responsibility on the same screens. History is kept.
