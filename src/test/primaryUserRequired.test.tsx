@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -177,7 +178,6 @@ describe('recipient rule regulator_permission_holders', () => {
   });
 
   it('the dispatcher never takes the regulator from the request for this rule', () => {
-    const { readFileSync } = require('node:fs');
     const src: string = readFileSync('supabase/functions/dispatch-notification-event/index.ts', 'utf8');
     const start = src.indexOf('case "regulator_permission_holders"');
     const end = src.indexOf('case "regulator_team"', start);

@@ -35,6 +35,6 @@ describe('notices raised by a signed-in caller', () => {
     expect(src).toMatch(/vars\.actor_id = callerId/);
   });
   it('cannot announce a review outcome', () => {
-    expect(src).toMatch(/isServerOnlyOutcomeEvent\(String\(event_key \|\| ""\)\)/);
+    expect(src).toMatch(/!__workerGate\.ok && isServerOnlyOutcomeEvent\(eventName\)/);
   });
 });

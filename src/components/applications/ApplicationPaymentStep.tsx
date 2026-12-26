@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- helpers are kept beside the screen that owns them; this rule concerns live reload while developing only */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Banknote, CheckCircle2, Clock, CreditCard, Loader2, Paperclip, RefreshCw } from 'lucide-react';

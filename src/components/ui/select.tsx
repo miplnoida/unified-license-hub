@@ -20,6 +20,7 @@ const SelectTrigger = React.forwardRef<
   const localRef = React.useRef<HTMLButtonElement | null>(null);
   const [fallbackName, setFallbackName] = React.useState<string | undefined>(undefined);
   const named = !!(props["aria-label"] || props["aria-labelledby"]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs after every render because the label beside it can change; it sets a value only when that value differs
   React.useEffect(() => {
     const el = localRef.current;
     if (!el || named) return;

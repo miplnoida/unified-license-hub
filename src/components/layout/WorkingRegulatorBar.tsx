@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Building2 } from 'lucide-react';
 import { useRegulator } from '@/contexts/RegulatorContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -14,7 +14,10 @@ export function WorkingRegulatorBar({ module, note }: { module: string; note?: s
     activeRegulatorId, managedRegulatorsFor, managedReady, setActiveRegulator,
     regulators, loadError, retryLoad,
   } = useRegulator();
-  const managedRegulators = managedReady && managedRegulatorsFor ? managedRegulatorsFor(module) : [];
+  const managedRegulators = useMemo(
+    () => (managedReady && managedRegulatorsFor ? managedRegulatorsFor(module) : []),
+    [managedReady, managedRegulatorsFor, module],
+  );
 
   // The regulator in use must be one this admin may manage on this screen.
   useEffect(() => {

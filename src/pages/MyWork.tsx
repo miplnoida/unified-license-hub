@@ -67,7 +67,7 @@ export default function MyWork() {
     workType: workType === 'all' ? null : workType,
   });
 
-  const items = data?.items ?? [];
+  const items = useMemo(() => data?.items ?? [], [data?.items]);
   // Lets an assistant in the user's own browser read the list that is on screen; it changes nothing.
   useWebMCP({
     name: 'read_my_work_list',

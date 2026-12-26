@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- helpers are kept beside the screen that owns them; this rule concerns live reload while developing only */
 /**
  * Publication of an enforcement outcome is a separate, independently authorised step.
  * The server (`enforcement_publication_action`) decides permission, regulator scope and

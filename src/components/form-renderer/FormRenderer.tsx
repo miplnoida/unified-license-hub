@@ -720,12 +720,14 @@ export function FormRenderer({
     if (!onCompletionValidator) return;
     onCompletionValidator(() => validateAllSections());
     return () => onCompletionValidator(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the values the check reads are listed
   }, [onCompletionValidator, visibleSections, formData, allFields, readOnly, sectionGroups, currentSection?.id]);
 
   useEffect(() => {
     if (!onDeclarationDateValidator) return;
     onDeclarationDateValidator(() => validateAllDeclarationDates());
     return () => onDeclarationDateValidator(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the values the check reads are listed
   }, [onDeclarationDateValidator, visibleSections, formData, allFields, readOnly, sectionGroups, currentSection?.id]);
 
   const handleNext = () => {

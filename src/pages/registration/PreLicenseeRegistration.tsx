@@ -391,7 +391,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     }
 
     return result;
-  }, [config, reviewEnabled, visibleSchema, otpVisible, effectiveRequireCaptcha]);
+  }, [config, reviewEnabled, visibleSchema, effectiveRequireCaptcha]);
 
   // Where email OTP verification belongs, resolved once from the admin config.
   // NULL / unknown / deleted step ids fall back to the legacy pre-submission stage.
@@ -617,7 +617,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     setDynamicErrors(errs);
     lastDynamicErrorsRef.current = { errs, step: stepData };
     return Object.keys(errs).length === 0;
-  }, [dynamicFormData, applicantNameCheck.fieldName, emailUniquenessPreview.status, emailUniquenessPreview.fieldName, getPrimaryEmailBlockers, getPrimaryEmailFieldsForStep, pendingPrimaryEmailChecks, dynamicErrors, isUpdateMode, requireOtp]);
+  }, [dynamicFormData, emailUniquenessPreview.status, emailUniquenessPreview.fieldName, getPrimaryEmailBlockers, getPrimaryEmailFieldsForStep, dynamicErrors, isUpdateMode, requireOtp]);
 
   const validateAllDeclarationDates = useCallback((): boolean => {
     const issues = registrationDeclarationDateErrors(visibleSchema, dynamicFormDataRef.current);
@@ -730,7 +730,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       default:
         return true;
     }
-  }, [currentStep, steps, validateStep, validateDocuments, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent, codeRequiredMessage]);
+  }, [currentStep, steps, validateDocuments, validateDynamicStep, validateDeclarations, effectiveDeclarations, config, form.documents, form.emailVerified, emailVerificationHydrating, isEmailVerificationStep, effectiveRequireCaptcha, requireOtp, uploadVerification.verified, verificationCodeSent, codeRequiredMessage]);
 
   const validateScope = useCallback((): boolean => {
     const errs: Record<string, string> = {};
@@ -768,6 +768,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       stale.forEach(key => delete next[key]);
       return next;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the three selections matter
   }, [form.sectorId, form.subSectorId, form.categoryId]);
 
 

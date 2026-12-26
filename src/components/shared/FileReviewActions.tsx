@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- helpers are kept beside the screen that owns them; this rule concerns live reload while developing only */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Download, Eye, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';

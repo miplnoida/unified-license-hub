@@ -50,6 +50,8 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
   const entities = useSupervisedEntities();
   const mandates = useRegulatorMandates();
 
+  // The selection is a new object on every render, so its values are compared by content.
+  const valuesKey = selection.values.join(',');
   const unassigned = useMemo(() => {
     const picked = selection.appliesTo === 'sector' ? selection.values
       : selection.appliesTo === 'sub_sector'
@@ -57,7 +59,8 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
         : [];
     return Array.from(new Set(picked)).filter((id) =>
       (sectors.data || []).some((s: any) => s.id === id && !s.regulator_id)) as string[];
-  }, [selection.appliesTo, selection.values.join(','), sectors.data, subSectors.data]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- valuesKey stands for selection.values
+  }, [selection.appliesTo, valuesKey, sectors.data, subSectors.data]);
   const contexts = useQueries({
     queries: unassigned.map((sectorId) => ({
       queryKey: ['os-sector-regulator', selection.userId, sectorId],
@@ -183,8 +186,9 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
           : 'More than one regulator holds a mandate for this area of work and coverage — choose which one this responsibility belongs to.',
       notConfigured: false,
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- valuesKey and contextKey stand for the lists they are built from
   }, [
     regulators.data, sectors.data, subSectors.data, entities.data, mandates.data,
-    selection.appliesTo, selection.functionId, selection.values.join(','), selection.userId, selection.explicitRegulatorId, contextKey,
+    selection.appliesTo, selection.functionId, valuesKey, selection.userId, selection.explicitRegulatorId, contextKey,
   ]);
 }

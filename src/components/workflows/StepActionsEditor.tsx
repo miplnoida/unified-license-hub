@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- helpers are kept beside the screen that owns them; this rule concerns live reload while developing only */
 import { UploadRuleNote } from '@/components/shared/UploadRuleNote';
 import { reportUploadError, uploadAccept, uploadFileError } from '@/lib/uploadRules';
 /**

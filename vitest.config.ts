@@ -22,6 +22,8 @@ const workers = Number(process.env.VITEST_MAX_WORKERS ?? 2);
 
 export default defineConfig({
   plugins: [react()],
+  // Installed packages may be a link to a folder outside the project; tests must still read them.
+  server: { fs: { strict: false } },
   define: { __BUILD_REVISION__: JSON.stringify("test"), __BUILD_TIME__: JSON.stringify("test") },
   test: {
     environment: "jsdom",

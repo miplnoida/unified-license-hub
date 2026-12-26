@@ -225,9 +225,12 @@ export default function FormBuilder() {
     || null;
   const [selectedSubSector, setSelectedSubSector] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
-  const metadata = { form_type: formType, name: formName, sector_id: selectedSector, sub_sector_id: selectedSubSector, category_id: selectedCategory };
+  const metadata = useMemo(
+    () => ({ form_type: formType, name: formName, sector_id: selectedSector, sub_sector_id: selectedSubSector, category_id: selectedCategory }),
+    [formType, formName, selectedSector, selectedSubSector, selectedCategory],
+  );
   const metadataErrors = metadataAttempted ? formMetadataErrors(metadata, metadataCheckName) : {};
-  const validateMetadata = (checkName = true) => {
+  const validateMetadata = useCallback((checkName = true) => {
     setMetadataAttempted(true);
     setMetadataCheckName(checkName);
     const errors = formMetadataErrors(metadata, checkName);
@@ -236,7 +239,7 @@ export default function FormBuilder() {
     const key = Object.keys(errors)[0];
     document.getElementById(`form-${key}`)?.focus();
     return false;
-  };
+  }, [metadata]);
   const [selectedService, setSelectedService] = useState('');
   const [selectedReturnTypeId, setSelectedReturnTypeId] = useState<string>('');
   const { data: returnTypes = [] } = useReturnTypes();
@@ -350,14 +353,15 @@ export default function FormBuilder() {
   const handleSubSectorChange = (v: string) => { setSelectedSubSector(v); setSelectedCategory(''); setSelectedService(''); };
 
   const allFields = useMemo(() => sections.flatMap(s => s.fields), [sections]);
+  const selectedFieldId = selectedField?.id;
   const selectedFieldRowColumns = useMemo<1 | 2 | 3 | 4>(() => {
-    if (!selectedField) return 1;
+    if (!selectedFieldId) return 1;
     for (const section of sections) {
-      const row = section.rows?.find(r => r.fields.some(f => f?.id === selectedField.id));
+      const row = section.rows?.find(r => r.fields.some(f => f?.id === selectedFieldId));
       if (row) return row.columns;
     }
     return 1;
-  }, [sections, selectedField?.id]);
+  }, [sections, selectedFieldId]);
   const hasFields = useMemo(() => formSectionsHaveField(sections), [sections]);
 
   useEffect(() => {
@@ -703,7 +707,7 @@ export default function FormBuilder() {
     } finally {
       setIsSaving(false);
     }
-  }, [canSave, formType, formRegulatorId, selectedSector, selectedSubSector, selectedCategory, selectedService, dbSectors, dbSubSectors, dbCategories, dbServices, navigate]);
+  }, [canSave, formType, formRegulatorId, selectedSector, selectedSubSector, selectedCategory, selectedService, dbSectors, dbSubSectors, dbCategories, dbServices, navigate, validateMetadata]);
 
   const formTypeLabel = formType === 'pre_license' ? 'Pre-License' : formType === 'post_license' ? 'Post-License' : formType === 'returns' ? 'Returns' : formType === 'registration' ? 'Registration' : formType === 'internal' ? 'Internal' : formType === 'internal_license_action' ? 'Internal — License Action' : 'Form';
 

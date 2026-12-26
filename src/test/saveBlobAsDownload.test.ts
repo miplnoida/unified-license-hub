@@ -9,16 +9,16 @@ describe('Download saves the file instead of opening it', () => {
     URL.createObjectURL = vi.fn((b: Blob) => { handed = b; return 'blob:test'; }) as never;
     URL.revokeObjectURL = vi.fn();
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
-    let anchor: HTMLAnchorElement | null = null;
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { anchor = this; });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     saveBlobAs(new Blob(['%PDF-1.4'], { type: 'application/pdf' }), 'Certificate of Incorporation.pdf');
 
     expect(click).toHaveBeenCalledTimes(1);
+    const anchor = click.mock.contexts[0] as HTMLAnchorElement;
     expect(open).not.toHaveBeenCalled();
     expect(handed!.type).toBe('application/octet-stream');
     expect(handed!.size).toBe(8);
-    expect(anchor!.download).toBe('Certificate of Incorporation.pdf');
-    expect(anchor!.target).toBe('');
+    expect(anchor.download).toBe('Certificate of Incorporation.pdf');
+    expect(anchor.target).toBe('');
   });
 });

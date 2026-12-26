@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- helpers are kept beside the screen that owns them; this rule concerns live reload while developing only */
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Button } from '@/components/ui/button';
@@ -155,6 +156,7 @@ export function SectorLeadDialog({ open, onOpenChange, sectorId, sectorName, onS
   const { save, capture } = useSectorSave(sectorId);
 
   const [person, setPerson] = useState('');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `capture` is rebuilt on every render; it runs once per opened person
   useEffect(() => { if (open && person) capture(person); }, [open, sectorId, person]);
   const [mode, setMode] = useState<'full' | 'specific'>('full');
   const [picked, setPicked] = useState<string[]>([]);
@@ -291,6 +293,7 @@ export function SupportingStaffDialog({
   const ownerId = (sectors.data || []).find((s: any) => s.id === sectorId)?.regulator_id || null;
 
   const [person, setPerson] = useState('');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `capture` is rebuilt on every render; it runs once per opened person
   useEffect(() => { if (open && (userId || person)) capture(userId || person); }, [open, sectorId, userId, person]);
   const [picked, setPicked] = useState<string[]>([]);
   const [search, setSearch] = useState('');
@@ -426,6 +429,7 @@ export function PersonSectorResponsibilityDialog({
   const { areasFor } = useApplicableSectorAreas(true);
   const areas = useMemo(() => (sectorId ? areasFor(sectorId) : []), [areasFor, sectorId]);
   const { save, capture } = useSectorSave(sectorId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `capture` is rebuilt on every render; it runs once per opened person
   useEffect(() => { if (open && userId && sectorId) capture(userId); }, [open, userId, sectorId]);
 
   useEffect(() => {
