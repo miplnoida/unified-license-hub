@@ -1,6 +1,6 @@
 # Finish development and security today
 
-Your message of 07:26 is the scope. No new decisions are needed before work starts. Nothing is published.
+Your messages of 07:26 and 07:33 are the scope. No new decisions are needed before work starts. The app is not published. Database corrections and repaired background services do take effect immediately, because the published site shares this development database.
 
 ## What this morning's live checks showed
 
@@ -19,8 +19,10 @@ The refused jobs cover licence expiry reminders, overdue returns, information-re
 ### 1. Regression and scheduled jobs (first)
 - Check on screen, with test logins: annual plan creation, inspection list and schedule, licensing and payments, complaint tracking, registration, sign-in, and ordinary staff and institution access. Test both the allowed and the refused person.
 - Repair the 13 refused jobs using the secure method the working jobs already use, and drop the duplicate.
-- **Before each repaired job restarts, count what it would send.** Old overdue items will not cause a burst of emails: reminders resume from today, and test recipients stay blocked.
-- Correct the hidden failure after payment verification, keeping the rule that an institution needs approval and full Finance verification.
+- Verify each repaired job by its result, not only by its start: the work it did, the right recipients, and no duplicates when it runs twice.
+- **Before each job restarts, list every outstanding obligation and mandatory notice it missed.** Nothing is silently dropped. The list is reconciled separately by type, age and whether it is still required. Outstanding items stay visible as due, and any overdue email goes out only in small controlled batches. Test recipients stay blocked.
+- Bring you the list of old notices that still need to go to real people before any of those emails is sent.
+- Repair payment verification so institution creation runs through the authorised server process. It still requires licensing approval and full Finance verification, in whichever order they finish.
 - Record the email reconciliation by notice type and date.
 
 ### 2. Your security decisions
@@ -31,7 +33,8 @@ The refused jobs cover licence expiry reminders, overdue returns, information-re
   - a robot check after repeated failures, using the existing check in Settings;
   - no repeat lockouts caused by the same source once a lock ends;
   - password reset as the immediate way back in;
-  - the same rules for password reset, email codes and password confirmation.
+  - the same rules for password reset, email codes and password confirmation;
+  - protection at the sign-in service itself, so calling it directly gains nothing. Any part that needs a setting or key only you can supply is brought to you.
 - **Set-up emails:** require the right to create the account and give its role. Tie each email to a recorded account creation or recovery, prevent duplicates and excess, and audit every attempt. Confirm that links expire and work once.
 - **Emergency recovery:** stays off, and goes on the production checklist.
 - Close the remaining scan findings, then run fresh quick and deep scans.
@@ -48,7 +51,7 @@ The refused jobs cover licence expiry reminders, overdue returns, information-re
 - Mark results as automated, checked by me, or awaiting your team. I will not mark independent testing as passed.
 
 ### 5. Production installation package
-- Build the complete structure and approved settings with no test accounts, institutions, payments or records.
+- Build the complete structure and approved settings, independent of this environment, with no test accounts, institutions, payments or records.
 - Install with notices, scheduled jobs and payments off. Job addresses currently point at this database, so they become an installation setting.
 - Rehearse on an empty isolated database and compare the result with this one.
 - Include a controlled transfer process for records you approve, the set-up steps, scheduled jobs and the emergency recovery check.
@@ -57,11 +60,11 @@ The refused jobs cover licence expiry reminders, overdue returns, information-re
 - Start with Modules 01, 05, 10, 12, 13, 14 and 15, then finish all 369 cases with steps, logins, sample values and expected results.
 
 ## Checkpoints
-First report after 30 minutes with a revised estimate, then after each section.
+First report after 30 minutes, with the time left for each unfinished section and a clear yes or no on whether today's development target is still achievable. Further reports follow each section. Changes and evidence are saved after every step, and the task list is updated first.
 
 ## Limits you should know
 - Request limits are custom-built, because the platform has no standard feature for them. They reduce abuse but do not replace network-level protection.
-- The sign-in service has its own direct address, outside the app's lockout. I will test it and report exactly what remains exposed.
+- The sign-in service has its own direct address, which may bypass the app's lockout. It is recorded as a **production security blocker** until it is tested, corrected and independently assessed. The custom lockout alone will not close it, and I cannot provide the independent assessment myself.
 - These cannot be closed today: independent testing, commissioning the production database, the backup restore test, the performance test, AI Investment fees, the undeclared Fit & Proper requirements, and AML/CFT.
 
 ## Technical details
