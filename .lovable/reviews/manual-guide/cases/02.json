@@ -1,0 +1,836 @@
+[
+ {
+  "id": "T02-01-A",
+  "title": "Register a new applicant with email verification, resend and account recovery",
+  "run": "HOLD",
+  "hold_reason": "waiting for the authorised testing inbox: registration with a verification code needs a mailbox the tester can read, and codes for test addresses go to a mailbox no screen shows. Workbook expectation kept: a verified identity signs in; an expired code is refused.",
+  "login": [],
+  "steps": [],
+  "values": [],
+  "expect": [
+   "Verified identity signs in; an expired code is refused."
+  ],
+  "not_ok": [],
+  "files": [],
+  "after": [],
+  "before": []
+ },
+ {
+  "id": "T02-01-B",
+  "title": "Registration refuses missing and wrong input and never says an email is already registered",
+  "run": "RUN",
+  "login": [
+   "No sign-in; the address typed on the form is c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "No sign-in is needed. Use a private browser window that is signed out."
+  ],
+  "steps": [
+   "Open the app's sign-in page (/login) and choose to create an account; or type the page address /register.",
+   "Choose the applicant registration journey (page address /register/applicant).",
+   "Leave every field empty and click the button that moves to the next step (name to confirm).",
+   "Note the messages shown under the empty mandatory fields. Do not continue.",
+   "Type the Email value below (an address that is already registered) and the other values below, and move to the next step.",
+   "Read the message shown. It must not say whether the email is already registered.",
+   "Close the window without submitting anything."
+  ],
+  "values": [
+   [
+    "Email",
+    "c.baptiste@qa.olras.invalid"
+   ],
+   [
+    "Full name (name to confirm)",
+    "Celestine Baptiste"
+   ],
+   [
+    "Institution name (name to confirm)",
+    "Anse La Raye Credit Co-operative Ltd"
+   ]
+  ],
+  "expect": [
+   "With empty fields the screen stays on the same step and shows a required-field message beside each empty mandatory field.",
+   "With an already-registered address the screen gives the same neutral wording it gives any address; nothing says 'already registered' or 'already exists'.",
+   "No verification code or code value is ever shown on the screen."
+  ],
+  "not_ok": [
+   "The step moves on with empty mandatory fields.",
+   "Any message reveals that c.baptiste@qa.olras.invalid already has an account.",
+   "A verification code appears on screen."
+  ],
+  "after": [
+   "Nothing is saved. Close the private window."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-01-C",
+  "title": "Registration and code verification saved and visible to the reviewer",
+  "run": "HOLD",
+  "hold_reason": "waiting for the authorised testing inbox: registration with a verification code needs a mailbox the tester can read, and codes for test addresses go to a mailbox no screen shows. Workbook expectation kept: verified identity signs in, expired code refused, record, scope and audit agree with no manual database step.",
+  "login": [],
+  "steps": [],
+  "values": [],
+  "expect": [
+   "Verified identity signs in; registration record, scope and audit agree."
+  ],
+  "not_ok": [],
+  "files": [],
+  "after": [],
+  "before": []
+ },
+ {
+  "id": "T02-02-A",
+  "title": "Primary User asks to add a user with an authorisation letter; staff approve and create the account",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "qa-e3-primary@qa.olras.invalid is the Primary User of QA-E3 Registration Applicant Limited (shown on My Institution, users list, Role 'Primary').",
+   "No open request exists for marlon.joseph01@qa.olras.invalid (My Institution > User access requests list)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type qa-e3-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Scroll to User access requests and click Request user change.",
+   "In Request type choose Add a new user.",
+   "Type Full name, Email, Phone and Position / title from the values.",
+   "Choose the Role from the values.",
+   "Type the Reason from the values.",
+   "Attach the file 03-authorisation-letter.pdf as the signed authorisation letter.",
+   "Click the submit button of the form (name to confirm).",
+   "Write down the Reference shown in the list (it starts UAR-2026-).",
+   "Sign out. The next person to sign in is licensing_officer@mishainfotech.com. Open the app's own sign-in page (/login). Type licensing_officer@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the staff queue Entity User Access Requests at page address /admin/user-access-requests (it has no menu entry: type the address).",
+   "Open the request with that Reference under Open.",
+   "Type the Notes value and click Recommend approve.",
+   "Sign out. The next person to sign in is licensing_supervisor@mishainfotech.com. Open the app's own sign-in page (/login). Type licensing_supervisor@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the staff queue Entity User Access Requests at page address /admin/user-access-requests (it has no menu entry: type the address).",
+   "Open the same request, type the Notes value and click Approve.",
+   "Sign out. The next person to sign in is super_admin@mishainfotech.com. Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Licensee Web Users at page address /admin/web-users.",
+   "Click Add Web User.",
+   "Choose User Type, Licensee Entity, and type Full Name, Email and Password as in the values (Password: the shared testing password you were given separately).",
+   "Click the button that saves the dialog (name to confirm).",
+   "Reload the page and search the list for marlon.joseph01@qa.olras.invalid."
+  ],
+  "values": [
+   [
+    "Request user change > Request type",
+    "Add a new user"
+   ],
+   [
+    "Request user change > Full name",
+    "Marlon Joseph 01"
+   ],
+   [
+    "Request user change > Email",
+    "marlon.joseph01@qa.olras.invalid"
+   ],
+   [
+    "Request user change > Phone",
+    "+1 758 452 3301"
+   ],
+   [
+    "Request user change > Position / title",
+    "Finance Officer"
+   ],
+   [
+    "Request user change > Role",
+    "Preparer"
+   ],
+   [
+    "Request user change > Reason",
+    "New finance officer will prepare quarterly returns from January 2027."
+   ],
+   [
+    "Officer queue > Notes",
+    "Letter signed by the directors; identity matches. Recommend approval."
+   ],
+   [
+    "Supervisor queue > Notes",
+    "Approved - account to be created."
+   ],
+   [
+    "Add Licensee Web User > User Type *",
+    "Secondary User (data entry only)"
+   ],
+   [
+    "Add Licensee Web User > Licensee Entity *",
+    "QA-E3 Registration Applicant Limited"
+   ],
+   [
+    "Add Licensee Web User > Full Name *",
+    "Marlon Joseph 01"
+   ],
+   [
+    "Add Licensee Web User > Email *",
+    "marlon.joseph01@qa.olras.invalid"
+   ],
+   [
+    "Add Licensee Web User > Password *",
+    "the shared testing password you were given separately"
+   ]
+  ],
+  "files": [
+   "03-authorisation-letter.pdf"
+  ],
+  "expect": [
+   "After submit: 'Request submitted to the regulator', the request listed with a UAR-2026- Reference.",
+   "After Approve the request moves to Decided.",
+   "After saving the account: 'Access request UAR-2026-… completed. Role applied: Preparer.'",
+   "After reload Marlon Joseph 01 appears once, for QA-E3 Registration Applicant Limited only."
+  ],
+  "not_ok": [
+   "No completion message, a different role applied, the user appears twice or under another institution."
+  ],
+  "after": [
+   "Keep Marlon Joseph 01 for T02-04-A; T02-04-A removes him."
+  ]
+ },
+ {
+  "id": "T02-02-B",
+  "title": "User access requests refuse missing input, a second open request and the wrong person deciding",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "The request created in T02-02-A for Marlon Joseph 01 (its UAR-2026- Reference is shown on My Institution > User access requests), or any open request of QA-E3 Registration Applicant Limited."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type qa-e3-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Click Request user change and choose Request type Add a new user.",
+   "Leave Full name and Email empty, choose Role Viewer, type the Reason, attach 03-authorisation-letter.pdf and submit.",
+   "Fill Full name and Email from the values, remove the letter and submit.",
+   "Attach the letter again, clear the Reason and submit.",
+   "Type the Reason again, clear the Role (choose nothing) and submit.",
+   "Click Cancel.",
+   "Sign out. The next person to sign in is licensing_officer@mishainfotech.com. Open the app's own sign-in page (/login). Type licensing_officer@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the staff queue Entity User Access Requests at page address /admin/user-access-requests (it has no menu entry: type the address).",
+   "Open a request that you recommended earlier (Decided or awaiting decision) and look for Approve.",
+   "Click Recommend approve with the Notes box empty."
+  ],
+  "values": [
+   [
+    "Request user change > Full name",
+    "Keisha Augustin 02"
+   ],
+   [
+    "Request user change > Email",
+    "keisha.augustin02@qa.olras.invalid"
+   ],
+   [
+    "Request user change > Role",
+    "Viewer"
+   ],
+   [
+    "Request user change > Reason",
+    "Administrative assistant needs read access to correspondence."
+   ]
+  ],
+  "files": [
+   "03-authorisation-letter.pdf"
+  ],
+  "expect": [
+   "Empty name/email: 'Name and email are required'.",
+   "No letter: 'Please attach the signed authorisation letter'.",
+   "No reason: 'Please give a reason'.",
+   "No role: 'Select a role'.",
+   "Officer who reviewed the request sees 'You reviewed this request; a different officer must make the final decision.' and cannot approve it.",
+   "Empty notes: 'Notes are required'.",
+   "No new request appears in the User access requests list."
+  ],
+  "not_ok": [
+   "Any of these submissions is accepted, or the reviewing officer can also approve."
+  ],
+  "after": [
+   "Nothing to clean up."
+  ]
+ },
+ {
+  "id": "T02-02-C",
+  "title": "Approved access request stays saved and matches in both user lists",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "The request for Marlon Joseph 01 completed in T02-02-A (Reference UAR-2026-… shown on My Institution > User access requests, Status shown as completed)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type qa-e3-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Reload the page.",
+   "In the users list find Marlon Joseph 01 and note Role, Status and Approved date.",
+   "In User access requests find the request and note its Status.",
+   "Sign out. The next person to sign in is licensing_officer@mishainfotech.com. Open the app's own sign-in page (/login). Type licensing_officer@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the staff queue Entity User Access Requests at page address /admin/user-access-requests (it has no menu entry: type the address).",
+   "Click Decided and find the same Reference.",
+   "Sign out. The next person to sign in is super_admin@mishainfotech.com. Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Licensee Web Users at page address /admin/web-users.",
+   "Search for marlon.joseph01@qa.olras.invalid and note Licensee Entity, Role and Status."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "expect": [
+   "My Institution shows Marlon Joseph 01 once, Role Preparer, Status Approved, with today's date (2026-12-29).",
+   "The staff queue lists the Reference under Decided.",
+   "Licensee Web Users shows the same person, Licensee Entity QA-E3 Registration Applicant Limited, Status Active.",
+   "All three places agree after reload and new sign-ins."
+  ],
+  "not_ok": [
+   "The lists disagree, the request is still open, or the person is shown twice."
+  ],
+  "after": [
+   "Keep for T02-04-A."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-03-A",
+  "title": "Primary User handover to a successor, approved by staff",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com",
+   "marlon.joseph01@qa.olras.invalid"
+  ],
+  "before": [
+   "Marlon Joseph 01 (marlon.joseph01@qa.olras.invalid) is an approved user of QA-E3 Registration Applicant Limited, created in T02-02-A and shown on My Institution users list.",
+   "No open Primary User change exists for this institution."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type qa-e3-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Click Change Primary User.",
+   "In New Primary User choose Marlon Joseph 01.",
+   "Type the Reason from the values.",
+   "Attach 04-board-resolution-primary-user.pdf.",
+   "Submit the form (name to confirm) and write down the UAR-2026- Reference.",
+   "Sign out. The next person to sign in is licensing_officer@mishainfotech.com. Open the app's own sign-in page (/login). Type licensing_officer@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the staff queue Entity User Access Requests at page address /admin/user-access-requests (it has no menu entry: type the address).",
+   "Open the Reference, type the Notes value and click Recommend approve.",
+   "Sign out. The next person to sign in is licensing_supervisor@mishainfotech.com. Open the app's own sign-in page (/login). Type licensing_supervisor@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the staff queue Entity User Access Requests at page address /admin/user-access-requests (it has no menu entry: type the address).",
+   "Open the Reference, type the Notes value and click Approve.",
+   "Sign out. The next person to sign in is marlon.joseph01@qa.olras.invalid. Open the app's own sign-in page (/login). Type marlon.joseph01@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Note Marlon's role in the users list and whether Request user change is offered.",
+   "Sign out. The next person to sign in is qa-e3-primary@qa.olras.invalid. Open the app's own sign-in page (/login). Type qa-e3-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Note what the outgoing Primary User now sees."
+  ],
+  "values": [
+   [
+    "Change Primary User > New Primary User",
+    "Marlon Joseph 01"
+   ],
+   [
+    "Change Primary User > Reason",
+    "Board resolution of 2026-12-28 appoints the finance officer as Primary User."
+   ],
+   [
+    "Officer queue > Notes",
+    "Board resolution checked and signed. Recommend approval."
+   ],
+   [
+    "Supervisor queue > Notes",
+    "Approved handover per board resolution."
+   ]
+  ],
+  "files": [
+   "04-board-resolution-primary-user.pdf"
+  ],
+  "expect": [
+   "'Request submitted to the regulator' after submit.",
+   "After Approve, Marlon Joseph 01 is shown with Role Primary and is offered Request user change.",
+   "The outgoing Primary User no longer sees the institution on My Institution (it says the account is not yet linked) and cannot request user changes.",
+   "Exactly one Primary User is listed."
+  ],
+  "not_ok": [
+   "Two Primary Users at once, the outgoing user keeps institution access, or approval refused."
+  ],
+  "after": [
+   "T02-03-C hands the role back through Licensee Web Users > Change."
+  ]
+ },
+ {
+  "id": "T02-03-B",
+  "title": "Primary User handover refuses missing input, a second request and unauthorised people",
+  "run": "RUN",
+  "login": [
+   "marlon.joseph01@qa.olras.invalid",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "T02-03-A finished: Marlon Joseph 01 is the Primary User of QA-E3 Registration Applicant Limited (My Institution users list, Role Primary). If T02-03-A was not run, sign in as qa-e3-primary@qa.olras.invalid instead."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type marlon.joseph01@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Click Change Primary User, leave New Primary User empty, type the Reason, attach 04-board-resolution-primary-user.pdf and submit.",
+   "Choose a New Primary User, remove the letter and submit.",
+   "Click Cancel.",
+   "Sign out. The next person to sign in is read_only@mishainfotech.com. Open the app's own sign-in page (/login). Type read_only@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Licensee Web Users by typing /admin/web-users.",
+   "Look for the Change button under Active Primary User and for Add Web User."
+  ],
+  "values": [
+   [
+    "Change Primary User > Reason",
+    "Director requests change of primary contact."
+   ]
+  ],
+  "files": [
+   "04-board-resolution-primary-user.pdf"
+  ],
+  "expect": [
+   "No person: 'Select the user'.",
+   "No letter: 'Please attach the signed authorisation letter'.",
+   "No new request appears.",
+   "read_only sees Access Denied or no Change / Add Web User buttons; nothing changes."
+  ],
+  "not_ok": [
+   "Any request is saved, or read_only can replace the Primary User."
+  ],
+  "after": [
+   "Nothing to clean up."
+  ]
+ },
+ {
+  "id": "T02-03-C",
+  "title": "Staff hand the Primary User role back; both lists and the audit agree",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid",
+   "marlon.joseph01@qa.olras.invalid"
+  ],
+  "before": [
+   "Marlon Joseph 01 is Primary User of QA-E3 Registration Applicant Limited after T02-03-A (My Institution users list, Role Primary)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Licensing & Registration > Licence Holders, open QA-E3 Registration Applicant Limited and click the Web Users tab.",
+   "Under Active Primary User click Change.",
+   "Choose the person shown for qa-e3-primary@qa.olras.invalid (name to confirm) as the new Primary User.",
+   "In the confirmation 'Replace Primary User?' confirm.",
+   "Reload the page and note the Active Primary User.",
+   "Click the Audit tab and look for the newest entries.",
+   "Sign out. The next person to sign in is qa-e3-primary@qa.olras.invalid. Open the app's own sign-in page (/login). Type qa-e3-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Note the role shown.",
+   "Sign out. The next person to sign in is marlon.joseph01@qa.olras.invalid. Open the app's own sign-in page (/login). Type marlon.joseph01@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Note what Marlon now sees."
+  ],
+  "values": [
+   [
+    "New Primary User (name to confirm)",
+    "the user with email qa-e3-primary@qa.olras.invalid"
+   ]
+  ],
+  "expect": [
+   "Active Primary User shows the qa-e3-primary person after reload; exactly one Primary User.",
+   "Audit shows an entry 'entity_primary_user_assigned' with who did it, incoming and outgoing user.",
+   "qa-e3-primary sees Role Primary and Request user change; Marlon no longer has Primary rights."
+  ],
+  "not_ok": [
+   "Two Primary Users, no audit entry, or lists disagree after reload."
+  ],
+  "after": [
+   "The institution is back at its starting Primary User."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-04-A",
+  "title": "Preparer can prepare a return but cannot submit it; access then removed",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "marlon.joseph01@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Marlon Joseph 01 is a Preparer of QA-E3 Registration Applicant Limited (T02-02-A; My Institution users list).",
+   "qa-m04-primary@qa.olras.invalid is Primary User of Soufriere Credit Services Ltd."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type marlon.joseph01@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Regulatory Returns in the menu (page address /entity/returns).",
+   "Open a draft return of QA-E3 Registration Applicant Limited if one is listed, and note the buttons offered.",
+   "Note whether 'Review & submit' is offered.",
+   "Sign out. The next person to sign in is qa-m04-primary@qa.olras.invalid. Open the app's own sign-in page (/login). Type qa-m04-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to /entity/returns.",
+   "Note that QA-E3 Registration Applicant Limited returns are not listed.",
+   "Sign out. The next person to sign in is qa-e3-primary@qa.olras.invalid. Open the app's own sign-in page (/login). Type qa-e3-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Click Request user change, choose Request type Remove a user, choose Marlon Joseph 01 in User, type the Reason, attach 03-authorisation-letter.pdf and submit.",
+   "Sign out. The next person to sign in is licensing_officer@mishainfotech.com. Open the app's own sign-in page (/login). Type licensing_officer@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the staff queue Entity User Access Requests at page address /admin/user-access-requests (it has no menu entry: type the address).",
+   "Open the new Reference, type the officer Notes and click Recommend approve.",
+   "Sign out. The next person to sign in is licensing_supervisor@mishainfotech.com. Open the app's own sign-in page (/login). Type licensing_supervisor@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the staff queue Entity User Access Requests at page address /admin/user-access-requests (it has no menu entry: type the address).",
+   "Open it, type the supervisor Notes and click Approve.",
+   "Sign out. The next person to sign in is marlon.joseph01@qa.olras.invalid. Open the app's own sign-in page (/login). Type marlon.joseph01@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Note what is shown."
+  ],
+  "values": [
+   [
+    "Request user change > Request type",
+    "Remove a user"
+   ],
+   [
+    "Request user change > User",
+    "Marlon Joseph 01"
+   ],
+   [
+    "Request user change > Reason",
+    "Finance officer has left the company on 2026-12-28."
+   ],
+   [
+    "Officer queue > Notes",
+    "Removal confirmed by letter."
+   ],
+   [
+    "Supervisor queue > Notes",
+    "Approved removal."
+   ]
+  ],
+  "files": [
+   "03-authorisation-letter.pdf"
+  ],
+  "expect": [
+   "The Preparer sees Validate and Upload evidence but no 'Review & submit'.",
+   "Soufriere's Primary User does not see QA-E3 Registration Applicant Limited returns.",
+   "After the removal is approved, Marlon no longer sees the institution, its licences or returns on My Institution."
+  ],
+  "not_ok": [
+   "The Preparer can submit, another institution sees the returns, or the removed user still sees institution data."
+  ],
+  "after": [
+   "Marlon Joseph 01 ends removed (Revoked)."
+  ]
+ },
+ {
+  "id": "T02-04-B",
+  "title": "Only the Primary User may request user changes",
+  "run": "RUN",
+  "login": [
+   "marlon.joseph01@qa.olras.invalid",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Any secondary (non-Primary) user of QA-E3 Registration Applicant Limited. Use Marlon Joseph 01 from T02-02-A before T02-04-A removes him, or another secondary user listed on My Institution."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type marlon.joseph01@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Look at User access requests and note the message.",
+   "Sign out. The next person to sign in is qa-m04-primary@qa.olras.invalid. Open the app's own sign-in page (/login). Type qa-m04-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Check that only Soufriere Credit Services Ltd users are listed.",
+   "Click Request user change, choose Remove a user and open the User list."
+  ],
+  "values": [],
+  "no_values_reason": "Check of what is offered; nothing is submitted",
+  "expect": [
+   "The secondary user sees 'Only the Primary User can request to add, change or remove other users.' and cannot submit a request. Note if Change Primary User is still shown to this user (known source issue).",
+   "Soufriere's User list contains only Soufriere users, never Marlon Joseph 01."
+  ],
+  "not_ok": [
+   "A secondary user can submit a request, or another institution's users are offered."
+  ],
+  "after": [
+   "Click Cancel; nothing saved."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-04-C",
+  "title": "Removal of a secondary user is saved and shown everywhere",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "The removal of Marlon Joseph 01 approved in T02-04-A (its UAR-2026- Reference is in My Institution > User access requests)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type qa-e3-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Reload and find Marlon Joseph 01 in the users list.",
+   "Sign out. The next person to sign in is super_admin@mishainfotech.com. Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Licensee Web Users at page address /admin/web-users.",
+   "Search for marlon.joseph01@qa.olras.invalid.",
+   "Go to Licensing & Registration > Licence Holders > QA-E3 Registration Applicant Limited > Audit tab."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "expect": [
+   "My Institution shows Marlon Joseph 01 as Revoked (or no longer listed) with the date 2026-12-29.",
+   "Licensee Web Users agrees.",
+   "Audit shows an 'entity_secondary_access_ended' entry."
+  ],
+  "not_ok": [
+   "Marlon still shown as Approved anywhere, or no audit entry."
+  ],
+  "after": [
+   "Nothing to clean up."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-05-A",
+  "title": "Give a staff member a role and remove it again",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-e4-approver@qa.olras.invalid"
+  ],
+  "before": [
+   "qa-e4-approver@qa.olras.invalid exists in Employee Management (search by email)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Administration > Employee Management (page address /admin/users).",
+   "Search for qa-e4-approver@qa.olras.invalid.",
+   "Open the row actions and choose the role action that opens Manage User Roles.",
+   "Tick the role in the values and save (button name to confirm).",
+   "Sign out. The next person to sign in is qa-e4-approver@qa.olras.invalid. Open the app's own sign-in page (/login). Type qa-e4-approver@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the dashboard.",
+   "Note the menu items shown.",
+   "Sign out. The next person to sign in is super_admin@mishainfotech.com. Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to Administration > Employee Management (page address /admin/users).",
+   "Open Manage User Roles for the same person, untick the role and save."
+  ],
+  "values": [
+   [
+    "Manage User Roles > Roles",
+    "Read Only (name to confirm)"
+   ]
+  ],
+  "expect": [
+   "'1 role(s) assigned' after saving.",
+   "The approver sees the extra menu items while the role is held and loses them after removal."
+  ],
+  "not_ok": [
+   "Role not saved, or menu unchanged."
+  ],
+  "after": [
+   "Role removed at the end."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-05-B",
+  "title": "Employee form refuses missing fields; a non-admin cannot manage roles",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Administration > Employee Management (page address /admin/users).",
+   "Click the button that adds an employee (name to confirm).",
+   "Leave First Name, Last Name, Email and Roles empty and save.",
+   "Click Cancel.",
+   "Sign out. The next person to sign in is read_only@mishainfotech.com. Open the app's own sign-in page (/login). Type read_only@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to /admin/users by typing the address.",
+   "Note what is shown."
+  ],
+  "values": [],
+  "no_values_reason": "Negative check with empty form",
+  "expect": [
+   "'First Name, Last Name, Email, and at least one Role are required' and nothing is created.",
+   "read_only sees Access Denied on /admin/users."
+  ],
+  "not_ok": [
+   "An employee is created, or read_only can open the list."
+  ],
+  "after": [
+   "Nothing to clean up."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-05-C",
+  "title": "Staff password reset for a test employee, forced change and limited menu",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-s12-employee@qa.olras.invalid"
+  ],
+  "before": [
+   "qa-s12-employee@qa.olras.invalid (QA-E4 Application Review Clerk) exists in Employee Management (name to confirm the address)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Administration > Employee Management (page address /admin/users).",
+   "Search for qa-s12-employee@qa.olras.invalid, open row actions and click Reset password.",
+   "In Temporary Password type the shared testing password you were given separately and click Reset Password.",
+   "Sign out. The next person to sign in is qa-s12-employee@qa.olras.invalid. Open the app's own sign-in page (/login). Type qa-s12-employee@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the page shown after sign-in.",
+   "On the change password page type Current Password, New Password and Confirm New Password (all as given separately by the test lead) and save.",
+   "Note the menu items.",
+   "Type /admin/users and /admin/web-users in the address bar."
+  ],
+  "values": [
+   [
+    "Temporary Password",
+    "the shared testing password you were given separately"
+   ],
+   [
+    "Current Password",
+    "the shared testing password you were given separately"
+   ],
+   [
+    "New Password",
+    "the new shared password given separately"
+   ],
+   [
+    "Confirm New Password",
+    "the same new password"
+   ]
+  ],
+  "expect": [
+   "The first sign-in goes straight to change password.",
+   "'Password updated successfully'.",
+   "Menu shows only Applications, Licence Requests Queue, Bulk Intake, Application Payments and Audit Trail.",
+   "Access Denied on /admin/users and /admin/web-users."
+  ],
+  "not_ok": [
+   "No forced change, or Users / Web Users open."
+  ],
+  "after": [
+   "Tell the test lead the new password is in use."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-06-A",
+  "title": "Forced password change on first sign-in after staff reset of an institution user",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "qa-m04-primary@qa.olras.invalid is Primary User of Soufriere Credit Services Ltd (Licensee Web Users)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Go to Licensee Web Users at page address /admin/web-users.",
+   "Search for qa-m04-primary@qa.olras.invalid and use the reset password action (name to confirm), typing the Temporary Password.",
+   "Sign out. The next person to sign in is qa-m04-primary@qa.olras.invalid. Open the app's own sign-in page (/login). Type qa-m04-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In. Then go to the page shown after sign-in.",
+   "Type Current Password, New Password and Confirm New Password and save.",
+   "Note the page opened next."
+  ],
+  "values": [
+   [
+    "Temporary Password",
+    "the shared testing password you were given separately"
+   ],
+   [
+    "Current Password",
+    "the shared testing password you were given separately"
+   ],
+   [
+    "New Password",
+    "the new shared password given separately"
+   ],
+   [
+    "Confirm New Password",
+    "the same new password"
+   ]
+  ],
+  "expect": [
+   "First sign-in opens the change password page.",
+   "'Password updated successfully', then the dashboard opens."
+  ],
+  "not_ok": [
+   "Dashboard opens without the forced change."
+  ],
+  "after": [
+   "Tell the test lead the password in use."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-06-B",
+  "title": "Lockout after five wrong passwords and change password refusals (reset-link parts on hold)",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "qa-m04-primary@qa.olras.invalid can sign in. Reset-link checks are HOLD, waiting for the authorised testing inbox; reset emails are refused for .invalid addresses."
+  ],
+  "steps": [
+   "Open the app's own sign-in page (/login). Type qa-m04-primary@qa.olras.invalid in Email and the wrong password in the values in Password. Click Sign In.",
+   "Repeat the wrong sign-in four more times (five in total).",
+   "Now sign in with the shared testing password you were given separately and note the message.",
+   "Wait 15 minutes, then sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to the change password page (/change-password).",
+   "Type the current password in New Password and Confirm New Password and save.",
+   "Type a too-short New Password and save.",
+   "Type a New Password and a different Confirm New Password and save."
+  ],
+  "values": [
+   [
+    "Password (wrong)",
+    "Castries2026!"
+   ],
+   [
+    "New Password (too short)",
+    "Pit1!"
+   ],
+   [
+    "Confirm New Password (mismatch)",
+    "Soufriere-Bay-2027"
+   ]
+  ],
+  "expect": [
+   "After five wrong passwords even the right password is refused with a lockout message saying to wait 15 minutes (wording to confirm).",
+   "After 15 minutes the sign-in works.",
+   "Each bad new password is refused with a clear message and the password is not changed."
+  ],
+  "not_ok": [
+   "Sign-in works during the 15 minutes, or a bad password is accepted."
+  ],
+  "after": [
+   "Password unchanged."
+  ],
+  "files": []
+ },
+ {
+  "id": "T02-06-C",
+  "title": "Deactivated institution user is signed out and cannot sign in; reactivation restores access",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "qa-m04-primary@qa.olras.invalid active in Licensee Web Users for Soufriere Credit Services Ltd. Use two browsers."
+  ],
+  "steps": [
+   "Browser 1: Open the app's own sign-in page (/login). Type qa-m04-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Browser 1: go to Correspondence & Cases > My Institution (page address /entity/profile).",
+   "Browser 2: Open the app's own sign-in page (/login). Type super_admin@mishainfotech.com in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Browser 2: go to Licensee Web Users at page address /admin/web-users and search for qa-m04-primary@qa.olras.invalid.",
+   "Browser 2: click the icon button with no text at the end of the row (deactivate) and note the message and Status.",
+   "Browser 1: reload My Institution.",
+   "Browser 1: Open the app's own sign-in page (/login). Type qa-m04-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In.",
+   "Browser 2: click the same icon button again to activate.",
+   "Browser 1: Open the app's own sign-in page (/login). Type qa-m04-primary@qa.olras.invalid in Email and the shared testing password you were given separately in Password. Click Sign In."
+  ],
+  "values": [],
+  "no_values_reason": "Status change by button only",
+  "expect": [
+   "Message 'User … deactivated' (name to confirm) and Status Inactive.",
+   "Browser 1 reload sends the user to the sign-in page; a new sign-in is refused.",
+   "After activate, Status Active and the user signs in and sees Soufriere Credit Services Ltd as before."
+  ],
+  "not_ok": [
+   "The open session keeps working or sign-in works while inactive."
+  ],
+  "after": [
+   "qa-m04-primary left Active."
+  ],
+  "files": []
+ }
+]

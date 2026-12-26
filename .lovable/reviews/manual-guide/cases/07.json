@@ -1,0 +1,607 @@
+[
+ {
+  "id": "T07-01-A",
+  "title": "Public register search shows only public fields",
+  "run": "RUN",
+  "login": [
+   "(signed out)"
+  ],
+  "before": [],
+  "steps": [
+   "Do not sign in. Open the public register page /registry/entities.",
+   "Type 'Soufriere' in the search box (name to confirm).",
+   "Open Soufriere Credit Services Ltd."
+  ],
+  "values": [
+   [
+    "Search box (name to confirm)",
+    "Soufriere"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Soufriere listed with name, licence number and status only; no conditions, owners or contact details."
+  ],
+  "not_ok": [
+   "Any private field (conditions, ownership, national ID) shown."
+  ],
+  "after": []
+ },
+ {
+  "id": "T07-01-B",
+  "title": "Unknown and private register records refused",
+  "run": "RUN",
+  "login": [
+   "(signed out)"
+  ],
+  "before": [],
+  "steps": [
+   "Do not sign in. Open /registry/entities.",
+   "Change the address to /registry/entities/no-such-entity (name to confirm).",
+   "Open /licenses/ (staff page) directly."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Unknown entity: not-found message, no data.",
+   "Staff page sends you to the sign-in page."
+  ],
+  "not_ok": [
+   "Private data shown to a signed-out visitor."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-01-C",
+  "title": "Register entry matches the staff record",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "T07-01-A done: Soufriere's register entry and licence LIC-2026-000175 noted on /registry/entities."
+  ],
+  "steps": [
+   "Do not sign in; note Soufriere's licence number and status on /registry/entities.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open the licence list (page address /licenses, title 'License Management'), type the licence number in 'Search licenses...' and click 'Open' on its row for LIC-2026-000175."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Licence number and status match; register shows no conditions."
+  ],
+  "not_ok": [
+   "Mismatch between register and staff record."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-02-A",
+  "title": "Signed-in service links open the right portal page",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Do not sign in. Open /licensee-services.",
+   "Click a service, then its sign-in action (name to confirm).",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Check you land on the service page; repeat for each service listed."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Every service opens its portal page; post-licence page offers LIC-2026-000175."
+  ],
+  "not_ok": [
+   "Dead link, refusal, or wrong page."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-02-B",
+  "title": "Signed-out visitors never see portal content",
+  "run": "RUN",
+  "login": [
+   "(signed out)"
+  ],
+  "before": [],
+  "steps": [
+   "Do not sign in. Open /licensee-services/no-such-service.",
+   "Open /post-license/new directly.",
+   "Open /entity/returns directly."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Unknown service returns to the catalogue; portal pages send you to sign-in."
+  ],
+  "not_ok": [
+   "Portal content shown signed out."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-02-C",
+  "title": "Catalogue identical signed out and signed in",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Do not sign in. Note the services on /licensee-services.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open /licensee-services and press F5."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same list both times; destination kept after reload."
+  ],
+  "not_ok": [
+   "Lists differ."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-03-A",
+  "title": "Primary User requests a new Preparer; officer reviews, supervisor decides",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Correspondence & Cases > My Institution (/entity/profile), open the users area and start an access request (name to confirm).",
+   "Fill the values, attach the letter and submit.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to /admin/user-access-requests.",
+   "Open the request, type review notes, click the review button (name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to /admin/user-access-requests.",
+   "Open the request and approve it (name to confirm)."
+  ],
+  "values": [
+   [
+    "Full name (name to confirm)",
+    "Jerome Alcide"
+   ],
+   [
+    "Email (name to confirm)",
+    "jerome.alcide@qa.olras.invalid"
+   ],
+   [
+    "Requested role (name to confirm)",
+    "Preparer"
+   ],
+   [
+    "Authorisation letter (name to confirm)",
+    "03-authorisation-letter.pdf"
+   ]
+  ],
+  "files": [
+   "03-authorisation-letter.pdf"
+  ],
+  "expect": [
+   "Request gets a UAR number; status moves to reviewed then approved on the Decided tab."
+  ],
+  "not_ok": [
+   "Same officer can review and decide, or request lost."
+  ],
+  "after": []
+ },
+ {
+  "id": "T07-03-B",
+  "title": "Access request refused without notes or by the reviewer",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T07-03-A request reviewed by licensing_officer."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Open /admin/user-access-requests, open a new request and click review with empty notes.",
+   "On the request you reviewed, look for the decision button.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to /admin/user-access-requests."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Empty notes refused; reviewer not offered the decision; institution user gets Access Denied."
+  ],
+  "not_ok": [
+   "Any of these allowed."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-03-C",
+  "title": "Membership result kept after reload",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T07-03-A done: its UAR number is shown on /admin/user-access-requests, Decided tab."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open /admin/user-access-requests, Decided tab, press F5.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to Correspondence & Cases > My Institution (/entity/profile).",
+   "Open the users list."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same decision on both screens; Jerome Alcide listed with role Preparer once created."
+  ],
+  "not_ok": [
+   "Results differ."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-04-A",
+  "title": "Preparer cannot submit; signatory submits with declaration",
+  "run": "RUN",
+  "login": [
+   "Preparer of Coral Harbour Bank Limited (name to confirm)",
+   "Ms. Marcia Baptiste (signatory) (name to confirm)"
+  ],
+  "before": [
+   "A draft return of Coral Harbour Bank Limited: My Work > My Returns (/entity/returns)."
+  ],
+  "steps": [
+   "Sign in as the Preparer with the shared testing password you were given separately.",
+   "Open My Work > My Returns (/entity/returns) and open the draft return.",
+   "Check there is Validate and Upload evidence but no 'Review & submit'.",
+   "Sign out.",
+   "Sign in as the signatory with the shared testing password you were given separately. Open the same return.",
+   "Tick the declaration and submit."
+  ],
+  "values": [
+   [
+    "Declaration checkbox",
+    "ticked"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Preparer has no submit; signatory sees 'Filing submitted' and status Under review."
+  ],
+  "not_ok": [
+   "Preparer can submit."
+  ],
+  "after": []
+ },
+ {
+  "id": "T07-04-B",
+  "title": "Submission refused without declaration or by others",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "A draft Coral Harbour return reference."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open /entity/returns/... of Coral Harbour by address (name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to /entity/returns.",
+   "Read the page."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Other institution: 'Filing not found or not visible to you'. Applicant: 'Available to licensed institutions'."
+  ],
+  "not_ok": [
+   "Any of them can open or submit."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-04-C",
+  "title": "Submitted return kept for all users",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T07-04-A done: the submitted Coral Harbour return reference is shown on /entity/returns."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open /entity/returns.",
+   "Press F5 and find the return."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same status for every user of that institution."
+  ],
+  "not_ok": [
+   "Status differs."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-05-A",
+  "title": "Institution sees its obligations and requests",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open Returns & Data > Reporting Dashboard (/entity/returns/dashboard).",
+   "Click Open on an overdue period.",
+   "Open My Work > Information Requests (/entity/complaint-rfis)."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Every period listed with Open; filing opens; outstanding request shows an answer box."
+  ],
+  "not_ok": [
+   "Missing periods or dead Open."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-05-B",
+  "title": "Other institution and applicant cannot see filings",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open a Soufriere filing address (name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to /entity/returns.",
+   "Read the page."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "'Filing not found or not visible to you'; applicant 'Available to licensed institutions'."
+  ],
+  "not_ok": [
+   "Any access."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-05-C",
+  "title": "Fit & Proper requests answered and kept",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Institution (/entity/profile), tab 'Fit & Proper requests'.",
+   "Answer an open request (name to confirm) and press F5.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Correspondence & Cases > Inbox (/correspondence/inbox).",
+   "Find the reply."
+  ],
+  "values": [
+   [
+    "Reply (name to confirm)",
+    "The board confirms the CV and bank reference of Lucien Charlery are attached."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Reply kept after reload; staff see it."
+  ],
+  "not_ok": [
+   "Reply lost."
+  ],
+  "after": []
+ },
+ {
+  "id": "T07-06-A",
+  "title": "Institution answers a supervisory action with evidence",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "An open supervisory action for Soufriere: My Work > Supervisory Actions (/entity/supervisory-actions)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions and open the action.",
+   "Type the narrative, attach the plan and submit.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to Supervision > Prudential > Actions Ledger (/prudential/actions).",
+   "Open the action and accept the response (name to confirm)."
+  ],
+  "values": [
+   [
+    "Narrative (name to confirm)",
+    "Corrective plan attached; seven accounts reclassified by 15 January 2027."
+   ],
+   [
+    "Document",
+    "14-corrective-action-plan.docx"
+   ]
+  ],
+  "files": [
+   "14-corrective-action-plan.docx"
+  ],
+  "expect": [
+   "'Response submitted for supervisory review'; after acceptance the action is Closed."
+  ],
+  "not_ok": [
+   "Response not linked."
+  ],
+  "after": []
+ },
+ {
+  "id": "T07-06-B",
+  "title": "Response refused without narrative or by others",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Open Soufriere supervisory action."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open the action, leave narrative empty and look at Submit.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to /entity/supervisory-actions.",
+   "Look for the Soufriere action."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Submit disabled when empty; other institution does not see it."
+  ],
+  "not_ok": [
+   "Empty response accepted."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-06-C",
+  "title": "Response history kept for both sides",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T07-06-A done: the Soufriere supervisory action reference is shown on /entity/supervisory-actions."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open /entity/supervisory-actions, Closed list.",
+   "Press F5 and open the action."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Responses and reviews in order."
+  ],
+  "not_ok": [
+   "History missing."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-07-A",
+  "title": "Primary User refused other institution's records",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open LIC-2026-000168 by address /licenses/b69c4767-20c8-4d19-b314-e4e324ab3c81.",
+   "Open /admin/licensees.",
+   "Open /licenses and check only Soufriere licences are listed."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Other licence 'License not found'; staff page 'Access Denied'."
+  ],
+  "not_ok": [
+   "Other institution data shown."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-07-B",
+  "title": "Applicant refused post-licence services",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open /post-license/new.",
+   "Open /entity/returns."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "'Post-licence services are not available yet' with applicant wording."
+  ],
+  "not_ok": [
+   "Applicant can start a post-licence request."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T07-07-C",
+  "title": "Refusals repeat and are logged",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "security_administrator@mishainfotech.com (name to confirm)"
+  ],
+  "before": [
+   "T07-07-A done: refusals seen for LIC-2026-000168 and /admin/licensees."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Repeat T07-07-A addresses after F5.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as security_administrator@mishainfotech.com with the shared testing password you were given separately. Then go to Administration > Security & Audit > Security (/admin/security-events)."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same refusals; access-denied events listed for qa-m04-primary."
+  ],
+  "not_ok": [
+   "No events, or access granted."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ }
+]

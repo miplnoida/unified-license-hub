@@ -1,515 +1,1068 @@
 [
- {
-  "id": "T13-01-A",
-  "title": "Open an examination and approve scope",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Onsite Examinations (/prudential/examinations).",
-   "Create an ad hoc examination for Soufriere with lead prudential_supervisor@mishainfotech.com; prepare scoping memo; second officer approves."
-  ],
-  "values": [
-   [
-    "Title",
-    "QA-B1 targeted onsite review of credit files 01"
-   ],
-   [
-    "Fieldwork",
-    "2027-01-18 to 2027-01-22"
-   ]
-  ],
-  "files": [],
-  "expect": [
-   "Examination with approved scope linked to Soufriere."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T13-01-B",
-  "title": "Open an examination and approve scope – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T13-01-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Onsite Examinations (/prudential/examinations).",
-   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. try to open /prudential/examinations.",
-   "Edit the approved scope.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Onsite Examinations (/prudential/examinations) and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T13-01-C",
-  "title": "Open an examination and approve scope – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-01-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T13-01-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T13-02-A",
-  "title": "Team and conflicts",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-01-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Add inspection_supervisor@mishainfotech.com as reviewer and prudential_analyst@mishainfotech.com as examiner with a declared conflict."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Team listed with roles and conflict."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T13-02-B",
-  "title": "Team and conflicts – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T13-02-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Add an officer outside QA-B1 scope.",
-   "Sign off a workpaper as a non-member.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T13-02-C",
-  "title": "Team and conflicts – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-02-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T13-02-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T13-03-A",
-  "title": "Information request and response",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "qa-m04-primary@qa.olras.invalid"
-  ],
-  "before": [
-   "T13-01-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Send an information request; qa-m04-primary@qa.olras.invalid answers with a PDF under My Work > Examination Requests; officer records receipt."
-  ],
-  "values": [],
-  "files": [
-   "one PDF to accept"
-  ],
-  "expect": [
-   "Request, answer and documents linked."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T13-03-B",
-  "title": "Information request and response – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "qa-m04-primary@qa.olras.invalid",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T13-03-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "As institution answer with under 10 characters.",
-   "Delete a sent request.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T13-03-C",
-  "title": "Information request and response – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "qa-m04-primary@qa.olras.invalid"
-  ],
-  "before": [
-   "T13-03-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T13-03-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T13-04-A",
-  "title": "Findings and report",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-03-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Add workpaper, Raise finding (dialog fields Finding, Severity, What was observed, Requirement breached, Remediation due date 2027-03-31, Required action); Prepare report; second officer approves and issues."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Report prepared, reviewed, approved by another officer, issued."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T13-04-B",
-  "title": "Findings and report – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T13-04-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Approve your own report.",
-   "Review your own workpaper.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T13-04-C",
-  "title": "Findings and report – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-04-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T13-04-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T13-05-A",
-  "title": "Exit meeting and response",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-04-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Click Record exit meeting with date 2026-12-28, attendees and matters; record management response."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Exit meeting and response saved."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T13-05-B",
-  "title": "Exit meeting and response – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T13-05-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Exit meeting date 2026-12-29 (future).",
-   "Leave date empty.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T13-05-C",
-  "title": "Exit meeting and response – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-05-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T13-05-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T13-06-A",
-  "title": "Closure with open follow-up",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-05-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Issue final report, then close; corrective action stays open."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Closed; open corrective action counted (1)."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T13-06-B",
-  "title": "Closure with open follow-up – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T13-06-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the examination from T13-01.",
-   "Close while a draft finding remains.",
-   "Add a request after closure.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the examination from T13-01 and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T13-06-C",
-  "title": "Closure with open follow-up – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T13-06-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T13-06-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- }
+  {
+    "id": "T13-01-A",
+    "title": "Open an examination from the plan and approve its scope",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "inspection_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Approved plan 'QA-B1 annual supervisory plan 2027 01' from T12-01-A (SP- number at the top of the plan page); its Soufriere row shows 'Start examination' and no 'Open examination'."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "3. Open the 2027 plan.",
+      "4. In 'Planned activities', Soufriere row, click 'Start examination'. The window 'Open examination from the plan' opens.",
+      "5. Choose Lead examiner and type the four dates listed. Click 'Confirm'. Write down the EXM number from the message.",
+      "6. In the Soufriere row click 'Open examination'.",
+      "7. Click 'Start scoping'.",
+      "8. Overview > 'Scoping memo' > 'View / edit'. Type the scoping memo values listed. Click 'Save'.",
+      "9. Sign out (your name at the top right > Sign out).",
+      "10. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "11. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "12. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "13. Open 'Scoping memo' and click 'Approve scope'.",
+      "14. Try to change 'Examiner days budgeted' to 12 and click 'Save'."
+    ],
+    "values": [
+      [
+        "Open examination from the plan > Lead examiner *",
+        "Certification - Prudential Supervisor"
+      ],
+      [
+        "Period under review from",
+        "2026-01-01"
+      ],
+      [
+        "Period under review to",
+        "2026-12-31"
+      ],
+      [
+        "Planned start",
+        "2027-03-01"
+      ],
+      [
+        "Planned end",
+        "2027-03-12"
+      ],
+      [
+        "Scoping memo > Objectives",
+        "Establish whether loans are classified and provisioned in line with the prudential guidelines and whether restructured loans are reported correctly."
+      ],
+      [
+        "Scoping memo > Risk focus areas",
+        "Credit risk (type it and press Enter), then Governance (press Enter)"
+      ],
+      [
+        "Scoping memo > Methodology",
+        "Sample of 25 loans above XCD 100,000 and all restructured loans; interviews with the Chief Credit Officer."
+      ],
+      [
+        "Scoping memo > Legal basis",
+        "Section 33, Financial Institutions Act"
+      ],
+      [
+        "Scoping memo > Examiner days budgeted",
+        "10"
+      ],
+      [
+        "Scoping memo > Not included in this examination",
+        "Deposit-taking operations and information technology controls."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "'Examination EXM-2026-… opened from the plan'; the plan row now shows 'Open examination'.",
+      "Examination page: Soufriere Credit Services Ltd, 'Targeted onsite examination', lead Certification - Prudential Supervisor, fieldwork 2027-03-01 → 2027-03-12.",
+      "'Moved to Scoping', then 'Scoping memo saved'; after the second person: 'Scoping memo' shows 'Approved'.",
+      "Step 17: 'The approved scope cannot be changed.' (or no edit possible)."
+    ],
+    "not_ok": [
+      "The examination is not linked to the plan or Soufriere, the preparer's own approval is possible, or the approved scope changes."
+    ],
+    "after": [
+      "Keep the examination: all module 13 cases use it."
+    ]
+  },
+  {
+    "id": "T13-01-B",
+    "title": "Examination creation refused for the analyst, an outsider and a signed-out visitor",
+    "run": "RUN",
+    "login": [
+      "prudential_analyst@mishainfotech.com",
+      "conduct_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "None; this case creates nothing."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Look for 'New examination'. If shown, click it, choose Entity Soufriere Credit Services Ltd, type Title as listed and click 'Create'.",
+      "4. Sign out (your name at the top right > Sign out).",
+      "5. Sign in next as conduct_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "6. Type the page address /prudential/examinations.",
+      "7. Sign out (your name at the top right > Sign out).",
+      "8. Without signing in, type the page address /prudential/examinations."
+    ],
+    "values": [
+      [
+        "New examination > Title",
+        "QA-B1 unscheduled credit review 01"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Analyst: 'New examination' is not shown, or 'Create' shows 'You do not have permission to perform this action.' and no examination appears in the register.",
+      "Conduct analyst: Access Denied or an empty register with no Soufriere examination.",
+      "Signed-out: the app's sign-in page opens instead of the register."
+    ],
+    "not_ok": [
+      "Any of them creates an examination or sees Soufriere examination details."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ]
+  },
+  {
+    "id": "T13-01-C",
+    "title": "Examination and approved scope read back after reload and for a second user",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Examination: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Press F5 and read 'Examination details', 'Scoping memo' and 'History'.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as prudential_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "7. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "8. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "9. Read the same sections."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Stage Scoping (or later), Entity Soufriere Credit Services Ltd, Reference EXM-…, lead Certification - Prudential Supervisor.",
+      "'Scoping memo' Approved with the objectives and risk focus areas Credit risk and Governance.",
+      "History: 'planned → scoping' stage change and the scope approval with names."
+    ],
+    "not_ok": [
+      "Any value missing after reload or for the analyst."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T13-02-A",
+    "title": "Build the examination team with a reviewer and a declared conflict",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Examination: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down), stage Scoping or later."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Overview > 'Examination team' > 'View / edit'. Click 'Add team member'.",
+      "5. Choose Staff member Certification - Prudential Analyst, Role 'Examiner', Days allocated 8, Specialisation 'Credit risk'. Tick 'Conflict of interest declared' and type the conflict details listed. Click 'Add to team'.",
+      "6. Click 'Add team member': Staff member Certification - Inspection Supervisor, Role 'Reviewer', Days allocated 3. Click 'Add to team'.",
+      "7. Try to change the analyst's role to 'Reviewer' (remove and add again with Role 'Reviewer' and the same conflict). Read the message.",
+      "8. Open the 'Staff member' list once more and check who is offered."
+    ],
+    "values": [
+      [
+        "Team > Staff member",
+        "Certification - Prudential Analyst"
+      ],
+      [
+        "Team > Role on this examination",
+        "Examiner"
+      ],
+      [
+        "Team > Days allocated",
+        "8"
+      ],
+      [
+        "Team > Specialisation",
+        "Credit risk"
+      ],
+      [
+        "Team > Conflict details",
+        "Holds a personal savings account at Soufriere Credit Services Ltd."
+      ],
+      [
+        "Second member > Staff member",
+        "Certification - Inspection Supervisor"
+      ],
+      [
+        "Second member > Role",
+        "Reviewer"
+      ],
+      [
+        "Second member > Days allocated",
+        "3"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Each add shows 'Saved' and the member appears with role and days; the analyst shows the declared conflict, the reviewer 'No conflict declared'.",
+      "Step 7: 'A member with a declared conflict of interest cannot lead or review this examination.'",
+      "Step 8: only staff responsible for Soufriere are offered (no market conduct or complaints staff)."
+    ],
+    "not_ok": [
+      "A conflicted member becomes reviewer or lead, or staff outside QA-B1 are offered."
+    ],
+    "after": [
+      "If step 7 removed the analyst, add the analyst back as 'Examiner' with the conflict. Team: lead, examiner, reviewer."
+    ]
+  },
+  {
+    "id": "T13-02-B",
+    "title": "Team changes refused for an outsider and incomplete conflict details",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "conduct_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Examination: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Team > 'Add team member': choose any offered staff member, Role 'Examiner', tick 'Conflict of interest declared', type 'Cousin' as details. Click 'Add to team'.",
+      "5. Copy the page address.",
+      "6. Sign out (your name at the top right > Sign out).",
+      "7. Sign in next as conduct_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "8. Paste the examination address."
+    ],
+    "values": [
+      [
+        "Team > Conflict details (wrong)",
+        "Cousin"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 4: 'Describe the declared conflict of interest (at least 10 characters).' and nobody is added.",
+      "Step 8: 'Examination not found.' or Access Denied; if visible, any change shows 'You are not responsible for this institution, so you cannot change this examination.'"
+    ],
+    "not_ok": [
+      "The member is added, or the outsider can see or change the team."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ]
+  },
+  {
+    "id": "T13-02-C",
+    "title": "Team, roles, days and conflict read back for the next role",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Team from T13-02-A on the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Press F5. Open 'Examination team'."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Overview 'Examination team' shows '3 members'.",
+      "Lead Certification - Prudential Supervisor; Examiner Certification - Prudential Analyst, 8 days, conflict declared with its details; Reviewer Certification - Inspection Supervisor, 3 days."
+    ],
+    "not_ok": [
+      "Any member, role, day count or conflict missing."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T13-03-A",
+    "title": "Information request sent, answered by the institution with documents and received",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "qa-m04-primary"
+    ],
+    "before": [
+      "Examination: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down), scope approved, team built (T13-02-A).",
+      "Sample files 13-arrears-procedure.docx and 10-audited-financial-statements-2025.pdf on your computer."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Click 'Finish scoping and continue'.",
+      "5. Overview > 'Information requests' > 'View / edit'. Click 'Add request', type the request values listed and click 'Add request'.",
+      "6. Click 'Send request'.",
+      "7. Sign out (your name at the top right > Sign out).",
+      "8. Sign in next as the institution user: Open the app's own sign-in page and sign in with the Soufriere Credit Services Ltd institution login qa-m04-primary (full address in your login list) and the shared testing password you were given separately.",
+      "9. Open Examination Requests in the left menu (page address /entity/examination-requests).",
+      "10. On 'Credit committee minutes 2026' click 'Respond'. Type 'Your response *', attach both files under 'Documents', click 'Send response'.",
+      "11. Sign out (your name at the top right > Sign out).",
+      "12. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "13. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "14. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "15. In 'Information requests' open the two documents of the response.",
+      "16. Click 'Record response', type the partial values listed and click 'Partially received'.",
+      "17. Click 'Record response' again, type 'What did the entity provide?' as listed for full receipt and click 'Fully received'.",
+      "18. Click 'Start fieldwork'."
+    ],
+    "values": [
+      [
+        "Information request > What is being requested",
+        "Credit committee minutes 2026"
+      ],
+      [
+        "Information request > What is needed *",
+        "Minutes of every credit committee meeting held in 2026, signed by the chair."
+      ],
+      [
+        "Information request > Requested from",
+        "Company Secretary"
+      ],
+      [
+        "Information request > Format required",
+        "PDF"
+      ],
+      [
+        "Information request > Response due *",
+        "2027-01-15"
+      ],
+      [
+        "Information request > Priority",
+        "Normal"
+      ],
+      [
+        "Entity > Your response *",
+        "Minutes for 11 meetings attached with the arrears procedure; December minutes follow after signature."
+      ],
+      [
+        "Record response > What did the entity provide? (partial)",
+        "Minutes January to November 2026 and the arrears procedure."
+      ],
+      [
+        "Record response > Still outstanding (if partial)",
+        "December 2026 minutes."
+      ],
+      [
+        "Record response > What did the entity provide? (full)",
+        "December 2026 minutes received by email from the Company Secretary on 2026-12-28."
+      ]
+    ],
+    "files": [
+      "13-arrears-procedure.docx",
+      "10-audited-financial-statements-2025.pdf"
+    ],
+    "expect": [
+      "After 'Send request' the request shows 'Awaiting response'.",
+      "Institution: the request is listed with the due date 2027-01-15; after sending 'Response sent to the regulator'.",
+      "Officer: 'Entity response: …' with both documents opening; status 'Needs attention' with 'Still outstanding: December 2026 minutes.' after partial, then 'Received'.",
+      "'Moved to Fieldwork'."
+    ],
+    "not_ok": [
+      "The institution does not see the request, documents do not open, or the request is 'Received' before the officer records it."
+    ],
+    "after": [
+      "Keep for T13-03-C."
+    ]
+  },
+  {
+    "id": "T13-03-B",
+    "title": "Information requests refuse short answers, other institutions, past due dates and deletion once sent",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "qa-m04-primary",
+      "qa-e3-primary"
+    ],
+    "before": [
+      "Examination: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down), stage Fieldwork or Pre-exam request."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. In 'Information requests' click 'Add request' and type the listed values with Response due 2026-12-01. Click 'Add request', then 'Send request'. Read the message.",
+      "5. Change Response due to 2027-01-20 and click 'Send request'.",
+      "6. Click 'Remove request' (bin icon) on this sent request. Read the message.",
+      "7. Sign out (your name at the top right > Sign out).",
+      "8. Sign in next as the institution user: Open the app's own sign-in page and sign in with the Soufriere Credit Services Ltd institution login qa-m04-primary (full address in your login list) and the shared testing password you were given separately.",
+      "9. Open Examination Requests in the left menu (page address /entity/examination-requests).",
+      "10. On 'Board risk committee papers 2026' click 'Respond', type 'Noted' and click 'Send response'. Read the message.",
+      "11. Sign out (your name at the top right > Sign out).",
+      "12. Sign in next as qa-e3-primary (QA-E3 Registration Applicant Limited) with the shared testing password you were given separately.",
+      "13. Open Examination Requests in the left menu (page address /entity/examination-requests)."
+    ],
+    "values": [
+      [
+        "Information request > What is being requested",
+        "Board risk committee papers 2026"
+      ],
+      [
+        "Information request > What is needed *",
+        "Papers and minutes of the board risk committee for 2026."
+      ],
+      [
+        "Information request > Response due * (wrong)",
+        "2026-12-01"
+      ],
+      [
+        "Information request > Response due *",
+        "2027-01-20"
+      ],
+      [
+        "Entity > Your response * (wrong)",
+        "Noted"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 4: 'Set a due date of today or later before sending the request.'",
+      "Step 6: 'A request that has been sent cannot be deleted; it stays on the examination record.'",
+      "Step 10: 'Write a response of at least 10 characters.' and nothing is sent.",
+      "Step 13: 'No examination request is waiting for your response.'"
+    ],
+    "not_ok": [
+      "Past due date accepted, sent request deleted, short answer sent, or the other institution sees the request."
+    ],
+    "after": [
+      "Leave the board risk request open; T13-06-B uses an unsent request, and the institution answers this one in T13-06-A before closure."
+    ]
+  },
+  {
+    "id": "T13-03-C",
+    "title": "Request, response and documents read back for both sides",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "qa-m04-primary"
+    ],
+    "before": [
+      "Request 'Credit committee minutes 2026' received in T13-03-A on the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Press F5 and open 'Information requests'. Open each document.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as the institution user: Open the app's own sign-in page and sign in with the Soufriere Credit Services Ltd institution login qa-m04-primary (full address in your login list) and the shared testing password you were given separately.",
+      "7. Open Examination Requests in the left menu (page address /entity/examination-requests).",
+      "8. Find the answered request."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Officer: 'Credit committee minutes 2026' Received, with the response text and both documents opening.",
+      "Institution: the request is shown as answered with the response; no 'Respond' button."
+    ],
+    "not_ok": [
+      "Documents missing or not opening, or the request can be answered again."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T13-04-A",
+    "title": "Workpaper, finding, exit meeting and draft report approved by another person and issued",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "inspection_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Examination: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down), stage Fieldwork; reviewer Certification - Inspection Supervisor on the team."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Overview > 'Workpapers' > 'View / edit'. Click 'Add workpaper', type the workpaper values listed, click 'Add workpaper'.",
+      "5. Click 'Sign off as preparer', then 'Submit for review'.",
+      "6. Sign out (your name at the top right > Sign out).",
+      "7. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "8. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "9. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "10. On WP-001 click 'Sign off as reviewer'.",
+      "11. Sign out (your name at the top right > Sign out).",
+      "12. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "13. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "14. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "15. On WP-001 click 'Raise finding', type the finding values listed, click 'Raise finding'.",
+      "16. Tab 'Findings': click 'Create corrective action'.",
+      "17. Click 'Record exit meeting'. In the exit meeting form type the exit meeting values listed and save.",
+      "18. Click 'Prepare draft report'. Tab 'Documents & reports': click 'Prepare report', type the draft report values listed and save.",
+      "19. Click 'Send for review'.",
+      "20. Sign out (your name at the top right > Sign out).",
+      "21. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "22. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "23. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "24. Tab 'Documents & reports': click 'Approve report'.",
+      "25. Sign out (your name at the top right > Sign out).",
+      "26. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "27. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "28. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "29. Tab 'Documents & reports': click 'Issue to entity'."
+    ],
+    "values": [
+      [
+        "Workpaper > Area examined",
+        "Loan classification and provisioning"
+      ],
+      [
+        "Workpaper > Objective of the test",
+        "Confirm that loans 90 days or more in arrears are classified as non-performing and provided for."
+      ],
+      [
+        "Workpaper > What was done",
+        "Traced 25 loans from the loan portfolio listing to arrears reports and provisioning schedules."
+      ],
+      [
+        "Workpaper > Population size",
+        "412"
+      ],
+      [
+        "Workpaper > Sampling method",
+        "Risk-based judgemental"
+      ],
+      [
+        "Workpaper > Sample size",
+        "25"
+      ],
+      [
+        "Workpaper > Exceptions found",
+        "3"
+      ],
+      [
+        "Workpaper > Of which material",
+        "1"
+      ],
+      [
+        "Workpaper > Analysis of what was found",
+        "Three loans over 90 days in arrears were reported as performing; one of XCD 180,000 is material."
+      ],
+      [
+        "Workpaper > Control assessment",
+        "Partially effective"
+      ],
+      [
+        "Workpaper > Conclusion",
+        "Classification control did not operate for restructured loans; NPL understated by about XCD 180,000."
+      ],
+      [
+        "Raise finding > Finding",
+        "Restructured loans in arrears not classified as non-performing"
+      ],
+      [
+        "Raise finding > Finding category",
+        "CREDIT_RISK"
+      ],
+      [
+        "Raise finding > Severity",
+        "Medium"
+      ],
+      [
+        "Raise finding > What was observed",
+        "Three of 25 sampled loans over 90 days in arrears were reported as performing after restructuring; one of XCD 180,000 is material."
+      ],
+      [
+        "Raise finding > Requirement breached",
+        "Section 7, Prudential Guideline on Asset Classification"
+      ],
+      [
+        "Raise finding > Root cause",
+        "The loan system resets arrears days when a loan is restructured."
+      ],
+      [
+        "Raise finding > Risk impact",
+        "Non-performing loans and provisions understated."
+      ],
+      [
+        "Raise finding > Required action",
+        "Reclassify the three loans and stop the arrears reset on restructuring."
+      ],
+      [
+        "Raise finding > Remediation due date",
+        "2027-06-30"
+      ],
+      [
+        "Raise finding > Who may read this finding",
+        "Standard - officers responsible for the institution"
+      ],
+      [
+        "Exit meeting > Meeting date & time",
+        "2026-12-28 10:00"
+      ],
+      [
+        "Exit meeting > Location",
+        "Soufriere Credit Services Ltd, Bridge Street, Soufriere"
+      ],
+      [
+        "Exit meeting > Regulator attendees",
+        "Certification - Prudential Supervisor (press Enter), Certification - Inspection Supervisor (press Enter)"
+      ],
+      [
+        "Exit meeting > Entity attendees",
+        "Jerome Alcide, Managing Director (press Enter)"
+      ],
+      [
+        "Exit meeting > Matters discussed",
+        "Classification of restructured loans and the arrears reset in the loan system."
+      ],
+      [
+        "Exit meeting > Entity's initial response",
+        "Management accepts the finding and will reclassify the three loans in January."
+      ],
+      [
+        "Exit meeting > Agreed timelines",
+        "Reclassification by 2027-01-31; system change by 2027-06-30."
+      ],
+      [
+        "Draft report > Report type",
+        "Draft report"
+      ],
+      [
+        "Draft report > Title",
+        "Soufriere targeted onsite examination 2027 - draft report"
+      ],
+      [
+        "Draft report > Executive summary",
+        "Credit classification control did not operate for restructured loans; one Medium finding."
+      ],
+      [
+        "Draft report > Report content",
+        "Scope, work performed on 25 loans, finding on restructured loan classification and required action due 2027-06-30."
+      ],
+      [
+        "Draft report > Entity response due by",
+        "2027-01-29"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Workpaper EXM-…-WP-001 shows prepared and reviewed by two different people.",
+      "'Supervisory finding raised'; 'Remediation action created' with RA-2026-… Open.",
+      "'Exit meeting record saved'; 'Moved to Exit meeting', then 'Moved to Draft report'.",
+      "Report progress: prepared → reviewed → approved (Certification - Inspection Supervisor) → issued."
+    ],
+    "not_ok": [
+      "The preparer can review the workpaper or approve the report, or the report is issued without approval."
+    ],
+    "after": [
+      "Keep for T13-04-C and T13-05."
+    ]
+  },
+  {
+    "id": "T13-04-B",
+    "title": "Preparer cannot review own workpaper or approve own report",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Examination: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down), stage Fieldwork or later (workpapers still allowed)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. In 'Workpapers' click 'Add workpaper'. Type only Area examined and Objective as listed, leave Conclusion empty, click 'Add workpaper'.",
+      "5. Click 'Sign off as preparer', then 'Submit for review'. Read the message.",
+      "6. Type the listed Conclusion ('Edit' > 'Save workpaper'), click 'Submit for review', then click 'Sign off as reviewer'. Read the message.",
+      "7. If the report from T13-04-A is still unapproved, or using a new report you prepare, click 'Approve report' as the preparer. Read the message."
+    ],
+    "values": [
+      [
+        "Workpaper > Area examined",
+        "Large exposures"
+      ],
+      [
+        "Workpaper > Objective of the test",
+        "Confirm that no single borrower exceeds 25 per cent of capital."
+      ],
+      [
+        "Workpaper > Conclusion",
+        "No breach of the large exposure limit in the sample."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 5: 'Record the conclusion before submitting the workpaper for review.'",
+      "Step 6: 'A workpaper cannot be reviewed by the person who prepared it.'",
+      "Step 7: 'A report cannot be approved by the person who prepared it.' (or 'Approve report' not shown to the preparer)."
+    ],
+    "not_ok": [
+      "Any self-review or self-approval accepted."
+    ],
+    "after": [
+      "Ask inspection_supervisor@mishainfotech.com to 'Sign off as reviewer' on WP-002 so the final report is not blocked."
+    ]
+  },
+  {
+    "id": "T13-04-C",
+    "title": "Report trail and workpaper review read back across users",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Draft report issued in T13-04-A on the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Press F5. Read 'Workpapers', tab 'Documents & reports' and tab 'History'.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as prudential_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "7. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "8. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "9. Read the same."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Workpapers all reviewed; draft report status trail prepared, reviewed, approved, issued with names and dates.",
+      "History lists workpaper review, finding creation, exit meeting and stage changes."
+    ],
+    "not_ok": [
+      "Any status lost after reload or for the analyst."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T13-05-A",
+    "title": "Management response and agreed timelines recorded and visible",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "qa-m04-primary"
+    ],
+    "before": [
+      "Draft report issued in T13-04-A on the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down); exit meeting recorded."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Click 'Record management response'.",
+      "5. Tab 'Documents & reports': on the issued draft report type 'Management response' as listed and click 'Save management response'.",
+      "6. Overview > 'Exit meeting': read the agreed timelines.",
+      "7. Sign out (your name at the top right > Sign out).",
+      "8. Sign in next as the institution user: Open the app's own sign-in page and sign in with the Soufriere Credit Services Ltd institution login qa-m04-primary (full address in your login list) and the shared testing password you were given separately.",
+      "9. Open Examination Requests in the left menu (page address /entity/examination-requests).",
+      "10. Read the list of issued examination reports."
+    ],
+    "values": [
+      [
+        "Management response",
+        "Management accepts the finding. The three loans were reclassified on 2026-12-20; the system change is scheduled for May 2027."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "'Moved to Management response'; the response is saved and shown under the report.",
+      "Exit meeting shows attendees, matters discussed and 'Agreed timelines' Reclassification by 2027-01-31; system change by 2027-06-30.",
+      "Institution: the issued draft report is listed (not 'No examination report has been issued to your institution.')."
+    ],
+    "not_ok": [
+      "Response not saved, timelines missing, or the institution cannot see its issued report."
+    ],
+    "after": [
+      "Keep for T13-06."
+    ]
+  },
+  {
+    "id": "T13-05-B",
+    "title": "Exit meeting refuses missing date, future date, missing attendees and short matters",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Offsite review: the offsite review from T12-02-A (title 'QA-B1 offsite review of 2026 quarterly returns 01', EXM number under its page title), in Fieldwork with WP-001 reviewed and no exit meeting."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number of the offsite review in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Click 'Record exit meeting' (moves to the Exit meeting step).",
+      "5. Click 'Prepare draft report'. Read the message.",
+      "6. Open the exit meeting form. Leave 'Meeting date & time' empty, fill the other listed values, save. Read the message.",
+      "7. Type Meeting date & time 2027-01-05 10:00 and save. Read the message.",
+      "8. Type the date 2026-12-28 10:00, remove all 'Entity attendees' and save. Read the message.",
+      "9. Add the entity attendee back, type Matters discussed 'OK' and save. Read the message."
+    ],
+    "values": [
+      [
+        "Exit meeting > Meeting date & time (wrong)",
+        "2027-01-05 10:00"
+      ],
+      [
+        "Exit meeting > Location",
+        "Financial Services Regulatory Authority, Castries (video call)"
+      ],
+      [
+        "Exit meeting > Regulator attendees",
+        "Certification - Prudential Supervisor"
+      ],
+      [
+        "Exit meeting > Entity attendees",
+        "Jerome Alcide, Managing Director"
+      ],
+      [
+        "Exit meeting > Matters discussed (wrong)",
+        "OK"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 5: 'Record the exit meeting before moving to the draft report.'",
+      "Step 6: 'Record when the exit meeting took place.'",
+      "Step 7: 'The exit meeting date cannot be in the future.'",
+      "Step 8: 'Record at least one regulator attendee and one institution attendee.'",
+      "Step 9: 'Record the matters discussed (at least 10 characters).' Nothing is saved."
+    ],
+    "not_ok": [
+      "Any wrong exit meeting is saved or the draft report step opens."
+    ],
+    "after": [
+      "Leave the offsite review at the Exit meeting step without a record."
+    ]
+  },
+  {
+    "id": "T13-05-C",
+    "title": "Exit meeting and response read back for a second team member; outsider blocked",
+    "run": "RUN",
+    "login": [
+      "prudential_analyst@mishainfotech.com",
+      "conduct_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Exit meeting and management response from T13-04-A and T13-05-A on the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Press F5. Open 'Exit meeting' and the report's management response. Copy the page address.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as conduct_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "7. Paste the address."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Analyst sees the exit meeting (date 2026-12-28, attendees, matters, agreed timelines) and the management response.",
+      "Conduct analyst: 'Examination not found.' or Access Denied."
+    ],
+    "not_ok": [
+      "Data differs, or the outsider reads or changes the exit meeting."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T13-06-A",
+    "title": "Final report approved and issued, examination closed, follow-up stays open",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "inspection_supervisor@mishainfotech.com",
+      "qa-m04-primary"
+    ],
+    "before": [
+      "Examination: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down), stage Management response (T13-05-A); request 'Board risk committee papers 2026' still open from T13-03-B."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in with the Soufriere Credit Services Ltd institution login qa-m04-primary (full address in your login list) and the shared testing password you were given separately.",
+      "2. Open Examination Requests in the left menu (page address /entity/examination-requests).",
+      "3. On 'Board risk committee papers 2026' click 'Respond', type the listed response and click 'Send response'.",
+      "4. Sign out (your name at the top right > Sign out).",
+      "5. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "6. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "7. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "8. Record the board risk request as 'Fully received' with the listed text.",
+      "9. Open the finding with 'Open finding workspace' and send it for review with the lifecycle button on that page (name to confirm).",
+      "10. Sign out (your name at the top right > Sign out).",
+      "11. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "12. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "13. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "14. Open the finding and issue it (button on the finding page, name to confirm).",
+      "15. Sign out (your name at the top right > Sign out).",
+      "16. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "17. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "18. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "19. Click 'Prepare final report'. Tab 'Documents & reports': click 'Prepare another report', type the final report values listed and save. Click 'Send for review'.",
+      "20. Sign out (your name at the top right > Sign out).",
+      "21. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "22. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "23. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "24. Click 'Approve report' on the final report.",
+      "25. Sign out (your name at the top right > Sign out).",
+      "26. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "27. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "28. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "29. Click 'Issue to entity' on the final report.",
+      "30. Click 'Start remediation', then 'Complete examination'."
+    ],
+    "values": [
+      [
+        "Entity > Your response *",
+        "Board risk committee papers for four quarterly meetings attached."
+      ],
+      [
+        "Record response > What did the entity provide?",
+        "Four quarterly board risk committee packs, complete."
+      ],
+      [
+        "Final report > Report type",
+        "Final report"
+      ],
+      [
+        "Final report > Title",
+        "Soufriere targeted onsite examination 2027 - final report"
+      ],
+      [
+        "Final report > Executive summary",
+        "Credit classification control did not operate for restructured loans; one Medium finding."
+      ],
+      [
+        "Final report > Report content",
+        "Scope, work performed on 25 loans, finding on restructured loan classification and required action due 2027-06-30."
+      ],
+      [
+        "Final report > Entity response due by",
+        "2027-01-29"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Finding shows Issued, then Remediation Required with RA-2026-… Open.",
+      "Final report: prepared → reviewed → approved by Certification - Inspection Supervisor → issued.",
+      "'Moved to Remediation', then 'Moved to' the closed step; the phase bar shows 'Complete – Examination closed'.",
+      "Overview 'Open corrective actions' still 1 and the RA stays Open."
+    ],
+    "not_ok": [
+      "The examination closes with an unissued final report, or the corrective action disappears or closes with it."
+    ],
+    "after": [
+      "Keep for T13-06-C."
+    ]
+  },
+  {
+    "id": "T13-06-B",
+    "title": "Closure refused while work is open; closed examination refuses changes",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Part 1: examination the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down) at the Final report step before the final report is issued (during T13-06-A). Part 2: the same examination after T13-06-A closed it."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Part 1: before the final report is issued, click 'Start remediation'. Read the message.",
+      "5. In 'Information requests' click 'Add request', type the listed values and click 'Add request' (do not send it).",
+      "6. After the final report is issued, click 'Start remediation', then 'Complete examination'. Read the message.",
+      "7. Click 'Remove request' on the unsent request. Continue with T13-06-A's last step.",
+      "8. Part 2 (examination closed): in 'Information requests' click 'Add request', type the same values, add and click 'Send request'. Read the message."
+    ],
+    "values": [
+      [
+        "Information request > What is being requested",
+        "Updated arrears report January 2027"
+      ],
+      [
+        "Information request > What is needed *",
+        "Arrears report at 31 January 2027 for restructured loans."
+      ],
+      [
+        "Information request > Response due *",
+        "2027-02-15"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 4: 'The final report must be approved and issued before the examination can move on or close.'",
+      "Step 6: 'The examination cannot close: 1 information request(s) are unsent or not yet fully received. …'",
+      "Step 8: 'No information request can be sent on a closed examination.' (or the add button is not shown)."
+    ],
+    "not_ok": [
+      "The examination moves on or closes with open work, or a closed examination accepts a new request."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ]
+  },
+  {
+    "id": "T13-06-C",
+    "title": "Closed examination, reports, finding and follow-up read back for the next role",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "qa-m04-primary"
+    ],
+    "before": [
+      "Examination closed in T13-06-A: the examination opened from the 2027 plan in T13-01-A (title shown as 'Targeted onsite examination' of Soufriere Credit Services Ltd; its EXM-2026-… number is in the message 'Examination EXM-… opened from the plan' and under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Press F5. Read Overview, 'Findings', 'Documents & reports' and 'History'.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as the institution user: Open the app's own sign-in page and sign in with the Soufriere Credit Services Ltd institution login qa-m04-primary (full address in your login list) and the shared testing password you were given separately.",
+      "7. Open Examination Requests in the left menu (page address /entity/examination-requests).",
+      "8. Read the issued examination reports."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Stage Closed; two reports (draft and final) issued; finding with RA-2026-… Open; Overview 'Open corrective actions' 1.",
+      "History lists every stage up to closure.",
+      "Institution sees both issued reports."
+    ],
+    "not_ok": [
+      "Reports, finding or the open corrective action missing, or the stage is not Closed."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  }
 ]

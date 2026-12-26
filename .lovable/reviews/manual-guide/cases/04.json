@@ -1,0 +1,995 @@
+[
+ {
+  "id": "T04-01-A",
+  "title": "Applicant starts a QA-B1 licence application; the right form and fee load; the draft is kept",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "c.baptiste@qa.olras.invalid has an approved registration in QA-B1 (registration is shown as approved on the applicant dashboard).",
+   "Fee for 'QA-B1 Category' is XCD 10.00: Administration > Configuration > Licensing & Registration > Fee Management (/admin/fees)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Licensing & Authorisation > Applications (/applications), then New Application (/applications/new) (menu name to confirm).",
+   "In 'Sector *' choose QA-B1 Sector.",
+   "In 'Sub-Sector *' choose QA-B1 Sub-Sector.",
+   "In 'Category *' choose QA-B1 Category.",
+   "Click 'Proceed to Forms'. If a box 'Application Already Exists' opens, note the APP number shown and stop: tell the test lead (an unfinished application in this category already exists).",
+   "On the required forms list check the form 'QA-B1 Form' is listed with status 'Not Started' and click 'Start'.",
+   "Answer the questions marked * with the values below and click the save-draft button (name to confirm).",
+   "Write down the APP number shown at the top of the page (Application ID).",
+   "Reload the page and open the same APP number again from My Applications (/applications)."
+  ],
+  "values": [
+   [
+    "Sector *",
+    "QA-B1 Sector"
+   ],
+   [
+    "Sub-Sector *",
+    "QA-B1 Sub-Sector"
+   ],
+   [
+    "Category *",
+    "QA-B1 Category"
+   ],
+   [
+    "QA-B1 Form > first Yes/No question (name to confirm)",
+    "Yes"
+   ],
+   [
+    "QA-B1 Form > branch notes (name to confirm)",
+    "Head office at 14 Bridge Street, Soufriere; one service desk in Castries"
+   ],
+   [
+    "QA-B1 Form > count question (name to confirm)",
+    "3"
+   ]
+  ],
+  "expect": [
+   "After the save the message 'Draft saved' is shown at the bottom of the screen.",
+   "The form list shows 'QA-B1 Form' as 'In Progress' or 'Completed'; the fee breakdown shows XCD 10.00 as 'Total Amount'.",
+   "After reload the APP number shows status Draft in My Applications and the answers Yes / branch notes / 3 are still filled in."
+  ],
+  "not_ok": [
+   "A different form (not the published QA-B1 Form) or a fee other than XCD 10.00 is shown.",
+   "After reload the answers are empty or the draft is missing from My Applications.",
+   "Two clicks on 'Proceed to Forms' are needed to reach the forms list."
+  ],
+  "after": [
+   "Keep this draft (write its APP number on the run sheet). T04-01-B, T04-01-C and T04-02-A use it."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-01-B",
+  "title": "Starting an application - refusals for a second draft, missing choices and wrong people",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "The draft APP number from T04-01-A (shown in My Applications /applications for c.baptiste@qa.olras.invalid, status Draft)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Licensing & Authorisation > Applications (/applications), then New Application (/applications/new) (menu name to confirm).",
+   "Leave 'Category *' empty (choose only Sector and Sub-Sector) and click 'Proceed to Forms'.",
+   "Choose Sector QA-B1 Sector, Sub-Sector QA-B1 Sub-Sector, Category QA-B1 Category and click 'Proceed to Forms' again.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to My Applications (/applications).",
+   "Check the list for the APP number from T04-01-A.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Try to open New Application (/applications/new)."
+  ],
+  "values": [
+   [
+    "Sector *",
+    "QA-B1 Sector"
+   ],
+   [
+    "Sub-Sector *",
+    "QA-B1 Sub-Sector"
+   ],
+   [
+    "Category *",
+    "(left empty, then QA-B1 Category)"
+   ]
+  ],
+  "expect": [
+   "With Category empty: message 'Please select all fields' and no draft is created.",
+   "Second attempt in the same category: the box 'Application Already Exists' opens naming the draft from T04-01-A; no second draft appears in My Applications.",
+   "qa-e3-primary does not see the APP number from T04-01-A anywhere.",
+   "read_only@mishainfotech.com gets Access Denied (or no New Application button) and cannot create or save a draft."
+  ],
+  "not_ok": [
+   "A second draft is created in QA-B1 Category for c.baptiste.",
+   "Another applicant can see or open c.baptiste's draft.",
+   "Read Only can create or save an application."
+  ],
+  "after": [
+   "Nothing to clean up. The T04-01-A draft stays for T04-02-A."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-01-C",
+  "title": "Draft answers survive a fresh sign-in and only authorised staff see the draft",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "The draft APP number from T04-01-A (My Applications /applications for c.baptiste@qa.olras.invalid, status Draft)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Licensing & Authorisation > Applications (/applications) and open the draft APP number.",
+   "Open 'QA-B1 Form' (button 'Continue') and read the saved answers.",
+   "Check the Fee Breakdown shows 'Total Amount' XCD 10.00.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Search the list for the APP number from T04-01-A and open it."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check of saved data",
+  "expect": [
+   "The answers Yes / Head office at 14 Bridge Street, Soufriere; one service desk in Castries / 3 are shown unchanged after the fresh sign-in.",
+   "Fee Breakdown 'Total Amount' XCD 10.00.",
+   "The licensing officer finds the APP number with status Draft and can read it, but has no approve or reject buttons for a draft."
+  ],
+  "not_ok": [
+   "Any answer lost or changed after signing in again.",
+   "The officer can change the applicant's draft answers or decide on a draft."
+  ],
+  "after": [
+   "Keep the draft for T04-02-A."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-02-A",
+  "title": "Applicant completes the form, pays and submits; reference, workflow and acknowledgement are created",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid",
+   "qa-m04-finverify@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "The draft APP number from T04-01-A (My Applications /applications for c.baptiste@qa.olras.invalid, status Draft).",
+   "Sample file 02-payment-advice-0419.pdf from the sample files ZIP."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Licensing & Authorisation > Applications (/applications) and open the draft APP number.",
+   "Open 'QA-B1 Form' with 'Continue', answer every question marked * and save; the form shows 'Completed'.",
+   "Click 'Review Your Application' and check the answers.",
+   "In the payment section check 'Amount payable now' is XCD 10.00 and click 'Record offline payment' (name to confirm).",
+   "Fill the values below in the offline payment window, attach 02-payment-advice-0419.pdf and click 'Submit payment' (name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-finverify@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Payments (/payments).",
+   "Open the payment with reference BSL-20261229-0401 and verify it (button name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open the APP number; the payment shows 'Paid'. Click 'Submit Application'.",
+   "Open the notifications bell (top right) and read the newest notice."
+  ],
+  "values": [
+   [
+    "Payment method",
+    "Bank transfer"
+   ],
+   [
+    "Payment date",
+    "2026-12-29"
+   ],
+   [
+    "Bank / institution *",
+    "Bank of Saint Lucia"
+   ],
+   [
+    "Reference / cheque number *",
+    "BSL-20261229-0401"
+   ],
+   [
+    "Remarks",
+    "Application fee QA-B1 licence"
+   ],
+   [
+    "Proof of payment *",
+    "02-payment-advice-0419.pdf"
+   ]
+  ],
+  "files": [
+   "02-payment-advice-0419.pdf"
+  ],
+  "expect": [
+   "After Submit the application shows status Submitted in My Applications with the same APP reference.",
+   "The application page shows the approval workflow at Step 1 (Officer Review) on the 'Current Step' tab.",
+   "The applicant has an in-app acknowledgement notice naming the APP number."
+  ],
+  "not_ok": [
+   "Submit is possible before the payment shows 'Paid'.",
+   "No workflow step is shown after submission, or no acknowledgement notice.",
+   "The form can still be edited after submission."
+  ],
+  "after": [
+   "Write down the APP number: T04-02-C, T04-03-A, T04-04-A, T04-05-A and T04-07-A use this submitted application."
+  ]
+ },
+ {
+  "id": "T04-02-B",
+  "title": "Submitting - refusals for incomplete form, unpaid fee, other applicant and second submit",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "The submitted APP number from T04-02-A (My Applications /applications for c.baptiste@qa.olras.invalid, status Submitted).",
+   "A second unfinished draft is not needed: the refusals before payment are checked on the T04-01-A draft before T04-02-A, or on any new Draft c.baptiste owns in QA-B1 Category."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Licensing & Authorisation > Applications (/applications) and open a Draft application whose form is not complete.",
+   "Click 'Submit Application' while 'QA-B1 Form' is not 'Completed'.",
+   "Complete the form but do not pay; click 'Submit Application'.",
+   "Open the submitted APP number from T04-02-A and look for 'Continue', 'Update' or 'Submit Application'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Search the list for the submitted APP number from T04-02-A."
+  ],
+  "values": [],
+  "no_values_reason": "Only refusals are checked; nothing is typed",
+  "expect": [
+   "Incomplete form: message 'Please complete all required forms before submitting.'",
+   "Unpaid: message 'Please complete payment to submit application.'",
+   "The submitted application has no edit or submit button; status stays Submitted.",
+   "qa-e3-primary does not see the submitted application."
+  ],
+  "not_ok": [
+   "Submission accepted with an incomplete form or unpaid fee.",
+   "The submitted application can be edited or submitted twice.",
+   "Another applicant can see it."
+  ],
+  "after": [
+   "Nothing to clean up."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-02-C",
+  "title": "Submitted application, payment and workflow are visible to officer and Finance after fresh sign-ins",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com",
+   "qa-m04-finverify@qa.olras.invalid"
+  ],
+  "before": [
+   "The submitted APP number from T04-02-A (My Applications /applications for c.baptiste@qa.olras.invalid, status Submitted)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Licensing & Authorisation > Applications (/applications), reload, and read the status of the APP number.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Open the APP number. Read the header status, the 'Fees' tab and the 'Current Step' tab.",
+   "Open the 'Activity' tab and look for the submission entry.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-finverify@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Payments (/payments).",
+   "Find the payment with reference BSL-20261229-0401."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "expect": [
+   "Applicant sees status Submitted after reload.",
+   "Officer sees the same APP number with status Submitted, 'Fees' tab paid XCD 10.00, 'Current Step' tab at Officer Review, and a submission entry in 'Activity'.",
+   "Finance sees payment BSL-20261229-0401 as verified, linked to the same APP number."
+  ],
+  "not_ok": [
+   "Status, fee or workflow differ between applicant, officer and Finance.",
+   "No activity entry for the submission."
+  ],
+  "after": [
+   "Keep the application for T04-03-A."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-03-A",
+  "title": "Officer returns the application for correction; applicant corrects, saves and resubmits",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue), status Submitted, workflow at Officer Review."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it.",
+   "Open the 'Current Step' tab.",
+   "Type the remark below in 'Remarks / Comments'.",
+   "Click 'Return for Correction' and confirm in the window that opens.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open the APP number. The form 'QA-B1 Form' shows 'Needs Update'; click 'Update'.",
+   "Change the count question from 3 to 4 (field name to confirm) and save the form.",
+   "Back on the application page click 'Resubmit Application'."
+  ],
+  "values": [
+   [
+    "Remarks / Comments",
+    "Please confirm the number of service points: the business plan lists four, the form says three."
+   ],
+   [
+    "QA-B1 Form > count question (name to confirm)",
+    "4"
+   ]
+  ],
+  "expect": [
+   "Officer sees 'Application returned for correction.' and the status changes to Returned for correction.",
+   "Applicant sees the remark and can change only this application; after 'Resubmit Application' the status is Submitted again and the form is no longer editable (no 'Update' button)."
+  ],
+  "not_ok": [
+   "Return for Correction accepted without a remark.",
+   "The applicant cannot edit after the return, or can still edit after resubmitting.",
+   "The corrected value 4 is not kept."
+  ],
+  "after": [
+   "The application is Submitted again at Officer Review; T04-03-B and T04-03-C use it."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-03-B",
+  "title": "Information request - past due date, blank answer and closing the request",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "c.baptiste@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue), status Submitted (after T04-03-A)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it.",
+   "Open the 'RFI' tab and click 'Raise RFI'.",
+   "In 'Request additional information' fill Summary and Information required, set 'Overall due date' to 2026-12-28 (yesterday) and click 'Raise RFI'.",
+   "Change 'Overall due date' to 2027-01-08 and 'Item due date' to 2027-01-08 and click 'Raise RFI' again.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open the APP number, open the 'RFI' tab and click 'Answer the request'.",
+   "Leave 'Your response' empty and click the submit button under it (name to confirm).",
+   "Type the answer below in 'Your response' and click the submit button again.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Search for the APP number from T04-02-A (it must not be listed).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Open the APP number, open the 'RFI' tab, type the closure note below in 'Closure notes (optional)' and click 'Close RFI & resume SLA'."
+  ],
+  "values": [
+   [
+    "Summary",
+    "Clarify service points"
+   ],
+   [
+    "Overall due date",
+    "2026-12-28, then 2027-01-08"
+   ],
+   [
+    "Information required",
+    "State the address of each service point and the opening date of each."
+   ],
+   [
+    "Response type",
+    "Text"
+   ],
+   [
+    "Item due date",
+    "2027-01-08"
+   ],
+   [
+    "Your response",
+    "Head office 14 Bridge Street, Soufriere (opened 2019-03-01); Castries desk, 22 Jeremie Street (opened 2024-06-10)."
+   ],
+   [
+    "Closure notes (optional)",
+    "Answer received and checked against the business plan."
+   ]
+  ],
+  "expect": [
+   "Past date: message 'Overall due date cannot be in the past. Select today or a future date.' and no request is created.",
+   "With 2027-01-08 the request is created and listed on the RFI tab as open.",
+   "Blank answer: message 'Please enter a response'. With the answer: 'Response submitted'.",
+   "qa-e3-primary cannot see the application.",
+   "Officer closes it: message 'RFI closed'; the request shows as closed with the closure note."
+  ],
+  "not_ok": [
+   "A request with a past due date is saved.",
+   "A blank answer is accepted, or the same item can be answered twice.",
+   "Another applicant can see or answer the request."
+  ],
+  "after": [
+   "No open requests remain on the application (needed for the decision gates in T04-04-A)."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-03-C",
+  "title": "Corrected answer, resubmission and request history kept after reload and for the officer",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue), corrected and resubmitted in T04-03-A, request closed in T04-03-B."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open the APP number, reload the page and click 'Review Your Application' (or the form 'View' button) to read the count question.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it.",
+   "Open the 'Submitted Forms' tab and read the count question.",
+   "Open the 'Current Step' tab and read the step.",
+   "Open the 'Activity' tab."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "expect": [
+   "Both applicant and officer see the count 4 (not 3).",
+   "Status Submitted; 'Current Step' shows Officer Review (Step 1).",
+   "Activity lists the return for correction, the resubmission, the request raised, the answer and the closure, each with person and time."
+  ],
+  "not_ok": [
+   "The old value 3 is shown anywhere as the current answer.",
+   "The status or step differs between applicant and officer.",
+   "Any of the five history entries is missing."
+  ],
+  "after": [
+   "Keep the application for T04-04-A."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-04-A",
+  "title": "Officer completes the checks and recommends; gates stop an early decision",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue), status Submitted at Officer Review, no open information request, fee verified by Finance (T04-02-A)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it. Open the 'Current Step' tab and check whether any approve button is offered to the supervisor at this step.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it.",
+   "Open the 'Decision' tab and read 'Outstanding mandatory gates'.",
+   "Click 'Record sufficiency decision'.",
+   "Tick all six boxes of the 'Reviewer checklist'.",
+   "Click 'Sufficient', type the rationale below in 'Rationale' and click 'Record decision'.",
+   "Open the 'Current Step' tab, type the remark below in 'Remarks / Comments' and click 'Approve'. Confirm in the window."
+  ],
+  "values": [
+   [
+    "Rationale",
+    "Forms complete, fee settled, service point answers verified against the business plan."
+   ],
+   [
+    "Remarks / Comments",
+    "Recommend approval: all checks complete, no adverse findings."
+   ]
+  ],
+  "expect": [
+   "Before the officer acts, the supervisor has no approve or reject button on Officer Review (the step belongs to the Licensing Officer).",
+   "'Outstanding mandatory gates' shows 'No open requests for information' as 'None open' and 'Application fees settled'.",
+   "Sufficiency decision shown as Sufficient with the rationale.",
+   "After Approve: message 'Application forwarded to the next review step.'; 'Current Step' moves to the supervisor's step."
+  ],
+  "not_ok": [
+   "The supervisor can decide before the officer step is done.",
+   "Approve is accepted while a gate shows 'Blocking'.",
+   "The sufficiency decision is saved with a rationale shorter than 10 characters."
+  ],
+  "after": [
+   "Application now waits at the final (supervisor) step for T04-05-A."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-04-B",
+  "title": "Assessment - wrong people and missing remarks are refused",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue), recommended by the officer in T04-04-A and waiting at the supervisor step."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it. Open the 'Current Step' tab.",
+   "Check whether 'Approve' or 'Reject' is offered to the officer on the supervisor step.",
+   "Open the 'Decision' tab, click 'Record sufficiency decision', click 'Insufficient', type 'Too short' (9 characters) in 'Rationale' and click 'Record decision'.",
+   "Click 'Cancel'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Type the APP number from T04-02-A in the search box and open it. Check the 'Current Step' and 'Decision' tabs for any action button.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open the APP number and look for any approve, reject or review button."
+  ],
+  "values": [
+   [
+    "Rationale",
+    "Too short"
+   ]
+  ],
+  "expect": [
+   "The officer has no 'Approve' or 'Reject' on the supervisor step (maker cannot be checker).",
+   "Rationale of 9 characters is refused (the window shows 'Minimum 10 characters — current: 9' and nothing is saved).",
+   "Read Only sees the application but no action buttons.",
+   "The applicant sees only status and own answers, no review buttons."
+  ],
+  "not_ok": [
+   "Any of the three accounts can move the workflow or record a decision.",
+   "A sufficiency decision with a 9-character rationale is saved."
+  ],
+  "after": [
+   "Nothing changed; application still at the supervisor step."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-04-C",
+  "title": "Gates, recommendation and audit agree after reload and for the next role",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue), recommended in T04-04-A."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it. Reload the page.",
+   "Open the 'Decision' tab and read the sufficiency decision and 'Outstanding mandatory gates'.",
+   "Open the 'Activity' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it.",
+   "Read the gates panel at the top ('Licensing prerequisites satisfied' list) and the 'Current Step' tab."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "expect": [
+   "Sufficiency decision Sufficient with rationale, person and time unchanged after reload.",
+   "Activity lists the sufficiency decision and the officer's approval of Step 1.",
+   "Supervisor sees the same gates: 'Approval workflow', 'Forms and documents' and 'Fees' are Clear or settled, and the case waits at the supervisor's step with the officer's remark visible.",
+   "If the fee had not been verified, the gate would read 'The fee payment has not been verified by Finance yet' and the final approval would be refused."
+  ],
+  "not_ok": [
+   "Officer and supervisor see different gate results or a different current step.",
+   "The recommendation or sufficiency decision is missing after reload."
+  ],
+  "after": [
+   "Keep for T04-05-A."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-05-A",
+  "title": "Supervisor approves; licence issued with a condition, visible in the staff register, institution portal and public register",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue), waiting at the supervisor step after T04-04-A.",
+   "Soufriere Credit Services Ltd already holds LIC-2026-000175 in QA-B1 Category (/licenses). If the approval is refused because of this, write down the exact message and stop: the test lead decides."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it.",
+   "Open the 'Current Step' tab, type the remark below in 'Remarks / Comments' and click 'Approve'. Confirm in the window.",
+   "Write down the licence number in the message (LIC-2026-…).",
+   "Open the application's Conditions tab (page address /applications/<id>?tab=conditions) and add the condition below (button and field names to confirm).",
+   "Open License Management (/licenses), type the licence number in 'Search licenses...' and open it. Read the 'Licence Conditions' card.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to Licences (/licenses).",
+   "Open the new licence and read its conditions.",
+   "Sign out. Without signing in open the public licence register (/registry/licensees) and search for Soufriere Credit Services Ltd."
+  ],
+  "values": [
+   [
+    "Remarks / Comments",
+    "Approved. Licence granted subject to the reporting condition."
+   ],
+   [
+    "Condition text (name to confirm)",
+    "Submit audited financial statements within 90 days of each financial year end"
+   ],
+   [
+    "Due date (name to confirm)",
+    "2027-03-31"
+   ]
+  ],
+  "expect": [
+   "Message 'Application approved! License: LIC-2026-…' (or the same wording with the licence number); application status Approved.",
+   "After adding the condition: 'Condition added'. The licence page shows the condition in 'Licence Conditions' with due date 2027-03-31.",
+   "The institution Primary User sees the licence and the condition (with 'Submit condition evidence') and no staff buttons.",
+   "The public register lists the licence number with holder, sector and dates."
+  ],
+  "not_ok": [
+   "No licence number is created, or the licence is not Active.",
+   "The condition is missing on the staff page or in the portal.",
+   "The portal user sees staff buttons such as 'Mark satisfied' or 'Waive condition'."
+  ],
+  "after": [
+   "Write the licence number on the run sheet. Remove nothing: it belongs to the QA-B1 test institution."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-05-B",
+  "title": "Decision - the officer, Read Only and Finance cannot approve; reject needs a remark",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "qa-m04-finverify@qa.olras.invalid",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue), recommended by the officer in T04-04-A and waiting at the supervisor step. Run this case before T04-05-A."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it. Open its 'Current Step' tab; check for 'Approve' at the supervisor step.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open the same application; check for 'Approve'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-finverify@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Payments (/payments).",
+   "In the address bar open the same application page; check for 'Approve'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Open the same application, leave 'Remarks / Comments' empty and click 'Reject'."
+  ],
+  "values": [],
+  "no_values_reason": "Only refusals; the remark is left empty on purpose",
+  "expect": [
+   "Officer, Read Only and Finance get no 'Approve' button (or Access Denied for Finance).",
+   "Reject without remarks: message 'Remarks are required to reject this application.' and the status does not change."
+  ],
+  "not_ok": [
+   "Any of the three accounts approves the application.",
+   "A rejection is saved without a remark."
+  ],
+  "after": [
+   "Nothing changed."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-05-C",
+  "title": "Approved application, active licence and audit agree after reload and for other roles",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "The licence number written down in T04-05-A and the APP number from T04-02-A (status Approved)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to License Management (/licenses).",
+   "Search the licence number in 'Search licenses...' and open it. Reload the page.",
+   "Go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue) and search the APP number (switch the list to all statuses if needed). Open it and its 'Activity' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Read the status of the APP number and open the licence from Licences (/licenses)."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "expect": [
+   "Licence status Active with Issued 2026-12-29, the holder and the condition unchanged after reload.",
+   "Application status Approved; Activity lists the final approval and the licence creation with person and time.",
+   "The applicant sees Approved and the same licence number."
+  ],
+  "not_ok": [
+   "Status, licence number or condition differ between roles or after reload.",
+   "No final approval entry in Activity."
+  ],
+  "after": [],
+  "files": []
+ },
+ {
+  "id": "T04-06-A",
+  "title": "Officer rejects an application with reasons; applicant withdraws another; no licence; appeal lodged",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "APP-2026-002071 (c.baptiste@qa.olras.invalid, QA-B1, status Submitted, at Officer Review): Licence Requests Queue /applications/queue.",
+   "For the withdrawal: c.baptiste creates a new QA-B1 Category draft first (New Application, Sector QA-B1 Sector, Sub-Sector QA-B1 Sub-Sector, Category QA-B1 Category, 'Proceed to Forms'); write down its APP number. This needs the T04-02-A application to be already submitted."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type APP-2026-002071 in the search box and open it. Open the 'Current Step' tab.",
+   "Type the rejection remark below in 'Remarks / Comments'.",
+   "Click 'Reject' and confirm in the window.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open APP-2026-002071 and read the 'Application Not Approved' box.",
+   "Open My Appeals (/appeals). Under 'Applications you can appeal' click 'Lodge an appeal' on APP-2026-002071.",
+   "Fill 'Grounds of appeal *' and 'What outcome are you seeking?' with the values below and click 'Submit appeal'.",
+   "Go to Licensing & Authorisation > Applications (/applications) and open the new draft APP number (see before).",
+   "In 'Withdraw Application' type the reason below in 'Reason for withdrawal *' and click 'Withdraw Application'.",
+   "In 'Withdraw this application?' confirm."
+  ],
+  "values": [
+   [
+    "Remarks / Comments",
+    "Capital evidence does not meet the minimum paid-up capital for this category."
+   ],
+   [
+    "Grounds of appeal *",
+    "The capital certificate dated 2026-11-30 shows XCD 2,500,000 paid up, above the minimum; it was filed with the application."
+   ],
+   [
+    "What outcome are you seeking?",
+    "Reconsideration of the application."
+   ],
+   [
+    "Reason for withdrawal *",
+    "Board decided to apply under a different category next year."
+   ]
+  ],
+  "expect": [
+   "Officer: message 'Application rejected.'; status Rejected; no licence created.",
+   "Applicant: 'Application Not Approved' with 'Decision date:' 2026-12-29 and 'Reasons recorded by the Authority:' showing the remark; an in-app notice with the reasons.",
+   "My Appeals shows '30 days left — deadline 2027-01-28' (days count to confirm). After Submit appeal: 'Appeal lodged — you will be notified as it progresses.' and the appeal under Current.",
+   "Withdrawal: message 'Application APP-… withdrawn'; the page shows 'Application Withdrawn' with the date and reason."
+  ],
+  "not_ok": [
+   "A licence is created for a rejected or withdrawn application.",
+   "The reasons are not shown to the applicant.",
+   "No appeal option is offered for the rejection."
+  ],
+  "after": [
+   "Write down the appeal number (APL-2026-…) shown in My Appeals and the withdrawn APP number for T04-06-B and T04-06-C."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-06-B",
+  "title": "Negative decisions - refused without remarks, by wrong people, or twice",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid",
+   "qa-m04-finverify@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "APP-2026-002071 rejected and appealed in T04-06-A; the withdrawn APP number from T04-06-A (My Applications /applications for c.baptiste)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open the withdrawn APP number; check that no 'Withdraw Application', edit or submit button is offered.",
+   "Open My Appeals (/appeals); check whether 'Lodge an appeal' is still offered on APP-2026-002071.",
+   "Create a new QA-B1 Category draft (New Application, Sector QA-B1 Sector, Sub-Sector QA-B1 Sub-Sector, Category QA-B1 Category, 'Proceed to Forms'), open it, type 'Move' (4 characters) in 'Reason for withdrawal *'.",
+   "Check the 'Withdraw Application' button.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Search for APP-2026-002071 and the new draft APP number.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-finverify@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Payments (/payments).",
+   "Open the new draft application page by its number if reachable and look for 'Withdraw Application' or 'Reject'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Open APP-2026-002071 and look for 'Approve', 'Reject' or 'Raise RFI'."
+  ],
+  "values": [
+   [
+    "Reason for withdrawal *",
+    "Move"
+   ]
+  ],
+  "expect": [
+   "No withdraw, edit or submit on the withdrawn application.",
+   "No second 'Lodge an appeal' on APP-2026-002071 (the appeal is listed instead).",
+   "With 4 characters the 'Withdraw Application' button stays disabled (rule: at least 5 characters).",
+   "qa-e3-primary sees neither application; Finance has no withdraw or reject button.",
+   "The officer has no action buttons on the rejected application."
+  ],
+  "not_ok": [
+   "A second appeal, a second decision, or a decision after withdrawal is accepted.",
+   "Another applicant or Finance can withdraw or reject."
+  ],
+  "after": [
+   "Withdraw the new draft with the reason 'Draft opened only to check the withdrawal rule.' so no unfinished draft is left."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-06-C",
+  "title": "Rejected and withdrawn outcomes, reasons and appeal kept after reload and for the officer",
+  "run": "RUN",
+  "login": [
+   "c.baptiste@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "APP-2026-002071 rejected, the appeal number and the withdrawn APP number from T04-06-A."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Reload and read the status of APP-2026-002071 and of the withdrawn APP number.",
+   "Open My Appeals (/appeals) and click 'View details' on the appeal.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Open APP-2026-002071 and its 'Activity' tab.",
+   "Open the withdrawn APP number and its 'Activity' tab.",
+   "Open License Management (/licenses) and search Soufriere Credit Services Ltd."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "expect": [
+   "My Applications shows 'Rejected - Appeal available' (or Rejected with the appeal) and 'Withdrawn - No licence'.",
+   "My Appeals shows the appeal with 'Grounds of appeal' and 'Outcome sought' as typed.",
+   "Activity shows the rejection with the remark and the withdrawal with the reason, each with person and time.",
+   "No licence exists for either APP number."
+  ],
+  "not_ok": [
+   "Status, reason or appeal differ after reload or between applicant and officer.",
+   "A licence is linked to either application."
+  ],
+  "after": [],
+  "files": []
+ },
+ {
+  "id": "T04-07-A",
+  "title": "AI assessment produced after submission; officer records Override, clears it, then Accept",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue) (submitted; the AI assessment is generated automatically a few minutes after submission)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it.",
+   "Open the 'Decision' tab and find 'AI Analyst Assessment'.",
+   "Click 'Override', type the justification below and click 'Save overridden ai recommendation'.",
+   "Click 'Clear decision'.",
+   "Click 'Accept' and click 'Save accepted ai recommendation' (the note is optional).",
+   "Open the 'Current Step' tab and read the step and status."
+  ],
+  "values": [
+   [
+    "Justification",
+    "Service point count was corrected by the applicant; AI risk on branch network is outdated."
+   ]
+  ],
+  "expect": [
+   "'AI Analyst Assessment' shows 'Prepared …' with a confidence and the text 'These results are suggestions. Analysts must still take all decisions through the Workflow panel.'",
+   "After each save: message 'Decision recorded'; the panel shows 'Overridden AI recommendation' with 'Justification:', then after Accept 'Accepted AI recommendation' with the officer's name and time.",
+   "The application status and workflow step are unchanged by the AI decision."
+  ],
+  "not_ok": [
+   "No assessment appears after submission, or it says 'AI assessment failed.'",
+   "The AI decision changes the status or the workflow step.",
+   "Override is saved without justification."
+  ],
+  "after": [
+   "Keep the decision for T04-07-C."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-07-B",
+  "title": "AI assessment - short justification and wrong people are refused",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "c.baptiste@qa.olras.invalid"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue) with the AI assessment completed (T04-07-A)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it. Open the 'Decision' tab.",
+   "Click 'Clear decision', then 'Override', type 'Too risky' (9 characters) and click 'Save overridden ai recommendation'.",
+   "Click 'Escalate', leave the box empty and click 'Save escalated for senior review'.",
+   "Click 'Cancel'. Click 'Accept' and 'Save accepted ai recommendation' to restore the decision.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Type the APP number from T04-02-A in the search box and open it. Open the 'Decision' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications (/applications).",
+   "Open the APP number and look for the AI assessment."
+  ],
+  "values": [
+   [
+    "Justification",
+    "Too risky"
+   ]
+  ],
+  "expect": [
+   "Both attempts: message 'Please provide a justification of at least 10 characters' and nothing is saved.",
+   "Read Only sees no 'Accept', 'Override', 'Escalate' or 'Regenerate' that works.",
+   "The applicant cannot see the AI assessment at all."
+  ],
+  "not_ok": [
+   "A 9-character or empty justification is saved.",
+   "Read Only or the applicant can record a decision or start generation."
+  ],
+  "after": [
+   "Decision is back to Accepted."
+  ],
+  "files": []
+ },
+ {
+  "id": "T04-07-C",
+  "title": "AI decision, justification and audit kept after reload and visible to the supervisor",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "The submitted APP number written down in T04-02-A (c.baptiste@qa.olras.invalid, QA-B1 Category; shown in My Applications /applications and in the Licence Requests Queue /applications/queue) with the AI decisions recorded in T04-07-A and T04-07-B."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it. Reload the page and open the 'Decision' tab.",
+   "Open the 'Activity' tab and count the AI decision entries.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Then go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+   "Type the APP number from T04-02-A in the search box and open it. Open the 'Decision' tab and read the AI decision."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "expect": [
+   "After reload the panel shows 'Accepted AI recommendation' with the officer's name and time.",
+   "Activity lists each override, clear and accept with the officer and time; the count matches what was done in T04-07-A and T04-07-B.",
+   "The supervisor sees the same decision, who recorded it and when."
+  ],
+  "not_ok": [
+   "Decision or justification lost after reload.",
+   "Activity entries missing or naming another person.",
+   "The supervisor sees a different decision."
+  ],
+  "after": [],
+  "files": []
+ }
+]

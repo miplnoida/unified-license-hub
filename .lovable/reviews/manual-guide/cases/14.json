@@ -1,467 +1,1173 @@
 [
  {
   "id": "T14-01-A",
-  "title": "Finding from examination workpaper",
+  "title": "Raise a finding from an examination workpaper",
   "run": "RUN",
   "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
+   "prudential_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T13-04-A done."
+   "The QA-B1 examination of Soufriere Credit Services Ltd titled 'QA-B1 targeted onsite review of credit files 01' exists (created in T13-01-A; its EXM-2026-… reference is shown under the title at the top of the examination page) and has at least one workpaper ending '-WP-001' (recorded in T13-04-A; listed on the examination's 'Current step' tab under 'Workpapers').",
+   "Run on Mon 28 Dec 2026."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
-   "Check Provenance tab shows the examination and workpaper."
+   "Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+   "Click the examination titled 'QA-B1 targeted onsite review of credit files 01' (Soufriere Credit Services Ltd).",
+   "Click the 'Findings' tab.",
+   "In the box 'Raise a finding from fieldwork', open the list 'Select the workpaper that evidences the finding' and choose the workpaper ending '-WP-001'.",
+   "Click 'Create supervisory finding'.",
+   "In the dialog 'Raise a supervisory finding', read the box 'Where this finding comes from' and note the Entity, Examination and Workpaper shown.",
+   "Type the values listed below into the dialog.",
+   "Click 'Raise finding'.",
+   "On the finding page that opens, write down the reference shown under the title (SF-PRU-2026-…).",
+   "Click the 'Overview' tab and read the fields.",
+   "Click the 'Provenance' tab."
   ],
-  "values": [],
+  "values": [
+   [
+    "Finding",
+    "Loans over 90 days in arrears classified as performing"
+   ],
+   [
+    "Finding category",
+    "CREDIT_RISK_CLASSIFICATION"
+   ],
+   [
+    "Severity",
+    "Medium"
+   ],
+   [
+    "Who may read this finding",
+    "Standard - officers responsible for the institution"
+   ],
+   [
+    "What was observed",
+    "Seven of 40 loan files sampled (LN-1043, LN-1049, LN-1055, LN-1061, LN-1067, LN-1073, LN-1079) were more than 90 days in arrears at 30 November 2026 but were still classified as performing."
+   ],
+   [
+    "Requirement breached",
+    "Prudential Guideline on Asset Classification and Provisioning, section 4"
+   ],
+   [
+    "Remediation due date",
+    "2027-03-31"
+   ],
+   [
+    "Required action",
+    "Reclassify the seven accounts as non-performing, book the additional provisions and introduce a signed monthly arrears review."
+   ],
+   [
+    "Root cause",
+    "The loan system does not move accounts to non-performing automatically after 90 days."
+   ],
+   [
+    "Risk impact",
+    "Non-performing loans and provisions are understated."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Source, entity, severity kept."
+   "'Where this finding comes from' shows Entity 'Soufriere Credit Services Ltd', the examination EXM-2026-… and the workpaper …-WP-001 before saving.",
+   "After 'Raise finding' the finding page opens with the title 'Loans over 90 days in arrears classified as performing', a reference SF-PRU-2026-…, the status badge 'Draft' and the badge 'Medium severity'.",
+   "Overview tab: Entity 'Soufriere Credit Services Ltd' and Observation with the text typed.",
+   "Provenance tab: 'Examination' shows the EXM-2026-… reference as a link and 'Workpaper' shows the …-WP-001 reference."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "'Raise finding' stays disabled although the four fields Finding, Finding category, What was observed and Required action are filled.",
+   "An error appears instead of the finding page, or the finding shows another entity, another severity or no examination/workpaper on the Provenance tab."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Note the SF-PRU-2026-… reference; T14-01-B/C and T14-02 to T14-06 use this finding."
   ]
  },
  {
   "id": "T14-01-B",
-  "title": "Finding from examination workpaper – refusals",
+  "title": "Finding creation refused when incomplete or for the wrong people",
   "run": "RUN",
   "login": [
    "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
+   "read_only@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T14-01-A done."
+   "The QA-B1 examination of Soufriere Credit Services Ltd titled 'QA-B1 targeted onsite review of credit files 01' exists (created in T13-01-A; its EXM-2026-… reference is shown under the title at the top of the examination page) and has at least one workpaper ending '-WP-001' (recorded in T13-04-A; listed on the examination's 'Current step' tab under 'Workpapers').",
+   "Run on Mon 28 Dec 2026, after T14-01-A."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
-   "Click Raise finding with Finding empty.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the finding raised in T13-04 (Findings tab, Open finding workspace) and the record from -A."
+   "Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+   "Click the examination titled 'QA-B1 targeted onsite review of credit files 01' (Soufriere Credit Services Ltd).",
+   "Click the 'Findings' tab.",
+   "Without choosing a workpaper, look at the button 'Create supervisory finding'.",
+   "Choose the workpaper ending '-WP-001' in 'Select the workpaper that evidences the finding' and click 'Create supervisory finding'.",
+   "Type only the 'Finding' field (value below) and leave Finding category, What was observed and Required action empty. Look at the button 'Raise finding'.",
+   "Now fill the remaining values below (valid retry).",
+   "Click 'Raise finding'.",
+   "Write down the SF-PRU-2026-… reference of this second finding.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+   "Click the examination titled 'QA-B1 targeted onsite review of credit files 01' (Soufriere Credit Services Ltd).",
+   "Click the 'Findings' tab and look for the box 'Raise a finding from fieldwork'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings."
   ],
-  "values": [],
+  "values": [
+   [
+    "Finding",
+    "Monthly arrears reviews not signed by the Credit Manager"
+   ],
+   [
+    "Finding category",
+    "CREDIT_RISK_GOVERNANCE"
+   ],
+   [
+    "Severity",
+    "Medium"
+   ],
+   [
+    "What was observed",
+    "The arrears reviews for September, October and November 2026 were prepared but not signed by the Credit Manager."
+   ],
+   [
+    "Required action",
+    "Have the Credit Manager sign every monthly arrears review and keep the signed copy on file."
+   ],
+   [
+    "Remediation due date",
+    "2027-02-26"
+   ]
+  ],
   "files": [],
   "expect": [
-   "Raise finding stays disabled.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "'Create supervisory finding' is disabled until a workpaper is chosen.",
+   "With only 'Finding' filled, 'Raise finding' stays disabled (greyed out); nothing is saved.",
+   "After the valid retry a second finding page opens with status 'Draft'.",
+   "Read Only: either the page is refused ('Access Denied') or the Findings tab shows no 'Raise a finding from fieldwork' box and no 'Create supervisory finding' button.",
+   "Institution user (Soufriere Primary User): /supervision/findings is refused (Access Denied or sent back to the dashboard); no regulator findings list is shown."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "'Raise finding' can be clicked with mandatory fields empty, or a finding is saved without them.",
+   "Read Only or the institution user can raise or open the regulator's findings register."
   ],
-  "after": []
+  "after": [
+   "Keep the second finding ('Monthly arrears reviews not signed by the Credit Manager'); T14-02-B and T14-05 use it."
+  ]
  },
  {
   "id": "T14-01-C",
-  "title": "Finding from examination workpaper – kept after reload and for next role",
+  "title": "Finding keeps its source after reload and for a second officer",
   "run": "RUN",
   "login": [
    "prudential_supervisor@mishainfotech.com",
    "inspection_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T14-01-A done."
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings)."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T14-01-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Reload the page (F5).",
+   "Click the 'Provenance' tab.",
+   "Click the 'History' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+   "Click the examination titled 'QA-B1 targeted onsite review of credit files 01' (Soufriere Credit Services Ltd).",
+   "Click the 'Findings' tab and find the finding 'Loans over 90 days in arrears classified as performing'.",
+   "Click 'Open finding workspace'.",
+   "Click the 'Provenance' tab, then the 'History' tab."
   ],
   "values": [],
+  "no_values_reason": "Read-only check",
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "After reload: same title, reference, 'Medium severity', status 'Draft', entity Soufriere Credit Services Ltd.",
+   "Provenance tab shows the same EXM-2026-… examination and …-WP-001 workpaper for both officers.",
+   "History tab lists 'Finding Created — → Draft' with the date 28 Dec 2026 and the name of the Prudential Supervisor (Certification - Prudential Supervisor).",
+   "The examination's Findings tab lists 'Loans over 90 days in arrears classified as performing' with 'Medium severity' and 'from …-WP-001'."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "Any detail differs between the two officers or after reload.",
+   "History is empty or names no person."
   ],
   "after": []
  },
  {
   "id": "T14-02-A",
-  "title": "Independent officer issues finding",
+  "title": "Independent officer issues the finding; corrective action reaches the institution",
   "run": "RUN",
   "login": [
    "prudential_supervisor@mishainfotech.com",
    "inspection_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
    "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T14-01-A done."
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings). Status 'Draft'.",
+   "Run on Mon 28 Dec 2026."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
-   "As raiser see note 'You raised this finding, so you cannot issue or close it.'; as inspection_supervisor@mishainfotech.com issue it; institution sees it."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Closure' tab.",
+   "Click 'Send for review'.",
+   "In 'Decision rationale' type the 'Send for review rationale' below.",
+   "Click 'Record decision'.",
+   "Read the note under the buttons on the 'Closure' tab and look for a button 'Issue to the entity'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Closure' tab.",
+   "Click 'Issue to the entity'.",
+   "In 'Decision rationale' type the 'Issue rationale' below.",
+   "Click 'Record decision'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Closure' tab.",
+   "Click 'Require remediation'.",
+   "In 'Decision rationale' type the 'Remediation rationale' below.",
+   "Click 'Record decision'.",
+   "Click the 'Corrective actions (0)' tab.",
+   "Click 'Add corrective action'.",
+   "Type the four 'Add a corrective action' values below.",
+   "Click 'Raise corrective action'.",
+   "Write down the RA-2026-… reference shown on the new card.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'."
   ],
-  "values": [],
+  "values": [
+   [
+    "Send for review rationale",
+    "Finding evidenced by workpaper WP-001; sent for independent review before issue."
+   ],
+   [
+    "Issue rationale",
+    "Reviewed against the workpaper and agreed. Issued to the institution for an action plan."
+   ],
+   [
+    "Remediation rationale",
+    "Corrective action required for the seven misclassified loan accounts."
+   ],
+   [
+    "Add a corrective action > Required corrective action",
+    "Reclassify the seven accounts more than 90 days in arrears as non-performing and book the additional provisions."
+   ],
+   [
+    "Add a corrective action > Required outcome",
+    "All accounts over 90 days in arrears are classified non-performing, confirmed by the December 2026 arrears review."
+   ],
+   [
+    "Add a corrective action > Responsible party",
+    "Jerome Alcide, Managing Director"
+   ],
+   [
+    "Add a corrective action > Target date",
+    "2027-01-31"
+   ]
+  ],
   "files": [],
   "expect": [
-   "Issued by second officer; institution sees it."
+   "After 'Send for review': message 'Finding moved to Review'; status badge 'Review'.",
+   "The Prudential Supervisor (author) sees the note 'You raised this finding, so you cannot issue or close it. An independent officer must take that decision.' and no 'Issue to the entity' button.",
+   "Inspection Supervisor: message 'Finding moved to Issued'; status 'Issued'.",
+   "Require remediation: message 'Finding moved to Remediation Required'.",
+   "Raise corrective action: message 'Corrective action raised'; a card RA-2026-… with status 'Open' and Target 31 Jan 2027; the tab now reads 'Corrective actions (1)'.",
+   "Institution (Mr. Jerome Alcide): 'Findings and corrective actions (1)' lists the SF-PRU-2026-… finding marked 'Open' with its Required action, and the RA-2026-… action marked 'Action plan required' with a button 'Submit action plan for RA-2026-…'."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "The author is offered 'Issue to the entity', or the issue is recorded by the author.",
+   "The institution does not see the issued finding or its corrective action."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "Note the RA-2026-… reference; T14-03 and T14-04 use it."
   ]
  },
  {
   "id": "T14-02-B",
-  "title": "Independent officer issues finding – refusals",
+  "title": "Issue and corrective action refused for the author, short reasons, past dates and other institutions",
   "run": "RUN",
   "login": [
    "prudential_supervisor@mishainfotech.com",
    "inspection_supervisor@mishainfotech.com",
-   "qa-m04-primary@qa.olras.invalid",
-   "read_only@mishainfotech.com"
+   "prudential_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid"
   ],
   "before": [
-   "T14-02-A done."
+   "Finding 'Monthly arrears reviews not signed by the Credit Manager' of Soufriere Credit Services Ltd, raised in T14-01-B; its SF-PRU-2026-… reference is shown in the Findings register (/supervision/findings). Status 'Draft'.",
+   "Run on Mon 28 Dec 2026."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
-   "As raiser look for Issue.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the finding raised in T13-04 (Findings tab, Open finding workspace) and the record from -A."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Closure' tab.",
+   "Click 'Send for review'.",
+   "Type the 'Send for review rationale' below and click 'Record decision'.",
+   "Look for 'Issue to the entity' and read the note.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Closure' tab.",
+   "Click 'Issue to the entity'.",
+   "In 'Decision rationale' type only 'ok' and look at 'Record decision'.",
+   "Replace the text with the 'Issue rationale' below and click 'Record decision' (valid retry).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Closure' tab, click 'Require remediation', type the 'Remediation rationale' below and click 'Record decision'.",
+   "Click the 'Corrective actions (0)' tab and click 'Add corrective action'.",
+   "Type the corrective action values below but first enter Target date 2026-12-27 (yesterday). Look at the message under the date and at 'Raise corrective action'.",
+   "Change Target date to 2026-12-28 (today).",
+   "Click 'Raise corrective action' and write down the RA-2026-… reference.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Look for the buttons 'Record response', 'Add corrective action' and 'Progress RA-2026-…'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'."
   ],
-  "values": [],
+  "values": [
+   [
+    "Send for review rationale",
+    "Second finding from WP-001 sent for independent review."
+   ],
+   [
+    "Issue rationale",
+    "Reviewed and agreed; issued so the review signatures are corrected."
+   ],
+   [
+    "Remediation rationale",
+    "Signed monthly arrears reviews must be put in place."
+   ],
+   [
+    "Add a corrective action > Required corrective action",
+    "Have the Credit Manager sign the December 2026 arrears review and every review after it."
+   ],
+   [
+    "Add a corrective action > Required outcome",
+    "Signed arrears review on file for December 2026."
+   ],
+   [
+    "Add a corrective action > Responsible party",
+    "Credit Manager, Soufriere Credit Services Ltd"
+   ],
+   [
+    "Add a corrective action > Target date",
+    "2026-12-27 (refused), then 2026-12-28"
+   ]
+  ],
   "files": [],
   "expect": [
-   "Not offered.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "Author: no 'Issue to the entity' button; note 'You raised this finding, so you cannot issue or close it. An independent officer must take that decision.'",
+   "With 'ok' as rationale 'Record decision' stays disabled; the hint 'At least 10 characters are required for issue, closure, withdrawal, supersession and reopening.' is shown. The valid retry shows 'Finding moved to Issued'.",
+   "Target date 2026-12-27 shows 'The target date must be today or later.' and 'Raise corrective action' is disabled; with 2026-12-28 the message 'Corrective action raised' appears.",
+   "Read Only: the finding is refused, or it opens with none of the buttons 'Record response', 'Add corrective action', 'Progress …', 'Issue to the entity'.",
+   "QA-E3 Registration Applicant Limited's Primary User sees neither Soufriere finding (either 'No findings have been issued to your institution.' or only its own findings)."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "Any refused action is saved, or the author can issue.",
+   "Another institution sees Soufriere's findings."
   ],
-  "after": []
+  "after": [
+   "Keep the second corrective action (target 2026-12-28): T14-05 escalates it on Wed 30 Dec 2026 when it is overdue. Do not progress it before then."
+  ]
  },
  {
   "id": "T14-02-C",
-  "title": "Independent officer issues finding – kept after reload and for next role",
+  "title": "Issued finding and corrective action read the same for officers and the institution",
   "run": "RUN",
   "login": [
    "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
    "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T14-02-A done."
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings). Issued in T14-02-A with corrective action RA-2026-… (shown on its 'Corrective actions (1)' tab)."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T14-02-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Open the same record and its History tab."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Reload the page (F5).",
+   "Click the 'History' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (1)' tab, then the 'History' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Reload the page (F5).",
+   "Scroll down to the section 'Findings and corrective actions'."
   ],
   "values": [],
+  "no_values_reason": "Read-only check",
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Status 'Remediation Required' for both officers after reload; same RA-2026-… with status 'Open' and Target 31 Jan 2027.",
+   "History lists, with date and name: 'Finding Created — → Draft' and 'Status Change Draft → Review' (Prudential Supervisor), 'Issue Review → Issued' (Inspection Supervisor), 'Status Change Issued → Remediation Required' and the RA-2026-… 'Created — → Open' (Prudential Supervisor).",
+   "The institution sees the same SF-PRU-2026-… and RA-2026-… references, 'Action plan required' and 'Due' 31 Jan 2027."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "Status, references or dates differ between screens.",
+   "Any history line has no person or date."
   ],
   "after": []
  },
  {
   "id": "T14-03-A",
-  "title": "Remediation response and resubmission",
-  "run": "RUN",
-  "login": [
-   "qa-m04-primary@qa.olras.invalid",
-   "prudential_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T14-02-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "Open My Work > Supervisory Actions.",
-   "Submit action plan with PDF; officer rejects; resubmit."
-  ],
-  "values": [],
-  "files": [
-   "one PDF to accept"
-  ],
-  "expect": [
-   "Both entries kept."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T14-03-B",
-  "title": "Remediation response and resubmission – refusals",
+  "title": "Institution sends an action plan, regulator returns it, institution resubmits and sends evidence",
   "run": "RUN",
   "login": [
    "qa-m04-primary@qa.olras.invalid",
    "prudential_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T14-03-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "Open My Work > Supervisory Actions.",
-   "Officer-recorded response with Received date 2026-12-29 (future).",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open My Work > Supervisory Actions and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T14-03-C",
-  "title": "Remediation response and resubmission – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "prudential_supervisor@mishainfotech.com",
    "qa-m04-primary@qa.olras.invalid",
    "prudential_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T14-03-A done."
+   "Corrective action on finding 'Loans over 90 days in arrears classified as performing', raised in T14-02-A; its RA-2026-… reference is shown on the finding's 'Corrective actions (1)' tab. Status 'Open'.",
+   "Run on Mon 28 Dec 2026."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
-   "Open the record from T14-03-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'.",
+   "On the RA-2026-… card click 'Submit action plan for RA-2026-…'.",
+   "In 'Your action plan' type the 'First action plan' below.",
+   "At 'Supporting documents' choose the file 14-corrective-action-plan.docx.",
+   "Click 'Submit action plan'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (1)' tab.",
+   "Click 'Progress RA-2026-…'.",
+   "In 'New state' choose 'Action plan under review'; in 'Rationale' type 'Plan received; review started.'",
+   "Click 'Record'.",
+   "Click 'Progress RA-2026-…' again.",
+   "In 'New state' choose 'Open'; in 'Rationale' type the 'Return reason' below.",
+   "Click 'Record'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'.",
+   "Read the history under the RA-2026-… card.",
+   "Click 'Submit action plan for RA-2026-…'.",
+   "In 'Your action plan' type the 'Revised action plan' below.",
+   "At 'Supporting documents' choose 14-corrective-action-plan.docx again.",
+   "Click 'Submit action plan'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (1)' tab.",
+   "Click 'Progress RA-2026-…', choose 'Action plan under review', Rationale 'Revised plan received.', click 'Record'.",
+   "Click 'Progress RA-2026-…', choose 'Action plan accepted', Rationale 'Revised plan names the officer and dates.', click 'Record'.",
+   "Click 'Progress RA-2026-…', choose 'Implementing', Rationale 'Institution to carry out the plan.', click 'Record'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'.",
+   "Click 'Submit evidence for RA-2026-…'.",
+   "In 'What was done' type the 'Evidence text' below.",
+   "At 'Supporting documents' choose 15-monthly-compliance-report.pdf.",
+   "Click 'Submit evidence'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (1)' tab.",
+   "Click 'Progress RA-2026-…', choose 'Awaiting independent validation', Rationale 'Evidence received; for independent validation.', click 'Record'."
   ],
-  "values": [],
-  "files": [],
+  "values": [
+   [
+    "First action plan",
+    "We will reclassify the seven accounts and book provisions by 15 January 2027."
+   ],
+   [
+    "Return reason",
+    "Plan does not name who signs the monthly review or the dates; please resubmit."
+   ],
+   [
+    "Revised action plan",
+    "Credit Manager reclassifies the seven accounts by 15 January 2027; CFO books provisions by 31 January 2027; signed monthly review from January 2027."
+   ],
+   [
+    "Evidence text",
+    "All seven accounts were reclassified and provisions of XCD 84,000.00 were booked; the December review was signed on 24 December 2026."
+   ]
+  ],
+  "files": [
+   "14-corrective-action-plan.docx",
+   "15-monthly-compliance-report.pdf"
+  ],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Each institution submission shows 'Your response was sent to the regulator.'",
+   "Each officer step shows 'State change recorded against RA-2026-…'.",
+   "After the return the institution sees a history entry 'Regulator - returned for correction' with the return reason, and the status 'Action plan required' again.",
+   "The institution's history under RA-2026-… keeps both 'Your action plan - received' entries (first and revised, each with 'Documents: 14-corrective-action-plan.docx') and 'Your evidence - received' with 'Documents: 15-monthly-compliance-report.pdf'.",
+   "Final officer view: RA-2026-… status 'Awaiting independent validation' and the note 'You raised or progressed RA-2026-…, so you cannot verify or close it. An independent officer must do that.'; no 'Validate RA-2026-…' button for this officer."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The resubmission replaces the first plan instead of adding a new entry.",
+   "The officer who progressed the action is offered 'Validate RA-2026-…'."
+  ],
+  "after": [
+   "Leave RA-2026-… at 'Awaiting independent validation' for T14-04-A."
+  ]
+ },
+ {
+  "id": "T14-03-B",
+  "title": "Remediation response refused when too short, wrong file, future receipt date or wrong institution",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "prudential_supervisor@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "Finding 'Monthly arrears reviews not signed by the Credit Manager' of Soufriere Credit Services Ltd, raised in T14-01-B; its SF-PRU-2026-… reference is shown in the Findings register (/supervision/findings). It has an open corrective action (target 2026-12-28) from T14-02-B.",
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings).",
+   "Run on Mon 28 Dec 2026."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'.",
+   "On the corrective action of 'Monthly arrears reviews not signed by the Credit Manager' click 'Submit action plan for RA-2026-…'.",
+   "In 'Your action plan' type only 'Done' and look at 'Submit action plan'.",
+   "At 'Supporting documents' choose 90-notes.txt (from 'Files to refuse').",
+   "Read the message under the file field.",
+   "Click 'Cancel' (leave this action open for T14-05).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Management response' tab.",
+   "Click 'Record response'.",
+   "Fill the values below with Received date 2026-12-31 (a future date).",
+   "Click 'Record response'.",
+   "Change 'Received date' to 2026-12-28 and click 'Record response' (valid retry).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Management response' tab and the 'Corrective actions (1)' tab and look for 'Record response' or 'Progress RA-2026-…'."
+  ],
+  "values": [
+   [
+    "Your action plan",
+    "Done"
+   ],
+   [
+    "Entity position",
+    "Accepted"
+   ],
+   [
+    "Management response",
+    "The institution accepts the finding and will reclassify the seven accounts by 15 January 2027."
+   ],
+   [
+    "Proposed action",
+    "Reclassify accounts, book provisions, start signed monthly review."
+   ],
+   [
+    "Responsible person",
+    "Jerome Alcide"
+   ],
+   [
+    "Committed target date",
+    "2027-01-31"
+   ],
+   [
+    "Received from",
+    "Jerome Alcide, Managing Director"
+   ],
+   [
+    "Received date",
+    "2026-12-31 (refused), then 2026-12-28"
+   ],
+   [
+    "Channel",
+    "Letter"
+   ]
+  ],
+  "files": [
+   "90-notes.txt (Files to refuse)"
+  ],
+  "expect": [
+   "'Submit action plan' stays disabled with 'Done' (fewer than 10 characters).",
+   "90-notes.txt is refused with 'Invalid file format. Please upload a PNG, JPG, JPEG, DOC, DOCX, XLS, XLSX or PDF file.' shown under the field.",
+   "Future receipt date: an error message containing 'response_provenance_invalid: the receipt date cannot be in the future'; nothing is recorded.",
+   "Valid retry: message 'Management response recorded'; the tab shows 'Accepted', 'Officer-recorded' and 'Received 28 Dec 2026'.",
+   "QA-E3's Primary User sees no Soufriere finding or action.",
+   "Read Only sees no 'Record response' or 'Progress' buttons (or is refused the page)."
+  ],
+  "not_ok": [
+   "A too-short plan, a .txt file or a future receipt date is accepted.",
+   "Another institution or Read Only can respond."
+  ],
+  "after": [
+   "Do not submit anything on the second finding's action; T14-05 needs it open."
+  ]
+ },
+ {
+  "id": "T14-03-C",
+  "title": "Responses and the regulator's review read the same on both sides after reload",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "prudential_supervisor@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Corrective action on finding 'Loans over 90 days in arrears classified as performing', raised in T14-02-A; its RA-2026-… reference is shown on the finding's 'Corrective actions (1)' tab. Responses were sent and returned in T14-03-A."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Reload the page (F5).",
+   "Scroll down to the section 'Findings and corrective actions'.",
+   "Read the history under the RA-2026-… card and count the entries.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (1)' tab, then the 'History' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "files": [],
+  "expect": [
+   "Institution: 'History of RA-2026-…' lists, in time order, the first action plan, 'Regulator - returned for correction' with the return reason, the revised action plan and 'Your evidence - received', each with date and time and the document names.",
+   "Officer History tab shows the same steps for RA-2026-… (Open → Action plan submitted → Under review → Open → … → Validation) with names and dates.",
+   "QA-E3's Primary User sees none of this."
+  ],
+  "not_ok": [
+   "An entry is missing or changed after reload.",
+   "Another institution sees Soufriere's responses."
   ],
   "after": []
  },
  {
   "id": "T14-04-A",
-  "title": "Independent verification and closure",
+  "title": "Independent officer validates the evidence and closes the action and the finding",
   "run": "RUN",
   "login": [
    "inspection_supervisor@mishainfotech.com",
-   "regulatory_analyst@mishainfotech.com"
+   "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T14-03-A done."
+   "Corrective action on finding 'Loans over 90 days in arrears classified as performing', raised in T14-02-A; its RA-2026-… reference is shown on the finding's 'Corrective actions (1)' tab. Status 'Awaiting independent validation' after T14-03-A.",
+   "Run on Mon 28 Dec 2026."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
-   "An officer who did not raise or progress the action validates and closes it, then closes the finding."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (1)' tab.",
+   "Click 'Validate RA-2026-…'.",
+   "Type the validation values below.",
+   "Click 'Link document'.",
+   "In 'Search by reference, name or type…' type monthly-compliance.",
+   "Click 'Link' next to 15-monthly-compliance-report.pdf, then close the search dialog.",
+   "Click 'Record validation'.",
+   "Click 'Progress RA-2026-…'.",
+   "In 'New state' choose 'Closed'; in 'Rationale' type 'Validated effective; corrective action closed.'",
+   "Click 'Record'.",
+   "Click the 'Closure' tab and read the list under 'Closure readiness'.",
+   "Click 'Close finding'.",
+   "In 'Decision rationale' type the 'Closure rationale' below.",
+   "Click 'Record decision'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'."
   ],
-  "values": [],
+  "values": [
+   [
+    "Conclusion",
+    "Effective"
+   ],
+   [
+    "Evidence reviewed",
+    "Monthly compliance report December 2026 and the reclassified loan listing."
+   ],
+   [
+    "Validation procedure applied (including sample or reperformance)",
+    "Re-performed the arrears ageing for all seven accounts at 24 December 2026."
+   ],
+   [
+    "Rationale",
+    "All seven accounts are now non-performing and provisions of XCD 84,000.00 are booked."
+   ],
+   [
+    "Next step",
+    "Close the corrective action"
+   ],
+   [
+    "Closure rationale",
+    "All corrective actions validated effective; finding closed."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Closed by independent officer."
+   "'Validate RA-2026-…' is offered to the Inspection Supervisor (who did not raise or progress the action).",
+   "Message 'Validation recorded against RA-2026-…'; the card shows 'Effective' and a validation line with the date and the validator's name.",
+   "Message 'State change recorded against RA-2026-…'; status 'Closed'.",
+   "Closure tab: all checks ticked, including 'Finding issued to the entity', 'Management response received', 'Corrective actions raised', 'RA-2026-… validated effective', 'Governed remediation validation on record', and the badge 'This finding may now be closed'.",
+   "Message 'Finding moved to Closed'; status badge 'Closed'.",
+   "The institution sees the finding marked 'Closed' and the action 'Closed'."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "The Inspection Supervisor is not offered 'Validate' or 'Close finding'.",
+   "The finding closes with an open action."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "T14-06-A reopens this finding."
   ]
  },
  {
   "id": "T14-04-B",
-  "title": "Independent verification and closure – refusals",
+  "title": "Closure not offered before issue, response and validation",
   "run": "RUN",
   "login": [
+   "prudential_supervisor@mishainfotech.com",
    "inspection_supervisor@mishainfotech.com",
-   "regulatory_analyst@mishainfotech.com",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T14-04-A done."
+   "Finding 'Monthly arrears reviews not signed by the Credit Manager' of Soufriere Credit Services Ltd, raised in T14-01-B; its SF-PRU-2026-… reference is shown in the Findings register (/supervision/findings). Issued with one open corrective action and no response (T14-02-B, T14-03-B)."
   ],
   "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Closure' tab.",
+   "Read the box 'Cannot close finding' and look for a 'Close finding' button.",
+   "Sign out.",
    "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
-   "Close before validation.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the finding raised in T13-04 (Findings tab, Open finding workspace) and the record from -A."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Closure' tab and look for 'Close finding'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Closure' tab."
   ],
   "values": [],
+  "no_values_reason": "Read-only check of refusals",
   "files": [],
   "expect": [
-   "'Cannot close finding' with reasons.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "'Cannot close finding' lists three reasons: 'No management response has been recorded.', 'Awaiting governed independent validation.' and 'The database requires at least one validation before closure.'",
+   "Neither officer has a 'Close finding' button; the note 'Close finding is unavailable until the outstanding conditions above are satisfied.' is shown.",
+   "Read Only sees the readiness list only, with no decision buttons (or is refused the page)."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "'Close finding' is offered or works while reasons are listed."
   ],
   "after": []
  },
  {
   "id": "T14-04-C",
-  "title": "Independent verification and closure – kept after reload and for next role",
+  "title": "Closed finding keeps every step with its reason after reload",
   "run": "RUN",
   "login": [
    "inspection_supervisor@mishainfotech.com",
    "prudential_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T14-04-A done."
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings). Closed in T14-04-A."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T14-04-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Reload the page (F5).",
+   "Click the 'History' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'History' tab and the 'Corrective actions (1)' tab."
   ],
   "values": [],
+  "no_values_reason": "Read-only check",
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Status 'Closed' for both officers; 'Next action' reads 'No action outstanding'.",
+   "History lists every finding step (Draft → Review → Issued → Remediation Required → Closed) and every RA-2026-… step, each with date, name and the rationale typed.",
+   "The validation line on the card shows 'Effective', date and validator name."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "A step, name or rationale is missing after reload."
   ],
   "after": []
  },
  {
   "id": "T14-05-A",
-  "title": "SLA and escalation",
-  "run": "HOLD",
-  "hold_reason": "Needs a corrective action past its target date; none exists in QA-B1 and the clock cannot be moved during the test days.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T14-05-B",
-  "title": "SLA and escalation",
-  "run": "HOLD",
-  "hold_reason": "Needs a corrective action past its target date; none exists in QA-B1 and the clock cannot be moved during the test days.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T14-05-C",
-  "title": "SLA and escalation",
-  "run": "HOLD",
-  "hold_reason": "Needs a corrective action past its target date; none exists in QA-B1 and the clock cannot be moved during the test days.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T14-06-A",
-  "title": "Reopen and refer to enforcement",
+  "title": "Overdue corrective action is escalated once",
   "run": "RUN",
   "login": [
-   "inspection_supervisor@mishainfotech.com",
-   "enforcement_supervisor@mishainfotech.com"
+   "inspection_supervisor@mishainfotech.com"
   ],
   "before": [
-   "T14-04-A done."
+   "Finding 'Monthly arrears reviews not signed by the Credit Manager' of Soufriere Credit Services Ltd, raised in T14-01-B; its SF-PRU-2026-… reference is shown in the Findings register (/supervision/findings). Its corrective action (target 2026-12-28) was raised in T14-02-B and left open.",
+   "Run on Wed 30 Dec 2026, when that action is 2 days past its target date."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
-   "Reopen closed finding; on new action validate Ineffective; Refer to enforcement with rationale of at least 20 characters."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Look at the row of 'Monthly arrears reviews not signed by the Credit Manager' (columns 'Overdue' and 'Escalated').",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Corrective actions (1)' tab.",
+   "Read the badge under 'Target' on the card.",
+   "Click 'Escalate RA-2026-…'.",
+   "Type the values below.",
+   "Click 'Escalate'."
   ],
   "values": [
    [
-    "Referral rationale (minimum 20 characters)",
-    "Repeated failure to reconcile loan files within the agreed period."
+    "Escalation basis (minimum 20 characters)",
+    "Signed December arrears review not received two days after the agreed target date."
+   ],
+   [
+    "Materiality",
+    "Medium"
+   ],
+   [
+    "Urgency",
+    "High"
+   ],
+   [
+    "Requested supervisory response",
+    "Supervisory meeting"
    ]
   ],
   "files": [],
   "expect": [
-   "Earlier closure kept; enforcement case linked."
+   "The card shows the red badge '2 days overdue'; 'Next action' at the top reads 'Escalation decision required on RA-2026-…'.",
+   "Message 'Escalation recorded against RA-2026-…'.",
+   "The card shows the badge 'Escalated' and the line 'Escalated 30 Dec 2026: Signed December arrears review … Requested supervisory response: Supervisory meeting.'",
+   "The button 'Escalate RA-2026-…' is no longer offered."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
+   "No overdue badge or no 'Escalate' button on 30 Dec.",
+   "The escalation button is still offered after escalating."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-05-B",
+  "title": "Escalation refused when not overdue, too short, repeated or by the wrong people",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings). (closed; its action is not overdue).",
+   "Finding 'Monthly arrears reviews not signed by the Credit Manager' of Soufriere Credit Services Ltd, raised in T14-01-B; its SF-PRU-2026-… reference is shown in the Findings register (/supervision/findings). Escalated in T14-05-A.",
+   "Run on Wed 30 Dec 2026."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (1)' tab and look for 'Escalate RA-2026-…'.",
+   "Open the Findings register again and open 'Monthly arrears reviews not signed by the Credit Manager'.",
+   "Click the 'Corrective actions (1)' tab and look for 'Escalate RA-2026-…'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Corrective actions (1)' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Scroll down to the section 'Findings and corrective actions'."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check of refusals (if an Escalate dialog is reachable for a not-overdue action, typing fewer than 20 characters must keep 'Escalate' disabled)",
+  "files": [],
+  "expect": [
+   "The closed, not overdue action of the first finding has no 'Escalate' button.",
+   "The already escalated action shows 'Escalated' and no second 'Escalate' button (the escalation exists once).",
+   "Read Only has no 'Escalate' button (or is refused the page).",
+   "The institution sees the action as 'Action plan required' with its due date but no escalation button or escalation text."
+  ],
+  "not_ok": [
+   "A second escalation can be recorded.",
+   "Read Only or the institution can escalate."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-05-C",
+  "title": "Escalation is kept after reload and shown in the register",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Finding 'Monthly arrears reviews not signed by the Credit Manager' of Soufriere Credit Services Ltd, raised in T14-01-B; its SF-PRU-2026-… reference is shown in the Findings register (/supervision/findings). Escalated in T14-05-A.",
+   "Run on Wed 30 Dec 2026."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Reload the page (F5).",
+   "Click the 'History' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Read the row of 'Monthly arrears reviews not signed by the Credit Manager'.",
+   "Click the reference of the finding 'Monthly arrears reviews not signed by the Credit Manager' (the SF-PRU-2026-… number noted in T14-01-B).",
+   "Click the 'Corrective actions (1)' tab."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check",
+  "files": [],
+  "expect": [
+   "History shows one 'Escalated' line for RA-2026-… dated 30 Dec 2026 with the Inspection Supervisor's name and the escalation basis.",
+   "Findings register row: 'Overdue' and 'Escalated' columns show the action; the card shows 'Escalated' for the second officer too."
+  ],
+  "not_ok": [
+   "The escalation is missing, doubled or shows another date or person."
+  ],
+  "after": []
+ },
+ {
+  "id": "T14-06-A",
+  "title": "Closed finding reopened; repeat action found ineffective and referred to enforcement",
+  "run": "RUN",
+  "login": [
+   "inspection_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings). Closed in T14-04-A.",
+   "Run on Mon 28 Dec 2026, after T14-04-A."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Closure' tab.",
+   "Click 'Reopen finding'.",
+   "Type the 'Reopen rationale' below and click 'Record decision'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Closure' tab, click 'Require remediation', type 'Repeat corrective action needed after reopening.' and click 'Record decision'.",
+   "Click the 'Corrective actions (1)' tab and click 'Add corrective action'.",
+   "Type the four corrective action values below.",
+   "Click 'Raise corrective action' and write down the new RA-2026-… reference.",
+   "On the new card click 'Progress RA-2026-…', choose 'Action plan under review', Rationale 'Plan agreed at meeting of 28 December 2026.', click 'Record'.",
+   "Click 'Progress', choose 'Action plan accepted', Rationale 'Plan accepted.', click 'Record'.",
+   "Click 'Progress', choose 'Implementing', Rationale 'Institution implementing.', click 'Record'.",
+   "Click 'Progress', choose 'Evidence submitted', Rationale 'Evidence received by letter.', click 'Record'.",
+   "Click 'Progress', choose 'Awaiting independent validation', Rationale 'For independent validation.', click 'Record'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (2)' tab.",
+   "On the new card click 'Validate RA-2026-…'.",
+   "Type the validation values below with Conclusion 'Ineffective'.",
+   "Click 'Link document', search monthly-compliance, click 'Link', close the search dialog.",
+   "Click 'Record validation'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (2)' tab.",
+   "On the new card click 'Refer to enforcement'.",
+   "Type the referral values below.",
+   "Click 'Refer to enforcement'.",
+   "Click the 'History' tab."
+  ],
+  "values": [
+   [
+    "Reopen rationale",
+    "New arrears review shows two further accounts misclassified; finding reopened."
+   ],
+   [
+    "Add a corrective action > Required corrective action",
+    "Reclassify accounts LN-1085 and LN-1091 and fix the system ageing rule."
+   ],
+   [
+    "Add a corrective action > Required outcome",
+    "No account over 90 days in arrears classified as performing at 31 January 2027."
+   ],
+   [
+    "Add a corrective action > Responsible party",
+    "Jerome Alcide, Managing Director"
+   ],
+   [
+    "Add a corrective action > Target date",
+    "2027-01-31"
+   ],
+   [
+    "Conclusion",
+    "Ineffective"
+   ],
+   [
+    "Evidence reviewed",
+    "December 2026 loan listing provided by letter."
+   ],
+   [
+    "Validation procedure applied (including sample or reperformance)",
+    "Re-aged all 40 accounts at 28 December 2026."
+   ],
+   [
+    "Rationale",
+    "Two accounts over 90 days in arrears are still classified as performing."
+   ],
+   [
+    "Referral rationale (minimum 20 characters)",
+    "Repeated failure to classify loans over 90 days in arrears after a validated corrective action."
+   ],
+   [
+    "Legal / regulatory basis",
+    "Prudential Guideline on Asset Classification and Provisioning, section 4"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Reopen: message 'Finding moved to Reopened'; the earlier closure stays in History ('… → Closed' line is still there).",
+   "Validation: message 'Validation recorded against RA-2026-…'; card shows 'Ineffective'.",
+   "Referral: message 'Enforcement referral recorded against RA-2026-…'.",
+   "History lists the earlier closure, the reopening, the new action's steps, the Ineffective validation and the referral, each with name and date."
+  ],
+  "not_ok": [
+   "Reopening deletes or hides the earlier closure.",
+   "The referral is refused for the Prudential Supervisor with valid values."
   ],
   "after": [
-   "Keep the record for the -B and -C cases."
+   "The referral is picked up in T15-05-A (Enforcement Cases, /enforcement)."
   ]
  },
  {
   "id": "T14-06-B",
-  "title": "Reopen and refer to enforcement – refusals",
+  "title": "Referral and closure refused when not allowed",
   "run": "RUN",
   "login": [
+   "prudential_supervisor@mishainfotech.com",
    "inspection_supervisor@mishainfotech.com",
-   "enforcement_supervisor@mishainfotech.com",
    "read_only@mishainfotech.com"
   ],
   "before": [
-   "T14-06-A done."
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings). Reopened with an Ineffective action referred in T14-06-A."
   ],
   "steps": [
+   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (2)' tab.",
+   "On the Ineffective card click 'Refer to enforcement'.",
+   "In 'Referral rationale (minimum 20 characters)' type only 'late filing' and look at the button 'Refer to enforcement'.",
+   "Replace it with the full rationale below and click 'Refer to enforcement' (second referral for the same action).",
+   "Click 'Cancel' if the dialog stays open.",
+   "Sign out.",
    "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the finding raised in T13-04 (Findings tab, Open finding workspace).",
-   "Refer with rationale 'late'.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open the finding raised in T13-04 (Findings tab, Open finding workspace) and the record from -A."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Closure' tab and read 'Cannot close finding'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Click the 'Corrective actions (2)' tab and look for 'Refer to enforcement'."
   ],
-  "values": [],
+  "values": [
+   [
+    "Referral rationale (minimum 20 characters)",
+    "'late filing' (refused), then: Repeated failure to classify loans over 90 days in arrears after a validated corrective action."
+   ]
+  ],
   "files": [],
   "expect": [
-   "Refer button stays disabled.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "With 'late filing' the button 'Refer to enforcement' stays disabled.",
+   "Second referral: refused with a message containing 'An open enforcement case already exists for this source record'.",
+   "Closure tab: 'Cannot close finding' lists the Ineffective action (detail 'Last validation: INEFFECTIVE') and no 'Close finding' button.",
+   "Read Only has no 'Refer to enforcement' button (or is refused the page)."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
+   "A second enforcement case is created.",
+   "The finding can be closed while an action is Ineffective."
   ],
   "after": []
  },
  {
   "id": "T14-06-C",
-  "title": "Reopen and refer to enforcement – kept after reload and for next role",
+  "title": "Reopening, validation and referral history kept; institution sees the action but not the referral reason",
   "run": "RUN",
   "login": [
    "inspection_supervisor@mishainfotech.com",
-   "enforcement_supervisor@mishainfotech.com"
+   "qa-m04-primary@qa.olras.invalid"
   ],
   "before": [
-   "T14-06-A done."
+   "Finding 'Loans over 90 days in arrears classified as performing' of Soufriere Credit Services Ltd, raised in T14-01-A; its SF-PRU-2026-… reference is shown under the title of the finding page and in the Findings register (/supervision/findings). Reopened and referred in T14-06-A."
   ],
   "steps": [
    "Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T14-06-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as enforcement_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "Type the page address /supervision/findings to open the 'Findings register'.",
+   "Click the reference of the finding 'Loans over 90 days in arrears classified as performing' (the SF-PRU-2026-… number noted in T14-01-A).",
+   "Reload the page (F5).",
+   "Click the 'History' tab.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open My Work > Supervisory Actions (page address /entity/supervisory-actions).",
+   "Reload the page (F5).",
+   "Scroll down to the section 'Findings and corrective actions'."
   ],
   "values": [],
+  "no_values_reason": "Read-only check",
   "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Officer History keeps the first closure, the reopening, the Ineffective validation and the referral with names and dates.",
+   "The institution sees the finding 'Open' and the new action as 'Not accepted - further work required'; the referral rationale text is not shown anywhere on its page."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "Any step missing after reload.",
+   "The institution sees the internal referral rationale."
   ],
   "after": []
  }

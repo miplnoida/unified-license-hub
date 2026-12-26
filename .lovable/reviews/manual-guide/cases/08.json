@@ -1,0 +1,518 @@
+[
+ {
+  "id": "T08-01-A",
+  "title": "Fee schedule applied to renewal and address change",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Fee Management lists 'QA-B1 Licence Renewal Fee' XCD 25.00."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Go to Administration > Configuration > Licensing & Registration > Fee Management (/admin/fees).",
+   "Click 'Add Fee', fill the values, click 'Create Fee'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to /post-license/new.",
+   "Start 'QA-B1 Registered Address Change' on LIC-2026-000175 and reach the 'Payment' card."
+  ],
+  "values": [
+   [
+    "Fee Scope *",
+    "Category"
+   ],
+   [
+    "Sector",
+    "QA-B1 Sector"
+   ],
+   [
+    "Category *",
+    "QA-B1 Category Edited"
+   ],
+   [
+    "Fee Name *",
+    "QA-B1 Address Change Fee 2026-12-29"
+   ],
+   [
+    "Fee Type(s) *",
+    "Application fee (name to confirm)"
+   ],
+   [
+    "Currency",
+    "XCD — East Caribbean Dollar"
+   ],
+   [
+    "Amount (name to confirm)",
+    "15.00"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Fee saved; Payment card 'Total fee' EC$ 15.00 with assessment number."
+  ],
+  "not_ok": [
+   "Wrong amount or currency."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-01-B",
+  "title": "Fee setting refused when blank or negative",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open /admin/fees, click 'Add Fee', leave 'Fee Name *' empty, click 'Create Fee'.",
+   "Type the name and amount -5, click 'Create Fee'.",
+   "Type 15 and click 'Create Fee'."
+  ],
+  "values": [
+   [
+    "Fee Name *",
+    "(empty), then QA-B1 Late Notice Fee 2026-12-29"
+   ],
+   [
+    "Amount (name to confirm)",
+    "-5, then 15"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Blank name refused; negative: 'Amount required and > 0'; valid saves."
+  ],
+  "not_ok": [
+   "Invalid fee saved."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-01-C",
+  "title": "Recorded fee kept after setting change",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "T08-01-A assessment number written down."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Edit the address change fee to 20 and save.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to /post-license/new.",
+   "Reopen the earlier request's Payment card."
+  ],
+  "values": [
+   [
+    "Amount (name to confirm)",
+    "20"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Recorded fee keeps its original amount."
+  ],
+  "not_ok": [
+   "Recorded fee changes."
+  ],
+  "after": [
+   "Set the fee back to 15."
+  ]
+ },
+ {
+  "id": "T08-02-A",
+  "title": "Offline payment verified once; receipt and invoice issued",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "qa-m04-finverify@qa.olras.invalid"
+  ],
+  "before": [
+   "An unpaid QA-B1 fee on a Soufriere request (T08-01-A)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "On the request's 'Payment' card click 'Record offline payment', fill the values below, attach proof, click 'Submit payment'.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-finverify@qa.olras.invalid with the shared testing password you were given separately. Then go to My Work > My Payments (/payments).",
+   "Open the payment and verify it (name to confirm).",
+   "Try verifying again."
+  ],
+  "values": [
+   [
+    "Payment method",
+    "Bank transfer"
+   ],
+   [
+    "Payment date",
+    "2026-12-29"
+   ],
+   [
+    "Bank / institution *",
+    "Bank of Saint Lucia"
+   ],
+   [
+    "Reference / cheque number *",
+    "BSL-20261229-0420"
+   ],
+   [
+    "Proof of payment *",
+    "01-payment-advice-0418.pdf"
+   ]
+  ],
+  "files": [
+   "01-payment-advice-0418.pdf"
+  ],
+  "expect": [
+   "'Offline payment submitted. Finance will verify the payment.'; after verification 'Payment complete', receipt RCT number and invoice; second verify gives the same result."
+  ],
+  "not_ok": [
+   "Double credit or no receipt."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-02-B",
+  "title": "Payment refused without proof or by wrong person",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "licensing_officer@mishainfotech.com"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open 'Record offline payment', leave 'Reference / cheque number *' empty.",
+   "Attach 90-notes.txt as proof.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately. Then go to /payments.",
+   "Look for verify on a QA-B1 payment."
+  ],
+  "values": [],
+  "files": [
+   "90-notes.txt"
+  ],
+  "expect": [
+   "Submit payment disabled; txt refused; officer cannot verify."
+  ],
+  "not_ok": [
+   "Accepted."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T08-02-C",
+  "title": "Payment, receipt and invoice consistent after reload",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "qa-m04-finverify@qa.olras.invalid"
+  ],
+  "before": [
+   "T08-02-A done: payment BSL-20261229-0420 and its RCT number shown on /payments."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open /payments, press F5.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-finverify@qa.olras.invalid with the shared testing password you were given separately. Then go to /payments.",
+   "Open the same payment."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same amount, receipt and Paid status for both."
+  ],
+  "not_ok": [
+   "Differences."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T08-03-A",
+  "title": "Bank statement lines matched and exceptions flagged",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open the reconciliation area in Fee Management (name to confirm).",
+   "Load statement with the values.",
+   "Read the line flags."
+  ],
+  "values": [
+   [
+    "Statement reference (name to confirm)",
+    "QAB1-BANK-2026-12-29-A"
+   ],
+   [
+    "Line reference (name to confirm)",
+    "BSL-20261229-0420"
+   ],
+   [
+    "Amount (name to confirm)",
+    "15.00"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Matching line matched; unknown line 'no matching payment'."
+  ],
+  "not_ok": [
+   "Payment credited twice."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-03-B",
+  "title": "Invalid statement lines refused",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Load a statement with a future date 2027-01-05.",
+   "Load the same statement again."
+  ],
+  "values": [
+   [
+    "Line date (name to confirm)",
+    "2027-01-05"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Future date and repeat refused with a plain message naming the line."
+  ],
+  "not_ok": [
+   "Accepted."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-03-C",
+  "title": "Reconciliation kept after reload",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid",
+   "qa-m08-feereviewer@qa.olras.invalid (name to confirm)"
+  ],
+  "before": [
+   "T08-03-A done: statement QAB1-BANK-2026-12-29-A loaded in Fee Management."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Reopen the statement after F5.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m08-feereviewer@qa.olras.invalid (name to confirm) with the shared testing password you were given separately. Then open the same statement."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same lines and flags."
+  ],
+  "not_ok": [
+   "Differences."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T08-04-A",
+  "title": "Waiver requested by maker and approved by reviewer",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid",
+   "qa-m08-feereviewer@qa.olras.invalid (name to confirm)",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "An unpaid QA-B1 fee assessment."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open the fee assessment and request a waiver (name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m08-feereviewer@qa.olras.invalid (name to confirm) with the shared testing password you were given separately. Then approve the waiver (name to confirm).",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Then go to the request's Payment card."
+  ],
+  "values": [
+   [
+    "Waiver amount (name to confirm)",
+    "5.00"
+   ],
+   [
+    "Reason (name to confirm)",
+    "Partial waiver agreed for late form release on 22 December 2026."
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Payment card shows 'Waived' EC$ 5.00 and reduced 'Amount left to pay'."
+  ],
+  "not_ok": [
+   "Waiver applied without approval."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-04-B",
+  "title": "Waiver refused above balance or by its maker",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Request a waiver above the balance.",
+   "Try approving your own waiver."
+  ],
+  "values": [
+   [
+    "Waiver amount (name to confirm)",
+    "999.00"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Both refused with plain messages."
+  ],
+  "not_ok": [
+   "Accepted."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-04-C",
+  "title": "Waiver and ledger kept after reload",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feereviewer@qa.olras.invalid (name to confirm)"
+  ],
+  "before": [
+   "T08-04-A done: the waived assessment number (FA-...) is shown on the request's Payment card."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feereviewer@qa.olras.invalid (name to confirm) with the shared testing password you were given separately.",
+   "Open the fee assessment.",
+   "Press F5."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Waiver, ledger and balance unchanged."
+  ],
+  "not_ok": [
+   "Changed."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ },
+ {
+  "id": "T08-05-A",
+  "title": "Unpaid fees aged; exchange rate proposed and approved",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid",
+   "qa-m08-feereviewer@qa.olras.invalid (name to confirm)"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Open Fee Management > Unpaid Fees & Collections (name to confirm).",
+   "Open Administration > System & Integrations > Currency & Exchange Rates (/settings/currency) and propose XCD to USD 0.37.",
+   "Sign out.",
+   "Open the app's own sign-in page and sign in as qa-m08-feereviewer@qa.olras.invalid (name to confirm) with the shared testing password you were given separately. Then approve the rate."
+  ],
+  "values": [
+   [
+    "Rate (name to confirm)",
+    "0.37"
+   ],
+   [
+    "Effective from (name to confirm)",
+    "2026-12-29"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Unpaid list shows Soufriere balances; rate approved by a second person."
+  ],
+  "not_ok": [
+   "Proposer can approve."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-05-B",
+  "title": "Future position date and invalid rate refused",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feemaker@qa.olras.invalid"
+  ],
+  "before": [],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feemaker@qa.olras.invalid with the shared testing password you were given separately.",
+   "Set position date 2027-01-05 in Unpaid Fees & Collections.",
+   "Propose rate 0."
+  ],
+  "values": [
+   [
+    "Position date (name to confirm)",
+    "2027-01-05"
+   ],
+   [
+    "Rate (name to confirm)",
+    "0"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Both refused with plain messages."
+  ],
+  "not_ok": [
+   "Accepted."
+  ],
+  "after": []
+ },
+ {
+  "id": "T08-05-C",
+  "title": "Collections and rate history kept",
+  "run": "RUN",
+  "login": [
+   "qa-m08-feereviewer@qa.olras.invalid (name to confirm)"
+  ],
+  "before": [
+   "T08-05-A done: XCD to USD 0.37 approved on /settings/currency."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-m08-feereviewer@qa.olras.invalid (name to confirm) with the shared testing password you were given separately.",
+   "Open Unpaid Fees & Collections, press F5.",
+   "Open /settings/currency."
+  ],
+  "values": [],
+  "files": [],
+  "expect": [
+   "Same totals; rate history proposed then approved."
+  ],
+  "not_ok": [
+   "Changed."
+  ],
+  "after": [],
+  "no_values_reason": "Read-only check"
+ }
+]

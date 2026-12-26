@@ -1,621 +1,1277 @@
 [
  {
-  "id": "T10-01-A",
-  "title": "Threshold and ratio for QA-B1 match a hand calculation",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "prudential_analyst@mishainfotech.com"
+  "files": [],
+  "after": [
+   "Nothing to clean up. Keep the noted ratio and version number for T10-01-C."
   ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Prudential Thresholds (/admin/returns/prudential/thresholds).",
-   "Check the active NPL_RATIO threshold for QA-B1 Sector: warning 5, breach 10.",
-   "Open Prudential Ratios and confirm the NPL ratio for Soufriere's accepted Q4 return: loans 8,550,000, NPL 352,000, ratio 4.1170%."
+  "before": [
+   "Soufriere Credit Services Ltd (QA-B1) has an accepted Q4 2026 return. Facts noted 26 Dec 2026: gross loans 8,550,000, non-performing loans 352,000, ratio 4.1170%. See it under Soufriere > Historical Returns tab.",
+   "An active NPL_RATIO threshold exists: Warn value 5, Breach value 10."
   ],
   "values": [],
-  "files": [],
+  "id": "T10-01-A",
+  "title": "NPL ratio threshold for QA-B1 and Soufriere's ratio match a hand calculation",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Administration > Configuration > Returns & Prudential > Prudential Thresholds (page address /admin/returns/prudential/thresholds).",
+   "3. Type NPL_RATIO in the box 'Search thresholds...'.",
+   "4. Write down Comparator, Warn value, Breach value, sector and Active for the NPL_RATIO row.",
+   "5. Click the 'Version history' icon on that row and write down the current version number and who published it. Close the window.",
+   "6. Open Supervision > Prudential, open the institution list at page address /prudential/entities, click Soufriere Credit Services Ltd.",
+   "7. Click the tab 'Historical Returns'. Find the Q4 2026 return with status accepted. If more than one version exists, use the currently accepted version of the return. Write down its gross loans and non-performing loans.",
+   "8. Hand calculation: NPL ratio (%) = non-performing loans ÷ gross loans × 100, rounded to 4 decimals. Use the currently accepted version of the return (module 09 cases may have replaced 352,000 with 352,500). Example with 352,000: 352,000 ÷ 8,550,000 × 100 = 4.1170%. With 352,500: 352,500 ÷ 8,550,000 × 100 = 4.1228%.",
+   "9. Click the tab 'Ratios & Trends'. Find the NPL ratio for Q4 2026 and compare it with your hand calculation.",
+   "10. Click the tab 'Breaches'. Check whether an NPL ratio breach or warning is listed for Q4 2026."
+  ],
+  "no_values_reason": "Read-only check of existing figures and a hand calculation.",
   "expect": [
-   "Shown ratio 4.1170% = 352,000 / 8,550,000; status below warning."
+   "Prudential Thresholds shows NPL_RATIO with Warn value 5 and Breach value 10, switched to Active, with a version number and the name of who published it.",
+   "Ratios & Trends shows the NPL ratio for Q4 2026 equal to your hand calculation to 2 decimals (4.12% for both 352,000 and 352,500).",
+   "Because the ratio is below 5, the Breaches tab shows no NPL ratio warning or breach for Q4 2026."
   ],
   "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
+   "The ratio shown differs from the hand calculation by more than 0.01 percentage points, or it was worked out from a replaced (not current) version of the return.",
+   "An NPL ratio warning or breach is listed for Q4 2026 although the ratio is below 5.",
+   "NPL_RATIO is missing, inactive, or its values are not 5 and 10."
   ]
  },
  {
+  "files": [],
+  "after": [
+   "Keep QAB1_LARGE_EXP_01 for T10-01-C. After testing, a supervisor archives it with the 'Archive' icon."
+  ],
+  "before": [
+   "Active NPL_RATIO threshold (Warn value 5, Breach value 10) is listed on Prudential Thresholds (checked in T10-01-A).",
+   "Pick a running number for today, for example 01. If a threshold 'QAB1_LARGE_EXP_01' already exists, use 02."
+  ],
+  "values": [
+   [
+    "Return Configuration",
+    "All returns (reported measurement)"
+   ],
+   [
+    "Applies to sector",
+    "the sector whose name starts with QA-B1"
+   ],
+   [
+    "Metric key *",
+    "QAB1_LARGE_EXP_01"
+   ],
+   [
+    "Label *",
+    "Large exposure to capital 01"
+   ],
+   [
+    "Comparator",
+    "Must be ≤ value"
+   ],
+   [
+    "Warn value",
+    "20"
+   ],
+   [
+    "Breach value *",
+    "25"
+   ],
+   [
+    "Effective from",
+    "2026-12-28"
+   ],
+   [
+    "Unit",
+    "%"
+   ],
+   [
+    "Active",
+    "on"
+   ]
+  ],
   "id": "T10-01-B",
-  "title": "Threshold and ratio for QA-B1 match a hand calculation – refusals",
+  "title": "Wrong, incomplete and duplicate thresholds are refused; a correct QA-B1 threshold saves",
   "run": "RUN",
   "login": [
    "prudential_supervisor@mishainfotech.com",
-   "prudential_analyst@mishainfotech.com",
    "read_only@mishainfotech.com"
   ],
-  "before": [
-   "T10-01-A done."
-  ],
   "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Prudential Thresholds (/admin/returns/prudential/thresholds).",
-   "Click Add Threshold with Metric key NPL_RATIO, Breach value 3 and Warn value 8 (warning above breach for 'Must be ≤').",
-   "Save with Metric key empty.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Prudential Thresholds (/admin/returns/prudential/thresholds) and the record from -A."
+   "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Administration > Configuration > Returns & Prudential > Prudential Thresholds (page address /admin/returns/prudential/thresholds).",
+   "3. Click 'Add Threshold'.",
+   "4. Leave 'Metric key *' and 'Label *' empty, type 10 in 'Breach value *', and click 'Save'.",
+   "5. Read the message, click OK. Type QAB1_LARGE_EXP_01 in 'Metric key *' and 'Large exposure to capital 01' in 'Label *'. Clear 'Breach value *' so it is empty. Click 'Save'.",
+   "6. Read the message, click OK. In 'Comparator' choose 'Must be ≤ value'. Type 30 in 'Warn value' and 25 in 'Breach value *' (warning above breach). Click 'Save'.",
+   "7. Read the message, click OK. Click 'Cancel'.",
+   "8. Click 'Add Threshold' again. Type NPL_RATIO in 'Metric key *' and 'Non-performing loans ratio' in 'Label *'. Choose the same 'Return Configuration' and 'Applies to sector' as the existing NPL_RATIO row. Comparator 'Must be ≤ value', Warn value 5, Breach value 10, Active switched on. Click 'Save'.",
+   "9. Read the message, click OK, click 'Cancel'.",
+   "10. Retry with valid input: click 'Add Threshold' and enter the values listed in 'values'. Click 'Save'.",
+   "11. Sign out.",
+   "12. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "13. Open Administration > Configuration > Returns & Prudential > Prudential Thresholds (page address /admin/returns/prudential/thresholds) by typing the page address."
   ],
-  "values": [],
-  "files": [],
   "expect": [
-   "Both refused; nothing saved.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "Step 4: message 'Metric key and label are required'. Step 5: message 'A breach value is required'.",
+   "Step 6: message 'For an \"at most\" rule the warning value cannot be above the breach value'. The form stays open.",
+   "Step 8: message 'An active threshold already exists for this measurement, sector and return configuration'.",
+   "Step 10: the window closes and the list shows QAB1_LARGE_EXP_01, Large exposure to capital 01, Warn 20, Breach 25, QA-B1 sector, Active.",
+   "Steps 12-13: Read Only sees Access Denied or the list without 'Add Threshold', 'Edit', 'Publish new version', 'Archive' and 'Delete' working; nothing changes."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
+   "Any of steps 4-9 saves a row (a second NPL_RATIO row or a row with warning 30 above breach 25 appears).",
+   "A refusal shows a technical text instead of the quoted message.",
+   "Read Only can add, change, publish, archive or delete a threshold."
+  ]
  },
  {
+  "files": [],
+  "after": [
+   "After testing, a supervisor archives QAB1_LARGE_EXP_01 ('Archive' icon, confirm 'Archive', message 'Threshold archived')."
+  ],
+  "before": [
+   "Threshold QAB1_LARGE_EXP_01 (or the running number used) saved in T10-01-B; it is listed on Prudential Thresholds.",
+   "Soufriere's NPL ratio for Q4 2026 noted in T10-01-A (Ratios & Trends tab)."
+  ],
+  "values": [],
   "id": "T10-01-C",
-  "title": "Threshold and ratio for QA-B1 match a hand calculation – kept after reload and for next role",
+  "title": "QA-B1 threshold and NPL ratio are kept after reload and for the next role",
   "run": "RUN",
   "login": [
    "prudential_supervisor@mishainfotech.com",
    "prudential_analyst@mishainfotech.com"
   ],
-  "before": [
-   "T10-01-A done."
-  ],
   "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T10-01-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Administration > Configuration > Returns & Prudential > Prudential Thresholds (page address /admin/returns/prudential/thresholds).",
+   "3. Type QAB1_LARGE_EXP in 'Search thresholds...'. Write down Warn value, Breach value, sector and Active.",
+   "4. Press F5 to reload the page and search again.",
+   "5. Click the 'Publish new version' icon on the QAB1_LARGE_EXP_01 row.",
+   "6. Click the 'Version history' icon on the same row. Write down the versions, dates and 'by' names. Close the window.",
+   "7. Sign out.",
+   "8. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "9. Open Administration > Configuration > Returns & Prudential > Prudential Thresholds (page address /admin/returns/prudential/thresholds) and search QAB1_LARGE_EXP.",
+   "10. Click the 'Version history' icon on the row.",
+   "11. Open Supervision > Prudential, open the institution list at page address /prudential/entities, click Soufriere Credit Services Ltd. Click the tab 'Ratios & Trends' and find the Q4 2026 NPL ratio.",
+   "12. Click the tab 'Audit History'."
   ],
-  "values": [],
-  "files": [],
+  "no_values_reason": "Only reloads, a publish click and reading.",
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "After reload the row still shows Warn 20, Breach 25, QA-B1 sector, Active.",
+   "Step 5: message 'New threshold version published'. Version history shows a new current version, 'Effective 2026-12-28 → current' (date format may differ) and 'by' the supervisor's name.",
+   "The analyst sees exactly the same row and version history.",
+   "The NPL ratio on Ratios & Trends is the same as noted in T10-01-A and still equals the hand calculation from the currently accepted version of the return: non-performing loans ÷ gross loans × 100."
   ],
   "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
+   "The threshold disappears or changes after reload or for the analyst.",
+   "Version history is missing or shows no name or date.",
+   "The NPL ratio changed without a new accepted return."
+  ]
  },
  {
-  "id": "T10-02-A",
-  "title": "Risk assessment from accepted return, three-person approval",
-  "run": "RUN",
-  "login": [
-   "prudential_analyst@mishainfotech.com",
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
+  "files": [],
+  "after": [
+   "Keep the assessment number for T10-02-B and T10-02-C."
   ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Assessments (/prudential/assessments).",
-   "Click New assessment, fill values, click Create.",
-   "Rate the components, add rationale, submit for review.",
-   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. review. Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. approve."
+  "before": [
+   "Soufriere Credit Services Ltd (QA-B1) has an accepted Q4 2026 return, shown under /prudential/entities > Soufriere > Historical Returns.",
+   "Rating components (CAMELS style) are set up for Soufriere's sector; they show on the assessment's 'Risk assessment' tab."
   ],
   "values": [
    [
-    "Entity",
+    "New assessment > Entity",
     "Soufriere Credit Services Ltd"
    ],
    [
-    "Period start",
+    "New assessment > Period start",
     "2026-10-01"
    ],
    [
-    "Period end",
+    "New assessment > Period end",
     "2026-12-31"
    ],
    [
-    "Accepted return relied on (optional)",
-    "the accepted Q4 return"
+    "New assessment > Accepted return relied on (optional)",
+    "Soufriere's accepted Q4 2026 return (currently accepted version)"
+   ],
+   [
+    "Risk assessment > every component > Rating",
+    "2 - Satisfactory, except Asset quality: 3 - Fair"
+   ],
+   [
+    "Risk assessment > every component > Narrative",
+    "NPL ratio 4.12% from the accepted Q4 2026 return, below the 5% warning level."
+   ],
+   [
+    "Risk assessment > Overall rating",
+    "2 - Satisfactory"
+   ],
+   [
+    "Risk assessment > Rationale",
+    "Capital and liquidity adequate; asset quality under watch, NPL ratio 4.12%."
+   ],
+   [
+    "Risk assessment > Conclusion",
+    "Soufriere Credit Services remains sound for Q4 2026."
+   ],
+   [
+    "Risk assessment > Recommended supervisory response",
+    "Quarterly off-site monitoring of non-performing loans."
+   ],
+   [
+    "Decision rationale *",
+    "Evidence checked against the accepted Q4 2026 return; rating agreed."
    ]
   ],
-  "files": [],
-  "expect": [
-   "Assessment approved; risk of record version shown with the return as evidence."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T10-02-B",
-  "title": "Risk assessment from accepted return, three-person approval – refusals",
+  "id": "T10-02-A",
+  "title": "Risk assessment from an accepted return is approved by a second officer and published as risk of record",
   "run": "RUN",
   "login": [
    "prudential_analyst@mishainfotech.com",
    "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T10-02-A done."
+   "inspection_supervisor@mishainfotech.com"
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Assessments (/prudential/assessments).",
-   "Submit for review with no rating.",
-   "As analyst try to approve.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Assessments (/prudential/assessments) and the record from -A."
+   "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Assessments (page address /prudential/assessments).",
+   "3. Click 'New assessment'.",
+   "4. Fill the 'New assessment' fields from 'values' (Entity, Period start, Period end, Accepted return relied on). Click 'Create'.",
+   "5. The assessment workspace opens. Write down the address shown in the browser bar (it ends with the assessment number).",
+   "6. Click the tab 'Evidence'. Check the card 'Canonical filing evidence' names the Q4 2026 return and its version.",
+   "7. Click the tab 'Risk assessment'. For every component choose the 'Rating' and type the 'Narrative' from 'values'.",
+   "8. Fill 'Overall rating', 'Rationale', 'Conclusion' and 'Recommended supervisory response' from 'values'. Click 'Save assessment'.",
+   "9. Hand calculation: Weighted component score = (sum of each component's rating number × its weight) ÷ (sum of the weights), to 2 decimals. Ratings: 1 - Strong = 1 … 5 - Unsatisfactory = 5. Use the currently accepted version of the return as the evidence. Read each component's weight in the components card, work out the score and compare it with 'Weighted component score:'.",
+   "10. Click the tab 'Current step'. Click 'Submit for review'.",
+   "11. Sign out.",
+   "12. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "13. Open Supervision > Prudential > Assessments (page address /prudential/assessments) and open the assessment written down in step 5.",
+   "14. On 'Current step' type the 'Decision rationale *' from 'values'. Click 'Approve the assessment'.",
+   "15. Sign out.",
+   "16. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "17. Open Supervision > Prudential > Assessments (page address /prudential/assessments) and open the same assessment.",
+   "18. On 'Current step' click 'Publish risk-of-record'. If a 'Decision rationale *' box shows, type the value from 'values' first."
   ],
-  "values": [],
-  "files": [],
   "expect": [
-   "Both refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "After step 8 the components card shows 'Weighted component score:' equal to the hand calculation and 'N of N components rated'.",
+   "After step 10 the stage shows Submitted for review; Progress lists the submission with date and time.",
+   "After step 14 the stage shows Approved (not yet published).",
+   "After step 18 the Current step card shows 'Published as risk of record v1 (current rating of the institution)' (v2 or higher if an earlier one exists).",
+   "Progress lists three different people: the analyst (submitted), the prudential supervisor (approved) and the inspection supervisor (published)."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
+   "The score differs from the hand calculation, or the evidence card shows a replaced return version.",
+   "Any step is done by the same person who did the previous one without a refusal.",
+   "No 'Published as risk of record' line appears after publishing."
+  ]
  },
  {
+  "files": [],
+  "after": [
+   "Leave the submitted assessment; a supervisor may click 'Close without approval' with a Decision rationale after testing."
+  ],
+  "before": [
+   "Soufriere Credit Services Ltd (QA-B1) has an accepted Q4 2026 return (Historical Returns tab on /prudential/entities > Soufriere)."
+  ],
+  "values": [
+   [
+    "Risk assessment > every component > Rating",
+    "2 - Satisfactory, except Asset quality: 3 - Fair"
+   ],
+   [
+    "Risk assessment > every component > Narrative",
+    "NPL ratio 4.12% from the accepted Q4 2026 return, below the 5% warning level."
+   ],
+   [
+    "Risk assessment > Overall rating",
+    "2 - Satisfactory"
+   ],
+   [
+    "Risk assessment > Rationale",
+    "Capital and liquidity adequate; asset quality under watch, NPL ratio 4.12%."
+   ],
+   [
+    "Risk assessment > Conclusion",
+    "Soufriere Credit Services remains sound for Q4 2026."
+   ],
+   [
+    "Risk assessment > Recommended supervisory response",
+    "Quarterly off-site monitoring of non-performing loans."
+   ]
+  ],
+  "id": "T10-02-B",
+  "title": "Assessment refusals: incomplete submission, maker approving, read-only user",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Assessments (page address /prudential/assessments).",
+   "3. Click 'New assessment'.",
+   "4. Choose Entity 'Soufriere Credit Services Ltd', Period start 2026-12-31, Period end 2026-10-01 (end before start).",
+   "5. Check the 'Create' button and the message under 'Period end'.",
+   "6. Change Period start to 2026-10-01 and Period end to 2026-12-31. Leave 'Accepted return relied on (optional)' at 'No return selected'. Click 'Create'.",
+   "7. On 'Current step' read the box 'Before you can …' and whether 'Submit for review' can be clicked.",
+   "8. Click the tab 'Evidence'. Tick 'No filing relied on' and type 'Short' in 'Reason *'. Save that card.",
+   "9. Read the message. Clear the tick 'No filing relied on'.",
+   "10. Retry with valid input: click the tab 'Risk assessment' and fill every component and the overall fields from 'values'. Click 'Save assessment'. Then on 'Current step' click 'Submit for review'.",
+   "11. While still signed in as the analyst, look at 'Approve the assessment' on 'Current step'.",
+   "12. Sign out.",
+   "13. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "14. Open Supervision > Prudential > Assessments (page address /prudential/assessments) by typing the page address and open the same assessment."
+  ],
+  "expect": [
+   "Step 5: 'Create' cannot be clicked while Period end is before Period start, and a problem text shows under 'Period end'.",
+   "Step 7: the box lists 'Assessment work is not complete'; 'Submit for review' is greyed out.",
+   "Step 9: message 'Give the reason no filing was relied on (at least 10 characters).' Nothing saved.",
+   "Step 11: the analyst cannot approve: the button is missing or greyed out with 'You prepared this assessment, so another officer must approve it.'",
+   "Step 14: Read Only sees Access Denied, or the assessment as read-only with no stage buttons."
+  ],
+  "not_ok": [
+   "An incomplete assessment is submitted, a 5-character reason is accepted, the analyst approves their own work, or Read Only changes anything.",
+   "A refusal shows a technical code (for example 'not_authorized:') with no plain sentence."
+  ]
+ },
+ {
+  "files": [],
+  "after": [
+   "Nothing to clean up."
+  ],
+  "before": [
+   "Assessment for Soufriere Credit Services Ltd approved and published in T10-02-A; its number is in the browser address written down in T10-02-A step 5, and it is listed on /prudential/assessments."
+  ],
+  "values": [],
   "id": "T10-02-C",
-  "title": "Risk assessment from accepted return, three-person approval – kept after reload and for next role",
+  "title": "Approved assessment and risk of record are kept after reload and for the next role",
   "run": "RUN",
   "login": [
    "prudential_analyst@mishainfotech.com",
    "inspection_supervisor@mishainfotech.com"
   ],
-  "before": [
-   "T10-02-A done."
-  ],
   "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T10-02-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Assessments (page address /prudential/assessments).",
+   "3. Open the Soufriere Q4 2026 assessment from T10-02-A.",
+   "4. Write down the stage, 'Published as risk of record v…', the 'Weighted component score:' on 'Risk assessment' and the filing on 'Evidence'.",
+   "5. Press F5 to reload. Compare.",
+   "6. Sign out.",
+   "7. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "8. Open Supervision > Prudential, institution list /prudential/entities, click Soufriere Credit Services Ltd.",
+   "9. Click the tab 'Assessments' and open the same assessment.",
+   "10. Back on Soufriere's page, check the card 'Latest rating' and the tab 'Audit History'."
   ],
-  "values": [],
-  "files": [],
+  "no_values_reason": "Read-only check after reload and as another role.",
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "After reload and for the inspection supervisor: same stage (Approved), same risk of record version, same score and the same return version on 'Evidence'.",
+   "Soufriere's 'Latest rating' shows 2 - Satisfactory from this assessment; Audit History lists the submit, approve and publish entries with names and times."
   ],
   "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T10-03-A",
-  "title": "Breach detection and escalation",
-  "run": "RUN",
-  "login": [
-   "prudential_analyst@mishainfotech.com",
-   "prudential_supervisor@mishainfotech.com"
-  ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Early Warnings (/prudential/escalations).",
-   "Click New escalation, fill values, click Create.",
-   "As supervisor acknowledge with a note of at least 10 characters."
-  ],
-  "values": [
-   [
-    "Entity",
-    "Soufriere Credit Services Ltd"
-   ],
-   [
-    "Type",
-    "senior supervisor review"
-   ],
-   [
-    "Priority",
-    "medium"
-   ],
-   [
-    "Reason / evidence *",
-    "NPL ratio 4.1170% close to the 5% warning level; monitor Q1 2027."
-   ]
-  ],
-  "files": [],
-  "expect": [
-   "Escalation listed and acknowledged with note and account."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
+   "Any figure, version or stage differs after reload or for the other role.",
+   "'Latest rating' does not show the published rating, or Audit History has no entries."
   ]
  },
  {
-  "id": "T10-03-B",
-  "title": "Breach detection and escalation – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_analyst@mishainfotech.com",
-   "prudential_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
+  "files": [],
+  "after": [
+   "Keep the threshold and escalation for T10-03-B and T10-03-C. After testing a supervisor archives 'NPL ratio QA-B1 tightened 01' on Prudential Thresholds."
   ],
   "before": [
-   "T10-03-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Early Warnings (/prudential/escalations).",
-   "Acknowledge with note 'ok'.",
-   "Escalate the same item twice.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Early Warnings (/prudential/escalations) and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T10-03-C",
-  "title": "Breach detection and escalation – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_analyst@mishainfotech.com",
-   "prudential_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T10-03-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T10-03-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T10-04-A",
-  "title": "Financial group consolidation",
-  "run": "RUN",
-  "login": [
-   "prudential_analyst@mishainfotech.com",
-   "prudential_supervisor@mishainfotech.com"
-  ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Financial Groups (/prudential/groups).",
-   "Click New group, step 1 values, Next through steps 2-4 adding Soufriere and QA-E3 Registration Applicant Limited as members, method and run."
+   "Soufriere Credit Services Ltd (QA-B1) has an accepted Q4 2026 return (Historical Returns tab on /prudential/entities > Soufriere); NPL ratio about 4.12% (T10-01-A).",
+   "Pick a running number for today, for example 01."
   ],
   "values": [
    [
-    "Group code",
+    "Threshold form > Return Configuration",
+    "the configuration of Soufriere's Q4 2026 return (shown on its Historical Returns row)"
+   ],
+   [
+    "Threshold form > Applies to sector",
+    "the sector whose name starts with QA-B1"
+   ],
+   [
+    "Threshold form > Metric key *",
+    "NPL_RATIO"
+   ],
+   [
+    "Threshold form > Label *",
+    "NPL ratio QA-B1 tightened 01"
+   ],
+   [
+    "Threshold form > Comparator",
+    "Must be ≤ value"
+   ],
+   [
+    "Threshold form > Warn value",
+    "3"
+   ],
+   [
+    "Threshold form > Breach value *",
+    "4"
+   ],
+   [
+    "Threshold form > Effective from",
+    "2026-10-01"
+   ],
+   [
+    "Threshold form > Unit",
+    "%"
+   ],
+   [
+    "Threshold form > Active",
+    "on"
+   ],
+   [
+    "Monitoring sweep > Reason for the manual run *",
+    "Certification check of QA-B1 NPL threshold, run 01"
+   ],
+   [
+    "New prudential escalation > Priority",
+    "high"
+   ],
+   [
+    "New prudential escalation > Reason / evidence *",
+    "Breach on NPL ratio 4.12% against QA-B1 limit 4% from the accepted Q4 2026 return."
+   ]
+  ],
+  "id": "T10-03-A",
+  "title": "A QA-B1 threshold set below Soufriere's NPL ratio raises a breach that matches the hand calculation and is escalated",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "prudential_analyst@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Administration > Configuration > Returns & Prudential > Prudential Thresholds (page address /admin/returns/prudential/thresholds).",
+   "3. Click 'Add Threshold'.",
+   "4. Fill the 'Threshold' form from 'values' (labels starting 'Threshold form >'). Click 'Save'.",
+   "5. Open the prudential engine operations page by typing the page address /admin/prudential/operations.",
+   "6. In the card 'Monitoring sweep' type the 'Monitoring sweep > Reason for the manual run *' from 'values'. Click 'Run monitoring sweep'.",
+   "7. Wait for the message and look at 'Recent engine runs'.",
+   "8. Sign out.",
+   "9. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "10. Open Supervision > Prudential, open the institution list at page address /prudential/entities, click Soufriere Credit Services Ltd.",
+   "11. Click the tab 'Breaches'. Choose Year 2026 and Quarter 'All quarters'.",
+   "12. Hand calculation: NPL ratio (%) = non-performing loans ÷ gross loans × 100. Use the currently accepted version of the return. 352,000 ÷ 8,550,000 × 100 = 4.1170% (or 352,500 ÷ 8,550,000 × 100 = 4.1228%). Rule 'Must be ≤ value': ratio above Breach value 4 = Breach; above Warn value 3 but not above 4 = Warning. 4.12 > 4, so expect one Breach.",
+   "13. On the NPL ratio Breach row click 'Escalate'.",
+   "14. In the window 'New prudential escalation' check Entity is Soufriere Credit Services Ltd, choose the Priority and type the 'Reason / evidence *' from 'values'. Click 'Create'.",
+   "15. Click the tab 'Escalations'."
+  ],
+  "expect": [
+   "Step 4: the threshold row appears, Active, Warn 3, Breach 4, QA-B1 sector. If the duplicate message 'An active threshold already exists for this measurement, sector and return configuration' shows, stop and report it (the Q4 configuration already has a QA-B1 NPL threshold).",
+   "Step 7: message 'Monitoring sweep completed.' and a new row in 'Recent engine runs' with today's date.",
+   "Step 11: one row: Metric NPL ratio, Severity Breach, Value equal to the hand calculation (4.12%), Threshold 4, Detected 2026-12-28 (local date format).",
+   "Step 15: a new escalation of type immediate risk, priority high, for Soufriere, listed as open."
+  ],
+  "not_ok": [
+   "No breach appears, it shows Warning instead of Breach, or the value differs from non-performing loans ÷ gross loans × 100 of the currently accepted return.",
+   "Breaches appear for other institutions or sectors because of this QA-B1 threshold.",
+   "The escalation is not saved or not linked to Soufriere."
+  ]
+ },
+ {
+  "files": [],
+  "after": [
+   "Nothing to clean up beyond T10-03-A's note."
+  ],
+  "before": [
+   "T10-03-A has raised one NPL ratio Breach for Soufriere Credit Services Ltd, shown on /prudential/entities > Soufriere > Breaches tab, and one escalation on the Escalations tab."
+  ],
+  "values": [
+   [
+    "Monitoring sweep > Reason for the manual run *",
+    "Repeat certification run to check for duplicate breaches 02"
+   ]
+  ],
+  "id": "T10-03-B",
+  "title": "Breach monitoring refusals: short run reason, repeat run, unauthorised user",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "prudential_analyst@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open the prudential engine operations page by typing the page address /admin/prudential/operations.",
+   "3. In 'Monitoring sweep' type 'Rerun' (5 characters) in 'Reason for the manual run *'. Click 'Run monitoring sweep'.",
+   "4. Read the message.",
+   "5. Retry with valid input: type the reason from 'values'. Click 'Run monitoring sweep'.",
+   "6. Sign out.",
+   "7. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "8. Open Supervision > Prudential, open the institution list at page address /prudential/entities, click Soufriere Credit Services Ltd. Click 'Breaches' and count the NPL ratio rows for Q4 2026.",
+   "9. On that row click 'Escalate'. Type 'Late' (4 characters) in 'Reason / evidence *'. Look at the 'Create' button.",
+   "10. Click 'Cancel'.",
+   "11. Sign out.",
+   "12. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "13. Open the prudential engine operations page by typing the page address /admin/prudential/operations.",
+   "14. Open Supervision > Prudential, open the institution list at page address /prudential/entities, click Soufriere Credit Services Ltd by typing /prudential/entities and look at the 'Breaches' tab."
+  ],
+  "expect": [
+   "Step 4: message 'Record a reason of at least 10 characters before running the engine.' No new row in 'Recent engine runs'.",
+   "Step 5: 'Monitoring sweep completed.'; step 8 still shows exactly one NPL ratio Breach for Q4 2026 (no duplicate).",
+   "Step 9: 'Create' stays greyed out while the reason is under 5 characters.",
+   "Steps 13-14: Read Only sees Access Denied, or pages with no working 'Run monitoring sweep', 'Create action' or 'Escalate'."
+  ],
+  "not_ok": [
+   "A run starts with a 5-character reason, a second identical breach row appears, an escalation saves with 4 characters, or Read Only runs or escalates anything."
+  ]
+ },
+ {
+  "files": [],
+  "after": [
+   "After testing, a supervisor archives the QA-B1 threshold 'NPL ratio QA-B1 tightened 01'."
+  ],
+  "before": [
+   "NPL ratio Breach and its escalation for Soufriere Credit Services Ltd created in T10-03-A (Breaches and Escalations tabs on /prudential/entities > Soufriere)."
+  ],
+  "values": [],
+  "id": "T10-03-C",
+  "title": "Breach and escalation are kept after reload and visible to the next role",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "inspection_supervisor@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential, open the institution list at page address /prudential/entities, click Soufriere Credit Services Ltd.",
+   "3. Click 'Breaches'; write down Value, Threshold and Detected of the NPL ratio row.",
+   "4. Press F5 to reload and compare.",
+   "5. Click 'Escalations'; write down type, priority and status.",
+   "6. Sign out.",
+   "7. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "8. Open Supervision > Prudential > Escalations (page address /prudential/escalations).",
+   "9. Find the Soufriere escalation.",
+   "10. Open Supervision > Prudential, open the institution list at page address /prudential/entities, click Soufriere Credit Services Ltd and check the tabs 'Breaches', 'Escalations' and 'Audit History'."
+  ],
+  "no_values_reason": "Read-only check after reload and as another role.",
+  "expect": [
+   "Same breach (NPL ratio, Breach, value 4.12%, threshold 4) and same escalation (immediate risk, high, open) after reload and for the inspection supervisor.",
+   "Escalations list at /prudential/escalations shows the Soufriere escalation; Audit History shows who created it and when.",
+   "The breach value still equals non-performing loans ÷ gross loans × 100 from the currently accepted version of the return."
+  ],
+  "not_ok": [
+   "Breach or escalation missing or different after reload or for the other role; no audit entry."
+  ]
+ },
+ {
+  "files": [],
+  "after": [
+   "Keep the group for T10-04-B and T10-04-C. After testing, set its status to inactive with 'Edit group details' (name to confirm)."
+  ],
+  "before": [
+   "Soufriere Credit Services Ltd and QA-E3 Registration Applicant Limited (both QA-B1) are listed on /prudential/entities. If QA-E3 is not offered in 'Entity', stop and report it.",
+   "Soufriere's accepted Q4 2026 return (Historical Returns tab). Note QA-E3's accepted Q4 return figures too, or 0 if it has none.",
+   "No group 'QAB1-GRP-01' exists yet; otherwise use running number 02 in code and name."
+  ],
+  "values": [
+   [
+    "Create financial group > Group code",
     "QAB1-GRP-01"
    ],
    [
-    "Group name",
-    "QA-B1 Soufriere Group 01"
+    "Create financial group > Group name",
+    "Soufriere Financial Group 01"
    ],
    [
-    "Status",
+    "Create financial group > Ultimate holding entity",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Create financial group > Sector",
+    "the sector whose name starts with QA-B1"
+   ],
+   [
+    "Create financial group > Supervisory lead",
+    "the prudential supervisor's name"
+   ],
+   [
+    "Create financial group > Status",
     "Active"
+   ],
+   [
+    "Create financial group > Notes",
+    "QA-B1 certification group, Castries and Soufriere."
+   ],
+   [
+    "Member 1 > Entity",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Member 1 > Parent within group",
+    "No parent (top of group)"
+   ],
+   [
+    "Member 1 > Role in group",
+    "Ultimate holding company"
+   ],
+   [
+    "Member 1 > Consolidation treatment",
+    "Full consolidation"
+   ],
+   [
+    "Member 1 > Group ownership %",
+    "100"
+   ],
+   [
+    "Member 1 > Effective date",
+    "2026-10-01"
+   ],
+   [
+    "Member 2 > Entity",
+    "QA-E3 Registration Applicant Limited"
+   ],
+   [
+    "Member 2 > Parent within group",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Member 2 > Role in group",
+    "Subsidiary"
+   ],
+   [
+    "Member 2 > Consolidation treatment",
+    "Proportional"
+   ],
+   [
+    "Member 2 > Group ownership %",
+    "60"
+   ],
+   [
+    "Member 2 > Effective date",
+    "2026-10-01"
+   ],
+   [
+    "Member 2 > Reason for the difference (only if asked)",
+    "Regulatory treatment prescribed by the authority"
+   ],
+   [
+    "Record intra-group exposure > From (obligor)",
+    "QA-E3 Registration Applicant Limited"
+   ],
+   [
+    "Record intra-group exposure > To (counterparty)",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Record intra-group exposure > Type",
+    "loan"
+   ],
+   [
+    "Record intra-group exposure > Amount",
+    "500000"
+   ],
+   [
+    "Record intra-group exposure > Period",
+    "2026-Q4 (the period shown in 'Period')"
+   ],
+   [
+    "Record intra-group exposure > Currency",
+    "XCD"
+   ],
+   [
+    "Record intra-group exposure > Notes",
+    "Working capital loan from Soufriere to its subsidiary."
    ]
   ],
-  "files": [],
-  "expect": [
-   "Group saved with consolidated figures equal to a hand calculation."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T10-04-B",
-  "title": "Financial group consolidation – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_analyst@mishainfotech.com",
-   "prudential_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T10-04-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Financial Groups (/prudential/groups).",
-   "Leave Group code empty (message 'Enter a group code.').",
-   "Add the same member twice.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Financial Groups (/prudential/groups) and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T10-04-C",
-  "title": "Financial group consolidation – kept after reload and for next role",
+  "id": "T10-04-A",
+  "title": "QA-B1 financial group with a 60% proportional member and an eliminated intra-group loan reconciles to a hand calculation",
   "run": "RUN",
   "login": [
    "prudential_analyst@mishainfotech.com",
    "prudential_supervisor@mishainfotech.com"
   ],
-  "before": [
-   "T10-04-A done."
-  ],
   "steps": [
-   "Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T10-04-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Financial Groups (page address /prudential/groups).",
+   "3. Click 'New group'.",
+   "4. Step 1 of 4 'Group': fill Group code, Group name, Ultimate holding entity, Sector, Supervisory lead, Status and Notes from 'values'. Click 'Next'.",
+   "5. Step 2 of 4 'Group structure': click 'Add member', fill 'Member 1' values, click 'Stage member'.",
+   "6. Click 'Add member', fill 'Member 2' values, click 'Stage member'. Click 'Next'.",
+   "7. Step 3 of 4 'Consolidation methodology': keep the defaults and write them down. Click 'Next'.",
+   "8. Step 4 of 4 'Review & create': check both members and 'Methodology v1'. Click 'Create group'.",
+   "9. On the group page click the tab 'Intra-group exposures', then 'Record intra-group exposure' (button in 'Exposure matrix').",
+   "10. Fill the 'Record intra-group exposure' values. Click 'Save'.",
+   "11. Click 'Refresh'. Click the tab 'Consolidated position' and write down consolidated gross loans, non-performing loans and the eliminated amount.",
+   "12. Hand calculation (use the currently accepted version of each member's return): consolidated gross loans = Soufriere gross loans + 60% × QA-E3 gross loans − eliminated intra-group loan. Proportional member: eliminated = 500,000 × 60% = 300,000. Example if QA-E3 has no accepted return (0): 8,550,000 + 0 − 300,000 = 8,250,000. Consolidated NPL ratio = consolidated non-performing loans ÷ consolidated gross loans × 100.",
+   "13. Sign out.",
+   "14. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "15. Open Supervision > Prudential > Financial Groups (page address /prudential/groups), open Soufriere Financial Group 01 and check the tabs 'Group structure' and 'Consolidated position'."
   ],
-  "values": [],
-  "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Group 'Soufriere Financial Group 01' appears in 'Group register' with code QAB1-GRP-01.",
+   "'Group structure' shows Soufriere at the top (Full consolidation, 100%) and QA-E3 as Subsidiary, Proportional, 60%.",
+   "'Intra-group exposure' card shows 500,000 and the loan is eliminated in 'Consolidated position'.",
+   "Consolidated gross loans and NPL ratio equal the hand calculation. The supervisor sees the same figures."
   ],
   "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T10-05-A",
-  "title": "Stress scenario approved by second supervisor",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Stress scenarios (/prudential/stress-scenarios).",
-   "Click New scenario, fill values, Add shock -20% on loans, Save draft.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. approve, then run on Soufriere's Q4 return."
-  ],
-  "values": [
-   [
-    "Name *",
-    "QA-B1 Loan Loss Shock 01"
-   ],
-   [
-    "Regulator *",
-    "QA-B1 Regulator"
-   ],
-   [
-    "Sector",
-    "QA-B1 Sector"
-   ]
-  ],
-  "files": [],
-  "expect": [
-   "Before/after ratios shown and equal to hand calculation."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
+   "QA-E3 counted at 100% instead of 60%, the intra-group loan not eliminated (or eliminated twice), or figures from a replaced return version.",
+   "Any member outside QA-B1 is offered or added."
   ]
  },
  {
-  "id": "T10-05-B",
-  "title": "Stress scenario approved by second supervisor – refusals",
+  "files": [],
+  "after": [
+   "After testing, delete the 25,000 exposure with its delete icon on 'Recorded exposures'."
+  ],
+  "before": [
+   "Group QAB1-GRP-01 created in T10-04-A, listed on /prudential/groups."
+  ],
+  "values": [
+   [
+    "Record intra-group exposure > From (obligor)",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Record intra-group exposure > To (counterparty)",
+    "QA-E3 Registration Applicant Limited"
+   ],
+   [
+    "Record intra-group exposure > Type",
+    "loan"
+   ],
+   [
+    "Record intra-group exposure > Amount",
+    "25000"
+   ],
+   [
+    "Record intra-group exposure > Period",
+    "2026-Q4 (the period shown in 'Period')"
+   ],
+   [
+    "Record intra-group exposure > Currency",
+    "XCD"
+   ],
+   [
+    "Record intra-group exposure > Notes",
+    "Short-term overdraft between members."
+   ]
+  ],
+  "id": "T10-04-B",
+  "title": "Group set-up refusals: missing code or name, wrong member dates, excluded member without reason, read-only user",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Financial Groups (page address /prudential/groups).",
+   "3. Click 'New group'.",
+   "4. Leave 'Group code' and 'Group name' empty. Look at the message and the 'Next' button.",
+   "5. Type QAB1-GRP-02 in 'Group code'. Look again.",
+   "6. Type 'Soufriere Financial Group 02' in 'Group name'. Choose Sector QA-B1. Click 'Next'.",
+   "7. Click 'Add member'. Entity 'QA-E3 Registration Applicant Limited', Consolidation treatment 'Excluded', leave 'Exclusion rationale (required)' empty.",
+   "8. Look at 'Stage member' and the message.",
+   "9. Change Consolidation treatment to 'Full consolidation'. Effective date 2026-12-28, End date 2026-12-01.",
+   "10. Look at 'Stage member' and the message.",
+   "11. Click 'Cancel' twice to close without saving.",
+   "12. Retry with valid input on the existing group: open Soufriere Financial Group 01 > 'Intra-group exposures' > 'Record intra-group exposure', enter the values, click 'Save'.",
+   "13. Sign out.",
+   "14. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "15. Open Supervision > Prudential > Financial Groups (page address /prudential/groups) by typing the address."
+  ],
+  "expect": [
+   "Step 4: 'Enter a group code.' and 'Next' greyed out. Step 5: 'Enter a group name.'",
+   "Step 8: 'An excluded member requires an exclusion rationale.' and 'Stage member' greyed out.",
+   "Step 10: 'The end date cannot precede the effective date.' and 'Stage member' greyed out.",
+   "Step 11: no group QAB1-GRP-02 in 'Group register'. Step 12: the 25,000 exposure is listed under 'Recorded exposures'.",
+   "Step 15: Read Only sees Access Denied, or the register without 'New group'."
+  ],
+  "not_ok": [
+   "Any refused entry is saved, QAB1-GRP-02 appears, or Read Only can create or change a group."
+  ]
+ },
+ {
+  "files": [],
+  "after": [
+   "Nothing more to clean up."
+  ],
+  "before": [
+   "Group QAB1-GRP-01 (Soufriere Financial Group 01) created in T10-04-A, listed on /prudential/groups, with its consolidated figures noted."
+  ],
+  "values": [],
+  "id": "T10-04-C",
+  "title": "Group, methodology and consolidated result are kept after reload and for the next role",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Financial Groups (page address /prudential/groups) and open Soufriere Financial Group 01.",
+   "3. Write down the 'Methodology' card, 'Consolidated group score' and consolidated gross loans on 'Consolidated position'.",
+   "4. Press F5 and compare.",
+   "5. Sign out.",
+   "6. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "7. Open Supervision > Prudential > Financial Groups (page address /prudential/groups) and the same group.",
+   "8. Check the tab 'History' ('Consolidation history').",
+   "9. Open /prudential/entities > Soufriere Credit Services Ltd > tab 'Group Structure'."
+  ],
+  "no_values_reason": "Read-only check after reload and as another role.",
+  "expect": [
+   "Same methodology version (v1), same members and same consolidated figures after reload and for the supervisor.",
+   "Consolidated gross loans still equal Soufriere gross loans + 60% × QA-E3 gross loans − eliminated loan, using the currently accepted version of each return.",
+   "'Consolidation history' lists the run with date and person; Soufriere's 'Group Structure' tab shows the group."
+  ],
+  "not_ok": [
+   "Figures, members or methodology differ after reload or for the supervisor; no history entry."
+  ]
+ },
+ {
+  "files": [],
+  "after": [
+   "Keep the scenario and run for T10-05-B and T10-05-C. After testing, a supervisor clicks 'Retire' with a reason."
+  ],
+  "before": [
+   "Soufriere Credit Services Ltd (QA-B1) has an accepted Q4 2026 return (/prudential/entities > Soufriere > Historical Returns): gross loans 8,550,000, non-performing loans 352,000 when noted.",
+   "No scenario named 'QA-B1 credit quality shock 01' exists; otherwise use 02."
+  ],
+  "values": [
+   [
+    "New stress scenario > Name *",
+    "QA-B1 credit quality shock 01"
+   ],
+   [
+    "New stress scenario > Description",
+    "Non-performing loans rise by half after a hurricane season."
+   ],
+   [
+    "New stress scenario > Regulator *",
+    "QA-B1"
+   ],
+   [
+    "New stress scenario > Sector",
+    "the sector whose name starts with QA-B1"
+   ],
+   [
+    "Shock 1 > Amount",
+    "Non-performing loans (the non-performing loans amount in the list)"
+   ],
+   [
+    "Shock 1 > Change type",
+    "Percent"
+   ],
+   [
+    "Shock 1 > Change",
+    "50"
+   ],
+   [
+    "Run a scenario on an institution > Institution",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Run a scenario on an institution > Approved scenario",
+    "QA-B1 credit quality shock 01"
+   ],
+   [
+    "Run a scenario on an institution > Return",
+    "the Q4 2026 return"
+   ]
+  ],
+  "id": "T10-05-A",
+  "title": "Stress scenario made by one supervisor, approved by another and run on Soufriere matches a hand calculation",
   "run": "RUN",
   "login": [
    "prudential_supervisor@mishainfotech.com",
    "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T10-05-A done."
+   "prudential_analyst@mishainfotech.com"
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Stress scenarios (/prudential/stress-scenarios).",
-   "Run the draft before approval.",
-   "Approve your own scenario.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Stress scenarios (/prudential/stress-scenarios) and the record from -A."
+   "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open the stress scenarios page by typing the page address /prudential/stress-scenarios (it has no menu entry).",
+   "3. Click 'New scenario'.",
+   "4. Fill Name, Description, Regulator and Sector from 'values'. Click 'Add shock' and fill 'Shock 1' (Amount, Change type, Change). Click 'Save draft'.",
+   "5. In 'Scenarios' click 'Submit for approval' on the new row.",
+   "6. Sign out.",
+   "7. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "8. Open the stress scenarios page by typing the page address /prudential/stress-scenarios (it has no menu entry).",
+   "9. Click 'Approve' on 'QA-B1 credit quality shock 01'.",
+   "10. Sign out.",
+   "11. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "12. Open the stress scenarios page by typing the page address /prudential/stress-scenarios (it has no menu entry).",
+   "13. In 'Run a scenario on an institution' choose Institution, Approved scenario and Return from 'values'. Click 'Run scenario'.",
+   "14. Click 'View' on the new run. Write down the NPL ratio before and after.",
+   "15. Hand calculation (use the currently accepted version of the return): stressed non-performing loans = non-performing loans × (1 + 50 ÷ 100); stressed NPL ratio = stressed non-performing loans ÷ gross loans × 100. With 352,000: 352,000 × 1.5 = 528,000; 528,000 ÷ 8,550,000 × 100 = 6.1754% (before 4.1170%). With 352,500: 528,750 ÷ 8,550,000 × 100 = 6.1842% (before 4.1228%).",
+   "16. Click 'Recalculate and compare' on the run."
   ],
-  "values": [],
-  "files": [],
   "expect": [
-   "Both refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "Step 4: message 'Scenario saved as a draft'; status Draft. Step 5: status 'Pending approval'. Step 9: status 'Approved'.",
+   "Step 14: NPL ratio before 4.12% and after 6.18% (equal to the hand calculation to 2 decimals); non-performing loans after 528,000 (or 528,750).",
+   "Step 16: message 'Recalculated from the saved assumptions: same result'."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T10-05-C",
-  "title": "Stress scenario approved by second supervisor – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T10-05-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T10-05-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T10-06-A",
-  "title": "Payment operator PFMI assessment",
-  "run": "RUN",
-  "login": [
-   "payment_systems_supervisor@mishainfotech.com",
-   "prudential_supervisor@mishainfotech.com"
-  ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Payment Systems & FMI Oversight (/prudential/payment-systems).",
-   "Click Add operator, fill values, Save.",
-   "Click Start PFMI assessment, rate applicable principles, submit; second supervisor approves."
-  ],
-  "values": [
-   [
-    "Operator name",
-    "QA-B1 Island Pay Ltd 01"
-   ],
-   [
-    "Operator type",
-    "E-money"
-   ],
-   [
-    "Licence status",
-    "Active"
-   ],
-   [
-    "Contact email",
-    "ops@islandpay.qa.olras.invalid"
-   ]
-  ],
-  "files": [],
-  "expect": [
-   "Assessment PFMI-2026-xxxx with overall rating and actions linked."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
+   "The shocked figure or ratio differs from the hand calculation, or a replaced return version was used.",
+   "The scenario can be run before approval, or the person who made it could approve it.",
+   "Message 'Recalculated result differs from the saved result'."
   ]
  },
  {
-  "id": "T10-06-B",
-  "title": "Payment operator PFMI assessment – refusals",
-  "run": "RUN",
-  "login": [
-   "payment_systems_supervisor@mishainfotech.com",
-   "prudential_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
+  "files": [],
+  "after": [
+   "After testing, a second supervisor clicks 'Return' on 'QA-B1 liquidity shock 01' with Reason 'Not needed after certification run' and Confirm."
   ],
   "before": [
-   "T10-06-A done."
+   "Approved scenario 'QA-B1 credit quality shock 01' from T10-05-A, listed on /prudential/stress-scenarios."
+  ],
+  "values": [
+   [
+    "New stress scenario > Name *",
+    "QA-B1 liquidity shock 01"
+   ],
+   [
+    "New stress scenario > Description",
+    "Liquid assets fall by 30% after a deposit run."
+   ],
+   [
+    "New stress scenario > Regulator *",
+    "QA-B1"
+   ],
+   [
+    "New stress scenario > Sector",
+    "the sector whose name starts with QA-B1"
+   ],
+   [
+    "Shock 1 > Amount",
+    "Liquid assets (the liquid assets amount in the list)"
+   ],
+   [
+    "Shock 1 > Change type",
+    "Percent"
+   ],
+   [
+    "Shock 1 > Change",
+    "-30"
+   ]
+  ],
+  "id": "T10-05-B",
+  "title": "Stress scenario refusals: maker approving, unapproved run, missing name, read-only user",
+  "run": "RUN",
+  "login": [
+   "prudential_supervisor@mishainfotech.com",
+   "prudential_analyst@mishainfotech.com",
+   "read_only@mishainfotech.com"
   ],
   "steps": [
-   "Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Payment Systems & FMI Oversight (/prudential/payment-systems).",
-   "Save operator with no name (Save disabled).",
-   "Approve own assessment.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Payment Systems & FMI Oversight (/prudential/payment-systems) and the record from -A."
+   "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open the stress scenarios page by typing the page address /prudential/stress-scenarios (it has no menu entry).",
+   "3. Click 'New scenario'. Leave 'Name *' empty, choose Regulator QA-B1, click 'Save draft'.",
+   "4. Read the message.",
+   "5. Retry with valid input: fill all values listed, click 'Save draft'.",
+   "6. Click 'Submit for approval' on 'QA-B1 liquidity shock 01'.",
+   "7. Look at the row: is 'Approve' offered to you, the maker?",
+   "8. Click on the approved scenario 'QA-B1 credit quality shock 01' and look for a way to change it.",
+   "9. Sign out.",
+   "10. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "11. Open the stress scenarios page by typing the page address /prudential/stress-scenarios (it has no menu entry). In 'Run a scenario on an institution' choose Soufriere Credit Services Ltd and open 'Approved scenario'.",
+   "12. Sign out.",
+   "13. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "14. Open the stress scenarios page by typing the page address /prudential/stress-scenarios (it has no menu entry)."
   ],
-  "values": [],
-  "files": [],
   "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
+   "Step 4: a refusal saying a name is required; no new row.",
+   "Step 6: status 'Pending approval'.",
+   "Step 7: the maker sees 'Another officer must decide' instead of 'Approve'.",
+   "Step 8: the approved scenario has no 'Change' option; only 'Retire' is offered.",
+   "Step 11: 'QA-B1 liquidity shock 01' (pending) is not in 'Approved scenario'.",
+   "Step 14: Read Only sees Access Denied, or no 'New scenario', 'Approve' or 'Run scenario'."
   ],
   "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
+   "A nameless scenario saves, the maker approves, a pending scenario can be run, an approved one can be changed, or Read Only acts."
+  ]
  },
  {
-  "id": "T10-06-C",
-  "title": "Payment operator PFMI assessment – kept after reload and for next role",
+  "files": [],
+  "after": [
+   "Nothing more to clean up."
+  ],
+  "before": [
+   "Run of 'QA-B1 credit quality shock 01' on Soufriere Credit Services Ltd made in T10-05-A, listed on /prudential/stress-scenarios under the runs table."
+  ],
+  "values": [],
+  "id": "T10-05-C",
+  "title": "Stress scenario, approval and run results are kept and reproducible for the next role",
+  "run": "RUN",
+  "login": [
+   "prudential_analyst@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open the stress scenarios page by typing the page address /prudential/stress-scenarios (it has no menu entry).",
+   "3. Click 'View' on the T10-05-A run and write down the before and after NPL ratio.",
+   "4. Press F5 and compare.",
+   "5. Sign out.",
+   "6. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "7. Open the stress scenarios page by typing the page address /prudential/stress-scenarios (it has no menu entry).",
+   "8. Click 'View' on the same run, then 'Recalculate and compare'.",
+   "9. Open /prudential/entities > Soufriere Credit Services Ltd > tab 'Stress Events'."
+  ],
+  "no_values_reason": "Read-only check and a recalculation click.",
+  "expect": [
+   "Same scenario (Approved), same assumptions (+50% on non-performing loans) and same results after reload and for the supervisor.",
+   "Message 'Recalculated from the saved assumptions: same result'. The after ratio still equals non-performing loans × 1.5 ÷ gross loans × 100 from the currently accepted version of the return."
+  ],
+  "not_ok": [
+   "Results differ after reload or for the supervisor, or 'Recalculated result differs from the saved result' shows."
+  ]
+ },
+ {
+  "files": [],
+  "after": [
+   "Keep the operator and assessment for T10-06-B and T10-06-C. After testing, close the two actions."
+  ],
+  "before": [
+   "Soufriere Credit Services Ltd (QA-B1) is listed on /prudential/entities so the operator can be linked to it.",
+   "No operator 'Brimstone Mobile Money 01' exists; otherwise use 02."
+  ],
+  "values": [
+   [
+    "Add operator to register > Operator name",
+    "Brimstone Mobile Money 01"
+   ],
+   [
+    "Add operator to register > Operator type",
+    "E-money"
+   ],
+   [
+    "Add operator to register > Licence status",
+    "the licensed / active status in the list"
+   ],
+   [
+    "Add operator to register > Linked supervised entity",
+    "Soufriere Credit Services Ltd"
+   ],
+   [
+    "Add operator to register > Licence number",
+    "QAB1-EM-2026-01"
+   ],
+   [
+    "Add operator to register > Designation date",
+    "2026-12-28"
+   ],
+   [
+    "Add operator to register > Active agents",
+    "42"
+   ],
+   [
+    "Add operator to register > Contact name",
+    "Marcia Joseph"
+   ],
+   [
+    "Add operator to register > Contact email",
+    "m.joseph@qa.olras.invalid"
+   ],
+   [
+    "Add operator to register > Contact phone",
+    "+1 758 459 7000"
+   ],
+   [
+    "Add operator to register > Notes",
+    "Mobile wallet operator in Soufriere and Vieux Fort."
+   ],
+   [
+    "PFMI principles > Regulatory assessment",
+    "Principle 1: Not observed; Principle 2: Partly observed; Principle 3: Broadly observed; every other principle shown: Observed"
+   ],
+   [
+    "PFMI principles > Operator self-assessment",
+    "Observed for every principle"
+   ],
+   [
+    "PFMI principles > Assessment narrative and evidence",
+    "Board minutes and rulebook dated 2026-11-30 reviewed on site in Soufriere."
+   ],
+   [
+    "Assessment conclusion > Overall summary",
+    "Governance and legal basis gaps; two follow-up actions required."
+   ]
+  ],
+  "id": "T10-06-A",
+  "title": "E-money operator linked to a QA-B1 institution is assessed against PFMI and approval opens follow-up actions",
   "run": "RUN",
   "login": [
    "payment_systems_supervisor@mishainfotech.com",
    "prudential_supervisor@mishainfotech.com"
   ],
-  "before": [
-   "T10-06-A done."
-  ],
   "steps": [
-   "Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T10-06-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
+   "1. Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Payment Systems & FMI Oversight (page address /prudential/payment-systems).",
+   "3. On the tab 'Operator register' click 'Add operator'.",
+   "4. Fill every 'Add operator to register' field from 'values'. Click 'Save'.",
+   "5. Open 'Brimstone Mobile Money 01' from the register.",
+   "6. Click 'Start PFMI assessment'.",
+   "7. For each principle in 'Applicable principles' choose 'Operator self-assessment' and 'Regulatory assessment', type the narrative, and click 'Save principle'.",
+   "8. Hand check of the overall rating: ignore principles rated 'Not applicable'; if any principle is 'Not observed' the overall is Not observed; otherwise if any is 'Partly observed' it is Partly observed; otherwise if any is 'Broadly observed' it is Broadly observed; otherwise Observed. Each principle rated Partly observed or Not observed opens one follow-up action on approval. With the values here: overall Not observed, 2 follow-up actions.",
+   "9. In 'Assessment conclusion' type the 'Overall summary'. Check 'Proposed overall rating:' and 'Follow-up supervisory actions'.",
+   "10. Click 'Submit for approval'. Write down the assessment address shown in the browser bar.",
+   "11. Sign out.",
+   "12. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "13. Open the address from step 10 (or Supervision > Prudential > Payment Systems & FMI Oversight (page address /prudential/payment-systems) > 'PFMI observance' > the operator).",
+   "14. Click 'Approve'.",
+   "15. Open Supervision > Prudential > Actions (page address /prudential/actions) and look for the two follow-up actions for Soufriere."
   ],
-  "values": [],
-  "files": [],
   "expect": [
-   "Same details, status and history (who and when) for both accounts."
+   "Step 4: the operator shows in 'Operator register' with type E-money and 'Last PFMI assessment' 'Not assessed'.",
+   "Step 9: 'Principles rated' shows all applicable principles; 'Proposed overall rating: Not observed.'; 'Follow-up supervisory actions' lists Principles 1 and 2.",
+   "Step 14: the assessment shows the badge 'Not observed' and approved status; no 'No supervisory actions can be opened…' warning.",
+   "Step 15: two new actions for Soufriere Credit Services Ltd linked to this assessment."
   ],
   "not_ok": [
-   "Details differ or history missing."
+   "The overall rating differs from the hand check, the number of actions is not 2, or actions open for another institution."
+  ]
+ },
+ {
+  "files": [],
+  "after": [
+   "After testing, a supervisor clicks 'Return to assessor' on the Grenadine assessment with 'Reason for returning' 'Certification record only, not for approval'."
   ],
-  "after": []
+  "before": [
+   "Operator 'Brimstone Mobile Money 01' and its approved PFMI assessment from T10-06-A, listed on /prudential/payment-systems > 'Operator register'."
+  ],
+  "values": [
+   [
+    "Add operator to register > Operator name",
+    "Grenadine Card Switch 01"
+   ],
+   [
+    "Add operator to register > Operator type",
+    "Card network"
+   ],
+   [
+    "Add operator to register > Licence status",
+    "the licensed / active status in the list"
+   ],
+   [
+    "Add operator to register > Linked supervised entity",
+    "Not linked"
+   ],
+   [
+    "Add operator to register > Licence number",
+    "QAB1-CN-2026-01"
+   ],
+   [
+    "Add operator to register > Designation date",
+    "2026-12-28"
+   ],
+   [
+    "Add operator to register > Contact name",
+    "Kevon Charles"
+   ],
+   [
+    "Add operator to register > Contact email",
+    "k.charles@qa.olras.invalid"
+   ]
+  ],
+  "id": "T10-06-B",
+  "title": "PFMI refusals: assessor approving own work, unlinked operator, read-only user",
+  "run": "RUN",
+  "login": [
+   "payment_systems_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Payment Systems & FMI Oversight (page address /prudential/payment-systems).",
+   "3. Click 'Add operator'. Fill the values listed, leaving 'Linked supervised entity' at 'Not linked'. Click 'Save'.",
+   "4. Open 'Grenadine Card Switch 01' and click 'Start PFMI assessment'.",
+   "5. Read the warning near the conclusion.",
+   "6. Rate every principle 'Observed', type the 'Overall summary' 'All principles observed at the card switch.', click 'Submit for approval'.",
+   "7. While still signed in as the assessor, look for 'Approve' on this assessment.",
+   "8. Sign out.",
+   "9. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "10. Open Supervision > Prudential > Payment Systems & FMI Oversight (page address /prudential/payment-systems) by typing the address."
+  ],
+  "expect": [
+   "Step 5: warning 'No supervisory actions can be opened for this operator: not linked to a licensed institution.'",
+   "Step 7: the assessor cannot approve (no 'Approve' button, or it is refused).",
+   "Step 10: Read Only sees Access Denied, or the register without 'Add operator', 'Start PFMI assessment' or 'Approve'."
+  ],
+  "not_ok": [
+   "The assessor approves their own assessment, actions open for an unlinked operator, or Read Only changes anything."
+  ]
  },
  {
+  "files": [],
+  "after": [
+   "Nothing more to clean up."
+  ],
+  "before": [
+   "Approved PFMI assessment of 'Brimstone Mobile Money 01' and its two actions from T10-06-A (operator page > 'PFMI assessments' tab; /prudential/actions)."
+  ],
+  "values": [],
+  "id": "T10-06-C",
+  "title": "PFMI assessment and its actions are kept after reload and for the next role",
+  "run": "RUN",
+  "login": [
+   "payment_systems_supervisor@mishainfotech.com",
+   "prudential_supervisor@mishainfotech.com"
+  ],
+  "steps": [
+   "1. Open the app's own sign-in page and sign in as payment_systems_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "2. Open Supervision > Prudential > Payment Systems & FMI Oversight (page address /prudential/payment-systems) and open 'Brimstone Mobile Money 01'.",
+   "3. Click the tab 'PFMI assessments', then 'Open' on the assessment.",
+   "4. Write down the overall badge, principle ratings and follow-up list. Press F5 and compare.",
+   "5. Sign out.",
+   "6. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "7. Open the same operator, tabs 'PFMI assessments' and 'Audit trail'.",
+   "8. Open Supervision > Prudential > Payment Systems & FMI Oversight (page address /prudential/payment-systems) > tab 'PFMI observance' and find the operator row.",
+   "9. Open /prudential/actions and find the two actions."
+  ],
+  "no_values_reason": "Read-only check after reload and as another role.",
+  "expect": [
+   "Same overall 'Not observed', same principle ratings and same two actions after reload and for the supervisor.",
+   "'PFMI observance' shows Overall Not observed for Brimstone; 'Audit trail' lists creation, submission and approval with names and times."
+  ],
+  "not_ok": [
+   "Ratings, overall or actions differ, or the audit trail is empty."
+  ]
+ },
+ {
+  "files": [],
+  "after": [],
+  "before": [],
+  "values": [],
   "id": "T10-07-A",
-  "title": "Prudential plan and follow-up",
+  "title": "Risk-based supervisory plan approved, action issued, answered by the institution and closed",
   "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings, so no plan can be built.",
+  "hold_reason": "Waits for the fix of defect GB-02: a new annual (supervisory) plan cannot load institution ratings for anyone, so the risk-based plan cannot be created or approved. Run once GB-02 is fixed.",
   "login": [],
-  "before": [],
   "steps": [],
-  "values": [],
-  "files": [],
   "expect": [],
-  "not_ok": [],
-  "after": []
+  "not_ok": []
  },
  {
+  "files": [],
+  "after": [],
+  "before": [],
+  "values": [],
   "id": "T10-07-B",
-  "title": "Prudential plan and follow-up",
+  "title": "Supervisory plan refusals: maker approving, institution limited to own actions, invalid steps",
   "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings, so no plan can be built.",
+  "hold_reason": "Waits for the fix of defect GB-02: a new annual (supervisory) plan cannot load institution ratings for anyone, so the risk-based plan cannot be created or approved. Run once GB-02 is fixed.",
   "login": [],
-  "before": [],
   "steps": [],
-  "values": [],
-  "files": [],
   "expect": [],
-  "not_ok": [],
-  "after": []
+  "not_ok": []
  },
  {
-  "id": "T10-07-C",
-  "title": "Prudential plan and follow-up",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings, so no plan can be built.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
   "files": [],
+  "after": [],
+  "before": [],
+  "values": [],
+  "id": "T10-07-C",
+  "title": "Plan, action, response and closure kept after reload and for every role",
+  "run": "HOLD",
+  "hold_reason": "Waits for the fix of defect GB-02: a new annual (supervisory) plan cannot load institution ratings for anyone, so the risk-based plan cannot be created or approved. Run once GB-02 is fixed.",
+  "login": [],
+  "steps": [],
   "expect": [],
-  "not_ok": [],
-  "after": []
+  "not_ok": []
  }
 ]

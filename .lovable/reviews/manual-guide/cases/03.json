@@ -1,0 +1,805 @@
+[
+ {
+  "id": "T03-01-A",
+  "title": "New institution registration from profile to approval",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the authorised testing inbox: a new registration sends an email verification code to a mailbox that no screen shows.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T03-01-B",
+  "title": "Registration actions are refused for the wrong person or a closed registration",
+  "run": "RUN",
+  "login": [
+   "read_only@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "Registration REG-2026-000206 is already Approved (shown in the Registration Review list, page address /admin/registration-review)."
+  ],
+  "steps": [
+   "Signed out, type the page address /registration-status in the browser.",
+   "Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /admin/registration-review and open REG-2026-000206 if it is listed.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address /admin/registration-review.",
+   "Sign out. Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately. Type the page address /admin/registration-review.",
+   "Search for REG-2026-000206 and open it.",
+   "Look at the decision area of the page."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only and refusal checks; nothing is typed.",
+  "files": [],
+  "expect": [
+   "Signed out: the browser is taken to the sign-in page instead of the registration status.",
+   "Read Only: the registration can at most be viewed; no Approve, Reject or Request correction button is offered, or an Access Denied page is shown.",
+   "Institution Primary User: Access Denied page on /admin/registration-review.",
+   "Super Admin: REG-2026-000206 shows status Approved and offers no decision button for an already-approved registration."
+  ],
+  "not_ok": [
+   "Any of these users can approve, reject or ask for correction on REG-2026-000206, or the institution user sees the staff review list."
+  ],
+  "after": [
+   "Nothing changed; no clean-up."
+  ]
+ },
+ {
+  "id": "T03-01-C",
+  "title": "Approved registration reads back the same on staff, applicant and institution pages",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "REG-2026-000206 Approved; it created QA-E3 Registration Applicant Limited with licence LIC-2026-000168 (Entity directory, page address /entities)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /admin/registration-review, search REG-2026-000206 and open it.",
+   "Check the applicant, sector, addresses, documents, declarations and approval step shown.",
+   "Type the page address /entities and search 'QA-E3 Registration Applicant Limited'. Open it.",
+   "Click the Licences section and check LIC-2026-000168.",
+   "Reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Open My Institution from the left menu."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check.",
+  "files": [],
+  "expect": [
+   "Registration page: REG-2026-000206 with its applicant, sector, addresses, document and declarations; the approval step is completed.",
+   "Entity 360 of QA-E3 Registration Applicant Limited shows 'Active Authorised Verified' and licence LIC-2026-000168, the same after reload.",
+   "My Institution shows QA-E3 Registration Applicant Limited with 'On register since 2026-12-01'."
+  ],
+  "not_ok": [
+   "The institution is missing, appears twice in /entities, shows a different licence, or My Institution shows another institution."
+  ],
+  "after": [
+   "Nothing changed."
+  ]
+ },
+ {
+  "id": "T03-02-A",
+  "title": "Similar name or identifier finds the existing institution instead of a new one",
+  "run": "HOLD",
+  "hold_reason": "Waiting for the authorised testing inbox: a new registration sends an email verification code to a mailbox that no screen shows.",
+  "login": [],
+  "before": [],
+  "steps": [],
+  "values": [],
+  "files": [],
+  "expect": [],
+  "not_ok": [],
+  "after": []
+ },
+ {
+  "id": "T03-02-B",
+  "title": "Entity resolution refuses short reasons, self-approval and unauthorised users",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "Open resolution case ERC-20261221-48052 (left open on purpose; listed at page address /licensing/entity-resolution)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /licensing/entity-resolution and open ERC-20261221-48052.",
+   "Without selecting a match candidate, look at the button Recommend selected existing organisation.",
+   "Click the candidate 'QA-E3 Registration Applicant Limited' to select it.",
+   "In Rationale (recorded in the audit trail) type 'Same co' (7 characters).",
+   "Click Recommend selected existing organisation.",
+   "Clear the Rationale box. Do not save anything.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Type the page address /licensing/entity-resolution/ and open ERC-20261221-48052 if it is listed."
+  ],
+  "values": [
+   [
+    "Rationale (recorded in the audit trail)",
+    "Same co"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Recommend selected existing organisation stays disabled until a candidate is selected.",
+   "With a 7-character rationale a red message 'Please record a rationale of at least 10 characters.' appears and nothing is recorded.",
+   "Read Only: Access Denied, or the case opens with no enabled decision button.",
+   "Case status still Open after these checks."
+  ],
+  "not_ok": [
+   "A recommendation is saved with a rationale under 10 characters, or Read Only can recommend or decide."
+  ],
+  "after": [
+   "Leave ERC-20261221-48052 Open."
+  ]
+ },
+ {
+  "id": "T03-02-C",
+  "title": "Completed resolution case keeps its history and links to the one existing institution",
+  "run": "RUN",
+  "login": [
+   "licensing_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Resolution case ERC-20261221-48055, completed 21 Dec 2026 (listed at page address /licensing/entity-resolution)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Type the page address /licensing/entity-resolution and find ERC-20261221-48055.",
+   "Open it and read the History list.",
+   "Click Open organisation record on the candidate.",
+   "Sign out. Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Type the page address /licensing/entity-resolution and open ERC-20261221-48055.",
+   "Reload the page."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check.",
+  "files": [],
+  "expect": [
+   "The queue row shows the officer's recommendation and status 'Resolution complete'.",
+   "History lists requested, recommended, submitted, approved and resolved, each with the person who acted.",
+   "Open organisation record opens QA-E3 Registration Applicant Limited (the existing record, licence LIC-2026-000168); /entities still lists it once.",
+   "The supervisor sees the same after reload."
+  ],
+  "not_ok": [
+   "History steps missing, the case shows Open again, or the link opens a new or different institution."
+  ],
+  "after": [
+   "Nothing changed."
+  ]
+ },
+ {
+  "id": "T03-03-A",
+  "title": "Institution proposes a new registered address; staff approve and apply it",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "QA-E3 Registration Applicant Limited exists (page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402). Write down the Registered address shown on its Identity tab before you start.",
+   "Sample file 06-lease-agreement-micoud-street.pdf from 'Files to accept' and 90-notes.txt from 'Files to refuse' in the sample ZIP."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Type the page address /entity/profile (My institution) and click the Changes tab.",
+   "Under Propose a change, leave every field empty and click Submit for review.",
+   "Click Supporting document and choose 90-notes.txt.",
+   "Choose Change type Registered address and type the values below.",
+   "Click Supporting document and choose 06-lease-agreement-micoud-street.pdf.",
+   "Click Submit for review. Write down the change number in the green message (ECS-2026-…).",
+   "Check the row in Changes sent for review.",
+   "Sign out. Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately. Go to Entities & Registry > Regulated Entities (page address /entities), search 'QA-E3 Registration Applicant Limited' and open it.",
+   "Click Structure workspace (page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure).",
+   "Click the Identity tab and check the Registered address is still the old one.",
+   "Click the Change Sets tab and open the new ECS number to see the panel Change set items (how it opens: name to confirm).",
+   "Check the before and after address and the supporting document, then close the panel.",
+   "Type 'Lease seen, address confirmed' in Review notes (applied to the next decision) and click Approve on the new row.",
+   "Click Apply on the same row.",
+   "Reload the page and open the Identity tab."
+  ],
+  "values": [
+   [
+    "Change type *",
+    "Registered address"
+   ],
+   [
+    "Effective date",
+    "2027-01-15"
+   ],
+   [
+    "New registered address *",
+    "Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia"
+   ],
+   [
+    "Reason for the change *",
+    "Registered office moved to the new leased premises on Micoud Street."
+   ],
+   [
+    "Review notes (applied to the next decision)",
+    "Lease seen, address confirmed"
+   ]
+  ],
+  "files": [
+   "06-lease-agreement-micoud-street.pdf",
+   "90-notes.txt (to be refused)"
+  ],
+  "expect": [
+   "Empty form: three red messages under the fields: 'Enter the new registered address.', 'Enter the reason for the change.' and 'Attach a supporting document.'",
+   "90-notes.txt is refused with a file format message and is not listed.",
+   "Green message 'Change ECS-2026-… submitted for review'; the row appears under Changes sent for review with the reason and status Submitted.",
+   "Before approval the Identity tab still shows the old address.",
+   "'Change set approved', then 'Change set applied to the entity record'; status Applied.",
+   "After reload the Identity tab shows 'Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia'."
+  ],
+  "not_ok": [
+   "The address changes before approval, the text file is accepted, the change has no document, or the new address is missing after reload."
+  ],
+  "after": [
+   "Keep the ECS number: T03-03-C reads it back."
+  ]
+ },
+ {
+  "id": "T03-03-B",
+  "title": "Wrong changes and wrong people are refused on institution change requests",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "QA-E3 Registration Applicant Limited has the address 'Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia' (applied in T03-03-A, shown on the Identity tab of /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure).",
+   "Sample file 06-lease-agreement-micoud-street.pdf."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Type the page address /entity/profile (My institution) and click the Changes tab.",
+   "Under Propose a change choose Change type Registered address and type New registered address 'Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia' (the same as now).",
+   "Type Reason for the change 'Correction of office address', attach 06-lease-agreement-micoud-street.pdf and click Submit for review.",
+   "Click Clear. Choose Change type Ownership, Owner type Person, and type Owner name 'Gr3gor Ch@rles'.",
+   "Type Economic interest (%) '150' and Voting rights (%) '150'. Type Reason 'Share purchase'. Attach 06-lease-agreement-micoud-street.pdf. Click Submit for review.",
+   "Click Clear.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure."
+  ],
+  "values": [
+   [
+    "New registered address *",
+    "Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia"
+   ],
+   [
+    "Owner name *",
+    "Gr3gor Ch@rles"
+   ],
+   [
+    "Economic interest (%) *",
+    "150"
+   ],
+   [
+    "Voting rights (%) *",
+    "150"
+   ],
+   [
+    "Reason for the change *",
+    "Share purchase"
+   ]
+  ],
+  "files": [
+   "06-lease-agreement-micoud-street.pdf"
+  ],
+  "expect": [
+   "Same address: 'The new address is the same as the current registered address.' and nothing is sent.",
+   "Ownership: 'A person's name may contain letters, spaces, hyphens, apostrophes and full stops only.', 'Enter a number above 0 and up to 100.' and 'Enter a number from 0 to 100.'; nothing is sent.",
+   "No new row under Changes sent for review.",
+   "qa-m04-primary (another institution): Access Denied on the staff structure page and no data of QA-E3 Registration Applicant Limited."
+  ],
+  "not_ok": [
+   "Any of these changes appears under Changes sent for review, or the other institution's user sees QA-E3 Registration Applicant Limited data."
+  ],
+  "after": [
+   "Nothing saved."
+  ]
+ },
+ {
+  "id": "T03-03-C",
+  "title": "Applied address change keeps its history after reload and for another person",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "The ECS number written down in T03-03-A (shown in the Change Sets tab of /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure with status Applied)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Entities & Registry > Regulated Entities (page address /entities), search 'QA-E3 Registration Applicant Limited' and open it.",
+   "Click Structure workspace (page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure).",
+   "Click the Identity tab and read the Registered address.",
+   "Click the Change Sets tab and find the ECS number.",
+   "Reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address /entity/profile (My institution) and click the Changes tab."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check.",
+  "files": [],
+  "expect": [
+   "Identity tab: 'Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia'.",
+   "Change Sets: the ECS row shows status Applied, origin and effective date 2027-01-15, the same after reload.",
+   "Institution: the same ECS row under Changes sent for review with status Applied; the earlier address is not lost (it shows as the before value in the change)."
+  ],
+  "not_ok": [
+   "The licensing supervisor sees a different address or status, or the institution does not see its own change."
+  ],
+  "after": [
+   "Nothing changed."
+  ]
+ },
+ {
+  "id": "T03-04-A",
+  "title": "Register a person with a national ID and confirm one shared person record",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "Lucius Emmanuel (national ID LC0418832) is already linked to his person record (Identity Resolution Queue, page address /persons/identity-queue, state Resolved).",
+   "QA institution identifier Company Registration Number 2019/C418 (Identity tab of /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (page address /fpa/individuals).",
+   "Click Add Individual.",
+   "Type the values below in Register New Individual and click Register Individual.",
+   "Type 'LC1229' in Search by name, ID, email… and check the new row.",
+   "Sign out. Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Go to Entities & Registry > Identity Resolution Queue (page address /persons/identity-queue).",
+   "Click Show all records. Find Marisol Fevrier and Lucius Emmanuel.",
+   "On the Lucius Emmanuel row click Open person.",
+   "Go to Entities & Registry > Regulated Entities (page address /entities), search 'QA-E3 Registration Applicant Limited' and open it.",
+   "Click Structure workspace (page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure).",
+   "On the Identity tab read the Registered identifiers table."
+  ],
+  "values": [
+   [
+    "Full Name *",
+    "Marisol Fevrier"
+   ],
+   [
+    "National ID",
+    "LC1229001 (if refused as already registered, use LC1229002, LC1229003…)"
+   ],
+   [
+    "Nationality",
+    "Saint Lucian"
+   ],
+   [
+    "Date of Birth",
+    "1984-06-17"
+   ],
+   [
+    "Email",
+    "m.fevrier@qa.olras.invalid"
+   ],
+   [
+    "Phone",
+    "+1 758 452 2290"
+   ],
+   [
+    "Address",
+    "7 Chaussee Road, Castries, Saint Lucia"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "'Individual registered successfully.' and the row Marisol Fevrier with LC1229001 in the list.",
+   "Queue: Marisol Fevrier is listed as not yet resolved; Lucius Emmanuel shows Resolved with Open person.",
+   "Person profile of Lucius Emmanuel: Current interests 1 (75% of Pitons Holdings Ltd under Ownership & control) and Fit & Proper contexts 1 - one person carrying both.",
+   "Identity tab: Company Registration Number 2019/C418, Verified."
+  ],
+  "not_ok": [
+   "The individual is not saved, Lucius Emmanuel appears as two persons, or the organisation identifier is missing."
+  ],
+  "after": [
+   "Leave Marisol Fevrier unresolved for T03-04-B."
+  ]
+ },
+ {
+  "id": "T03-04-B",
+  "title": "Blank names, repeated national IDs and wrong person links are refused",
+  "run": "RUN",
+  "login": [
+   "fit_proper_officer@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com",
+   "read_only@mishainfotech.com"
+  ],
+  "before": [
+   "Marisol Fevrier, national ID LC1229001 (or the number used), registered in T03-04-A and shown in Individual Register (/fpa/individuals).",
+   "Lucius Emmanuel with national ID LC0418832 in the same list."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as fit_proper_officer@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Supervision > Fit & Proper > Individual Register (page address /fpa/individuals) and click Add Individual.",
+   "Leave Full Name empty and look at Register Individual.",
+   "Type Full Name 'Lucian Emmanuel' and National ID 'LC0418832', click Register Individual.",
+   "Click Cancel.",
+   "Sign out. Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Go to Entities & Registry > Identity Resolution Queue (page address /persons/identity-queue).",
+   "On the Marisol Fevrier row click Resolve.",
+   "Type Canonical person party ID 'c25f633d-2b01-4e80-9b7d-0aa5a48c6402' (this is the institution's reference, not a person).",
+   "Type Reason 'National ID card checked against the register' and click Confirm link.",
+   "Click Cancel.",
+   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Type the page address /persons/identity-queue."
+  ],
+  "values": [
+   [
+    "Full Name *",
+    "Lucian Emmanuel"
+   ],
+   [
+    "National ID",
+    "LC0418832"
+   ],
+   [
+    "Canonical person party ID",
+    "c25f633d-2b01-4e80-9b7d-0aa5a48c6402"
+   ],
+   [
+    "Reason",
+    "National ID card checked against the register"
+   ]
+  ],
+  "files": [],
+  "expect": [
+   "Empty name: Register Individual is greyed out.",
+   "Repeated national ID: red message starting 'duplicate subject:' and ending 'is already registered'; no second row.",
+   "Wrong ID: 'No person record was found with that ID. Check the ID on the person profile and try again.'; Marisol Fevrier stays unresolved.",
+   "Read Only: no Resolve button, an Access Denied page or 'Queue unavailable'."
+  ],
+  "not_ok": [
+   "A second Lucius/Lucian Emmanuel with LC0418832 is saved, the wrong link is accepted, the raw code PERSON_PARTY_REQUIRED is shown, or Read Only can link."
+  ],
+  "after": [
+   "Nothing saved."
+  ]
+ },
+ {
+  "id": "T03-04-C",
+  "title": "Person record and links read back the same for staff and stay hidden from others",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "Lucius Emmanuel Resolved in the Identity Resolution Queue (/persons/identity-queue) with Open person."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Entities & Registry > Identity Resolution Queue (page address /persons/identity-queue) and click Show all records.",
+   "On the Lucius Emmanuel row click Open person. Copy the page address from the browser bar.",
+   "Reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Paste the copied person page address into the browser bar."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check.",
+  "files": [],
+  "expect": [
+   "Person profile: Current interests 1, Fit & Proper contexts 1, Appointments listing Director at QA-E3 Registration Applicant Limited; same after reload.",
+   "Queue row still Resolved.",
+   "Institution user: Access Denied page instead of the person profile."
+  ],
+  "not_ok": [
+   "Counts change after reload, or the institution user sees the person profile. A page stuck on 'Loading person profile…' for a refused user is a defect to report."
+  ],
+  "after": [
+   "Nothing changed."
+  ]
+ },
+ {
+  "id": "T03-05-A",
+  "title": "Record an indirect owner and see a conflicting direct owner refused",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "QA-E3 Registration Applicant Limited ownership: Anselm Joseph 60% and Pitons Holdings Ltd 40% direct; Lucius Emmanuel 75% of Pitons Holdings Ltd (Ownership & Control tab of /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure).",
+   "Sample file 07-share-transfer-form.pdf from 'Files to accept'."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Type the page address /entity/profile (My institution) and click the Changes tab.",
+   "Propose a change form > choose Change type Ownership and fill the first-proposal values below; tick Ultimate beneficial owner; attach 07-share-transfer-form.pdf; click Submit for review. Write down the ECS number in the green message.",
+   "Click Clear. Second proposal: choose Change type Ownership and fill the second-proposal values below; attach 07-share-transfer-form.pdf; click Submit for review. Write down this ECS number too.",
+   "Sign out. Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately. Go to Entities & Registry > Regulated Entities (page address /entities), search 'QA-E3 Registration Applicant Limited' and open it.",
+   "Click Structure workspace (page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure).",
+   "Click the Change Sets tab. Type 'Share transfer form seen' in Review notes (applied to the next decision). Click Approve on the first ECS (Marisol Fevrier).",
+   "Click Apply on the same row.",
+   "Open the second ECS (Gregor Charles) to see Change set items and read the warning. Close the panel.",
+   "Click Approve on the second ECS, then click Apply.",
+   "Type 'Total ownership would exceed 100 per cent' in Review notes and click Reject on the second ECS.",
+   "Click the Ownership & Control tab and read the table and the Ownership structure tree."
+  ],
+  "values": [
+   [
+    "First proposal > Owner type *",
+    "Person"
+   ],
+   [
+    "First proposal > Owner name *",
+    "Marisol Fevrier"
+   ],
+   [
+    "First proposal > Holds the interest in *",
+    "Pitons Holdings Ltd (recorded owner)"
+   ],
+   [
+    "First proposal > Economic interest (%) *",
+    "25"
+   ],
+   [
+    "First proposal > Voting rights (%) *",
+    "25"
+   ],
+   [
+    "First proposal > Effective date",
+    "2027-01-15"
+   ],
+   [
+    "First proposal > Reason for the change *",
+    "Share transfer to Marisol Fevrier in Pitons Holdings Ltd."
+   ],
+   [
+    "Second proposal > Owner type *",
+    "Person"
+   ],
+   [
+    "Second proposal > Owner name *",
+    "Gregor Charles"
+   ],
+   [
+    "Second proposal > Holds the interest in *",
+    "QA-E3 Registration Applicant Limited (this institution)"
+   ],
+   [
+    "Second proposal > Economic interest (%) *",
+    "15"
+   ],
+   [
+    "Second proposal > Voting rights (%) *",
+    "15"
+   ],
+   [
+    "Second proposal > Reason for the change *",
+    "New direct shareholder Gregor Charles."
+   ],
+   [
+    "Review notes (applied to the next decision)",
+    "Share transfer form seen / Total ownership would exceed 100 per cent"
+   ]
+  ],
+  "files": [
+   "07-share-transfer-form.pdf"
+  ],
+  "expect": [
+   "Two messages 'Change ECS-2026-… submitted for review'.",
+   "First ECS: 'Change set approved', then 'Change set applied to the entity record'.",
+   "Second ECS: Change set items shows 'Ownership conflict' and 'This change cannot be applied while the conflict remains.'; Apply gives a red refusal; after Reject 'Change set rejected'.",
+   "Ownership & Control: no row for Gregor Charles; the tree shows Marisol Fevrier at layer 2 with 10.00% effective economic (25% of 40%) and Lucius Emmanuel 30.00%, Anselm Joseph 60.00%."
+  ],
+  "not_ok": [
+   "Gregor Charles is recorded, totals pass 100%, or Marisol Fevrier's interest is not shown under Pitons Holdings Ltd."
+  ],
+  "after": [
+   "Keep both ECS numbers for T03-05-C."
+  ]
+ },
+ {
+  "id": "T03-05-B",
+  "title": "Out-of-range ownership and other institutions are refused",
+  "run": "RUN",
+  "login": [
+   "qa-e3-primary@qa.olras.invalid",
+   "qa-m04-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "QA-E3 Registration Applicant Limited ownership as left by T03-05-A (Ownership & Control tab of /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure).",
+   "Sample file 07-share-transfer-form.pdf."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Type the page address /entity/profile (My institution) and click the Changes tab.",
+   "Propose a change form > choose Change type Ownership, Owner type Organisation, Owner name 'Vieux Fort Holdings Ltd'.",
+   "Type Economic interest (%) '0' and Voting rights (%) '101'.",
+   "Type Reason for the change 'Share purchase', attach 07-share-transfer-form.pdf and click Submit for review.",
+   "Change Economic interest (%) to '-5' and click Submit for review.",
+   "Click Clear.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure."
+  ],
+  "values": [
+   [
+    "Owner type *",
+    "Organisation"
+   ],
+   [
+    "Owner name *",
+    "Vieux Fort Holdings Ltd"
+   ],
+   [
+    "Economic interest (%) *",
+    "0, then -5"
+   ],
+   [
+    "Voting rights (%) *",
+    "101"
+   ],
+   [
+    "Reason for the change *",
+    "Share purchase"
+   ]
+  ],
+  "files": [
+   "07-share-transfer-form.pdf"
+  ],
+  "expect": [
+   "'Enter a number above 0 and up to 100.' under Economic interest and 'Enter a number from 0 to 100.' under Voting rights, both times; nothing sent.",
+   "No new row under Changes sent for review.",
+   "qa-m04-primary: Access Denied; no ownership data of QA-E3 Registration Applicant Limited."
+  ],
+  "not_ok": [
+   "A proposal with 0, -5 or 101 is sent, or the other institution's user sees the ownership."
+  ],
+  "after": [
+   "Nothing saved."
+  ]
+ },
+ {
+  "id": "T03-05-C",
+  "title": "Ownership table, tree, person page and change list agree after reload",
+  "run": "RUN",
+  "login": [
+   "licensing_supervisor@mishainfotech.com",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "The two ECS numbers from T03-05-A (Marisol Fevrier Applied, Gregor Charles Rejected), listed on the Change Sets tab of /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Entities & Registry > Regulated Entities (page address /entities), search 'QA-E3 Registration Applicant Limited' and open it.",
+   "Click Structure workspace (page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure).",
+   "Click the Ownership & Control tab and read the table and the tree.",
+   "Click the Change Sets tab and find both ECS numbers.",
+   "Reload the page.",
+   "Go to Entities & Registry > Identity Resolution Queue (/persons/identity-queue), click Show all records and click Open person on Lucius Emmanuel.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address /entity/profile (My institution) and click the Changes tab."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check.",
+  "files": [],
+  "expect": [
+   "Table: Anselm Joseph 60.00% and Pitons Holdings Ltd 40.00% direct, Approved.",
+   "Tree: Anselm Joseph 60.00%, Lucius Emmanuel 30.00%, Marisol Fevrier 10.00% effective.",
+   "Change Sets: Marisol Fevrier change Applied, Gregor Charles change Rejected; same after reload.",
+   "Lucius Emmanuel person page: 75% interest in Pitons Holdings Ltd.",
+   "Institution: both changes under Changes sent for review, the rejected one with its status."
+  ],
+  "not_ok": [
+   "Percentages differ between table, tree and person page, or a status changes after reload."
+  ],
+  "after": [
+   "Nothing changed."
+  ]
+ },
+ {
+  "id": "T03-06-A",
+  "title": "One institution page opens its licence, examinations, enforcement and risk",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com"
+  ],
+  "before": [
+   "QA-E3 Registration Applicant Limited with licence LIC-2026-000168 (page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Entities & Registry > Regulated Entities (page address /entities), search 'QA-E3 Registration Applicant Limited' and open it.",
+   "Click Licences and open LIC-2026-000168. Check the institution name on the licence page. Go back.",
+   "Click Return filings.",
+   "Click Examinations.",
+   "Click Enforcement.",
+   "Click Risk rating.",
+   "Click Regulatory history."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check.",
+  "files": [],
+  "expect": [
+   "Header 'QA-E3 Registration Applicant Limited', 'Active Authorised Verified'.",
+   "Licence page shows LIC-2026-000168 for QA-E3 Registration Applicant Limited.",
+   "Examinations and Enforcement list records of this institution only; Risk rating shows its rating or 'Not rated'.",
+   "Regulatory history lists examination, finding, remediation and enforcement events for the same institution."
+  ],
+  "not_ok": [
+   "Any section shows another institution's records, or a link opens a different institution."
+  ],
+  "after": [
+   "Nothing changed."
+  ]
+ },
+ {
+  "id": "T03-06-B",
+  "title": "Other institutions, applicants and signed-out visitors cannot open the institution page",
+  "run": "RUN",
+  "login": [
+   "qa-m04-primary@qa.olras.invalid",
+   "c.baptiste@qa.olras.invalid",
+   "qa-e3-primary@qa.olras.invalid"
+  ],
+  "before": [
+   "QA-E3 Registration Applicant Limited page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402."
+  ],
+  "steps": [
+   "Signed out, type the page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402.",
+   "Open the app's own sign-in page and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+   "Type the page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402, then /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure.",
+   "Sign out. Open the app's own sign-in page and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately. Type the page address /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402.",
+   "Sign out. Open the app's own sign-in page and sign in as qa-e3-primary@qa.olras.invalid with the shared testing password you were given separately. Type the page address /entity/profile (My institution)."
+  ],
+  "values": [],
+  "no_values_reason": "Access checks only.",
+  "files": [],
+  "expect": [
+   "Signed out: sent to the sign-in page.",
+   "qa-m04-primary and c.baptiste: Access Denied on both addresses; no name, licence or ownership of QA-E3 Registration Applicant Limited shown.",
+   "qa-e3-primary: My institution shows its own institution QA-E3 Registration Applicant Limited with its Licences, Key persons and Changes tabs."
+  ],
+  "not_ok": [
+   "Anyone outside the institution or staff sees its page, or the institution's own user is refused."
+  ],
+  "after": [
+   "Nothing changed."
+  ]
+ },
+ {
+  "id": "T03-06-C",
+  "title": "New supervisory records appear on the institution page without manual steps",
+  "run": "RUN",
+  "login": [
+   "super_admin@mishainfotech.com",
+   "licensing_supervisor@mishainfotech.com"
+  ],
+  "before": [
+   "The address change from T03-03-A and the ownership changes from T03-05-A (ECS numbers on the Change Sets tab of /entities/c25f633d-2b01-4e80-9b7d-0aa5a48c6402/structure)."
+  ],
+  "steps": [
+   "Open the app's own sign-in page and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+   "Go to Entities & Registry > Regulated Entities (page address /entities), search 'QA-E3 Registration Applicant Limited' and open it.",
+   "Click Addresses & co-location and Ownership, then Regulatory history.",
+   "Reload the page.",
+   "Sign out. Open the app's own sign-in page and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately. Go to Entities & Registry > Regulated Entities (page address /entities) and open QA-E3 Registration Applicant Limited.",
+   "Click Ownership and Regulatory history."
+  ],
+  "values": [],
+  "no_values_reason": "Read-only check.",
+  "files": [],
+  "expect": [
+   "Addresses shows 'Suite 4, 22 Micoud Street, Castries LC04 101, Saint Lucia'.",
+   "Ownership shows Marisol Fevrier's interest under Pitons Holdings Ltd and no Gregor Charles.",
+   "Regulatory history lists the examination, finding and enforcement events; both users see the same after reload."
+  ],
+  "not_ok": [
+   "Today's changes missing from the institution page, or the two users see different data."
+  ],
+  "after": [
+   "Clean-up after testing: none needed for the test institution; tell the owner the Marisol Fevrier records were added."
+  ]
+ }
+]

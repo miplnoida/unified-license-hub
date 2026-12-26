@@ -1,308 +1,1079 @@
 [
- {
-  "id": "T12-01-A",
-  "title": "Risk-based annual plan",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T12-01-B",
-  "title": "Risk-based annual plan",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T12-01-C",
-  "title": "Risk-based annual plan",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T12-02-A",
-  "title": "Off-site review of Soufriere",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "qa-m04-primary@qa.olras.invalid"
-  ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Onsite Examinations (/prudential/examinations).",
-   "Create an off-site review for Soufriere Credit Services Ltd (ad hoc), prepare scope; second officer approves.",
-   "Send an information request; qa-m04-primary@qa.olras.invalid answers under My Work > Examination Requests with a PDF; accept it.",
-   "Add a workpaper, reviewer signs off; raise a finding; prepare, approve and issue report; close."
-  ],
-  "values": [
-   [
-    "Title",
-    "QA-B1 2026 off-site review of Soufriere credit quality 01"
-   ]
-  ],
-  "files": [
-   "one PDF to accept"
-  ],
-  "expect": [
-   "Review closed with finding and corrective action linked."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T12-02-B",
-  "title": "Off-site review of Soufriere – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "qa-m04-primary@qa.olras.invalid",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T12-02-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Prudential > Onsite Examinations (/prudential/examinations).",
-   "Approve your own scope.",
-   "Close before the final report is issued.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Prudential > Onsite Examinations (/prudential/examinations) and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T12-02-C",
-  "title": "Off-site review of Soufriere – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T12-02-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T12-02-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T12-03-A",
-  "title": "Thematic review across QA-B1 institutions",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Market Conduct > Thematic Reviews (/supervision/thematic-reviews).",
-   "Create a review with both QA-B1 institutions, add findings, report; second officer approves and closure is approved."
-  ],
-  "values": [
-   [
-    "Title",
-    "QA-B1 Thematic review of loan affordability 01"
-   ]
-  ],
-  "files": [],
-  "expect": [
-   "Review closed; findings and actions linked."
-  ],
-  "not_ok": [
-   "Expected result not shown or record not saved."
-  ],
-  "after": [
-   "Keep the record for the -B and -C cases."
-  ]
- },
- {
-  "id": "T12-03-B",
-  "title": "Thematic review across QA-B1 institutions – refusals",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com",
-   "read_only@mishainfotech.com"
-  ],
-  "before": [
-   "T12-03-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open Supervision > Market Conduct > Thematic Reviews (/supervision/thematic-reviews).",
-   "Save with empty title.",
-   "Approve your own report.",
-   "Sign out. Open the app's own sign-in page and sign in as read_only@mishainfotech.com with the shared testing password you were given separately. Open Supervision > Market Conduct > Thematic Reviews (/supervision/thematic-reviews) and the record from -A."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Refused.",
-   "Read Only can read at most; no create, change or approve buttons work."
-  ],
-  "not_ok": [
-   "Any invalid or unauthorised change saved."
-  ],
-  "after": []
- },
- {
-  "id": "T12-03-C",
-  "title": "Thematic review across QA-B1 institutions – kept after reload and for next role",
-  "run": "RUN",
-  "login": [
-   "prudential_supervisor@mishainfotech.com",
-   "inspection_supervisor@mishainfotech.com"
-  ],
-  "before": [
-   "T12-03-A done."
-  ],
-  "steps": [
-   "Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
-   "Open the record from T12-03-A and reload the page.",
-   "Sign out. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately. Open the same record and its History tab."
-  ],
-  "values": [],
-  "files": [],
-  "expect": [
-   "Same details, status and history (who and when) for both accounts."
-  ],
-  "not_ok": [
-   "Details differ or history missing."
-  ],
-  "after": []
- },
- {
-  "id": "T12-04-A",
-  "title": "Plan changes",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T12-04-B",
-  "title": "Plan changes",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T12-04-C",
-  "title": "Plan changes",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T12-05-A",
-  "title": "Calendar and follow-up",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T12-05-B",
-  "title": "Calendar and follow-up",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- },
- {
-  "id": "T12-05-C",
-  "title": "Calendar and follow-up",
-  "run": "HOLD",
-  "hold_reason": "Waiting for the fix of defect GB-02: the new annual plan screen cannot load ratings.",
-  "login": [],
-  "before": [],
-  "steps": [],
-  "values": [],
-  "files": [],
-  "expect": [],
-  "not_ok": [],
-  "after": []
- }
+  {
+    "id": "T12-01-A",
+    "title": "Build and approve the risk-based annual plan",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "inspection_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Soufriere Credit Services Ltd (QA-B1) has a published risk rating: as prudential_supervisor@mishainfotech.com it appears in the table 'Institutions and planned activities' on /supervision/plans/new with a value under 'Published rating'. If the table says 'No institution you are responsible for has a published risk rating yet.', stop and report it.",
+      "No annual plan for 2027 exists yet for QA-B1: on /supervision/plans no plan titled 'QA-B1 annual supervisory plan 2027'. If one exists from an earlier run, use Plan year 2028 and move every date below one year later.",
+      "Write the plan title with your run number at the end (01, 02, …) if you repeat this case."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "3. Click 'New annual plan'. The page 'New annual supervisory plan' opens (/supervision/plans/new).",
+      "4. In the 'Plan' box type the values listed for Plan year, Title, Start date, Target completion, Supervisory objective and Scope.",
+      "5. In 'Institutions and planned activities', tick the box 'Plan' in the row Soufriere Credit Services Ltd. Note the 'Published rating' and 'Priority' shown in that row.",
+      "6. In that row choose Activity, Assigned officer, Planned days and Due date as listed in values.",
+      "7. Look at the 'Resources' box: it must say 'Total planned days: 10 across 1 activity'.",
+      "8. Click 'Create annual plan'.",
+      "9. On the plan page that opens, write down the plan number. Click 'Submit for review', then 'Confirm'.",
+      "10. Sign out (your name at the top right > Sign out).",
+      "11. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "12. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "13. Open the plan you wrote down (click its title).",
+      "14. Click 'Approve plan', then 'Confirm'."
+    ],
+    "values": [
+      [
+        "Plan year *",
+        "2027"
+      ],
+      [
+        "Title *",
+        "QA-B1 annual supervisory plan 2027 01"
+      ],
+      [
+        "Start date *",
+        "2027-01-04"
+      ],
+      [
+        "Target completion *",
+        "2027-12-17"
+      ],
+      [
+        "Supervisory objective *",
+        "Risk-based coverage of QA-B1 institutions, focusing on credit quality and non-performing loans at Soufriere."
+      ],
+      [
+        "Scope",
+        "Credit risk, loan classification and provisioning; governance of the credit committee."
+      ],
+      [
+        "Activity (Soufriere row)",
+        "Targeted onsite examination"
+      ],
+      [
+        "Assigned officer (Soufriere row)",
+        "Certification - Prudential Supervisor"
+      ],
+      [
+        "Planned days (Soufriere row)",
+        "10"
+      ],
+      [
+        "Due date (Soufriere row)",
+        "2027-03-31"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "After 'Create annual plan': message 'Annual plan SP-2026-… created' (top right) and the plan page opens.",
+      "Plan page, section 'Planned activities': one row Soufriere Credit Services Ltd with its published rating and rating version, the priority, 'Targeted onsite examination', officer Certification - Prudential Supervisor, 10 days, due 2027-03-31.",
+      "After 'Submit for review': message 'Plan submitted for review'. After the second person's 'Approve plan': message 'Plan approved' and the 'Next step' area now offers 'Start plan'.",
+      "'History' lists the creation, the submission by Certification - Prudential Supervisor and the approval by the inspection supervisor."
+    ],
+    "not_ok": [
+      "Soufriere is missing from the table, 'Published risk ratings could not be loaded.' is shown, or the published rating is blank.",
+      "Priority does not follow the rating (4–5 high, 3 planned, 1–2 monitor).",
+      "The plan is approved by the same person who submitted it, or 'Plan approved' does not appear."
+    ],
+    "after": [
+      "Keep the plan approved: T12-01-C, T12-04 and T12-05 use it. Do not click 'Start plan' yet."
+    ]
+  },
+  {
+    "id": "T12-01-B",
+    "title": "Annual plan refuses missing data, self-approval and an analyst approver",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Soufriere Credit Services Ltd (QA-B1) has a published risk rating: as prudential_supervisor@mishainfotech.com it appears in the table 'Institutions and planned activities' on /supervision/plans/new with a value under 'Published rating'. If the table says 'No institution you are responsible for has a published risk rating yet.', stop and report it.",
+      "For step 9 onward: a plan in status Submitted prepared by prudential_supervisor@mishainfotech.com. Use a new plan created here (step 7)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "3. Click 'New annual plan'.",
+      "4. Type Plan year '27' (two digits only), Title 'Plan', leave Supervisory objective empty, leave Start date and Target completion empty, tick no institution. Click 'Create annual plan'.",
+      "5. Read the red list under the page. Then correct the form: type the values listed (Plan year 2028, title, dates, objective) and tick Soufriere Credit Services Ltd with the listed row values.",
+      "6. Set Target completion to 2028-01-03 (earlier than Start date) and click 'Create annual plan'. Read the message. Then set Target completion back to 2028-12-15.",
+      "7. Click 'Create annual plan'. Write down the plan number. Click 'Submit for review', then 'Confirm'.",
+      "8. Look at the 'Next step' area as the same person: if 'Approve plan' is shown, click it and 'Confirm'.",
+      "9. Sign out (your name at the top right > Sign out).",
+      "10. Sign in next as prudential_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "11. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "12. Open the plan from step 7. Look at the 'Next step' area."
+    ],
+    "values": [
+      [
+        "Plan year * (first try)",
+        "27"
+      ],
+      [
+        "Title * (first try)",
+        "Plan"
+      ],
+      [
+        "Plan year *",
+        "2028"
+      ],
+      [
+        "Title *",
+        "QA-B1 annual supervisory plan 2028 01"
+      ],
+      [
+        "Start date *",
+        "2028-01-05"
+      ],
+      [
+        "Target completion *",
+        "2028-12-15"
+      ],
+      [
+        "Supervisory objective *",
+        "Second-year follow-up of credit quality at QA-B1 institutions."
+      ],
+      [
+        "Activity (Soufriere row)",
+        "Offsite review"
+      ],
+      [
+        "Assigned officer (Soufriere row)",
+        "Certification - Prudential Supervisor"
+      ],
+      [
+        "Planned days (Soufriere row)",
+        "5"
+      ],
+      [
+        "Due date (Soufriere row)",
+        "2028-06-30"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 4: the red list shows 'Enter the plan year as four digits.', 'Enter a plan title of at least 5 characters.', 'Record the supervisory objective (at least 10 characters).', 'Enter a start date and a later completion date.' and 'Include at least one institution in the plan.' No plan is created.",
+      "Step 6: 'Enter a start date and a later completion date.' and no plan is created.",
+      "Step 8: either 'Approve plan' is not offered, or after Confirm the message 'A plan must be approved by a different person from the one who prepared or submitted it.' appears and the plan stays Submitted.",
+      "Step 12: the analyst sees the plan but 'Approve plan' is not shown."
+    ],
+    "not_ok": [
+      "Any plan is created in step 4 or 6.",
+      "The preparer's approval goes through (message 'Plan approved').",
+      "The analyst can click 'Approve plan'."
+    ],
+    "after": [
+      "Keep the 2028 plan: ask inspection_supervisor@mishainfotech.com to open it, click 'Approve plan' and 'Confirm' (message 'Plan approved'). T12-05 uses it as plan 'QA-B1 annual supervisory plan 2028 01'."
+    ]
+  },
+  {
+    "id": "T12-01-C",
+    "title": "Approved annual plan reads back after reload and for the next role",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Approved plan from T12-01-A: the annual plan created in T12-01-A (its number SP-2026-xxxxx is shown in the message 'Annual plan SP-… created' and at the top of the plan page; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "3. Open the plan from T12-01-A.",
+      "4. Press the browser's reload button (F5).",
+      "5. Check the plan details, 'Planned activities', 'Officer workload' and 'History'.",
+      "6. Sign out (your name at the top right > Sign out).",
+      "7. Sign in next as prudential_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "8. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "9. Open the same plan and check the same sections."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "After reload and for both people: plan year 2027, title 'QA-B1 annual supervisory plan 2027 01', status Approved, objective as typed.",
+      "'Planned activities' shows Soufriere Credit Services Ltd with 'Published rating' and 'Rating version', officer Certification - Prudential Supervisor, 10 days, due 2027-03-31.",
+      "'Officer workload' shows Certification - Prudential Supervisor with 1 activity and 10 days.",
+      "'History' shows created, submitted and approved, each with name and date."
+    ],
+    "not_ok": [
+      "The plan says 'This plan does not exist, or you are not authorised to see it.' for either person.",
+      "Any value differs from T12-01-A or the History is empty."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T12-02-A",
+    "title": "Offsite review of Soufriere: returns, scope, request, workpaper, finding and action",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "inspection_supervisor@mishainfotech.com",
+      "qa-m04-primary"
+    ],
+    "before": [
+      "Soufriere Credit Services Ltd (QA-B1) has an accepted Q4 2026 return (loans 8,550,000, NPL 352,000 unless module 09 changed it: use the currently accepted version) and a published risk rating.",
+      "Sample file 12-loan-portfolio-listing.xlsx from the sample ZIP is on your computer."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Click 'New examination'. In the window 'New examination' choose Entity and type the values listed. Click 'Create'.",
+      "4. Open the new examination from the register and write down its EXM number.",
+      "5. On the page find the box 'Information for this review' and read 'Published prudential rating' and the list of returns.",
+      "6. Overview > 'Examination team' > 'View / edit'. Click 'Assign lead examiner', choose Staff member Certification - Prudential Supervisor and click 'Add to team'.",
+      "7. Click 'Add team member': Staff member Certification - Inspection Supervisor, Role on this examination 'Reviewer', Days allocated 3. Click 'Add to team'.",
+      "8. Click 'Start scoping'.",
+      "9. Overview > 'Scoping memo' > 'View / edit'. Type the scoping memo values listed and click 'Save'.",
+      "10. Sign out (your name at the top right > Sign out).",
+      "11. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "12. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "13. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "14. Open the scoping memo and click 'Approve scope'.",
+      "15. Sign out (your name at the top right > Sign out).",
+      "16. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "17. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "18. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "19. Click 'Finish scoping and continue'.",
+      "20. Overview > 'Information requests' > 'View / edit'. Click 'Add request', type the request values listed, click 'Add request'. Then click 'Send request'.",
+      "21. Sign out (your name at the top right > Sign out).",
+      "22. Sign in next as the institution user: Open the app's own sign-in page and sign in with the Soufriere Credit Services Ltd institution login qa-m04-primary (full address in your login list) and the shared testing password you were given separately.",
+      "23. Open Examination Requests in the left menu (page address /entity/examination-requests).",
+      "24. On the request 'Restructured loan listing 2026' click 'Respond'. Type 'Your response *' as listed, attach 12-loan-portfolio-listing.xlsx under 'Documents', click 'Send response'.",
+      "25. Sign out (your name at the top right > Sign out).",
+      "26. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "27. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "28. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "29. In 'Information requests' click 'Record response', type 'What did the entity provide?' as listed and click 'Fully received'.",
+      "30. Click 'Start fieldwork'. Overview > 'Workpapers' > 'View / edit'. Click 'Add workpaper', type the workpaper values listed, click 'Add workpaper'.",
+      "31. On the workpaper click 'Sign off as preparer', then 'Submit for review'.",
+      "32. Sign out (your name at the top right > Sign out).",
+      "33. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "34. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "35. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "36. Open 'Workpapers' and click 'Sign off as reviewer' on WP-001.",
+      "37. Sign out (your name at the top right > Sign out).",
+      "38. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "39. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "40. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "41. On WP-001 click 'Raise finding'. Type the finding values listed and click 'Raise finding'.",
+      "42. Tab 'Findings': on the new finding click 'Create corrective action'."
+    ],
+    "values": [
+      [
+        "New examination > Entity",
+        "Soufriere Credit Services Ltd"
+      ],
+      [
+        "New examination > Title",
+        "QA-B1 offsite review of 2026 quarterly returns 01"
+      ],
+      [
+        "New examination > Engagement type",
+        "Offsite review"
+      ],
+      [
+        "New examination > Period start",
+        "2026-01-01"
+      ],
+      [
+        "New examination > Period end",
+        "2026-12-31"
+      ],
+      [
+        "New examination > Engagement start",
+        "2027-01-11"
+      ],
+      [
+        "New examination > Engagement end",
+        "2027-01-22"
+      ],
+      [
+        "Team > Days allocated (reviewer)",
+        "3"
+      ],
+      [
+        "Scoping memo > Objectives",
+        "Establish whether loans are classified and provisioned in line with the prudential guidelines and whether restructured loans are reported correctly."
+      ],
+      [
+        "Scoping memo > Risk focus areas",
+        "Credit risk (type it and press Enter), then Governance (press Enter)"
+      ],
+      [
+        "Scoping memo > Methodology",
+        "Sample of 25 loans above XCD 100,000 and all restructured loans; interviews with the Chief Credit Officer."
+      ],
+      [
+        "Scoping memo > Legal basis",
+        "Section 33, Financial Institutions Act"
+      ],
+      [
+        "Scoping memo > Examiner days budgeted",
+        "10"
+      ],
+      [
+        "Scoping memo > Not included in this examination",
+        "Deposit-taking operations and information technology controls."
+      ],
+      [
+        "Information request > What is being requested",
+        "Restructured loan listing 2026"
+      ],
+      [
+        "Information request > What is needed *",
+        "Listing of every loan restructured in 2026 with original and new terms, balance and arrears days at 30 November 2026."
+      ],
+      [
+        "Information request > Requested from",
+        "Chief Credit Officer"
+      ],
+      [
+        "Information request > Format required",
+        "Excel"
+      ],
+      [
+        "Information request > Response due *",
+        "2027-01-15"
+      ],
+      [
+        "Information request > Priority",
+        "High"
+      ],
+      [
+        "Entity > Your response *",
+        "Attached is the full listing of 2026 restructured loans with terms, balances and arrears days."
+      ],
+      [
+        "Record response > What did the entity provide?",
+        "Excel listing of 37 restructured loans, complete."
+      ],
+      [
+        "Workpaper > Area examined",
+        "Loan classification and provisioning"
+      ],
+      [
+        "Workpaper > Objective of the test",
+        "Confirm that loans 90 days or more in arrears are classified as non-performing and provided for."
+      ],
+      [
+        "Workpaper > What was done",
+        "Traced 25 loans from the loan portfolio listing to arrears reports and provisioning schedules."
+      ],
+      [
+        "Workpaper > Population size",
+        "412"
+      ],
+      [
+        "Workpaper > Sampling method",
+        "Risk-based judgemental"
+      ],
+      [
+        "Workpaper > Sample size",
+        "25"
+      ],
+      [
+        "Workpaper > Exceptions found",
+        "3"
+      ],
+      [
+        "Workpaper > Of which material",
+        "1"
+      ],
+      [
+        "Workpaper > Analysis of what was found",
+        "Three loans over 90 days in arrears were reported as performing; one of XCD 180,000 is material."
+      ],
+      [
+        "Workpaper > Control assessment",
+        "Partially effective"
+      ],
+      [
+        "Workpaper > Conclusion",
+        "Classification control did not operate for restructured loans; NPL understated by about XCD 180,000."
+      ],
+      [
+        "Raise finding > Finding",
+        "Restructured loans in arrears not classified as non-performing"
+      ],
+      [
+        "Raise finding > Finding category",
+        "CREDIT_RISK"
+      ],
+      [
+        "Raise finding > Severity",
+        "Medium"
+      ],
+      [
+        "Raise finding > What was observed",
+        "Three of 25 sampled loans over 90 days in arrears were reported as performing after restructuring; one of XCD 180,000 is material."
+      ],
+      [
+        "Raise finding > Requirement breached",
+        "Section 7, Prudential Guideline on Asset Classification"
+      ],
+      [
+        "Raise finding > Root cause",
+        "The loan system resets arrears days when a loan is restructured."
+      ],
+      [
+        "Raise finding > Risk impact",
+        "Non-performing loans and provisions understated."
+      ],
+      [
+        "Raise finding > Required action",
+        "Reclassify the three loans and stop the arrears reset on restructuring."
+      ],
+      [
+        "Raise finding > Remediation due date",
+        "2027-06-30"
+      ],
+      [
+        "Raise finding > Who may read this finding",
+        "Standard - officers responsible for the institution"
+      ]
+    ],
+    "files": [
+      "12-loan-portfolio-listing.xlsx"
+    ],
+    "expect": [
+      "'Examination created'; the register lists the review with Engagement 'Offsite review' and Soufriere.",
+      "'Information for this review' shows the published rating and the accepted returns including Q4 2026 (not 'No returns are recorded for this institution.').",
+      "'Scoping memo saved'; after the second person: scope 'Approved'. Each stage move shows 'Moved to <step>'.",
+      "Institution: 'Response sent to the regulator'. Officer: request shows 'Received' with the response and the document.",
+      "Workpaper shows prepared and reviewed by two different names. 'Supervisory finding raised' and 'Remediation action created'; the finding shows 'from EXM-…-WP-001' and 'Remediation: RA-2026-… · Open'."
+    ],
+    "not_ok": [
+      "The returns or rating are missing, a stage moves without the required approval, or the finding is not linked to WP-001 and the review."
+    ],
+    "after": [
+      "Keep this review in Fieldwork with no exit meeting: T12-02-C and T13-05-B use it."
+    ]
+  },
+  {
+    "id": "T12-02-B",
+    "title": "Offsite review refuses self-approval, early fieldwork and outsiders",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "conduct_analyst@mishainfotech.com",
+      "qa-e3-primary"
+    ],
+    "before": [
+      "Review from T12-02-A: the offsite review created in T12-02-A (title 'QA-B1 offsite review of 2026 quarterly returns 01'; its EXM-2026-… number is under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Click 'New examination'. Choose Entity Soufriere Credit Services Ltd and leave Title empty. Look at 'Create'.",
+      "4. Type the Title, Engagement type and dates listed and click 'Create'. Open it.",
+      "5. Assign the lead examiner as in the values (Assign lead examiner > Certification - Prudential Supervisor > 'Add to team'). Click 'Start scoping'.",
+      "6. Open 'Scoping memo' > 'View / edit', type only 'Objectives' (no risk focus area) and click 'Save'. Click 'Approve scope' if shown.",
+      "7. Add the risk focus area 'Credit risk' (press Enter), click 'Save', then click 'Approve scope' as the same person.",
+      "8. Try the next stage button 'Finish scoping and continue' and read the message or the blocker shown.",
+      "9. Copy the page address of the review from T12-02-A.",
+      "10. Sign out (your name at the top right > Sign out).",
+      "11. Sign in next as conduct_analyst@mishainfotech.com (no QA-B1 prudential responsibility): Open the app's own sign-in page and sign in as conduct_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "12. Paste the review address in the browser.",
+      "13. Sign out (your name at the top right > Sign out).",
+      "14. Sign in next as the other QA-B1 institution user qa-e3-primary (QA-E3 Registration Applicant Limited) with the shared testing password you were given separately.",
+      "15. Open Examination Requests in the left menu (page address /entity/examination-requests)."
+    ],
+    "values": [
+      [
+        "New examination > Title",
+        "QA-B1 offsite review of 2026 quarterly returns 02"
+      ],
+      [
+        "New examination > Engagement type",
+        "Offsite review"
+      ],
+      [
+        "New examination > Period start",
+        "2026-01-01"
+      ],
+      [
+        "New examination > Period end",
+        "2026-12-31"
+      ],
+      [
+        "New examination > Engagement start",
+        "2027-02-01"
+      ],
+      [
+        "New examination > Engagement end",
+        "2027-02-12"
+      ],
+      [
+        "Scoping memo > Objectives",
+        "Review of 2026 liquidity returns for completeness and timeliness."
+      ],
+      [
+        "Scoping memo > Risk focus areas",
+        "Credit risk"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 3: 'Create' stays disabled.",
+      "Step 6: 'Record the objectives and at least one risk focus area before the scope is approved.' (or 'Approve scope' not offered).",
+      "Step 7: 'The scope must be approved by an officer who did not prepare or edit it.'; scope stays 'Awaiting approval'.",
+      "Step 8: 'The scoping memo must be approved before fieldwork can begin.' or the same refusal; stage stays Scoping.",
+      "Step 11: 'Examination not found.' or Access Denied; no review details visible.",
+      "Step 13: 'No examination request is waiting for your response.' – the Soufriere request is not shown."
+    ],
+    "not_ok": [
+      "Self-approval accepted, the stage moves on, or the outsider or other institution sees the review or request."
+    ],
+    "after": [
+      "Review 02 is left in Scoping; it is not used again."
+    ]
+  },
+  {
+    "id": "T12-02-C",
+    "title": "Offsite review, finding and action read back after reload and for the next role",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "qa-m04-primary"
+    ],
+    "before": [
+      "Review from T12-02-A: the offsite review created in T12-02-A (title 'QA-B1 offsite review of 2026 quarterly returns 01'; its EXM-2026-… number is under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Prudential > Onsite Examinations (page address /prudential/examinations).",
+      "3. Type the EXM number in 'Search reference, title or entity' and click the examination. Its page /supervision/examinations/… opens.",
+      "4. Press F5. Read the tabs 'Overview', 'Findings' and 'History'.",
+      "5. On the finding click 'Open finding workspace' and read the corrective action.",
+      "6. Sign out (your name at the top right > Sign out).",
+      "7. Sign in next as the institution user: Open the app's own sign-in page and sign in with the Soufriere Credit Services Ltd institution login qa-m04-primary (full address in your login list) and the shared testing password you were given separately.",
+      "8. Open Examination Requests in the left menu (page address /entity/examination-requests).",
+      "9. Look for the answered request in 'Nothing answered yet.' / answered list."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Overview: scope Approved, team 2 members, 'Information requests' 1 of 1 received, 'Workpapers' 1 of 1 reviewed, 'Open corrective actions' 1.",
+      "Findings: 'Restructured loans in arrears not classified as non-performing', Medium, from WP-001, 'Remediation: RA-2026-… · Open'.",
+      "History lists each stage change, the scope approval, the request and the workpaper review with names and times.",
+      "Institution: the request shows as answered with its response; it can no longer be answered."
+    ],
+    "not_ok": [
+      "Any count differs, the finding lost its workpaper link, or the institution can answer again."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T12-03-A",
+    "title": "Thematic review across the QA-B1 institutions from scope to closure",
+    "run": "RUN",
+    "login": [
+      "conduct_supervisor@mishainfotech.com",
+      "complaints_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Both QA-B1 institutions exist: Soufriere Credit Services Ltd and QA-E3 Registration Applicant Limited (Licence Holders list). Use only these two.",
+      "If you repeat the case, raise the running number at the end of the title."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as conduct_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Market Conduct > Thematic Reviews (page address /supervision/thematic-reviews).",
+      "3. Click 'New Review'. The page 'New Thematic Review' opens (/supervision/thematic-reviews/new) at step 'Basics'.",
+      "4. Type Title *, Hypothesis and Description / methodology as listed. Click 'Next'.",
+      "5. Step 'Scope': in 'Search licensees…' type 'Soufriere' and click Soufriere Credit Services Ltd. Type 'QA-E3' and click QA-E3 Registration Applicant Limited. Click 'Next'.",
+      "6. Step 'Team & Dates': type Scope start and Scope end. Leave Lead officer as offered. Click 'Next'.",
+      "7. Step 'Review': check 'Licensees: 2' and the title. Click 'Create Review'. Write down the TR number.",
+      "8. Click 'Advance → Scoped', then 'Confirm'. Then 'Advance → Evidence Collection', 'Confirm'.",
+      "9. Tab 'Evidence': click 'Record evidence'. Fill the evidence values listed and save.",
+      "10. Click 'Advance → Analysis', 'Confirm'. Tab 'Findings': click 'Add finding', fill the finding values listed and save. Click 'Issue' on the finding.",
+      "11. Click 'Advance → Findings Issued', 'Confirm'. Tab 'Actions': click 'Add required action', fill the action values listed and save.",
+      "12. Click 'Advance → Actions Required', 'Confirm', then 'Advance → Monitoring', 'Confirm'.",
+      "13. Tab 'Report & Closure': click 'New version', type Report title, click 'Prefill from findings & actions', click 'Save draft', then 'Submit for approval'.",
+      "14. Sign out (your name at the top right > Sign out).",
+      "15. Sign in next as complaints_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "16. Open Supervision > Market Conduct > Thematic Reviews (page address /supervision/thematic-reviews).",
+      "17. Open the review. Tab 'Report & Closure': click 'Approve report', then 'Publish report & generate supervisory letters'.",
+      "18. Tab 'Actions': click 'Complete' on the required action.",
+      "19. Sign out (your name at the top right > Sign out).",
+      "20. Sign in next as conduct_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as conduct_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "21. Open Supervision > Market Conduct > Thematic Reviews (page address /supervision/thematic-reviews).",
+      "22. Open the review. Tab 'Report & Closure', box 'Closure & regulatory learning': type the closure Reason and click 'Submit for closure approval'.",
+      "23. Sign out (your name at the top right > Sign out).",
+      "24. Sign in next as complaints_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "25. Open Supervision > Market Conduct > Thematic Closure Approvals (/supervision/thematic-closure-approvals), open the review and click 'Approve closure'."
+    ],
+    "values": [
+      [
+        "Title *",
+        "QA-B1 thematic review of loan restructuring disclosures 01"
+      ],
+      [
+        "Hypothesis",
+        "Borrowers are not told the full cost of restructured loans before they sign."
+      ],
+      [
+        "Description / methodology",
+        "Review of 20 restructured loan files per institution and the borrower disclosure forms used in 2026."
+      ],
+      [
+        "Scope start",
+        "2026-01-01"
+      ],
+      [
+        "Scope end",
+        "2026-12-31"
+      ],
+      [
+        "Evidence > Source type",
+        "Document"
+      ],
+      [
+        "Evidence > Reference",
+        "Soufriere restructured loan file sample, 20 files, 2026"
+      ],
+      [
+        "Evidence > Licensee",
+        "Soufriere Credit Services Ltd"
+      ],
+      [
+        "Finding > Title *",
+        "Restructuring fee not disclosed in writing"
+      ],
+      [
+        "Finding > Severity",
+        "Medium"
+      ],
+      [
+        "Finding > Licensee (if entity-specific)",
+        "Soufriere Credit Services Ltd"
+      ],
+      [
+        "Finding > Description",
+        "In 6 of 20 files the restructuring fee of XCD 250 was not on the signed disclosure form."
+      ],
+      [
+        "Action > Title *",
+        "Revise the restructuring disclosure form"
+      ],
+      [
+        "Action > Assigned licensee",
+        "Soufriere Credit Services Ltd"
+      ],
+      [
+        "Action > Due date",
+        "2027-03-31"
+      ],
+      [
+        "Action > Linked finding",
+        "Restructuring fee not disclosed in writing"
+      ],
+      [
+        "Report title",
+        "QA-B1 restructuring disclosures thematic report 2026"
+      ],
+      [
+        "Closure > Reason (min 10 characters)",
+        "All required actions verified and report published to both institutions."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "'Thematic review TR-2026-… created'; the review opens in status 'Draft' with Scope (2).",
+      "Each advance shows 'Status changed → <new status>' and the status bar moves on.",
+      "'Evidence recorded', 'Finding added', 'Finding issued', 'Required action added' appear for each step.",
+      "Report: 'Report draft saved', then 'Submitted for approval'; second person: 'Report approved' and 'Report published'; letters listed for the two institutions.",
+      "'Action marked completed'. Closure: 'Closure submitted for approval', then after approval the review shows 'Closed' and 'Closure state' Approved."
+    ],
+    "not_ok": [
+      "The same person can approve the report or the closure.",
+      "The review closes without a published report ('Closure requires report publication & approval' must apply).",
+      "Any record is linked to a non-QA-B1 institution."
+    ],
+    "after": [
+      "Keep the review for T12-03-C. Note the TR number."
+    ]
+  },
+  {
+    "id": "T12-03-B",
+    "title": "Thematic review refuses missing data, self-approval and outsiders",
+    "run": "RUN",
+    "login": [
+      "conduct_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "A second review in status Analysis or later prepared by conduct_supervisor@mishainfotech.com, created in step 3–6 of this case."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as conduct_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Market Conduct > Thematic Reviews (page address /supervision/thematic-reviews).",
+      "3. Click 'New Review'. Leave Title * empty (or type 'QA' only, 2 characters) and look at 'Next'.",
+      "4. Type the listed Title, click 'Next'. On 'Scope' select no licensee and no product; look at 'Next'.",
+      "5. Select Soufriere Credit Services Ltd, click 'Next', 'Next', then 'Create Review'. Write down the TR number.",
+      "6. Click 'Advance → Scoped', 'Confirm'; 'Advance → Evidence Collection', 'Confirm'; 'Advance → Analysis', 'Confirm'.",
+      "7. Tab 'Findings': click 'Add finding', leave Title * empty and save. Read the message.",
+      "8. Tab 'Evidence': click 'Record evidence', leave Reference and Notes empty and save. Read the message.",
+      "9. Tab 'Actions': click 'Add required action', leave Title * empty and save. Read the message.",
+      "10. Tab 'Report & Closure': click 'New version', type the listed Report title, 'Save draft', 'Submit for approval'. Then look for 'Approve report' as the same person and click it if shown.",
+      "11. Sign out (your name at the top right > Sign out).",
+      "12. Sign in next as prudential_analyst@mishainfotech.com (no market conduct responsibility): Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "13. Type the page address of the review (copy it from the address bar before signing out)."
+    ],
+    "values": [
+      [
+        "Title *",
+        "QA-B1 thematic review of credit card complaints handling 01"
+      ],
+      [
+        "Report title",
+        "QA-B1 card complaints thematic report draft"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 3: 'Next' stays disabled while the title has 3 characters or fewer. Step 4: 'Next' stays disabled with no licensee or product.",
+      "Step 7: 'Enter a title for the finding.' Step 8: 'Enter a reference or a note for the evidence.' Step 9: 'Enter a title for the required action.' Nothing is added.",
+      "Step 10: 'Approve report' is not shown to the preparer, or approval is refused with a message that a different person must approve; the report stays pending.",
+      "Step 13: 'This thematic review is not available to you.' or Access Denied; nothing can be changed."
+    ],
+    "not_ok": [
+      "Any empty record saved, the preparer approves the report, or the analyst sees the review content."
+    ],
+    "after": [
+      "As conduct_supervisor@mishainfotech.com leave this second review in Analysis; it is not used again."
+    ]
+  },
+  {
+    "id": "T12-03-C",
+    "title": "Thematic review results read back after reload and for the second officer",
+    "run": "RUN",
+    "login": [
+      "complaints_supervisor@mishainfotech.com",
+      "conduct_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Closed review from T12-03-A: the thematic review created in T12-03-A (its TR-2026-… number is in the message 'Thematic review TR-… created' and under the page title; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as complaints_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Market Conduct > Thematic Reviews (page address /supervision/thematic-reviews).",
+      "3. Search the TR number and open the review. Press F5.",
+      "4. Check tabs 'Scope', 'Evidence', 'Findings', 'Actions', 'Report & Closure' and 'History'.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as conduct_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as conduct_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "7. Open Supervision > Market Conduct > Thematic Reviews (page address /supervision/thematic-reviews).",
+      "8. Open the same review and check the same tabs."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Status 'Closed'. Scope (2) shows the two QA-B1 institutions; Evidence (1), Findings (1) issued with severity Medium, Actions (1) completed.",
+      "'Report & Closure' shows the published report, one letter per institution and 'Closure state' Approved.",
+      "'History' lists every status change with who and when."
+    ],
+    "not_ok": [
+      "Counts differ, the report is not published, or history is missing steps."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T12-04-A",
+    "title": "Reassign, defer and amend scope with a second supervisor's approval",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "inspection_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Approved plan from T12-01-A: the annual plan created in T12-01-A (its number SP-2026-xxxxx is shown in the message 'Annual plan SP-… created' and at the top of the plan page; write it down). It shows 'Reassign' and 'Defer' in the Soufriere row."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "3. Open the plan from T12-01-A.",
+      "4. In 'Planned activities', Soufriere row, click 'Reassign'. In 'Reassign activity' choose the new officer and type the reason listed. Click 'Confirm'.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "7. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "8. Open the same plan. In 'Plan changes' click 'Approve change' on the reassignment. Leave 'Reason (optional)' empty and click 'Confirm'.",
+      "9. Sign out (your name at the top right > Sign out).",
+      "10. Sign in next as prudential_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "11. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "12. Open the same plan. In the Soufriere row click 'Defer'. In 'Defer activity' type New due date and the reason listed. Click 'Confirm'.",
+      "13. Click 'Amend scope'. In 'Amend plan scope' type Amended scope and the reason listed. Click 'Confirm'.",
+      "14. Sign out (your name at the top right > Sign out).",
+      "15. Sign in next as inspection_supervisor@mishainfotech.com: Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "16. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "17. Open the same plan. In 'Plan changes' click 'Approve change' on the deferral, then 'Confirm'. Do the same for the scope change."
+    ],
+    "values": [
+      [
+        "Reassign activity > New officer *",
+        "Certification - Inspection Supervisor"
+      ],
+      [
+        "Reassign activity > Reason *",
+        "Prudential supervisor is leading the Soufriere licence renewal review in the first quarter."
+      ],
+      [
+        "Defer activity > New due date *",
+        "2027-05-31"
+      ],
+      [
+        "Defer activity > Reason *",
+        "Fieldwork moved after the institution's year-end audit is signed."
+      ],
+      [
+        "Amend plan scope > Amended scope *",
+        "Credit risk, loan classification and provisioning; governance of the credit committee; restructured loans."
+      ],
+      [
+        "Amend plan scope > Reason *",
+        "Restructured loans rose in the accepted Q4 return and need review."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Each request: message 'Change sent for approval'; the change appears in 'Plan changes' with 'Requested by' Certification - Prudential Supervisor and the reason.",
+      "Each approval: message 'Change approved and applied'.",
+      "The Soufriere row then shows officer Certification - Inspection Supervisor and due 2027-05-31 with the original due date 2027-03-31 still shown under it; the plan Scope shows the amended text.",
+      "'Plan changes' keeps all three changes with 'From → to', who requested and the decision."
+    ],
+    "not_ok": [
+      "A change is applied immediately without approval, or the original due date disappears.",
+      "The new officer or due date is not shown after approval."
+    ],
+    "after": [
+      "Keep the plan for T12-04-C and T12-05."
+    ]
+  },
+  {
+    "id": "T12-04-B",
+    "title": "Plan changes refuse missing reason, repeat request and self-decision",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Approved plan from T12-01-A: the annual plan created in T12-01-A (its number SP-2026-xxxxx is shown in the message 'Annual plan SP-… created' and at the top of the plan page; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "3. Open the plan from T12-01-A.",
+      "4. In the Soufriere row click 'Defer'. Type New due date 2027-06-30 and Reason 'Later' (5 characters). Click 'Confirm'. Read the message.",
+      "5. Change the Reason to the value listed and click 'Confirm'.",
+      "6. Click 'Defer' again on the same row. Type New due date 2027-07-30 and the same reason. Click 'Confirm'. Read the message.",
+      "7. In 'Plan changes' look at the pending deferral: click 'Approve change' if shown, then 'Confirm'. Read the message.",
+      "8. Click 'Amend scope'. Paste the current plan scope unchanged into Amended scope, type the listed reason and click 'Confirm'. Read the message."
+    ],
+    "values": [
+      [
+        "Defer activity > New due date *",
+        "2027-06-30"
+      ],
+      [
+        "Defer activity > Reason *",
+        "Institution asked to move the review because of a core banking upgrade."
+      ],
+      [
+        "Amend plan scope > Reason *",
+        "Checking that an unchanged scope is refused."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 4: 'Give a reason of at least 10 characters.' and no change is recorded.",
+      "Step 5: 'Change sent for approval'.",
+      "Step 6: 'The same change is already waiting for approval.'",
+      "Step 7: 'Approve change' is not shown to the requester, or the message 'A plan change must be decided by a different officer from the one who requested it.' appears; the change stays pending.",
+      "Step 8: 'Describe the amended scope in at least 10 characters, different from the current scope.'"
+    ],
+    "not_ok": [
+      "Any of these is accepted, or the due date changes without a second officer."
+    ],
+    "after": [
+      "Ask inspection_supervisor@mishainfotech.com to open the plan and click 'Reject change' on the pending deferral with Reason 'Not needed; refusal check only.' so T12-05 keeps due date 2027-05-31."
+    ]
+  },
+  {
+    "id": "T12-04-C",
+    "title": "Plan change history reads back after reload and for the next role",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Plan from T12-01-A with the changes approved in T12-04-A: the annual plan created in T12-01-A (its number SP-2026-xxxxx is shown in the message 'Annual plan SP-… created' and at the top of the plan page; write it down)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "3. Open the plan. Press F5 to reload.",
+      "4. Check 'Plan changes', the Soufriere row and 'Officer workload'.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as prudential_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "7. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "8. Open the same plan and check the same sections."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "'Plan changes' lists the reassignment, the deferral (2027-03-31 → 2027-05-31) and the scope change as approved, each with 'Requested by' and reason; the rejected deferral from T12-04-B shows as rejected.",
+      "Soufriere row: officer Certification - Inspection Supervisor, due 2027-05-31, original due 2027-03-31 still shown.",
+      "'Officer workload' now counts the 10 days under Certification - Inspection Supervisor."
+    ],
+    "not_ok": [
+      "Any change missing, the original due date lost, or the analyst cannot open the plan."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  },
+  {
+    "id": "T12-05-A",
+    "title": "Calendar shows planned activities and an activity is completed with a note",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Approved plan 'QA-B1 annual supervisory plan 2027 01' from T12-01-A (SP- number at the top of the plan page), Soufriere activity due 2027-05-31 after T12-04-A.",
+      "Approved plan 'QA-B1 annual supervisory plan 2028 01' (created in T12-01-B and approved by inspection_supervisor@mishainfotech.com under its 'after'; its SP- number is at the top of the plan page). Its Soufriere activity is due 2028-06-30 and not completed."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (/supervision/plans) and click 'Calendar and follow-up' (page address /supervision/plans/schedule).",
+      "3. Click the tab 'All'. Find the Soufriere Credit Services Ltd rows of both plans.",
+      "4. Click the tab 'Scheduled', then 'Overdue', then 'Completed', and note where each Soufriere row is listed.",
+      "5. Tick 'My activities only' and note which rows remain. Untick it.",
+      "6. Click 'Open plan' on the 2028 plan row.",
+      "7. In 'Planned activities', Soufriere row, click 'Complete'. In 'Complete activity' type the Outcome listed. Click 'Confirm'.",
+      "8. Open Supervision > Supervisory Planning > Supervisory Plans (/supervision/plans) and click 'Calendar and follow-up' (page address /supervision/plans/schedule).",
+      "9. Click the tab 'Completed'."
+    ],
+    "values": [
+      [
+        "Complete activity > Outcome *",
+        "Offsite review of 2027 returns completed; NPL ratio within warning level; follow-up on restructured loans in the 2027 onsite examination."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "'All': both Soufriere rows with plan, activity, officer, due date (2027-05-31 and 2028-06-30) and status 'Scheduled'; neither is 'Overdue' because both dates are after 2026-12-28. Any row with a due date before today shows the red badge 'Overdue'.",
+      "'My activities only' keeps only rows whose officer is Certification - Prudential Supervisor (the 2028 row).",
+      "After Confirm: message 'Activity completed'; the 2028 Soufriere row shows 'Completed' and Reassign/Defer/Complete disappear.",
+      "Calendar tab 'Completed' lists the 2028 Soufriere row; the 2027 row stays under 'Scheduled'. The box 'Notices sent to you about plans' lists notices about these plans (or 'No plan notices for you.')."
+    ],
+    "not_ok": [
+      "A future activity marked 'Overdue', a past one not marked, 'The calendar could not be loaded.', or the completed activity still under 'Scheduled'."
+    ],
+    "after": [
+      "The 2028 plan is used by T12-05-B and -C."
+    ]
+  },
+  {
+    "id": "T12-05-B",
+    "title": "Completion refused without an outcome, out of scope and on a cancelled plan",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "inspector@mishainfotech.com",
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Approved plan 'QA-B1 annual supervisory plan 2027 01' from T12-01-A (SP- number at the top of the plan page), Soufriere activity due 2027-05-31 after T12-04-A.",
+      "The 2028 plan from T12-05-A (activity completed)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (page address /supervision/plans).",
+      "3. Open the 2027 plan. In the Soufriere row click 'Complete'. Type Outcome 'Done' (4 characters). Click 'Confirm'. Read the message. Click 'Cancel'.",
+      "4. Open the 2028 plan. Click 'Cancel plan'. Type the Reason listed and click 'Confirm'.",
+      "5. Look at the Soufriere row of the 2028 plan.",
+      "6. Sign out (your name at the top right > Sign out).",
+      "7. Sign in next as inspector@mishainfotech.com (an officer without QA-B1 prudential responsibility): Open the app's own sign-in page and sign in as inspector@mishainfotech.com with the shared testing password you were given separately.",
+      "8. Type the page address /supervision/plans and open the 2027 plan if listed; if it is not listed, note this."
+    ],
+    "values": [
+      [
+        "Complete activity > Outcome * (wrong)",
+        "Done"
+      ],
+      [
+        "Cancel plan > Reason",
+        "Plan year 2028 not needed after certification checks."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Step 3: 'Record the outcome in at least 10 characters.' and the activity stays 'Scheduled'.",
+      "Step 4: message 'Plan cancelled'. Step 5: no 'Complete', 'Reassign' or 'Defer' button in the 2028 plan.",
+      "Step 8: the inspector sees Access Denied, does not see the plan, or sees 'This plan does not exist, or you are not authorised to see it.'; no 'Complete' button."
+    ],
+    "not_ok": [
+      "A 4-character outcome is accepted.",
+      "The cancelled plan still offers 'Complete'.",
+      "The inspector can open the plan and complete the activity."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ]
+  },
+  {
+    "id": "T12-05-C",
+    "title": "Calendar, completion note and status read back for the next role",
+    "run": "RUN",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Plans from T12-05-A and -B: 2027 plan approved, 2028 plan cancelled with its Soufriere activity completed."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Open Supervision > Supervisory Planning > Supervisory Plans (/supervision/plans) and click 'Calendar and follow-up' (page address /supervision/plans/schedule).",
+      "3. Click 'All'. Press F5 to reload.",
+      "4. Open the 2028 plan with 'Open plan' and read the Soufriere row and 'History'.",
+      "5. Sign out (your name at the top right > Sign out).",
+      "6. Sign in next as prudential_analyst@mishainfotech.com: Open the app's own sign-in page and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "7. Open Supervision > Supervisory Planning > Supervisory Plans (/supervision/plans) and click 'Calendar and follow-up' (page address /supervision/plans/schedule).",
+      "8. Click 'All' and check the same rows."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The 2027 Soufriere row shows 'Scheduled', due 2027-05-31, officer Certification - Inspection Supervisor.",
+      "The 2028 activity shows 'Completed'; the plan shows status Cancelled; 'History' shows the completion with the outcome text and the cancellation reason.",
+      "The analyst sees the same rows and statuses."
+    ],
+    "not_ok": [
+      "Status, due date or outcome differ after reload or for the analyst."
+    ],
+    "after": [
+      "Nothing to clean up."
+    ],
+    "no_values_reason": "Read-only check"
+  }
 ]
