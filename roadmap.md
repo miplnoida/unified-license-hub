@@ -801,3 +801,12 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [ ] Owner review of actual existing-staff impact (waits on owner's main-environment read)
 - [x] Notices, files, register and activity log follow the record; renewal needs a second officer (0371-0378)
 - [ ] Stopped at owner's request at 97 of 100: S10, S25, S26, then everything under NOT done in .lovable/reviews/staff-sectors/checkpoint-2026-12-24f.md
+
+## Manual testing guide book — 31 December deadline (approved 26 Dec 2026)
+- [ ] Give each staff test login responsibility for QA-B1, own area of work only, through the screens; keep a removal list
+- [ ] Check/prepare starting records under QA-B1 for each module
+- [ ] Check every screen the guide names; copy real field names and choices
+- [ ] Write the guide (369 cases) and sample files pack; Monday's modules first (01, 05, 10, 12-15)
+- [ ] Check the finished book; deliver as one Files collection
+- [ ] Save Aarti's and Anisha's approved settings (session must be Rohit's); read back
+- Team off 26-27 Dec; testing Mon 28 - Wed 30; AML/CFT stays frozen
