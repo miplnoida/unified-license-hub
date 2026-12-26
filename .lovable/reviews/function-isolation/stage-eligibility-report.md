@@ -37,7 +37,9 @@ Add the new role **alongside** the person's existing role. Saving roles replaces
 
 If a role is later edited on the Roles screen, check that "review" is still included for the operations role; that screen's older permission list does not carry it.
 
-## Other Saint Lucia and Apex licensing workflows — for approval, none changed
+## Other Saint Lucia and Apex licensing workflows
+Update, 26 December: the owner approved the officer-stage addition for the two Apex and four Saint Lucia workflows; it is recorded and verified (see `OLRAS_six_workflow_verification.md`). The optional entries and Post-License Notification were not approved and are unchanged. The four applications without a workflow are covered by `../workflow-proposals/proposal.md`.
+
 | Workflow | Stage | Listed now | Adjustment needed |
 |---|---|---|---|
 | Apex: Property Developer Licence Renewal Approval | 1 Officer Review | Licensing Officer | Add the operations role. APP-2026-002073 waits here. |

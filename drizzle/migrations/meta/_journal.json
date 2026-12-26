@@ -2836,6 +2836,13 @@
       "when": 1798256173524,
       "tag": "0404_restricted_licensing_roles_and_stage_authority",
       "breakpoints": true
+    },
+    {
+      "idx": 405,
+      "version": "7",
+      "when": 1798257008762,
+      "tag": "0405_operations_role_at_six_officer_stages",
+      "breakpoints": true
     }
   ]
 }

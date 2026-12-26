@@ -20,7 +20,9 @@
 - [x] (0404) Recorded both restricted roles and added each to its Real Estate stage; stage authority enforced on the server, including direct requests.
 - [x] Synthetic-account verification (two on-screen journeys, direct requests, 23-check permanent test, undo rehearsed): officer never gives final approval, approver never approves own work, regulator/sector/function isolation, standard roles unchanged.
 - [x] Reported equivalent eligibility needs in the other Saint Lucia/Apex licensing workflows for approval; change none.
-- [ ] Owner decision: eligibility additions in the other Saint Lucia/Apex licensing workflows, and an approval route for four submitted applications that have none (APP-2026-002027, 002033, 002041, 002045).
+- [x] (0405) Owner approved (26 Dec): operations role at the officer stage of two Apex and four Saint Lucia workflows only; all six tested (133 checks, on screen and direct); undo rehearsed; real grants stay on HOLD.
+- [x] Proposed (not activated) approval workflows for Apex Education & Training and International Bank Regulators AI Investment; entry of APP-2026-002027/002033/002041/002045 trialled without resubmission or second payment (.lovable/reviews/workflow-proposals).
+- [ ] Waits on owner: approve both proposed workflows; name the AI Investment stage-1 officer; Fit & Proper and AI Investment fee decisions. Then record the proposal as a change and re-run its trial.
 - [ ] Administrator: remaining Saint Lucia/Apex responsibilities and approved real-account grants, then read-only verification and independent stage journey.
 - [ ] SAFE TO ACCEPT withheld until workflow eligibility, operational coverage and final staff impact are verified. Three open appeals need existing separate decision authority.
 - Never accept, merge into the app, publish, deploy, send emails, repeat completed duties or alter ownership/fees/forms/standard roles/AML settings automatically.
