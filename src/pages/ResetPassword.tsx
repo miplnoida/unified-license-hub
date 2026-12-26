@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { nextStepForPasswordLink, type PasswordLinkResult } from '@/lib/passwordLinkOutcome';
 import { RESET_LINK_USED_OR_EXPIRED_MESSAGE } from '@/lib/passwordResetResend';
-import { isEmailedLinkSession, leavePasswordRecovery } from '@/lib/passwordRecoveryExit';
+import { endPasswordRecoverySession, isEmailedLinkSession, leavePasswordRecovery } from '@/lib/passwordRecoveryExit';
 import { toast } from 'sonner';
 import { Lock, ShieldCheck, AlertTriangle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { LandingNav } from '@/components/landing/LandingNav';
@@ -123,7 +123,12 @@ export default function ResetPassword() {
     setLoading(false);
     setPassword('');
     setConfirm('');
-    await supabase.auth.signOut();
+    try {
+      await endPasswordRecoverySession();
+    } catch {
+      toast.error('Your password was changed, but the reset session could not be ended. Use Back to Sign In and try again.');
+      return;
+    }
     setDone(true);
     toast.success('Password updated successfully. Please sign in.');
   };

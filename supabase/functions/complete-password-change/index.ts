@@ -15,11 +15,11 @@ import { z } from 'npm:zod@3';
 import { buildCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { logComplianceAudit } from '../_shared/audit.ts';
 import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealPassword } from '../_shared/passwordSeal.ts';
+import { isPasswordLinkToken, passwordChangeRequirement } from '../_shared/passwordChangeAuthority.ts';
 
-const BodySchema = z.object({ new_password: z.string().min(8).max(72) }).strict();
+const BodySchema = z.object({ new_password: z.string().min(8).max(72), current_password: z.string().min(1).max(200).optional() }).strict();
 
 Deno.serve(async (req) => {
-  { const __sfRefusal = await secondFactorRefusal(req); if (__sfRefusal) return __sfRefusal; }
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
   const cors = buildCorsHeaders(req);
@@ -41,6 +41,12 @@ Deno.serve(async (req) => {
   const caller = userData?.user;
   if (userErr || !caller?.id) return json({ ok: false, code: 'unauthorized' }, 401);
   const uid = caller.id;
+  // Only this narrow password-setting operation accepts a verified link without the login code.
+  // The bearer is validated above; a caller-supplied recovery flag is never consulted.
+  if (!isPasswordLinkToken(token)) {
+    const secondFactor = await secondFactorRefusal(req);
+    if (secondFactor) return secondFactor;
+  }
 
   // 2. Refuse blocked or inactive accounts.
   const { data: authRow, error: authRowErr } = await admin.auth.admin.getUserById(uid);
@@ -64,6 +70,27 @@ Deno.serve(async (req) => {
   try { raw = await req.json(); } catch { return json({ ok: false, code: 'invalid_body' }, 400); }
   const parsed = BodySchema.safeParse(raw);
   if (!parsed.success) return json({ ok: false, code: 'invalid_password', message: 'Password must be 8 to 72 characters.' }, 400);
+  if (!/\S/u.test(parsed.data.new_password)) return json({ ok: false, code: 'password_rejected', message: 'Password cannot contain only spaces. Enter a password with non-space characters.' }, 400);
+
+  const requirement = passwordChangeRequirement(token, parsed.data.current_password);
+  if (requirement === 'missing') return json({ ok: false, code: 'current_password_required', message: 'Current Password is required.' }, 400);
+  // Reauthenticate here, not in the browser: a stolen ordinary session cannot skip this check.
+  // Use the existing guarded sign-in path, preserving its connection limits and account lockout.
+  if (requirement === 'verify') {
+    let checked: { ok?: boolean; verified?: boolean; message?: string };
+    try {
+      const response = await fetch(`${url}/functions/v1/secure-sign-in`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: authHeader },
+        body: JSON.stringify({ email: caller.email, password: parsed.data.current_password, verify_only: true }),
+      });
+      checked = await response.json();
+      if (!response.ok) return json({ ok: false, code: 'reauthentication_unavailable', message: 'Unable to verify your current password. Please try again.' }, 503);
+    } catch {
+      return json({ ok: false, code: 'reauthentication_unavailable', message: 'Unable to verify your current password. Please try again.' }, 503);
+    }
+    if (!checked.ok || !checked.verified) return json({ ok: false, code: 'current_password_rejected', message: checked.message || 'Current password is incorrect.' }, 400);
+  }
 
   if (await isBreachedPassword(parsed.data.new_password)) {
     return json({ ok: false, code: 'password_rejected', error_code: 'weak_password', message: KNOWN_WEAK_PASSWORD }, 400);
@@ -81,7 +108,7 @@ Deno.serve(async (req) => {
     pwRes = await fetch(`${url}/auth/v1/user`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ password: sealed }),
+      body: JSON.stringify({ password: sealed, ...(requirement === 'verify' ? { current_password: await sealPassword(parsed.data.current_password!) } : {}) }),
     });
   } catch {
     return json({ ok: false, code: 'password_service_unavailable' }, 503);

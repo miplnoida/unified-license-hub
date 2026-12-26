@@ -1,31 +1,75 @@
-# Continue the approved release work
+# Resume the approved release work
 
-Continue the existing implementation, not a new scope or another assessment cycle. Use the owner's seven priorities below. Implementation is paused only because this conversation is currently in plan mode.
+This continues the work you already approved, in your priority order. Approving it only unlocks changes. Nothing is published. The AML/CFT freeze stays, the 19 complaint notices stay pending, and the `database_export_08_12_26` folder stays untouched.
 
-## Order and completion gates
+## Where things stand (checked 26 Dec, 10:51 UTC)
 
-1. **Authentication and recovery.** Close the direct authentication bypass for accounts that have not yet signed in through the updated application. The saved work list still identifies this as unresolved; the sign-in implementation retains legacy-password conversion. Do not bulk reset genuine users or introduce an unapproved experimental authentication mechanism. Verify new and existing accounts, wrong-password lockout, deactivated users, session boundaries, OTP, setup links, password change, recovery expiry and single-use links. Independently review every externally reachable authentication path before claiming closure. If a supported platform control or owner-supplied configuration is required, identify that dependency explicitly.
+- **Saved:** the password corrections, the production package tools and today's database corrections.
+- **Not saved:** the generated production package files and the AML/CFT draft. Both must be rebuilt.
+- **Automated tests:** the full run against the latest changes has not finished. The last completed run passed 3,701 of 3,701, before those changes.
+- **Security scans:** the last scan is older than the latest corrections, so it does not count as final.
+- **Code style:** 148 entries above the accepted level.
+- **Defect register:** out of date. Several items marked open were corrected today.
 
-2. **Production installation package.** Finish the existing structure and configuration exporter. Independently inspect and install the final package on an empty isolated environment. Check schema, functions, access rules, configuration dependency closure and environment-independent setup. Initial production configuration contains Saint Lucia FSRA and confirmed sectors only. Apex, International Bank Regulators, ABC and FSC remain separately selectable, inactive packages. Verify that excluded sectors, QA accounts, test institutions, simulated payments, test applications and test-only settings are not created, including through triggers or configuration snapshots. Preserve historical migrations without blindly replaying their business/test inserts. Keep notifications, workers and payments disabled through initialization. Provide manifest, checksums, setup instructions, controlled approved-record transfer instructions and reproducible installation evidence. A rehearsal using platform stubs is not proof of actual managed-platform authentication, storage or worker compatibility.
+## Work, in order
 
-3. **Performance.** Complete the existing list optimizations and repeatable isolated concurrent-user tests with production-sized synthetic records. Measure authentication and representative lists at five simultaneous users, then the required certification workload where safely supported. Compare access populations before and after every authority-sensitive optimization. Report timings, failures and isolated hardware limitations. No load testing or resizing of the shared service.
+1. **Sign-in and recovery**
+   - Make a reset link able to set a password and nothing else, enforced by the server.
+   - Give new accounts an unknown starting password, so staff never know a working one.
+   - Unlock a locked account only after the new password is really saved.
+   - Show "signed out" after a reset only when sign-out succeeded.
+   - Refuse access to anyone who signs in around the app's own sign-in.
+   - Prove on an isolated copy that no production account starts with the older, exposed password form.
+   - Test sign-in, lockout, password change, staff reset, emailed recovery, expired and reused links, and login codes with test accounts only.
+2. **Production installation package**
+   - Rebuild it, install it on an empty private database, and compare its structure with the release.
+   - Test each optional regulator package, all inactive.
+   - Add the controlled transfer process, setup guide and checklist, then have it reviewed independently.
+3. **Speed**
+   - Apply the last institution-list improvement after its access comparison passes.
+   - Repeat five-user tests on staff, company, complaint and licence lists in the isolated copy, and save the timings.
+4. **Defects and journeys across the 19 modules**
+   - Re-check each open defect once, then fix those still present, high severity first.
+   - Start with the Fit & Proper screening deadlock, examination scope checks, notices with unknown origin, and the supervision loop refusal.
+   - Walk through registration, application, payment with institution creation, licence, returns, annual plan, complaint and enforcement on screen with test records.
+5. **AML/CFT correction:** recreate the draft, test it on the private copy, and bring it to you. It is not applied.
+6. **Final checks on the release candidate:** code style, full tests, every GitHub check step, database checks, then fresh quick and deep security scans.
+7. **Manual testing guide:** all 369 cases with logins, steps, example values and expected results, using the existing sample files. It is written alongside the other work and finalised last, so its wording matches the final screens.
 
-4. **Functional defects and journeys.** Reconcile the remaining defect inventory against saved evidence without repeating completed assessments. Fix actionable defects and exercise affected user journeys, prioritizing payment/Finance verification and institution provisioning, annual plan creation, registration and the supervision loop. Licensing approval and Finance verification remain mandatory. Cover critical cross-module journeys across the 19 modules; retain explicit blocked statuses for business decisions, frozen work and independent manual QA.
+## Expected working time after approval
 
-5. **AML/CFT proposal only.** Prepare the smallest portfolio-security correction and its validation/rollback approach separately for owner approval. Preserve the freeze: do not apply, merge, change AML records or run frozen certification. Preparation does not authorize the correction.
+| Batch | Remaining time |
+|---|---|
+| 1. Sign-in and recovery | about 45 minutes |
+| 2. Production package | about 35 minutes |
+| 3. Speed | about 30 minutes |
+| 4. Defects and journeys | about 90 to 120 minutes |
+| 5. AML/CFT draft | about 10 minutes |
+| 6. Final checks and scans | about 45 minutes |
+| 7. Guide | about 60 minutes, partly in parallel |
 
-6. **Final release checks.** Finish remaining dependency and lint corrections without weakening checks or enlarging the baseline. Run the relevant automated and database regressions, typecheck/build checks and CI gates against the final candidate. Verify the actual GitHub run when accessible; otherwise report that external verification as unavailable. Run fresh quick and deep security scans after final changes; disclose findings and scan coverage, leaving frozen findings separate. Keep automated, agent-run, independent review and human QA evidence distinct.
+Overall: about 4 to 5 hours. Batch 4 is the least certain, because it depends on how many defects are still real.
 
-7. **369-case manual guide.** Use the existing master certification workbook and sample-file archive. Give every case exact prerequisites, login/persona, screen navigation, example values, expected outcome, evidence to capture and cleanup. Mark frozen or blocked cases clearly and preserve the workbook's independent manual-check columns. Check all 369 unique case IDs are covered and sample filenames match the archive.
+## What will still need people before go-live
 
-## Parallel execution
+- An independent assessment of sign-in security.
+- The separate production environment, and a check of the package there. The private test cannot prove hosted sign-in, file storage or email.
+- Your decision on the AML/CFT correction.
+- Manual testing by your team from Monday.
+- A successful run on GitHub itself. I can run the same steps here, but I have no access to GitHub's own results.
 
-After build approval, delegate independent read-only investigation and independent package/authentication review while implementing the highest-priority actionable correction. Prepare guide content alongside critical work where supported. Do not duplicate investigations, run competing heavy workloads, or call an agent review independent human certification.
+The recommendation stays NO-GO until these are complete.
 
-## Checkpoint and reporting
+## At each checkpoint
 
-At the next 30-minute execution checkpoint, report work completed since the previous update, remaining actionable tasks, completed/total inventory and percentage per batch, current test and security evidence with timestamps, estimated remaining execution time per batch, expected technical completion time and genuine production blockers. Derive percentages from enumerated completion gates rather than elapsed time. If inventory or execution evidence is incomplete, state that no defensible percentage or completion time is available yet.
+Tasks completed, tasks remaining, percentage per batch from the actual task list, latest test and scan results, time left per batch, expected completion time and genuine blockers.
 
-## Safeguards
+## Technical details
 
-Keep the 19 complaint notices pending with history, deadlines and audit intact. Assign nobody extra complaint authority. Leave `database_export_08_12_26` untouched. Preserve existing functionality, business records, configuration and migration history. Save changes and verification evidence continuously, and commit implementation changes in build mode. Do not publish or deploy automatically. Target a stable release candidate before Monday's independent manual QA; do not promise completion before the unresolved gates are proven.
+- **Session boundary:** extend the existing central request gate (`second_factor_satisfied` and the pre-request check) to refuse link-only sessions outside password completion, and password sessions not issued by `secure-sign-in`. Apply the same rule to the shared function gate and storage policies. Compare access for existing test accounts before and after, and allow already-open sessions to continue until they expire.
+- **Residual limit:** older development accounts can still have passwords guessed at the platform address until their next app sign-in. No bulk resets. Production accounts are created sealed, public sign-up is off, and transferred users set a new password by link.
+- **Compatibility:** `complete-password-change` now requires the current password. Its rollout must keep the currently published screens working until you publish.
+- **Package:** run `build_candidate.py`, `test_candidate.py` and `rehearse.py`; add the missing `compare_schema.py`; commit the output. Migration history is unchanged.
+- **Speed:** `15-institution-lists-at-production-size.sql` is the outstanding migration, applied as a new versioned migration.
+- **AML/CFT draft:** `supervisory_portfolio_internal` and `supervisory_outcome_portfolio_totals_internal`, saved under `.lovable/reviews/release-2026-12-26/aml-proposal/`, never in the migration folder.
+- **Rules:** no broadened permissions to clear an error, no real emails or charges, no load tests on the shared database, one test per rule changed, and work committed after each batch.

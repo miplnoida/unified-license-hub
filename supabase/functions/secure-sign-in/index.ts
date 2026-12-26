@@ -11,7 +11,8 @@ import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // - the answer is the same for an unknown address, and only the connection that caused a lock is told
 //   about it, so nothing reveals whether an account exists or is locked.
 // The sign-in service holds a sealed password (_shared/passwordSeal.ts), so calling its public address
-// directly with a person's password never succeeds: this function is the only way in.
+// directly with a person's password fails for sealed accounts. Legacy accounts and direct password
+// writes remain a platform-boundary release blocker until independently secured.
 // The password is never logged, stored or returned.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
@@ -101,7 +102,15 @@ Deno.serve(async (req) => {
         // signed-in person confirming their password would otherwise be signed out while doing it.
         if (older.ok && uid && !verify_only) {
           const { error: sealErr } = await admin.auth.admin.updateUserById(uid, { password: sealed });
-          if (sealErr) console.error('password could not be sealed', sealErr.message);
+          if (sealErr) {
+            // Do not hand over a legacy session when its conversion failed.
+            try {
+              await fetch(`${url}/auth/v1/logout?scope=local`, {
+                method: 'POST', headers: { apikey: anonKey, Authorization: `Bearer ${olderBody.access_token}` },
+              });
+            } catch { /* refuse regardless of whether revocation is available */ }
+            return json({ ok: false, code: 'sign_in_unavailable', message: UNAVAILABLE }, 503);
+          }
           else {
             const again = await check(sealed);
             const againBody = await readBody(again);
@@ -158,8 +167,7 @@ function isWrongPassword(res: Response, body: Record<string, unknown>): boolean 
 }
 
 /** Nothing is asked while the robot check is switched off in Settings; otherwise a passed check is used up once. */
-// deno-lint-ignore no-explicit-any
-async function challengePassed(admin: any, verificationId: string | undefined): Promise<boolean> {
+async function challengePassed(admin: ReturnType<typeof createClient>, verificationId: string | undefined): Promise<boolean> {
   const { data: setting, error } = await admin.from('site_settings').select('value').eq('key', 'captcha_enabled').maybeSingle();
   if (!error && setting?.value !== true && setting?.value !== 'true') return true;
   if (!verificationId) return false;
