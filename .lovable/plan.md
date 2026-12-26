@@ -61,7 +61,7 @@ Four things your brief does not list:
 - Update the workbook and registers, with automated, agent-run and human QA results in separate columns.
 - Build the production package (below) and rehearse it on an empty separate database.
 - Write the manual testing guide for Monday, starting with Modules 01, 05, 10 and 12–15. The sample files are already done.
-- Deliver the 13 items in section 17 of your brief as one collection in Files.
+- Deliver the 13 items in section 17 of your brief in Files.
 
 ### Production package
 
@@ -79,13 +79,12 @@ Existing change files stay as they are, as the record of this database. The pack
 | AML/CFT portfolio correction | Yes or no to merging the exact change I present | Yes, unless that report is excluded |
 | Production database | You create it and give access; I prepare and rehearse everything up to that point | Yes |
 | Real records | Decide which genuine applications, institutions, staff accounts and documents move to production. Nothing moves by default | Yes |
-| Backup and recovery, 3 cases | A separate database to restore into; the new production database could serve before go-live | Yes |
+| Backup and recovery, 3 cases | A separate database to restore into | Yes |
 | 20-session performance | A separate environment of suitable size | Yes, unless formally accepted |
-| Education & Training: Fit & Proper | Decision | Only for that service |
-| AI Investment: fee and Fit & Proper | Decision | Only for that service |
+| Fit & Proper for Education & Training and AI Investment; AI Investment fee | Decisions | Only for those services |
 | APP-2026-002033 | Finance to verify the XCD 50 payment | Only for that application |
 | PayPal | Sandbox account and signed payment confirmations | No, it stays off |
-| GitHub result | I cannot confirm from here that I can read the run; you may need to share its number and status | Yes |
+| GitHub result | You may need to share the run number and status if I cannot read it | Yes |
 
 Aarti's and Anisha's settings were saved today; each must still sign in personally to confirm access.
 
@@ -107,8 +106,8 @@ Aarti's and Anisha's settings were saved today; each must still sign in personal
 
 - Faults: `AnnualPlanNew.tsx` sorts `overall_rating` with `localeCompare` on null (Coral Harbour Bank). `dashboardRoutes.tsx` lines 366 and 480 gate examination lists on `prudential_supervision` only, while `can_read_examination` also accepts `inspection_management.view`.
 - Permissions: reconcile `content_management.view/edit/preview/publish`, `enforcement_management.publish`, `prudential_supervision.approve`, `system_settings.edit` with the command that enforces each, then regenerate the disposition register with its own script.
-- `verify-atomic-authz` flags `WebUsersTab.tsx:237`; confirm `manage-web-user` enforces authority itself before any allowlist entry.
-- AML/CFT: `supervision_entity_in_scope` returns true for AML domains. The proposed correction is local to `supervisory_portfolio_internal` and its export and outcome totals.
+- `verify-atomic-authz` flags `WebUsersTab.tsx:237`; confirm `manage-web-user` enforces authority first.
+- AML/CFT: `supervision_entity_in_scope` returns true for AML domains. Correction stays local to `supervisory_portfolio_internal`, its export and outcome totals.
 - CI: replace `version: latest` for the Supabase CLI and Bun with pinned versions; provide `ripgrep` for `complaintWorkflowGuardrails.test.ts`.
 - Database changes: additive migrations after 0407, one concern each, each with a rollback file.
 - Dependencies: `cross-spawn`, `ws`, `dompurify`, `mammoth`/`xmldom`, `xlsx`, `lodash`, `es-toolkit`, `react-router`, `zod`. `zod` 4 and `react-router` 7 are major changes, evaluated separately.
