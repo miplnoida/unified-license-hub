@@ -1,14 +1,17 @@
-# ACTIVE CHECKPOINT - owner approved 26 Dec 2026, 10:54 UTC (plan: .lovable/plan/resume-the-approved-release-work-2026-12-26.md)
+# ACTIVE CHECKPOINT (continue approved 11:22 UTC: order = tests, commit, sign-in + published check, package rebuild, defects + 3 journeys, 5-user speed, CI/lint/migrations, fresh scans, guide 369 + Word)
+# - owner approved 26 Dec 2026, 10:54 UTC (plan: .lovable/plan/resume-the-approved-release-work-2026-12-26.md)
 Resume from the first unticked line. No new assessment or plan. Not published. AML/CFT freeze, 19 held notices and the backup folder stay as they are.
-Last full tests: 3,710/3,710 (10:51 UTC).
+Last full tests: 3,714/3,714 (11:26 UTC).
 - [ ] R1 Sign-in and recovery: a) reset link sets a password only, server-enforced; b) staff never know a working starting password; c) unlock only after the password is saved; d) honest "signed out" state; e) sessions made around the app's sign-in get no access; f) test-account matrix.
 - [ ] R2 Compatibility with the published version, per correction, before it takes effect.
 - [ ] R3 Production package: rebuild and commit candidate, rehearse, structure comparison, optional packages, setup guide, checklist, transfer process, independent review.
-- [ ] R4 AML/CFT correction draft recreated, tested privately, given to the owner. Never applied.
+- [x] R4 (0427, evidence in aml-proposal/) AML/CFT portfolio + outcome-totals correction APPROVED 11:22 UTC (that correction only): apply, verify accounts before/after, exports and totals, save evidence.
+- [ ] R4b Same AML/CFT fault in the monitoring register and due list: measure, prepare, ask the owner.
 - [ ] R5 Speed: last institution-list change, five-user timings. Defects: Fit & Proper deadlock, examination scope, unknown-origin notices, supervision loop, then other confirmed open ones. Journeys: payment with institution creation, annual plan, registration.
 - [ ] R6 Code style (148 entries), full tests, every GitHub check step locally, database checks, fresh quick and deep scans.
 - [ ] R7 Monday's guide, 369 cases, Monday modules first (01, 05, 10, 12, 13, 14, 15).
-- [ ] R8 End of day: commit everything, exact remaining list, results, blockers, next step, measured estimate.
+- [ ] R7b Emailed code tests: one authorised QA inbox needed (asked); blocked without it.
+- [ ] R8 Updated certification workbook. End of day: commit everything, exact remaining list, results, blockers, next step, measured estimate.
 
 # Finish development and security - 26 Dec 2026 (approved plan 07:35 UTC; second brief 08:08 UTC)
 Not published. No held notice is emailed. AML/CFT freeze stays.

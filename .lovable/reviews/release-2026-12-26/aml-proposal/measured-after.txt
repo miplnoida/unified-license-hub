@@ -1,0 +1,11 @@
+aml_supervision_officer|14|14|c360cec9de38e4d03606e7782ca6e916|4
+aml_supervision_supervisor|27|27|995fc60739894006bcb95418f07ecbe5|12
+auditor|7|7|9fc77dbe05a6a6f6200339622996a46a|0
+prudential_analyst|45|45|6f12dc2026fb91ffb0d2c34a242b8355|9
+prudential_supervisor|43|43|373cbc2686fa161d6d292fc07d3e01f6|9
+inspection_supervisor|26|26|8b7535b65eaadaeb6cc667ffa49176ef|9
+inspector|1|1|55e1cbf95282b336a27955c091f5e12a|0
+executive_management|0|0||0
+conduct_supervisor|0|0||0
+system_administrator|0|0||0
+super_admin|98|98|56fa94fe11acd1dd16b218f477d74eb8|12

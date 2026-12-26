@@ -2990,6 +2990,13 @@
       "when": 1798283633681,
       "tag": "0426_supervision_loop_staff_list_routing_officer",
       "breakpoints": true
+    },
+    {
+      "idx": 427,
+      "version": "7",
+      "when": 1798284313743,
+      "tag": "0427_aml_portfolio_institution_scope",
+      "breakpoints": true
     }
   ]
 }

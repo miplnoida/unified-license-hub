@@ -1,6 +1,8 @@
-# AML/CFT portfolio correction - needs separate owner approval
+# AML/CFT portfolio correction - APPROVED and applied 26 Dec 2026
 
-Status: prepared and tested on a private copy with made-up institutions. **Not applied.** The freeze is intact.
+Status: owner approved this correction only at 11:22 UTC; applied as 0427. Every account measured after the change matches the prediction (measured-before.txt, measured-after.txt, read through the real report). Assessments (407) and risk records (23) are unchanged (frozen-records-before/after.txt). The rest of the freeze stays.
+
+Undo: apply `rollback.sql`.
 
 ## The fault
 The AML/CFT portfolio and its outcome totals check a person's general supervisory permission but skip the institution check every other area uses. Staff with a general supervisory view therefore see every institution, whichever regulator owns it.
@@ -25,5 +27,5 @@ Two functions gain one extra condition each, the same institution check used els
 - Conduct supervisor without an AML/CFT responsibility: 40 before, 15 of them another regulator's; 25 after, none of another regulator.
 - Outcome totals still answer. Undoing restores both functions exactly.
 
-## If approved
-Apply `proposed.sql` as one versioned change, repeat the table above, and check the portfolio page as the AML/CFT officer and supervisor. `rollback.sql` restores today's rules exactly.
+## Same fault, not covered by this approval
+`supervisory_monitoring_register` and `supervisory_risk_monitoring_due_list` rely on the same check, which leaves AML/CFT out of the institution rule. Not changed; needs separate approval.

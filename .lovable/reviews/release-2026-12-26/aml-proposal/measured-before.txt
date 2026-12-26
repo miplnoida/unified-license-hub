@@ -1,0 +1,32 @@
+Output format is unaligned.
+Field separator is "|".
+proname|md5
+supervisory_outcome_portfolio_totals_internal|3edf7da395d560ea6278ba0f70bd4451
+supervisory_portfolio_internal|6d22329e8efcb7c76d9d468d92996490
+(2 rows)
+proname
+supervisory_portfolio_report
+supervisory_portfolio_export
+(2 rows)
+email|sees_now|would_see|md5
+aml_supervision_officer@mishainfotech.com|14|14|c360cec9de38e4d03606e7782ca6e916
+aml_supervision_supervisor@mishainfotech.com|98|27|995fc60739894006bcb95418f07ecbe5
+auditor@mishainfotech.com|7|7|9fc77dbe05a6a6f6200339622996a46a
+complaints_supervisor@mishainfotech.com|98|0|
+conduct_analyst@mishainfotech.com|98|0|
+conduct_supervisor@mishainfotech.com|98|0|
+enforcement_officer@mishainfotech.com|98|0|
+enforcement_supervisor@mishainfotech.com|98|0|
+executive_management@mishainfotech.com|98|0|
+fit_proper_supervisor@mishainfotech.com|98|0|
+inspection_supervisor@mishainfotech.com|98|26|8b7535b65eaadaeb6cc667ffa49176ef
+inspector@mishainfotech.com|98|1|55e1cbf95282b336a27955c091f5e12a
+licensing_officer@mishainfotech.com|98|0|
+operational_resilience_officer@mishainfotech.com|98|0|
+payment_systems_supervisor@mishainfotech.com|98|0|
+prudential_analyst@mishainfotech.com|98|45|6f12dc2026fb91ffb0d2c34a242b8355
+prudential_supervisor@mishainfotech.com|98|43|373cbc2686fa161d6d292fc07d3e01f6
+qa-e4-officer@qa.olras.invalid|98|0|
+regulatory_analyst@mishainfotech.com|98|0|
+system_administrator@mishainfotech.com|98|0|
+(20 rows)

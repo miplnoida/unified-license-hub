@@ -19,3 +19,11 @@ Rules
 - Never write a password. Say "the shared testing password you were given separately".
 - New since the notes were written: sign-in is only possible on the app's own sign-in page; five wrong passwords lock for 15 minutes; an institution user or employee created by staff sets their own password from an emailed link (test addresses ending @qa.olras.invalid keep the temporary password typed by staff); reset links only set a password; registration never says whether an email is already registered; annual plan and the examination lists open again.
 - Plain English, short sentences, no developer words (route, component, API, RLS, RPC, payload, backend).
+
+Quality bar (26 Dec 2026, 11:30 UTC) - `python3 .lovable/reviews/manual-guide/check_cases.py <module...>` must report 0 problems for your modules
+- One action per step. "fill values, click Create" is allowed only when "values" lists every mandatory field of that exact screen. When a case uses two forms, start the label with the form name: "Findings form > Title *".
+- Each sign-in is its own step. After "Sign out." always say who signs in next and the full menu path plus page address.
+- "before" names the exact record reference (or the case that creates it and where its number is shown), never only "T14-01-A done.".
+- "expect" quotes the message, status and the place it is shown. "Expected result not shown or record not saved" is banned: say what a wrong result looks like for this case.
+- A case with no typing at all has "values": [] and "no_values_reason": "short reason" (for example "Read-only check").
+- Read the page's own source under src/ for labels, buttons and messages before writing. The workbook row (/mnt/documents/OLRAS_Master_Certification-E3_v26.xlsx, Test Cases) gives the purpose and the expected result; keep both.
