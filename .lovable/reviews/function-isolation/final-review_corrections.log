@@ -1,0 +1,18 @@
+BEGIN
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-000000000001
+(1 row)
+
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/tests/regulatory/review_corrections.sql:30: NOTICE:  PASS own plan still changes
+psql:supabase/tests/regulatory/review_corrections.sql:30: NOTICE:  PASS plan cannot be moved out of scope
+psql:supabase/tests/regulatory/review_corrections.sql:30: NOTICE:  PASS prudential list stays inside the regulator
+psql:supabase/tests/regulatory/review_corrections.sql:30: NOTICE:  PASS AML/CFT plan keeps its officer list
+psql:supabase/tests/regulatory/review_corrections.sql:30: NOTICE:  PASS signed-out callers cannot use the scope checks
+psql:supabase/tests/regulatory/review_corrections.sql:30: NOTICE:  PASS list totals use the caller's own rights
+DO
+ROLLBACK

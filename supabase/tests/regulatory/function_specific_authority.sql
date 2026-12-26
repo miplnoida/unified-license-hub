@@ -1,0 +1,44 @@
+-- Isolated, rollback-only fixtures; no real account or live row changes.
+BEGIN;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+DO $test$
+DECLARE u uuid:='00000000-0000-4000-8000-000000000011'; home uuid; crossreg uuid; sec uuid; port uuid; fn uuid; cf uuid; neutral uuid; before_regs uuid[]; after_regs uuid[]; perms boolean[]; after_perms boolean[];
+BEGIN
+ SELECT regulator_id INTO home FROM profiles WHERE id=u;
+ IF home IS NULL THEN RAISE EXCEPTION 'required synthetic licensing officer is missing'; END IF;
+ SELECT id INTO crossreg FROM regulators WHERE id<>home ORDER BY id LIMIT 1;
+ SELECT id INTO sec FROM sectors WHERE regulator_id=crossreg ORDER BY id LIMIT 1;
+ SELECT id INTO fn FROM regulatory_functions WHERE key='licensing';
+ SELECT id INTO cf FROM regulatory_functions WHERE key='complaints';
+ SELECT array_agg(has_permission(u,m,'view') ORDER BY m) INTO perms FROM unnest(ARRAY['licensing','complaint_management','fit_and_proper','fee_management','returns_management','prudential_supervision']) m;
+ SELECT sec_user_regulators(u) INTO before_regs;
+ INSERT INTO staff_portfolios(user_id,regulator_id,regulatory_function_id,status,effective_from,coverage_mode) VALUES(u,crossreg,fn,'active',now()-interval '1 day','all') RETURNING id INTO port;
+ IF NOT crossreg=ANY(sec_user_regulators(u,ARRAY['application_management'])) THEN RAISE EXCEPTION 'licensing alias did not grant licensing reach'; END IF;
+ IF NOT home=ANY(sec_user_regulators(u,ARRAY['complaint_management'])) THEN RAISE EXCEPTION 'home regulator access was lost'; END IF;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['complaint_management'])) THEN RAISE EXCEPTION 'licensing leaked complaints'; END IF;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['fit_and_proper'])) THEN RAISE EXCEPTION 'licensing leaked fit and proper'; END IF;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['returns_management'])) THEN RAISE EXCEPTION 'licensing leaked returns'; END IF;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['fee_management'])) THEN RAISE EXCEPTION 'licensing leaked finance'; END IF;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['prudential_supervision'])) THEN RAISE EXCEPTION 'licensing leaked supervision'; END IF;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['enforcement_management'])) THEN RAISE EXCEPTION 'licensing leaked enforcement'; END IF;
+ IF sec_actor_covers_regulators(u,ARRAY[crossreg]) THEN RAISE EXCEPTION 'licensing leaked account administration'; END IF;
+ IF fp_staff_covers(u,ARRAY[crossreg],false) THEN RAISE EXCEPTION 'FP staff routine borrowed licensing reach'; END IF;
+ IF complaint_read_within_portfolio(u,crossreg,NULL) THEN RAISE EXCEPTION 'complaint fallback borrowed licensing reach'; END IF;
+ IF crossreg=ANY(staff_application_regulators(u,'finance')) THEN RAISE EXCEPTION 'application finance borrowed licensing reach'; END IF;
+ IF crossreg=ANY(staff_application_regulators(u,'fit_and_proper')) THEN RAISE EXCEPTION 'application FP borrowed licensing reach'; END IF;
+ SELECT array_agg(has_permission(u,m,'view') ORDER BY m) INTO after_perms FROM unnest(ARRAY['licensing','complaint_management','fit_and_proper','fee_management','returns_management','prudential_supervision']) m;
+ IF perms IS DISTINCT FROM after_perms THEN RAISE EXCEPTION 'responsibility changed role permissions'; END IF;
+ INSERT INTO staff_portfolios(user_id,regulator_id,regulatory_function_id,status,effective_from,coverage_mode) VALUES(u,crossreg,cf,'active',now()-interval '1 day','all') RETURNING id INTO neutral;
+ IF NOT crossreg=ANY(sec_user_regulators(u,ARRAY['complaint_management'])) THEN RAISE EXCEPTION 'explicit complaint responsibility lost'; END IF;
+ UPDATE staff_portfolios SET effective_to=now()-interval '1 hour' WHERE id=neutral;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['complaint_management'])) THEN RAISE EXCEPTION 'expired complaint responsibility still attaches'; END IF;
+ IF NOT crossreg=ANY(sec_user_regulators(u,ARRAY['license_management'])) THEN RAISE EXCEPTION 'expired other function closed licensing'; END IF;
+ UPDATE staff_portfolios SET effective_to=now()-interval '1 hour' WHERE id=port;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['licensing'])) THEN RAISE EXCEPTION 'expired licensing still attaches'; END IF;
+ UPDATE staff_portfolios SET effective_to=NULL,effective_from=now()+interval '1 day' WHERE id=port;
+ IF crossreg=ANY(sec_user_regulators(u,ARRAY['licensing'])) THEN RAISE EXCEPTION 'future licensing attaches early'; END IF;
+ IF has_function_privilege('anon','public.sec_user_regulators(uuid,text[])','execute') OR has_function_privilege('authenticated','public.sec_user_regulators(uuid,text[])','execute') THEN RAISE EXCEPTION 'private context helper exposed'; END IF;
+ RAISE NOTICE 'PASS: 20 function isolation, home access, explicit cross-function, expiry, future, unchanged permissions and private-helper assertions';
+END $test$;
+ROLLBACK;

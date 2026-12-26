@@ -1,0 +1,21 @@
+BEGIN
+ set_config 
+------------
+ trusted
+(1 row)
+
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS another regulator refused: FORBIDDEN
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS read-only refused: WRONG_APPROVER
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS the applicant refused: WRONG_APPROVER
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS filer refused: MAKER_CANNOT_DECIDE: you cannot approve or reject an application that you filed or that is filed in your name
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS borrowed identity refused: ACTOR_MISMATCH
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS renewal completed once inside its own final approval
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS replay adds nothing
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS used request cannot be reused: RENEWAL_SECOND_OFFICER_REQUIRED
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS variation, another regulator refused: FORBIDDEN
+psql:supabase/tests/regulatory/final_approval_combined.sql:63: NOTICE:  PASS variation approved once: 1 record(s)
+DO
+ROLLBACK

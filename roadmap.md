@@ -8,14 +8,18 @@
 - [ ] Repeat the impact assessment on the corrected draft, then give the final verdict.
 
 # Function-specific responsibility correction (26 Dec 2026) - HOLD
-- [ ] Update from latest main and reconcile through the supported draft process, preserving all completed work.
-- [ ] Correct area-blind access using existing function-aware helpers; preserve home-regulator, cross-functional and AML/CFT access.
-- [ ] Inspect enforceable restricted role mechanisms and exact workflow eligibility; propose licensing-only permission differences for owner approval.
-- [ ] Test synthetic officer review, supervisory/final decisions, independent approvals, negative scope checks, ended responsibilities and supporting records.
-- [ ] Focused tests, independent review, build/typecheck, migration replay/rollback and preservation evidence.
-- [ ] Repeat read-only real staff impact; report missing independent approvers and SAFE TO ACCEPT / HOLD.
-- Remaining live assignments and real-account grants stay on HOLD. Do not repeat the two regulator duties or Anisha's three International Bank Regulators responsibilities reported completed on main.
-- No automatic acceptance, merge, publish, deployment, emails or changes to standard roles, ownership, fees, forms, workflows or AML/CFT.
+- [x] Updated from latest main through supported draft reconciliation; completed configuration and prior development retained.
+- [x] Corrected function-blind access; preserved home-regulator, explicit cross-functional and existing AML/CFT paths. Eight additive correction migrations, 0396–0403.
+- [x] Inspected exact workflow eligibility and prepared two licensing-only permission proposals; no standard role or real-account grant changed.
+- [x] Final affected database tests: function isolation, supporting records, initial/update assignees, AML correspondence compatibility, record boundaries, final approval and renewal exception pass.
+- [x] Focused app tests 24/24; browser preserves licensing queue and legitimate home-regulator complaints; build/typecheck clean.
+- [x] Populated replay and split rollback trials preserve 11 record/configuration/permission/history populations. Main's 331 migrations/snapshots exact; 73 draft additions recorded.
+- [x] Full suite: 3,648/3,665 pass, same 17 saved baseline failures; final independent review confirms identified scope gaps closed. Unaffected failures remain disclosed, not fixed here.
+- [x] Read-only live staff review: both approved mandates and Anisha's three IBR sectors retained; 19 real applications have proposed record coverage, not certified stage eligibility.
+- [ ] Owner decision: approve exact restricted permission proposals and decide whether unchanged workflow stage eligibility may list new roles; no implicit equivalence.
+- [ ] Administrator: remaining Saint Lucia/Apex responsibilities and approved real-account grants, then read-only verification and independent stage journey.
+- [ ] SAFE TO ACCEPT withheld until workflow eligibility, operational coverage and final staff impact are verified. Three open appeals need existing separate decision authority.
+- Never accept, merge into the app, publish, deploy, send emails, repeat completed duties or alter ownership/fees/forms/standard roles/AML settings automatically.
 
 # Mandatory pre-acceptance gates (24 Dec 2026, approved plan) - HOLD
 - [x] Gates 1-2: app changes 0324-0330 and draft 0331-0393 applied together; structure compared with the live app, nothing lost

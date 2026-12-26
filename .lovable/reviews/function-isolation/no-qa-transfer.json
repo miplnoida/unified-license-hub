@@ -1,0 +1,54 @@
+{
+  "isolated_rows_never_transferred": true,
+  "new_migrations": [
+    {
+      "tag": "0396_function_specific_regulator_authority",
+      "bytes": 97333,
+      "has_test_identity_literal": false,
+      "mentions_auth_users": false
+    },
+    {
+      "tag": "0397_private_function_scope_helpers",
+      "bytes": 389,
+      "has_test_identity_literal": false,
+      "mentions_auth_users": false
+    },
+    {
+      "tag": "0398_correspondence_follows_function_and_source",
+      "bytes": 1826,
+      "has_test_identity_literal": false,
+      "mentions_auth_users": false
+    },
+    {
+      "tag": "0399_plan_scope_uses_its_domain",
+      "bytes": 16025,
+      "has_test_identity_literal": false,
+      "mentions_auth_users": false
+    },
+    {
+      "tag": "0400_supporting_records_keep_function_scope",
+      "bytes": 7439,
+      "has_test_identity_literal": false,
+      "mentions_auth_users": false
+    },
+    {
+      "tag": "0401_preserve_aml_and_validate_new_link_assignee",
+      "bytes": 26035,
+      "has_test_identity_literal": false,
+      "mentions_auth_users": false
+    },
+    {
+      "tag": "0402_initial_assignee_and_destination_scope",
+      "bytes": 6182,
+      "has_test_identity_literal": false,
+      "mentions_auth_users": false
+    },
+    {
+      "tag": "0403_unlinked_initial_assignee_scope",
+      "bytes": 6376,
+      "has_test_identity_literal": false,
+      "mentions_auth_users": false
+    }
+  ],
+  "test_files_not_migrations": true
+}

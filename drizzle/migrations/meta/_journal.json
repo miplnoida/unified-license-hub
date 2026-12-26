@@ -2773,6 +2773,62 @@
       "when": 1798123598641,
       "tag": "0395_application_totals_follow_the_list",
       "breakpoints": true
+    },
+    {
+      "idx": 396,
+      "version": "7",
+      "when": 1798254403922,
+      "tag": "0396_function_specific_regulator_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 397,
+      "version": "7",
+      "when": 1798254477498,
+      "tag": "0397_private_function_scope_helpers",
+      "breakpoints": true
+    },
+    {
+      "idx": 398,
+      "version": "7",
+      "when": 1798254600570,
+      "tag": "0398_correspondence_follows_function_and_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 399,
+      "version": "7",
+      "when": 1798254683687,
+      "tag": "0399_plan_scope_uses_its_domain",
+      "breakpoints": true
+    },
+    {
+      "idx": 400,
+      "version": "7",
+      "when": 1798254742780,
+      "tag": "0400_supporting_records_keep_function_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 401,
+      "version": "7",
+      "when": 1798255378260,
+      "tag": "0401_preserve_aml_and_validate_new_link_assignee",
+      "breakpoints": true
+    },
+    {
+      "idx": 402,
+      "version": "7",
+      "when": 1798255595939,
+      "tag": "0402_initial_assignee_and_destination_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 403,
+      "version": "7",
+      "when": 1798255707631,
+      "tag": "0403_unlinked_initial_assignee_scope",
+      "breakpoints": true
     }
   ]
 }

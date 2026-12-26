@@ -1,0 +1,50 @@
+{
+  "tests_passed": 3648,
+  "tests_failed": 17,
+  "test_files_failed": 10,
+  "tests_total": 3665,
+  "failing_test_source_comparison": [
+    {
+      "test": "src/test/amlAssessmentReview.test.tsx",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/amlSupervisoryActivityContract.test.tsx",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/config/sectorMasterData.test.tsx",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/csvSafe.test.ts",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/passwordUpdateValidation.test.tsx",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/rbac/actionCoverage.test.ts",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/rbac/catalogueIntegrity.test.ts",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/registrationSupportingDocuments.test.tsx",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/routeCoverage.test.ts",
+      "same_as_latest_main": true
+    },
+    {
+      "test": "src/test/secCrit01bRegistrationBinding.test.ts",
+      "same_as_latest_main": true
+    }
+  ],
+  "prior_run_same_17_failures": true,
+  "current_main_full_suite_not_rerun": true
+}

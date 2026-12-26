@@ -1,0 +1,14 @@
+BEGIN
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-000000000001
+(1 row)
+
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}
+(1 row)
+
+psql:supabase/tests/regulatory/function_supporting_records.sql:39: NOTICE:  PASS supporting scope: positive home access, negative institution sections, domain-aware plans, AML equivalence, conversation read/list/create, private helpers
+DO
+ROLLBACK

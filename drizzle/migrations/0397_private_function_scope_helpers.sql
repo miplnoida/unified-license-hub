@@ -1,0 +1,2 @@
+REVOKE ALL ON FUNCTION public.sec_user_regulators(uuid,text[]), public.sec_actor_covers_regulators(uuid,uuid[],text[]), public.sec_actor_covers_entity(uuid,uuid,text[]) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sec_user_regulators(uuid,text[]), public.sec_actor_covers_regulators(uuid,uuid[],text[]), public.sec_actor_covers_entity(uuid,uuid,text[]) TO service_role;

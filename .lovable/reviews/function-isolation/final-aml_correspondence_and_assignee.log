@@ -1,0 +1,26 @@
+BEGIN
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TRIGGER
+CREATE TRIGGER
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-000000000001
+(1 row)
+
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}
+(1 row)
+
+psql:supabase/tests/regulatory/aml_correspondence_and_assignee.sql:70: NOTICE:  PASS AML old/current guards both allow source-only insert, regulator-only insert and source/regulator update
+psql:supabase/tests/regulatory/aml_correspondence_and_assignee.sql:70: NOTICE:  PASS initial insert checks new assignee scope
+psql:supabase/tests/regulatory/aml_correspondence_and_assignee.sql:70: NOTICE:  PASS unlinked initial assignment rejects unrelated regulator
+psql:supabase/tests/regulatory/aml_correspondence_and_assignee.sql:70: NOTICE:  PASS unlinked initial assignment retains legitimate colleague
+psql:supabase/tests/regulatory/aml_correspondence_and_assignee.sql:70: NOTICE:  PASS AML-to-non-AML destination access enforced
+psql:supabase/tests/regulatory/aml_correspondence_and_assignee.sql:70: NOTICE:  PASS unchanged assignee revalidated on relink
+psql:supabase/tests/regulatory/aml_correspondence_and_assignee.sql:70: NOTICE:  PASS simultaneous new assignee checked against new scope
+psql:supabase/tests/regulatory/aml_correspondence_and_assignee.sql:70: NOTICE:  PASS legitimate new-scope assignee accepted
+DO
+ROLLBACK

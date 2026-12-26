@@ -1,0 +1,14 @@
+BEGIN
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-000000000001
+(1 row)
+
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}
+(1 row)
+
+psql:supabase/tests/regulatory/function_specific_authority.sql:43: NOTICE:  PASS: 20 function isolation, home access, explicit cross-function, expiry, future, unchanged permissions and private-helper assertions
+DO
+ROLLBACK

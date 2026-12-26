@@ -64359,6 +64359,16 @@ export type Database = {
         Args: { _category: string; _source_type: string; _thread_type: string }
         Returns: string
       }
+      correspondence_record_in_scope: {
+        Args: {
+          _entity: string
+          _regulator: string
+          _source: string
+          _type: string
+          _user: string
+        }
+        Returns: boolean
+      }
       correspondence_reopen_thread: {
         Args: { _reason: string; _thread_id: string }
         Returns: undefined
@@ -72995,14 +73005,18 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      sec_actor_covers_entity: {
-        Args: { _actor: string; _entity_id: string }
-        Returns: boolean
-      }
-      sec_actor_covers_regulators: {
-        Args: { _actor: string; _regulators: string[] }
-        Returns: boolean
-      }
+      sec_actor_covers_entity:
+        | { Args: { _actor: string; _entity_id: string }; Returns: boolean }
+        | {
+            Args: { _actor: string; _entity_id: string; _modules: string[] }
+            Returns: boolean
+          }
+      sec_actor_covers_regulators:
+        | { Args: { _actor: string; _regulators: string[] }; Returns: boolean }
+        | {
+            Args: { _actor: string; _modules: string[]; _regulators: string[] }
+            Returns: boolean
+          }
       sec_assign_user_roles: {
         Args: { p_role_ids: string[]; p_user_id: string }
         Returns: Json
@@ -73078,7 +73092,9 @@ export type Database = {
           module_key: string
         }[]
       }
-      sec_user_regulators: { Args: { _user_id: string }; Returns: string[] }
+      sec_user_regulators:
+        | { Args: { _user_id: string }; Returns: string[] }
+        | { Args: { _modules: string[]; _user_id: string }; Returns: string[] }
       second_factor_record: {
         Args: {
           _otp_id: string
@@ -75692,10 +75708,20 @@ export type Database = {
         Args: { _rating: string }
         Returns: string
       }
-      supervisory_plan_scope_permits: {
-        Args: { _entity_ids: string[]; _regulator_id: string; _uid: string }
-        Returns: boolean
-      }
+      supervisory_plan_scope_permits:
+        | {
+            Args: { _entity_ids: string[]; _regulator_id: string; _uid: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              _domain: string
+              _entity_ids: string[]
+              _regulator_id: string
+              _uid: string
+            }
+            Returns: boolean
+          }
       supervisory_policy_component_approval_queue: {
         Args: never
         Returns: Json

@@ -1,0 +1,1 @@
+Final independent read-only review: unlinked initial-assignee finding closed; insertion/relink/destination gaps closed; AML branch unchanged by0403. Tests confirm both unrelated-officer refusal and legitimate-colleague acceptance. Exact-role workflow eligibility remains owner HOLD. Reviewer did not modify files.

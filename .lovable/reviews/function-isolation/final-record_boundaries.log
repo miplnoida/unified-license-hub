@@ -1,0 +1,25 @@
+BEGIN
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-000000000001
+(1 row)
+
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS conduct cases, dashboards and the digest follow the regulator and the right
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  start_complaint_workflow error: duplicate key value violates unique constraint "idx_unique_active_workflow_per_entity"
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS message history follows the record and outside users keep to their own records
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS letters follow the institution's regulator and need a working right to change
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS prudential work and history follow the regulator and the right
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS unknown and missing records open nothing
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS register entries follow their record and are changed only by their owner
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS unknown activity entries stay closed
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS a renewal needs a second officer
+psql:supabase/tests/regulatory/record_boundaries.sql:99: NOTICE:  PASS expired, emptied and planned responsibilities
+DO
+ROLLBACK
