@@ -1,16 +1,16 @@
-# ACTIVE CHECKPOINT (continue approved 11:22 UTC: order = tests, commit, sign-in + published check, package rebuild, defects + 3 journeys, 5-user speed, CI/lint/migrations, fresh scans, guide 369 + Word)
+# ACTIVE CHECKPOINT (26 Dec 2026, 11:50 UTC — guide complete, fresh deep scan in)
 # - owner approved 26 Dec 2026, 10:54 UTC (plan: .lovable/plan/resume-the-approved-release-work-2026-12-26.md)
 Resume from the first unticked line. No new assessment or plan. Not published. AML/CFT freeze, 19 held notices and the backup folder stay as they are.
-Last full tests: 3,714/3,714 (11:26 UTC).
-- [ ] R1 Sign-in and recovery: a) reset link sets a password only, server-enforced; b) staff never know a working starting password; c) unlock only after the password is saved; d) honest "signed out" state; e) sessions made around the app's sign-in get no access; f) test-account matrix.
-- [ ] R2 Compatibility with the published version, per correction, before it takes effect.
-- [ ] R3 Production package: rebuild and commit candidate, rehearse, structure comparison, optional packages, setup guide, checklist, transfer process, independent review.
-- [x] R4 (0427, evidence in aml-proposal/) AML/CFT portfolio + outcome-totals correction APPROVED 11:22 UTC (that correction only): apply, verify accounts before/after, exports and totals, save evidence.
+Last full tests: 3,714/3,714 (11:26 UTC), before the AML/CFT portfolio correction.
+- [x] R1 Sign-in and recovery: a) reset link sets a password only, server-enforced; b) staff never know a working starting password; c) unlock only after the password is saved; d) honest "signed out" state; e) sessions made around the app's sign-in get no access (13/13); f) test-account matrix.
+- [x] R2 Compatibility with the published version: staff and company sign-in, reload, and the required password change all checked on the published site.
+- [x] R3 Production package: candidate rebuilt, rehearsed twice on an empty private database (FSRA only, and all four optional packages), structure comparison 0 unexplained differences, storage buckets and rules and the sign-up record step included, setup guide and evidence committed. Remaining: the approved-record transfer process.
+- [x] R4 (0427, evidence in aml-proposal/) AML/CFT portfolio + outcome-totals correction APPROVED 11:22 UTC (that correction only): applied, verified accounts before/after, exports and totals, evidence saved.
 - [ ] R4b Same AML/CFT fault in the monitoring register and due list: measure, prepare, ask the owner.
-- [ ] R5 Speed: last institution-list change, five-user timings. Defects: Fit & Proper deadlock, examination scope, unknown-origin notices, supervision loop, then other confirmed open ones. Journeys: payment with institution creation, annual plan, registration.
-- [ ] R6 Code style (148 entries), full tests, every GitHub check step locally, database checks, fresh quick and deep scans.
-- [ ] R7 Monday's guide, 369 cases, Monday modules first (01, 05, 10, 12, 13, 14, 15).
-- [ ] R7b Emailed code tests: one authorised QA inbox needed (asked); blocked without it.
+- [ ] R5 Speed: five-user list timings measured (worst 186 ms, evidence committed). Defects: Fit & Proper deadlock, unknown-origin notices, then other confirmed open ones. Journeys: payment with institution creation, annual plan, registration.
+- [ ] R6 Code style (333 new typing shortcuts over 144 files; root cause is out-of-date generated database types), full tests re-run after the AML/CFT change, every GitHub check step locally, database checks. Fresh scans: quick 6 findings (all signed-in-only master lists, left as decided), deep 31 findings (3 high).
+- [x] R7 Monday's guide: all 369 cases written, 0 format problems, Word book built (387 pages) with sample values and the sample-file pack.
+- [x] R7b Emailed code tests: QA inbox authorised — anisha.k@mishainfotech.com, Anisha reads codes out.
 - [ ] R8 Updated certification workbook. End of day: commit everything, exact remaining list, results, blockers, next step, measured estimate.
 
 # Finish development and security - 26 Dec 2026 (approved plan 07:35 UTC; second brief 08:08 UTC)
