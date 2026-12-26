@@ -3358,6 +3358,34 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_sign_in_attempts: {
+        Row: {
+          at: string
+          caused_lock: boolean
+          email_key: string
+          id: number
+          source_key: string
+          succeeded: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          caused_lock?: boolean
+          email_key: string
+          id?: never
+          source_key: string
+          succeeded: boolean
+        }
+        Update: {
+          at?: string
+          caused_lock?: boolean
+          email_key?: string
+          id?: never
+          source_key?: string
+          succeeded?: boolean
+        }
+        Relationships: []
+      }
       authorization_class_activities: {
         Row: {
           activity_code: string
@@ -37162,6 +37190,28 @@ export type Database = {
         }
         Relationships: []
       }
+      public_request_counts: {
+        Row: {
+          bucket: string
+          hour: string
+          n: number
+          source_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          hour: string
+          n?: number
+          source_key: string
+        }
+        Update: {
+          bucket?: string
+          hour?: string
+          n?: number
+          source_key?: string
+        }
+        Relationships: []
+      }
       qa_identity_registry: {
         Row: {
           matched_email: string
@@ -61846,10 +61896,26 @@ export type Database = {
         Args: { _email: string }
         Returns: undefined
       }
+      auth_lockout_scope_key: {
+        Args: { _email: string; _source: string }
+        Returns: string
+      }
       auth_lockout_status: { Args: { _email: string }; Returns: Json }
       auth_session_locked: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      auth_sign_in_failed: {
+        Args: { _email: string; _ip?: string; _source: string; _ua?: string }
+        Returns: Json
+      }
+      auth_sign_in_status: {
+        Args: { _email: string; _source: string }
+        Returns: Json
+      }
+      auth_sign_in_succeeded: {
+        Args: { _email: string; _source: string }
+        Returns: undefined
       }
       authorization_class_set_status: {
         Args: { _id: string; _reason: string; _status: string }
@@ -72467,6 +72533,10 @@ export type Database = {
       public_entity_register_search: {
         Args: { _criteria?: Json }
         Returns: Json
+      }
+      public_request_allowed: {
+        Args: { _bucket: string; _max: number; _source: string }
+        Returns: boolean
       }
       publish_form_version: {
         Args: { _effective_from?: string; _version_id: string }

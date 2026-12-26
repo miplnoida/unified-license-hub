@@ -14,6 +14,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { buildCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { logComplianceAudit } from '../_shared/audit.ts';
+import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealedOrPlain } from '../_shared/passwordSeal.ts';
 
 const BodySchema = z.object({ new_password: z.string().min(8).max(72) }).strict();
 
@@ -59,13 +60,17 @@ Deno.serve(async (req) => {
   const parsed = BodySchema.safeParse(raw);
   if (!parsed.success) return json({ ok: false, code: 'invalid_password', message: 'Password must be 8 to 72 characters.' }, 400);
 
+  if (await isBreachedPassword(parsed.data.new_password)) {
+    return json({ ok: false, code: 'password_rejected', error_code: 'weak_password', message: KNOWN_WEAK_PASSWORD }, 400);
+  }
+
   // 4. Change the password as the caller, through the standard route.
   let pwRes: Response;
   try {
     pwRes = await fetch(`${url}/auth/v1/user`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ password: parsed.data.new_password }),
+      body: JSON.stringify({ password: await sealedOrPlain(parsed.data.new_password) }),
     });
   } catch {
     return json({ ok: false, code: 'password_service_unavailable' }, 503);

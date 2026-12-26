@@ -23,6 +23,7 @@ import NotificationPreferences from '@/pages/profile/NotificationPreferences';
 import { useNotificationPreferenceAccess } from '@/hooks/useNotificationPreferenceAccess';
 import { Switch } from '@/components/ui/switch';
 import { usePpoc } from '@/contexts/PpocContext';
+import { nextStepForPasswordLink, type PasswordLinkResult } from '@/lib/passwordLinkOutcome';
 
 export default function Profile() {
   const { user, refreshUser, clear2FAState, mark2FAVerified } = useAuth();
@@ -175,9 +176,19 @@ export default function Profile() {
       toast.error(check.code === 'invalid_credentials' ? 'Current password is incorrect' : (check.message || SIGN_IN_UNAVAILABLE));
       setChanging(false); return;
     }
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    let changed: PasswordLinkResult = null;
+    try {
+      const { data, error } = await supabase.functions.invoke('complete-password-change', { body: { new_password: newPassword } });
+      changed = (data as PasswordLinkResult) ?? null;
+      if (error) changed = ((await (error as { context?: { json?: () => Promise<unknown> } }).context?.json?.()) as PasswordLinkResult) ?? null;
+    } catch { changed = null; }
+    const next = nextStepForPasswordLink(changed);
+    if (next.kind === 'stop') { setChanging(false); toast.error(next.message); return; }
+    if (next.kind === 'direct_route') {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) { setChanging(false); toast.error(error.message); return; }
+    }
     setChanging(false);
-    if (error) { toast.error(error.message); return; }
     toast.success('Password updated successfully.');
     setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
   };

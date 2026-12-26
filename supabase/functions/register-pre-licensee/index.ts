@@ -1,8 +1,11 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { validRegistrationEmail } from '../_shared/registrationEmailFormat.ts';
-import { bindingAccepts, bindingHash } from "../_shared/registrationBinding.ts";
+import { bindingHash } from "../_shared/registrationBinding.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
+import { existingAccountAnswer, ownsAddress } from "../_shared/registrationAccount.ts";
+import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealedOrPlain } from "../_shared/passwordSeal.ts";
+import { withinPublicLimit } from "../_shared/requestSource.ts";
 markPublicFunction('Public self-registration intake (OTP-gated downstream)');
 
 const corsHeaders = {
@@ -42,6 +45,11 @@ Deno.serve(async (req) => {
       upload_capability, client_binding,
     } = body;
     const normalizedEmail = String(email || '').trim().toLowerCase();
+    if (!(await withinPublicLimit(supabaseAdmin, req, 'registration', 30))) {
+      return new Response(JSON.stringify({ error: 'Too many registrations were sent from this connection. Please try again in an hour.', code: 'TRY_LATER' }), {
+        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     if (!validRegistrationEmail(email)) {
       return new Response(JSON.stringify({ error: 'Enter a valid email address with a recognized domain ending' }), {
@@ -51,8 +59,9 @@ Deno.serve(async (req) => {
 
 
     // ── Resolve the registration config that governs this submission ──
-    // Admin-hidden controls (OTP, CAPTCHA, declarations) can never be satisfied by
-    // the applicant, so the server must not enforce them either. Matching mirrors
+    // Admin-hidden controls (CAPTCHA, declarations) can never be satisfied by the
+    // applicant, so the server must not enforce them either. Email verification is
+    // always enforced: it is what keeps the registered addresses private. Matching mirrors
     // the client: the most specific taxonomy match wins, else the default config.
     type RegConfigRow = {
       sector_id: string | null;
@@ -89,9 +98,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const otpVisible = regConfig?.otp_visible_to_applicant !== false;
     const captchaVisible = regConfig?.captcha_visible_to_applicant !== false;
-    const otpEnforced = (regConfig?.require_otp ?? true) && otpVisible;
     const captchaEnforced = (regConfig?.require_captcha ?? true) && captchaVisible;
 
     const declarationsSectionVisible = regConfig?.declarations_section_visible !== false;
@@ -183,58 +190,36 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Explicit duplicate guard for the primary user email across existing registrations,
-    // profiles, and auth users before attempting auth account creation.
-    {
-      // Match the exact address only: % and _ in the typed value are never treated as wildcards.
-      const exactEmailPattern = normalizedEmail.replace(/[\\%_]/g, "\\$&");
-      const [{ data: existingRegistration }, { data: existingProfile }, { data: existingAuthEmail, error: existingAuthEmailError }] = await Promise.all([
-        supabaseAdmin
-          .from("registrations")
-          .select("id")
-          .ilike("email", exactEmailPattern)
-          .limit(1),
-        supabaseAdmin
-          .from("profiles")
-          .select("id")
-          .ilike("email", exactEmailPattern)
-          .limit(1),
-        supabaseAdmin.rpc("check_primary_user_email_exists", { p_email: normalizedEmail }),
-      ]);
+    // Email ownership comes first, whatever the form settings say: nothing about an address may be
+    // learned by someone who cannot read its mailbox.
+    if (!(await ownsAddress(supabaseAdmin, normalizedEmail, await bindingHash(client_binding)))) {
+      return new Response(JSON.stringify({ error: "Email verification is required before registration" }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-      if ((existingRegistration && existingRegistration.length > 0) || (existingProfile && existingProfile.length > 0) || (!existingAuthEmailError && existingAuthEmail === true)) {
-        return new Response(JSON.stringify({
-          error: "This email is already registered. Please use a different email.",
-          code: "PRIMARY_USER_EMAIL_EXISTS",
-        }), {
+    // Only the person who has just proved they own the address is told that it has an account.
+    {
+      const { data: exists, error: existsError } = await supabaseAdmin.rpc("check_primary_user_email_exists", { p_email: normalizedEmail });
+      if (existsError || exists === true) {
+        return new Response(JSON.stringify(existsError
+          ? { error: "Your registration could not be checked right now. Please try again.", code: "REGISTRATION_CHECK_UNAVAILABLE" }
+          : existingAccountAnswer()), {
           status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
     }
 
-    // Verify email OTP was completed (only when the control is enforced + visible)
-    const { data: otpCheck } = otpEnforced ? await supabaseAdmin
-      .from("otp_verifications")
-      .select("id, client_binding_hash")
-        .eq("user_email", normalizedEmail)
-      .eq("channel", "email")
-      .eq("purpose", "registration")
-      .not("verified_at", "is", null)
-      // A sign-in code or an old verification never stands in for this registration's check.
-      .gte("verified_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-      .order("created_at", { ascending: false })
-      .limit(10) : { data: [{ id: 'skipped' }] };
-
-    // The verification must have been completed in the browser now submitting the registration.
-    const presentedBinding = await bindingHash(client_binding);
-    const otpUsable = !otpEnforced || (otpCheck ?? []).some((r: { client_binding_hash?: string | null }) =>
-      bindingAccepts(r.client_binding_hash, presentedBinding));
-
-    if (otpEnforced && !otpUsable) {
-      return new Response(JSON.stringify({ error: "Email verification is required before registration" }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+      return new Response(JSON.stringify({ error: "Password must be 8 to 72 characters." }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (await isBreachedPassword(password)) {
+      return new Response(JSON.stringify({ error: KNOWN_WEAK_PASSWORD, code: "weak_password" }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -276,7 +261,7 @@ Deno.serve(async (req) => {
       const { data: existingName } = await supabaseAdmin
         .from("registrations")
         .select("id")
-        .ilike("applicant_name", normalized)
+        .ilike("applicant_name", normalized.replace(/[\\%_]/g, "\\$&"))
         .limit(1);
 
       if (existingName && existingName.length > 0) {
@@ -344,7 +329,7 @@ Deno.serve(async (req) => {
     // 1. Create auth user
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email: normalizedEmail,
-      password,
+      password: await sealedOrPlain(password),
       email_confirm: true,
       user_metadata: {
         full_name: `${first_name} ${last_name}`,
@@ -356,7 +341,7 @@ Deno.serve(async (req) => {
 
     if (authError) {
       console.error("Auth createUser error:", authError);
-      return new Response(JSON.stringify({ error: authError.message }), {
+      return new Response(JSON.stringify(/already|exists/i.test(authError.message) ? existingAccountAnswer() : { error: "Your account could not be created. Please try again.", code: "ACCOUNT_CREATE_FAILED" }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

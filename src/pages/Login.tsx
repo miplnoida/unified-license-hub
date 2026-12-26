@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CaptchaWidget } from '@/components/shared/CaptchaWidget';
 import { toast } from 'sonner';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, Loader2 } from 'lucide-react';
 
@@ -24,6 +25,9 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  // Asked for by the server after repeated wrong passwords, while the robot check is switched on.
+  const [needsChallenge, setNeedsChallenge] = useState(false);
+  const [captchaId, setCaptchaId] = useState<string | null>(null);
 
   const [otpCode, setOtpCode] = useState('');
   const [otpSending, setOtpSending] = useState(false);
@@ -56,7 +60,10 @@ export default function Login() {
     e.preventDefault();
     if (!email || !password) { toast.error('Please enter email and password'); return; }
     setLoading(true);
-    const result = await login(email, password);
+    const result = await login(email, password, captchaId);
+    // Each passed check is used once.
+    setCaptchaId(null);
+    if (result.needsChallenge) setNeedsChallenge(true);
     if (result.error) { setLoading(false); toast.error(result.error); return; }
     setLoading(false);
     if (result.requires2FA) return;
@@ -144,6 +151,9 @@ export default function Login() {
                     </button>
                   </div>
                 </div>
+                {needsChallenge && (
+                  <CaptchaWidget verificationId={captchaId} onVerificationChange={setCaptchaId} action="sign_in" />
+                )}
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? 'Signing in...' : 'Sign In'}
                   {!loading && <ArrowRight className="ml-2 h-4 w-4" />}

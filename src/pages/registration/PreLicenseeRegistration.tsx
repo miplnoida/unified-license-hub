@@ -74,6 +74,8 @@ import { useReviewValueResolver } from '@/components/registration/useReviewValue
 import { useApplicantNameUniqueness } from '@/components/registration/useApplicantNameUniqueness';
 import { neutraliseRegistrationSubmitError } from '@/lib/registrationDuplicateMessage';
 import { knownWeakPassword, isKnownWeakPasswordRejection, KNOWN_WEAK_PASSWORD_MESSAGE } from '@/lib/knownWeakPassword';
+import { verifiedAddressHasAccount } from '@/lib/registrationEmailVerified';
+import { EMAIL_ALREADY_IN_USE_MESSAGE } from '@/lib/emailFieldConfig';
 import { usePrimaryUserEmailUniqueness } from '@/components/registration/usePrimaryUserEmailUniqueness';
 import { isDisplayOnlyField, resolveDisplayKind, resolveDisplayOnlyFieldText } from '@/lib/registrationDisplayTypes';
 import { isPrimaryEmailField, isValidEmail, normalizeEmailValue } from '@/lib/primaryEmailValidation';
@@ -95,8 +97,8 @@ import {
 
 const STEP_KEY = 'preLicenseRegistrationCurrentStep';
 const DYNAMIC_DATA_KEY = 'preLicenseRegistrationDynamicData';
-const DUPLICATE_PRIMARY_EMAIL_ERROR = 'This email is already registered';
-const DUPLICATE_PRIMARY_EMAIL_SUBMIT_ERROR = 'This email is already registered. Please use a different email.';
+const DUPLICATE_PRIMARY_EMAIL_ERROR = EMAIL_ALREADY_IN_USE_MESSAGE;
+const DUPLICATE_PRIMARY_EMAIL_SUBMIT_ERROR = EMAIL_ALREADY_IN_USE_MESSAGE;
 
 /** Converts a declaration label into a stable field key (same logic as DeclarationsStep) */
 function declFieldKey(label: string, idx: number): string {
@@ -141,7 +143,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
   // An admin-hidden control is never shown nor enforced on the applicant side.
   const { data: captchaRuntime } = useCaptchaRuntime();
   const captchaVisible = config?.captchaVisible !== false;
-  const otpVisible = config?.otpVisible !== false;
+  const otpVisible = true;
 
   const effectiveRequireCaptcha =
     (config?.requireCaptcha ?? true) && captchaVisible && (captchaRuntime?.globallyEnabled ?? false);
@@ -326,25 +328,12 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     setPendingPrimaryEmailChecks(prev => ({ ...prev, [fieldName]: true }));
 
     try {
-      const { data, error } = await supabase.rpc('check_primary_user_email_exists' as any, {
-        p_email: normalizedEmail,
-      });
+      const taken = await verifiedAddressHasAccount(normalizedEmail);
 
       if (latestPrimaryEmailCheckRef.current[fieldName] !== requestId) return;
-      if (error) {
-        console.warn('[registration] primary email uniqueness RPC failed', error);
-        // Soft-fail: do not block the user. Server-side validation will catch duplicates at submit.
-        setDynamicErrors(prev => {
-          const next = { ...prev };
-          if (next[fieldName] === DUPLICATE_PRIMARY_EMAIL_ERROR) delete next[fieldName];
-          return next;
-        });
-        return;
-      }
-
       setDynamicErrors(prev => {
         const next = { ...prev };
-        if (data === true) next[fieldName] = DUPLICATE_PRIMARY_EMAIL_ERROR;
+        if (taken) next[fieldName] = DUPLICATE_PRIMARY_EMAIL_ERROR;
         else delete next[fieldName];
         return next;
       });
@@ -390,7 +379,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       declarations: config?.declarations && config.declarations.length > 0
         ? config.declarations.filter(d => !declarationCoveredByPolicyConsent(d))
         : null,
-      otpOnDeclarations: (config?.requireOtp ?? true) && otpVisible && otpLandsOnDeclarations,
+      otpOnDeclarations: otpLandsOnDeclarations,
       captchaOnDeclarations: effectiveRequireCaptcha,
     })) {
       result.push({ id: 'declarations', label: 'Declarations', type: 'declarations' });
@@ -411,7 +400,8 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     [config?.emailVerificationStepId, baseSteps],
   );
   // A hidden OTP control is neither rendered nor enforced.
-  const requireOtp = (config?.requireOtp ?? true) && otpVisible;
+  // The server always requires a verified address, whatever the form settings say.
+  const requireOtp = true;
 
   // Keep the verified flag alive on every step (and across refreshes) for the
   // resolved login email, so a later step never demands re-verification.
@@ -870,18 +860,9 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
     let duplicate = false;
     const errs: Record<string, string> = {};
     for (const [email, fieldName] of candidates) {
-      try {
-        const { data, error } = await supabase.rpc(
-          'check_primary_user_email_exists' as any,
-          { p_email: email },
-        );
-        if (error) continue; // soft-fail; let server-side validation catch it
-        if (data === true) {
-          duplicate = true;
-          errs[fieldName] = DUPLICATE_PRIMARY_EMAIL_ERROR;
-        }
-      } catch {
-        // network error — don't block, let server-side handle it
+      if (await verifiedAddressHasAccount(email)) {
+        duplicate = true;
+        errs[fieldName] = DUPLICATE_PRIMARY_EMAIL_ERROR;
       }
     }
     if (Object.keys(errs).length > 0) {

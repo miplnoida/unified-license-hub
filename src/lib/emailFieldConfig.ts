@@ -45,8 +45,9 @@ export function hasEmailFieldSettings(field?: EmailFieldLike | null): boolean {
 }
 
 export const EMAIL_NOT_VERIFIED_MESSAGE = 'Please verify this email address to continue.';
+/** Shown only after the person has verified the address, so it tells nobody else that an account exists. */
 export const EMAIL_ALREADY_IN_USE_MESSAGE =
-  'This email address is already in use. Please use a different address.';
+  'You already have an account with this email address. Sign in, or reset your password if you have forgotten it.';
 export const EMAIL_UNIQUENESS_CHECKING_MESSAGE = 'Checking email availability…';
 
 /**
@@ -60,7 +61,7 @@ export function emailStatusRepeatsFormError(
 ): boolean {
   const shown = (formError || '').trim();
   if (!shown) return false;
-  if (unique === 'taken') return /already (in use|registered)/i.test(shown);
+  if (unique === 'taken') return /already (in use|registered|have an account)/i.test(shown);
   if (unique === 'checking') return shown === EMAIL_UNIQUENESS_CHECKING_MESSAGE;
   return false;
 }

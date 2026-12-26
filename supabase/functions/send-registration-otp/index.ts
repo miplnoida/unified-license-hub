@@ -6,6 +6,7 @@ import { loadEmailDeliveryConfig, sendEmailWithFallback } from "../_shared/email
 import { sessionBindingFromClaims } from "../_shared/secondFactor.ts";
 import { bindingHash } from "../_shared/registrationBinding.ts";
 import { resolveEmailOrigin } from "../_shared/qa-suppression.ts";
+import { withinPublicLimit } from "../_shared/requestSource.ts";
 import { validRegistrationEmail } from '../_shared/registrationEmailFormat.ts';
 
 markPublicFunction('Public OTP dispatch for registration flow');
@@ -93,7 +94,8 @@ Deno.serve(async (req) => {
       .eq("purpose", purpose)
       .gte("created_at", oneHourAgo);
 
-    if ((count || 0) >= 5) {
+    const withinSourceLimit = purpose !== "registration" || await withinPublicLimit(supabaseAdmin, req, "registration_code", 40);
+    if ((count || 0) >= 5 || !withinSourceLimit) {
       return new Response(
         // Same answer as a normal send, so the limit state of an address cannot be probed.
         JSON.stringify({ success: true, message: "Verification code sent" }),
@@ -215,7 +217,6 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({
           error:
-            providerError ||
             "Verification email could not be sent. Please contact support or try again later.",
           provider_status: providerStatus,
         }),
@@ -235,7 +236,7 @@ Deno.serve(async (req) => {
     );
   } catch (error) {
     console.error("Send OTP error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: "Failed to send verification code" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
 
       const usable = (verifiedRecords ?? []).some((r: { client_binding_hash?: string | null }) =>
         purpose !== "registration" || bindingAccepts(r.client_binding_hash, presentedBinding));
-      return new Response(JSON.stringify({ verified: usable }), {
+      return new Response(JSON.stringify({ verified: usable, ...(usable ? { account_exists: await hasAccount(supabaseAdmin, normalizedEmail) } : {}) }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -190,14 +190,21 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ verified: true, message: "Verification successful" }),
+      // Said only to the person who has just entered the code from this address's mailbox.
+      JSON.stringify({ verified: true, message: "Verification successful", ...(binding ? {} : { account_exists: await hasAccount(supabaseAdmin, normalizedEmail) }) }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
     console.error("Verify OTP error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: GENERIC_CODE_ERROR, verified: false }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
+
+// deno-lint-ignore no-explicit-any
+async function hasAccount(admin: any, email: string): Promise<boolean> {
+  const { data } = await admin.rpc("check_primary_user_email_exists", { p_email: email });
+  return data === true;
+}

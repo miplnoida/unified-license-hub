@@ -7,15 +7,19 @@ import { supabase } from '@/integrations/supabase/client';
  */
 export type SecureSignInResult =
   | { ok: true; access_token?: string; refresh_token?: string; verified?: boolean }
-  | { ok: false; code: 'invalid_credentials' | 'locked' | 'refused' | 'sign_in_unavailable' | string;
+  | { ok: false; code: 'invalid_credentials' | 'locked' | 'challenge_required' | 'refused' | 'sign_in_unavailable' | string;
       message?: string; upstream_status?: number; upstream_message?: string };
 
 export const SIGN_IN_UNAVAILABLE = 'Sign-in is temporarily unavailable. Please try again shortly.';
 
-export async function secureSignIn(email: string, password: string, verifyOnly = false): Promise<SecureSignInResult> {
+export async function secureSignIn(email: string, password: string, verifyOnly = false, captchaVerificationId?: string | null): Promise<SecureSignInResult> {
   try {
     const { data, error } = await supabase.functions.invoke('secure-sign-in', {
-      body: verifyOnly ? { email, password, verify_only: true } : { email, password },
+      body: {
+        email, password,
+        ...(verifyOnly ? { verify_only: true } : {}),
+        ...(captchaVerificationId ? { captcha_verification_id: captchaVerificationId } : {}),
+      },
     });
     let result = (data as SecureSignInResult | null) ?? null;
     if (error) {

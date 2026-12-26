@@ -49,3 +49,19 @@ export async function checkEmailVerifiedOnServer(email: string, freshForUploads 
     return false;
   }
 }
+
+/**
+ * Whether this address already has an account, told only to the person who has verified it by code in
+ * this browser. Before that the answer is always "not known" (false): nothing on screen or in the
+ * server's answers reveals who is registered.
+ */
+export async function verifiedAddressHasAccount(email: string): Promise<boolean> {
+  try {
+    const { data } = await supabase.functions.invoke('verify-registration-otp', {
+      body: { email: normalizeVerificationEmail(email), channel: 'email', purpose: 'registration', checkOnly: true, client_binding: registrationBinding() },
+    });
+    return data?.verified === true && data?.account_exists === true;
+  } catch {
+    return false; // registration itself checks again on the server
+  }
+}

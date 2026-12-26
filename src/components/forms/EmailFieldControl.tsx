@@ -22,6 +22,7 @@ import {
   clearEmailVerifiedLocally,
   isEmailVerifiedLocally,
   markEmailVerifiedLocally,
+  verifiedAddressHasAccount,
 } from '@/lib/registrationEmailVerified';
 
 interface Props {
@@ -111,7 +112,7 @@ export function EmailFieldControl({
     return () => { cancelled = true; };
   }, [settings.requireVerification, valid, normalized, isOwnEmail]);
 
-  // Debounced uniqueness check against existing accounts/registrations.
+  // Once the address is verified, its owner is told if it already has an account.
   useEffect(() => {
     if (!settings.requireUniqueness || !valid || isOwnEmail) {
       setUnique('idle');
@@ -119,19 +120,10 @@ export function EmailFieldControl({
     }
     setUnique('checking');
     const timer = setTimeout(async () => {
-      try {
-        const { data, error } = await supabase.rpc(
-          'check_primary_user_email_exists' as never,
-          { p_email: normalized } as never,
-        );
-        if (error) { setUnique('idle'); return; }
-        setUnique(data === true ? 'taken' : 'available');
-      } catch {
-        setUnique('idle');
-      }
+      setUnique(await verifiedAddressHasAccount(normalized) ? 'taken' : 'idle');
     }, 500);
     return () => clearTimeout(timer);
-  }, [settings.requireUniqueness, valid, normalized, isOwnEmail]);
+  }, [settings.requireUniqueness, valid, normalized, isOwnEmail, verified]);
 
   const startCooldown = useCallback(() => {
     setCooldown(60);
@@ -209,14 +201,12 @@ export function EmailFieldControl({
 
       {!invalid && !!value && !valid && <p className="text-xs text-destructive" role="alert">Enter a valid email address with a recognized domain ending, for example name@example.com</p>}
 
-      {settings.requireUniqueness && valid && !isOwnEmail && !emailStatusRepeatsFormError(unique, formError) && (
+      {settings.requireUniqueness && valid && !isOwnEmail && unique === 'taken' && !emailStatusRepeatsFormError(unique, formError) && (
         <p
-          className={`text-xs ${unique === 'taken' ? 'text-destructive' : 'text-muted-foreground'}`}
+          className="text-xs text-destructive"
           data-testid="email-uniqueness-status"
         >
-          {unique === 'checking' && 'Checking email availability…'}
-          {unique === 'available' && 'This email address is available.'}
-          {unique === 'taken' && EMAIL_ALREADY_IN_USE_MESSAGE}
+          {EMAIL_ALREADY_IN_USE_MESSAGE}
         </p>
       )}
 

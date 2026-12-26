@@ -17,10 +17,12 @@ interface Props {
 import { PASSWORD_RULES } from '@/lib/registrationCredentials';
 import { CountryTelephoneInput } from './CountryTelephoneInput';
 import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
+import { verifiedAddressHasAccount } from '@/lib/registrationEmailVerified';
+import { EMAIL_ALREADY_IN_USE_MESSAGE } from '@/lib/emailFieldConfig';
 
 export function PrimaryUserStep({ form, errors, setField, updateMode = false }: Props) {
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
-  const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'taken'>('idle');
 
   useEffect(() => {
     const v = form.email.trim().toLowerCase();
@@ -30,13 +32,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
     }
     setEmailStatus('checking');
     const timer = setTimeout(async () => {
-      try {
-        const { data, error } = await supabase.rpc('check_primary_user_email_exists' as any, { p_email: v });
-        if (error) { setEmailStatus('idle'); return; }
-        setEmailStatus(data === true ? 'taken' : 'available');
-      } catch {
-        setEmailStatus('idle');
-      }
+      setEmailStatus(await verifiedAddressHasAccount(v) ? 'taken' : 'idle');
     }, 500);
     return () => clearTimeout(timer);
   }, [form.email, updateMode]);
@@ -148,10 +144,7 @@ export function PrimaryUserStep({ form, errors, setField, updateMode = false }: 
             </div>
             {emailError && <p id="primary-email-error" className="text-sm text-destructive">{emailError}</p>}
             {!emailError && emailStatus === 'taken' && (
-              <p className="text-sm text-destructive">This email is already registered</p>
-            )}
-            {!emailError && emailStatus === 'available' && (
-              <p className="text-sm text-green-600">Email is available</p>
+              <p className="text-sm text-destructive">{EMAIL_ALREADY_IN_USE_MESSAGE}</p>
             )}
           </div>
         </div>

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { verifiedAddressHasAccount } from '@/lib/registrationEmailVerified';
 import type { RegFormSchema } from '@/types/registrationForm';
 import { normalizeEmailValue, isValidEmail, resolvePrimaryEmailField } from '@/lib/primaryEmailValidation';
 
 export type EmailUniquenessStatus = 'idle' | 'checking' | 'available' | 'taken';
 
 /**
- * Debounced uniqueness check for the primary user email used at registration.
- * Checks across registrations, profiles, and auth.users via a SECURITY DEFINER RPC.
+ * Tells the owner of a verified address that it already has an account. Until the address has been
+ * verified by code in this browser the status stays 'idle', so nobody can look up other people.
  * Optionally resolves the dynamic field name so callers can show inline errors.
  */
 export function usePrimaryUserEmailUniqueness(email: string, schema?: RegFormSchema | null) {
@@ -23,16 +23,7 @@ export function usePrimaryUserEmailUniqueness(email: string, schema?: RegFormSch
     }
     setStatus('checking');
     const timer = setTimeout(async () => {
-      try {
-        const { data, error } = await supabase.rpc(
-          'check_primary_user_email_exists' as any,
-          { p_email: value },
-        );
-        if (error) { setStatus('idle'); return; }
-        setStatus(data === true ? 'taken' : 'available');
-      } catch {
-        setStatus('idle');
-      }
+      setStatus(await verifiedAddressHasAccount(value) ? 'taken' : 'idle');
     }, 500);
     return () => clearTimeout(timer);
   }, [value]);

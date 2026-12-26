@@ -32,7 +32,7 @@ export function safeAuthErrorMessage(message: string | undefined, status?: numbe
   return m;
 }
 import { logLogin, logLogout } from '@/lib/complianceAudit';
-import { publicSignupRole } from "@/lib/auth/publicSignupRole";
+import { registrationBinding } from '@/lib/registrationBinding';
 import { secureSignIn, signInRefusalMessage, SIGN_IN_UNAVAILABLE } from '@/lib/secureSignIn';
 
 export type MfaStatus = 'not_required' | 'pending' | 'verified';
@@ -50,7 +50,7 @@ interface AuthContextType {
   refreshUser: () => Promise<void>;
   mark2FAVerified: (userId: string) => Promise<boolean>;
   clear2FAState: () => void;
-  login: (email: string, password: string) => Promise<{ error?: string; requires2FA?: boolean }>;
+  login: (email: string, password: string, captchaVerificationId?: string | null) => Promise<{ error?: string; requires2FA?: boolean; needsChallenge?: boolean }>;
   signup: (email: string, password: string, fullName: string, role?: string) => Promise<{ error?: string }>;
   logout: () => Promise<void>;
 }
@@ -279,12 +279,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user && loading) setLoading(false);
   }, [user, loading]);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string, captchaVerificationId?: string | null) => {
     // The server sign-in step checks the password, counts wrong attempts, enforces the
     // temporary lock and writes the security log entry itself.
-    const result = await secureSignIn(email, password);
+    const result = await secureSignIn(email, password, false, captchaVerificationId);
     if (result.ok === false) {
-      return { error: signInRefusalMessage(result, safeAuthErrorMessage) };
+      return { error: signInRefusalMessage(result, safeAuthErrorMessage), needsChallenge: result.code === 'challenge_required' };
     }
     if (!result.access_token || !result.refresh_token) return { error: SIGN_IN_UNAVAILABLE };
     const { data, error } = await supabase.auth.setSession({
@@ -312,17 +312,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signup = useCallback(async (email: string, password: string, fullName: string, role?: string) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName, role: publicSignupRole(role) },
-        emailRedirectTo: window.location.origin,
-      },
+    // The server creates the account only for an address verified by code in this browser.
+    void role;
+    const { data, error } = await supabase.functions.invoke('create-applicant-account', {
+      body: { email, password, full_name: fullName, client_binding: registrationBinding() },
     });
-    if (error) return { error: error.message };
-    return {};
-  }, []);
+    if (error || !data?.ok) return { error: String(data?.error ?? 'The account could not be created. Please try again.') };
+    const signedIn = await login(email, password);
+    return signedIn.error ? { error: signedIn.error } : {};
+  }, [login]);
 
   const logout = useCallback(async () => {
     // Log BEFORE signOut so auth.uid() is still available server-side.

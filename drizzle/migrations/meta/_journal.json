@@ -2899,6 +2899,13 @@
       "when": 1798270889543,
       "tag": "0413_held_escalations_stay_quiet",
       "breakpoints": true
+    },
+    {
+      "idx": 414,
+      "version": "7",
+      "when": 1798271244170,
+      "tag": "0414_sign_in_safeguards",
+      "breakpoints": true
     }
   ]
 }

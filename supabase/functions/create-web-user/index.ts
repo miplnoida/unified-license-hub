@@ -1,3 +1,5 @@
+import { logComplianceAudit } from "../_shared/audit.ts";
+import { sealedOrPlain } from "../_shared/passwordSeal.ts";
 import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
 import { accountSetupEmail, ACCOUNT_SETUP_SUBJECT } from "../_shared/accountSetupEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
@@ -209,10 +211,21 @@ Deno.serve(async (req) => {
       }
     }
 
+    // One user manager cannot use account creation to send set-up emails without limit.
+    {
+      const { data: within, error: limitError } = await supabaseAdmin
+        .rpc("public_request_allowed", { _bucket: "account_setup", _source: callerId, _max: 60 });
+      if (limitError || within !== true) {
+        return new Response(JSON.stringify({ error: "You have created many accounts in the last hour. Please continue later.", code: "TRY_LATER" }), {
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     // Create the auth user with metadata
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
-      password,
+      password: await sealedOrPlain(password),
       email_confirm: true,
       // S12 (DEF-E4-11): server-only marker; the sign-up routine honours role and account
       // type only for accounts carrying it. A public sign-up cannot set this field.
@@ -500,6 +513,12 @@ Deno.serve(async (req) => {
           });
       });
       if (setupEmail.status === 'not_sent') console.warn('Account setup email not sent:', setupEmail.code);
+      if (setupEmail.status !== 'not_requested') {
+        await logComplianceAudit(supabaseAdmin, {
+          actorId: callerId, actionType: 'NOTIFICATION_SENT', objectType: 'account_setup_email', objectId: userData.user.id,
+          afterValue: { outcome: setupEmail.status }, metadata: { function: 'create-web-user', reason: 'account_created' },
+        });
+      }
 
       // Fire template-driven notifications for entity user creation only.
       // Internal employees are not entity users and must not receive the
@@ -532,7 +551,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: (error as Error).message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

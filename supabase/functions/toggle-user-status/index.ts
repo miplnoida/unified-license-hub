@@ -1,3 +1,5 @@
+import { logComplianceAudit } from "../_shared/audit.ts";
+import { sealedOrPlain } from "../_shared/passwordSeal.ts";
 import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
 import { passwordResetEmail, passwordResetEmailRequest, resetEmailAccepted } from "./resetEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
@@ -85,10 +87,19 @@ Deno.serve(async (req) => {
         qaIdentity = !!registered && isQaEmail(signInEmail) && /@(qa\.olras\.invalid|example\.com)$/i.test(signInEmail);
       }
       const appliedPassword = qaIdentity ? new_password : unknowablePassword();
+      if (!qaIdentity) {
+        const { data: within, error: limitError } = await supabaseAdmin
+          .rpc("public_request_allowed", { _bucket: "staff_password_reset", _source: String(user_id), _max: 5 });
+        if (limitError || within !== true) {
+          return new Response(JSON.stringify({ error: "Several reset links were already sent to this person in the last hour. Please try again later." }), {
+            status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
 
       const { error: resetError } = await supabaseAdmin.auth.admin.updateUserById(
         user_id,
-        { password: appliedPassword }
+        { password: await sealedOrPlain(appliedPassword) }
       );
 
       if (resetError) {
@@ -143,6 +154,11 @@ Deno.serve(async (req) => {
         }
       }
 
+      await logComplianceAudit(supabaseAdmin, {
+        actorId: (__authzGate as any).userId, actionType: 'NOTIFICATION_SENT', objectType: 'account_setup_email', objectId: String(user_id),
+        afterValue: { outcome: emailAccepted ? 'accepted' : 'not_sent' }, metadata: { function: 'toggle-user-status', reason: 'staff_password_reset' },
+      });
+
       return new Response(JSON.stringify({ success: true, reset_email: { status: emailAccepted ? 'accepted' : 'not_sent' }, message: emailAccepted ? "Password reset. The reset-link email was accepted for sending." : "Password reset, but the reset-link email was not sent. Request a new link using Forgot password, or contact your administrator." }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -193,7 +209,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: (error as Error).message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -258,7 +258,7 @@ export default function RegistrationFormBuilder() {
       declarations: (c.declarations as any) || [],
       document_types: (c.document_types as any) || [],
       form_schema: (c.form_schema as any) || [],
-      otp_visible_to_applicant: (c as any).otp_visible_to_applicant !== false,
+      otp_visible_to_applicant: true,
       captcha_visible_to_applicant: (c as any).captcha_visible_to_applicant !== false,
       documents_section_visible: (c as any).documents_section_visible !== false,
       declarations_section_visible: (c as any).declarations_section_visible !== false,
@@ -302,10 +302,10 @@ export default function RegistrationFormBuilder() {
       category_id: form.category_id || null,
       is_default: form.is_default,
       is_active: form.is_active,
-      require_otp: form.require_otp,
+      require_otp: true,
       require_captcha: form.require_captcha,
       require_documents: form.require_documents,
-      otp_visible_to_applicant: form.otp_visible_to_applicant,
+      otp_visible_to_applicant: true,
       captcha_visible_to_applicant: form.captcha_visible_to_applicant,
       documents_section_visible: form.documents_section_visible,
       declarations_section_visible: form.declarations_section_visible,
@@ -634,8 +634,9 @@ export default function RegistrationFormBuilder() {
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-6 rounded-lg border p-3">
                       <div className="flex items-center gap-2 min-w-[240px]">
-                        <Switch checked={form.require_otp} onCheckedChange={v => setForm(p => ({ ...p, require_otp: v }))} />
+                        <Switch checked disabled aria-label="Email OTP Verification, always on" />
                         <Label>Email OTP Verification</Label>
+                        <span className="text-xs text-muted-foreground">Always on: it keeps registered addresses private</span>
                       </div>
                     </div>
 
