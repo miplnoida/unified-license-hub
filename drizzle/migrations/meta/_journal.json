@@ -2997,6 +2997,34 @@
       "when": 1798284313743,
       "tag": "0427_aml_portfolio_institution_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 428,
+      "version": "7",
+      "when": 1798286102893,
+      "tag": "0428_password_change_required_server_side",
+      "breakpoints": true
+    },
+    {
+      "idx": 429,
+      "version": "7",
+      "when": 1798286144372,
+      "tag": "0429_review_comments_staff_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 430,
+      "version": "7",
+      "when": 1798286277795,
+      "tag": "0430_jurisdiction_decision_needs_decide_permission",
+      "breakpoints": true
+    },
+    {
+      "idx": 431,
+      "version": "7",
+      "when": 1798286360056,
+      "tag": "0431_review_suggestions_staff_only",
+      "breakpoints": true
     }
   ]
 }

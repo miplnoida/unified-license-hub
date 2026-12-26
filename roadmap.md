@@ -1,3 +1,18 @@
+# ACTIVE CHECKPOINT (26 Dec 2026, 12:25 UTC — deep scan read, three high findings closed)
+# - owner approved 26 Dec 2026, 10:54 UTC (plan: .lovable/plan/resume-the-approved-release-work-2026-12-26.md)
+Resume from the first unticked line. No new assessment or plan. Not published. AML/CFT freeze, 19 held notices and the backup folder stay as they are.
+Last full tests: 3,714/3,714 (11:26 UTC), before the AML/CFT portfolio correction; re-running now after the security corrections.
+
+## Deep scan, finished 11:50 UTC (corrects the earlier "31 findings, 3 high" reading)
+agent_security_v2: 37 findings — 6 error, 31 warn. lov_pgscan: 6 (3 warn, 3 info). supply_chain: 0. app_mcp / app_mcp_deep: 0.
+The six error-level findings and where each stands:
+- [x] Any signed-in user can bypass a required password change — 0428: the application list now refuses an account that has not saved its new password. Verified: refused for one such account, still reads for one that does not need to change.
+- [x] Any signed-in complainant can read internal review comments — 0429: comments now have their own read rule that leaves the filer's branch out. Verified: refused for a person without the review permission.
+- [x] Complaints officers can change jurisdiction decisions — 0430: a direct write carrying a decision needs the decide jurisdiction permission. Verified: refused for an officer who may edit but not decide.
+- [~] Users with user-list access can see staff in other regulators — list-web-users now scopes a staff account by the regulator it names. Partial: 67 of 76 staff accounts name no regulator, so they stay visible until those are assigned.
+- [ ] Any signed-in user with returns access can see workflow rules — NOT changed. `can_read_approval_config` is the read rule for ten tables, and the workflow engine, application detail, return workflow resolver, SLA screens and delegation banner all read through it. Narrowing it here would break ordinary staff screens; it needs a designed split between "read the workflow definition" and "read the workflow state of a record I can already read".
+- [ ] Staff can send custom remarks in notification emails — owner decision, unchanged: an officer's free-text remark goes into the email a recipient receives.
+
 # ACTIVE CHECKPOINT (26 Dec 2026, 11:50 UTC — guide complete, fresh deep scan in)
 # - owner approved 26 Dec 2026, 10:54 UTC (plan: .lovable/plan/resume-the-approved-release-work-2026-12-26.md)
 Resume from the first unticked line. No new assessment or plan. Not published. AML/CFT freeze, 19 held notices and the backup folder stay as they are.

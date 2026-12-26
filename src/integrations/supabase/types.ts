@@ -62249,6 +62249,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      can_read_review_comments: {
+        Args: { _entity_id: string; _entity_type: string; _user_id: string }
+        Returns: boolean
+      }
       can_read_workflow_instance: {
         Args: { _entity_id: string; _user: string }
         Returns: boolean

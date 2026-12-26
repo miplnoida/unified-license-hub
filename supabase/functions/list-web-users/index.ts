@@ -1,7 +1,7 @@
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserPermission } from "../_shared/authz.ts";
-import { institutionIds, visibleProfiles } from "./coverage.ts";
+import { institutionIds, staffRegulatorIds, visibleProfiles } from "./coverage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -65,12 +65,22 @@ Deno.serve(async (req) => {
     const { data: superAdmin } = await supabaseAdmin.rpc("is_super_admin", { _user_id: actor });
     const isSuperAdmin = superAdmin === true;
     const covered = new Set<string>();
+    const coveredRegulators = new Set<string>();
     if (!isSuperAdmin) {
       const ids = institutionIds(profiles ?? []);
       for (let i = 0; i < ids.length; i += 10) {
         await Promise.all(ids.slice(i, i + 10).map(async (entityId) => {
           const { data: covers, error: coverErr } = await supabaseAdmin.rpc("sec_actor_covers_entity", { _actor: actor, _entity_id: entityId });
           if (!coverErr && covers === true) covered.add(entityId);
+        }));
+      }
+      // Internal staff accounts are scoped by the regulator they name; a check that fails
+      // or errors counts as not covered.
+      const regulatorIds = staffRegulatorIds(profiles ?? []);
+      for (let i = 0; i < regulatorIds.length; i += 10) {
+        await Promise.all(regulatorIds.slice(i, i + 10).map(async (regulatorId) => {
+          const { data: covers, error: coverErr } = await supabaseAdmin.rpc("sec_actor_covers_regulators", { _actor: actor, _regulators: [regulatorId] });
+          if (!coverErr && covers === true) coveredRegulators.add(regulatorId);
         }));
       }
       if (licenseeId) {
@@ -84,7 +94,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ profiles: visibleProfiles(profiles ?? [], covered, isSuperAdmin) }), {
+    return new Response(JSON.stringify({ profiles: visibleProfiles(profiles ?? [], covered, coveredRegulators, isSuperAdmin) }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
