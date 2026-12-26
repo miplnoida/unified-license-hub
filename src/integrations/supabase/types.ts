@@ -73487,6 +73487,16 @@ export type Database = {
         }
         Returns: Json
       }
+      staff_sector_placement_require: {
+        Args: {
+          _function: string
+          _portfolio: string
+          _regulator: string
+          _sector: string
+          _user: string
+        }
+        Returns: undefined
+      }
       staff_sector_regulator_context: {
         Args: { _sector_id: string; _user_id: string }
         Returns: Json

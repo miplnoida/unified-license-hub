@@ -353,6 +353,7 @@ export function ResponsibilityDialog({
                     key={fid}
                     functionId={fid}
                     userId={targetUser || null}
+                    explicitRegulatorId={editing && fn?.module_key === 'license_management' ? existing?.regulator_id : null}
                     name={fn?.name || 'Area of work'}
                     config={configFor(fid)}
                     customise={customize}
@@ -561,10 +562,11 @@ function AreaCoverage({
  * first regulator row.
  */
 function AreaRow({
-  functionId, userId, name, config, customise, showRegulator, state, teams, onChange, onResolved,
+  functionId, userId, explicitRegulatorId, name, config, customise, showRegulator, state, teams, onChange, onResolved,
 }: {
   functionId: string;
   userId: string | null;
+  explicitRegulatorId?: string | null;
   name: string;
   config: AreaConfig;
   customise: boolean;
@@ -579,6 +581,7 @@ function AreaRow({
     appliesTo: config.appliesTo,
     values: config.picked,
     userId,
+    explicitRegulatorId,
   });
   const regulator = resolution.resolved || resolution.candidates[0] || null;
   const regulatorId = resolution.resolved ? resolution.resolved.id : resolution.candidates.length === 1 ? regulator!.id : '';

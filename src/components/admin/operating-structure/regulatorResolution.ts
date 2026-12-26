@@ -13,7 +13,8 @@ import {
  *   entity → sub-sector / sector → regulator
  *   sub-sector → parent sector → regulator
  *   sector → sectors.regulator_id
- *   sector without a regulator → the person's own single organisation (server rule), else refused
+ *   sector without a regulator → the regulator of the licensing responsibility being edited, else the person's
+ *   own recorded organisation (server rule), else refused
  *
  * When more than one active regulator could cover the same place (twin-peaks
  * style deployments) the area of work narrows the candidates through the active
@@ -25,6 +26,8 @@ export type CoverageSelection = {
   values: string[];
   /** The person receiving the responsibility; decides the organisation for a sector that has no regulator. */
   userId?: string | null;
+  /** Regulator of the licensing responsibility being edited: the explicit choice for a sector that has none. */
+  explicitRegulatorId?: string | null;
 };
 
 export type RegulatorResolution = {
@@ -58,7 +61,7 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
   const contexts = useQueries({
     queries: unassigned.map((sectorId) => ({
       queryKey: ['os-sector-regulator', selection.userId, sectorId],
-      enabled: !!selection.userId,
+      enabled: !!selection.userId && !selection.explicitRegulatorId,
       staleTime: 0,
       queryFn: () => sectorRegulatorContext(selection.userId!, sectorId),
     })),
@@ -115,8 +118,19 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
         owners.add((s as any).regulator_id);
     }
 
-    // A sector with no regulator belongs to the person's own organisation, or the assignment is refused.
+    // A sector with no regulator takes the one named on the responsibility being edited, or the person's own
+    // organisation; otherwise the assignment is refused. The server makes the same check on save.
     if (unassigned.length) {
+      const explicit = selection.explicitRegulatorId ? byId.get(selection.explicitRegulatorId) : null;
+      if (selection.explicitRegulatorId) {
+        if (!explicit) return empty('The regulator of this responsibility is not active.', true);
+        if ([...owners].some((id) => id !== explicit.id))
+          return empty('The selected sectors belong to different regulators. Record them separately.', true);
+        return {
+          candidates: [explicit], resolved: explicit, singleRegulatorDeployment: single,
+          reason: 'The sector has no regulator; the regulator of this responsibility is used.', notConfigured: false,
+        };
+      }
       if (!selection.userId) return empty('Select a person first; this sector has no regulator of its own.', true);
       for (const c of contexts) {
         if (c.data?.regulator_id && byId.has(c.data.regulator_id)) owners.add(c.data.regulator_id);
@@ -169,6 +183,6 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
     };
   }, [
     regulators.data, sectors.data, subSectors.data, entities.data, mandates.data,
-    selection.appliesTo, selection.functionId, selection.values.join(','), selection.userId, contextKey,
+    selection.appliesTo, selection.functionId, selection.values.join(','), selection.userId, selection.explicitRegulatorId, contextKey,
   ]);
 }
