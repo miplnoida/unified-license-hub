@@ -1,0 +1,883 @@
+[
+  {
+    "id": "T19-01-A",
+    "title": "Claim, delegate and reassign one QA-B1 work item",
+    "run": "HOLD",
+    "login": [
+      "inspection_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "A newly created QA-B1 work item is needed. The workbook example EXM-2026-00001 belongs to Meridian Commercial Bank and must not be reassigned. The notes state that no starting QA-B1 examination was created; inspector list access also has a recorded access defect."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to My Work (/my-work).",
+      "4. Record the agreed QA-B1 item's reference, current Owner and Due value under All work.",
+      "5. Click its 'Assign item' control.",
+      "6. Click 'Take this item myself' and confirm the same reference appears once under My work.",
+      "7. Open Assign item again, select the agreed analyst in Assign to and enter a note explaining the handover.",
+      "8. Click Assign and confirm the owner changes in All work without changing Due.",
+      "9. Have the agreed analyst sign in through /login, open My Work (/my-work), select My work and confirm Owner is Me.",
+      "10. Have the authorised supervisor take the same item back and confirm there is still only one item."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "'Item taken' or 'Item assigned' appears as appropriate; each handover changes the owner of the same item, not its reference or due date.",
+      "The new owner sees the item under My work and All work contains it once."
+    ],
+    "not_ok": [
+      "Assignment duplicates work, loses the due date, changes the underlying decision, or reassigns a genuine institution's work."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "A newly created QA-B1 work item is needed. The workbook example EXM-2026-00001 belongs to Meridian Commercial Bank and must not be reassigned. The notes state that no starting QA-B1 examination was created; inspector list access also has a recorded access defect."
+  },
+  {
+    "id": "T19-01-B",
+    "title": "Assignment requires a colleague, a proper note and authority",
+    "run": "HOLD",
+    "login": [
+      "inspection_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "A newly created QA-B1 work item is needed. The workbook example EXM-2026-00001 belongs to Meridian Commercial Bank and must not be reassigned. The notes state that no starting QA-B1 examination was created; inspector list access also has a recorded access defect.",
+      "A named audit-only account must be supplied; do not grant it assignment authority."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as inspection_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to My Work (/my-work).",
+      "4. Open Assign item for the agreed QA-B1 item.",
+      "5. Leave Assign to at Choose a colleague and confirm Assign is disabled.",
+      "6. Choose the supplied analyst in Assign to.",
+      "7. Type 'Move' in Note and confirm the inline refusal and disabled Assign button.",
+      "8. Click Cancel and verify the owner did not change.",
+      "9. Have the supplied audit-only employee sign in through /login, open My Work (/my-work), open that item's Assign control if offered and try Take this item myself."
+    ],
+    "values": [
+      [
+        "Note *",
+        "Move"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "With no colleague, Assign remains disabled.",
+      "The four-character note shows 'Add a note of at least 5 characters.' and Assign remains disabled.",
+      "The audit-only employee is refused with 'Item was not assigned' and 'Your role does not allow assigning this work.'; the owner remains unchanged."
+    ],
+    "not_ok": [
+      "A blank assignee, four-character note or audit-only user changes the item's owner."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "hold_reason": "A newly created QA-B1 work item is needed. The workbook example EXM-2026-00001 belongs to Meridian Commercial Bank and must not be reassigned. The notes state that no starting QA-B1 examination was created; inspector list access also has a recorded access defect."
+  },
+  {
+    "id": "T19-01-C",
+    "title": "Owner, due date and handover history persist",
+    "run": "HOLD",
+    "login": [
+      "prudential_analyst@mishainfotech.com",
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "The QA-B1 work reference and handover notes recorded in T19-01-A in My Work (/my-work)."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to My Work (/my-work).",
+      "4. As the receiving analyst open My work and locate the reference recorded in T19-01-A.",
+      "5. Record Owner and Due, reload and compare the same row.",
+      "6. Click Open item and confirm the underlying QA-B1 record has the same reference.",
+      "7. Have the authorised auditor sign in through /login and open Administration > Security & Audit > System Events > Audit Logs (/admin/compliance-audit-logs).",
+      "8. Find both handovers by the QA-B1 reference and compare earlier/new owner, person, time and the recorded handover note."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The same owner and due date persist after a new sign-in and reload; Open item reaches the correct underlying record.",
+      "The compliance trail records each handover with the actual earlier/new owner and note."
+    ],
+    "not_ok": [
+      "The owner or due date reverts, the link opens another institution, or a handover has no trace."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "A newly created QA-B1 work item is needed. The workbook example EXM-2026-00001 belongs to Meridian Commercial Bank and must not be reassigned. The notes state that no starting QA-B1 examination was created; inspector list access also has a recorded access defect. Waiting for the QA-B1 handovers in T19-01-A."
+  },
+  {
+    "id": "T19-02-A",
+    "title": "Officer recommends but cannot approve their own recommendation",
+    "run": "RUN",
+    "login": [
+      "licensing_officer@mishainfotech.com",
+      "licensing_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "The new APP number from T04-02-A, shown in My Applications (/applications) for c.baptiste and Licence Requests Queue (/applications/queue), is Submitted in QA-B1 at Officer Review. Fee is verified; all mandatory forms and gates are complete; no open information request remains.",
+      "Run before final approval in T04-05-A. Do not use the historical APP-2026-002020 unless the lead confirms both QA-B1 ownership and its current review step."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+      "3. Search the APP number from T04-02-A and open it.",
+      "4. Open Decision and confirm the sufficiency decision is Sufficient and all mandatory gates are clear.",
+      "5. Open Current Step.",
+      "6. Type the stated recommendation in Remarks / Comments.",
+      "7. Click Approve and confirm in the window.",
+      "8. Read the new Current Step and check that the officer has no Approve or Reject control for the supervisor's step.",
+      "9. Sign out.",
+      "10. Open the app's own sign-in page (/login) and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "11. Go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+      "12. Open the same APP number and confirm the supervisor, not the recommending officer, is offered the next decision."
+    ],
+    "values": [
+      [
+        "Remarks / Comments",
+        "Recommend approval following complete document, capital and fee checks; no open information requests."
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "'Application forwarded to the next review step.' appears after the officer's approval.",
+      "Current Step moves to the supervisor; the officer cannot decide that step and the supervisor can read the recommendation.",
+      "No final licence decision is made during this case."
+    ],
+    "not_ok": [
+      "The recommending officer can act on the next step, the workflow skips the supervisor, or a final licence is issued by the recommendation alone."
+    ],
+    "after": [
+      "Keep the APP at the supervisor step for T19-02-B and T19-02-C; let T04-05-A perform the eventual final decision."
+    ]
+  },
+  {
+    "id": "T19-02-B",
+    "title": "Early and wrong-person approval attempts do not move the application",
+    "run": "RUN",
+    "login": [
+      "licensing_officer@mishainfotech.com",
+      "licensing_supervisor@mishainfotech.com",
+      "regulatory_analyst@mishainfotech.com",
+      "c.baptiste@qa.olras.invalid"
+    ],
+    "before": [
+      "The new APP number from T04-02-A, shown in My Applications (/applications) for c.baptiste and Licence Requests Queue (/applications/queue), is Submitted in QA-B1 at Officer Review. Fee is verified; all mandatory forms and gates are complete; no open information request remains.",
+      "Run before final approval in T04-05-A. Do not use the historical APP-2026-002020 unless the lead confirms both QA-B1 ownership and its current review step.",
+      "Check the early supervisor refusal before T19-02-A; check the maker refusal after its recommendation. Record both current steps."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+      "3. Before the officer recommendation, open the APP number from T04-02-A and its Current Step.",
+      "4. Confirm the supervisor cannot Approve or Reject Officer Review.",
+      "5. Sign out.",
+      "6. Open the app's own sign-in page (/login) and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+      "7. Go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+      "8. After T19-02-A has recorded the recommendation, open the same APP and confirm the officer cannot Approve or Reject the supervisor step.",
+      "9. Sign out.",
+      "10. Open the app's own sign-in page (/login) and sign in as regulatory_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "11. Go to Licensing & Authorisation > Applications (/applications).",
+      "12. Open the copied QA-B1 application address if accessible and confirm no approval action is offered.",
+      "13. Sign out.",
+      "14. Open the app's own sign-in page (/login) and sign in as c.baptiste@qa.olras.invalid with the shared testing password you were given separately.",
+      "15. Go to Licensing & Authorisation > Applications (/applications).",
+      "16. Open the same APP number and confirm the applicant has no review or approval controls."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The supervisor cannot act before Officer Review is complete; the maker cannot act at the supervisor step.",
+      "The analyst and applicant have no working approval controls; status and Current Step remain unchanged by these checks."
+    ],
+    "not_ok": [
+      "Any wrong person advances the workflow, a supervisor bypasses the unfinished officer step, or a failed attempt changes the application status."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T19-02-C",
+    "title": "Recommendation, step and actor history persist across roles",
+    "run": "RUN",
+    "login": [
+      "licensing_officer@mishainfotech.com",
+      "licensing_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "The APP number from T04-02-A, recommended in T19-02-A, is shown in Licence Requests Queue (/applications/queue) at the supervisor step. Record its full recommendation text and time."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+      "3. Open the recorded APP number and reload.",
+      "4. Read Current Step and the officer recommendation.",
+      "5. Open Activity and compare the step-approval entry with the run sheet.",
+      "6. Sign out.",
+      "7. Open the app's own sign-in page (/login) and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "8. Go to Licensing & Authorisation > Applications > Licence Requests Queue (/applications/queue).",
+      "9. Open the same APP number and compare Current Step, officer name, recommendation and Activity time.",
+      "10. Confirm the supervisor's decision controls are still separate from the recommending officer's completed action."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "After reload and new sign-in the same supervisor step and officer recommendation remain visible.",
+      "Activity identifies the actual officer and time for the recommendation; the two roles do not share approval authority."
+    ],
+    "not_ok": [
+      "The step or recommendation reverts, the actor is wrong, or either role gains the other's decision controls."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T19-03-A",
+    "title": "Switching off a module blocks its screens and scheduled work",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Subscription changes affect every user, not QA-B1 alone. The 23 December permission covered that historical rehearsal, not a new global interruption. Waiting for an approved isolated copy or a newly agreed live maintenance window and operator plan."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Settings > Subscription Package (/settings/package).",
+      "4. Before the window, record the enabled Fit & Proper package settings and baseline record counts in the isolated copy.",
+      "5. In Settings > Subscription Package (/settings/package), switch off Fit & Proper with the agreed reason and click Apply after the confirmation.",
+      "6. Check /fpa and /fpa/individuals as both the authorised officer and Super Administrator; confirm neither can open disabled work.",
+      "7. Have the environment operator confirm the scheduled monitoring and cycle jobs do not start while the module is disabled.",
+      "8. Confirm Applications and Licence Requests Queue remain usable.",
+      "9. Restore the exact previous package settings immediately and record the restoration reason."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Disabled-module menus disappear and direct page addresses return to the dashboard without disclosing records.",
+      "Disabled-module operations and scheduled jobs fail closed even for Super Administrator; unrelated licensing work continues."
+    ],
+    "not_ok": [
+      "A disabled module still exposes records or runs its jobs, unrelated modules fail, or the original package is not restored."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Subscription changes affect every user, not QA-B1 alone. The 23 December permission covered that historical rehearsal, not a new global interruption. Waiting for an approved isolated copy or a newly agreed live maintenance window and operator plan."
+  },
+  {
+    "id": "T19-03-B",
+    "title": "Applicants and signed-out visitors cannot change the package",
+    "run": "RUN",
+    "login": [
+      "qa-m04-primary@qa.olras.invalid"
+    ],
+    "before": [
+      "Do not switch any module or package. This case only checks access refusals."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "2. Go to Settings > Subscription Package (/settings/package).",
+      "3. Confirm there is no working package-edit or Apply control.",
+      "4. Reload the address and confirm it remains refused.",
+      "5. Sign out.",
+      "6. Open /settings/package while signed out."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The institution account receives 'Access Denied' or its permitted landing page and cannot apply a package change.",
+      "Signed-out access goes to sign-in; the active subscription and module availability remain unchanged."
+    ],
+    "not_ok": [
+      "The institution or signed-out visitor can select and apply a package or change a module switch."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T19-03-C",
+    "title": "Disabled-module state persists and restoration preserves records",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Subscription changes affect every user, not QA-B1 alone. The 23 December permission covered that historical rehearsal, not a new global interruption. Waiting for an approved isolated copy or a newly agreed live maintenance window and operator plan."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Settings > Subscription Package (/settings/package).",
+      "4. During the approved isolated switch-off window, reload /settings/package and record the disabled Fit & Proper setting.",
+      "5. Sign in through /login as the supplied second employee and check /fpa and /fpa/individuals remain disabled.",
+      "6. After the operator restores the previous package, sign in again and compare the original record counts and permission list.",
+      "7. Inspect package history for both reasons, people and times."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Switch-off persists across reload and sign-in; restoration returns the same records and rights.",
+      "Package history records both changes and reasons without modifying business records."
+    ],
+    "not_ok": [
+      "Reload bypasses switch-off, restoration loses records or rights, or either package change lacks history."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Subscription changes affect every user, not QA-B1 alone. The 23 December permission covered that historical rehearsal, not a new global interruption. Waiting for an approved isolated copy or a newly agreed live maintenance window and operator plan."
+  },
+  {
+    "id": "T19-04-A",
+    "title": "Profile changes and denied pages leave readable audit evidence",
+    "run": "RUN",
+    "login": [
+      "qa-m04-primary@qa.olras.invalid",
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Record the original Department and Phone Number from the Soufriere Primary User’s Profile (/profile) for restoration.",
+      "The Super Administrator may read Activity Logs and Security Events but must not edit any other user’s profile.",
+      "Phone Number accepts digits only; retain the country code without a plus sign or spaces."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "2. Go to Profile (/profile).",
+      "3. Record the current Phone Number and Department.",
+      "4. Enter the stated Phone Number and Department.",
+      "5. Click 'Save Changes'.",
+      "6. Confirm 'Profile updated' appears and reload the profile.",
+      "7. Open /admin/decision-authority and record the refusal time and page address.",
+      "8. Sign out.",
+      "9. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "10. Go to Administration > Security & Audit > System Events > Activity Logs (/admin/audit-logs).",
+      "11. Locate the Primary User's Profile updated entry at the recorded time and click View.",
+      "12. Compare the person, record, time and earlier/new Phone Number and Department with the run sheet.",
+      "13. Go to Administration > Security & Audit > Security Events (/admin/security-events).",
+      "14. Find the refused /admin/decision-authority page and compare person, target and time.",
+      "15. Go to Administration > Notifications > Channel Health (/admin/notification-channel-health).",
+      "16. Read the scheduled-job State, Last run and Result, and any visible delivery failures without sending or retrying notices."
+    ],
+    "values": [
+      [
+        "Phone Number",
+        "17584523186"
+      ],
+      [
+        "Department",
+        "Regulatory Liaison 190401"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "'Profile updated' appears and the new profile fields persist after reload.",
+      "Activity Logs > View shows the actual actor and earlier/new values; Security Events records the refused page with matching person, time and target.",
+      "Audit evidence has no edit/delete controls; Channel Health distinguishes job/delivery failures from successful activity."
+    ],
+    "not_ok": [
+      "A saved field reverts, before/after values or the actor are wrong, a denied page has no security event, or a failure is silently labelled healthy."
+    ],
+    "after": [
+      "Restore only the Primary User’s original Phone Number and Department from the run sheet through Profile (/profile), using the same Save control; retain both audit entries."
+    ]
+  },
+  {
+    "id": "T19-04-B",
+    "title": "Institution users cannot read or alter staff audit evidence",
+    "run": "RUN",
+    "login": [
+      "qa-m04-primary@qa.olras.invalid"
+    ],
+    "before": [
+      "The Primary User has no audit-administration rights. Do not change any audit record."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "2. Go to Administration > Security & Audit > System Events > Activity Logs (/admin/audit-logs).",
+      "3. Record the refusal and confirm no activity rows or View controls are disclosed.",
+      "4. Go to Administration > Security & Audit > Security Events (/admin/security-events).",
+      "5. Record the refusal and confirm no event rows or export control is usable.",
+      "6. Go to Administration > Security & Audit > System Events > Audit Logs (/admin/compliance-audit-logs).",
+      "7. Confirm no compliance trail rows or mutation controls are disclosed."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The institution user sees 'Access Denied' on the staff audit pages rather than private activity/security rows.",
+      "No event is editable or deletable and the refusal does not erase existing history."
+    ],
+    "not_ok": [
+      "The institution user reads private staff logs, exports them, or edits/deletes any audit evidence."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T19-04-C",
+    "title": "Audit and security evidence survives fresh sign-ins",
+    "run": "RUN",
+    "login": [
+      "super_admin@mishainfotech.com",
+      "qa-m04-primary@qa.olras.invalid"
+    ],
+    "before": [
+      "Record the Profile updated time, earlier/new fields and refusal target from T19-04-A, plus refusal times from T19-04-B. The original profile fields have been restored; both the change and restoration must remain in Activity Logs (/admin/audit-logs)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Administration > Security & Audit > System Events > Activity Logs (/admin/audit-logs).",
+      "3. Locate both profile changes by the recorded Primary User and times.",
+      "4. Click View on each and compare earlier/new values with the run sheet.",
+      "5. Reload and verify that both entries remain.",
+      "6. Go to Administration > Security & Audit > Security Events (/admin/security-events).",
+      "7. Find the denied page attempts from T19-04-A and T19-04-B and compare targets, times and actor.",
+      "8. Sign out.",
+      "9. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "10. Go to Profile (/profile).",
+      "11. Confirm the restored Phone Number and Department match the final audit entry; do not change them again."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Both the profile change and restoration remain with correct earlier/new values after reload.",
+      "Security Events retains each recorded refusal with the correct person and target.",
+      "The Primary User’s current profile matches the last recorded restoration."
+    ],
+    "not_ok": [
+      "Earlier evidence disappears after restoration, the refused target/actor is wrong, or the current profile disagrees with the final audit values."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T19-05-A",
+    "title": "Replay a failed QA-B1 setup job once and retain recovery evidence",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A supplied failed QA-B1 job must be identified by job reference, linked QA-B1 licence, status, attempts and replay reason in Retry Queue / Dead Letter."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Settings > Integration Manager (/settings/integrations).",
+      "4. Open 'Retry Queue / Dead Letter'.",
+      "5. In Retry Queue / Dead Letter open Licence set-up jobs and record the agreed QA-B1 job's reference, licence, status and attempts.",
+      "6. Open its replay control, enter the agreed business reason and confirm.",
+      "7. Use Run worker now only within the approved QA-only rehearsal window.",
+      "8. Wait for Completed and inspect the linked QA-B1 licence certificate history.",
+      "9. Confirm that repeating the work does not create another licence or an unintended duplicate certificate."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The failed QA-B1 job reaches Completed and the replay reason and worker start are recorded.",
+      "Only the intended certificate version is created, linked to the original QA-B1 licence."
+    ],
+    "not_ok": [
+      "An unrelated institution's job runs, replay creates duplicate licences, or the job claims Completed without its expected result."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "No failed QA-B1 provider/setup job, dedicated integration account or QA-only worker window is supplied. The workbook replay VRF-WF-303484ba affected LIC-2026-000124, not the authorised QA-B1 licence LIC-2026-000175. Starting a shared worker may process genuine institutions; wait for an isolated failed job and approved operator plan."
+  },
+  {
+    "id": "T19-05-B",
+    "title": "Invalid and unauthorised retry requests do not start work",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A supplied failed QA-B1 job must be identified by job reference, linked QA-B1 licence, status, attempts and replay reason in Retry Queue / Dead Letter."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Settings > Integration Manager (/settings/integrations).",
+      "4. Open 'Retry Queue / Dead Letter'.",
+      "5. Open the approved QA-B1 failed job's replay window and submit with an empty reason.",
+      "6. Cancel the window and compare status and attempts with their baseline.",
+      "7. After authorised recovery, confirm the Completed job offers no second replay.",
+      "8. Have the institution Primary User sign in through /login and open Settings > Integration Manager (/settings/integrations); confirm retry lists and replay/worker controls are refused."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "An empty reason does not queue a replay or change attempts; a completed job cannot be replayed again.",
+      "Institution users cannot list, replay or start integration jobs."
+    ],
+    "not_ok": [
+      "An empty reason, completed job or institution user starts work or changes attempt counts."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "No failed QA-B1 provider/setup job, dedicated integration account or QA-only worker window is supplied. The workbook replay VRF-WF-303484ba affected LIC-2026-000124, not the authorised QA-B1 licence LIC-2026-000175. Starting a shared worker may process genuine institutions; wait for an isolated failed job and approved operator plan."
+  },
+  {
+    "id": "T19-05-C",
+    "title": "Recovered job state, reason and certificate history persist",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A supplied failed QA-B1 job must be identified by job reference, linked QA-B1 licence, status, attempts and replay reason in Retry Queue / Dead Letter."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Settings > Integration Manager (/settings/integrations).",
+      "4. Open 'Retry Queue / Dead Letter'.",
+      "5. Open the exact QA-B1 job reference recorded during recovery and compare Completed, attempts and replay reason with the run sheet.",
+      "6. Reload the job list and confirm the same outcome with no second-replay control.",
+      "7. Have the authorised second administrator sign in through /login, open Settings > Integration Manager (/settings/integrations), and compare the same job.",
+      "8. Open Administration > Security & Audit > System Events > Integration Logs (/admin/integration-logs) and reconcile the replay and worker-start entries.",
+      "9. Open the linked QA-B1 licence and confirm only the intended certificate version resulted."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Completed and the recovery reason remain after reload and new sign-in.",
+      "Integration/audit history reconciles the replay and worker starts with the single intended licence result."
+    ],
+    "not_ok": [
+      "The recovery state or reason disappears, an unauthorised second replay is offered, or the certificate history contains an unintended duplicate."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "No failed QA-B1 provider/setup job, dedicated integration account or QA-only worker window is supplied. The workbook replay VRF-WF-303484ba affected LIC-2026-000124, not the authorised QA-B1 licence LIC-2026-000175. Starting a shared worker may process genuine institutions; wait for an isolated failed job and approved operator plan."
+  },
+  {
+    "id": "T19-06-A",
+    "title": "Restore an isolated copy and measure recovery targets",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Waiting for the owner's isolated backup/recovery rehearsal. The 2026-12-23 decision kept this blocked because no separate database copy was supplied; the built-in restore would replace the live database. Never run a live restore. Approved targets: at most 24 hours of lost data and service restored within 4 hours."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated application (/dashboard).",
+      "4. Record the approved backup time, restore start time and isolated destination before any restore.",
+      "5. Have the authorised operator restore only the isolated environment.",
+      "6. Sign in to the isolated application and validate the agreed QA-B1 application, licence and institution references.",
+      "7. Measure data loss and service restoration against the approved targets."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The isolated copy recovers with no more than 24 hours of data lost and within 4 hours; key identifiers, permissions and records reconcile."
+    ],
+    "not_ok": [
+      "Live data is replaced, the destination is not isolated, or recovery exceeds the approved targets."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for the owner's isolated backup/recovery rehearsal. The 2026-12-23 decision kept this blocked because no separate database copy was supplied; the built-in restore would replace the live database. Never run a live restore. Approved targets: at most 24 hours of lost data and service restored within 4 hours."
+  },
+  {
+    "id": "T19-06-B",
+    "title": "Recovery refuses invalid requests and unauthorised people",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Waiting for the owner's isolated backup/recovery rehearsal. The 2026-12-23 decision kept this blocked because no separate database copy was supplied; the built-in restore would replace the live database. Never run a live restore. Approved targets: at most 24 hours of lost data and service restored within 4 hours."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated application (/dashboard).",
+      "4. In the isolated copy only, record the backup and destination selected for the refusal checks.",
+      "5. Have an unauthorised account try to open the recovery controls without starting a restore.",
+      "6. Have the operator exercise only the agreed invalid-backup/destination refusals in that isolated copy.",
+      "7. Confirm no restore started and no application record changed."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Unauthorised and invalid recovery operations are refused before any data is replaced; the refusal is actionable and traceable."
+    ],
+    "not_ok": [
+      "A refused operation starts restoration, changes live data or hides its failure."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for the owner's isolated backup/recovery rehearsal. The 2026-12-23 decision kept this blocked because no separate database copy was supplied; the built-in restore would replace the live database. Never run a live restore. Approved targets: at most 24 hours of lost data and service restored within 4 hours."
+  },
+  {
+    "id": "T19-06-C",
+    "title": "Recovered records and access persist across fresh sessions",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Waiting for the owner's isolated backup/recovery rehearsal. The 2026-12-23 decision kept this blocked because no separate database copy was supplied; the built-in restore would replace the live database. Never run a live restore. Approved targets: at most 24 hours of lost data and service restored within 4 hours."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated application (/dashboard).",
+      "4. After the approved isolated recovery, record recovered QA-B1 references and counts.",
+      "5. Reload each agreed key record and compare the recovered status and identifiers.",
+      "6. Have the supplied second authorised role sign in to the isolated copy and repeat the permitted record checks.",
+      "7. Compare recovery times and final counts with the operator's recovery evidence."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Recovered identifiers, counts, permissions and recovery-time evidence agree after reload and fresh sign-in without manual record repairs."
+    ],
+    "not_ok": [
+      "Recovered data changes between sessions, a role gains access or records require manual repair to reconcile."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for the owner's isolated backup/recovery rehearsal. The 2026-12-23 decision kept this blocked because no separate database copy was supplied; the built-in restore would replace the live database. Never run a live restore. Approved targets: at most 24 hours of lost data and service restored within 4 hours."
+  },
+  {
+    "id": "T19-07-A",
+    "title": "Measure agreed concurrent load and keyboard/browser behaviour",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "20-user performance work is HOLD. The 2026-12-23 repeated load interrupted the live service (DEF-E3-309); the owner allowed tuning only, not a larger server. Wait for an approved isolated load environment, repeatable workload and confirmed targets before any new load run."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated application (/dashboard).",
+      "4. Record the approved environment, browser versions, workload and baseline QA-B1 references.",
+      "5. Have the operator start only the agreed read-only 20-session workload in the isolated environment.",
+      "6. Measure each page opening and request timing against the approved targets; stop at any service interruption.",
+      "7. Use keyboard-only navigation on the agreed pages and record focus order, activation, visible focus and keyboard traps."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The agreed load repeatedly meets its approved targets without interruption; keyboard/browser checks find no critical accessibility defect."
+    ],
+    "not_ok": [
+      "A load run interrupts service, timings exceed the agreed target, or a keyboard trap prevents a required action."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "20-user performance work is HOLD. The 2026-12-23 repeated load interrupted the live service (DEF-E3-309); the owner allowed tuning only, not a larger server. Wait for an approved isolated load environment, repeatable workload and confirmed targets before any new load run."
+  },
+  {
+    "id": "T19-07-B",
+    "title": "Signed-out and unauthorised load does not reveal private data",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "20-user performance work is HOLD. The 2026-12-23 repeated load interrupted the live service (DEF-E3-309); the owner allowed tuning only, not a larger server. Wait for an approved isolated load environment, repeatable workload and confirmed targets before any new load run."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated application (/dashboard).",
+      "4. Record the approved read-only workload and isolated baseline before starting.",
+      "5. Have the operator run only the agreed signed-out/unauthorised load in the isolated environment.",
+      "6. Compare denied/private results with the normal public references; no private record should be returned.",
+      "7. Confirm the run did not modify any record or exhaust the service."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Private reads remain refused or empty under load, only public information is available and no records change."
+    ],
+    "not_ok": [
+      "Load widens access, mutates records or causes service interruption."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "20-user performance work is HOLD. The 2026-12-23 repeated load interrupted the live service (DEF-E3-309); the owner allowed tuning only, not a larger server. Wait for an approved isolated load environment, repeatable workload and confirmed targets before any new load run."
+  },
+  {
+    "id": "T19-07-C",
+    "title": "Post-load counts and fresh sign-ins match the baseline",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "20-user performance work is HOLD. The 2026-12-23 repeated load interrupted the live service (DEF-E3-309); the owner allowed tuning only, not a larger server. Wait for an approved isolated load environment, repeatable workload and confirmed targets before any new load run."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated application (/dashboard).",
+      "4. Record the operator's approved pre-load counts and last-changed times in the isolated environment.",
+      "5. After all agreed load runs finish, reload the same application, licence, complaint, return and institution lists.",
+      "6. Sign out and sign in as the agreed second role through the isolated app's own sign-in page.",
+      "7. Compare record counts, identifiers and last-changed times with the pre-load evidence."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Read-only load leaves counts and last-changed times unchanged; fresh sign-in works and role scope remains correct."
+    ],
+    "not_ok": [
+      "Counts change, new errors prevent sign-in or a role's scope expands after load."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "20-user performance work is HOLD. The 2026-12-23 repeated load interrupted the live service (DEF-E3-309); the owner allowed tuning only, not a larger server. Wait for an approved isolated load environment, repeatable workload and confirmed targets before any new load run."
+  },
+  {
+    "id": "T19-08-A",
+    "title": "Reconcile migration and rehearse publish, rollback and roll-forward",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Waiting for an approved release/migration rehearsal environment, named release operator, candidate and rollback identifiers, baseline evidence and go/no-go plan. The historical 23 December approval is not a current instruction to publish or roll back the shared live application. The release controls are outside the ordinary app screens and cannot be verified from these page sources."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated publication (/dashboard).",
+      "4. Record the isolated baseline release identifier, migration history, counts and QA-B1 references.",
+      "5. Have the authorised release operator publish the agreed candidate and validate the key screens.",
+      "6. Have that operator restore the agreed prior release and measure time to availability.",
+      "7. Compare counts, identifiers and permissions while the prior screens use the same isolated data.",
+      "8. Roll forward to the exact candidate and reconcile counts and identifiers again; do not assume screen rollback reverses data changes or jobs."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Approved candidate, rollback and roll-forward are identifiable and usable; counts, identifiers and permissions stay reconciled.",
+      "Evidence distinguishes screen rollback from separate data/job recovery."
+    ],
+    "not_ok": [
+      "A release is published without approval, data/permissions change unexpectedly, or rollback is incorrectly claimed to undo data changes."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for an approved release/migration rehearsal environment, named release operator, candidate and rollback identifiers, baseline evidence and go/no-go plan. The historical 23 December approval is not a current instruction to publish or roll back the shared live application. The release controls are outside the ordinary app screens and cannot be verified from these page sources."
+  },
+  {
+    "id": "T19-08-B",
+    "title": "Unauthorised people cannot alter release or migration history",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Waiting for an approved release/migration rehearsal environment, named release operator, candidate and rollback identifiers, baseline evidence and go/no-go plan. The historical 23 December approval is not a current instruction to publish or roll back the shared live application. The release controls are outside the ordinary app screens and cannot be verified from these page sources."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated publication (/dashboard).",
+      "4. In the isolated release rehearsal, identify the approved release and migration entries before refusal checks.",
+      "5. Have the supplied Read Only and institution accounts open the release/migration views if offered.",
+      "6. Confirm no add, remove or publish control is available to those accounts.",
+      "7. Have the operator verify that refused attempts did not change the recorded release or migration history."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Unauthorised users cannot publish or change release/migration history; every original entry remains intact."
+    ],
+    "not_ok": [
+      "A denied user publishes a release or changes/removes a migration or release entry."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for an approved release/migration rehearsal environment, named release operator, candidate and rollback identifiers, baseline evidence and go/no-go plan. The historical 23 December approval is not a current instruction to publish or roll back the shared live application. The release controls are outside the ordinary app screens and cannot be verified from these page sources."
+  },
+  {
+    "id": "T19-08-C",
+    "title": "Published screens and permissions persist across reload and sign-in",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Waiting for an approved release/migration rehearsal environment, named release operator, candidate and rollback identifiers, baseline evidence and go/no-go plan. The historical 23 December approval is not a current instruction to publish or roll back the shared live application. The release controls are outside the ordinary app screens and cannot be verified from these page sources."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Dashboard of the isolated publication (/dashboard).",
+      "4. After the approved isolated cutover, open the agreed publication and record its release identifier.",
+      "5. As Inspection Supervisor open My Work (/my-work) and confirm the expected Assign item control for the approved QA-B1 item.",
+      "6. As Licensing Supervisor open Licence Requests Queue (/applications/queue) and reload it.",
+      "7. Compare published-site counts and QA-B1 references with the pre-release baseline.",
+      "8. Sign out and confirm private addresses go to sign-in without private rows; have the operator confirm package history is unchanged."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The intended release persists, both staff views work within their original rights, and counts/identifiers match the baseline.",
+      "Signed-out visitors gain no private access and publication does not grant package-edit authority."
+    ],
+    "not_ok": [
+      "Publication loses records, changes permissions, breaks the agreed staff views or exposes private records while signed out."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for an approved release/migration rehearsal environment, named release operator, candidate and rollback identifiers, baseline evidence and go/no-go plan. The historical 23 December approval is not a current instruction to publish or roll back the shared live application. The release controls are outside the ordinary app screens and cannot be verified from these page sources."
+  }
+]

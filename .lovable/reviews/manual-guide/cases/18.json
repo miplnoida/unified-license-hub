@@ -1,0 +1,749 @@
+[
+  {
+    "id": "T18-01-A",
+    "title": "Overview counts open exactly the records they count",
+    "run": "RUN",
+    "login": [
+      "licensing_officer@mishainfotech.com",
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Use only QA-B1 business records for changes; reading a report does not authorise changing any institution it lists.",
+      "Do not open AML/CFT workspaces or generate AML/CFT reports; those remain held for the owner’s approval.",
+      "A new QA-B1 draft from T04-01-A: record the APP number shown in My Applications (/applications), owner c.baptiste@qa.olras.invalid and creation time. Record overview counts immediately before its creation."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Reports & Analytics (/reports).",
+      "3. Open 'Overview' and record each application figure and its current-status label.",
+      "4. Click the application figure that includes Draft records.",
+      "5. Read the preview row count and find the new APP reference; use Next to inspect every page.",
+      "6. Click 'Open' on that QA-B1 row and compare the APP number and status with the application itself.",
+      "7. Sign out.",
+      "8. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "9. Go to Reports & Analytics (/reports).",
+      "10. Open Overview and repeat the count-to-rows comparison for the same figure within this account's wider scope."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The overview states 'All accessible records · Current status · Regulatory filings are separate from historical compliance returns.'",
+      "Each figure's drill-down row count equals that figure under the same status definition; the new QA-B1 draft is counted once in every applicable figure.",
+      "The Super Administrator may see more records, but each of their own counts equals its own drill-down."
+    ],
+    "not_ok": [
+      "A figure opens a different status population, duplicates the draft, omits the new draft, or shows rows outside the officer's scope."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "The draft is created by the separately detailed application case; this case only reads and opens figures."
+  },
+  {
+    "id": "T18-01-B",
+    "title": "Institution and signed-out users cannot read internal reports",
+    "run": "RUN",
+    "login": [
+      "qa-m04-primary@qa.olras.invalid"
+    ],
+    "before": [
+      "qa-m04-primary@qa.olras.invalid is the Soufriere Credit Services Ltd Primary User, not an internal reporting employee."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "2. Go to Reports & Analytics (/reports).",
+      "3. Confirm Overview and Report Library do not expose internal report rows.",
+      "4. Go to Executive Dashboard (/executive).",
+      "5. Confirm no executive figures or briefing content is displayed.",
+      "6. Sign out.",
+      "7. Without signing in, open /reports.",
+      "8. Without signing in, open /executive."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The institution user is refused the internal pages with 'Access Denied' or returned to their permitted landing page, without report rows or executive figures.",
+      "Signed-out visitors are sent to sign-in rather than shown internal counts or catalogue data."
+    ],
+    "not_ok": [
+      "An institution or signed-out visitor sees internal report rows, executive figures, another institution's name in an internal report, or saved briefings."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T18-01-C",
+    "title": "Each role’s overview stays reconciled after reload",
+    "run": "RUN",
+    "login": [
+      "licensing_officer@mishainfotech.com",
+      "licensing_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Use only QA-B1 business records for changes; reading a report does not authorise changing any institution it lists.",
+      "Do not open AML/CFT workspaces or generate AML/CFT reports; those remain held for the owner’s approval.",
+      "APP-2026-002071 belongs to c.baptiste in QA-B1; record its current status from Licence Requests Queue (/applications/queue), without changing it."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Reports & Analytics (/reports).",
+      "3. Open Overview and record the application figures.",
+      "4. Click each application figure and compare its number with the preview's row count.",
+      "5. Reload /reports and repeat the same comparisons before anyone changes an application.",
+      "6. Sign out.",
+      "7. Open the app's own sign-in page (/login) and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "8. Go to Reports & Analytics (/reports).",
+      "9. Open Overview and repeat the count-to-rows comparisons within this account's own scope.",
+      "10. Open Executive Dashboard (/executive) only if offered to this account and reconcile visible application figures using the same scope and current-status definitions."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Each role's figures reconcile with the rows that role can read after reload and fresh sign-in.",
+      "Unavailable figures are labelled 'Not available' rather than presented as a measured zero; differences between roles follow their permitted populations."
+    ],
+    "not_ok": [
+      "The same unchanged population produces different figures after reload, or a figure counts records absent from its own drill-down."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T18-02-A",
+    "title": "Generate the complete permitted catalogue with filters and matching exports",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Use only QA-B1 business records for changes; reading a report does not authorise changing any institution it lists.",
+      "Do not open AML/CFT workspaces or generate AML/CFT reports; those remain held for the owner’s approval."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Reports & Analytics (/reports).",
+      "4. Open Report Library and record every permitted report name and its displayed export formats.",
+      "5. Click Generate separately on each agreed report card.",
+      "6. Record the Report generated row count and compare every preview page with CSV and PDF exports where those formats are offered.",
+      "7. Use Ad-Hoc Builder for the agreed source and configured filter labels; generate a second report using the approved filter answers.",
+      "8. Open History and match each generated report by name, generation time and row count."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Each permitted catalogue entry generates only authorised rows; 'Report generated' and the preview agree on the row count.",
+      "CSV and PDF, where offered, contain the same rows and filters as the preview, and History retains the run."
+    ],
+    "not_ok": [
+      "Any agreed entry fails to generate, an export includes extra rows, or filters/counts differ from the preview."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The workbook requires every built-in report, not only one example. The current report catalogue and filter labels are supplied by configuration, and the guide has no approved list separating QA-B1-accessible entries from the AML/CFT entries that remain held for owner approval. Supply that list and a scoped report creator/exporter before the complete catalogue run."
+  },
+  {
+    "id": "T18-02-B",
+    "title": "Institution users cannot generate or retrieve catalogue reports",
+    "run": "RUN",
+    "login": [
+      "qa-m04-primary@qa.olras.invalid"
+    ],
+    "before": [
+      "The institution Primary User has no internal report Create or Export permission."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "2. Go to Reports & Analytics (/reports).",
+      "3. Confirm there are no internal Report Library cards or working Generate controls.",
+      "4. Open /reports/history in the address bar.",
+      "5. Confirm no saved internal report can be viewed, exported, printed or rerun.",
+      "6. Sign out.",
+      "7. Open /reports while signed out."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The institution account cannot generate or read internal report runs and sees 'Access Denied' or its permitted landing page.",
+      "Signed-out access is sent to sign-in without report rows or a generation success message."
+    ],
+    "not_ok": [
+      "Generate, export, print or rerun succeeds, or internal History rows are exposed to the institution user."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T18-02-C",
+    "title": "Report rows, resolved names and saved exports survive a new session",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Report names, generation times, filters, row counts and exports recorded during T18-02-A in Reports & Analytics > History (/reports)."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Reports & Analytics (/reports).",
+      "4. Open History and use 'View' on the exact report name and generation time recorded in T18-02-A.",
+      "5. Compare row count, filters, institution names and holding-company names with the original preview and exports.",
+      "6. Reload and repeat the comparison.",
+      "7. Sign out.",
+      "8. Sign in through /login as the supplied second report reader using the shared testing password you were given separately.",
+      "9. Go to Reports & Analytics (/reports).",
+      "10. Open History and verify that only runs and resolved names permitted to that reader are exposed."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Saved rows and scoped names stay unchanged after reload; each permitted export matches its saved run.",
+      "The second reader does not gain access to reports or holding-company names outside their rights."
+    ],
+    "not_ok": [
+      "A saved run changes without regeneration, loses its names or exposes another scope's names after fresh sign-in."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for the permitted catalogue run T18-02-A and a named second scoped report reader. No new report-run reference or generation time is available until that run completes."
+  },
+  {
+    "id": "T18-03-A",
+    "title": "Due schedules run with the owner’s current rights only",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Use only QA-B1 business records for changes; reading a report does not authorise changing any institution it lists.",
+      "Do not open AML/CFT workspaces or generate AML/CFT reports; those remain held for the owner’s approval."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Reports & Analytics (/reports).",
+      "4. Open Report Library and click Schedule on the agreed QA-B1 report.",
+      "5. In Schedule a Report choose the agreed Report, Frequency, QA-only Recipients and Export Format, then click Create Schedule.",
+      "6. Record the report name, Next date and owner in Schedules.",
+      "7. After the normal hourly check marks it due, open Schedules in the owner's session.",
+      "8. Match the generated run in History with the owner's current scope and the recipients' in-app count-only notices.",
+      "9. Have the authorised administrator remove only the agreed dedicated owner's Export right, wait for the next due check and confirm the schedule pauses without delivering report data."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "'Schedule created' appears and Schedules shows Active and Next.",
+      "A due run is generated only with the owner's current access; recipients receive a count-only notice, not the owner's report file.",
+      "After the owner loses Export, the schedule is Paused/skipped and nothing is delivered."
+    ],
+    "not_ok": [
+      "A timed run uses wider administrator access, sends report content to a recipient, or continues after the owner loses Export."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The full exercise requires temporary removal and restoration of the schedule owner’s report Export right, plus an hourly due run and approved QA-only recipients. The notes supply no dedicated scoped reporting owner or permission-change plan; do not remove a working employee’s shared role."
+  },
+  {
+    "id": "T18-03-B",
+    "title": "Schedule creation refuses a missing report, missing recipient and malformed address",
+    "run": "RUN",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Use the Super Administrator only for form validation. Do not create a schedule or contact an outside address."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Reports & Analytics (/reports).",
+      "3. Click 'Schedule Report'.",
+      "4. Leave Report unselected and click 'Create Schedule'.",
+      "5. Choose 'Application Status Report (predefined)' in Report.",
+      "6. Leave Recipients empty and click 'Create Schedule'.",
+      "7. Type 'finance-office' in 'Recipients (comma-separated) *'.",
+      "8. Click 'Create Schedule'.",
+      "9. Close the window without correcting or saving the address.",
+      "10. Open Schedules and confirm no schedule was added by these refusals."
+    ],
+    "values": [
+      [
+        "Report",
+        "Application Status Report (predefined)"
+      ],
+      [
+        "Frequency",
+        "Weekly"
+      ],
+      [
+        "Recipients (comma-separated) *",
+        "finance-office"
+      ],
+      [
+        "Export Format",
+        "Excel"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Missing Report: 'Select a report'.",
+      "Empty recipient: 'Add at least one recipient'.",
+      "Malformed address: 'Check the recipients' with 'finance-office is not a valid email address.'",
+      "No schedule is created by any of the three attempts."
+    ],
+    "not_ok": [
+      "A schedule is saved with no report, no recipient or finance-office as its recipient, or a notification is dispatched."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ]
+  },
+  {
+    "id": "T18-03-C",
+    "title": "Schedules and run history persist without exposing another owner’s work",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "The QA-only schedule from T18-03-A, identified by report name, owner and Next date in Reports & Analytics > Schedules (/reports)."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Reports & Analytics (/reports).",
+      "4. Open Schedules and locate the exact report name, frequency and Next date written down in T18-03-A.",
+      "5. Reload and compare Active/Paused, Last and Next with the run sheet.",
+      "6. Open History and reconcile completed runs by report name, generation time and row count.",
+      "7. Sign out.",
+      "8. Sign in through /login as the supplied second reporting employee using the shared testing password you were given separately.",
+      "9. Go to Reports & Analytics (/reports).",
+      "10. Confirm the first employee's private schedule cannot be run or changed.",
+      "11. Return to the schedule owner's session and delete only the schedule created for this exercise using its Delete control and the Delete confirmation."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The schedule's dates, status and runs persist after reload; the other employee cannot run or alter it.",
+      "'Schedule deleted' appears after the owner's confirmation; recurring delivery stops.",
+      "Record the known missing deletion-log entry separately as DEF-E3-200 rather than treating it as proof of deletion."
+    ],
+    "not_ok": [
+      "A second employee runs or changes the owner's schedule, a saved date/status changes on reload, or a deleted schedule keeps delivering."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for the dedicated scoped owner and QA-only schedule created in T18-03-A. No schedule owned by a genuine employee may be changed or deleted for this case."
+  },
+  {
+    "id": "T18-04-A",
+    "title": "Briefing cites current figures and labels staleness and provider failure",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Use only QA-B1 business records for changes; reading a report does not authorise changing any institution it lists.",
+      "Do not open AML/CFT workspaces or generate AML/CFT reports; those remain held for the owner’s approval."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Executive Dashboard (/executive).",
+      "4. Record the current scope, reporting window, snapshot time and each visible figure.",
+      "5. Open 'AI-assisted Executive Briefing' > 'Executive briefing'.",
+      "6. Click 'Generate briefing', or 'Regenerate for this snapshot' if a narrative is already present.",
+      "7. Compare every quoted number and evidence reference with the recorded snapshot and its permitted source records.",
+      "8. After the lead's agreed QA-B1 change, click Refresh and check that the old narrative is labelled 'Stale / superseded'.",
+      "9. During the isolated provider-failure rehearsal, request a fresh briefing and record the visible failure without adopting or exporting it."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The narrative says 'Advisory AI — not a regulatory decision' and cites only current authorised evidence.",
+      "Unavailable comparisons are not invented; changed evidence marks the old narrative stale.",
+      "Provider failure is visible, for example 'AI service is busy', and no successful new briefing is saved."
+    ],
+    "not_ok": [
+      "Quoted figures disagree with the snapshot, unsupported comparisons are asserted, another author's evidence appears, or provider failure is silently shown as a successful briefing."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The complete workbook exercise needs a dedicated scoped author with Executive Dashboard and AI-run rights, a controlled QA-B1 snapshot change and a safely simulated provider failure. Those identities and the isolated failure arrangement are not supplied; do not interrupt the shared AI provider."
+  },
+  {
+    "id": "T18-04-B",
+    "title": "Institution users cannot read or generate executive briefings",
+    "run": "RUN",
+    "login": [
+      "qa-m04-primary@qa.olras.invalid"
+    ],
+    "before": [
+      "The institution Primary User has neither internal Executive Dashboard access nor AI-run authority."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "2. Go to Executive Dashboard (/executive).",
+      "3. Confirm the internal snapshot and 'AI-assisted Executive Briefing' are not displayed.",
+      "4. Go to Reports & Analytics > AI reports (/analytics/ai-reports).",
+      "5. Confirm no internal briefing by a staff author is displayed.",
+      "6. Sign out.",
+      "7. Open /executive while signed out."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The institution account is refused internal executive and AI-report pages with 'Access Denied' or its permitted landing page.",
+      "Signed-out access is sent to sign-in; no briefing text, citations or staff snapshot is disclosed."
+    ],
+    "not_ok": [
+      "The institution or signed-out visitor can read a staff briefing or generate an executive narrative."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T18-04-C",
+    "title": "Saved briefings remain author-scoped after reload",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "The briefing from T18-04-A, identified by its author and Generated time at /executive and /analytics/ai-reports."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Executive Dashboard (/executive).",
+      "4. Open the author’s briefing and record its Generated time, scope, figures and review-state badge.",
+      "5. Reload and confirm that the same author's saved narrative and evidence return.",
+      "6. Open Reports & Analytics > AI reports (/analytics/ai-reports) and compare its saved entry.",
+      "7. Sign out.",
+      "8. Sign in through /login as the supplied second employee using the shared testing password you were given separately.",
+      "9. Go to Executive Dashboard (/executive).",
+      "10. Confirm the first author's briefing is not reused or shown as the second person's latest briefing."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The author's generated time, evidence and review state persist after reload.",
+      "The second employee sees only their own briefing or the no-narrative notice, not the first author's saved output."
+    ],
+    "not_ok": [
+      "A fresh sign-in exposes another author's briefing or reuses wider-scope figures as the current person's latest narrative."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for a scoped author’s briefing from T18-04-A and a named second employee with the same dashboard right but a different identity. A Super Administrator is not a suitable negative comparison because that role may read all briefings."
+  },
+  {
+    "id": "T18-05-A",
+    "title": "Prudential portfolio totals reconcile with sectors and thematic evidence",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "Use Prudential only. Do not select All authorised domains or AML/CFT while module 11 awaits owner approval.",
+      "Soufriere Credit Services Ltd is in QA-B1 Sector; LIC-2026-000175 is shown in Licences (/licenses)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Supervision > Enterprise Supervisory Portfolio (/supervision/portfolio?domain=PRUDENTIAL).",
+      "3. Choose QA-B1 Sector in Sector.",
+      "4. Record Entities, Of concern, Open findings, Overdue remediation and Overdue work.",
+      "5. Compare the totals with every matching row in Entity portfolio.",
+      "6. Turn on 'Of supervisory concern' and confirm the returned rows equal the previously recorded concern count.",
+      "7. Open Sector supervision and compare QA-B1's prudential denominator and assessed population with the entity rows.",
+      "8. Go to Supervision > Portfolio & Thematic Intelligence (/supervision/portfolio-intelligence).",
+      "9. Choose Prudential in Supervisory domain.",
+      "10. Open Themes and inspect the evidence for the displayed material conditions.",
+      "11. Open What changed and compare its dates with the selected Comparison window; do not treat absent comparable history as zero movement."
+    ],
+    "values": [
+      [
+        "Domain",
+        "Prudential"
+      ],
+      [
+        "Sector",
+        "QA-B1 Sector"
+      ],
+      [
+        "Of supervisory concern",
+        "On"
+      ],
+      [
+        "Supervisory domain",
+        "Prudential"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "The portfolio's QA-B1 totals equal its matching rows; the concern switch returns only concern rows.",
+      "Sector supervision distinguishes assessed and applicable populations rather than counting out-of-perimeter institutions as assessed.",
+      "Thematic figures and evidence reconcile within the separately displayed Prudential population; dates use yyyy-mm-dd."
+    ],
+    "not_ok": [
+      "Header totals disagree with rows, concern filtering adds unrelated records, or thematic history invents movements without comparable evidence."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ]
+  },
+  {
+    "id": "T18-05-B",
+    "title": "Portfolio filters do not expose private records to institutions",
+    "run": "RUN",
+    "login": [
+      "qa-m04-primary@qa.olras.invalid",
+      "prudential_supervisor@mishainfotech.com"
+    ],
+    "before": [
+      "The institution Primary User has no internal supervisory portfolio rights."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "2. Go to Supervision > Enterprise Supervisory Portfolio (/supervision/portfolio?domain=PRUDENTIAL).",
+      "3. Confirm no internal institution rows or risk details are disclosed.",
+      "4. Go to Supervision > Portfolio & Thematic Intelligence (/supervision/portfolio-intelligence).",
+      "5. Confirm no internal theme evidence is disclosed.",
+      "6. Sign out.",
+      "7. Open the app's own sign-in page (/login) and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "8. Go to Supervision > Enterprise Supervisory Portfolio (/supervision/portfolio?domain=PRUDENTIAL).",
+      "9. Type 'Castries Harbour Finance 9817' in Entity name.",
+      "10. Confirm the unmatched name returns no rows and exposes no extra details.",
+      "11. Click 'Clear filters'.",
+      "12. Reopen /supervision/portfolio?domain=PRUDENTIAL so only the approved domain is selected."
+    ],
+    "values": [
+      [
+        "Entity name",
+        "Castries Harbour Finance 9817"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "The institution account is refused internal portfolio/theme information.",
+      "The unmatched Entity name returns zero matches without widening the supervisor's institution scope.",
+      "The portfolio has navigation and filtering controls, not record-edit or decision controls."
+    ],
+    "not_ok": [
+      "An institution account reads internal risk evidence, an unmatched name returns unrelated rows, or filtering changes a business record."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ]
+  },
+  {
+    "id": "T18-05-C",
+    "title": "Prudential themes and totals stay consistent across sessions",
+    "run": "RUN",
+    "login": [
+      "prudential_supervisor@mishainfotech.com",
+      "prudential_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "Record a quiet comparison period with no supervisory changes.",
+      "Use Prudential only; different staff may have different authorised populations."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as prudential_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Supervision > Enterprise Supervisory Portfolio (/supervision/portfolio?domain=PRUDENTIAL).",
+      "3. Record the population and totals, then reload and compare them.",
+      "4. Go to Supervision > Portfolio & Thematic Intelligence (/supervision/portfolio-intelligence).",
+      "5. Choose Prudential in Supervisory domain.",
+      "6. Record the displayed Comparison window and population.",
+      "7. Open What changed, Themes, Financial groups, Cross-domain and How calculated in turn without changing Supervisory domain.",
+      "8. Reload and compare the population, theme evidence and dates.",
+      "9. Sign out.",
+      "10. Open the app's own sign-in page (/login) and sign in as prudential_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "11. Go to Supervision > Portfolio & Thematic Intelligence (/supervision/portfolio-intelligence).",
+      "12. Choose Prudential in Supervisory domain.",
+      "13. Check that each tab reconciles to this analyst's own displayed population rather than assuming it must equal the supervisor's wider totals."
+    ],
+    "values": [
+      [
+        "Supervisory domain",
+        "Prudential"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "Each tab loads without a service error and retains the selected prudential scope and comparison dates after reload.",
+      "The next authorised person's figures reconcile with their own scope; no inaccessible institution evidence appears."
+    ],
+    "not_ok": [
+      "Tabs fail to load, dates or population change without a filter/business change, or the analyst receives the supervisor's wider evidence."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ]
+  },
+  {
+    "id": "T18-06-A",
+    "title": "Export an ad-hoc application report with provenance and official branding",
+    "run": "RUN",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "Use only QA-B1 business records for changes; reading a report does not authorise changing any institution it lists.",
+      "Do not open AML/CFT workspaces or generate AML/CFT reports; those remain held for the owner’s approval.",
+      "The QA-B1 institution Soufriere Credit Services Ltd and APP-2026-002071 exist; this case generates a report and must not edit any application."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Reports & Analytics (/reports).",
+      "3. Open 'Ad-Hoc Builder'.",
+      "4. Enter 'QA-B1 Application Register 180601' in Report Name (optional).",
+      "5. Choose Applications in Dataset.",
+      "6. Enter the stated Description.",
+      "7. Set From and To to the stated dates, leaving Status unrestricted; the date labels may be 'From date' and 'To date' if configured that way (name to confirm).",
+      "8. Leave Columns at all and Group By and Sort By at None.",
+      "9. Click 'Generate Report'.",
+      "10. Record the generated time and row count in the preview.",
+      "11. Export using CSV, Excel, PDF and JSON separately.",
+      "12. Open each downloaded file and compare all rows, approved fields and source details with the preview.",
+      "13. Open History and locate QA-B1 Application Register 180601 by its generated time."
+    ],
+    "values": [
+      [
+        "Report Name (optional)",
+        "QA-B1 Application Register 180601"
+      ],
+      [
+        "Dataset",
+        "Applications"
+      ],
+      [
+        "Description",
+        "Application register for the December 2026 certification reconciliation."
+      ],
+      [
+        "From",
+        "2026-12-01"
+      ],
+      [
+        "To",
+        "2026-12-30"
+      ],
+      [
+        "Columns",
+        "all"
+      ],
+      [
+        "Group By",
+        "None"
+      ],
+      [
+        "Sort By",
+        "None"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "The generated preview and all four exports have equal data-row counts and field values.",
+      "Source details identify report, source, filters, generated person/time and row count; the preview and PDF show the authority's configured name/logo.",
+      "Each export shows 'Export ready'; generation and exports are recorded against the same report run."
+    ],
+    "not_ok": [
+      "An export includes fields or rows absent from the preview, omits provenance, uses another authority's branding, or reports that its audit entry failed."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ]
+  },
+  {
+    "id": "T18-06-B",
+    "title": "Institution users cannot export internal ad-hoc reports",
+    "run": "RUN",
+    "login": [
+      "qa-m04-primary@qa.olras.invalid"
+    ],
+    "before": [
+      "The institution Primary User has no internal report Create or Export authority."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "2. Go to Reports & Analytics (/reports).",
+      "3. Confirm no internal Ad-Hoc Builder or saved report preview can be opened.",
+      "4. Open /reports/history directly and confirm no internal run or export controls are disclosed.",
+      "5. Sign out.",
+      "6. Open /reports while signed out."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The institution account sees 'Access Denied' or its permitted landing page, with no internal CSV, PDF, Excel, JSON, Print or Re-run controls.",
+      "Signed-out access is sent to sign-in and produces no downloaded report."
+    ],
+    "not_ok": [
+      "An institution or signed-out visitor generates, exports, prints or reruns an internal report, or sees its rows."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T18-06-C",
+    "title": "Saved ad-hoc report and exports reconcile after a new sign-in",
+    "run": "RUN",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "QA-B1 Application Register 180601 from T18-06-A: record its generated time, row count, dates and downloaded files in Reports & Analytics > History (/reports)."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Reports & Analytics (/reports).",
+      "3. Open History.",
+      "4. Type 'QA-B1 Application Register 180601' in 'Search history...'.",
+      "5. Click View on the row with the generation time recorded in T18-06-A.",
+      "6. Compare its filters, row count and every preview page with the four saved exports.",
+      "7. Reload and open History again.",
+      "8. Open the same run with View and check that its Generated time has not changed.",
+      "9. Open an application using the preview's Open link and compare its reference with the exported row without changing it."
+    ],
+    "values": [
+      [
+        "Search history...",
+        "QA-B1 Application Register 180601"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "History retains the same generated time, filters and row count; reload does not silently rerun the report.",
+      "CSV, Excel, PDF and JSON data rows equal the saved preview, and opened source references match the exported identifiers."
+    ],
+    "not_ok": [
+      "Reload changes the saved run, any export has extra or missing rows, or an Open link resolves to a different application."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ]
+  }
+]

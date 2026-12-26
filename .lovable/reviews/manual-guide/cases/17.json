@@ -1,0 +1,603 @@
+[
+  {
+    "id": "T17-01-A",
+    "title": "Upload documents and release only files that pass their check",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. The current category and document-type choices must also be recorded before writing the upload answers."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Entities & Registry > Regulated Entities (/entities).",
+      "4. Open Soufriere Credit Services Ltd in QA-B1 Sector.",
+      "5. Open 'Documents' and the upload control (name to confirm).",
+      "6. In 'Add document', use 'Choose file' for each permitted file; select the agreed Category and Document type, then click 'Add document'.",
+      "7. Record each DOC number, open it in Document Register and wait for its file-check result.",
+      "8. Use Download only after 'File check passed'; compare each downloaded file with the original.",
+      "9. Try 93-renamed-text-file.pdf through 'Choose file' and record the refusal without filing it."
+    ],
+    "values": [],
+    "files": [
+      "06-lease-agreement-micoud-street.pdf",
+      "13-arrears-procedure.docx",
+      "11-quarterly-return-working-paper.xlsx",
+      "22-profile-photo.png",
+      "93-renamed-text-file.pdf"
+    ],
+    "expect": [
+      "Each permitted upload is registered against Soufriere with its own DOC number; 'File check passed' appears before download is allowed.",
+      "A renamed text file is refused; a failed, waiting or held-back check never permits download."
+    ],
+    "not_ok": [
+      "An unchecked or held-back file can be downloaded or accepted.",
+      "An uploaded file disappears, changes content, or is filed against another institution."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. The current category and document-type choices must also be recorded before writing the upload answers."
+  },
+  {
+    "id": "T17-01-B",
+    "title": "Waiting and failed file checks prevent verification, acceptance and download",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record.",
+      "The lead must provide a stable, unreleased QA-B1 file and a safe recovery plan."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Search for the agreed DOC reference and click its row.",
+      "5. Read the file-check badge before attempting 'Verify', 'Acceptance' and 'Download'.",
+      "6. After the agreed safe recovery, reload the same document and repeat only when 'File check passed' is shown."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Before a successful check, Verify and Acceptance are disabled and Download is unavailable.",
+      "The refused attempts do not change verification or acceptance."
+    ],
+    "not_ok": [
+      "Verification, acceptance or download succeeds while the file is unchecked or its check has failed."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. A QA-B1 file in a stable waiting or failed-check state has not been supplied; the normal check may finish before a person can inspect it."
+  },
+  {
+    "id": "T17-01-C",
+    "title": "File-check results and downloads agree after fresh sign-ins",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Search for each DOC number recorded in T17-01-A and open its row.",
+      "5. Record the file-check badge and check-history entries; reload the page.",
+      "6. Sign out.",
+      "7. Sign in through /login as the supplied records officer with the shared testing password you were given separately.",
+      "8. Go to Documents > Document Register (/documents/registry).",
+      "9. Open the same DOC number and compare its file check, history and download availability with the institution's Documents tab."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Register, document page and institution Documents tab show the same check result.",
+      "The history retains the check sequence and each authorised download with person and time."
+    ],
+    "not_ok": [
+      "A new sign-in loses the check result, or the institution tab releases a file still blocked on its document page."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise."
+  },
+  {
+    "id": "T17-02-A",
+    "title": "Add a revised version, classify it and link the licence",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record.",
+      "LIC-2026-000175 is Active for Soufriere Credit Services Ltd in Licences (/licenses)."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Search for the lease DOC number recorded in T17-01-A and open its row.",
+      "5. Record the current version number and the fingerprints shown in Versions.",
+      "6. Click 'Add version'.",
+      "7. Choose 20-revised-lease-agreement.pdf in 'File *'.",
+      "8. Enter the stated note in 'What changed *'.",
+      "9. Click 'Add version' and wait for 'File check passed'.",
+      "10. Click 'Classify'.",
+      "11. Choose 'Regulator internal' in 'Sensitivity'.",
+      "12. Click 'Save classification'.",
+      "13. Click 'Link record'.",
+      "14. Choose 'Licence' in the record picker and select LIC-2026-000175 for Soufriere Credit Services Ltd.",
+      "15. Download the earlier version and the new version and compare each with its own original."
+    ],
+    "values": [
+      [
+        "File *",
+        "20-revised-lease-agreement.pdf"
+      ],
+      [
+        "What changed *",
+        "Revised rent schedule signed on 2026-12-28; monthly rent XCD 6,850."
+      ],
+      [
+        "Sensitivity",
+        "Regulator internal"
+      ]
+    ],
+    "files": [
+      "20-revised-lease-agreement.pdf"
+    ],
+    "expect": [
+      "The message 'Version … added' names the next version number; the earlier version remains listed with its original fingerprint.",
+      "'Classification updated' appears; Sensitivity is Regulator internal.",
+      "The linked-record section names LIC-2026-000175 without creating another document reference."
+    ],
+    "not_ok": [
+      "The earlier file or fingerprint is overwritten, or the new file is downloadable before passing its check.",
+      "A licence belonging to a different institution is linked."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record."
+  },
+  {
+    "id": "T17-02-B",
+    "title": "A new version needs both a file and an explanatory note",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Search for the lease DOC number from T17-01-A and open its row.",
+      "5. Click 'Add version'.",
+      "6. Leave 'File *' empty and click 'Add version'.",
+      "7. Choose 20-revised-lease-agreement.pdf in 'File *'.",
+      "8. Enter 'Rent' in 'What changed *'.",
+      "9. Click 'Add version'.",
+      "10. Click 'Cancel' and reload the version list.",
+      "11. Have the supplied uploader open Classify and confirm no retention-policy control is offered without retention authority."
+    ],
+    "values": [
+      [
+        "File *",
+        "20-revised-lease-agreement.pdf"
+      ],
+      [
+        "What changed *",
+        "Rent"
+      ]
+    ],
+    "files": [
+      "20-revised-lease-agreement.pdf"
+    ],
+    "expect": [
+      "No file: 'Choose the file for the new version.' appears in the window.",
+      "Four-character note: 'Say briefly what changed in this version.' appears.",
+      "No version is added by either refusal; the uploader cannot change the retention policy."
+    ],
+    "not_ok": [
+      "A version is saved without a file or with the four-character note, or the uploader can change retention without authority."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record."
+  },
+  {
+    "id": "T17-02-C",
+    "title": "Versions, classification, licence link and history persist",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record.",
+      "T17-02-A must have added the revised lease and recorded its DOC number, versions and fingerprints."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Open the DOC reference recorded in T17-02-A.",
+      "5. Reload and compare the earlier and current version numbers and fingerprints with the run sheet.",
+      "6. Read the Sensitivity and linked-record sections.",
+      "7. Read the document activity trail for the version, classification, licence link and downloads.",
+      "8. Sign out.",
+      "9. Sign in through /login as the supplied checker without internal-document access, using the shared testing password you were given separately.",
+      "10. Go to Documents > Document Register (/documents/registry).",
+      "11. Search for and try to open the same Regulator-internal DOC reference."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Both versions and fingerprints, Regulator internal and LIC-2026-000175 remain unchanged after reload.",
+      "The checker without internal access cannot read or download this document; its activity retains each completed action."
+    ],
+    "not_ok": [
+      "An earlier version disappears, the link or classification is lost, or the checker can open internal content without authority."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record."
+  },
+  {
+    "id": "T17-03-A",
+    "title": "Search and download respect institution scope",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. As the supplied in-scope reader, search the agreed DOC number and download only a file showing 'File check passed'.",
+      "5. Record the full document-page address.",
+      "6. Sign out.",
+      "7. Sign in through /login as the supplied out-of-scope document reader using the shared testing password you were given separately.",
+      "8. Go to Documents > Document Register (/documents/registry).",
+      "9. Search the same DOC reference.",
+      "10. Open the copied document-page address without changing its reference."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The in-scope reader finds the document and can download the released file.",
+      "The out-of-scope reader finds no matching record and cannot open the copied page or download its file."
+    ],
+    "not_ok": [
+      "A document name, contents, versions or hold details are exposed outside the permitted institution scope."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise."
+  },
+  {
+    "id": "T17-03-B",
+    "title": "Ordinary staff cannot open the administrator Document Register",
+    "run": "RUN",
+    "login": [
+      "licensing_officer@mishainfotech.com",
+      "licensing_supervisor@mishainfotech.com",
+      "regulatory_analyst@mishainfotech.com"
+    ],
+    "before": [
+      "These three staff accounts retain their ordinary roles; no temporary document-administration role is assigned."
+    ],
+    "steps": [
+      "1. Open the app's own sign-in page (/login) and sign in as licensing_officer@mishainfotech.com with the shared testing password you were given separately.",
+      "2. Go to Documents > Document Register (/documents/registry).",
+      "3. Read the refusal and confirm no document rows are displayed.",
+      "4. Sign out.",
+      "5. Open the app's own sign-in page (/login) and sign in as licensing_supervisor@mishainfotech.com with the shared testing password you were given separately.",
+      "6. Go to Documents > Document Register (/documents/registry).",
+      "7. Confirm the supervisor cannot search or open register rows.",
+      "8. Sign out.",
+      "9. Open the app's own sign-in page (/login) and sign in as regulatory_analyst@mishainfotech.com with the shared testing password you were given separately.",
+      "10. Go to Documents > Document Register (/documents/registry).",
+      "11. Confirm the analyst cannot search or open register rows."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Each ordinary staff account sees 'Access Denied' at /documents/registry; no document rows or download controls are disclosed."
+    ],
+    "not_ok": [
+      "Any ordinary account obtains register search results, opens a document through the register, or downloads a file without the document rights."
+    ],
+    "after": [
+      "Leave the business records unchanged."
+    ],
+    "no_values_reason": "Read-only check; no form answers are entered."
+  },
+  {
+    "id": "T17-03-C",
+    "title": "Institution and staff views remain limited after signing in again",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com",
+      "qa-m04-primary@qa.olras.invalid"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Entities & Registry > Regulated Entities (/entities).",
+      "4. As the supplied in-scope reader open Soufriere Credit Services Ltd > Documents and record the DOC references and download rights.",
+      "5. Reload and compare the list.",
+      "6. Sign out.",
+      "7. Open the app's own sign-in page (/login) and sign in as qa-m04-primary@qa.olras.invalid with the shared testing password you were given separately.",
+      "8. Go to My Institution (/entity/profile).",
+      "9. Open the institution Documents view (name to confirm) and compare only entity-visible documents.",
+      "10. Confirm the Regulator-internal document, hold reasons, staff trail and disposal controls are absent.",
+      "11. Sign out.",
+      "12. Open the copied staff document address while signed out."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "Each fresh session keeps its institution and sensitivity limits; the Primary User does not gain staff downloads or hold/disposal controls.",
+      "Signed-out access goes to sign-in and reveals no private document content."
+    ],
+    "not_ok": [
+      "A fresh session broadens access or reveals another institution's records, internal documents or hold reasons."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record."
+  },
+  {
+    "id": "T17-04-A",
+    "title": "Preserve a held document and require a different disposal approver",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record.",
+      "The lead must provide a QA-B1 expired-retention document, a second unexpired-retention document and two different disposal-authorised accounts."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Open the agreed expired-retention lease and record its current retention dates.",
+      "5. Click 'Place legal hold' (name to confirm).",
+      "6. Enter 'Preserve lease evidence for civil matter SLUHCV-2026-0317.' in Reason and 'SLUHCV-2026-0317' in Case or matter reference.",
+      "7. Click 'Place hold'.",
+      "8. Check that archive, delete and disposal are blocked; download the released file and compare it with its original.",
+      "9. Release the hold with the reason 'Court preservation direction discharged on 2026-12-29.' and click 'Release hold'.",
+      "10. Click 'Propose disposal' and record the proposal with a reason of at least ten characters.",
+      "11. Have a different supplied disposal approver sign in through /login, open Document Register (/documents/registry), open the same DOC number and approve with a decision note.",
+      "12. Have the Super Administrator open the same document with archived records included and use 'Reverse disposal' with an explanatory reason."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "'Legal hold placed' appears and destruction controls are disabled while the hold is active.",
+      "Disposal closes normal access but retains the file; 'Disposal reversed' restores access to the unchanged file."
+    ],
+    "not_ok": [
+      "Held evidence is removed, the proposer approves their own request, or reversal cannot recover the preserved file."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. No fresh QA-B1 lease with expired retention and no named independent disposal approver are supplied. Do not alter historical court holds or genuine institutions."
+  },
+  {
+    "id": "T17-04-B",
+    "title": "Short hold reasons and ineligible disposal requests are refused",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record.",
+      "The lead must provide a QA-B1 expired-retention document, a second unexpired-retention document and two different disposal-authorised accounts."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Open the agreed lease document.",
+      "5. Open the hold window, enter 'Hold' in Reason and click 'Place hold'.",
+      "6. Confirm the reason error, then click 'Cancel'.",
+      "7. Open the agreed document whose retention period has not ended and inspect 'Propose disposal'.",
+      "8. Have the proposer reopen their own waiting disposal proposal and check that they cannot approve it."
+    ],
+    "values": [
+      [
+        "Reason",
+        "Hold"
+      ]
+    ],
+    "files": [],
+    "expect": [
+      "The hold window shows 'Please enter at least 10 characters.' and creates no hold.",
+      "Disposal is unavailable before retention ends; the proposer cannot approve their own waiting proposal."
+    ],
+    "not_ok": [
+      "A four-character reason creates a hold, an unexpired document can be disposed of, or the proposer approves their own request."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. No fresh QA-B1 lease with expired retention and no named independent disposal approver are supplied. Do not alter historical court holds or genuine institutions."
+  },
+  {
+    "id": "T17-04-C",
+    "title": "Retention dates, hold decisions and disposal history survive reload",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A fresh QA-B1 document from T17-01-A: record its DOC number and detail-page address from Document Register (/documents/registry), its owner Soufriere Credit Services Ltd, and its original file. Historical DOC-2026-000368 to DOC-2026-000374 are evidence references, not permission to change an unidentified current record.",
+      "The lead must provide a QA-B1 expired-retention document, a second unexpired-retention document and two different disposal-authorised accounts."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Open the agreed DOC number and record Retain until, legal-hold status and the case reference.",
+      "5. Read the disposal requests and activity trail, including person, reason and date for each decision.",
+      "6. Reload and compare all dates, references and decisions.",
+      "7. Sign out.",
+      "8. Sign in through /login as the supplied second records officer using the shared testing password you were given separately.",
+      "9. Go to Documents > Document Register (/documents/registry).",
+      "10. Open the same DOC reference and reconcile the same hold, retention and disposal history."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The same retention dates, hold reference and disposal outcomes are visible after reload and to the next authorised person.",
+      "The activity trail retains hold placement/release and disposal proposal/decision/reversal with the correct people and notes."
+    ],
+    "not_ok": [
+      "A retention date or hold disappears, disposal history changes, or an accepted evidence document becomes deletable."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "The 23 December evidence used temporary document roles. No current named uploader, checker, records officer and out-of-scope document reader with those rights are supplied in the guide notes. Standard officers are deliberately refused the register. The lead must supply those identities and confirm QA-B1 scope before this role-dependent exercise. No fresh QA-B1 lease with expired retention and no named independent disposal approver are supplied. Do not alter historical court holds or genuine institutions."
+  },
+  {
+    "id": "T17-05-A",
+    "title": "A checker or storage outage never releases an unread file",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A newly uploaded QA-B1 document in the isolated environment; record its DOC reference and original file on the run sheet."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Record the baseline DOC reference, uploaded file and current checking mode.",
+      "5. In the approved isolated environment have its operator stop the agreed checking or storage service.",
+      "6. Upload the agreed QA-B1 file through the institution Documents tab.",
+      "7. Open its DOC reference in Document Register and confirm failed or waiting status blocks Download.",
+      "8. After the operator restores the service, use 'Check file again' with the reason 'File service restored; recheck preserved lease evidence.' and click 'Check again'.",
+      "9. Wait for 'File check passed' and compare the downloaded file with the original."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "During the outage the file remains registered but unavailable; it never falsely shows File check passed.",
+      "After recovery the same DOC number passes its check and downloads unchanged."
+    ],
+    "not_ok": [
+      "A file is lost, a false successful check is recorded during the outage, or recovery creates duplicate documents."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for an isolated environment, an approved outage/recovery window, operator-controlled storage/checking interruption and named temporary document accounts. A storage outage was not safe to induce on the live service in the workbook evidence; do not change shared checking mode for QA-B1 alone."
+  },
+  {
+    "id": "T17-05-B",
+    "title": "Rechecking and checking-mode changes require proper rights and reasons",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A newly uploaded QA-B1 document in the isolated environment; record its DOC reference and original file on the run sheet."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Open the isolated QA-B1 document whose check has failed.",
+      "5. Click 'Check file again', leave the reason empty and click 'Check again'.",
+      "6. Cancel without scheduling a check.",
+      "7. Have the supplied uploader open the same document and confirm no working recheck control is offered.",
+      "8. Open an already-passed file and confirm no recheck is offered; confirm that a held-back file cannot be released by rechecking."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "The recheck window shows 'Please enter at least 5 characters.' for the empty reason.",
+      "The uploader cannot start a recheck, and already-passed or held-back files do not acquire a new verdict from an unauthorised action."
+    ],
+    "not_ok": [
+      "A missing reason or unauthorised action schedules a recheck or releases a held-back file."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for an isolated environment, an approved outage/recovery window, operator-controlled storage/checking interruption and named temporary document accounts. A storage outage was not safe to induce on the live service in the workbook evidence; do not change shared checking mode for QA-B1 alone."
+  },
+  {
+    "id": "T17-05-C",
+    "title": "Recovery history retains failures and the eventual successful check",
+    "run": "HOLD",
+    "login": [
+      "super_admin@mishainfotech.com"
+    ],
+    "before": [
+      "A newly uploaded QA-B1 document in the isolated environment; record its DOC reference and original file on the run sheet."
+    ],
+    "steps": [
+      "1. Do not carry out the deferred actions until the stated prerequisite is supplied.",
+      "2. Open the app's own sign-in page (/login) and sign in as super_admin@mishainfotech.com with the shared testing password you were given separately.",
+      "3. Go to Documents > Document Register (/documents/registry).",
+      "4. Open the DOC number recorded during the isolated outage rehearsal.",
+      "5. Read the check history in order and compare it with the operator's outage and recovery times.",
+      "6. Reload the page and compare the recorded fingerprint and check history.",
+      "7. Sign out.",
+      "8. Sign in through /login as the supplied second records officer using the shared testing password you were given separately.",
+      "9. Go to Documents > Document Register (/documents/registry).",
+      "10. Open the same DOC number and confirm 'File check passed' only after recovery; compare its downloaded file with the preserved original."
+    ],
+    "values": [],
+    "files": [],
+    "expect": [
+      "History preserves failed attempts followed by a successful check only after service restoration.",
+      "After a new sign-in the register and detail page agree and the original file is retained unchanged."
+    ],
+    "not_ok": [
+      "The outage failures disappear, a successful verdict predates recovery, or the stored file differs from the original."
+    ],
+    "after": [
+      "Keep this case on HOLD until the prerequisite is recorded on the run sheet."
+    ],
+    "no_values_reason": "Deferred actions must not be attempted until the stated prerequisite is supplied; confirm the form answers when releasing this hold.",
+    "hold_reason": "Waiting for an isolated environment, an approved outage/recovery window, operator-controlled storage/checking interruption and named temporary document accounts. A storage outage was not safe to induce on the live service in the workbook evidence; do not change shared checking mode for QA-B1 alone."
+  }
+]
