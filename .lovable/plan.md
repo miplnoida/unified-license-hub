@@ -61,20 +61,25 @@ Cases that share a journey will be written as one run. For example, one applicat
 5. **Check the finished book.** All 369 case numbers present once, every login works, every sample file is accepted or refused as stated, and the pages read cleanly.
 6. **Save Aarti's and Anisha's settings** exactly as you approved on 26 December, after confirming the session is still Rohit's. Then read them back.
 
-My part should take roughly two to three hours of working time, including screen checks. You will get the modules needed first (05, 10, 12–15) as soon as they are ready, then the complete book.
+My part should take roughly two to three hours of working time, including screen checks. You will have the complete book before Monday morning, with Monday's modules written first.
 
 ## Timeline to 31 December
 
-| Date | Testing |
-|---|---|
-| Sat 26 Dec | Logins and records prepared; guide delivered |
-| Sun 27 Dec | Modules 01–04, 05 and 08 |
-| Mon 28 Dec | Modules 06, 07, 09 and 10 |
-| Tue 29 Dec | Modules 12, 13, 14 and 15 |
-| Wed 30 Dec | Modules 16–19, plus 11 if you release it; retest of everything fixed |
-| Thu 31 Dec | Release decision |
+The team is not available on Saturday 26 and Sunday 27 December, so testing runs on three working days. I prepare the logins, records and guide before Monday, so testers can start straight away. Nobody from your team is needed for that, but Rohit's session must stay available for steps 1, 2 and 6.
 
-At about 15 minutes per case this is roughly 92 hours of testing, so plan for **at least three testers in parallel**. The 15 minutes is my assumption. Report failures the same day so fixes can be retested by 30 December.
+| Date | Work | Cases |
+|---|---|---|
+| Sat 26 – Sun 27 Dec | My preparation: logins, records, complete guide and sample files. No team work | – |
+| Mon 28 Dec | Modules 01, 05, 10, 12, 13, 14 and 15. These include the cases not yet proved in the main app | 132 |
+| Tue 29 Dec | Modules 02, 03, 04, 06, 07 and 08; retest Monday's fixes | 117 |
+| Wed 30 Dec | Modules 09, 16, 17, 18 and 19; retest everything fixed by the end of the day | 92 |
+| Thu 31 Dec | Release decision | – |
+
+This covers 341 cases. The other 28 are on hold, as explained below.
+
+At about 15 minutes per case, 341 cases are roughly 85 hours of testing. With only three days, plan for **at least five testers in parallel**. The 15 minutes is my assumption. With fewer testers, finish Monday's list first, because it carries the most risk. Failures should be reported the same day, as there is no spare day for late fixes.
+
+AML/CFT adds 24 cases, about 6 more hours. If you want it tested, release it by the end of Tuesday so it fits on Wednesday.
 
 ## What the guide alone cannot close
 
@@ -100,4 +105,5 @@ Release on 31 December depends on these as well as on the manual results. The re
 - Staff access follows `application_within_responsibility_for` and `module_staff_regulators`: home regulator, active responsibility or role scope. No regulator role scopes exist, and only four QA accounts carry QA-B1 as home regulator.
 - Responsibilities are added in Operating Structure → People & Responsibilities, using "Selected areas of work" for each login's own function.
 - The accounts created for Modules 10–15 in the separate test copy must be replaced by the certification logins; I will confirm none are referenced.
+- On approval, the guide and the preparation steps are added to `roadmap.md` as open tasks.
 - Outputs go to Files as one collection. An internal list of every access grant and record created goes to `.lovable/reviews/manual-guide/`, with removal steps.
