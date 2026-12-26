@@ -1,21 +1,20 @@
-# Finish development and security — 26 Dec 2026 (approved plan 07:35 UTC)
-Order: jobs and regression, security decisions, quality checks, functional gaps, production package, guide. Not published.
-- [ ] 1a. 13 refused scheduled jobs: list missed obligations first, repair, verify outcome/recipients/duplicates. Old notices to real people need the owner's yes before any email.
-- [ ] 1b. Payment verification and institution creation through the authorised server process (approval + full Finance verification, either order).
-- [ ] 1c. On-screen regression of today's restrictions (annual plan, inspections, licensing/payments, complaint tracking, registration, sign-in, staff and institution access).
-- [ ] 1d. Record the 1,779 closed-email reconciliation.
-- [ ] 2a. Two AML/CFT permission labels, only if they match the server's permission.
-- [ ] 2b. Neutral registration answer (screen, server, timing); withdraw the public address check.
-- [ ] 2c. Lockout safeguards (source limit, robot check, no repeat lockout, reset clears it) on all sign-in routes.
-- [ ] 2d. PRODUCTION BLOCKER: direct sign-in service address may bypass the lockout; test, correct, needs independent assessment.
-- [ ] 2e. Set-up emails tied to an authorised account operation, no duplicates/excess, audited, single-use links.
-- [ ] 2f. Remaining scan findings; fresh quick and deep scans.
-- [ ] 2g. AML/CFT portfolio correction prepared separately for owner approval (freeze stays).
-- [ ] 3. Two failing tests, vulnerable packages, lint baseline, CI and database checks.
-- [ ] 4. Open defects across 19 modules; cross-module journeys.
-- [ ] 5. Production installation package, rehearsed on an empty isolated database.
+# Finish development and security - 26 Dec 2026 (approved plan 07:35 UTC; second brief 08:08 UTC)
+Not published. No held notice is emailed. AML/CFT freeze stays.
+- [x] 1a. Scheduled jobs: 10 repaired, 3 replaced by newer jobs; 21 missed notices held (list in Files: OLRAS_Held_Notices_Review_2026-12-26.xlsx). 19 of them have nobody to receive them: no active supervisor covers Saint Lucia FSRA complaints.
+- [ ] 1b. Payment verification and institution creation: code corrected and unit-tested; on-screen journey outstanding.
+- [x] 1c. Annual plan page, inspections, Conduct registers, AI governance, licence lists, Registration Officer dashboard open for their staff.
+- [ ] 1c-2. Actually create an annual plan on screen; published registration page checked against the new email rule.
+- [x] 2a-2e. AML/CFT labels, neutral registration answer, lockout safeguards, sealed passwords (60 checks), set-up emails limited and recorded.
+- [ ] 2d-2. Direct sign-in address: closed for every account that signs in once or is created now; accounts not signed in since 26 Dec still open until then. Supported extra: platform CAPTCHA (Turnstile/hCaptcha), needs the owner's provider account. Independent assessment still required. Public sign-up is switched off at publish time.
+- [x] 2f. Deep scan (31 findings): fixed except aml_assessments link rule (AML freeze, with 2g); inactive reference values stay readable so old records show their names; set-up email recipients are by owner decision.
+- [ ] 2f-2. Fresh scans after the corrections.
+- [ ] 2g. AML/CFT portfolio correction prepared separately for owner approval.
+- [x] 3a. Packages 135 -> 12 advisories, none critical.
+- [ ] 3b. Lint: small rules corrected; 195 typing replacements made in a copy, to be brought in and checked.
+- [ ] 3c. Page check of every menu screen per login: about 400 of 1,361 pages finished cleanly; the database slows down with five users at once (performance item T19-07).
+- [ ] 4. Open defects across 19 modules (register is out of date: 70 listed), cross-module journeys.
+- [ ] 5. Production package (production/): structure installs on an empty database. Next: Saint Lucia FSRA master data; Apex, International Bank Regulators, ABC and FSC as separate inactive packages; exclude QA/demo regulators and the sectors RT- Information Technology, International Peace place, Internation Services (development data untouched); platform settings, jobs off, checks, comparison, transfer process, setup guide.
 - [ ] 6. Manual testing guide, all 369 cases, Monday's modules first.
-- [ ] Checkpoint by 08:05 UTC: time left per batch and whether today's target is achievable.
 
 # Final main configuration and production readiness — 2026-12-26
 - [x] Approved final brief read; current main 455c0f927 and supported migration inspection confirms 408/408 applied, consistent.
