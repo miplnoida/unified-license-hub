@@ -33,11 +33,16 @@ describe('every screen that downloads a spreadsheet file uses the formula-safe w
     'src/pages/complaints/BulkIntake.tsx',
     // Serves stored files unchanged after an access check; names the type only in its file-type table.
     'src/lib/accessCheckedFile.ts',
+    // Describes saved-file MIME types and names; never generates a spreadsheet export.
+    'src/lib/fileReview.ts',
   ]);
   const SAFE_WRITER = /csvSafeText|sanitizeCsvValue|escapeCsv|inventoryCsv|applicationsExport/;
   const sources = import.meta.glob('/src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
   it('finds no export that writes record text unprotected', () => {
+    const fileReview = sources['/src/lib/fileReview.ts'];
+    expect(fileReview).toBeDefined();
+    expect(fileReview).not.toMatch(/new Blob|createObjectURL|writeFile|saveAs/);
     const unprotected = Object.entries(sources)
       .map(([path, text]) => [path.replace(/^\//, ''), text] as const)
       .filter(([path]) => !/\.(test|spec)\.tsx?$/.test(path) && !NOT_AN_EXPORT_OF_RECORDS.has(path))

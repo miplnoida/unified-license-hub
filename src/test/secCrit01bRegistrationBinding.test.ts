@@ -44,6 +44,10 @@ describe('SEC-CRIT-01B registration-bound upload capability', () => {
     expect(reg).toContain("EVIDENCE_BINDING_FAILED");
     expect(reg).toContain("deleteUser");
     expect(reg).not.toContain("registration_upload_capability_bind");
-    expect(src).toContain("verification_expired");
+    // Missing, expired and other-browser OTPs deliberately share a refusal,
+    // preventing disclosure of an address's verification state.
+    expect(src).toContain("Date.parse(otp.verified_at as string) >= Date.now() - 24 * 3600 * 1000");
+    expect(src).toContain("bindingAccepts(");
+    expect(src).toContain("if (!otp || !usable) return json({ error: 'journey_not_verified' })");
   });
 });

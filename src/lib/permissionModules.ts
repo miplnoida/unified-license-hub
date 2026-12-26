@@ -164,7 +164,7 @@ const ROUTE_MODULE_MAP: Array<[string, PermissionModule]> = [
   // ─── Reports / analytics / executive ───────────────────────────────────
   ['/reports', 'report_management'],
   ['/analytics', 'report_management'],
-  ['/executive', 'report_management'],
+  ['/executive', 'admin_dashboard'],
 
   // ─── Supervisory methodology calculation governance ───────────────────
   ['/admin/supervisory-methodology', 'aml_supervision'],

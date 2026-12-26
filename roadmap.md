@@ -1,3 +1,18 @@
+# Final main configuration and production readiness — 2026-12-26
+- [x] Approved final brief read; current main 455c0f927 and supported migration inspection confirms 408/408 applied, consistent.
+- [ ] Administrator configuration: Rohit confirmed personal sign-in at 05:47 UTC, but available session still identifies Anisha; do not impersonate or bypass. Provide exact supported screen actions until Rohit's session is actually available.
+- [x] Exact restricted roles checked (8/12 permissions, no active holders); existing Aarti/Anisha roles, IBR responsibility and duties preserved.
+- [x] Four applications retain Officer Review; existing Finance/payment and workflow-stage configuration read only.
+- [x] Corrected obsolete test setup/assertions; 28/28 focused checks pass; executive navigation module aligned with its unchanged route gate.
+- [x] Main browser: blank profile passwords show individual errors without credential changes.
+- [x] Final suite 3661/3671 PASS, 10 FAIL (2 frozen AML, 5 RBAC coverage, 3 catalogue); failures preserved. Classified obsolete assertions vs unresolved authority gaps; v26 validated (207 formulas, zero errors, 369 unique cases) and report saved to Files.
+- [ ] T01-04-A: non-AML simulation journey not demonstrated; retain Partial. Restore B/C only from exact saved evidence with isolated-draft provenance.
+- [ ] Backup certification: needs newest backup metadata and authorised separate restore database; never restore main.
+- [ ] Performance certification: approved isolated environment needed; no repeated 20-session main test.
+- [ ] E-04: actual scheduler/QA deadline evidence needed; no backdating or manual dispatch.
+- [ ] Frozen AML portfolio visibility: read-only diagnosis and smallest proposal only; separate owner correction approval required.
+- [ ] Final NO-GO until administrator scope, independent approval, business prerequisites and mandatory verification are complete. No publication or deployment.
+
 # Licensing responsibilities and draft acceptance — 2026-12-26 (approved plan)
 - [x] Saved on screen as Rohit: Apex LEAD Education & Training, International Bank Regulators LEAD International Banks, Anisha's three International Bank Regulators sectors. Enforcement off; nothing else changed.
 - [x] Read-only staff impact assessment and results document. Draft verdict: HOLD.

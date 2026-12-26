@@ -34,10 +34,10 @@ import MasterConfiguration from '@/pages/admin/MasterConfiguration';
 const open = (tab = 'sectors') => render(<MemoryRouter initialEntries={[`/admin/masters/${tab}`]}><MasterConfiguration /></MemoryRouter>);
 beforeEach(() => { vi.clearAllMocks(); state.editable = true; state.error = null; state.loading = false; });
 describe('Master taxonomy independent of regulator', () => {
-  it('reads all three master lists without regulator filter but preserves Services scope', () => {
+  it('reads all master lists including services without the arbitrary working-regulator filter', () => {
     open();
     expect(state.sectorRead).toHaveBeenCalledWith(); expect(state.subRead).toHaveBeenCalledWith(); expect(state.categoryRead).toHaveBeenCalledWith();
-    expect(state.serviceRead).toHaveBeenCalledWith('regulator-1');
+    expect(state.serviceRead).toHaveBeenCalledWith();
   });
   it('creates an unassigned sector despite a selected working regulator', async () => {
     open(); fireEvent.click(screen.getByRole('button', { name: 'Add Sector' }));

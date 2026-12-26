@@ -76,7 +76,7 @@ describe('registration verification and document guidance', () => {
     expect(screen.queryByText(certificateRules)).not.toBeInTheDocument();
     expect(document.querySelector('#doc-upload')).toHaveAttribute('accept', '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
-    fireEvent.click(screen.getByRole('button', { name: /Security & file scanning/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Security & file checks/i }));
     await waitFor(() => expect(screen.getAllByText(statementRules)).toHaveLength(3));
   });
 

@@ -1,3 +1,17 @@
+# Main closure update — 2026-12-26
+
+Latest evidence is `.lovable/reviews/final-main-closure/`; earlier tracker entries below are historical, not reopened or promoted to main E2E.
+- Migration inspection: 408 applied, consistent. No migration repair or database write.
+- Administrator grants/responsibilities: BLOCKED. Rohit confirmed sign-in, but available session still identifies Anisha; exact existing-screen actions supplied separately. No officer grant or portfolio save.
+- Master workbook reconciliation: v26 staged, 364 PASS (254 main / 110 isolated draft), 2 Partial, 3 Blocked, 0 Not tested. T01-04-B/C restored only from saved non-AML evidence; T01-04-A Partial, missing simulation.
+- Four real applications: stage-1 Officer Review and stage-2 restricted role eligibility verified read-only; no real progression. Finance, fee and Fit & Proper decisions remain pending.
+- Focused tests: 28/28 PASS. Main browser: profile required-password fields validated without a credential change.
+- Regulator-sector evidence remains historical 99/100. Actual scheduler runs succeed, but no QA timed deadline or subsequent deduplication proof; E-04 incomplete.
+- Recovery 3 cases Blocked; load performance Partial; no isolated restore/load environment supplied, no main load or restoration performed.
+- Frozen AML portfolio broad-all-grant path remains source-confirmed; no AML change or new persona reproduction. RBAC/catalogue gaps unresolved pending exact-authority diagnosis.
+- Final main suite: 3,661/3,671 PASS, ten failures (two frozen AML, five action coverage, three catalogue); no skipped tests. Platform build/typecheck OK.
+- Production NO-GO pending configuration, independent main QA and all mandatory gates. No publish/deploy.
+
 # OLRAS consolidated functional tracker (updated 27 Nov 2026)
 
 Evidence levels: **E2E** = real browser write journey · **UI** = browser read-only, writes blocked · **ISO** = isolated or mocked test · **SRC** = source only. Only E2E counts as full functional verification.
