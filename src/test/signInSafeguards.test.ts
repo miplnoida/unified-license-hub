@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isBreachedPassword, sealWithKey } from '../../supabase/functions/_shared/passwordSeal';
+import { isBreachedPassword, olderForms, sealPassword, sealWithKey } from '../../supabase/functions/_shared/passwordSeal';
 import { callerAddress, networkOf, sourceKey } from '../../supabase/functions/_shared/requestSource';
 import { ownsAddress } from '../../supabase/functions/_shared/registrationAccount';
 
@@ -12,6 +12,13 @@ describe('sealed passwords', () => {
     expect(sealed).toBe(await sealWithKey('Harbour-View-2026', KEY));
     expect(sealed).not.toBe(await sealWithKey('Harbour-View-2026', 'z'.repeat(64)));
     expect(sealed.length).toBeLessThanOrEqual(72);
+  });
+  it('are refused, never stored unprotected, when the server key is missing', async () => {
+    await expect(sealPassword('Harbour-View-2026', '')).rejects.toThrow(/cannot be set or checked/);
+  });
+  it('move to a new key: the previous key and an unprotected password are still recognised', async () => {
+    expect(await olderForms('Harbour-View-2026', KEY)).toEqual([await sealWithKey('Harbour-View-2026', KEY), 'Harbour-View-2026']);
+    expect(await olderForms('Harbour-View-2026', '')).toEqual(['Harbour-View-2026']);
   });
   it('still refuses a password on the public breach list', async () => {
     // SHA-1 of "password" is 5BAA6 1E4C9B93F3F0682250B6CF8331B7EE68FD8

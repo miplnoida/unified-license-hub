@@ -3,8 +3,13 @@
 // person's real password straight to the sign-in service therefore never works, so its public
 // address cannot be used to guess passwords around the account lock.
 //
+// The sign-in service then keeps only a bcrypt hash of that value: nothing stored can be turned back
+// into a password, and the key alone reveals none.
+//
 // PASSWORD_SEAL_KEY must be kept: losing it means everyone has to reset their password.
-// An account whose password was set before this change is converted at its next sign-in.
+// To change it, put the old value in PASSWORD_SEAL_KEY_PREVIOUS: each account moves to the new key at
+// its next sign-in. An account whose password was set before sealing is converted the same way.
+// Without a key no password is accepted, set or checked, so a missing setting can never weaken one.
 
 // deno-lint-ignore no-explicit-any
 const serverSetting = (name: string): string => (globalThis as any).Deno?.env.get(name) ?? "";
@@ -18,12 +23,20 @@ export async function sealWithKey(password: string, key: string): Promise<string
   return `Aa1!${b64}`;
 }
 
-/** Null when the key is not set: callers then store the password as before, so sign-in keeps working. */
-export async function sealPassword(password: string): Promise<string | null> {
-  const key = serverSetting("PASSWORD_SEAL_KEY");
-  return key.length >= 32 ? await sealWithKey(password, key) : null;
+export class PasswordKeyMissing extends Error {
+  constructor() { super("Passwords cannot be set or checked right now. Please contact the administrator."); }
 }
-export const sealedOrPlain = async (password: string): Promise<string> => (await sealPassword(password)) ?? password;
+
+/** Throws PasswordKeyMissing when the server key is not set. */
+export async function sealPassword(password: string, key = serverSetting("PASSWORD_SEAL_KEY")): Promise<string> {
+  if (key.length < 32) throw new PasswordKeyMissing();
+  return await sealWithKey(password, key);
+}
+
+/** Older forms an account may still have: sealed with the previous key, then the password itself. */
+export async function olderForms(password: string, previousKey = serverSetting("PASSWORD_SEAL_KEY_PREVIOUS")): Promise<string[]> {
+  return previousKey.length >= 32 ? [await sealWithKey(password, previousKey), password] : [password];
+}
 
 export const KNOWN_WEAK_PASSWORD = "This password is known to be weak and easy to guess. Please choose a different one.";
 

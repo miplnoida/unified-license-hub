@@ -6,7 +6,7 @@ describe('password set from a one-time link', () => {
     expect(nextStepForPasswordLink({ ok: true, password_changed: true })).toEqual({ kind: 'done' });
   });
   it('uses the direct route only for accounts without a profile', () => {
-    expect(nextStepForPasswordLink({ ok: false, code: 'profile_not_found' })).toEqual({ kind: 'direct_route' });
+    expect(nextStepForPasswordLink({ ok: false, code: 'profile_not_found' })).toMatchObject({ kind: 'stop' });
   });
   it('never changes the password directly when the server step could not be reached', () => {
     expect(nextStepForPasswordLink(null).kind).toBe('stop');

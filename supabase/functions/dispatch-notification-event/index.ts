@@ -1302,7 +1302,8 @@ Deno.serve(async (req) => {
     }
     // Events raised only by the trusted server path: a signed-in caller can never raise them,
     // so their wording and timing always come from the server step that owns them.
-    if (!__workerGate.ok && (TRUSTED_SERVER_ONLY_EVENTS.has(String(event_key || "")) || isServerOnlyOutcomeEvent(String(event_key || "")))) {
+    const eventName = String(event_key || "");
+    if ((!__workerGate.ok && TRUSTED_SERVER_ONLY_EVENTS.has(eventName)) || (!__workerGate.ok && isServerOnlyOutcomeEvent(eventName))) {
       return new Response(JSON.stringify({ ok: false, error: "Forbidden", code: "SERVER_ONLY_EVENT" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

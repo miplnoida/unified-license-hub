@@ -56984,6 +56984,9 @@ export type Database = {
           conduct_ai_insight_id: string | null
           confidence: number | null
           entity_id: string | null
+          governance_model_label: string | null
+          governance_service_label: string | null
+          governance_version_label: string | null
           has_human_wording: boolean | null
           human_rationale: string | null
           latency_ms: number | null
@@ -60916,6 +60919,17 @@ export type Database = {
         Returns: string
       }
       ai_gov_require: { Args: { _actions: string[] }; Returns: string }
+      ai_gov_runtime_labels: {
+        Args: { _id: string; _kind: string }
+        Returns: {
+          governance_model_label: string
+          governance_service_label: string
+          governance_version_label: string
+          model: string
+          model_version: string
+          provider: string
+        }[]
+      }
       ai_gov_stop_active: { Args: { _module: string }; Returns: Json }
       ai_gov_transition_allowed: {
         Args: {
@@ -69511,6 +69525,7 @@ export type Database = {
       }
       license_read_all: { Args: { _user: string }; Returns: boolean }
       license_read_ids: { Args: { _user: string }; Returns: string[] }
+      license_readable_ids: { Args: { _user: string }; Returns: string[] }
       license_recipients_for_holder: {
         Args: { _license_id: string }
         Returns: {
@@ -69601,6 +69616,7 @@ export type Database = {
       }
       licensee_read_all: { Args: { _user: string }; Returns: boolean }
       licensee_read_ids: { Args: { _user: string }; Returns: string[] }
+      licensee_readable_ids: { Args: { _user: string }; Returns: string[] }
       licensing_audit_record_determination: {
         Args: {
           _effective_date?: string

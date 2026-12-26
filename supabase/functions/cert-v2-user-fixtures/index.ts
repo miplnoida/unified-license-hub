@@ -1,3 +1,4 @@
+import { sealPassword } from '../_shared/passwordSeal.ts';
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // ============================================================================
 // Certification V2 — governed certification-user fixtures (NON-PRODUCTION only).
@@ -174,7 +175,7 @@ Deno.serve(async (req) => {
         if (!userId) {
           const { data: created, error: createErr } = await admin.auth.admin.createUser({
             email,
-            password,
+            password: await sealPassword(password),
             email_confirm: true,
             user_metadata: { full_name: fullName, certification_fixture: true, role_key: role.role_key },
           });
@@ -185,7 +186,7 @@ Deno.serve(async (req) => {
           userId = created.user.id;
         } else {
           const { error: updErr } = await admin.auth.admin.updateUserById(userId, {
-            password,
+            password: await sealPassword(password),
             email_confirm: true,
             user_metadata: { full_name: fullName, certification_fixture: true, role_key: role.role_key },
           });
@@ -349,7 +350,7 @@ Deno.serve(async (req) => {
         const anon = createClient(url, anonKey, { auth: { persistSession: false } });
         const { data: signIn, error: signInErr } = await anon.auth.signInWithPassword({
           email: m.email,
-          password,
+          password: await sealPassword(password),
         });
         let context: unknown = null;
         if (signIn?.session) {

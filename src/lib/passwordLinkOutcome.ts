@@ -1,7 +1,7 @@
 // Decides what the "set a new password from a one-time link" screen does with the
-// server's answer. The direct password route changes the password WITHOUT clearing
-// the "must change password" requirement, so it is used only when the server says
-// the account has no staff/institution profile (applicants) — never after an outage.
+// server's answer. The browser never sends a password to the sign-in service itself:
+// the server route handles staff, institution and applicant accounts and protects the
+// password before it is stored, so any other answer stops with nothing changed.
 export type PasswordLinkResult = {
   ok?: boolean;
   code?: string;
@@ -12,12 +12,10 @@ export type PasswordLinkResult = {
 
 export type PasswordLinkNext =
   | { kind: 'done' }
-  | { kind: 'direct_route' }
   | { kind: 'stop'; message: string };
 
 export function nextStepForPasswordLink(result: PasswordLinkResult): PasswordLinkNext {
   if (result?.password_changed === true) return { kind: 'done' };
-  if (result?.code === 'profile_not_found') return { kind: 'direct_route' };
   if (result?.error_code === 'same_password') {
     return { kind: 'stop', message: 'This is already your current password. Please choose a different one.' };
   }

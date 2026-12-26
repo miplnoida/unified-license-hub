@@ -4,7 +4,7 @@ import { bindingHash } from "../_shared/registrationBinding.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { markPublicFunction } from "../_shared/publicFunction.ts";
 import { existingAccountAnswer, ownsAddress } from "../_shared/registrationAccount.ts";
-import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealedOrPlain } from "../_shared/passwordSeal.ts";
+import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealPassword } from "../_shared/passwordSeal.ts";
 import { withinPublicLimit } from "../_shared/requestSource.ts";
 markPublicFunction('Public self-registration intake (OTP-gated downstream)');
 
@@ -329,7 +329,7 @@ Deno.serve(async (req) => {
     // 1. Create auth user
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email: normalizedEmail,
-      password: await sealedOrPlain(password),
+      password: await sealPassword(password),
       email_confirm: true,
       user_metadata: {
         full_name: `${first_name} ${last_name}`,

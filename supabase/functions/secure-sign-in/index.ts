@@ -17,7 +17,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { buildCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { markPublicFunction } from '../_shared/publicFunction.ts';
-import { sealPassword } from '../_shared/passwordSeal.ts';
+import { olderForms, sealPassword } from '../_shared/passwordSeal.ts';
 import { callerAddress, sourceKey } from '../_shared/requestSource.ts';
 
 markPublicFunction('Password sign-in: the caller has no session yet; lockout and uniform answers protect it');
@@ -58,6 +58,13 @@ Deno.serve(async (req) => {
   const source = await sourceKey(ip);
   const ua = req.headers.get('user-agent') ?? null;
 
+  // Without the server key every password would look wrong and lock people out: refuse before counting.
+  let sealed: string;
+  try { sealed = await sealPassword(password); } catch (e) {
+    console.error('secure-sign-in', (e as Error).message);
+    return json({ ok: false, code: 'sign_in_unavailable', message: UNAVAILABLE }, 503);
+  }
+
   // 1. Allowed to try? Decided before the password is looked at.
   const { data: status, error: statusErr } = await admin.rpc('auth_sign_in_status', { _email: email, _source: source });
   if (statusErr || !status) return json({ ok: false, code: 'sign_in_unavailable', message: UNAVAILABLE }, 503);
@@ -80,22 +87,31 @@ Deno.serve(async (req) => {
   let res: Response;
   let body: Record<string, unknown> = {};
   try {
-    const sealed = await sealPassword(password);
-    res = await check(sealed ?? password);
+    res = await check(sealed);
     body = await readBody(res);
-    if (sealed && isWrongPassword(res, body)) {
-      const older = await check(password);
-      const olderBody = await readBody(older);
-      const uid = (olderBody.user as { id?: string } | undefined)?.id;
-      if (older.ok && uid) {
-        // Convert it now. Changing a password ends the account's sessions, so sign in once more.
-        const { error: sealErr } = await admin.auth.admin.updateUserById(uid, { password: sealed });
-        const again = sealErr ? null : await check(sealed);
-        const againBody = again ? await readBody(again) : {};
-        res = again?.ok ? again : older;
-        body = again?.ok ? againBody : olderBody;
-        if (sealErr) console.error('password could not be sealed', sealErr.message);
-      } else if (!isWrongPassword(older, olderBody)) { res = older; body = olderBody; }
+    if (isWrongPassword(res, body)) {
+      for (const form of await olderForms(password)) {
+        const older = await check(form);
+        const olderBody = await readBody(older);
+        if (isWrongPassword(older, olderBody)) continue;
+        res = older;
+        body = olderBody;
+        const uid = (olderBody.user as { id?: string } | undefined)?.id;
+        // Convert at a real sign-in only: changing a password ends the account's sessions, so a
+        // signed-in person confirming their password would otherwise be signed out while doing it.
+        if (older.ok && uid && !verify_only) {
+          const { error: sealErr } = await admin.auth.admin.updateUserById(uid, { password: sealed });
+          if (sealErr) console.error('password could not be sealed', sealErr.message);
+          else {
+            const again = await check(sealed);
+            const againBody = await readBody(again);
+            if (!again.ok) return json({ ok: false, code: 'sign_in_unavailable', message: UNAVAILABLE }, 503);
+            res = again;
+            body = againBody;
+          }
+        }
+        break;
+      }
     }
   } catch {
     return json({ ok: false, code: 'sign_in_unavailable', message: UNAVAILABLE }, 503);

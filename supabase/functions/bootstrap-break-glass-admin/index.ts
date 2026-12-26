@@ -1,3 +1,4 @@
+import { sealPassword } from '../_shared/passwordSeal.ts';
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
 // ============================================================================
 // ONE-TIME break-glass Super Administrator bootstrap.
@@ -95,7 +96,7 @@ Deno.serve(async (req) => {
     let userId: string | null = null;
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email: TARGET_EMAIL,
-      password,
+      password: await sealPassword(password),
       email_confirm: true,
       user_metadata: { full_name: TARGET_NAME, break_glass: true },
     });
@@ -108,7 +109,7 @@ Deno.serve(async (req) => {
       if (!match) throw createErr;
       userId = match.id;
       const { error: updErr } = await admin.auth.admin.updateUserById(userId, {
-        password,
+        password: await sealPassword(password),
         email_confirm: true,
       });
       if (updErr) throw updErr;

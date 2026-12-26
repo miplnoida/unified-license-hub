@@ -1,5 +1,5 @@
 import { logComplianceAudit } from "../_shared/audit.ts";
-import { sealedOrPlain } from "../_shared/passwordSeal.ts";
+import { sealPassword } from "../_shared/passwordSeal.ts";
 import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
 import { passwordResetEmail, passwordResetEmailRequest, resetEmailAccepted } from "./resetEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
 
       const { error: resetError } = await supabaseAdmin.auth.admin.updateUserById(
         user_id,
-        { password: await sealedOrPlain(appliedPassword) }
+        { password: await sealPassword(appliedPassword) }
       );
 
       if (resetError) {

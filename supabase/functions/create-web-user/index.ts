@@ -1,5 +1,5 @@
 import { logComplianceAudit } from "../_shared/audit.ts";
-import { sealedOrPlain } from "../_shared/passwordSeal.ts";
+import { sealPassword } from "../_shared/passwordSeal.ts";
 import { passwordSetupLink } from "../_shared/passwordSetupLink.ts";
 import { accountSetupEmail, ACCOUNT_SETUP_SUBJECT } from "../_shared/accountSetupEmail.ts";
 import { secondFactorRefusal } from "../_shared/secondFactorGate.ts";
@@ -225,7 +225,7 @@ Deno.serve(async (req) => {
     // Create the auth user with metadata
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
-      password: await sealedOrPlain(password),
+      password: await sealPassword(password),
       email_confirm: true,
       // S12 (DEF-E4-11): server-only marker; the sign-up routine honours role and account
       // type only for accounts carrying it. A public sign-up cannot set this field.

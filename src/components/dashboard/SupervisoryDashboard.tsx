@@ -32,6 +32,12 @@ import { Label } from '@/components/ui/label';
 
 const fmtMoney = (v: number) => formatBaseMoney(v);
 
+/** The view permissions `sup_read_guard` accepts for staff. */
+const SUPERVISORY_VIEW_MODULES = [
+  'supervisory_spine', 'aml_supervision', 'prudential_supervision', 'market_conduct',
+  'license_management', 'returns_management', 'inspection_management', 'enforcement_management',
+];
+
 export function SupervisoryDashboard() {
   const [filters, setFilters] = useState<SupervisoryFilters>({});
   const { data, isLoading } = useSupervisoryMetrics(filters);
@@ -41,7 +47,8 @@ export function SupervisoryDashboard() {
   // Package A4: supervisory truth (prudential signals, canonical returns,
   // conduct and licensing) comes from the governed `sup_dashboard_summary`
   // read model, so this dashboard and Entity 360 can never disagree.
-  const { data: supSummary, isLoading: loadingSup } = useSupDashboardSummary();
+  // Asked only by staff the server answers (any supervisory view); others have none of its widgets.
+  const { data: supSummary, isLoading: loadingSup } = useSupDashboardSummary(SUPERVISORY_VIEW_MODULES.some((m) => hasModuleAccess(m)));
   // Same server overdue rule as the filing queue. Not loaded means unavailable, never zero.
   const returnsOverdue = countOrUnavailable(supSummary?.returns?.overdue);
 

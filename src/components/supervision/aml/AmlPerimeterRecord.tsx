@@ -46,8 +46,8 @@ export function AmlPerimeterRecord({ entityId }: { entityId: string }) {
       <Textarea id="aml-perimeter-basis" rows={3} value={basis} onChange={(e) => setBasis(e.target.value)}
         placeholder="Why AML/CFT supervision does or does not apply to this institution" />
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={short || save.isPending} onClick={() => save.mutate(true)}>Record as applicable</Button>
-        <Button size="sm" variant="outline" disabled={short || save.isPending} onClick={() => save.mutate(false)}>Record as not applicable</Button>
+        <Button data-rbac="aml_supervision.approve" size="sm" disabled={short || save.isPending} onClick={() => save.mutate(true)}>Record as applicable</Button>
+        <Button data-rbac="aml_supervision.approve" size="sm" variant="outline" disabled={short || save.isPending} onClick={() => save.mutate(false)}>Record as not applicable</Button>
       </div>
     </div>
   );

@@ -184,10 +184,6 @@ export default function Profile() {
     } catch { changed = null; }
     const next = nextStepForPasswordLink(changed);
     if (next.kind === 'stop') { setChanging(false); toast.error(next.message); return; }
-    if (next.kind === 'direct_route') {
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
-      if (error) { setChanging(false); toast.error(error.message); return; }
-    }
     setChanging(false);
     toast.success('Password updated successfully.');
     setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');

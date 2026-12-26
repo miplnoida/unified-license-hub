@@ -14,7 +14,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { buildCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { logComplianceAudit } from '../_shared/audit.ts';
-import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealedOrPlain } from '../_shared/passwordSeal.ts';
+import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealPassword } from '../_shared/passwordSeal.ts';
 
 const BodySchema = z.object({ new_password: z.string().min(8).max(72) }).strict();
 
@@ -51,8 +51,13 @@ Deno.serve(async (req) => {
   const { data: profile, error: profileErr } = await admin
     .from('profiles').select('id, status, force_password_change').eq('id', uid).maybeSingle();
   if (profileErr) return json({ ok: false, code: 'profile_unavailable' }, 503);
-  if (!profile) return json({ ok: false, code: 'profile_not_found' }, 403);
-  if (profile.status !== 'active') return json({ ok: false, code: 'account_inactive' }, 403);
+  // Applicants have no staff or institution profile; their own record is the applicant account.
+  if (!profile) {
+    const { data: applicant, error: applicantErr } = await admin.from('pre_license_users').select('id').eq('id', uid).maybeSingle();
+    if (applicantErr) return json({ ok: false, code: 'profile_unavailable' }, 503);
+    if (!applicant) return json({ ok: false, code: 'profile_not_found' }, 403);
+  }
+  if (profile && profile.status !== 'active') return json({ ok: false, code: 'account_inactive' }, 403);
 
   // 3. Validate input.
   let raw: unknown;
@@ -64,13 +69,19 @@ Deno.serve(async (req) => {
     return json({ ok: false, code: 'password_rejected', error_code: 'weak_password', message: KNOWN_WEAK_PASSWORD }, 400);
   }
 
+  let sealed: string;
+  try { sealed = await sealPassword(parsed.data.new_password); } catch (e) {
+    console.error('complete-password-change', (e as Error).message);
+    return json({ ok: false, code: 'password_service_unavailable' }, 503);
+  }
+
   // 4. Change the password as the caller, through the standard route.
   let pwRes: Response;
   try {
     pwRes = await fetch(`${url}/auth/v1/user`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ password: await sealedOrPlain(parsed.data.new_password) }),
+      body: JSON.stringify({ password: sealed }),
     });
   } catch {
     return json({ ok: false, code: 'password_service_unavailable' }, 503);
@@ -88,7 +99,7 @@ Deno.serve(async (req) => {
   await pwRes.body?.cancel();
 
   // 5. Only now clear the requirement; retry, and stay on the safe side if it fails.
-  let cleared = false;
+  let cleared = !profile;
   for (let attempt = 0; attempt < 3 && !cleared; attempt++) {
     const { error } = await admin.from('profiles')
       .update({ force_password_change: false, updated_at: new Date().toISOString() }).eq('id', uid);
@@ -100,7 +111,7 @@ Deno.serve(async (req) => {
     actionType: 'UPDATE',
     objectType: 'profile_password_change',
     objectId: uid,
-    afterValue: { password_changed: true, requirement_cleared: cleared, was_required: !!profile.force_password_change },
+    afterValue: { password_changed: true, requirement_cleared: cleared, was_required: !!profile?.force_password_change },
     metadata: { function: 'complete-password-change' },
   });
 

@@ -117,15 +117,6 @@ export default function ResetPassword() {
       toast.error(next.message);
       return;
     }
-    if (next.kind === 'direct_route') {
-      // Accounts without a staff or institution profile (applicants) use the direct route.
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) {
-        setLoading(false);
-        toast.error(error.message);
-        return;
-      }
-    }
     // A password set from a verified reset link ends any temporary sign-in lock on this
     // account; the server decides whether this session qualifies.
     try { await supabase.rpc('auth_lockout_clear_after_reset'); } catch { /* the lock ends on its own */ }

@@ -9,7 +9,7 @@ import { buildCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { markPublicFunction } from '../_shared/publicFunction.ts';
 import { bindingHash } from '../_shared/registrationBinding.ts';
 import { existingAccountAnswer, ownsAddress } from '../_shared/registrationAccount.ts';
-import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealedOrPlain } from '../_shared/passwordSeal.ts';
+import { isBreachedPassword, KNOWN_WEAK_PASSWORD, sealPassword } from '../_shared/passwordSeal.ts';
 import { withinPublicLimit } from '../_shared/requestSource.ts';
 
 markPublicFunction('Applicant account creation: the caller has no account yet; email verification by code is required');
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
   if (await isBreachedPassword(password)) return json({ error: KNOWN_WEAK_PASSWORD, code: 'weak_password' });
 
   const { error } = await admin.auth.admin.createUser({
-    email, password: await sealedOrPlain(password), email_confirm: true, user_metadata: { full_name, role: 'pre_licensee' },
+    email, password: await sealPassword(password), email_confirm: true, user_metadata: { full_name, role: 'pre_licensee' },
   });
   if (error) {
     console.error('create-applicant-account', error.message);
