@@ -1,0 +1,380 @@
+[
+  {
+    "old": "0324_staff_sector_atomic_changes",
+    "new": "0331_staff_sector_atomic_changes",
+    "idx": 331,
+    "when": 1798120906209
+  },
+  {
+    "old": "0325_staff_portfolio_atomic_editor",
+    "new": "0332_staff_portfolio_atomic_editor",
+    "idx": 332,
+    "when": 1798120906210
+  },
+  {
+    "old": "0326_staff_sector_review_safeguards",
+    "new": "0333_staff_sector_review_safeguards",
+    "idx": 333,
+    "when": 1798120906211
+  },
+  {
+    "old": "0327_staff_application_sector_scope",
+    "new": "0334_staff_application_sector_scope",
+    "idx": 334,
+    "when": 1798120906212
+  },
+  {
+    "old": "0328_staff_responsibility_version_clock",
+    "new": "0335_staff_responsibility_version_clock",
+    "idx": 335,
+    "when": 1798120906213
+  },
+  {
+    "old": "0329_staff_responsibility_boundaries",
+    "new": "0336_staff_responsibility_boundaries",
+    "idx": 336,
+    "when": 1798120906214
+  },
+  {
+    "old": "0330_staff_responsibility_open_work_safeguard",
+    "new": "0337_staff_responsibility_open_work_safeguard",
+    "idx": 337,
+    "when": 1798120906215
+  },
+  {
+    "old": "0331_staff_responsibility_unassigned_sector",
+    "new": "0338_staff_responsibility_unassigned_sector",
+    "idx": 338,
+    "when": 1798120906216
+  },
+  {
+    "old": "0332_staff_responsibility_end_before_start",
+    "new": "0339_staff_responsibility_end_before_start",
+    "idx": 339,
+    "when": 1798120906217
+  },
+  {
+    "old": "0333_application_regulator_boundary",
+    "new": "0340_application_regulator_boundary",
+    "idx": 340,
+    "when": 1798120906218
+  },
+  {
+    "old": "0334_application_list_speed",
+    "new": "0341_application_list_speed",
+    "idx": 341,
+    "when": 1798120906219
+  },
+  {
+    "old": "0335_application_queue_default_time",
+    "new": "0342_application_queue_default_time",
+    "idx": 342,
+    "when": 1798120906220
+  },
+  {
+    "old": "0336_workflow_records_follow_application_scope",
+    "new": "0343_workflow_records_follow_application_scope",
+    "idx": 343,
+    "when": 1798120906221
+  },
+  {
+    "old": "0337_application_scope_rule_access",
+    "new": "0344_application_scope_rule_access",
+    "idx": 344,
+    "when": 1798120906222
+  },
+  {
+    "old": "0338_approval_step_rule_speed",
+    "new": "0345_approval_step_rule_speed",
+    "idx": 345,
+    "when": 1798120906223
+  },
+  {
+    "old": "0339_workflow_record_scope_speed",
+    "new": "0346_workflow_record_scope_speed",
+    "idx": 346,
+    "when": 1798120906224
+  },
+  {
+    "old": "0340_application_notice_recipients",
+    "new": "0347_application_notice_recipients",
+    "idx": 347,
+    "when": 1798120906225
+  },
+  {
+    "old": "0341_institution_regulator_scope",
+    "new": "0348_institution_regulator_scope",
+    "idx": 348,
+    "when": 1798120906226
+  },
+  {
+    "old": "0342_portal_users_own_records",
+    "new": "0349_portal_users_own_records",
+    "idx": 349,
+    "when": 1798120906227
+  },
+  {
+    "old": "0343_finance_payment_labels",
+    "new": "0350_finance_payment_labels",
+    "idx": 350,
+    "when": 1798120906228
+  },
+  {
+    "old": "0344_workflow_record_quick_check",
+    "new": "0351_workflow_record_quick_check",
+    "idx": 351,
+    "when": 1798120906229
+  },
+  {
+    "old": "0345_supervision_regulator_boundary",
+    "new": "0352_supervision_regulator_boundary",
+    "idx": 352,
+    "when": 1798120906230
+  },
+  {
+    "old": "0346_supervision_write_guard_and_monitoring",
+    "new": "0353_supervision_write_guard_and_monitoring",
+    "idx": 353,
+    "when": 1798120906231
+  },
+  {
+    "old": "0347_activity_log_follows_record_access",
+    "new": "0354_activity_log_follows_record_access",
+    "idx": 354,
+    "when": 1798120906232
+  },
+  {
+    "old": "0348_activity_log_rule_speed",
+    "new": "0355_activity_log_rule_speed",
+    "idx": 355,
+    "when": 1798120906233
+  },
+  {
+    "old": "0349_sector_limit_for_plans_and_examinations",
+    "new": "0356_sector_limit_for_plans_and_examinations",
+    "idx": 356,
+    "when": 1798120906234
+  },
+  {
+    "old": "0350_examination_lead_can_run_own_prudential_examination",
+    "new": "0357_examination_lead_can_run_own_prudential_examination",
+    "idx": 357,
+    "when": 1798120906235
+  },
+  {
+    "old": "0351_institution_capability_and_document_scope",
+    "new": "0358_institution_capability_and_document_scope",
+    "idx": 358,
+    "when": 1798120906236
+  },
+  {
+    "old": "0352_document_scope_return_link",
+    "new": "0359_document_scope_return_link",
+    "idx": 359,
+    "when": 1798120906237
+  },
+  {
+    "old": "0353_my_work_links_and_assignees",
+    "new": "0360_my_work_links_and_assignees",
+    "idx": 360,
+    "when": 1798120906238
+  },
+  {
+    "old": "0354_complaint_and_conduct_write_scope",
+    "new": "0361_complaint_and_conduct_write_scope",
+    "idx": 361,
+    "when": 1798120906239
+  },
+  {
+    "old": "0355_returns_follow_institution_regulator",
+    "new": "0362_returns_follow_institution_regulator",
+    "idx": 362,
+    "when": 1798120906240
+  },
+  {
+    "old": "0356_documents_follow_module_and_record",
+    "new": "0363_documents_follow_module_and_record",
+    "idx": 363,
+    "when": 1798120906241
+  },
+  {
+    "old": "0357_older_returns_institution_filing_check",
+    "new": "0364_older_returns_institution_filing_check",
+    "idx": 364,
+    "when": 1798120906242
+  },
+  {
+    "old": "0358_returns_right_covers_own_institution",
+    "new": "0365_returns_right_covers_own_institution",
+    "idx": 365,
+    "when": 1798120906243
+  },
+  {
+    "old": "0359_notices_follow_record_responsibility",
+    "new": "0366_notices_follow_record_responsibility",
+    "idx": 366,
+    "when": 1798120906244
+  },
+  {
+    "old": "0360_escalation_notices_follow_area_right",
+    "new": "0367_escalation_notices_follow_area_right",
+    "idx": 367,
+    "when": 1798120906245
+  },
+  {
+    "old": "0361_fit_proper_lookups_follow_record_access",
+    "new": "0368_fit_proper_lookups_follow_record_access",
+    "idx": 368,
+    "when": 1798120906246
+  },
+  {
+    "old": "0362_returns_given_only_to_officers_who_can_act",
+    "new": "0369_returns_given_only_to_officers_who_can_act",
+    "idx": 369,
+    "when": 1798120906247
+  },
+  {
+    "old": "0363_committee_decision_needs_quorum",
+    "new": "0370_committee_decision_needs_quorum",
+    "idx": 370,
+    "when": 1798120906248
+  },
+  {
+    "old": "0364_committee_decision_quorum_only",
+    "new": "0371_committee_decision_quorum_only",
+    "idx": 371,
+    "when": 1798120906249
+  },
+  {
+    "old": "0365_fit_proper_reassessment_replaces_finished_case",
+    "new": "0372_fit_proper_reassessment_replaces_finished_case",
+    "idx": 372,
+    "when": 1798120906250
+  },
+  {
+    "old": "0366_licence_files_follow_responsibility",
+    "new": "0373_licence_files_follow_responsibility",
+    "idx": 373,
+    "when": 1798120906251
+  },
+  {
+    "old": "0367_prudential_assessment_period_order",
+    "new": "0374_prudential_assessment_period_order",
+    "idx": 374,
+    "when": 1798120906252
+  },
+  {
+    "old": "0368_prudential_actions_follow_responsibility",
+    "new": "0375_prudential_actions_follow_responsibility",
+    "idx": 375,
+    "when": 1798120906253
+  },
+  {
+    "old": "0369_correspondence_follows_institution",
+    "new": "0376_correspondence_follows_institution",
+    "idx": 376,
+    "when": 1798120906254
+  },
+  {
+    "old": "0370_correspondence_read_only_staff",
+    "new": "0377_correspondence_read_only_staff",
+    "idx": 377,
+    "when": 1798120906255
+  },
+  {
+    "old": "0371_unknown_records_are_refused",
+    "new": "0378_unknown_records_are_refused",
+    "idx": 378,
+    "when": 1798120906256
+  },
+  {
+    "old": "0372_renewal_needs_second_officer",
+    "new": "0379_renewal_needs_second_officer",
+    "idx": 379,
+    "when": 1798120906257
+  },
+  {
+    "old": "0373_fit_proper_and_letter_notices_need_the_right",
+    "new": "0380_fit_proper_and_letter_notices_need_the_right",
+    "idx": 380,
+    "when": 1798120906258
+  },
+  {
+    "old": "0374_letter_notices_follow_regulator",
+    "new": "0381_letter_notices_follow_regulator",
+    "idx": 381,
+    "when": 1798120906259
+  },
+  {
+    "old": "0375_document_register_follows_record",
+    "new": "0382_document_register_follows_record",
+    "idx": 382,
+    "when": 1798120906260
+  },
+  {
+    "old": "0376_document_register_no_direct_changes",
+    "new": "0383_document_register_no_direct_changes",
+    "idx": 383,
+    "when": 1798120906261
+  },
+  {
+    "old": "0377_activity_log_follows_record",
+    "new": "0384_activity_log_follows_record",
+    "idx": 384,
+    "when": 1798120906262
+  },
+  {
+    "old": "0378_activity_log_readable_tables_only",
+    "new": "0385_activity_log_readable_tables_only",
+    "idx": 385,
+    "when": 1798120906263
+  },
+  {
+    "old": "0379_expired_responsibility_can_be_given_again",
+    "new": "0386_expired_responsibility_can_be_given_again",
+    "idx": 386,
+    "when": 1798120906264
+  },
+  {
+    "old": "0380_emptied_responsibility_no_longer_attaches",
+    "new": "0387_emptied_responsibility_no_longer_attaches",
+    "idx": 387,
+    "when": 1798120906265
+  },
+  {
+    "old": "0381_conduct_reading_follows_regulator",
+    "new": "0388_conduct_reading_follows_regulator",
+    "idx": 388,
+    "when": 1798120906266
+  },
+  {
+    "old": "0382_conduct_notices_need_the_right",
+    "new": "0389_conduct_notices_need_the_right",
+    "idx": 389,
+    "when": 1798120906267
+  },
+  {
+    "old": "0383_aml_activity_entries_as_before",
+    "new": "0390_aml_activity_entries_as_before",
+    "idx": 390,
+    "when": 1798120906268
+  },
+  {
+    "old": "0384_message_history_follows_record",
+    "new": "0391_message_history_follows_record",
+    "idx": 391,
+    "when": 1798120906269
+  },
+  {
+    "old": "0385_outside_users_reach_own_records_only",
+    "new": "0392_outside_users_reach_own_records_only",
+    "idx": 392,
+    "when": 1798120906270
+  },
+  {
+    "old": "0386_complaint_triage_details_internal",
+    "new": "0393_complaint_triage_details_internal",
+    "idx": 393,
+    "when": 1798120906271
+  }
+]

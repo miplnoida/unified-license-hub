@@ -7,6 +7,40 @@
 - [ ] HOLD: apply selected officer designations only when function-specific scope and unrelated-role powers are resolved with explicit approval; do not use the similarly named alternate Approver role as an unapproved substitute.
 - [ ] Repeat the impact assessment on the corrected draft, then give the final verdict.
 
+# Function-specific responsibility correction (26 Dec 2026) - HOLD
+- [ ] Update from latest main and reconcile through the supported draft process, preserving all completed work.
+- [ ] Correct area-blind access using existing function-aware helpers; preserve home-regulator, cross-functional and AML/CFT access.
+- [ ] Inspect enforceable restricted role mechanisms and exact workflow eligibility; propose licensing-only permission differences for owner approval.
+- [ ] Test synthetic officer review, supervisory/final decisions, independent approvals, negative scope checks, ended responsibilities and supporting records.
+- [ ] Focused tests, independent review, build/typecheck, migration replay/rollback and preservation evidence.
+- [ ] Repeat read-only real staff impact; report missing independent approvers and SAFE TO ACCEPT / HOLD.
+- Remaining live assignments and real-account grants stay on HOLD. Do not repeat the two regulator duties or Anisha's three International Bank Regulators responsibilities reported completed on main.
+- No automatic acceptance, merge, publish, deployment, emails or changes to standard roles, ownership, fees, forms, workflows or AML/CFT.
+
+# Mandatory pre-acceptance gates (24 Dec 2026, approved plan) - HOLD
+- [x] Gates 1-2: app changes 0324-0330 and draft 0331-0393 applied together; structure compared with the live app, nothing lost
+- [x] Gate 3/8: rollback rehearsed (1,489 rules, 971 triggers, 60 views, 190 routines identical to the live app); backfill checked on the live app's 29 + this draft's 15 responsibilities; data and history unchanged
+- [x] Gate 4: renewal (and its exception), suspension, reinstatement, revocation, final approval, post-licence
+- [x] Gate 5: regulator isolation, sectors, legitimate officers, independent approval
+- [x] Gate 6: AML/CFT officer list for plan activities restored (0394)
+- [ ] Gate 7: full app + database tests, build, typecheck, independent review
+- [x] Gate 10: no test accounts or records can reach the app
+- [x] Employee Management help text for "Not assigned"
+- [x] Trialled here on screen: Anisha (keeps International Bank Regulators) and Aarti both cover Saint Lucia; proposed assignments given for review
+- [ ] Waits on owner: review the assignments, then an administrator records them in the live app
+- [ ] Waits on owner: High defect in the live app - AML/CFT portfolio report lists every regulator's institutions (freeze)
+- [ ] Final SAFE TO ACCEPT / HOLD with staff impact script
+- Deferred until after acceptance: workbook, 100-case report
+
+# Staff-sector final closure (24 Dec 2026) - HOLD
+- [x] Section 1: scenarios 10, 25, 26, conduct digest, supervision and authority tests, tests for 0367-0383. 99 of 100 PASS; E-04 INCOMPLETE (this draft has no scheduled jobs)
+- [x] 0384-0386: message history, outside users and applicants keep to their own records
+- [x] Section 2 code reconciliation: main 0000–0330 byte-exact, draft 0331–0393; licence timeline/scope and shared screens combined; 24 focused tests + two QA browser checks pass
+- [ ] Section 2 runtime gate: seven main migrations absent from this draft's applied history; final combined licence/no-fee/renewal checks await safe supported history reconciliation (no history rewrite)
+- [ ] Renewal-application exception battery (needs the app's 0325)
+- [ ] Section 3: independent review, full suites, rehearsals, AML/CFT comparison, staff impact script, example records
+- [ ] Section 4: workbook, tracker, defects, one final report
+
 # Reviewing-officer assignment — 2026-12-24
 - [x] Add authorised staff assignment on application detail using the existing governed command; preserve company identity and workflow.
 - [x] 29 focused tests pass; permission hiding, assignment cache refresh and refusals tested. Primary User browser checked before/after reload; server refusal confirmed with an empty-ID-list probe.
@@ -713,3 +747,24 @@ Owner decisions 09:03 UTC: built-in content check (not antivirus); Document Regi
 - [x] Close the older direct status route; refuse dates that remove the response opportunity; attach a document to a response; refresh the licence page after a step
 - [x] Run T06-06-A/B/C on LIC-2026-000168 on screen and record results
 - [ ] Known limit: a suspension decided for a later date cannot be cancelled before that date
+
+## Staff-sector responsibilities — approved 2026-12-24
+- [x] Dependency inventory and before-change reproduction
+- [x] Atomic sector additions/removals and open-work safeguard on all four routes (0324-0332; database tests pass)
+- [ ] Administration screens and role-correct browser verification
+- [ ] Application scope, assignment and dependent record boundaries
+- [ ] Ended-function boundaries (AML unchanged), impact query
+- [ ] 28 new scenarios, 63 regression cases, six supplementary checks — started; exact state in .lovable/reviews/staff-sectors/checkpoint-2026-12-24.md
+- [x] Staff limited to their authorised regulators for applications (0333-0340; boundary tests pass)
+- [x] Three clean licensing journeys; two failing database tests; three background access checks; address correction; registration reference
+- [x] Institution, licence and Finance access; queue speed; missing-regulator notice; T01-04 rerun (0341-0344)
+- [x] HIGH: another regulator's supervisor could approve and read a supervisory plan; same gap in examinations, ratings, enforcement and the activity log (0345-0349)
+- [ ] Close demonstrated cases first, then the rest: .lovable/reviews/staff-sectors/results.md (one row per case)
+- [ ] Order: evidence closure, T12/T13, scenarios 10-12 19 20 25 26 28, remaining cases, W-01 R-03 D-08 C-01 C-03 E-04, background checks, journeys retest
+- [x] Portal rights, documents, complaints, investigations and My Work follow the right institution and regulator (0350-0354)
+- [ ] HIGH: returns readable and submittable by another regulator's returns staff - restart point in .lovable/reviews/staff-sectors/checkpoint-2026-12-24d.md
+- [ ] Combine the app's six newer database changes (numbers 0324-0329 clash) before any acceptance
+- [ ] Independent review, migration/rollback verification, consolidated report
+- [ ] Owner review of actual existing-staff impact (waits on owner's main-environment read)
+- [x] Notices, files, register and activity log follow the record; renewal needs a second officer (0371-0378)
+- [ ] Stopped at owner's request at 97 of 100: S10, S25, S26, then everything under NOT done in .lovable/reviews/staff-sectors/checkpoint-2026-12-24f.md

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  useActiveRegulators, useRegulatorMandates, useRegulatoryFunctions, useSectors,
+  useRegulatorMandates, useRegulatoryFunctions,
 } from '@/hooks/useOperatingStructure';
 
 export type SectorArea = { id: string; name: string };
@@ -19,7 +19,7 @@ export type SectorArea = { id: string; name: string };
  *  - where active regulator mandates are configured, only mandated areas count
  *    for a sector (a mandate without a sector applies to every sector).
  */
-export function useApplicableSectorAreas() {
+export function useApplicableSectorAreas(editable = false) {
   const functions = useRegulatoryFunctions();
   const mandates = useRegulatorMandates();
 
@@ -28,9 +28,9 @@ export function useApplicableSectorAreas() {
   const sectorCapable = useMemo<SectorArea[]>(
     () =>
       (functions.data || [])
-        .filter((f: any) => f.status === 'active' && String(f.coverage_level || '') !== 'global')
+        .filter((f: any) => f.status === 'active' && String(f.coverage_level || '') !== 'global' && (!editable || f.module_key !== 'aml_supervision'))
         .map((f: any) => ({ id: f.id, name: f.name })),
-    [functions.data],
+    [functions.data, editable],
   );
 
   const activeMandates = useMemo(
@@ -52,19 +52,4 @@ export function useApplicableSectorAreas() {
   }, [sectorCapable, activeMandates]);
 
   return { areasFor, sectorCapable, isLoading };
-}
-
-/**
- * Regulator for a sector, derived — never picked from a list. Falls back to the
- * deployment's single active regulator when the sector has no explicit owner.
- */
-export function useSectorRegulatorId(sectorId?: string | null) {
-  const sectors = useSectors();
-  const regulators = useActiveRegulators();
-  return useMemo(() => {
-    const active = regulators.data || [];
-    const owner = (sectors.data || []).find((s: any) => s.id === sectorId)?.regulator_id || null;
-    if (owner && active.some((r: any) => r.id === owner)) return owner as string;
-    return active.length === 1 ? (active[0] as any).id as string : null;
-  }, [sectors.data, regulators.data, sectorId]);
 }

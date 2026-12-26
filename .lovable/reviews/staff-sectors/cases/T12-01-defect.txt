@@ -1,0 +1,17 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+rated, highest risk first: [' Soufriere Credit Services Ltd 4 - Marginal v1 High  Full-scope onsite examinati', ' Gros Islet Savings and Loans Ltd 2 - Satisfactory v1 Monitor  Offsite review   ']
+B empty: Record the supervisory objective (at least 10 characters). / Include at least one institution in the plan.
+B incomplete: Assign an officer to Soufriere Credit Services Ltd. / The due date for Soufriere Credit Services Ltd must fall inside the plan period. / Assign an officer to Gros Islet Savings and Loans Ltd. / Planned days for Gros Islet Savings and Loans Ltd must be between 1 and 365. / The due date for Gros Islet Savings and Loans Ltd must fall inside the plan period.
+Soufriere Credit Services Ltd officers offered: ['Choose officer', 'Leon Augustin', 'Marcia Joseph', 'Tessa Polius']
+Gros Islet Savings and Loans Ltd officers offered: ['Choose officer', 'Leon Augustin', 'Marcia Joseph', 'Tessa Polius']
+submit: Plan submitted for review
+B own approval on screen: no button; offers ['Amend scope', 'Reassign', 'Defer', 'Reassign', 'Defer', 'Return to draft', 'Cancel plan']
+B approve directly: m-examiner (403, 'not_authorized: supervisory_spine.approve or prudential_supervision.workflow_action or market_conduct.approve or aml_supervision.approve required') plan read: 1
+B approve directly: m-readonly (403, 'not_authorized: supervisory_spine.approve or prudential_supervision.workflow_action or market_conduct.approve or aml_supervision.approve required') plan read: 0
+B approve directly: m-outofscope (200, '{"id": "3ce96487-355c-4f3c-856a-aa5a4083df49", "reference": "SP-2026-00001", "to_status": "APPROVED", "from_status": "SUBMITTED"}') plan read: 1
+B approve directly: A (400, 'transition_not_permitted: APPROVED -> APPROVED') plan read: 1
+B approve directly: None (401, 'permission denied for function supervisory_plan_decision') plan read: 
+approve by second supervisor: no button; offers ['Amend scope', 'Reassign', 'Defer', 'Start examination', 'Complete', 'Reassign', 'Defer', 'Start examination', 'Complete', 'Start plan', 'Cancel plan']
+start: Plan started
+C read back by the next person: Institution	Activity	Priority	Officer	Days	Due	Status	Actions Soufriere Credit Services Ltd	Full-scope onsite examination	High	Marcia Joseph	20	2027-03-31	Scheduled	ReassignDeferStart examinationComplete Gros Islet Savings and Loans Ltd	Offsite review	Monitor	Marcia Joseph	12	2027-06-30	Scheduled	ReassignDeferStart examinationComplete
+saved: SP-2026-00001 ACTIVE

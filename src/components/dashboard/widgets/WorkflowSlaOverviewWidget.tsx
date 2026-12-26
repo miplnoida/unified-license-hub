@@ -25,7 +25,7 @@ export function WorkflowSlaOverviewWidget({ entityType = 'application' }: { enti
       count: overview.healthy,
       Icon: CheckCircle2,
       tone: 'border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 text-emerald-800',
-      to: '/applications/queue?workflowSla=healthy',
+      to: '/applications?workflowSla=healthy',
     },
     {
       key: 'warning',
@@ -33,7 +33,7 @@ export function WorkflowSlaOverviewWidget({ entityType = 'application' }: { enti
       count: overview.warning,
       Icon: AlertTriangle,
       tone: 'border-amber-200 bg-amber-50/40 hover:bg-amber-50 text-amber-800',
-      to: '/applications/queue?workflowSla=warning',
+      to: '/applications?workflowSla=warning',
     },
     {
       key: 'breached',
@@ -41,7 +41,7 @@ export function WorkflowSlaOverviewWidget({ entityType = 'application' }: { enti
       count: overview.breached,
       Icon: AlertOctagon,
       tone: 'border-red-200 bg-red-50/40 hover:bg-red-50 text-red-800',
-      to: '/applications/queue?workflowSla=breached',
+      to: '/applications?workflowSla=breached',
     },
   ];
 

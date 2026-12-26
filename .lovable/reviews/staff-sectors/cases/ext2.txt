@@ -1,0 +1,47 @@
+{'_application_id': 3, '_license_id': 3, '_license': 3, '_complaint_id': 1, '_assessment_id': 5, '_examination_id': 2, '_finding_id': 1, '_investigation_id': 1, '_thread_id': 2, '_appeal_id': 0, '_action_id': 1, '_determination_id': 2, '_case_id': 1, '_profile_id': 2, '_document_id': 0, '_payment_id': 3, '_plan_id': 3, '_sector_id': 1, '_regulator_id': 1, '_signal_id': 0, '_alert_id': 0}
+121 routines 331 calls per person; not covered 322
+application_applicant_activity {'h.marquis@qa.ol': 1444} [{"id": "6e888e69-6ed4-4375-a19c-766d93869e8d", "action": "workflow.step_completed", "created_at": "2026-12-24T12:10:22.817915+00:00", "actor_kind": "
+application_fp_gate {'h.marquis@qa.ol': 382} {"linked": [{"person": "Restricted", "linkage": "explicit", "restricted": true, "is_required": false, "licensing_blocker": false}, {"person": "Restric
+application_request_kind {'m-institution-a': 9, 'h.marquis@qa.ol': 9} "INITIAL"
+application_requirements_status_view {'h.marquis@qa.ol': 971} {"state": "PASS", "reason": null, "can_edit": false, "evaluated_at": "2026-12-24T14:00:17.128013+00:00", "requirements": [{"reason": "Submitted and li
+application_submitted_form_answers {'h.marquis@qa.ol': 498} {"forms": {"79a42038-d620-494f-b2fb-33ed8dd7c5f0": {"data": {"text_input": "Piton Commercial Bank Ltd", "file_upload": {"url": "", "name": "articles.p
+application_workflow_resolve {'m-institution-a': 172, 'h.marquis@qa.ol': 172} {"phase": "initial_licensing", "state": "BUSINESS_CONFIGURATION_REQUIRED", "reason": "No active approval workflow with steps matches this application"
+application_workflow_view {'m-institution-a': 837, 'h.marquis@qa.ol': 837} {"found": true, "reason": "enabled", "enabled": true, "step_count": 2, "entity_type": "pre_application", "workflow_id": "4e90a6da-aa4e-4514-8d59-95d06
+complaint_blockers {'m-institution-a': 155, 'h.marquis@qa.ol': 155} [{"code": "NO_OWNER", "label": "No investigating officer is assigned"}, {"code": "NOT_ACKNOWLEDGED", "label": "The complainant has not been acknowledg
+complaint_case {'m-institution-a': 1248, 'h.marquis@qa.ol': 1248} {"id": "41ca6d8e-ba24-439b-964c-6e42d695a214", "team": null, "stage": "SUBMITTED", "counts": {"rfis": 0, "tasks": 1, "evidence": 0, "findings": 0, "op
+complaint_investigation_gate {'m-institution-a': 301, 'h.marquis@qa.ol': 301} {"ok": false, "blockers": ["Jurisdiction assessment is not yet decided", "Supervisory triage has not been confirmed"], "investigation_scope": null, "j
+complaint_jurisdiction_resolve_rule_set {'m-institution-a': 1380, 'h.marquis@qa.ol': 1380} {"id": "00000000-0000-4000-8000-0000000015a1", "regulator_id": "7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece", "code": "QAB1_CONSUMER_COMPLAINT", "name": "QA-
+complaint_jurisdiction_sla {'m-institution-a': 489, 'h.marquis@qa.ol': 489} {"statutory": false, "basis_kind": "PLATFORM_OPERATIONAL_DEFAULT", "basis_note": "Operational working targets supplied with the platform. Not a statut
+complaint_triage_inputs {'m-institution-a': 778, 'h.marquis@qa.ol': 778} {"channel_id": null, "product_id": null, "captured_at": "2026-12-24T14:00:16.066968+00:00", "open_alerts": 0, "claimed_loss": null, "complaint_id": "4
+conduct_closure_readiness {'m-institution-a': 100, 'h.marquis@qa.ol': 100} {"open_actions": 0, "evidence_count": 0, "has_enforcement_link": false, "unfinalised_interviews": 0}
+correspondence_thread_case {'m-institution-a': 2612} {"id": "eb1d6dbd-bda8-44e4-a12f-9c345423178b", "team": "Registry", "module": "general", "can_act": false, "channel": "email", "subject": "Late submiss
+decision_gate_status {'h.marquis@qa.ol': 1133} {"gates": [{"key": "sufficiency_blockers", "label": "Sufficiency blockers resolved or overridden", "detail": "All blockers cleared", "passed": true, "
+entity_for_license {'m-institution-a': 38, 'h.marquis@qa.ol': 38} "00000000-0000-4000-8000-0000000014b1"
+escalation_business_deadline {'m-institution-a': 27, 'h.marquis@qa.ol': 27} "2025-01-01T00:50:00+00:00"
+fee_assessment_overview {'h.marquis@qa.ol': 3958} {"audit": [], "basis": "ASSESSED", "found": true, "lines": [{"amount": 1500.0, "source": "FEE_CONFIGURATIONS", "blocking": true, "currency": "XCD", "q
+fee_assessment_preview {'h.marquis@qa.ol': 870} {"basis": "ASSESSED", "found": true, "lines": [{"amount": 1500.0, "source": "FEE_CONFIGURATIONS", "blocking": true, "currency": "XCD", "quantity": 1, 
+fee_assessment_resolve_lines {'m-institution-a': 868, 'h.marquis@qa.ol': 868} {"basis": "ASSESSED", "found": true, "lines": [{"amount": 1500.0, "source": "FEE_CONFIGURATIONS", "blocking": true, "currency": "XCD", "quantity": 1, 
+fee_assessment_state {'h.marquis@qa.ol': 845} {"basis": "ASSESSED", "found": true, "lines": [{"amount": 1500.0, "source": "FEE_CONFIGURATIONS", "blocking": true, "currency": "XCD", "quantity": 1, 
+fee_event_regulator {'m-institution-a': 38, 'h.marquis@qa.ol': 38} "7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece"
+fp_assessment_case {'m-institution-a': 34, 'h.marquis@qa.ol': 34} {"found": false, "allowed": false}
+fp_assessment_regulators {'m-institution-a': 40, 'h.marquis@qa.ol': 40} ["7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece"]
+get_application_actions {'h.marquis@qa.ol': 804} [{"id": "be66de66-8993-4595-9b9d-11c5fcc7329c", "application_id": "b7a8af77-9590-4f17-bced-9d9188d117d4", "action": "approve", "comments": "Applicatio
+license_adverse_matter_case {'m-institution-a': 153} {"actions": [], "matters": [], "decisions": [], "license_id": "00000000-0000-4000-8000-0000000014c1", "generated_at": "2026-12-24T14:00:15.879219+00:0
+license_case {'m-institution-a': 1475} {"counts": {"open_conditions": 0, "overdue_conditions": 0}, "header": {"team": null, "stage": "ACTIVE", "status": "active", "subject": "Soufriere Cred
+license_lifecycle_config_resolve {'m-institution-a': 1074, 'h.marquis@qa.ol': 1074} {"source": "site_settings", "config_id": null, "appealable": true, "cycle_type": "annual", "fp_required": false, "matter_kind": "renewal", "period_day
+license_regulator_of {'m-institution-a': 38, 'h.marquis@qa.ol': 38} "7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece"
+licensee_ids_for_license {'m-institution-a': 40, 'h.marquis@qa.ol': 40} ["00000000-0000-4000-8000-0000000014b1"]
+mc_complaint_derive_phase_event {'m-institution-a': 19, 'h.marquis@qa.ol': 19} "complaint.created"
+payment_attempt_binding {'m-institution-a': 34, 'h.marquis@qa.ol': 34} {"ok": false, "code": "FORBIDDEN"}
+payment_state {'m-institution-a': 34, 'h.marquis@qa.ol': 34} {"ok": false, "code": "FORBIDDEN"}
+post_license_effect_plan {'m-institution-a': 157, 'h.marquis@qa.ol': 157} {"code": "LICENSE_REQUIRED", "state": "NOT_POST_LICENSE", "blockers": [], "application_id": "263ddc17-258c-4055-902c-8f462eb3ad0c", "is_post_license":
+post_license_fee_assessment {'m-institution-a': 75, 'h.marquis@qa.ol': 75} {"state": "NOT_POST_LICENSE", "amount_due": null, "requires_payment": true}
+post_license_fp_overview {'h.marquis@qa.ol': 168} {"found": true, "state": "OK", "audience": "entity", "gate_state": "PASS", "fp_required": true, "safe_status": "Fit & Proper assessment complete", "su
+prudential_assessment_actor_role {'m-institution-a': 42, 'h.marquis@qa.ol': 42} {"is_author": false, "is_reviewer": false}
+resolve_complaint_intake_regulator {'m-institution-a': 38, 'h.marquis@qa.ol': 38} "8dd8ac87-4e11-4a6b-8991-bf88cb03d7c3"
+resolve_post_license_intake_context {'m-institution-a': 282, 'h.marquis@qa.ol': 282} [{"entity_id": "00000000-0000-4000-8000-0000000014b1", "license_id": "00000000-0000-4000-8000-0000000014c1", "service_id": null, "sector_id": "44a3fe7
+resolve_registration_workflow {'m-institution-a': 38, 'h.marquis@qa.ol': 38} "0ef0556b-e69c-48ce-be0b-cdd3a1247a5d"
+sector_effective_id {'m-institution-a': 38, 'h.marquis@qa.ol': 38} "00000000-0000-4000-8000-000000000201"
+supervisory_assessment_question_plan_summary {'m-institution-a': 349, 'h.marquis@qa.ol': 349} {"mode": "LEGACY_UNMATERIALISED", "answered": 0, "legacy_mode": false, "out_of_scope": 0, "assessment_id": "00000000-0000-4000-8000-000000001701", "in
+ubo_policy_resolve {'m-institution-a': 131, 'h.marquis@qa.ol': 131} {"as_of": "2026-12-24", "policy": null, "status": "CONFIGURATION_REQUIRED", "regulator_id": "7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece"}
+workflow_diagnostic_for_application {'m-institution-a': 1971, 'h.marquis@qa.ol': 1980} {"steps": [{"name": "Licensing Officer Review", "step_id": "f4584f61-b115-45ec-931b-68c25c456fb0", "role_name": "Licensing Officer", "is_current": tru

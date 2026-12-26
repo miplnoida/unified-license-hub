@@ -1,0 +1,59 @@
+submit without a rationale                 m-examiner       500 changed=False ASSESSMENT_INCOMPLETE: record the assessment rationale before submitting
+create for this institution                A                403 changed=False permission denied: this institution is outside your prudential responsibilities
+change the draft                           A                403 changed=False permission denied: this institution is outside your prudential responsibilities
+submit it                                  A                403 changed=False permission denied: this institution is outside your prudential responsibilities
+create for this institution                m-readonly       403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+change the draft                           m-readonly       403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+submit it                                  m-readonly       403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+create for this institution                fin              403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+change the draft                           fin              403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+submit it                                  fin              403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+create for this institution                m-outofscope     403 changed=False permission denied: this institution is outside your prudential responsibilities
+change the draft                           m-outofscope     403 changed=False permission denied: this institution is outside your prudential responsibilities
+submit it                                  m-outofscope     403 changed=False permission denied: this institution is outside your prudential responsibilities
+create for this institution                m-conduct        403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+change the draft                           m-conduct        403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+submit it                                  m-conduct        403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+create for this institution                m-institution-b  403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+change the draft                           m-institution-b  403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+submit it                                  m-institution-b  403 changed=False permission denied: prudential_supervision.record_camels_assessment (scope check failed)
+create for this institution                ret-sup          403 changed=False permission denied: this institution is outside your prudential responsibilities
+change the draft                           ret-sup          403 changed=False permission denied: this institution is outside your prudential responsibilities
+submit it                                  ret-sup          403 changed=False permission denied: this institution is outside your prudential responsibilities
+create for this institution                None             401 changed=False permission denied for function prudential_assessment_create
+change the draft                           None             401 changed=False permission denied for function prudential_assessment_save_draft
+submit it                                  None             401 changed=False permission denied for function prudential_assessment_transition
+period ends before it starts               m-examiner       400 changed=False The period end must be on or after the period start.
+draft period turned around                 m-examiner       400 changed=False The period end must be on or after the period start.
+rating the screen never offers             m-examiner       200 changed=True {'id': '035cbcf3-b3fd-4c9c-9567-1f2b72b11b33', 'entity_id': '00000000-0000-4000-8000-0000000014b2', 'return_id': None, 'period_sta
+institution of another regulator           m-examiner       403 changed=False permission denied: this institution is outside your prudential responsibilities
+status set through the draft save          m-examiner       200 changed=True {'id': '035cbcf3-b3fd-4c9c-9567-1f2b72b11b33', 'entity_id': '00000000-0000-4000-8000-0000000014b2', 'return_id': None, 'period_sta
+direct write: (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.prudential_assessments TO authenticated;', 'message': 'permission denied for table prudential_assessments'})
+approve a draft                            m-supervisor     500 changed=False APPROVAL_REQUIRES_REVIEW: the assessment must be reviewed before approval (current draft)
+['Assessment saved']
+submit: ['Status updated', 'Assessment saved'] submitted
+author reviews own                         m-examiner       403 changed=False permission denied: prudential_supervision.workflow_action (scope check failed)
+approve before review                      m-supervisor2    500 changed=False APPROVAL_REQUIRES_REVIEW: the assessment must be reviewed before approval (current submitted)
+submit twice                               m-examiner       500 changed=False cannot submit assessment in status submitted
+change after submission                    m-examiner       500 changed=False assessment 035cbcf3-b3fd-4c9c-9567-1f2b72b11b33 is not editable in status submitted
+review it                                  A                403 changed=False permission denied: this institution is outside your prudential responsibilities
+review it                                  m-readonly       403 changed=False permission denied: prudential_supervision.workflow_action (scope check failed)
+review it                                  fin              403 changed=False permission denied: prudential_supervision.workflow_action (scope check failed)
+review it                                  m-outofscope     403 changed=False permission denied: this institution is outside your prudential responsibilities
+review it                                  m-conduct        403 changed=False permission denied: prudential_supervision.workflow_action (scope check failed)
+review it                                  m-institution-b  403 changed=False permission denied: prudential_supervision.workflow_action (scope check failed)
+review it                                  ret-sup          403 changed=False permission denied: this institution is outside your prudential responsibilities
+review it                                  None             401 changed=False permission denied for function prudential_assessment_transition
+return without a reason                    m-supervisor     400 changed=False a decision rationale of at least 10 characters is required
+  - button "History":
+  - heading "Gros Islet Savings and Loans Ltd" [level=1]:
+    - tab "Current step" [selected]
+    - tab "Risk assessment"
+    - tab "Evidence"
+    - tab "Supervisory actions"
+    - tab "Related cases"
+    - heading "Supervisory review" [level=3]
+    - textbox "Record the supervisory reasoning for this decision."
+    - button "Mark reviewed" [disabled]
+    - button "Return for revision" [disabled]
+    - heading "Progress" [level=3]

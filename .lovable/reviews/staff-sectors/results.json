@@ -1,0 +1,517 @@
+{
+ "B1": {
+  "evidence": "background-access-final.txt",
+  "note": "preview-decision-documents: right officer allowed, ended, other sector, other regulator, read-only, Finance and signed out refused",
+  "result": "PASS"
+ },
+ "B2": {
+  "evidence": "background-access-final.txt",
+  "note": "add-application-remark: same people; only the responsible officer's remark was saved",
+  "result": "PASS"
+ },
+ "B3": {
+  "evidence": "background-access-final.txt",
+  "note": "approve-pre-licensee, with sufficiency, acknowledgement and workflow services: other regulator, ended and signed out refused; an undecided application cannot be provisioned",
+  "result": "PASS"
+ },
+ "C-01": {
+  "evidence": "cases/T15-04-B_C-01_C-03.txt, evidence/C-01-*.png",
+  "note": "complaint of one regulator not listed, read or changed by another regulator, read-only staff, applicants or institutions",
+  "result": "PASS"
+ },
+ "C-03": {
+  "evidence": "cases/T15-04-B_C-01_C-03.txt, evidence/C-03-work-items.png",
+  "note": "work items created, changed and given only inside the complaint's regulator; existing gap closed (0354)",
+  "result": "PASS"
+ },
+ "D-08": {
+  "evidence": "cases/D-08.txt, cases/T17-03-A.txt",
+  "note": "16 people against 8 documents: list, page, rows, versions, download command and file agree with each person's reach; unknown record types opened by nobody (0371). Fixed: any staff reader could rewrite a register entry directly (0376)",
+  "result": "PASS"
+ },
+ "E-04": {
+  "evidence": "cases/E-04.txt, evidence/E-04-*.png",
+  "note": "automatic timing cannot be demonstrated in this draft: it has no scheduled jobs. escalation job checked with a deadline moved by hand; automatic timing NOT verified. the scheduled job itself found the overdue step and told the responsible regulator's supervisor only; other regulator, officer without the role and applicant told nothing; second and third runs sent nothing. The deadline was moved back by hand. The general tier 1 notice reaches every supervisor of the regulator with the application right (known DEF-E3-306)",
+  "result": "INCOMPLETE"
+ },
+ "R-03": {
+  "evidence": "cases/T05-01.txt",
+  "note": "another regulator, returns, Finance and institution users read no person, case or link; personal details need the Fit & Proper right (0361)",
+  "result": "PASS"
+ },
+ "S1": {
+  "evidence": "evidence/S01.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "S10": {
+  "evidence": "cases/S10-S11-S12-S28.txt, evidence/S10-*.png",
+  "note": "current, planned, future-start, expired and ended responsibilities on screen and in access (some dates moved by hand); defect fixed: giving an expired responsibility again said saved but recorded nothing (0379)",
+  "result": "PASS"
+ },
+ "S11": {
+  "evidence": "cases/S10-S11-S12-S28.txt, evidence/S11-*.png",
+  "note": "last responsibility removed on screen: no application, no licence case, page and address refused; not unrestricted",
+  "result": "PASS"
+ },
+ "S12": {
+  "evidence": "cases/S10-S11-S12-S28.txt, evidence/S12-*.png",
+  "note": "read back after reload and by a second administrator after a new sign-in; every change in the activity log with its actor",
+  "result": "PASS"
+ },
+ "S13": {
+  "evidence": "evidence/T04-02-r*-submitted.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "S14": {
+  "evidence": "evidence/assign-4-Avery.png, assign-5-Avery-first.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "S15": {
+  "evidence": "evidence/T04-04-A-officer-approved.png, S15-C-approves-5.png",
+  "note": "Officers A and C each approved a Banking application",
+  "result": "PASS"
+ },
+ "S16": {
+  "evidence": "evidence/S16-A-approves-3.png",
+  "note": "Real Estate",
+  "result": "PASS"
+ },
+ "S17": {
+  "evidence": "evidence/assign-5-Caleb-reassigned.png",
+  "note": "applicant and record owner unchanged",
+  "result": "PASS"
+ },
+ "S18": {
+  "evidence": "checkpoint-2026-12-24.md",
+  "note": "form, fee and workflow unchanged by reassignment",
+  "result": "PASS"
+ },
+ "S19": {
+  "evidence": "cases/T09-04-B.txt",
+  "note": "quarterly return FIL-2026-000002-7553 filed, corrected and accepted at two levels",
+  "result": "PASS"
+ },
+ "S2": {
+  "evidence": "evidence/S02.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "S20": {
+  "evidence": "evidence/S20-finding.png, T13-02-A-*.png",
+  "note": "examination and finding SF-PRU-2026-00001",
+  "result": "PASS"
+ },
+ "S21": {
+  "evidence": "negatives-01-04-08.txt, supervision-access.txt",
+  "note": "",
+  "result": "PASS"
+ },
+ "S22": {
+  "evidence": "negatives-01-04-08.txt, T12-plan_neg.txt",
+  "note": "",
+  "result": "PASS"
+ },
+ "S23": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "wrong approver refused",
+  "result": "PASS"
+ },
+ "S24": {
+  "evidence": "evidence/T04-05-A-approved-*.png, T12-p12-new.txt",
+  "note": "separate officer and approver; separate plan preparer and approver",
+  "result": "PASS"
+ },
+ "S25": {
+  "evidence": "cases/S25.txt, evidence/S25-*.png",
+  "note": "120 server attempts by 12 people changed nothing; page refused on screen for 8 people; five invalid entries refused on screen with a clear message; defect fixed: an emptied responsibility at another regulator still opened its letters, complaints and receipts (0380)",
+  "result": "PASS"
+ },
+ "S26": {
+  "evidence": "cases/S26.txt, evidence/S26-*.png",
+  "note": "two institution users and an applicant limited to their own records and refused 19 internal pages or records; read-only, licensing, finance and other-regulator staff refused institution filing pages, administration and records outside their work",
+  "result": "PASS"
+ },
+ "S27": {
+  "evidence": "supervision-access.txt, T12-plan_neg.txt",
+  "note": "rechecked after 0345-0349",
+  "result": "PASS"
+ },
+ "S28": {
+  "evidence": "cases/S10-S11-S12-S28.txt",
+  "note": "12 kinds of configuration, role permissions, ownership and other people's responsibilities identical before and after",
+  "result": "PASS"
+ },
+ "S3": {
+  "evidence": "evidence/S03.png",
+  "note": "three sectors kept",
+  "result": "PASS"
+ },
+ "S4": {
+  "evidence": "evidence/S06.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "S5": {
+  "evidence": "evidence/S06.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "S6": {
+  "evidence": "evidence/S06.png",
+  "note": "three officers under Banking",
+  "result": "PASS"
+ },
+ "S7": {
+  "evidence": "evidence/S07-confirm.png",
+  "note": "Insurance only",
+  "result": "PASS"
+ },
+ "S8": {
+  "evidence": "evidence/S08.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "S9": {
+  "evidence": "checkpoint-2026-12-24.md, staff_sector_responsibilities.sql",
+  "note": "duplicate refused",
+  "result": "PASS"
+ },
+ "T01-01-A": {
+  "evidence": "evidence/T01-01-A-assigned.png, T01-01-A-wrong-regulator.png",
+  "note": "regulator and supervisor assigned to Laborie Savings Bank on screen; wrong regulator refused",
+  "result": "PASS"
+ },
+ "T01-01-B": {
+  "evidence": "negatives-01-04-08.txt, evidence/T01-01-B.png",
+  "note": "duplicate, empty and unauthorised changes refused; counts unchanged",
+  "result": "PASS"
+ },
+ "T01-01-C": {
+  "evidence": "evidence/T03-06-overview-sup.png, T01-01-A-assigned.png",
+  "note": "supervisor and regulator read back on the institution page after a new sign-in as the licensing supervisor",
+  "result": "PASS"
+ },
+ "T01-04-A": {
+  "evidence": "cases/T01-04.txt",
+  "note": "no simulate step on any non-AML policy with approval and retirement",
+  "result": "PARTIAL"
+ },
+ "T01-04-B": {
+  "evidence": "cases/T01-04.txt",
+  "note": "",
+  "result": "PASS"
+ },
+ "T01-04-C": {
+  "evidence": "cases/T01-04.txt, evidence/T01-04-C-register.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "T01-05-A": {
+  "evidence": "evidence/T01-05-A-*.png",
+  "note": "escalation after 4 hours to the Licensing Supervisor set on screen and published as version 5",
+  "result": "PASS"
+ },
+ "T01-05-B": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "blank step refused; unauthorised changes refused",
+  "result": "PASS"
+ },
+ "T01-05-C": {
+  "evidence": "evidence/T01-05-C-history.png",
+  "note": "version 5 read back after a new sign-in; applications keep the version they started with",
+  "result": "PASS"
+ },
+ "T02-05-A": {
+  "evidence": "evidence/T02-05-A-department.png",
+  "note": "department saved and kept after reload; roles and responsibilities shown",
+  "result": "PASS"
+ },
+ "T02-05-B": {
+  "evidence": "evidence/T02-05-B-protected.png",
+  "note": "protected role refused",
+  "result": "PASS"
+ },
+ "T02-05-C": {
+  "evidence": "evidence/T02-05-C-people-access.png",
+  "note": "read back by the security administrator after a new sign-in",
+  "result": "PASS"
+ },
+ "T03-01-A": {
+  "evidence": "evidence/T03-01-A-r4-*.png, T03-01-r4-approved.png",
+  "note": "REG-2026-000004 returned, corrected, approved",
+  "result": "PASS"
+ },
+ "T03-01-B": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "",
+  "result": "PASS"
+ },
+ "T03-01-C": {
+  "evidence": "evidence/peek-sup-*.png, T04-05-registryentities.png",
+  "note": "read back by the next reviewer after a new sign-in",
+  "result": "PASS"
+ },
+ "T03-06-A": {
+  "evidence": "evidence/T03-06-A-*.png",
+  "note": "licence, returns, examination, complaint and prudential rating opened from two institution pages, always the same institution",
+  "result": "PASS"
+ },
+ "T03-06-B": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "other institution, applicant and signed out refused",
+  "result": "PASS"
+ },
+ "T03-06-C": {
+  "evidence": "evidence/T03-06-A-*.png",
+  "note": "read back after new sign-ins by the examiner, returns supervisor and another regulator: only the areas each may read are offered",
+  "result": "PASS"
+ },
+ "T04-01-A": {
+  "evidence": "evidence/T04-01-A-r1.png, T04-01-A-r1-reopened.png",
+  "note": "correct form offered, draft with answer and file kept after reload",
+  "result": "PASS"
+ },
+ "T04-01-B": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "",
+  "result": "PASS"
+ },
+ "T04-01-C": {
+  "evidence": "evidence/T04-01-C-*.png",
+  "note": "draft and XCD 1,500 fee read back after a new sign-in; the officer list does not show the unsent draft",
+  "result": "PASS"
+ },
+ "T04-02-A": {
+  "evidence": "evidence/T04-02-r*-submitted.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "T04-02-B": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "edit after submission, double submit, other applicant refused",
+  "result": "PASS"
+ },
+ "T04-02-C": {
+  "evidence": "evidence/peek-a-*.png",
+  "note": "read back by the officer after a new sign-in",
+  "result": "PASS"
+ },
+ "T04-03-A": {
+  "evidence": "evidence/T04-03-A-*.png",
+  "note": "APP-2026-000004",
+  "result": "PASS"
+ },
+ "T04-03-B": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "",
+  "result": "PASS"
+ },
+ "T04-03-C": {
+  "evidence": "evidence/peek-a-*.png, T04-03-A-review-corrected.png",
+  "note": "",
+  "result": "PASS"
+ },
+ "T04-04-A": {
+  "evidence": "evidence/T04-04-A-*.png",
+  "note": "final approval refused while the Fit & Proper check was open, then completed; screening, committee, decision and determination by separate people; LIC-2026-000004 issued",
+  "result": "PASS"
+ },
+ "T04-04-B": {
+  "evidence": "evidence/T04-04-B-refused-before-finance.png, negatives-01-04-08.txt",
+  "note": "decision refused before Finance verification",
+  "result": "PASS"
+ },
+ "T04-04-C": {
+  "evidence": "cases/T04-04-C.txt, evidence/T04-04-C-*.png",
+  "note": "approved application, both approvals, the Fit & Proper result and licence LIC-2026-000004 read back after new sign-ins as decision authority, officer, licensing supervisor and applicant, and after reload; earlier refusals and the final approval are in the activity log",
+  "result": "PASS"
+ },
+ "T04-05-A": {
+  "evidence": "evidence/T04-05-A-*.png, T04-05-registry*.png",
+  "note": "sent back, approved, licence and condition seen in register, licence page and portal",
+  "result": "PASS"
+ },
+ "T04-05-B": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "",
+  "result": "PASS"
+ },
+ "T04-05-C": {
+  "evidence": "evidence/peek-h-marquis*.png, T04-05-A-condition-portal.png",
+  "note": "read back in portal and register after a new sign-in",
+  "result": "PASS"
+ },
+ "T05-01-B": {
+  "evidence": "cases/T05-01.txt, evidence/T05-01-B-*.png",
+  "note": "31 invalid or unauthorised attempts refused, nothing changed; valid case then started",
+  "result": "PASS"
+ },
+ "T05-04-B": {
+  "evidence": "cases/T05-04-B.txt, evidence/T05-04-*.png",
+  "note": "61 invalid or unauthorised votes and decisions refused, nothing changed; a decision before the quorum was possible and is fixed (0363-0364); valid votes, decision and determination then taken on screen by separate people",
+  "result": "PASS"
+ },
+ "T06-01-B": {
+  "evidence": "cases/T06-01-B.txt, evidence/T06-01-B-start.png",
+  "note": "28 unauthorised or out-of-state renewal attempts refused, nothing changed; valid renewal started on screen and approved. An officer of another sector could renew a licence - fixed (0366)",
+  "result": "PASS"
+ },
+ "T07-07-A": {
+  "evidence": "evidence/T07-07-A-*.png",
+  "note": "own licence and request page open; another institution's licence, page and return and 9 staff pages refused on screen; the server returns only the institution's own records",
+  "result": "PASS"
+ },
+ "T08-01-B": {
+  "evidence": "negatives-01-04-08.txt, evidence/T08-01-B-*.png",
+  "note": "fee-setting change repeated with the correct field: refused for Finance, applicant, officer and signed out",
+  "result": "PASS"
+ },
+ "T09-03-B": {
+  "evidence": "cases/T09-03-B.txt, evidence/T09-03-B-*.png",
+  "note": "blank forms, missing declaration, second submission, other institutions, applicant, returns officer of another regulator, read-only, licensing, Finance and signed out refused on FIL-2026-000002-7553; valid submission then made on screen; gap closed (0355, 0358)",
+  "result": "PASS"
+ },
+ "T09-04-B": {
+  "evidence": "cases/T09-04-B.txt, evidence/T09-04-B-*.png",
+  "note": "correction asked for, answered, unbalanced figures blocked, resubmitted as v2, approved at both levels on screen; 24 unauthorised or out-of-order attempts refused; accepted answers cannot change",
+  "result": "PASS"
+ },
+ "T10-02-B": {
+  "evidence": "cases/T10-02-B.txt, evidence/T10-02-B-*.png",
+  "note": "37 invalid or unauthorised attempts refused; valid assessment saved and submitted on screen. Fixed: period could end before it started (0367); an officer limited to one sector could assess another sector's institution (0368). Low, not fixed: the server accepts a free-text overall rating while drafting",
+  "result": "PASS"
+ },
+ "T12-01-A": {
+  "evidence": "cases/T12-p12-new.txt, T12-01-*.png",
+  "note": "SP-2026-00010 built from the published ratings, officers assigned, approved by a second supervisor and started",
+  "result": "PASS"
+ },
+ "T12-01-B": {
+  "evidence": "cases/T12-p12-new.txt, T12-01-*.png, T12-plan_neg.txt",
+  "note": "empty and incomplete plan refused; own approval, read-only, other regulator (3), other sector and signed out refused; plan unchanged",
+  "result": "PASS"
+ },
+ "T12-01-C": {
+  "evidence": "cases/T12-p12-new.txt, T12-01-*.png",
+  "note": "read back by the next supervisor and in the schedule views; SP-2026-00001 is defect evidence, not counted",
+  "result": "PASS"
+ },
+ "T12-04-A": {
+  "evidence": "cases/T12-p12-chg.txt, T12-04-changes.png",
+  "note": "reassigned, deferred, scope changed, each decided by a different officer",
+  "result": "PASS"
+ },
+ "T12-04-B": {
+  "evidence": "cases/T12-p12-chg.txt, T12-04-changes.png",
+  "note": "short reason, no officer, date outside the plan, own change, reject without reason, other regulator, signed out refused",
+  "result": "PASS"
+ },
+ "T12-04-C": {
+  "evidence": "cases/T12-p12-chg.txt, T12-04-changes.png",
+  "note": "revisions and workload read back after a new sign-in",
+  "result": "PASS"
+ },
+ "T13-02-A": {
+  "evidence": "evidence/T13-02-A-*.png",
+  "note": "EXM-2026-00002 from SP-2026-00010: team, scope approved by another officer, requests with due dates, institution reply, fieldwork, workpaper reviewed by another officer; conflicted reviewer refused; items in My Work",
+  "result": "PASS"
+ },
+ "T13-02-B": {
+  "evidence": "cases/T13-02-refusals.txt, evidence/T13-02-B-other.png",
+  "note": "10 people and signed out refused; duplicate, second lead, unknown role, institution user, other regulator's officer and skipped stage refused; nothing changed",
+  "result": "PASS"
+ },
+ "T13-02-C": {
+  "evidence": "evidence/T13-02-C-*.png",
+  "note": "read back by two supervisors after a new sign-in; institution document opened",
+  "result": "PASS"
+ },
+ "T14-04-B": {
+  "evidence": "evidence/T14-04-B-closure-not-offered.png, cases/T14-04-B.txt",
+  "note": "closure not offered with reasons shown; own and other attempts refused; valid path: owner assigned, sent for review, issued by a second officer",
+  "result": "PASS"
+ },
+ "T15-04-B": {
+  "evidence": "cases/T15-04-B_C-01_C-03.txt, evidence/T15-04-B-assigned.png",
+  "note": "investigation opened and assigned on screen; 28 unauthorised attempts and 5 invalid ones refused, nothing changed; existing gap closed (0354)",
+  "result": "PASS"
+ },
+ "T15-06-B": {
+  "evidence": "cases/T15-06-B.txt, evidence/T15-06-B-*.png",
+  "note": "18 decision attempts, 5 representation attempts and direct writes refused; the referring officer refused; valid decision then taken by an independent decision maker",
+  "result": "PASS"
+ },
+ "T16-05-C": {
+  "evidence": "cases/T16-05-C-final.txt, cases/T16-05-C-notices.txt, evidence/T16-05-C-final-*.png",
+  "note": "fresh letter COR-2026-000003: warning, breach, owner, queue and history agree after new sign-ins; only the institution's regulator told, once; other regulators refused (0371-0374). Deadline moved by hand. Low: supervisors told of a breach hold no right to open the letters page",
+  "result": "PASS"
+ },
+ "T17-03-A": {
+  "evidence": "cases/T17-03-A.txt, evidence/T17-03-A-*.png",
+  "note": "document officer finds, opens and downloads the documents of its regulator; another regulator's document officer finds none and is refused page, file and download; officers without the register right, institutions and applicants refused the page. Fixed: the register showed unlinked entries to every regulator (0375)",
+  "result": "PASS"
+ },
+ "T18-01-C": {
+  "evidence": "cases/T18-01-C.txt, evidence/T18-01-C-*.png",
+  "note": "figures equal the records each of four people can read, same after reload and new sign-ins; executive figures agree. Fixed: the overdue and on-time tiles opened a list that did not narrow. Low: the reports overview counts pending without in-progress",
+  "result": "PASS"
+ },
+ "T18-02-B": {
+  "evidence": "cases/T18-02-B.txt, evidence/T18-02-B-*.png",
+  "note": "invalid sources and dates, six people without the right and four without the save right refused, nothing saved; every person gets only the rows they may read; valid report then generated on screen",
+  "result": "PASS"
+ },
+ "T19-01-A": {
+  "evidence": "cases/T19-01.txt, evidence/T19-01-*.png",
+  "note": "finding claimed, delegated and an officer's plan item passed on and returned by the supervisor; examination, plan, request, finding and application items in one list with owner and due date; links to plans and requests repaired",
+  "result": "PASS"
+ },
+ "T19-01-B": {
+  "evidence": "cases/T19-01.txt, evidence/T19-01-*.png",
+  "note": "21 invalid or unauthorised attempts refused on the server; no assignment changed",
+  "result": "PASS"
+ },
+ "T19-01-C": {
+  "evidence": "cases/T19-01.txt, evidence/T19-01-*.png",
+  "note": "next supervisor sees and opens the item after a new sign-in and reload; each change in the audit log",
+  "result": "PASS"
+ },
+ "T19-02-A": {
+  "evidence": "evidence/T19-02-sendback.png, negatives-01-04-08.txt",
+  "note": "officer cannot take the final decision",
+  "result": "PASS"
+ },
+ "T19-02-B": {
+  "evidence": "negatives-01-04-08.txt",
+  "note": "",
+  "result": "PASS"
+ },
+ "T19-02-C": {
+  "evidence": "evidence/peek-a-*.png",
+  "note": "each step's approver read back",
+  "result": "PASS"
+ },
+ "T19-04-A": {
+  "evidence": "cases/T19-04.txt, evidence/T19-04-*.png",
+  "note": "profile change recorded with actor, time, earlier and new value; refused page in Security Events; log exported with a reason and downloaded",
+  "result": "PASS"
+ },
+ "T19-04-B": {
+  "evidence": "cases/T19-04-refusals.txt, cases/T19-04.txt",
+  "note": "entries and security events cannot be changed, removed or invented by six people; pages and exports refused. Fixed: staff of any regulator could read activity about Fit & Proper, returns, notices and people (0377-0378); the export service accepted a missing reason",
+  "result": "PASS"
+ },
+ "T19-04-C": {
+  "evidence": "cases/T19-04.txt, evidence/T19-04-*.png",
+  "note": "change, refusal and export read back by the security administrator and the super administrator after new sign-ins and agree with the stored records",
+  "result": "PASS"
+ },
+ "W-01": {
+  "evidence": "cases/T19-01.txt, evidence/T19-01-*.png",
+  "note": "reassignment only to someone whose regulators and institutions cover the work",
+  "result": "PASS"
+ }
+}

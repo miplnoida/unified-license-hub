@@ -1,0 +1,5 @@
+exec(open('/tmp/ss/e04b.py').read().split('RF=sql')[0].replace('print("deadline','0 and print("deadline'))
+ids=json.loads(sql("select jsonb_agg(u.user_id) from sec_user_roles u join sec_roles r on r.id=u.role_id where r.name='Licensing Supervisor' and u.status='active'"))
+t0=sql("select now()"); print(D("application",AP,"workflow.step_escalation",{"step_name":"Licensing Officer Review","entity_name":"APP-2026-000006","hours_overdue":5,"after_hours":4,"escalation_role_name":"Licensing Supervisor","escalation_user_ids":ids,"cta_url":f"/applications/{AP}"})); time.sleep(1)
+print("told:",sql(f"select string_agg(p.email||' - '||n.title,', ') from notifications n join profiles p on p.id=n.user_id where n.created_at>='{t0}'"))
+print("tier notice for the application goes to:",sql(f"select string_agg(p.email,', ') from profiles p where p.id=any(escalation_notice_recipients('application','{AP}',(select array_agg(user_id) from user_roles where role='supervisor')))"))

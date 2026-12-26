@@ -74,6 +74,8 @@ export async function handler(req: Request): Promise<Response> {
       .maybeSingle();
     if (appErr) return errorResponse(req, 500, appErr.message, "DB_ERROR");
     if (!app) return errorResponse(req, 404, "Application not found", "NOT_FOUND");
+    const { data: canRead, error: readErr } = await admin.rpc("can_read_application", { _user: caller.id, _application_id: application_id });
+    if (readErr || canRead !== true) return errorResponse(req, 404, "Application not found", "NOT_FOUND");
 
     // Caller must be internal staff (regulator-level or higher). This is the
     // remark capability; full workflow actors flow through perform-workflow-action.

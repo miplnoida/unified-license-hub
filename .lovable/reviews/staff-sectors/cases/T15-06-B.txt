@@ -1,0 +1,26 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+decision by the officer who referred it    m-supervisor2    400 Action MAKE_DECISION is not available at stage SANCTION
+decision                                   m-enforcement    403 You are not authorised for this enforcement case
+decision                                   m-outofscope     403 You are not authorised for this enforcement case
+decision                                   other            403 You are not authorised for this enforcement case
+decision                                   m-readonly       403 You are not authorised for this enforcement case
+decision                                   ro               403 You are not authorised for this enforcement case
+decision                                   A                403 You are not authorised for this enforcement case
+decision                                   fin              403 You are not authorised for this enforcement case
+decision                                   m-examiner       403 You are not authorised for this enforcement case
+decision                                   m-appeals        403 You are not authorised for this enforcement case
+decision                                   m-institution-a  403 You are not authorised for this enforcement case
+decision                                   m-institution-b  403 You are not authorised for this enforcement case
+decision                                   h.marquis@qa.olras.invalid 403 You are not authorised for this enforcement case
+decision                                   None             401 permission denied for function enforcement_case_action
+no reason                                  m-decision       400 Action MAKE_DECISION is not available at stage SANCTION
+no outcome                                 m-decision       400 Action MAKE_DECISION is not available at stage SANCTION
+sanction before a decision                 m-decision       500 REGULATOR_MONETARY_CONFIG_MISSING:7ddec9a7-2a4d-40ef-a87d-5c1ba7ec3ece
+unknown action                             m-decision       400 Action X is not available at stage SANCTION
+representation by another institution      m-institution-b  403 Enforcement case not found
+representation after the deadline          m-institution-a  400 Representations are not open on this case
+representation by staff                    m-readonly       403 Enforcement case not found
+representation signed out                  None             401 permission denied for function enforcement_institution_submit
+empty representation                       m-institution-a  400 Please provide at least 20 characters
+direct write [('m-outofscope', (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.enforcement_actions TO authenticated;', 'message': 'permission denied for table enforcement_actions'})), ('other', (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.enforcement_actions TO authenticated;', 'message': 'permission denied for table enforcement_actions'})), ('m-readonly', (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.enforcement_actions TO authenticated;', 'message': 'permission denied for table enforcement_actions'})), ('m-institution-a', (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.enforcement_actions TO authenticated;', 'message': 'permission denied for table enforcement_actions'})), ('m-enforcement', (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.enforcement_actions TO authenticated;', 'message': 'permission denied for table enforcement_actions'}))]
+NOTHING CHANGED True

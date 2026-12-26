@@ -1,0 +1,28 @@
+application 263ddc17-258c-4055-902c-8f462eb3ad0c officer: 
+deadline moved back 5 h for this check: Licensing Officer Review|2026-12-24 07:02:38.305044+00
+UPDATE 1
+job started by sup -> 401 {'error': 'Unauthorized worker invocation'}
+job started by A -> 401 {'error': 'Unauthorized worker invocation'}
+job started by h.marquis@qa.olras.invalid -> 401 {'error': 'Unauthorized worker invocation'}
+job started by None -> 401 {'error': 'Unauthorized worker invocation'}
+RUN 1 (200, '{"ok":true,"scanned":1,"warned":0,"breached":1,"step_escalated":1,"escalated":1,"duration_ms":2224,"results":[{"workflow_instance_id":"d762fffd-0a78-4aa1-91c8-473b11045158","stage_instance_id":"9a080bce-738b-4087-a1f4-a22f273f7556","entity_type":"application","entity_id":"263ddc17-258c-4055-902c-8f462eb3ad0c","tier":1}]}')
+told:
+ m05-committee@qa.olras.invalid [supervisor] SLA Escalation — Tier 1 (application)
+m05-committee-two@qa.olras.invalid [supervisor] SLA Escalation — Tier 1 (application)
+m1415-appeals@qa.olras.invalid [supervisor] SLA Escalation — Tier 1 (application)
+m1415-supervisor2@qa.olras.invalid [supervisor] SLA Escalation — Tier 1 (application)
+m1415-supervisor@qa.olras.invalid [supervisor] SLA Escalation — Tier 1 (application)
+supervisor-104@qa.olras.invalid [licensing_officer] Escalated: Licensing Officer Review overdue — APP-2026-000007
+RUN 2 (200, '{"ok":true,"scanned":1,"warned":0,"breached":0,"step_escalated":0,"escalated":0,"duration_ms":100,"results":[]}')
+told:
+ nobody
+RUN 3 (200, '{"ok":true,"scanned":1,"warned":0,"breached":0,"step_escalated":0,"escalated":0,"duration_ms":98,"results":[]}')
+told:
+ nobody
+events: started|||
+breached|||
+escalated|step|Licensing Supervisor|2
+escalated|||
+tiers sent: 1|assigned_officer, team_lead
+holders of the Licensing Supervisor role: supervisor-104@qa.olras.invalid QA-B1 Regulator
+m04-supervisor-other@qa.olras.invalid Saint Lucia Financial Services Regulatory Authority

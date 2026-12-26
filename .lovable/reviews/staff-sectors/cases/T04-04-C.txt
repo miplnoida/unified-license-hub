@@ -1,0 +1,101 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+== app Home | Applications | APP-2026-000006 | Back to Applications | Application APP-2026-000006 |  | Banking - Commercial Banking - Commercial Bank Licence |  | Pre-Licensee Application | Approved | History | APP-2026-000006 | Banking - Commercial Banking - Commercial Bank Licence | Piton Commercial Bank Ltd  | medium priority | unknown · 2026-12-24, 07:39 pm | STAGE | Closed | STATUS | Approved | OWNER | Avery Laurent | TEAM | — | WAITING ON | — | LAST ACTIVITY | 2026-12-24, 12:10 pm | Next required action: No action required | Decision gates clear | No unresolved Fit & Proper or Coordination blockers detected. | Fit & Proper | Fit & Proper requirements satisfied |  | Licence application — 1 required person(s). |  | A linked person outside your Fit & Proper access. | A linked person outside your Fit & Proper access. | Application Progress | Approved | Step 4 of 4 | Draft | Submitted | In Pro
+['Details', 'Submitted Forms', 'Documents', 'Fees', 'Current Step', 'Activity', 'RFI', 'Communications', 'Decision', 'Consolidated Case', 'Conditions']
+same after reload: True
+== A Home | Applications | APP-2026-000006 | Back to Applications | Application APP-2026-000006 |  | Banking - Commercial Banking - Commercial Bank Licence |  | Pre-Licensee Application | Approved | History | APP-2026-000006 | Banking - Commercial Banking - Commercial Bank Licence | Piton Commercial Bank Ltd  | medium priority | unknown · 2026-12-24, 07:39 pm | STAGE | Closed | STATUS | Approved | OWNER | Avery Laurent | TEAM | — | WAITING ON | — | LAST ACTIVITY | 2026-12-24, 12:10 pm | Next required action: No action required | Decision gates clear | No unresolved Fit & Proper or Coordination blockers detected. | Fit & Proper | Fit & Proper requirements satisfied |  | Licence application — 1 required person(s). |  | A linked person outside your Fit & Proper access. | A linked person outside your Fit & Proper access. | Application Progress | Approved | Step 4 of 4 | Draft | Submitted | In Pro
+['Details', 'Submitted Forms', 'Documents', 'Fees', 'Current Step', 'Activity', 'RFI', 'Communications', 'Decision', 'Consolidated Case', 'Conditions']
+same after reload: True
+== licence by next role Home | Licences | LIC-2026-000004 | Back to Licensee Entities | License LIC-2026-000004 |  | Banking - Commercial Banking - Commercial Bank Licence |  | Download Certificate | Active | LIC-2026-000004 | Banking - Commercial Banking - Commercial Bank Licence | Piton Commercial Bank Ltd  | low priority | On track · 2027-12-24, 12:10 pm | STAGE | Renewal in progress | STATUS | active | OWNER | Unassigned | TEAM | — | WAITING ON | Regulator | LAST ACTIVITY | 2026-12-24, 12:49 pm | Next required action: Decide renewal | Primary User required | This institution has no Primary User. It cannot use post-licence services, returns or information requests until one is created. | Open Web Users | Current step | RENEWAL |  | Recommended next action |  | Decide renewal |  | Priority |  | Low — No Open Lifecycle Matter |  | Renewal window |  | 90 days · term 365 days |  | Renewal Matter Open |  | Opened
+applicant 
+FAILED at http://localhost:8080/login
+- region "Notifications (F8)":
+  - list
+- region "Notifications alt+T"
+- navigation:
+  - link "OLRAS":
+    - img "OLRAS"
+  - link "Home":
+  - link "Applicants":
+  - link "For Licensees":
+  - link "Public Register":
+  - link "Guidance":
+  - link "File a Complaint":
+  - link "Track a Complaint":
+  - link "Help / Contact":
+  - link "Help":
+    - text: Help
+  - button "Sign In":
+    - text: Sign In
+  - button "Apply / Register"
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+      - listitem:
+        - link "Sign in" [disabled]
+- heading "Welcome back" [level=3]
+- paragraph: Sign in to your account to continue
+- text: Email
+- textbox "Email":
+  - /placeholder: your.email@example.com
+- text: Password
+- textbox "Password":
+  - /placeholder: Enter your password
+  - text: DraftDemo!2026
+- button "Show password":
+- button "Sign In":
+  - text: Sign In
+- button "Forgot password?"
+- button "Create account"
+- paragraph:
+  - link "Privacy Policy":
+  - text: ·
+  - link "Terms & Conditions":
+TOASTS []
+ERR TimeoutError Page.wait_for_function: Timeout 30000ms exceeded.
+['go:80 try: await main(b)', 'main:9 own=sql(f"select p.email from applications a join profiles p on p.id=a.applicant_id where a.id=\'{A}\'"); print("applicant",own); _,s=await login(b,own,True); n=s.locator("main"); await s.goto(BASE+f"/applications/{A}"); await settle(s); x=(await n.inner_text()).replace("\\n"," | "); print("== applicant",x[:700]); print("internal names shown to applicant:",[k for k in ("Caleb","Avery","committee","screening") if k in x]); await shot(s,"T04-04-C-applicant")', 'login:37 await page.wait_for_function("() => !location.pathname.startsWith(\'/login\') || !!document.querySelector(\'#login-otp\') || document.querySelector(\'[role=alert]\')", timeout=30000)']
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+== licence by next role Home | Licences | LIC-2026-000004 | Back to Licensee Entities | License LIC-2026-000004 |  | Banking - Commercial Banking - Commercial Bank Licence |  | Download Certificate | Active | LIC-2026-000004 | Banking - Commercial Banking - Commercial Bank Licence | Piton Commercial Bank Ltd  | low priority | On track · 2027-12-24, 12:10 pm | STAGE | Renewal in progress | STATUS | active | OWNER | Unassigned | TEAM | — | WAITING ON | Regulator | LAST ACTIVITY | 2026-12-24, 12:49 pm | Next required action: Decide renewal | Primary User required | This institution has no Primary User. It cannot use post-licence services, returns or information requests until one is created. | Open Web Users | Current step | RENEWAL |  | Recommended next action |  | Decide renewal |  | Priority |  | Low — No Open Lifecycle Matter |  | Renewal window |  | 90 days · term 365 days |  | Renewal Matter Open |  | Opened
+applicant h.marquis@qa.olras.invalid
+== applicant Home | Applications | APP-2026-000006 | Back to Applications | Application APP-2026-000006 |  | Banking - Commercial Banking - Commercial Bank Licence |  | Pre-Licensee Application | Approved | APP-2026-000006 | Banking - Commercial Banking - Commercial Bank Licence | Piton Commercial Bank Ltd  | STAGE | Closed | STATUS | Approved | OWNER | Unassigned | TEAM | — | WAITING ON | — | LAST ACTIVITY | 2026-12-24, 12:10 pm | Next required action: No action required | Fit & Proper | Fit & Proper assessment complete |  | Fit & Proper assessment complete — 1 person(s) under assessment. The regulator will contact you if anything further is needed. |  | Application Progress | Approved | Step 4 of 4 | D
+internal names shown to applicant: []
+FAILED at http://localhost:8080/applications/b7a8af77-9590-4f17-bced-9d9188d117d4
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+      - listitem:
+        - link "Applications":
+      - listitem:
+        - link "APP-2026-000006" [disabled]
+  - link "Back to Applications":
+    - text: Back to Applications
+  - heading "Application APP-2026-000006" [level=1]
+  - paragraph: Banking - Commercial Banking - Commercial Bank Licence
+  - text: Pre-Licensee Application Approved APP-2026-000006 Banking - Commercial Banking - Commercial Bank Licence
+  - heading "Piton Commercial Bank Ltd" [level=1]:
+    - link "Piton Commercial Bank Ltd":
+      - text: Piton Commercial Bank Ltd
+  - text: Stage Closed Status Approved Owner
+  - text: "Unassigned Team — Waiting on — Last activity 2026-12-24, 12:10 pm Next required action: No action required"
+  - heading "Fit & Proper" [level=3]:
+    - text: Fit & Proper
+  - text: Fit & Proper assessment complete
+  - paragraph: Fit & Proper assessment complete — 1 person(s) under assessment. The regulator will contact you if anything further is needed.
+  - heading "Application Progress" [level=3]
+  - text
+TOASTS []
+ERR RuntimeError ERROR:  column d.determination does not exist
+LINE 1: ...d where s.application_id=a.id),(select string_agg(d.determin...
+                                                             ^
+
+['go:80 try: await main(b)', 'main:10 print("records",sql(f"select a.status,a.approved_at::date,(select string_agg(s.action||\' \'||p.email||\' \'||to_char(s.created_at,\'HH24:MI\'),\'; \' order by s.created_at) from approval_actions s join profiles p on p.id=s.actor_id where s.application_id=a.id),(select string_agg(d.determination||\'\',\',\') from application_fp_links f join fp_determinations d on d.assessment_id=f.assessment_id where f.application_id=a.id) from applications a where id=\'{A}\'")); print("readiness",sql(f"select application_licensing_readiness(\'{A}\')")[:900]); print("audit",sql(f"select string_agg(distinct action,\',\') from audit_logs where entity_id=\'{A}\'"))', 'sql:66 if r.returncode: raise RuntimeError(r.stderr)']
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+== licence by next role Home | Licences | LIC-2026-000004 | Back to Licensee Entities | License LIC-2026-000004 |  | Banking - Commercial Banking - Commercial Bank Licence |  | Download Certificate | Active | LIC-2026-000004 | Banking - Commercial Banking - Commercial Bank Licence | Piton Commercial Bank Ltd  | low priority | On track · 2027-12-24, 12:10 pm | STAGE | Renewal in progress | STATUS | active | OWNER | Unassigned | TEAM | — | WAITING ON | Regulator | LAST ACTIVITY | 2026-12-24, 12:49 pm | Next required action: Decide renewal | Primary User required | This institution has no Primary User. It cannot use post-licence services, returns or information requests until one is created. | Open Web Users | Current step | RENEWAL |  | Recommended next action |  | Decide renewal |  | Priority |  | Low — No Open Lifecycle Matter |  | Renewal window |  | 90 days · term 365 days |  | Renewal Matter Open |  | Opened
+applicant h.marquis@qa.olras.invalid
+== applicant Home | Applications | APP-2026-000006 | Back to Applications | Application APP-2026-000006 |  | Banking - Commercial Banking - Commercial Bank Licence |  | Pre-Licensee Application | Approved | APP-2026-000006 | Banking - Commercial Banking - Commercial Bank Licence | Piton Commercial Bank Ltd  | STAGE | Closed | STATUS | Approved | OWNER | Unassigned | TEAM | — | WAITING ON | — | LAST ACTIVITY | 2026-12-24, 12:10 pm | Next required action: No action required | Fit & Proper | Fit & Proper assessment complete |  | Fit & Proper assessment complete — 1 person(s) under assessment. The regulator will contact you if anything further is needed. |  | Application Progress | Approved | Step 4 of 4 | D
+internal names shown to applicant: []
+records approved|2026-12-24|approve officer-101@qa.olras.invalid 11:45; approve_final approver-105@qa.olras.invalid 12:10|deferred,fit
+readiness {"gates": [{"gate": "registration_handoff", "state": "PASS"}, {"gate": "workflow", "state": "BUSINESS_CONFIGURATION_REQUIRED", "detail": {"phase": "initial_licensing", "state": "BUSINESS_CONFIGURATION_REQUIRED", "reason": "No active approval workflow with steps matches this application", "workflow_id": null}}, {"gate": "forms_documents", "state": "PASS", "required_count": 1, "outstanding_count": 0}, {"gate": "fees", "state": "PASS", "verified_amount": 1500.00}, {"gate": "fit_and_proper", "basis": "explicit_application_fp_links", "state": "PASS", "entity_id": "956e4552-f33b-4f86-9e75-e150f9ea8c22", "outstanding": [], "required_count": 1}, {"gate": "conditions", "state": "NOT_APPLICABLE", "reason": "Conditions are an output of the decision unless configured as a prerequisite", "condition_count": 0}, {"gate": "coordination", "state": "PASS", "blockers": []}], "state": "BUSINESS_CONFIGURATIO
+audit application.approved,application.assigned,application.classification.updated,application.created,application.documents_step_completed,application.draft_updated,application_final_approval_blocked,application_final_approved,application.form_saved,application.form_submitted,application.payment_step_started,application.status_changed,application.submitted,application.sufficiency.evaluated,application_triage_updated,workflow.action_taken,workflow.assigned,workflow.reassigned,workflow.sla.breached,workflow.step_completed

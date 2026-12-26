@@ -1,0 +1,97 @@
+vote without being a member                          A                          403 changed=False permission denied: fit_and_proper_committee.cast_weighted_vote
+vote without being a member                          sup                        403 changed=False permission denied: fit_and_proper_committee.cast_weighted_vote
+vote without being a member                          fp                         403 changed=False you are not an active member of this committee
+vote without being a member                          app                        403 changed=False permission denied: fit_and_proper_committee.cast_weighted_vote
+vote without being a member                          m-readonly                 403 changed=False permission denied: fit_and_proper_committee.cast_weighted_vote
+vote without being a member                          fin                        403 changed=False permission denied: fit_and_proper_committee.cast_weighted_vote
+vote without being a member                          m-conduct                  403 changed=False permission denied: fit_and_proper_committee.cast_weighted_vote
+vote without being a member                          m-institution-a            403 changed=False permission denied: fit_and_proper_committee.cast_weighted_vote
+vote without being a member                          h.marquis@qa.olras.invalid 403 changed=False permission denied: fit_and_proper_committee.cast_weighted_vote
+vote without being a member                          fp-other                   403 changed=False you are not an active member of this committee
+vote without being a member                          fp-sup-other               403 changed=False you are not an active member of this committee
+vote without being a member                          None                       401 changed=False permission denied for function fp_committee_cast_vote
+vote: reject without a reason                        comm                       400 changed=False a justification of at least 10 characters is required for reject/conditional votes
+vote: conditional without a condition                comm                       400 changed=False an "approve with conditions" vote must state at least one proposed condition
+vote: unknown choice                                 comm                       400 changed=False invalid vote maybe
+vote on an unknown case                              comm                       400 changed=False assessment not found
+record the decision before anybody voted             A                          403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             sup                        403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             fp                         400 changed=False The committee has 0 of the 2 votes it needs. A decision can be recorded once enough members have voted.
+record the decision before anybody voted             app                        403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             m-readonly                 403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             fin                        403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             m-conduct                  403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             m-institution-a            403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             h.marquis@qa.olras.invalid 403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             fp-other                   400 changed=False The committee has 0 of the 2 votes it needs. A decision can be recorded once enough members have voted.
+record the decision before anybody voted             fp-sup-other               400 changed=False The committee has 0 of the 2 votes it needs. A decision can be recorded once enough members have voted.
+record the decision before anybody voted             None                       401 changed=False permission denied for function fp_record_committee_decision
+record the decision before anybody voted             comm                       403 changed=False Not authorized to record a committee decision
+record the decision before anybody voted             fp-sup                     400 changed=False The committee has 0 of the 2 votes it needs. A decision can be recorded once enough members have voted.
+record the decision before anybody voted             admin                      400 changed=False The committee has 0 of the 2 votes it needs. A decision can be recorded once enough members have voted.
+record a determination                               A                          403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               sup                        403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               fp                         403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               app                        403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               m-readonly                 403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               fin                        403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               m-conduct                  403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               m-institution-a            403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               h.marquis@qa.olras.invalid 403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               fp-other                   403 changed=False permission denied: fit_and_proper_determinations.approve
+record a determination                               fp-sup-other               403 changed=False this record belongs to a regulator outside your authorised scope
+record a determination                               None                       401 changed=False permission denied for function fp_determination_record
+record a determination                               comm                       403 changed=False permission denied: fit_and_proper_determinations.approve
+determination without a reason                       fp-sup                     400 changed=False determination rationale must be at least 10 characters
+determination: unknown outcome                       fp-sup                     400 changed=False invalid determination outcome maybe
+override without a reason                            fp-sup                     400 changed=False committee override reason must be at least 20 characters
+add a committee member                               A                          403 changed=False permission denied: fit_and_proper_committee.edit
+add a committee member                               comm                       403 changed=False permission denied: fit_and_proper_committee.edit
+add a committee member                               fp-other                   403 changed=False permission denied: fit_and_proper_committee.edit
+add a committee member                               fp-sup-other               403 changed=False this record belongs to a regulator outside your authorised scope
+add a committee member                               m-readonly                 403 changed=False permission denied: fit_and_proper_committee.edit
+add a committee member                               fp                         403 changed=False permission denied: fit_and_proper_committee.edit
+change own vote weight                               comm                       403 changed=False permission denied: fit_and_proper_committee.edit
+change own vote weight                               fp                         403 changed=False permission denied: fit_and_proper_committee.edit
+change own vote weight                               fp-sup-other               403 changed=False this record belongs to a regulator outside your authorised scope
+remove the other member's vote                       comm                       403 changed=False permission denied: fit_and_proper_committee.edit
+move the case on without the committee               fp                         400 changed=False Cannot mark determined: no finalized determination exists
+close the undecided case                             fp                         400 changed=False Invalid F&P assessment transition: awaiting_committee -> closed
+stage: awaiting_committee
+cases offered: ['Helena Marquis (LC7204118) — Initial · 12/24/2026 · awaiting_committee', 'Helena Marquis (LC7204118) — Initial · 12/24/2026 · closed']
+vote button without a choice: False
+reject without a reason: ['A justification of at least 10 characters is required for a reject or conditional vote.']
+comm voted: ['Vote recorded.', 'A justification of at least 10 characters is required for a reject or conditional vote.']
+decision with 1 of 2 votes: [('fp-sup', 'The committee has 1 of the 2 votes it needs. A decision can be recorded once enough member'), ('admin', 'The committee has 1 of the 2 votes it needs. A decision can be recorded once enough member')]
+second vote by the same member: you have already voted on this assessment
+cases offered: ['Helena Marquis (LC7204118) — Initial · 12/24/2026 · awaiting_committee', 'Helena Marquis (LC7204118) — Initial · 12/24/2026 · closed']
+vote button without a choice: False
+comm2 voted: ['Vote recorded.']
+second vote by the same member: you have already voted on this assessment
+decision by fp-other 403 {'code': '42501', 'details': None, 'hint': None, 'message': 'this record belongs to a regulator outside your authorised scope'}
+decision by fp-sup-other 403 {'code': '42501', 'details': None, 'hint': None, 'message': 'this record belongs to a regulator outside your authorised scope'}
+decision by comm 403 {'code': '42501', 'details': None, 'hint': None, 'message': 'Not authorized to record a committee decision'}
+decision by A 403 {'code': '42501', 'details': None, 'hint': None, 'message': 'Not authorized to record a committee decision'}
+determination by fp-sup-other 403 {'code': '42501', 'details': None, 'hint': None, 'message': 'this record belongs to a regulator outside your authorised scope'}
+determination by fp 403 {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied: fit_and_proper_determinations.approve'}
+determination by comm 403 {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied: fit_and_proper_determinations.approve'}
+cases offered: ['Helena Marquis (LC7204118) — Initial · 12/24/2026 · awaiting_committee', 'Helena Marquis (LC7204118) — Initial · 12/24/2026 · closed']
+decision: ['Committee decision recorded and frozen.']
+approved|t|2
+  - heading "Helena Marquis" [level=1]:
+  - button "Refer to enforcement":
+    - tab "Current step"
+    - tab "Overview"
+    - tab "Declaration"
+    - tab "Screening"
+    - tab "Findings"
+    - tab "Committee"
+    - tab "Determination" [selected]
+    - tab "Conditions"
+    - tab "Monitoring"
+    - tab "Appeal"
+    - tab "Communications"
+    - tab "Related cases"
+    - tab "History"
+    - heading "Determination" [level=3]
+ assessment. |  | Determinations are recorded through the governed F&P determination screen.Open determinations

@@ -88,6 +88,12 @@ export async function handler(req: Request): Promise<Response> {
     const application_id: string | undefined = body.application_id;
     if (!application_id) return errorResponse(req, 400, "application_id is required", "BAD_REQUEST");
 
+    // This service reads with full rights: a signed-in caller must be within reach of this application.
+    if (caller.id) {
+      const { data: within, error: withinErr } = await admin.rpc("application_within_any_responsibility", { _user: caller.id, _application_id: application_id });
+      if (withinErr || within !== true) return errorResponse(req, 403, "Application is outside your responsibility.", "APPLICATION_OUT_OF_SCOPE");
+    }
+
     // The RPC must already have committed the approval. Verify state from DB —
     // this prevents anyone from invoking provisioning on a non-approved app to
     // bypass workflow.

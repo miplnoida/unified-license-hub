@@ -1,3 +1,4 @@
+-- Only rules that grant access are counted; the added limits (restrictive rules) can only take access away.
 -- pgTAP: Slice 10 - Fit & Proper RBAC
 BEGIN;
 SELECT plan(22);
@@ -28,17 +29,17 @@ SELECT ok( EXISTS (SELECT 1 FROM public.permissions WHERE module='fit_and_proper
   'fit_and_proper.delete registered');
 
 -- Policy counts per table
-SELECT is( (SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='fp_screening_configs'), 2, 'fp_screening_configs r+w');
-SELECT is( (SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='fp_committees'), 2, 'fp_committees r+w');
-SELECT is( (SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='fp_individuals'), 4, 'fp_individuals r/i/u/d');
-SELECT is( (SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='fp_individual_roles'), 4, 'fp_individual_roles r/i/u/d');
-SELECT is( (SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='fp_assessments'), 4, 'fp_assessments r/i/u/d');
-SELECT is( (SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='fp_committee_votes'), 3, 'fp_committee_votes r/i/u');
+SELECT is( (SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='fp_screening_configs'), 2, 'fp_screening_configs r+w');
+SELECT is( (SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='fp_committees'), 2, 'fp_committees r+w');
+SELECT is( (SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='fp_individuals'), 4, 'fp_individuals r/i/u/d');
+SELECT is( (SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='fp_individual_roles'), 4, 'fp_individual_roles r/i/u/d');
+SELECT is( (SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='fp_assessments'), 4, 'fp_assessments r/i/u/d');
+SELECT is( (SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='fp_committee_votes'), 3, 'fp_committee_votes r/i/u');
 
 -- No legacy has_role in new policies
 SELECT is(
   (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename LIKE 'fp_%'
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename LIKE 'fp_%'
       AND (qual ILIKE '%has_role%' OR with_check ILIKE '%has_role%')),
   0, 'no legacy has_role in fp_* policies');
 

@@ -1,3 +1,4 @@
+-- Only rules that grant access are counted; the added limits (restrictive rules) can only take access away.
 BEGIN;
 SELECT plan(14);
 
@@ -15,7 +16,7 @@ SELECT is(
 -- Policies exist
 SELECT is(
   (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='conduct_supervision_annotations'),
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='conduct_supervision_annotations'),
   2, 'read + manage policies present');
 
 -- Grants for the Data API

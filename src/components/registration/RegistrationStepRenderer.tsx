@@ -66,13 +66,15 @@ interface Props extends RegistrationUploadContext {
    * OTP control is suppressed — syntax, uniqueness and blur handling stay on.
    */
   suppressEmailVerification?: boolean;
+  /** Correcting a saved registration: its own answers, so its own email is never called a duplicate. */
+  savedData?: Record<string, unknown> | null;
 }
 
 /**
  * Renders a single registration step using the builder's row → column → field
  * grid layout. Responsive: columns collapse on mobile.
  */
-export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur, readOnly, suppressEmailVerification, userId, entityType, entityId, formId }: Props) {
+export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur, readOnly, suppressEmailVerification, savedData, userId, entityType, entityId, formId }: Props) {
 
   const uploadCtx: RegistrationUploadContext = { userId, entityType, entityId, formId };
 
@@ -180,6 +182,7 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
                     uploadCtx={uploadCtx}
                     sectionTitle={step.title}
                     suppressEmailVerification={suppressEmailVerification}
+                    savedData={savedData}
                   />
                 ) : (
                   <div className="h-10" />
@@ -269,6 +272,7 @@ export function RegistrationStepRenderer({ step, data, errors, onChange, onBlur,
                         uploadCtx={uploadCtx}
                         sectionTitle={step.title}
                         suppressEmailVerification={suppressEmailVerification}
+                    savedData={savedData}
                       />
                     ) : (
                       <div className="h-10" />
@@ -303,6 +307,8 @@ interface FieldProps {
   sectionTitle: string;
   /** Wizard-owned OTP: suppress only the field-level verification control. */
   suppressEmailVerification?: boolean;
+  /** Correcting a saved registration: its own answers, so its own email is never called a duplicate. */
+  savedData?: Record<string, unknown> | null;
 }
 
 function useCountries() {
@@ -385,7 +391,7 @@ function useDynamicOptions(field: RegField, allData: Record<string, unknown>) {
   }, [field.dataSource, field.dependsOn, allData, sectors, allSubSectors, allCategories, countries, allStates]);
 }
 
-function InteractiveField({ field, value, error, onChange, onBlur, readOnly, allData, allFields, uploadCtx, sectionTitle, suppressEmailVerification }: FieldProps) {
+function InteractiveField({ field, value, error, onChange, onBlur, readOnly, allData, allFields, uploadCtx, sectionTitle, suppressEmailVerification, savedData }: FieldProps) {
   const handleChange = (val: unknown) => {
     if (typeof val === 'string' && !personNameInputAllowed(field, val, value)) return;
     onChange(field.fieldName, val);
@@ -483,7 +489,7 @@ function InteractiveField({ field, value, error, onChange, onBlur, readOnly, all
             disabled={readOnly}
             invalid={!!error || !!typingNote}
             formError={error}
-            ownEmail={typeof allData?.__ownEmail === 'string' ? allData.__ownEmail : null}
+            ownEmail={typeof savedData?.[field.fieldName] === 'string' ? savedData[field.fieldName] as string : null}
           />
         );
         break;

@@ -1,0 +1,954 @@
+complaint_read_within_portfolio|
+DECLARE
+  fn uuid := public.regulatory_function_for_module('complaint_management');
+  applicable boolean;
+  regs uuid[];
+BEGIN
+  IF _uid IS NULL THEN RETURN false; END IF;
+  IF public.is_super_admin(_uid) THEN RETURN true; END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM public.staff_portfolios sp
+    WHERE sp.user_id = _uid AND sp.status = 'active'
+      AND sp.effective_from <= now()
+      AND (sp.effective_to IS NULL OR sp.effective_to > now())
+      AND (sp.regulatory_function_id IS NULL OR fn IS NULL OR sp.regulatory_function_id = fn)
+  ) INTO applicable;
+
+  IF applicable THEN
+    RETURN public.staff_portfolio_allows(
+      _uid, _regulator_id, fn,
+      (SELECT l.sector_id FROM public.licensees l WHERE l.id = _licensee_id),
+      (SELECT l.sub_sector_id FROM public.licensees l WHERE l.id = _licensee_id),
+      _licensee_id);
+  END IF;
+
+  -- No applicable portfolio: home regulator, any current portfolio regulator,
+  -- or regulators explicitly scoped on the role. No regulator means no reach.
+  regs := public.sec_user_regulators(_uid)
+          || COALESCE(ARRAY(
+               SELECT x::uuid FROM jsonb_array_elements_text(
+                 public.user_regulator_scope_for(_uid, 'complaint_management', 'view') -> 'regulators') x), '{}'::uuid[]);
+  IF cardinality(regs) = 0 THEN RETURN false; END IF;
+  RETURN _regulator_id IS NULL OR _regulator_id = ANY (regs);
+END;
+
+esa_assert_assignment_authority|
+DECLARE
+  fn record; scope jsonb; t record;
+  ent_sector uuid; ent_sub uuid; ent_regulator uuid;
+BEGIN
+  IF _actor IS NULL THEN RAISE EXCEPTION 'authentication required'; END IF;
+
+  -- CAN MANAGE ASSIGNMENTS (never the operational permission of the function)
+  IF NOT public.has_permission(_actor, 'licensee_management', 'assign_supervision') THEN
+    RAISE EXCEPTION 'not authorised to manage entity supervision assignments';
+  END IF;
+
+  IF _entity_id IS NULL THEN RAISE EXCEPTION 'entity_id is required'; END IF;
+  scope := public.entity_regulatory_scope(_entity_id);
+  IF scope IS NULL THEN RAISE EXCEPTION 'unknown entity'; END IF;
+  ent_sector := NULLIF(scope ->> 'sector_id','')::uuid;
+  ent_sub := NULLIF(scope ->> 'sub_sector_id','')::uuid;
+  ent_regulator := NULLIF(scope ->> 'regulator_id','')::uuid;
+
+  IF _regulator_id IS NULL THEN RAISE EXCEPTION 'regulator_id is required'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.regulators r
+                  WHERE r.id = _regulator_id AND r.status = 'active') THEN
+    RAISE EXCEPTION 'regulator does not exist or is inactive';
+  END IF;
+  IF ent_regulator IS NOT NULL AND ent_regulator <> _regulator_id THEN
+    RAISE EXCEPTION 'regulator does not match the entity''s canonical regulator';
+  END IF;
+
+  IF _function_id IS NULL THEN RAISE EXCEPTION 'regulatory_function_id is required'; END IF;
+  SELECT * INTO fn FROM public.regulatory_functions
+   WHERE id = _function_id AND status = 'active';
+  IF fn IS NULL THEN RAISE EXCEPTION 'regulatory function does not exist or is inactive'; END IF;
+
+  -- actor authority is evaluated against the TARGET supervisory function
+  IF NOT public.is_super_admin(_actor) THEN
+    IF NOT public.regulatory_assignment_scope_allows(_actor,
+             'licensee_management', 'assign_supervision',
+             _function_id, _entity_id, _regulator_id) THEN
+      RAISE EXCEPTION 'entity is outside your regulatory authority for the target supervisory function';
+    END IF;
+  END IF;
+
+  IF NOT public.regulator_mandate_supports(_regulator_id, _function_id, ent_sector, ent_sub) THEN
+    RAISE EXCEPTION 'no active mandate covers this regulator/function/sector combination';
+  END IF;
+
+  IF _team_id IS NOT NULL THEN
+    SELECT * INTO t FROM public.regulatory_teams WHERE id = _team_id;
+    IF t IS NULL OR t.status <> 'active'
+       OR t.effective_from > now()
+       OR (t.effective_to IS NOT NULL AND t.effective_to <= now()) THEN
+      RAISE EXCEPTION 'team is not an active, in-date team';
+    END IF;
+    IF t.regulator_id <> _regulator_id THEN
+      RAISE EXCEPTION 'team belongs to a different regulator';
+    END IF;
+    IF t.regulatory_function_id IS NOT NULL AND t.regulatory_function_id <> _function_id THEN
+      RAISE EXCEPTION 'team belongs to a different regulatory function';
+    END IF;
+    IF public.regulator_mandate_enforcement_active(_regulator_id, _function_id)
+       AND NOT EXISTS (
+         SELECT 1 FROM public.regulatory_team_mandates rtm
+         JOIN public.regulator_mandates m ON m.id = rtm.regulator_mandate_id
+         WHERE rtm.team_id = _team_id
+           AND m.status = 'active'
+           AND m.regulatory_function_id = _function_id
+           AND m.effective_from <= now()
+           AND (m.effective_to IS NULL OR m.effective_to > now())
+           AND (m.sector_id IS NULL OR (ent_sector IS NOT NULL AND m.sector_id = ent_sector))
+           AND (m.sub_sector_id IS NULL OR (ent_sub IS NOT NULL AND m.sub_sector_id = ent_sub))
+       ) THEN
+      RAISE EXCEPTION 'team mandate does not cover this entity';
+    END IF;
+  END IF;
+
+  IF _lead IS NULL THEN RAISE EXCEPTION 'lead_supervisor_user_id is required'; END IF;
+  IF _lead = _alternate THEN RAISE EXCEPTION 'lead and alternate supervisor must differ'; END IF;
+
+  -- CAN PERFORM THE SUPERVISORY FUNCTION (the proposed owner, not the actor)
+  IF NOT public.regulatory_staff_identity_ok(_lead) THEN
+    RAISE EXCEPTION 'lead supervisor is not an active internal regulatory staff identity';
+  END IF;
+  IF NOT public.user_meets_assignment_eligibility(_lead, _function_id, 'LEAD_SUPERVISOR') THEN
+    RAISE EXCEPTION 'lead supervisor does not meet the eligibility requirement for this regulatory function';
+  END IF;
+  IF NOT public.staff_portfolio_allows(_lead, _regulator_id, _function_id,
+                                       ent_sector, ent_sub, _entity_id) THEN
+    RAISE EXCEPTION 'lead supervisor portfolio does not cover this entity';
+  END IF;
+  IF _team_id IS NOT NULL AND NOT public.regulatory_team_membership_active(_lead, _team_id) THEN
+    RAISE EXCEPTION 'lead supervisor is not an active member of the assigned team';
+  END IF;
+
+  IF _alternate IS NOT NULL THEN
+    IF NOT public.regulatory_staff_identity_ok(_alternate) THEN
+      RAISE EXCEPTION 'alternate supervisor is not an active internal regulatory staff identity';
+    END IF;
+    IF NOT public.user_meets_assignment_eligibility(_alternate, _function_id, 'ALTERNATE_SUPERVISOR') THEN
+      RAISE EXCEPTION 'alternate supervisor does not meet the eligibility requirement for this regulatory function';
+    END IF;
+    IF NOT public.staff_portfolio_allows(_alternate, _regulator_id, _function_id,
+                                         ent_sector, ent_sub, _entity_id) THEN
+      RAISE EXCEPTION 'alternate supervisor portfolio does not cover this entity';
+    END IF;
+    IF _team_id IS NOT NULL AND NOT public.regulatory_team_membership_active(_alternate, _team_id) THEN
+      RAISE EXCEPTION 'alternate supervisor is not an active member of the assigned team';
+    END IF;
+  END IF;
+
+  IF _effective_to IS NOT NULL AND _effective_to < COALESCE(_effective_from, now()) THEN
+    RAISE EXCEPTION 'effective_to cannot precede effective_from';
+  END IF;
+END;
+
+notification_regulator_permission_holders|
+  WITH attached AS (
+    SELECT p.id
+      FROM public.profiles p
+     WHERE _regulator_id IS NOT NULL
+       AND lower(COALESCE(p.status, 'active')) = 'active'
+       AND public.is_internal_staff(p.id)
+       AND (p.regulator_id = _regulator_id
+            OR EXISTS (SELECT 1 FROM public.staff_portfolios sp
+                        WHERE sp.user_id = p.id AND sp.regulator_id = _regulator_id
+                          AND lower(COALESCE(sp.status, '')) = 'active'
+                          AND sp.effective_from <= now()
+                          AND (sp.effective_to IS NULL OR sp.effective_to > now())))
+  ), holders AS (
+    SELECT a.id FROM attached a WHERE public.has_permission(a.id, _module, _action)
+  ), admins AS (
+    SELECT p.id
+      FROM public.profiles p
+     WHERE _regulator_id IS NOT NULL
+       AND p.regulator_id = _regulator_id
+       AND lower(COALESCE(p.status, 'active')) = 'active'
+       AND p.id IN (SELECT public.notification_recipients_for_role('admin'))
+  )
+  SELECT h.id, 'permission_holder'::text FROM holders h
+  UNION ALL
+  SELECT ad.id, 'regulator_admin_fallback'::text FROM admins ad
+   WHERE NOT EXISTS (SELECT 1 FROM holders);
+
+people_access_internal_profile|
+DECLARE
+  v_uid uuid := auth.uid();
+  v_base jsonb;
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN jsonb_build_object('error','Not authenticated','code','UNAUTHORIZED');
+  END IF;
+  IF NOT (public.is_super_admin(v_uid) OR v_uid = _user_id
+          OR public.has_permission(v_uid,'user_management','view')
+          OR public.has_permission(v_uid,'role_management','view')
+          OR public.has_permission(v_uid,'security_management','view')) THEN
+    RETURN jsonb_build_object('error','Not allowed','code','FORBIDDEN');
+  END IF;
+
+  v_base := public.staff_responsibility_profile(_user_id);
+  IF v_base ? 'error' THEN RETURN v_base; END IF;
+
+  RETURN v_base || jsonb_build_object(
+    'permissions', (
+      SELECT coalesce(jsonb_agg(DISTINCT jsonb_build_object('module', pm.module, 'action', pm.name)),'[]'::jsonb)
+        FROM public.sec_user_roles ur
+        JOIN public.role_permissions rp ON rp.role_id = ur.role_id
+        JOIN public.permissions pm ON pm.id = rp.permission_id
+       WHERE ur.user_id = _user_id AND ur.status = 'active'
+         AND (ur.effective_until IS NULL OR ur.effective_until > now())),
+    'delegations', (
+      SELECT coalesce(jsonb_agg(jsonb_build_object(
+               'id', d.id, 'name', d.name,
+               'direction', CASE WHEN d.delegate_from_user_id = _user_id THEN 'delegated_out'
+                                 ELSE 'delegated_in' END,
+               'effective_from', d.effective_from, 'effective_until', d.effective_until,
+               'is_active', d.is_active,
+               'expired', d.effective_until IS NOT NULL AND d.effective_until <= now())
+               ORDER BY d.created_at DESC),'[]'::jsonb)
+        FROM public.delegation_rules d
+       WHERE d.delegate_from_user_id = _user_id OR d.delegate_to_user_id = _user_id
+          OR d.target_user_id = _user_id),
+    'work_coverage', (
+      SELECT coalesce(jsonb_agg(jsonb_build_object(
+               'regulator_id', wp.regulator_id,
+               'regulatory_function_id', wp.regulatory_function_id,
+               'allocation_mode', wp.allocation_mode,
+               'routing_mode', wp.routing_mode,
+               'named_relationship_policy', wp.named_relationship_policy,
+               'can_take', (public.work_allocation_can_take(
+                              _user_id, wp.regulator_id, wp.regulatory_function_id,
+                              NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid)->>'can_take')::boolean)),
+             '[]'::jsonb)
+        FROM public.work_allocation_policies wp
+       WHERE wp.status = 'active'
+         AND wp.effective_from <= now()
+         AND (wp.effective_to IS NULL OR wp.effective_to > now())),
+    'is_provider_identity', public.is_provider_member(_user_id),
+    'access_history', (
+      SELECT coalesce(jsonb_agg(jsonb_build_object(
+               'action', a.action, 'entity_type', a.entity_type,
+               'created_at', a.created_at, 'metadata', a.metadata)
+               ORDER BY a.created_at DESC),'[]'::jsonb)
+        FROM (SELECT * FROM public.audit_logs
+               WHERE (entity_type IN ('user_roles','sec_user_roles','regulatory_team_members',
+                                      'staff_portfolios','entity_supervision_assignments',
+                                      'delegation_rules')
+                      AND entity_id = _user_id::text)
+                  OR user_id = _user_id
+               ORDER BY created_at DESC LIMIT 50) a),
+    'read_model', 'people_access_internal_profile',
+    'is_authoritative_source', false);
+END;
+
+regulatory_scope_allows|
+DECLARE
+  g jsonb; fn uuid; scope jsonb;
+  e_sector uuid; e_sub uuid; e_reg uuid;
+  role_ok boolean := false;
+BEGIN
+  IF _user_id IS NULL THEN RETURN false; END IF;
+  IF public.is_super_admin(_user_id) THEN RETURN true; END IF;
+
+  -- 1. canonical RBAC permission
+  IF NOT public.has_permission(_user_id, _module, _action) THEN RETURN false; END IF;
+
+  -- the narrowing layers are evaluated against the TARGET regulatory function
+  fn := COALESCE(_function_override, public.regulatory_function_for_module(_module));
+
+  -- 2. record scope derived server-side; fail closed on conflict
+  IF _entity_id IS NOT NULL THEN
+    scope := public.entity_regulatory_scope(_entity_id);
+    IF scope IS NULL THEN RETURN false; END IF;
+    e_sector := NULLIF(scope ->> 'sector_id','')::uuid;
+    e_sub := NULLIF(scope ->> 'sub_sector_id','')::uuid;
+    e_reg := NULLIF(scope ->> 'regulator_id','')::uuid;
+
+    IF _sector_id IS NOT NULL AND e_sector IS NOT NULL AND _sector_id <> e_sector THEN RETURN false; END IF;
+    IF _sub_sector_id IS NOT NULL AND e_sub IS NOT NULL AND _sub_sector_id <> e_sub THEN RETURN false; END IF;
+    IF _regulator_id IS NOT NULL AND e_reg IS NOT NULL AND _regulator_id <> e_reg THEN RETURN false; END IF;
+
+    _sector_id := COALESCE(e_sector, _sector_id);
+    _sub_sector_id := COALESCE(e_sub, _sub_sector_id);
+    _regulator_id := COALESCE(e_reg, _regulator_id);
+  END IF;
+
+  IF _sector_id IS NULL AND _sub_sector_id IS NOT NULL THEN
+    SELECT ss.sector_id INTO _sector_id FROM public.sub_sectors ss WHERE ss.id = _sub_sector_id;
+  END IF;
+  IF _regulator_id IS NULL AND _sector_id IS NOT NULL THEN
+    SELECT s.regulator_id INTO _regulator_id FROM public.sectors s WHERE s.id = _sector_id;
+  END IF;
+
+  -- 3. role grant scope (independent grants)
+  g := public.user_scope_grants_for(_user_id, _module, _action);
+  IF NOT COALESCE((g ->> 'qualified')::boolean, false) THEN RETURN false; END IF;
+
+  role_ok :=
+    COALESCE((g ->> 'all')::boolean, false)
+    OR (_regulator_id IS NOT NULL AND (g -> 'regulators') @> to_jsonb(_regulator_id))
+    OR (_sector_id IS NOT NULL AND (g -> 'sectors') @> to_jsonb(_sector_id))
+    OR (_sub_sector_id IS NOT NULL AND (g -> 'sub_sectors') @> to_jsonb(_sub_sector_id))
+    OR (_entity_id IS NOT NULL AND (g -> 'institutions') @> to_jsonb(_entity_id))
+    OR (COALESCE((g ->> 'own')::boolean, false) AND _owner_id IS NOT NULL AND _owner_id = _user_id)
+    OR (COALESCE((g ->> 'assigned')::boolean, false) AND _entity_id IS NOT NULL
+        AND public.user_has_entity_assignment(_user_id, _entity_id, fn))
+    OR (COALESCE((g ->> 'team')::boolean, false) AND _entity_id IS NOT NULL
+        AND public.user_team_covers_entity(_user_id, _entity_id, fn));
+
+  IF NOT role_ok THEN RETURN false; END IF;
+
+  -- 4. portfolio narrowing (target-function aware)
+  IF NOT public.staff_portfolio_allows(_user_id, _regulator_id, fn,
+        _sector_id, _sub_sector_id, _entity_id) THEN
+    RETURN false;
+  END IF;
+
+  -- 5. mandate narrowing for regulator + TARGET function
+  IF NOT public.regulator_mandate_supports(_regulator_id, fn, _sector_id, _sub_sector_id) THEN
+    RETURN false;
+  END IF;
+
+  RETURN true;
+END;
+
+sec_user_regulators|
+  SELECT COALESCE(array_agg(DISTINCT s.x), '{}'::uuid[]) FROM (
+    SELECT p.regulator_id AS x FROM public.profiles p WHERE p.id = _user_id AND p.regulator_id IS NOT NULL
+    UNION
+    SELECT sp.regulator_id FROM public.staff_portfolios sp
+     WHERE sp.user_id = _user_id AND sp.regulator_id IS NOT NULL
+       AND lower(COALESCE(sp.status, '')) = 'active'
+       AND sp.effective_from <= now()
+       AND (sp.effective_to IS NULL OR sp.effective_to > now())
+  ) s;
+
+staff_portfolio_allows|
+  SELECT public.staff_portfolio_allows(_user_id, _regulator_id, NULL::uuid, _sector_id, _sub_sector_id, _entity_id);
+
+staff_portfolio_allows|
+DECLARE applicable boolean;
+BEGIN
+  IF _user_id IS NULL THEN RETURN false; END IF;
+
+  -- "applicable" = active, in-date, and either scoped to this regulatory
+  -- function or deliberately function-neutral (regulatory_function_id IS NULL).
+  SELECT EXISTS (
+    SELECT 1 FROM public.staff_portfolios sp
+    WHERE sp.user_id = _user_id AND sp.status = 'active'
+      AND sp.effective_from <= now()
+      AND (sp.effective_to IS NULL OR sp.effective_to > now())
+      AND (sp.regulatory_function_id IS NULL
+           OR _function_id IS NULL
+           OR sp.regulatory_function_id = _function_id)
+  ) INTO applicable;
+
+  -- No applicable portfolio for this function: portfolios do not restrict.
+  IF NOT applicable THEN RETURN true; END IF;
+
+  RETURN EXISTS (
+    SELECT 1 FROM public.staff_portfolios sp
+    WHERE sp.user_id = _user_id AND sp.status = 'active'
+      AND sp.effective_from <= now()
+      AND (sp.effective_to IS NULL OR sp.effective_to > now())
+      AND (sp.regulatory_function_id IS NULL
+           OR _function_id IS NULL
+           OR sp.regulatory_function_id = _function_id)
+      AND (_regulator_id IS NULL OR sp.regulator_id = _regulator_id)
+      AND (
+        NOT EXISTS (SELECT 1 FROM public.staff_portfolio_scopes s WHERE s.portfolio_id = sp.id)
+        OR EXISTS (
+          SELECT 1 FROM public.staff_portfolio_scopes s
+          WHERE s.portfolio_id = sp.id
+            AND (
+              (s.scope_kind = 'sector'     AND _sector_id     IS NOT NULL AND s.sector_id     = _sector_id)
+              OR (s.scope_kind = 'sub_sector' AND _sub_sector_id IS NOT NULL AND s.sub_sector_id = _sub_sector_id)
+              OR (s.scope_kind = 'entity'     AND _entity_id     IS NOT NULL AND s.entity_id     = _entity_id)
+            )
+        )
+      )
+  );
+END;
+
+staff_portfolio_end|
+DECLARE v_actor uuid := auth.uid(); v_old jsonb;
+BEGIN
+  PERFORM public.regulatory_structure_assert_admin(v_actor);
+  SELECT to_jsonb(s) INTO v_old FROM public.staff_portfolios s WHERE s.id = _portfolio_id;
+  IF v_old IS NULL THEN RAISE EXCEPTION 'NOT_FOUND: responsibility does not exist'; END IF;
+  UPDATE public.staff_portfolios
+     SET status = 'inactive', effective_to = coalesce(_effective_to, now()), updated_at = now()
+   WHERE id = _portfolio_id;
+  PERFORM public.regulatory_structure_audit('UPDATE','staff_portfolio',_portfolio_id,v_old,
+    to_jsonb((SELECT s FROM public.staff_portfolios s WHERE s.id = _portfolio_id)));
+  RETURN jsonb_build_object('id', _portfolio_id);
+END; 
+staff_portfolio_scope_add|
+DECLARE v_actor uuid := auth.uid(); v_id uuid;
+BEGIN
+  PERFORM public.regulatory_structure_assert_admin(v_actor);
+  IF NOT EXISTS (SELECT 1 FROM public.staff_portfolios WHERE id = _portfolio_id AND status = 'active') THEN
+    RAISE EXCEPTION 'BAD_INPUT: the responsibility does not exist or is no longer active';
+  END IF;
+  IF _scope_kind = 'sector' THEN
+    IF _sector_id IS NULL THEN RAISE EXCEPTION 'BAD_INPUT: a sector must be selected'; END IF;
+    _sub_sector_id := NULL; _entity_id := NULL;
+    IF NOT EXISTS (SELECT 1 FROM public.sectors WHERE id = _sector_id) THEN
+      RAISE EXCEPTION 'BAD_INPUT: unknown sector';
+    END IF;
+  ELSIF _scope_kind = 'sub_sector' THEN
+    IF _sub_sector_id IS NULL THEN RAISE EXCEPTION 'BAD_INPUT: a sub-sector must be selected'; END IF;
+    _entity_id := NULL;
+    SELECT ss.sector_id INTO _sector_id FROM public.sub_sectors ss WHERE ss.id = _sub_sector_id;
+    IF _sector_id IS NULL THEN RAISE EXCEPTION 'BAD_INPUT: unknown sub-sector'; END IF;
+  ELSIF _scope_kind = 'entity' THEN
+    IF _entity_id IS NULL THEN RAISE EXCEPTION 'BAD_INPUT: an entity must be selected'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM public.licensees WHERE id = _entity_id) THEN
+      RAISE EXCEPTION 'BAD_INPUT: unknown entity';
+    END IF;
+    -- An entity scope names only the entity (the scope validator forbids sector/sub-sector).
+    _sector_id := NULL; _sub_sector_id := NULL;
+  ELSE
+    RAISE EXCEPTION 'BAD_INPUT: unknown scope kind %', _scope_kind;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.staff_portfolio_scopes
+              WHERE portfolio_id = _portfolio_id AND scope_kind = _scope_kind
+                AND coalesce(sector_id,'00000000-0000-0000-0000-000000000000'::uuid)
+                    = coalesce(_sector_id,'00000000-0000-0000-0000-000000000000'::uuid)
+                AND coalesce(sub_sector_id,'00000000-0000-0000-0000-000000000000'::uuid)
+                    = coalesce(_sub_sector_id,'00000000-0000-0000-0000-000000000000'::uuid)
+                AND coalesce(entity_id,'00000000-0000-0000-0000-000000000000'::uuid)
+                    = coalesce(_entity_id,'00000000-0000-0000-0000-000000000000'::uuid)) THEN
+    RAISE EXCEPTION 'BAD_INPUT: this coverage is already recorded';
+  END IF;
+
+  INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, sector_id, sub_sector_id,
+                                             entity_id, created_by)
+  VALUES (_portfolio_id, _scope_kind, _sector_id, _sub_sector_id, _entity_id, v_actor)
+  RETURNING id INTO v_id;
+  PERFORM public.regulatory_structure_audit('CREATE','staff_portfolio_scope',v_id,NULL,
+    to_jsonb((SELECT s FROM public.staff_portfolio_scopes s WHERE s.id = v_id)));
+  RETURN jsonb_build_object('id', v_id);
+END; 
+staff_portfolio_scope_remove|
+DECLARE v_actor uuid := auth.uid(); v_old jsonb;
+BEGIN
+  PERFORM public.regulatory_structure_assert_admin(v_actor);
+  SELECT to_jsonb(s) INTO v_old FROM public.staff_portfolio_scopes s WHERE s.id = _scope_id;
+  IF v_old IS NULL THEN RAISE EXCEPTION 'NOT_FOUND: coverage does not exist'; END IF;
+  DELETE FROM public.staff_portfolio_scopes WHERE id = _scope_id;
+  PERFORM public.regulatory_structure_audit('DELETE','staff_portfolio_scope',_scope_id,v_old,NULL);
+  RETURN jsonb_build_object('id', _scope_id);
+END; 
+staff_portfolio_upsert|
+DECLARE v_actor uuid := auth.uid(); v_id uuid; v_old jsonb;
+BEGIN
+  PERFORM public.regulatory_structure_assert_admin(v_actor);
+  PERFORM public.regulatory_structure_assert_staff(_user_id);
+  IF _status NOT IN ('active','inactive','requires_admin_review') THEN
+    RAISE EXCEPTION 'BAD_INPUT: unknown status %', _status;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.regulators WHERE id = _regulator_id) THEN
+    RAISE EXCEPTION 'BAD_INPUT: unknown regulator';
+  END IF;
+  IF _regulatory_function_id IS NULL OR NOT EXISTS (
+       SELECT 1 FROM public.regulatory_functions
+        WHERE id = _regulatory_function_id AND status = 'active') THEN
+    RAISE EXCEPTION 'BAD_INPUT: an active regulatory function must be selected';
+  END IF;
+  IF _team_id IS NOT NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM public.regulatory_teams
+                    WHERE id = _team_id AND regulator_id = _regulator_id AND status = 'active') THEN
+      RAISE EXCEPTION 'BAD_INPUT: the team does not belong to this regulator or is inactive';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM public.regulatory_team_members
+                    WHERE team_id = _team_id AND user_id = _user_id AND status = 'active') THEN
+      RAISE EXCEPTION 'BAD_INPUT: the person must be an active member of the selected team';
+    END IF;
+  END IF;
+  IF _effective_to IS NOT NULL AND _effective_to < _effective_from THEN
+    RAISE EXCEPTION 'BAD_INPUT: the end date cannot precede the start date';
+  END IF;
+
+  IF _id IS NULL THEN
+    IF EXISTS (SELECT 1 FROM public.staff_portfolios
+                WHERE user_id = _user_id AND regulator_id = _regulator_id
+                  AND regulatory_function_id = _regulatory_function_id AND status = 'active') THEN
+      RAISE EXCEPTION 'BAD_INPUT: this person already holds an active responsibility for that function';
+    END IF;
+    INSERT INTO public.staff_portfolios (user_id, regulator_id, regulatory_function_id, team_id,
+                                         effective_from, effective_to, status, notes, created_by)
+    VALUES (_user_id, _regulator_id, _regulatory_function_id, _team_id,
+            _effective_from, _effective_to, _status, _notes, v_actor)
+    RETURNING id INTO v_id;
+    PERFORM public.regulatory_structure_audit('CREATE','staff_portfolio',v_id,NULL,
+      to_jsonb((SELECT s FROM public.staff_portfolios s WHERE s.id = v_id)));
+  ELSE
+    SELECT to_jsonb(s) INTO v_old FROM public.staff_portfolios s WHERE s.id = _id;
+    IF v_old IS NULL THEN RAISE EXCEPTION 'NOT_FOUND: responsibility does not exist'; END IF;
+    UPDATE public.staff_portfolios
+       SET user_id = _user_id, regulator_id = _regulator_id,
+           regulatory_function_id = _regulatory_function_id, team_id = _team_id,
+           effective_from = _effective_from, effective_to = _effective_to,
+           status = _status, notes = _notes, updated_at = now()
+     WHERE id = _id;
+    v_id := _id;
+    PERFORM public.regulatory_structure_audit('UPDATE','staff_portfolio',v_id,v_old,
+      to_jsonb((SELECT s FROM public.staff_portfolios s WHERE s.id = v_id)));
+  END IF;
+
+  RETURN jsonb_build_object('id', v_id);
+END; 
+staff_responsibilities_batch_save|
+DECLARE
+  v_actor uuid := auth.uid();
+  v_item jsonb;
+  v_results jsonb := '[]'::jsonb;
+  v_errors jsonb := '[]'::jsonb;
+  v_seen uuid[] := '{}';
+  v_fn uuid; v_reg uuid; v_team uuid; v_kind text; v_vals uuid[]; v_mode text;
+  v_from timestamptz; v_to timestamptz; v_notes text;
+  v_existing_id uuid; v_fn_name text; v_val uuid; v_sec uuid; v_sub uuid;
+  v_pid uuid; v_old jsonb; v_scope_id uuid; v_created int; v_updated int;
+BEGIN
+  PERFORM public.regulatory_structure_assert_admin(v_actor);
+  PERFORM public.regulatory_structure_assert_staff(_user_id);
+
+  IF _items IS NULL OR jsonb_typeof(_items) <> 'array' OR jsonb_array_length(_items) = 0 THEN
+    RAISE EXCEPTION 'BAD_INPUT: at least one area of work must be selected';
+  END IF;
+
+  -- ---------- PASS 1: validate everything before any write ----------
+  FOR v_item IN SELECT * FROM jsonb_array_elements(_items) LOOP
+    v_fn   := nullif(v_item->>'regulatory_function_id','')::uuid;
+    v_reg  := nullif(v_item->>'regulator_id','')::uuid;
+    v_team := nullif(v_item->>'team_id','')::uuid;
+    v_kind := coalesce(nullif(v_item->>'applies_to',''),'all');
+    v_mode := lower(coalesce(nullif(v_item->>'mode',''),'create'));
+    v_vals := CASE WHEN v_item ? 'values' AND jsonb_typeof(v_item->'values') = 'array'
+                   THEN (SELECT coalesce(array_agg((x)::uuid), '{}'::uuid[])
+                           FROM jsonb_array_elements_text(v_item->'values') x)
+                   ELSE '{}'::uuid[] END;
+    v_fn_name := (SELECT name FROM public.regulatory_functions WHERE id = v_fn);
+
+    IF v_fn IS NULL OR NOT EXISTS (SELECT 1 FROM public.regulatory_functions
+                                    WHERE id = v_fn AND status = 'active') THEN
+      v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+        'code','INVALID_FUNCTION','message','An active area of work must be selected.');
+      CONTINUE;
+    END IF;
+
+    IF v_fn = ANY (v_seen) THEN
+      v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name, 'code','DUPLICATE_FUNCTION_IN_BATCH',
+        'message','The same area of work was submitted twice.');
+      CONTINUE;
+    END IF;
+    v_seen := v_seen || v_fn;
+
+    IF v_mode NOT IN ('create','update','skip') THEN
+      v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name, 'code','INVALID_MODE','message','Unknown instruction.');
+      CONTINUE;
+    END IF;
+
+    IF v_kind NOT IN ('all','sector','sub_sector','entity') THEN
+      v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name, 'code','INVALID_SCOPE_KIND','message','Unknown coverage type.');
+      CONTINUE;
+    END IF;
+
+    IF v_kind <> 'all' AND coalesce(array_length(v_vals,1),0) = 0 THEN
+      v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name, 'code','COVERAGE_REQUIRED',
+        'message','Select at least one item for the chosen coverage.');
+      CONTINUE;
+    END IF;
+
+    IF v_reg IS NULL OR NOT EXISTS (SELECT 1 FROM public.regulators WHERE id = v_reg) THEN
+      v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name, 'code','REGULATOR_COVERAGE_NOT_CONFIGURED',
+        'message','REGULATOR COVERAGE NOT CONFIGURED');
+      CONTINUE;
+    END IF;
+
+    IF v_team IS NOT NULL THEN
+      IF NOT EXISTS (SELECT 1 FROM public.regulatory_teams
+                      WHERE id = v_team AND regulator_id = v_reg AND status = 'active') THEN
+        v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+          'function_name', v_fn_name, 'code','TEAM_NOT_COMPATIBLE',
+          'message','The selected team does not belong to this regulator or is inactive.');
+        CONTINUE;
+      END IF;
+      IF NOT public.regulatory_team_membership_active(_user_id, v_team) THEN
+        v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+          'function_name', v_fn_name, 'code','NOT_TEAM_MEMBER',
+          'message','The person must be an active member of the selected team.');
+        CONTINUE;
+      END IF;
+    END IF;
+
+    -- coverage values must exist
+    IF v_kind = 'sector' THEN
+      FOREACH v_val IN ARRAY v_vals LOOP
+        IF NOT EXISTS (SELECT 1 FROM public.sectors WHERE id = v_val) THEN
+          v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+            'function_name', v_fn_name, 'code','UNKNOWN_SECTOR','message','Unknown sector selected.');
+        END IF;
+      END LOOP;
+    ELSIF v_kind = 'sub_sector' THEN
+      FOREACH v_val IN ARRAY v_vals LOOP
+        IF NOT EXISTS (SELECT 1 FROM public.sub_sectors WHERE id = v_val) THEN
+          v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+            'function_name', v_fn_name, 'code','UNKNOWN_SUB_SECTOR','message','Unknown sub-sector selected.');
+        END IF;
+      END LOOP;
+    ELSIF v_kind = 'entity' THEN
+      FOREACH v_val IN ARRAY v_vals LOOP
+        IF NOT EXISTS (SELECT 1 FROM public.licensees WHERE id = v_val) THEN
+          v_errors := v_errors || jsonb_build_object('regulatory_function_id', v_fn,
+            'function_name', v_fn_name, 'code','UNKNOWN_ENTITY','message','Unknown entity selected.');
+        END IF;
+      END LOOP;
+    END IF;
+
+    SELECT sp.id INTO v_existing_id FROM public.staff_portfolios sp
+     WHERE sp.user_id = _user_id AND sp.regulator_id = v_reg
+       AND sp.regulatory_function_id = v_fn AND sp.status = 'active' LIMIT 1;
+
+    IF v_existing_id IS NOT NULL AND v_mode = 'create' THEN
+      -- Never a duplicate insert: treated as an explicit skip.
+      v_results := v_results || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name, 'action','skipped_existing', 'portfolio_id', v_existing_id);
+    ELSIF v_existing_id IS NULL AND v_mode = 'update' THEN
+      v_results := v_results || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name, 'action','planned_create');
+    ELSE
+      v_results := v_results || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name,
+        'action', CASE WHEN v_mode = 'skip' THEN 'skipped'
+                       WHEN v_existing_id IS NULL THEN 'planned_create'
+                       ELSE 'planned_update' END,
+        'portfolio_id', v_existing_id);
+    END IF;
+  END LOOP;
+
+  IF jsonb_array_length(v_errors) > 0 THEN
+    RETURN jsonb_build_object('ok', false, 'committed', false,
+                              'errors', v_errors, 'results', v_results);
+  END IF;
+  IF _dry_run THEN
+    RETURN jsonb_build_object('ok', true, 'committed', false,
+                              'errors', v_errors, 'results', v_results);
+  END IF;
+
+  -- ---------- PASS 2: apply, all-or-nothing ----------
+  v_created := 0; v_updated := 0; v_results := '[]'::jsonb;
+  FOR v_item IN SELECT * FROM jsonb_array_elements(_items) LOOP
+    v_fn   := nullif(v_item->>'regulatory_function_id','')::uuid;
+    v_reg  := nullif(v_item->>'regulator_id','')::uuid;
+    v_team := nullif(v_item->>'team_id','')::uuid;
+    v_kind := coalesce(nullif(v_item->>'applies_to',''),'all');
+    v_mode := lower(coalesce(nullif(v_item->>'mode',''),'create'));
+    v_from := coalesce(nullif(v_item->>'effective_from','')::timestamptz, now());
+    v_to   := nullif(v_item->>'effective_to','')::timestamptz;
+    v_notes := nullif(v_item->>'notes','');
+    v_fn_name := (SELECT name FROM public.regulatory_functions WHERE id = v_fn);
+    v_vals := CASE WHEN v_item ? 'values' AND jsonb_typeof(v_item->'values') = 'array'
+                   THEN (SELECT coalesce(array_agg((x)::uuid), '{}'::uuid[])
+                           FROM jsonb_array_elements_text(v_item->'values') x)
+                   ELSE '{}'::uuid[] END;
+
+    IF v_to IS NOT NULL AND v_to < v_from THEN
+      RAISE EXCEPTION 'BAD_INPUT: the end date cannot precede the start date';
+    END IF;
+
+    SELECT sp.id INTO v_existing_id FROM public.staff_portfolios sp
+     WHERE sp.user_id = _user_id AND sp.regulator_id = v_reg
+       AND sp.regulatory_function_id = v_fn AND sp.status = 'active' LIMIT 1;
+
+    IF v_mode = 'skip' OR (v_existing_id IS NOT NULL AND v_mode = 'create') THEN
+      v_results := v_results || jsonb_build_object('regulatory_function_id', v_fn,
+        'function_name', v_fn_name, 'action','skipped_existing', 'portfolio_id', v_existing_id);
+      CONTINUE;
+    END IF;
+
+    IF v_existing_id IS NULL THEN
+      INSERT INTO public.staff_portfolios (user_id, regulator_id, regulatory_function_id, team_id,
+                                           effective_from, effective_to, status, notes, created_by)
+      VALUES (_user_id, v_reg, v_fn, v_team, v_from, v_to, 'active', v_notes, v_actor)
+      RETURNING id INTO v_pid;
+      PERFORM public.regulatory_structure_audit('CREATE','staff_portfolio',v_pid,NULL,
+        to_jsonb((SELECT s FROM public.staff_portfolios s WHERE s.id = v_pid)));
+      v_created := v_created + 1;
+    ELSE
+      v_pid := v_existing_id;
+      SELECT to_jsonb(s) INTO v_old FROM public.staff_portfolios s WHERE s.id = v_pid;
+      UPDATE public.staff_portfolios
+         SET team_id = v_team, effective_from = v_from, effective_to = v_to,
+             notes = v_notes, updated_at = now()
+       WHERE id = v_pid;
+      PERFORM public.regulatory_structure_audit('UPDATE','staff_portfolio',v_pid,v_old,
+        to_jsonb((SELECT s FROM public.staff_portfolios s WHERE s.id = v_pid)));
+      v_updated := v_updated + 1;
+    END IF;
+
+    -- Coverage: remove what is no longer selected, add what is new, never duplicate.
+    FOR v_old IN
+      SELECT to_jsonb(s) FROM public.staff_portfolio_scopes s WHERE s.portfolio_id = v_pid
+    LOOP
+      v_scope_id := (v_old->>'id')::uuid;
+      v_val := coalesce(
+        CASE (v_old->>'scope_kind')
+          WHEN 'sector' THEN nullif(v_old->>'sector_id','')::uuid
+          WHEN 'sub_sector' THEN nullif(v_old->>'sub_sector_id','')::uuid
+          ELSE nullif(v_old->>'entity_id','')::uuid END,
+        '00000000-0000-0000-0000-000000000000'::uuid);
+      IF v_kind = 'all' OR (v_old->>'scope_kind') <> v_kind OR NOT (v_val = ANY (v_vals)) THEN
+        DELETE FROM public.staff_portfolio_scopes WHERE id = v_scope_id;
+        PERFORM public.regulatory_structure_audit('DELETE','staff_portfolio_scope',v_scope_id,v_old,NULL);
+      END IF;
+    END LOOP;
+
+    IF v_kind <> 'all' THEN
+      FOREACH v_val IN ARRAY v_vals LOOP
+        v_sec := NULL; v_sub := NULL;
+        IF v_kind = 'sector' THEN v_sec := v_val;
+        ELSIF v_kind = 'sub_sector' THEN
+          v_sub := v_val;
+          SELECT ss.sector_id INTO v_sec FROM public.sub_sectors ss WHERE ss.id = v_val;
+        ELSE
+          SELECT l.sector_id, l.sub_sector_id INTO v_sec, v_sub
+            FROM public.licensees l WHERE l.id = v_val;
+        END IF;
+
+        IF EXISTS (
+          SELECT 1 FROM public.staff_portfolio_scopes
+           WHERE portfolio_id = v_pid AND scope_kind = v_kind
+             AND coalesce(sector_id,'00000000-0000-0000-0000-000000000000'::uuid)
+                 = coalesce(v_sec,'00000000-0000-0000-0000-000000000000'::uuid)
+             AND coalesce(sub_sector_id,'00000000-0000-0000-0000-000000000000'::uuid)
+                 = coalesce(v_sub,'00000000-0000-0000-0000-000000000000'::uuid)
+             AND coalesce(entity_id,'00000000-0000-0000-0000-000000000000'::uuid)
+                 = coalesce(CASE WHEN v_kind = 'entity' THEN v_val END,
+                            '00000000-0000-0000-0000-000000000000'::uuid)
+        ) THEN CONTINUE; END IF;
+
+        INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, sector_id, sub_sector_id,
+                                                   entity_id, created_by)
+        VALUES (v_pid, v_kind, v_sec, v_sub,
+                CASE WHEN v_kind = 'entity' THEN v_val END, v_actor)
+        RETURNING id INTO v_scope_id;
+        PERFORM public.regulatory_structure_audit('CREATE','staff_portfolio_scope',v_scope_id,NULL,
+          to_jsonb((SELECT s FROM public.staff_portfolio_scopes s WHERE s.id = v_scope_id)));
+      END LOOP;
+    END IF;
+
+    v_results := v_results || jsonb_build_object('regulatory_function_id', v_fn,
+      'function_name', v_fn_name, 'portfolio_id', v_pid,
+      'action', CASE WHEN v_existing_id IS NULL THEN 'created' ELSE 'updated' END);
+  END LOOP;
+
+  RETURN jsonb_build_object('ok', true, 'committed', true, 'errors', '[]'::jsonb,
+                            'created', v_created, 'updated', v_updated, 'results', v_results);
+END; 
+staff_responsibility_plan_preview|
+DECLARE v_actor uuid := auth.uid(); v_out jsonb := '[]'::jsonb; v_fn uuid; v_existing record;
+BEGIN
+  PERFORM public.regulatory_structure_assert_admin(v_actor);
+  IF _function_ids IS NULL THEN RETURN v_out; END IF;
+  FOREACH v_fn IN ARRAY _function_ids LOOP
+    SELECT sp.id, sp.regulator_id, sp.team_id INTO v_existing
+      FROM public.staff_portfolios sp
+     WHERE sp.user_id = _user_id AND sp.regulatory_function_id = v_fn AND sp.status = 'active'
+     LIMIT 1;
+    v_out := v_out || jsonb_build_object(
+      'regulatory_function_id', v_fn,
+      'function_name', (SELECT name FROM public.regulatory_functions WHERE id = v_fn),
+      'state', CASE WHEN v_existing.id IS NULL THEN 'new' ELSE 'already_assigned' END,
+      'portfolio_id', v_existing.id,
+      'regulator_id', v_existing.regulator_id,
+      'team_id', v_existing.team_id
+    );
+  END LOOP;
+  RETURN v_out;
+END; 
+staff_responsibility_profile|
+DECLARE v_uid uuid := auth.uid(); res jsonb;
+BEGIN
+  IF v_uid IS NULL THEN RETURN jsonb_build_object('error','Not authenticated','code','UNAUTHORIZED'); END IF;
+  IF NOT (public.is_super_admin(v_uid) OR v_uid=_user_id
+          OR public.has_permission(v_uid,'user_management','view')
+          OR public.has_permission(v_uid,'role_management','view')
+          OR public.has_permission(v_uid,'security_management','view')) THEN
+    RETURN jsonb_build_object('error','Not allowed','code','FORBIDDEN');
+  END IF;
+
+  SELECT jsonb_build_object(
+    'user', (SELECT jsonb_build_object('id',p.id,'full_name',coalesce(p.full_name,p.email),
+                                       'email',p.email,'department',p.department,'status',p.status)
+               FROM public.profiles p WHERE p.id=_user_id),
+    'roles', (SELECT coalesce(jsonb_agg(jsonb_build_object('key',r.key,'name',r.name,
+                        'role_type',r.role_type,'status',ur.status) ORDER BY r.name),'[]'::jsonb)
+                FROM public.sec_user_roles ur JOIN public.sec_roles r ON r.id=ur.role_id
+               WHERE ur.user_id=_user_id AND ur.status='active'
+                 AND (ur.effective_until IS NULL OR ur.effective_until > now())),
+    'teams', (SELECT coalesce(jsonb_agg(jsonb_build_object('team_id',t.id,'code',t.code,'name',t.name,
+                        'member_role',tm.member_role,'function',f.name,
+                        'effective_from',tm.effective_from,'effective_to',tm.effective_to,
+                        'expired', tm.effective_to IS NOT NULL AND tm.effective_to <= now())
+                        ORDER BY t.name),'[]'::jsonb)
+                FROM public.regulatory_team_members tm
+                JOIN public.regulatory_teams t ON t.id=tm.team_id
+                LEFT JOIN public.regulatory_functions f ON f.id=t.regulatory_function_id
+               WHERE tm.user_id=_user_id AND tm.status='active'),
+    'portfolios', (SELECT coalesce(jsonb_agg(jsonb_build_object('id',sp.id,'function',f.name,
+                        'regulator',rg.name,'effective_from',sp.effective_from,'effective_to',sp.effective_to)
+                        ORDER BY f.name),'[]'::jsonb)
+                FROM public.staff_portfolios sp
+                LEFT JOIN public.regulatory_functions f ON f.id=sp.regulatory_function_id
+                LEFT JOIN public.regulators rg ON rg.id=sp.regulator_id
+               WHERE sp.user_id=_user_id AND sp.status='active'),
+    'entity_assignments', (SELECT coalesce(jsonb_agg(jsonb_build_object(
+                        'entity_id',e.entity_id,'entity_name',l.name,'function',f.name,
+                        'role', CASE WHEN e.lead_supervisor_user_id=_user_id THEN 'Lead'
+                                     WHEN e.alternate_supervisor_user_id=_user_id THEN 'Alternate'
+                                     ELSE 'Supervisor' END,
+                        'is_primary',e.is_primary,'effective_to',e.effective_to,
+                        'expired', e.effective_to IS NOT NULL AND e.effective_to <= now())
+                        ORDER BY l.name),'[]'::jsonb)
+                FROM public.entity_supervision_assignments e
+                LEFT JOIN public.licensees l ON l.id=e.entity_id
+                LEFT JOIN public.regulatory_functions f ON f.id=e.regulatory_function_id
+               WHERE e.status='active'
+                 AND (e.lead_supervisor_user_id=_user_id OR e.alternate_supervisor_user_id=_user_id
+                      OR e.supervisor_id=_user_id)),
+    'examinations', (SELECT coalesce(jsonb_agg(jsonb_build_object('examination_id',x.id,
+                        'reference',x.reference,'title',x.title,'stage',x.stage,
+                        'team_role', public.examination_case_team_role(_user_id, x.id)) ORDER BY x.created_at DESC),'[]'::jsonb)
+                FROM public.examinations x
+               WHERE x.lead_examiner_id=_user_id
+                  OR EXISTS (SELECT 1 FROM public.examination_team_members tm
+                              WHERE tm.examination_id=x.id AND tm.user_id=_user_id)),
+    'appeal_panels', (SELECT coalesce(jsonb_agg(jsonb_build_object('panel_id',pl.id,'name',pl.name,
+                        'scope',pl.appeal_scope,'member_role',pm.member_role,
+                        'is_chair',pm.is_chair,'is_voting',pm.is_voting) ORDER BY pl.name),'[]'::jsonb)
+                FROM public.license_appeal_panel_members pm
+                JOIN public.license_appeal_panels pl ON pl.id=pm.panel_id
+               WHERE pm.user_id=_user_id AND pm.is_active),
+    'committees', (SELECT coalesce(jsonb_agg(jsonb_build_object('committee_id',c.id,'name',c.name,
+                        'member_role',cm.member_role,'vote_weight',cm.vote_weight) ORDER BY c.name),'[]'::jsonb)
+                FROM public.fp_committee_members cm
+                JOIN public.fp_committees c ON c.id=cm.committee_id
+               WHERE cm.user_id=_user_id AND cm.is_active)
+  ) INTO res;
+  RETURN res;
+END; 
+work_allocation_can_take|
+DECLARE
+  v_policy jsonb;
+  v_mode text;
+  v_named text;
+  v_team boolean := false;
+  v_portfolio boolean := false;
+  v_named_owner boolean := false;
+  v_reasons jsonb := '[]'::jsonb;
+  v_allowed boolean := false;
+BEGIN
+  IF _user_id IS NULL OR NOT public.is_internal_staff(_user_id) THEN
+    RETURN jsonb_build_object('can_take', false, 'reasons',
+      jsonb_build_array('actor_not_internal_staff'));
+  END IF;
+
+  v_policy := public.resolve_work_allocation_policy(_regulator_id, _regulatory_function_id,
+                                                    _sector_id, _sub_sector_id, _service_id);
+  v_mode := v_policy->>'allocation_mode';
+  v_named := v_policy->>'named_relationship_policy';
+
+  -- Team coverage via the officer's active team memberships and team mandates.
+  SELECT EXISTS (
+    SELECT 1
+      FROM public.regulatory_team_members m
+      JOIN public.regulatory_teams t ON t.id = m.team_id
+     WHERE m.user_id = _user_id
+       AND m.status = 'active'
+       AND (m.effective_to IS NULL OR m.effective_to > now())
+       AND t.status = 'active'
+       AND (_regulator_id IS NULL OR t.regulator_id = _regulator_id)
+       AND (_regulatory_function_id IS NULL
+            OR t.regulatory_function_id IS NULL
+            OR t.regulatory_function_id = _regulatory_function_id
+            OR EXISTS (SELECT 1 FROM public.regulatory_team_mandates tm
+                        JOIN public.regulator_mandates rm ON rm.id = tm.regulator_mandate_id
+                       WHERE tm.team_id = t.id
+                         AND (tm.effective_to IS NULL OR tm.effective_to > now())
+                         AND rm.regulatory_function_id = _regulatory_function_id
+                         AND rm.status = 'active'))
+  ) INTO v_team;
+
+  -- Portfolio coverage: sector / sub-sector / named entity scope.
+  SELECT EXISTS (
+    SELECT 1
+      FROM public.staff_portfolios sp
+      LEFT JOIN public.staff_portfolio_scopes ss ON ss.portfolio_id = sp.id
+     WHERE sp.user_id = _user_id
+       AND sp.status = 'active'
+       AND (sp.effective_to IS NULL OR sp.effective_to > now())
+       AND (_regulator_id IS NULL OR sp.regulator_id = _regulator_id)
+       AND (_regulatory_function_id IS NULL OR sp.regulatory_function_id IS NULL
+            OR sp.regulatory_function_id = _regulatory_function_id)
+       AND (
+         ss.id IS NULL
+         OR (ss.entity_id IS NOT NULL AND ss.entity_id = _entity_id)
+         OR (ss.sub_sector_id IS NOT NULL AND ss.sub_sector_id = _sub_sector_id)
+         OR (ss.sector_id IS NOT NULL AND ss.sector_id = _sector_id)
+       )
+  ) INTO v_portfolio;
+
+  -- Named entity supervision ownership (canonical register, unchanged).
+  IF _entity_id IS NOT NULL THEN
+    SELECT EXISTS (
+      SELECT 1 FROM public.entity_supervision_assignments a
+       WHERE a.entity_id = _entity_id
+         AND a.status = 'active'
+         AND (a.effective_to IS NULL OR a.effective_to > now())
+         AND (a.lead_supervisor_user_id = _user_id
+              OR a.alternate_supervisor_user_id = _user_id)
+    ) INTO v_named_owner;
+  END IF;
+
+  v_allowed := CASE v_mode
+    WHEN 'TEAM_POOL'   THEN v_team
+    WHEN 'PORTFOLIO'   THEN v_portfolio
+    WHEN 'NAMED_ENTITY' THEN v_named_owner
+    WHEN 'CASE_ONLY'   THEN true          -- case assignment alone governs; module RPC decides
+    ELSE (v_team OR v_portfolio OR v_named_owner)   -- HYBRID
+  END;
+
+  IF v_named = 'REQUIRED' AND _entity_id IS NOT NULL AND NOT v_named_owner THEN
+    v_allowed := false;
+    v_reasons := v_reasons || jsonb_build_array('named_relationship_required');
+  END IF;
+
+  IF NOT v_allowed AND v_reasons = '[]'::jsonb THEN
+    v_reasons := v_reasons || jsonb_build_array('no_coverage_for_allocation_mode:' || v_mode);
+  END IF;
+
+  RETURN jsonb_build_object(
+    'can_take', v_allowed,
+    'allocation_mode', v_mode,
+    'named_relationship_policy', v_named,
+    'routing_mode', v_policy->>'routing_mode',
+    'team_coverage', v_team,
+    'portfolio_coverage', v_portfolio,
+    'named_owner', v_named_owner,
+    'policy_source', v_policy->>'source',
+    'reasons', v_reasons,
+    'note', 'coverage only — not a permission or decision authority');
+END;
+

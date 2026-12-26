@@ -27,6 +27,7 @@ import { Search, Loader2, RotateCcw, FileText, DollarSign, CheckCircle, Clock, X
 import { RowActionsMenu } from '@/components/common/RowActionsMenu';
 import { getApplicationCategory, getApplicationCategoryLabel } from '@/lib/applicationCategory';
 import { loadVisibleApplications } from '@/lib/visibleApplications';
+import { loadPaymentApplicationLabels, type PaymentApplicationLabel } from '@/lib/paymentApplicationLabels';
 import { paymentRefundDecide } from '@/lib/applicationLifecycleGovernedOps';
 import { classifyPaymentIssues, parsePaymentListView, paymentAwaitsVerification, type PaymentIssue } from '@/lib/paymentIssues';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -37,6 +38,8 @@ interface ApplicationLite {
   license_type: string | null;
   applicant_id: string | null;
   data: any;
+  /** Finance may see who paid without being able to open the application. */
+  labelOnly?: boolean;
 }
 
 interface ProfileLite {
@@ -203,6 +206,14 @@ export default function PaymentHistory() {
         }
       }
 
+      // Applications this person cannot open: the server names them for payments they may verify.
+      let labels: Record<string, PaymentApplicationLabel> = {};
+      const unnamed = isAdmin ? rawPayments.filter(p => p.application_id && !appsMap[p.application_id]).map(p => p.id) : [];
+      if (unnamed.length > 0) {
+        try { labels = await loadPaymentApplicationLabels(unnamed); }
+        catch { toast.error('Application details could not be loaded for some payments. Refresh to try again.'); }
+      }
+
       // Staff only: fee due and proof counts feed the review labels. A failed
       // read leaves the value unknown, which shows no label rather than a wrong one.
       const feeByApp: Record<string, { total: number; currency: string | null }> = {};
@@ -227,7 +238,10 @@ export default function PaymentHistory() {
       }
 
       const enriched = rawPayments.map(p => {
-        const app = p.application_id ? appsMap[p.application_id] : null;
+        const label = labels[p.id];
+        const app = p.application_id
+          ? appsMap[p.application_id] || (label ? { id: p.application_id, application_number: label.application_number, license_type: label.license_type, applicant_id: null, data: { applicant_name: label.applicant_name }, labelOnly: true } : null)
+          : null;
         const applicant = app?.applicant_id ? profilesMap[app.applicant_id] : null;
         const fee = p.application_id ? feeByApp[p.application_id] : undefined;
         const issues = isAdmin
@@ -269,6 +283,14 @@ export default function PaymentHistory() {
     setSearchParams(next, { replace: true });
   };
   const attentionCount = payments.filter(p => (p.issues?.length || 0) > 0).length;
+  // Applicant Name = the originally registered pre-licensee / temp user who filed the application.
+  // Order: pre_license_users.full_name → profiles.full_name → application data applicant_name → '-'.
+  // Never use payment payer / gateway name here.
+  const getApplicantName = (p: Payment) =>
+    p.applicant?.full_name
+    || (p.application?.data?.applicant_name as string)
+    || (p.application?.data?.primary_user?.full_name as string)
+    || '-';
   const filtered = payments.filter(p => {
     if (listView === 'attention' && !(p.issues?.length)) return false;
     if (listView === 'awaiting' && !paymentAwaitsVerification(p)) return false;
@@ -283,18 +305,10 @@ export default function PaymentHistory() {
             p.receipt_number?.toLowerCase().includes(q) ||
             p.status.toLowerCase().includes(q) ||
             p.application?.application_number?.toLowerCase().includes(q) ||
-            p.applicant?.full_name?.toLowerCase().includes(q) ||
+            getApplicantName(p).toLowerCase().includes(q) ||
             p.applicant?.entity_name?.toLowerCase().includes(q));
   });
 
-  // Applicant Name = the originally registered pre-licensee / temp user who filed the application.
-  // Order: pre_license_users.full_name → profiles.full_name → application data applicant_name → '-'.
-  // Never use payment payer / gateway name here.
-  const getApplicantName = (p: Payment) =>
-    p.applicant?.full_name
-    || (p.application?.data?.applicant_name as string)
-    || (p.application?.data?.primary_user?.full_name as string)
-    || '-';
   const getSectorCategory = (p: Payment) => {
     const d = p.application?.data || {};
     const sector = d.sector || d.sector_name;
@@ -449,7 +463,7 @@ export default function PaymentHistory() {
                         <TableRow><TableCell colSpan={11} className="text-center py-8 text-muted-foreground">No payments found</TableCell></TableRow>
                       ) : filtered.map(p => {
                         const appNo = p.application?.application_number || (p.application_id ? p.application_id.slice(0, 8) : null);
-                        const hasApp = !!p.application_id && !!p.application;
+                        const hasApp = !!p.application_id && !!p.application && !p.application.labelOnly;
                         const category = hasApp ? getApplicationCategory(p.application?.data) : null;
                         return (
                         <TableRow key={p.id}>

@@ -1,3 +1,4 @@
+-- Only rules that grant access are counted; the added limits (restrictive rules) can only take access away.
 -- MC-06 — deterministic conduct pattern & similarity layer (backend contract).
 BEGIN;
 SELECT plan(15);
@@ -70,7 +71,7 @@ SELECT ok(
 -- 11 no browser writes
 SELECT is_empty(
   $$SELECT tablename, policyname FROM pg_policies
-     WHERE schemaname = 'public'
+     WHERE permissive='PERMISSIVE' AND schemaname = 'public'
        AND tablename IN ('conduct_clusters','conduct_cluster_members',
                          'conduct_cluster_metrics','conduct_cluster_history')
        AND cmd <> 'SELECT'$$,

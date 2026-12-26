@@ -1,0 +1,157 @@
+supabase/tests/certification/01_dataset_v1.sql rc=0 ok=0 notok=0 err=ERROR:  relation "public.aml_findings" does not exist t=0
+supabase/tests/certification/02_returns_filing_lifecycle.sql rc=0 ok=1 notok=14 err= t=0
+supabase/tests/certification/03_audit_writer_contract.sql rc=0 ok=6 notok=0 err= t=0
+supabase/tests/certification/04_prudential_analytics_canonical.sql rc=0 ok=10 notok=1 err= t=0
+supabase/tests/certification/10_fixture_harness.sql rc=0 ok=20 notok=5 err= t=0
+supabase/tests/complaints/01_intake.sql rc=0 ok=3 notok=0 err= t=0
+supabase/tests/complaints/02_intake_rules.sql rc=0 ok=1 notok=1 err= t=0
+supabase/tests/complaints/03_status_catalog.sql rc=0 ok=3 notok=1 err= t=0
+supabase/tests/complaints/04_workflow.sql rc=0 ok=2 notok=0 err= t=0
+supabase/tests/complaints/05_workflow_concurrency.sql rc=0 ok=1 notok=0 err= t=0
+supabase/tests/complaints/06_duplicates.sql rc=0 ok=8 notok=0 err=ERROR:  column "email_weight" of relation "complaint_duplicate_scoring_config" does not exist t=0
+supabase/tests/complaints/07_escalations.sql rc=0 ok=6 notok=0 err=ERROR:  permission_denied t=0
+supabase/tests/complaints/08_attachments.sql rc=0 ok=5 notok=0 err=ERROR:  null value in column "file_size" of relation "file_uploads" violates not-null constraint t=0
+supabase/tests/complaints/09_public_tracking.sql rc=0 ok=2 notok=0 err=ERROR:  permission denied for table users t=0
+supabase/tests/complaints/10_notifications.sql rc=0 ok=3 notok=0 err= t=0
+supabase/tests/complaints/11_rls.sql rc=0 ok=0 notok=0 err=ERROR:  column "entity_name" of relation "licensees" does not exist t=0
+supabase/tests/complaints/12_audit.sql rc=0 ok=1 notok=0 err= t=0
+supabase/tests/complaints/13_security.sql rc=0 ok=1 notok=0 err= t=0
+supabase/tests/complaints/14_regulator_scope.sql rc=0 ok=0 notok=0 err=ERROR:  syntax error at or near "FROM" t=0
+supabase/tests/complaints/15_regression.sql rc=0 ok=1 notok=0 err= t=0
+supabase/tests/complaints/16_rpc_permissions.sql rc=0 ok=0 notok=0 err=ERROR:  null value in column "email" of relation "profiles" violates not-null constraint t=1
+supabase/tests/complaints/17_mc01_runtime_certification.sql rc=0 ok=3 notok=1 err=ERROR:  permission denied to set role "service_role" t=0
+supabase/tests/complaints/18_mc02_jurisdiction_triage.sql rc=0 ok=10 notok=0 err=ERROR:  function "public.complaint_jurisdiction_decide(uuid,text,text,text,timestamptz)" does not exist t=0
+supabase/tests/complaints/19_mc03_workflow_convergence.sql rc=0 ok=23 notok=1 err= t=0
+supabase/tests/conduct/01_interview_records.sql rc=0 ok=14 notok=0 err=ERROR:  permission denied to set role "service_role" t=0
+supabase/tests/conduct/02_investigation_closure.sql rc=0 ok=12 notok=0 err=ERROR:  permission denied to set role "service_role" t=0
+supabase/tests/conduct/03_supervision_loop.sql rc=0 ok=13 notok=1 err= t=0
+supabase/tests/conduct/04_signal_layer.sql rc=0 ok=13 notok=1 err= t=0
+supabase/tests/conduct/05_pattern_layer.sql rc=0 ok=14 notok=1 err= t=0
+supabase/tests/conduct/06_conduct_360_fact_layer.sql rc=0 ok=4 notok=0 err=ERROR:  Authentication required t=0
+supabase/tests/conduct/07_ai_governance.sql rc=0 ok=6 notok=2 err=ERROR:  Authentication required t=0
+supabase/tests/conduct/08_ai_control_plane_certification.sql rc=0 ok=6 notok=0 err=ERROR:  Authentication required t=0
+supabase/tests/conduct/09_cross_entity_intelligence.sql rc=0 ok=4 notok=0 err=ERROR:  Authentication required t=0
+supabase/tests/conduct/10_intelligence_certification.sql rc=0 ok=4 notok=1 err=ERROR:  Authentication required t=0
+supabase/tests/conduct/11_mc10_planning_loop.sql rc=0 ok=4 notok=3 err=ERROR:  Authentication required t=0
+supabase/tests/conduct/12_mc11_reporting_certification.sql rc=0 ok=11 notok=2 err=ERROR:  Authentication required t=0
+supabase/tests/conduct_overdue_digest.sql rc=0 ok=0 notok=0 err= t=0
+supabase/tests/config/02_f1b_decision_authority_completeness.sql rc=0 ok=17 notok=1 err= t=0
+supabase/tests/convergence/01_checkpoint_b_decision_authority.sql rc=0 ok=3 notok=0 err= t=0
+supabase/tests/convergence/02_checkpoint_c_work_model.sql rc=0 ok=1 notok=0 err= t=0
+supabase/tests/convergence/03_checkpoint_d_e_services_providers.sql rc=0 ok=11 notok=0 err= t=0
+supabase/tests/convergence/04_checkpoint_f_people_access.sql rc=0 ok=17 notok=0 err=ERROR:  permission denied to set role "authenticated" t=1
+supabase/tests/convergence/05_checkpoint_g_adoption.sql rc=0 ok=23 notok=0 err= t=0
+supabase/tests/correspondence/01_read_model_contract.sql rc=0 ok=0 notok=0 err=ERROR:  anon must not read public.correspondence_threads t=0
+supabase/tests/file_scan_enqueue.sql rc=0 ok=0 notok=0 err= t=0
+supabase/tests/fpa/01_assessment_case_isolation.sql rc=0 ok=0 notok=0 err=ERROR:  new row for relation "fp_assessments" violates check constraint "fp_assessments_assessment_type_check" t=0
+supabase/tests/integrations/400_retry_queue.sql rc=0 ok=0 notok=0 err=ERROR:  column "max_retries" of relation "integration_connections" does not exist t=0
+supabase/tests/notifications/01_model.sql rc=0 ok=25 notok=0 err=ERROR:  insert or update on table "notifications" violates foreign key constraint "notifications_user_id_fkey" t=0
+supabase/tests/notifications/02_rls.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "notifications" violates foreign key constraint "notifications_user_id_fkey" t=0
+supabase/tests/notifications/03_preferences.sql rc=0 ok=0 notok=0 err=ERROR:  recipient_rules_required: event phase2_critical_breach cannot be active without at least one recipient rule t=0
+supabase/tests/notifications/04_delivery_audit.sql rc=0 ok=4 notok=0 err=ERROR:  insert or update on table "notifications" violates foreign key constraint "notifications_user_id_fkey" t=0
+supabase/tests/notifications/05_read_audit.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "notifications" violates foreign key constraint "notifications_user_id_fkey" t=0
+supabase/tests/notifications/06_centre_rpcs.sql rc=0 ok=6 notok=5 err= t=0
+supabase/tests/notifications/07_preferences_matrix.sql rc=0 ok=0 notok=0 err=ERROR:  recipient_rules_required: event pref7_critical cannot be active without at least one recipient rule t=0
+supabase/tests/notifications/08_digest.sql rc=0 ok=0 notok=0 err=ERROR:  recipient_rules_required: event dig8_medium cannot be active without at least one recipient rule t=0
+supabase/tests/notifications/09_channel_health.sql rc=0 ok=0 notok=0 err=ERROR:  permission denied to set role "anon" t=0
+supabase/tests/notifications/10_communication_registry.sql rc=0 ok=21 notok=0 err= t=0
+supabase/tests/onboarding/01_form_first_resolution.sql rc=0 ok=0 notok=0 err=ERROR:  duplicate key value violates unique constraint "registrations_one_live_per_user_uidx" t=0
+supabase/tests/phase1/01_sla_runtime.sql rc=0 ok=43 notok=1 err= t=0
+supabase/tests/phase1/02_decision_gates_artifacts.sql rc=0 ok=9 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/phase1/03_audit_appendonly.sql rc=0 ok=19 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/phase10/01_record_lineage.sql rc=0 ok=8 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/phase10/02_export_governance.sql rc=0 ok=8 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/phase11/01_prudential_sector_risk.sql rc=0 ok=3 notok=0 err=ERROR:  new row for relation "prudential_ewi_rules" violates check constraint "prudential_ewi_rules_rule_type_check" t=0
+supabase/tests/phase11/02_kpi_reconciliation.sql rc=0 ok=0 notok=0 err=ERROR:  column "sector_id" of relation "applications" does not exist t=1
+supabase/tests/phase2/01_ratio_engine.sql rc=0 ok=22 notok=1 err=ok 7 - zero denominator yields CALCULATION_ERROR, never a valid 0 t=0
+supabase/tests/phase2/02_peer_comparison.sql rc=0 ok=24 notok=0 err= t=0
+supabase/tests/phase2/03_ewi_engine.sql rc=0 ok=14 notok=8 err= t=0
+supabase/tests/phase2/04_camels_lifecycle.sql rc=0 ok=12 notok=15 err= t=0
+supabase/tests/phase2/05_group_consolidation.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "financial_groups" violates foreign key constraint "financial_groups_created_by_fkey" t=0
+supabase/tests/phase2/06_rls_persona_matrix.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "prudential_assessments" violates foreign key constraint "prudential_assessments_created_by_fkey" t=0
+supabase/tests/phase3/01_registry.sql rc=0 ok=0 notok=0 err=ERROR:  new row for relation "fp_individual_roles" violates check constraint "fp_individual_roles_role_type_check" t=0
+supabase/tests/phase3/02_pq.sql rc=0 ok=0 notok=0 err=ERROR:  Please add at least one field before saving the form. t=0
+supabase/tests/phase3/03_screening.sql rc=0 ok=30 notok=0 err= t=0
+supabase/tests/phase3/04_assessment.sql rc=0 ok=0 notok=0 err=ERROR:  new row for relation "fp_assessments" violates check constraint "fp_assessments_assessment_type_check" t=0
+supabase/tests/phase3/05_committee.sql rc=0 ok=20 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/phase3/06_twin_peaks.sql rc=0 ok=0 notok=0 err=ERROR:  Cannot finalize determination: no completed screening run and no committee assigned — use the override action with a documented reason t=0
+supabase/tests/phase3/07_conditions.sql rc=0 ok=0 notok=0 err=ERROR:  Cannot finalize determination: no completed screening run and no committee assigned — use the override action with a documented reason t=0
+supabase/tests/phase3/08_rls_matrix.sql rc=0 ok=0 notok=0 err=ERROR:  Quorum not met: 0 votes cast, 1 required t=0
+supabase/tests/phase4/01_conduct_lifecycle.sql rc=0 ok=28 notok=0 err= t=0
+supabase/tests/phase5/01_executive_ai_insights.sql rc=0 ok=16 notok=0 err= t=0
+supabase/tests/phase6/01_licensing_residual.sql rc=0 ok=25 notok=0 err=ERROR:  WORKFLOW_FIELD_LOCKED: applications.submitted_at can only be changed via approved RPCs t=0
+supabase/tests/phase7/01_supervisory_actions.sql rc=0 ok=20 notok=7 err=ERROR:  permission denied to set role "service_role" t=1
+supabase/tests/phase8/01_market_surveillance.sql rc=0 ok=21 notok=1 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/phase8/02_referral.sql rc=0 ok=3 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/phase8/03_rule_versions.sql rc=0 ok=23 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/phase8/04_rls_personas.sql rc=0 ok=4 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/phase9/01_communication_lifecycle.sql rc=0 ok=13 notok=0 err=ERROR:  authentication required for notification_management.dispatch t=0
+supabase/tests/phase9/02_timeline_rls_personas.sql rc=0 ok=4 notok=1 err=ERROR:  not authorized for communications of application 00000000-0000-0000-0000-0000000f9220 t=0
+supabase/tests/rbac/00_helpers.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/100_prudential_rls.sql rc=0 ok=18 notok=4 err= t=0
+supabase/tests/rbac/10_permission_dependencies.sql rc=0 ok=14 notok=0 err= t=0
+supabase/tests/rbac/110_fit_and_proper_rls.sql rc=0 ok=17 notok=6 err= t=0
+supabase/tests/rbac/120_enforcement_inspection_rls.sql rc=0 ok=17 notok=4 err=ERROR:  column "licensee_name" of relation "licensees" does not exist t=0
+supabase/tests/rbac/130_critical_rpc_hardening.sql rc=0 ok=32 notok=0 err= t=0
+supabase/tests/rbac/140_complaints_conduct_reports_rls.sql rc=0 ok=0 notok=0 err=ERROR:  column "is_active" of relation "roles" does not exist t=0
+supabase/tests/rbac/150_storage_policy_hardening.sql rc=0 ok=20 notok=1 err= t=0
+supabase/tests/rbac/160_slice_b_scoped_permission.sql rc=0 ok=0 notok=0 err=ERROR:  column "module_key" does not exist t=0
+supabase/tests/rbac/200_multi_role_scope.sql rc=0 ok=0 notok=0 err=ERROR:  permission denied to set parameter "session_replication_role" t=0
+supabase/tests/rbac/20_definer_search_path.sql rc=0 ok=1 notok=0 err= t=0
+supabase/tests/rbac/210_application_list_owner_visibility.sql rc=0 ok=0 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/rbac/210_assigned_scope.sql rc=0 ok=1 notok=0 err=ERROR:  invalid input syntax for type uuid: "22222222-2222-2222-2222-2222222lic01" t=0
+supabase/tests/rbac/211_application_draft_save_returned_for_correction.sql rc=0 ok=0 notok=0 err=ERROR:  WORKFLOW_FIELD_LOCKED: applications.status can only be changed via approved RPCs t=0
+supabase/tests/rbac/220_phase3_complaints_conduct.sql rc=0 ok=1 notok=0 err=ERROR:  invalid input syntax for type uuid: "44444444-4444-4444-4444-4444444lic01" t=0
+supabase/tests/rbac/230_phase4_selector_validation.sql rc=0 ok=7 notok=0 err=ERROR:  invalid input syntax for type uuid: "77777777-7777-7777-7777-77777777lic1" t=0
+supabase/tests/rbac/240_phase5_atomic_and_deps.sql rc=0 ok=3 notok=0 err=ERROR:  not_authorized t=0
+supabase/tests/rbac/250_phase6_sensitive_privileges.sql rc=0 ok=0 notok=0 err=ERROR:  column "name" of relation "permission_modules" does not exist t=1
+supabase/tests/rbac/260_no_alias_namespaces.sql rc=0 ok=1 notok=0 err= t=0
+supabase/tests/rbac/270_enforce_permission_helpers.sql rc=0 ok=4 notok=0 err= t=0
+supabase/tests/rbac/271_application_rpcs_gated.sql rc=0 ok=6 notok=0 err= t=0
+supabase/tests/rbac/272_export_and_escalate_gated.sql rc=0 ok=6 notok=0 err= t=0
+supabase/tests/rbac/273_returns_reject_gated.sql rc=0 ok=4 notok=0 err= t=0
+supabase/tests/rbac/274_enforce_action_gate.sql rc=0 ok=4 notok=0 err=ERROR:  permission denied to set role "anon" t=0
+supabase/tests/rbac/275_role_management_gates.sql rc=0 ok=0 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/rbac/276_form_management_gates.sql rc=0 ok=0 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/rbac/277_batch8_gates.sql rc=0 ok=0 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/rbac/278_batch9_gates.sql rc=0 ok=0 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/rbac/279_batch10_gates.sql rc=0 ok=0 notok=0 err=ERROR:  relation "public.role_permissions_catalog" does not exist t=0
+supabase/tests/rbac/280_batch11_gates.sql rc=0 ok=0 notok=0 err=ERROR:  relation "public.role_permissions_catalog" does not exist t=0
+supabase/tests/rbac/281_batch12_gates.sql rc=0 ok=0 notok=0 err=ERROR:  relation "public.role_permissions_catalog" does not exist t=0
+supabase/tests/rbac/282_final_closure_gates.sql rc=0 ok=0 notok=0 err=ERROR:  relation "public.role_permissions_catalog" does not exist t=0
+supabase/tests/rbac/283_custom_role_noop.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/284_custom_role_full_regression.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/285_application_draft_rpc.sql rc=0 ok=2 notok=0 err=ERROR:  role_management_action_denied: no authenticated user t=0
+supabase/tests/rbac/286_post_license_duplicate_guard.sql rc=0 ok=19 notok=0 err= t=0
+supabase/tests/rbac/286_renewal_only_past_grace.sql rc=0 ok=0 notok=0 err=ERROR:  missing test context t=0
+supabase/tests/rbac/290_workflow_guard.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/295_workflow_step_authorization.sql rc=0 ok=3 notok=0 err= t=0
+supabase/tests/rbac/300_workflow_config_governed_writes.sql rc=0 ok=24 notok=0 err= t=0
+supabase/tests/rbac/30_role_management_authz.sql rc=0 ok=3 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/rbac/40_returns_data_rls.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/50_returns_config_rls.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/60_applications_rls.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/70_licenses_licensees_rls.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/80_compliance_returns_rls.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rbac/90_approval_workflows_rls.sql rc=0 ok=1 notok=0 err=ERROR:  permission denied to set role "authenticated" t=0
+supabase/tests/rdm/01_phase_1_1_hardening.sql rc=0 ok=18 notok=0 err= t=1
+supabase/tests/rdm/02_phase_1_2_hardening.sql rc=0 ok=17 notok=0 err= t=0
+supabase/tests/rdm/03_phase_2a_foundation.sql rc=0 ok=16 notok=2 err=ERROR:  duplicate key value violates unique constraint "organizations_pkey" t=0
+supabase/tests/rdm/04_phase_2a1_corrections.sql rc=0 ok=20 notok=0 err= t=0
+supabase/tests/rdm/05_phase_2b_registry_foundation.sql rc=0 ok=12 notok=0 err=ERROR:  null value in column "integration_connection_id" of relation "entity_registry_bindings" violates not-null constraint t=0
+supabase/tests/regulator_access/01_can_view_entity_returns.sql rc=0 ok=0 notok=0 err=ERROR:  column "action" does not exist t=0
+supabase/tests/regulatory/01_phase_1_1_authority.sql rc=0 ok=40 notok=0 err= t=0
+supabase/tests/regulatory/02_phase_2_entity_supervision.sql rc=0 ok=59 notok=0 err= t=0
+supabase/tests/regulatory/application_regulator_boundary.sql rc=0 ok=29 notok=0 err= t=0
+supabase/tests/regulatory/institution_regulator_scope.sql rc=0 ok=4 notok=0 err= t=1
+supabase/tests/regulatory/licence_responsibility.sql rc=0 ok=2 notok=0 err= t=0
+supabase/tests/regulatory/portal_capability_and_documents.sql rc=0 ok=3 notok=0 err= t=0
+supabase/tests/regulatory/record_boundaries.sql rc=0 ok=8 notok=0 err= t=1
+supabase/tests/regulatory/returns_regulator_boundary.sql rc=0 ok=4 notok=0 err= t=0
+supabase/tests/regulatory/staff_open_work_safeguard.sql rc=0 ok=29 notok=0 err= t=1
+supabase/tests/regulatory/staff_sector_responsibilities.sql rc=0 ok=8 notok=0 err= t=0
+supabase/tests/regulatory/supervisory_plan_scope.sql rc=0 ok=3 notok=0 err= t=0
+supabase/tests/rule_engine/300_runtime_governance.sql rc=0 ok=0 notok=0 err=ERROR:  new row for relation "engine_rule_action_results" violates check constraint "engine_rule_action_results_status_chk" t=0
+supabase/tests/rule_engine/310_module_tester.sql rc=0 ok=26 notok=1 err= t=0
+supabase/tests/rule_engine/320_dry_run_isolation.sql rc=0 ok=0 notok=0 err=ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey" t=0
+supabase/tests/rule_engine/330_tester_parity.sql rc=0 ok=9 notok=3 err= t=0

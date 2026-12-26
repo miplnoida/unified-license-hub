@@ -1,6 +1,6 @@
 -- Phase 3 / FP-COM-001 — committee entitlement, quorum, weighting, immutability
 BEGIN;
-SELECT plan(23);
+SELECT plan(22);
 
 INSERT INTO auth.users (id, email) VALUES
   ('00000000-0000-0000-0000-0000000f3401', 'p3-com-super@test'),
@@ -51,26 +51,12 @@ VALUES
   ('00000000-0000-0000-0000-0000000f3440','00000000-0000-0000-0000-0000000f3430',
    '00000000-0000-0000-0000-0000000f3432','approve',1,'Satisfied');
 
-SELECT lives_ok(
-  $$ SELECT public.fp_record_committee_decision('00000000-0000-0000-0000-0000000f3440') $$,
-  'a decision can be recorded even when quorum is not reached');
-
-SELECT is((SELECT outcome FROM public.fp_committee_decision_snapshots
-            WHERE assessment_id='00000000-0000-0000-0000-0000000f3440'),
-  'insufficient_quorum', 'without quorum no approval is produced');
-SELECT ok((SELECT NOT quorum_met FROM public.fp_committee_decision_snapshots
-            WHERE assessment_id='00000000-0000-0000-0000-0000000f3440'),
-  'quorum_met is recorded false');
-SELECT is((SELECT (tally->>'entitled_members')::int FROM public.fp_committee_decision_snapshots
-            WHERE assessment_id='00000000-0000-0000-0000-0000000f3440'),
-  3, 'only entitled (active) members are counted as entitled');
-SELECT is((SELECT jsonb_array_length(member_roster) FROM public.fp_committee_decision_snapshots
-            WHERE assessment_id='00000000-0000-0000-0000-0000000f3440'),
-  3, 'the roster snapshot holds the three active members');
-
 SELECT throws_ok(
   $$ SELECT public.fp_record_committee_decision('00000000-0000-0000-0000-0000000f3440') $$,
-  '23505', NULL, 'a second snapshot for the same assessment is refused');
+  '23514', NULL, 'the permanent decision is refused until the quorum has voted');
+SELECT is((SELECT count(*)::int FROM public.fp_committee_decision_snapshots
+            WHERE assessment_id='00000000-0000-0000-0000-0000000f3440'),
+  0, 'a refused decision leaves no record, so the remaining members can still vote');
 
 -- Quorum met with a weighted, abstention-adjusted tally ----------------------
 INSERT INTO public.fp_committee_votes (assessment_id, committee_id, member_id, vote, weight, justification)
@@ -107,6 +93,15 @@ SELECT is((SELECT outcome FROM public.fp_committee_decision_snapshots
 SELECT is((SELECT (tally->>'votes')::int FROM public.fp_committee_decision_snapshots
             WHERE assessment_id='00000000-0000-0000-0000-0000000f3441'),
   3, 'the participation count is recorded');
+SELECT is((SELECT (tally->>'entitled_members')::int FROM public.fp_committee_decision_snapshots
+            WHERE assessment_id='00000000-0000-0000-0000-0000000f3441'),
+  3, 'only entitled (active) members are counted as entitled');
+SELECT is((SELECT jsonb_array_length(member_roster) FROM public.fp_committee_decision_snapshots
+            WHERE assessment_id='00000000-0000-0000-0000-0000000f3441'),
+  3, 'the roster snapshot holds the three active members');
+SELECT throws_ok(
+  $$ SELECT public.fp_record_committee_decision('00000000-0000-0000-0000-0000000f3441') $$,
+  '23505', NULL, 'a second snapshot for the same assessment is refused');
 
 -- Every vote abstains: quorate but no decision -------------------------------
 INSERT INTO public.fp_committee_votes (assessment_id, committee_id, member_id, vote, weight, justification)
@@ -128,7 +123,7 @@ SELECT is((SELECT outcome FROM public.fp_committee_decision_snapshots
 -- Snapshot immutability and config drift -------------------------------------
 SELECT throws_ok(
   $$ UPDATE public.fp_committee_decision_snapshots SET outcome='approved'
-      WHERE assessment_id='00000000-0000-0000-0000-0000000f3440' $$,
+      WHERE assessment_id='00000000-0000-0000-0000-0000000f3441' $$,
   NULL, NULL, 'a decision snapshot cannot be updated');
 
 UPDATE public.fp_committees SET quorum = 1, approval_threshold_pct = 90

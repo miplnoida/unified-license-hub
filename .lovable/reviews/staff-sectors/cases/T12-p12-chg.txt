@@ -1,0 +1,30 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+HTTP 400[m-examiner]: POST /rest/v1/rpc/supervisory_plan_change_request {"code":"22023","details":null,"hint":null,"message":"reason_required: give a reason of at least 10 characters"}
+B short reason: Give a reason of at least 10 characters.
+HTTP 400[m-examiner]: POST /rest/v1/rpc/supervisory_plan_change_request {"code":"22023","details":null,"hint":null,"message":"officer_required: choose a different officer"}
+B no officer: Choose a different officer.
+A reassign: Change sent for approval
+HTTP 400[m-examiner]: POST /rest/v1/rpc/supervisory_plan_change_request {"code":"22023","details":null,"hint":null,"message":"due_date_invalid: the new date must fall inside the plan period"}
+B past the plan year: The new date must fall inside the plan period.
+A defer: Change sent for approval
+A scope: Change sent for approval
+B own reassign: no button for this person
+pending ['REASSIGN', 'DEFER', 'SCOPE']
+B decide directly: m-examiner (403, 'not_authorized: supervisory_spine.approve or prudential_supervision.workflow_action required')
+B decide directly: m-outofscope (403, 'not_authorized: plan outside your supervisory scope')
+B decide directly: other (403, 'not_authorized: plan outside your supervisory scope')
+B decide directly: m-readonly (403, 'not_authorized: supervisory_spine.approve or prudential_supervision.workflow_action required')
+B decide directly: None (401, 'permission denied for function supervisory_plan_change_decide')
+HTTP 403[m-supervisor]: POST /rest/v1/rpc/supervisory_plan_change_decide {"code":"42501","details":null,"hint":null,"message":"not_authorized: the officer who requested the change cannot decide it"}
+B own scope change: A plan change must be decided by a different officer from the one who requested it.
+A approve reassign: Change approved and applied
+HTTP 400[m-supervisor]: POST /rest/v1/rpc/supervisory_plan_change_decide {"code":"22023","details":null,"hint":null,"message":"reason_required: give a reason of at least 10 characters"}
+B reject without reason: Give a reason of at least 10 characters.
+A reject defer: Change rejected
+A approve scope: Change approved and applied
+A defer again: Change sent for approval
+A approve defer: Change approved and applied
+B outside scope request: (403, 'not_authorized: plan outside your supervisory scope')
+C plan-activities Institution Activity Priority Officer Days Due Status Actions Soufriere Credit Services Ltd Full-scope onsite examination High Leon Augustin 20 2029-03-31 Scheduled ReassignDeferStart examinationComplete Gros Islet Savings and Loans Ltd Offsite review Monitor Marcia Joseph 12 2029-07-31 deferred from 2029-06-30  Scheduled ReassignDeferStart examinationComplete
+C plan-workload Officer workload  Officer Activities Open Overdue Planned days Leon Augustin 1 1 0 20 Marcia Joseph 1 1 0 12
+C plan-changes Change Applies to From → to Reason Requested by Status Decision Defer activity Gros Islet Savings and Loans Ltd 2029-06-30 → 2029-07-31 One month deferral agreed with the institution. Marcia Joseph 2026-12-24  Approved by Tessa Polius   Amend scope Plan scope Capital adequacy, asset quality and liquidity. → Capital adequacy, asset quality, liquidity and credit concentration. The published rating points to credit concentration. Leon Augustin 2026-12-24  Approved by Tessa Polius   Defer activity Gros Islet Savings and Loans Ltd 2029-06-30 → 2029-08-31 Institution is migrating its core system until July 2029. Marcia Joseph 2026-12-24  Rejected by Leon Augustin   Reassign officer Soufriere Credit Services Ltd Marcia Joseph → Leon Augustin Committed to another examination in the same quarter. Marcia Joseph 2026-12-24  Approved by Leon Augustin  

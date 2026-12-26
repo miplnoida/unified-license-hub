@@ -278,3 +278,30 @@ export async function resolveCurrentRegistrationForUser(
     remarks: await fetchLatestRemarks(registration.id),
   };
 }
+
+type Address = { street: string; city: string; state: string; country: string; postCode?: string };
+
+/**
+ * The addresses a registration stores. A designed form keeps its answers under its own field names, so those
+ * win; the built-in address fields are used only when the form has none. First submission and correction both
+ * use this, so a corrected answer always reaches the registration record.
+ */
+export function effectiveRegistrationAddresses(
+  answers: Record<string, unknown>,
+  form: { mailingAddress: Address; physicalAddress: Address; sameAsMailing: boolean },
+): { mailing: Address; physical: Address; sameAsMailing: boolean } {
+  const read = (prefix: string): Address => ({
+    street: String(answers[`${prefix}_street`] || ''),
+    city: String(answers[`${prefix}_city`] || ''),
+    state: String(answers[`${prefix}_state`] || ''),
+    country: String(answers[`${prefix}_country`] || ''),
+    postCode: String(answers[`${prefix}_postcode`] || ''),
+  });
+  const designed = read('mailing');
+  const hasDesigned = !!(designed.street || designed.city || designed.country);
+  const mailing = hasDesigned ? designed : form.mailingAddress;
+  const sameAsMailing = hasDesigned
+    ? answers.same_as_mailing === true || answers.same_as_mailing === 'true'
+    : form.sameAsMailing;
+  return { mailing, sameAsMailing, physical: sameAsMailing ? mailing : hasDesigned ? read('physical') : form.physicalAddress };
+}

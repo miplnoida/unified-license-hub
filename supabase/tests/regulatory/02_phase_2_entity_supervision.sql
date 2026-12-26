@@ -199,28 +199,28 @@ INSERT INTO public.regulatory_team_members (team_id, user_id, member_role, statu
 -- user 15 is deliberately NOT a member of P2-PRUD
 
 -- actor portfolios used by the target-function awareness assertions
-INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, status)
+INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, coverage_mode, status)
 SELECT 'aa200000-0000-4000-8000-000000000011','22222222-0000-4000-8000-000000000011',
        'a2f00000-0000-4000-8000-000000000001',
-       public.regulatory_function_for_module('prudential_supervision'),'active';
+       public.regulatory_function_for_module('prudential_supervision'),'listed','active';
 INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, sub_sector_id)
 VALUES ('aa200000-0000-4000-8000-000000000011','sub_sector','c2f00000-0000-4000-8000-000000000001');
 
-INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, status)
+INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, coverage_mode, status)
 SELECT 'aa200000-0000-4000-8000-000000000012','22222222-0000-4000-8000-000000000012',
        'a2f00000-0000-4000-8000-000000000001',
-       public.regulatory_function_for_module('prudential_supervision'),'active';
+       public.regulatory_function_for_module('prudential_supervision'),'listed','active';
 INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, sector_id)
 VALUES ('aa200000-0000-4000-8000-000000000012','sector','b2f00000-0000-4000-8000-000000000002');
 
-INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, status)
+INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, coverage_mode, status)
 SELECT 'aa200000-0000-4000-8000-000000000013','22222222-0000-4000-8000-000000000013',
        'a2f00000-0000-4000-8000-000000000001',
-       public.regulatory_function_for_module('prudential_supervision'),'active';
+       public.regulatory_function_for_module('prudential_supervision'),'listed','active';
 INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, entity_id)
 VALUES ('aa200000-0000-4000-8000-000000000013','entity','d2f00000-0000-4000-8000-000000000002');
 
-CREATE OR REPLACE FUNCTION public.p2_act_as(_user uuid) RETURNS void
+CREATE OR REPLACE FUNCTION pg_temp.p2_act_as(_user uuid) RETURNS void
 LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims',
     json_build_object('sub', _user::text, 'role','authenticated')::text, true);
@@ -297,7 +297,7 @@ SELECT ok(NOT public.regulatory_assignment_scope_allows(
 -- ==================================================================
 -- B · governed assignment routine
 -- ==================================================================
-SELECT public.p2_act_as('22222222-0000-4000-8000-000000000005');
+SELECT pg_temp.p2_act_as('22222222-0000-4000-8000-000000000005');
 SELECT throws_ok($$
   SELECT public.assign_entity_supervision(
     'd2f00000-0000-4000-8000-000000000001','a2f00000-0000-4000-8000-000000000001',
@@ -306,7 +306,7 @@ SELECT throws_ok($$
     NULL,'self service')$$,
   NULL, NULL, 'an analyst with edit permission cannot self-assign an entity');
 
-SELECT public.p2_act_as('22222222-0000-4000-8000-000000000009');
+SELECT pg_temp.p2_act_as('22222222-0000-4000-8000-000000000009');
 SELECT throws_ok($$
   SELECT public.assign_entity_supervision(
     'd2f00000-0000-4000-8000-000000000001','a2f00000-0000-4000-8000-000000000001',
@@ -314,7 +314,7 @@ SELECT throws_ok($$
     NULL,'22222222-0000-4000-8000-000000000002',NULL,'no authority')$$,
   NULL, NULL, 'a user with no role cannot assign supervision');
 
-SELECT public.p2_act_as('22222222-0000-4000-8000-000000000001');
+SELECT pg_temp.p2_act_as('22222222-0000-4000-8000-000000000001');
 
 SELECT isnt(public.assign_entity_supervision(
     'd2f00000-0000-4000-8000-000000000001','a2f00000-0000-4000-8000-000000000001',
@@ -442,12 +442,14 @@ SELECT throws_ok($$
   NULL, NULL, 'the governed routine rejects an ineligible lead once the requirement is active');
 
 -- portfolio of the PROPOSED OWNER must cover the entity for the target function
-INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, status)
+SELECT set_config('request.jwt.claims','',true); -- fixture rows are set up by the test, not by the manager
+INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, coverage_mode, status)
 SELECT 'aa200000-0000-4000-8000-000000000002','22222222-0000-4000-8000-000000000015',
        'a2f00000-0000-4000-8000-000000000001',
-       public.regulatory_function_for_module('prudential_supervision'),'active';
+       public.regulatory_function_for_module('prudential_supervision'),'listed','active';
 INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, sub_sector_id)
 VALUES ('aa200000-0000-4000-8000-000000000002','sub_sector','c2f00000-0000-4000-8000-000000000001');
+SELECT pg_temp.p2_act_as('22222222-0000-4000-8000-000000000001');
 
 SELECT throws_ok($$
   SELECT public.assign_entity_supervision(

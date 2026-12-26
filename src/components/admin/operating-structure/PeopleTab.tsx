@@ -16,6 +16,8 @@ import {
 } from '@/hooks/useOperatingStructure';
 import { ResponsibilityDialog } from './ResponsibilityDialog';
 import { PersonSectorResponsibilityDialog } from './SectorAssignDialogs';
+import { responsibilityState } from './responsibilityState';
+import { EndResponsibilityDialog } from './EndResponsibilityDialog';
 import { AccessStatusNote } from './AccessStatusNote';
 import { act, effectiveRange, TEAM_ROLES } from './shared';
 import { usePortfolioMutations } from '@/hooks/useOperatingStructure';
@@ -40,6 +42,8 @@ export function PeopleTab({ initialUserId }: { initialUserId?: string | null }) 
   const [teamDialog, setTeamDialog] = useState<{ open: boolean; membershipId: string | null }>({
     open: false, membershipId: null,
   });
+  const [ending, setEnding] = useState<{ id: string; name: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const [teamPick, setTeamPick] = useState('');
   const [teamRole, setTeamRole] = useState('member');
 
@@ -89,11 +93,18 @@ export function PeopleTab({ initialUserId }: { initialUserId?: string | null }) 
     () => (portfolios.data?.portfolios || []).filter((x: any) => x.user_id === selected && x.status === 'active'),
     [portfolios.data, selected],
   );
+  /** Ended or expired responsibilities, newest first: the person's assignment history. */
+  const pastPortfolios = useMemo(
+    () => (portfolios.data?.portfolios || [])
+      .filter((x: any) => x.user_id === selected && x.status !== 'active')
+      .sort((a: any, b: any) => String(b.updated_at).localeCompare(String(a.updated_at))),
+    [portfolios.data, selected],
+  );
   const myMemberships = (members.data || []).filter((m: any) => m.user_id === selected && m.status === 'active');
 
   const scopeLines = (portfolioId: string) => {
     const scopes = (portfolios.data?.scopes || []).filter((s: any) => s.portfolio_id === portfolioId);
-    if (scopes.length === 0) return ['All sectors'];
+    if (scopes.length === 0) return [(portfolios.data?.portfolios || []).find((x: any) => x.id === portfolioId)?.coverage_mode === 'all' ? 'All sectors' : 'No listed coverage'];
     return scopes.map((s: any) => {
       if (s.scope_kind === 'entity') return (entities.data || []).find((e: any) => e.id === s.entity_id)?.name || 'Entity';
       if (s.scope_kind === 'sub_sector') {
@@ -101,7 +112,7 @@ export function PeopleTab({ initialUserId }: { initialUserId?: string | null }) 
         const sec = (sectors.data || []).find((x: any) => x.id === sub?.sector_id);
         return `${sec?.name ? `${sec.name} · ` : ''}${sub?.name || 'Sub-sector'}`;
       }
-      return (sectors.data || []).find((x: any) => x.id === s.sector_id)?.name || 'Sector';
+      return `${(sectors.data || []).find((x: any) => x.id === s.sector_id)?.name || 'Sector'} · ${responsibilityState(s)}${s.effective_from ? ` · ${s.effective_from.slice(0,10)}` : ''}${s.effective_to ? ` → ${s.effective_to.slice(0,10)}` : ''}`;
     });
   };
 
@@ -214,7 +225,11 @@ export function PeopleTab({ initialUserId }: { initialUserId?: string | null }) 
                         </>
                       )}
                       <p className="mt-2 text-xs uppercase text-muted-foreground">Effective</p>
-                      <p className="text-sm">{effectiveRange(x.effective_from, x.effective_to)}</p>
+                      <p className="text-sm">
+                        {effectiveRange(x.effective_from, x.effective_to)}
+                        {responsibilityState(x) === 'ended' && <Badge variant="secondary" className="ml-2">Expired</Badge>}
+                        {responsibilityState(x) === 'future' && <Badge variant="outline" className="ml-2">Not started</Badge>}
+                      </p>
                       <p className="mt-1 text-xs text-muted-foreground">{regName(x.regulator_id)}</p>
                       <div className="mt-2 flex gap-2">
                         <Button data-rbac="user_management.edit" size="sm" variant="outline" onClick={() => setRespDialog({ open: true, portfolioId: x.id })}>
@@ -223,7 +238,7 @@ export function PeopleTab({ initialUserId }: { initialUserId?: string | null }) 
                         <GuardedButton module="user_management" action="edit" data-rbac="user_management.edit"
                           size="sm"
                           variant="ghost"
-                          onClick={() => act(() => endPortfolio.mutateAsync({ portfolioId: x.id }), 'Responsibility ended')}
+                          onClick={() => setEnding({ id: x.id, name: fnName(x.regulatory_function_id) })}
                         >
                           End
                         </GuardedButton>
@@ -232,11 +247,30 @@ export function PeopleTab({ initialUserId }: { initialUserId?: string | null }) 
                   ))}
                   {myPortfolios.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                      No responsibilities recorded — this person is not narrowed to any sector or entity.
+                      {pastPortfolios.length > 0
+                        ? 'Every responsibility has ended. The areas of work listed below stay closed to this person until a new one is assigned.'
+                        : 'No responsibilities recorded — this person is not narrowed to any sector or entity.'}
                     </p>
                   )}
                 </CardContent>
               </Card>
+
+              {pastPortfolios.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle className="text-base">Ended responsibilities</CardTitle></CardHeader>
+                  <CardContent>
+                    <ul className="space-y-2 text-sm">
+                      {pastPortfolios.map((x: any) => (
+                        <li key={x.id} className="rounded-md border p-3">
+                          <p className="font-medium">{fnName(x.regulatory_function_id)}</p>
+                          <p className="text-muted-foreground">{scopeLines(x.id).join('; ')}</p>
+                          <p className="text-xs text-muted-foreground">{effectiveRange(x.effective_from, x.effective_to)} · {regName(x.regulator_id)}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              )}
 
               <Card>
                 <CardHeader className="flex-row items-center justify-between space-y-0">
@@ -386,6 +420,21 @@ export function PeopleTab({ initialUserId }: { initialUserId?: string | null }) 
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <EndResponsibilityDialog
+        open={!!ending}
+        onOpenChange={(v) => { if (!v) setEnding(null); }}
+        person={p?.user?.full_name || 'this person'}
+        place={ending?.name || ''}
+        target={ending && selected ? { userId: selected, portfolioId: ending.id } : null}
+        busy={busy}
+        onConfirm={async () => {
+          if (!ending) return;
+          setBusy(true);
+          const ok = await act(() => endPortfolio.mutateAsync({ portfolioId: ending.id }), 'Responsibility ended');
+          setBusy(false);
+          if (ok) setEnding(null);
+        }}
+      />
     </>
   );
 }

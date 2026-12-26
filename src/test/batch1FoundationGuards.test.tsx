@@ -4,7 +4,7 @@
  * Authorized and unauthorized paths, plus failed-read rendering.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -87,49 +87,47 @@ describe('SettingsRoute', () => {
 });
 
 describe('Master Configuration', () => {
-  it('saves the regulator selected for a new sector', async () => {
-    // JSDOM has no scrolling API; Radix uses it when focusing a real option.
-    HTMLElement.prototype.scrollIntoView = vi.fn();
+  // Owner decision 2026-12-14: sectors are master data. No Regulator field, new sectors are unassigned, and
+  // editing never touches a regulator an older sector already has.
+  it('saves a new sector with no regulator although a working regulator is selected', async () => {
     state.perms = [['settings', 'view'], ['settings', 'edit']];
     wrap(<MasterConfiguration />);
     fireEvent.click(screen.getByRole('button', { name: /Add Sector/ }));
-    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Regulator *' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('option', { name: 'FSRA' }));
-    fireEvent.change(screen.getByPlaceholderText('Enter sector name...'), { target: { value: 'Insurance' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
-    await waitFor(() => expect(master.upsertSector).toHaveBeenCalledWith({
-      id: undefined, name: 'Insurance', status: 'active', regulator_id: 'r1',
-    }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.queryByText(/regulator/i)).toBeNull();
+    fireEvent.change(dialog.getByPlaceholderText('Enter sector name...'), { target: { value: 'Insurance' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(master.upsertSector).toHaveBeenCalledTimes(1));
+    expect(master.upsertSector).toHaveBeenCalledWith({ id: undefined, name: 'Insurance', status: 'active', regulator_id: null });
   });
 
-  it('keeps an existing sector regulator selected when editing', async () => {
+  it('leaves an existing sector regulator out of the edit so it is preserved', async () => {
     master.sectors = q({ data: [{ id: 's1', name: 'Banking', status: 'active', regulator_id: 'r1' }] });
     state.perms = [['settings', 'view'], ['settings', 'edit']];
     wrap(<MasterConfiguration />);
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(within(screen.getByRole('dialog')).queryByText(/regulator/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Update' }));
-    await waitFor(() => expect(master.upsertSector).toHaveBeenCalledWith({
-      id: 's1', name: 'Banking', status: 'active', regulator_id: 'r1',
-    }));
+    await waitFor(() => expect(master.upsertSector).toHaveBeenCalledTimes(1));
+    expect(master.upsertSector.mock.calls[0][0]).toStrictEqual({ id: 's1', name: 'Banking', status: 'active' });
   });
 
-  it('new sectors require an explicit regulator instead of the remembered preference', async () => {
+  it('a new sector still requires a name', async () => {
+    state.perms = [['settings', 'view'], ['settings', 'edit']];
+    wrap(<MasterConfiguration />);
+    fireEvent.click(screen.getByRole('button', { name: /Add Sector/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    expect(master.upsertSector).not.toHaveBeenCalled();
+  });
+
+  it('a sector can be created even when the regulator list cannot be read', async () => {
+    master.regulators = q({ error: new Error('unavailable') });
     state.perms = [['settings', 'view'], ['settings', 'edit']];
     wrap(<MasterConfiguration />);
     fireEvent.click(screen.getByRole('button', { name: /Add Sector/ }));
     fireEvent.change(screen.getByPlaceholderText('Enter sector name...'), { target: { value: 'Insurance' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
-    expect(master.upsertSector).not.toHaveBeenCalled();
-  });
-
-  it('a failed regulator read can be retried rather than appearing as an empty dropdown', () => {
-    const refetch = vi.fn();
-    master.regulators = q({ error: new Error('unavailable'), refetch });
-    state.perms = [['settings', 'view'], ['settings', 'edit']];
-    wrap(<MasterConfiguration />);
-    fireEvent.click(screen.getByRole('button', { name: /Add Sector/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(refetch).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(master.upsertSector).toHaveBeenCalledWith(expect.objectContaining({ name: 'Insurance', regulator_id: null })));
   });
 
   it('view-only user sees data but no Add/Import/Edit controls', () => {

@@ -1,0 +1,21 @@
+from lic import *
+print("offered on 000003:",[a['key'] for a in rpc("sup","license_lifecycle_available_actions",{"_license_id":L["000003"]})[1]])
+for n in L: print(n,st(n), sql(f"select string_agg(matter_kind||':'||status,',') from license_lifecycle_matters where license_id='{L[n]}'"))
+print("RENEWAL")
+n="000001"
+step("read-only starts renewal","ro",n,"START_RENEWAL",False); step("other regulator starts","other",n,"START_RENEWAL",False); step("signed-out starts",None,n,"START_RENEWAL",False)
+step("officer starts","A",n,"START_RENEWAL",True)
+step("starter approves own","A",n,"APPROVE_RENEWAL",False); step("starter approves with override","A",n,"APPROVE_RENEWAL",False,{"override_blockers":True})
+step("starter approves with forged marker","A",n,"APPROVE_RENEWAL",False,{"override_blockers":True,"app.workflow_mutation_context":"trusted"})
+step("other regulator approves","other",n,"APPROVE_RENEWAL",False); step("read-only approves","ro",n,"APPROVE_RENEWAL",False)
+step("different officer approves","sup",n,"APPROVE_RENEWAL",True)
+print("SUSPENSION")
+n="000003"
+for w in ("ro","other"): step("begin suspension refused",w,n,"BEGIN_SUSPENSION",False,{"source_kind":"licensing_review"})
+step("begin suspension","sup",n,"BEGIN_SUSPENSION",True,{"source_kind":"licensing_review"})
+step("suspend before notice","sup",n,"SUSPEND",False,LB)
+step("notice deadline today","sup",n,"ISSUE_NOTICE",False,{"subject":"Notice","body":"Proposed suspension of the licence","legal_basis":"Section 12","delivery_channel":"email","representation_deadline":today})
+step("issue notice","sup",n,"ISSUE_NOTICE",True,{"subject":"Notice","body":"Proposed suspension of the licence","legal_basis":"Section 12","delivery_channel":"email","representation_deadline":D(10)})
+step("other regulator records answer","other",n,"RECORD_REPRESENTATION",False,{"summary":"Answer","received_via":"email","submitter_name":"Director"})
+step("record answer","sup",n,"RECORD_REPRESENTATION",True,{"summary":"The company answered","received_via":"email","submitter_name":"Director"})
+print("offered:",[(a['key'],[x['label'] for x in a['blockers']]) for a in rpc("sup","license_lifecycle_available_actions",{"_license_id":L[n]})[1]])

@@ -1,0 +1,13 @@
+## Technical details
+
+- **Root cause:** `supervisory_plan_lifecycle` (also reached through `supervisory_plan_decision`) calls `supervisory_spine_require` and never tests the plan's scope. `supervisory_plan_scope_permits` exists and is used by the activity, change-request and change-decision routines, but it returns true for `view_all_entities`, so it is a read rule and not suitable for actions.
+- **Fix, migration `0345`:** add an action-scope rule for non-AML plans: Super Administrator, a current assignment to one of the plan's institutions, or the plan's regulator among the officer's current explicit regulators. A plan with no regulator and no institution is refused.
+- **Apply it to:** `supervisory_plan_lifecycle`, `supervisory_plan_item_save`, `supervisory_plan_activity_set_status`, `supervisory_plan_change_request`, `supervisory_plan_change_decide`, `examination_create_from_plan`, `supervisory_intervention_open` / `_decide` / `_link_activity`, `supervisory_attention_confirm_priority`, and `supervisory_plan_action_create` / `_transition` if they act on the same record. A write guard on the plan and intervention tables catches any other caller.
+- **Reads:** `supervisory_plan_read`, `supervisory_intervention_read` and `supervisory_attention_read` take the market conduct branch through `regulatory_scope_allows`; add the plan scope test there. `supervisory_plan_assessment` and `supervisory_attention_origin` are readable on permission alone, so tie them to their parent record. Events, activities and changes already follow the parent.
+- **Reports and other callers:** test `prudential_work_queue`, `conduct_mi_records`, `supervisory_examination_open`, `supervisory_consequence_*`, `supervisory_annual_plan_create` and report and export output with the out-of-scope officer, since each reads plan records with owner rights.
+- **Conduct routines:** `conduct_plan_*`, `conduct_attention_*` and `conduct_intervention_*` use their own guard. Test it with the same out-of-scope officer and change it only if it fails.
+- **AML:** `AML_CFT` / `AML` rows keep the current expressions unchanged, proven by a before-and-after comparison.
+- **Tests:** a rollback-only SQL test, `supervisory_plan_scope.sql`, covering another regulator, explicit multi-regulator authority, ended responsibility, read-only, self-approval and signed-out callers.
+- **T01-04-A:** `supervisory_calc_simulate` is not called by any screen, and `SupervisoryCalculationConfig.tsx` offers no simulate action.
+- **Rollback:** save the earlier definitions as `21-before.sql`. Rehearse the replay and reverse order on a separate database copy.
+- **Evidence:** `.lovable/reviews/staff-sectors/`, one result row per case ID.

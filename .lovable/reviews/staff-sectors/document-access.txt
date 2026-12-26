@@ -1,0 +1,42 @@
+Files and file rows each practice account opens, before -> after 0356. Every change is a person without the right for that area.
+approver-105@qa.olras.invalid: rows 5 files 5 returns 0 periods 0
+demo@example.com: rows 6 files 6 returns 1 periods 5
+draft-officer-one@qa.olras.invalid: rows 6 files 6 returns 0 periods 0
+draft-officer-two@qa.olras.invalid: rows 6 files 6 returns 0 periods 0
+draft-regulator-admin@qa.olras.invalid: rows 5 files 0 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+finance-109@qa.olras.invalid: rows 5 files 0 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+fitproper-110@qa.olras.invalid: rows 5 files 0 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+m05-fitproper-other@qa.olras.invalid: rows 0 files 0 returns 0 periods 0
+m09-returns-officer@qa.olras.invalid: rows 0 files 0 returns 1 periods 5
+m09-returns-other@qa.olras.invalid: rows 5 files 5 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+m09-returns-supervisor@qa.olras.invalid: rows 0 files 0 returns 1 periods 5
+m1415-appeals@qa.olras.invalid: rows 5 files 5 returns 0 periods 0
+m1415-complaints@qa.olras.invalid: rows 5 files 5 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+m1415-complaints-sup@qa.olras.invalid: rows 5 files 5 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+m1415-conduct-other@qa.olras.invalid: rows 0 files 0 returns 0 periods 0
+m1415-conduct@qa.olras.invalid: rows 5 files 5 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+m1415-conduct-sup@qa.olras.invalid: rows 5 files 5 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+m1415-decision@qa.olras.invalid: rows 5 files 0 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+m1415-enforcement@qa.olras.invalid: rows 5 files 0 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+m1415-examiner@qa.olras.invalid: rows 6 files 6 returns 0 periods 0  ->  rows 1 files 1 returns 0 periods 0
+m1415-institution-a@qa.olras.invalid: rows 1 files 1 returns 0 periods 0
+m1415-institution-b@qa.olras.invalid: rows 0 files 0 returns 0 periods 0
+m1415-institution-c@qa.olras.invalid: rows 0 files 0 returns 1 periods 5
+m1415-outofscope@qa.olras.invalid: rows 0 files 0 returns 1 periods 5
+m1415-readonly@qa.olras.invalid: rows 5 files 5 returns 0 periods 0
+m1415-supervisor2@qa.olras.invalid: rows 6 files 6 returns 0 periods 0
+m1415-supervisor@qa.olras.invalid: rows 6 files 6 returns 0 periods 0
+officer-101@qa.olras.invalid: rows 5 files 5 returns 0 periods 0
+officer-102@qa.olras.invalid: rows 1 files 1 returns 0 periods 0
+officer-103@qa.olras.invalid: rows 5 files 5 returns 0 periods 0
+officer-107@qa.olras.invalid: rows 0 files 0 returns 0 periods 0
+qa-m01-policy-approver-other@qa.olras.invalid: rows 0 files 0 returns 0 periods 0
+qa-m01-policy-approver@qa.olras.invalid: rows 5 files 0 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+qa-m01-policy-maker@qa.olras.invalid: rows 5 files 0 returns 0 periods 0  ->  rows 0 files 0 returns 0 periods 0
+qa-m01-read-only@qa.olras.invalid: rows 5 files 5 returns 0 periods 0
+qa-m02-lockout-admin@qa.olras.invalid: rows 6 files 6 returns 1 periods 5
+qa-m02-lockout-officer@qa.olras.invalid: rows 6 files 6 returns 0 periods 0
+qa-m02-lockout-second@qa.olras.invalid: rows 6 files 6 returns 0 periods 0
+readonly-106@qa.olras.invalid: rows 5 files 5 returns 0 periods 0
+structure-108@qa.olras.invalid: rows 5 files 5 returns 0 periods 0
+supervisor-104@qa.olras.invalid: rows 6 files 6 returns 0 periods 0

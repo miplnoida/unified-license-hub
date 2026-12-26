@@ -254,25 +254,6 @@ export const executeMerge = (args: {
     _case_id: args.caseId ?? null,
   });
 
-/** Entity-id-first licence attachment used by issuance cutover. */
-export const attachLicence = (entityId: string, licenseId: string, isPrimary = false) =>
-  call<string>('entity_attach_license', {
-    _entity_id: entityId,
-    _license_id: licenseId,
-    _is_primary: isPrimary,
-  });
-
-export const createLocalEntity = (args: {
-  legalName: string;
-  identifiers?: Array<{ type: string; value: string }>;
-  sectorId?: string | null;
-}) =>
-  call<string>('entity_create_local', {
-    _legal_name: args.legalName,
-    _identifiers: args.identifiers ?? [],
-    _sector_id: args.sectorId ?? null,
-  });
-
 // ── Membership lifecycle ────────────────────────────────────────────────
 export const requestMembership = (entityId: string, roleKey: string, evidenceRef?: string) =>
   call<string>('entity_membership_request', {

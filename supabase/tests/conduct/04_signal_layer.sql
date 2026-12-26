@@ -1,3 +1,4 @@
+-- Only rules that grant access are counted; the added limits (restrictive rules) can only take access away.
 -- MC-05 — canonical conduct Signal layer (backend contract).
 BEGIN;
 SELECT plan(14);
@@ -58,7 +59,7 @@ SELECT ok(
 -- 10 no direct browser writes: read-only policies only
 SELECT is_empty(
   $$SELECT tablename, policyname FROM pg_policies
-     WHERE schemaname = 'public'
+     WHERE permissive='PERMISSIVE' AND schemaname = 'public'
        AND tablename IN ('conduct_signals','conduct_signal_sources',
                          'conduct_signal_alert_links','conduct_signal_history')
        AND cmd <> 'SELECT'$$,

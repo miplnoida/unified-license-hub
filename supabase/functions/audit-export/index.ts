@@ -26,6 +26,14 @@ Deno.serve(async (req) => {
     const action = body.action as string;
 
     if (action === 'run') {
+      // The reason and the source are checked here as well: the screen's own check is not the boundary.
+      const justification = typeof body.justification === 'string' ? body.justification.trim() : '';
+      if (body.source !== 'audit_logs' && body.source !== 'compliance_audit_logs') {
+        return jsonResponse({ error: 'Choose activity logs or compliance audit logs.', code: 'EXPORT_SOURCE_UNKNOWN' }, 400);
+      }
+      if (justification.length < 10) {
+        return jsonResponse({ error: 'Provide a justification of at least 10 characters before exporting regulated data.', code: 'JUSTIFICATION_REQUIRED' }, 400);
+      }
       const source: 'audit_logs' | 'compliance_audit_logs' =
         body.source === 'compliance_audit_logs' ? 'compliance_audit_logs' : 'audit_logs';
       const fromDate = body.from_date as string | null;
@@ -34,7 +42,8 @@ Deno.serve(async (req) => {
 
       const { data: job, error: jobErr } = await admin.from('audit_export_jobs').insert({
         requested_by: userId, source, from_date: fromDate, to_date: toDate,
-        module_filter: moduleFilter, status: 'running',
+        module_filter: moduleFilter, status: 'running', justification,
+        retention_expires_at: new Date(Date.now() + 90 * 86_400_000).toISOString(),
       }).select('*').single();
       if (jobErr) return jsonResponse({ error: jobErr.message }, 200);
 

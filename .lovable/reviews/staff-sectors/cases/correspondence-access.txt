@@ -1,0 +1,40 @@
+who can read the conversation (row, case, queue, messages)
+corr                                1 200 1 3
+A                                   1 200 1 3
+m-supervisor                        1 200 1 3
+fin                                 1 200 1 3
+m-readonly                          1 200 1 3
+admin                               1 200 1 3
+m-institution-a                     1 200 1 3
+corr-other                          0 403 0 0
+other                               0 403 0 0
+m04-supervisor-other@qa.olras.inva  0 403 0 0
+ret-other                           1 200 1 3
+m-conduct-other                     0 403 0 0
+m-institution-b                     0 403 0 0
+h.marquis@qa.olras.invalid          0 403 0 0
+None                                0 401 401 0
+take it over                             corr-other                   403 changed=False This conversation belongs to a regulator you are not authorised for.
+close it                                 corr-other                   403 changed=False This conversation belongs to a regulator you are not authorised for.
+write in it                              corr-other                   403 changed=False not_authorized
+reclassify it                            corr-other                   403 changed=False This conversation belongs to a regulator you are not authorised for.
+take it over                             other                        403 changed=False This conversation belongs to a regulator you are not authorised for.
+close it                                 other                        403 changed=False This conversation belongs to a regulator you are not authorised for.
+write in it                              other                        403 changed=False not_authorized
+reclassify it                            other                        403 changed=False This conversation belongs to a regulator you are not authorised for.
+take it over                             m-readonly                   403 changed=False not_authorized
+close it                                 m-readonly                   403 changed=False Your access to conversations is read only.
+write in it                              m-readonly                   403 changed=False Your access to conversations is read only.
+reclassify it                            m-readonly                   403 changed=False Your access to conversations is read only.
+take it over                             m-institution-b              403 changed=False not_authorized
+close it                                 m-institution-b              400 changed=False not_authorized
+write in it                              m-institution-b              403 changed=False not_authorized
+reclassify it                            m-institution-b              400 changed=False not_authorized
+take it over                             None                         401 changed=False permission denied for function assign_correspondence
+close it                                 None                         401 changed=False permission denied for function close_correspondence
+write in it                              None                         401 changed=False permission denied for function post_correspondence_message
+reclassify it                            None                         401 changed=False permission denied for function classify_correspondence
+give it to another regulator's officer   corr                         403 changed=False The chosen officer is not authorised for this institution. Choose an officer of its regulator.
+give it to an institution user           corr                         400 changed=False officer_not_internal
+record a letter for another regulator's firm corr                         403 changed=False This institution belongs to a regulator you are not authorised for.
+NOTHING CHANGED True

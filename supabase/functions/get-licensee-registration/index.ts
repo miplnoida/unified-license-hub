@@ -274,6 +274,12 @@ Deno.serve(async (req) => {
       preLicenseUserRecord = applicantRecords.preLicenseUserRecord;
     }
 
+    // Read with full rights above: application answers are returned only to staff within reach of that application.
+    if (applicationRecord?.id) {
+      const { data: within, error: withinErr } = await admin.rpc("application_within_any_responsibility", { _user: userId, _application_id: applicationRecord.id });
+      if (withinErr || within !== true) applicationRecord = null;
+    }
+
     return new Response(JSON.stringify({
       entity: entityRecord,
       license: licenseRecord,

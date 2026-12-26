@@ -1,4 +1,4 @@
-import { Navigate, Route } from 'react-router-dom';
+import { Navigate, Route, useParams } from 'react-router-dom';
 import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { P } from '@/routes/routeHelpers';
 import { LegacyInspectionRegisterRedirect, LegacyInspectionScheduleRedirect } from '@/routes/LegacyInspectionRedirect';
@@ -214,6 +214,12 @@ const OnboardingWorkspace = lazy(() => import('@/pages/licensing/OnboardingWorks
 
 
 
+/** Work lists still carry the earlier application address; keep those links opening the record. */
+function LegacyApplicationLink() {
+  const { id } = useParams();
+  return <Navigate to={`/applications/${id}`} replace />;
+}
+
 function M({ module, children, allowedRoles }: { module: PermissionModule; children: React.ReactNode; allowedRoles?: any }) {
   return <P><ModuleRoute module={module} allowedRoles={allowedRoles}>{children}</ModuleRoute></P>;
 }
@@ -276,6 +282,7 @@ export const dashboardRoutes = (
 
     <Route path="/applications" element={<EP area="licensing" capability="can_view_status" staffModules={APPLICATIONS_STAFF_MODULES}><ApplicationsList /></EP>} />
     <Route path="/applications/new" element={<EP area="licensing" capability="can_submit"><ApplicationEditGate><NewApplication /></ApplicationEditGate></EP>} />
+    <Route path="/licensing/applications/:id" element={<LegacyApplicationLink />} />
     <Route path="/applications/:id/continue" element={<EP area="licensing" capability={["can_submit", "can_respond_rfi"]}><ApplicationEditGate><NewApplication /></ApplicationEditGate></EP>} />
     <Route path="/applications/queue" element={<M module="application_management"><ApplicationQueue /></M>} />
     <Route path="/applications/:id" element={<EP area="licensing" capability={["can_view_status", "can_respond_rfi"]}><ApplicationDetail /></EP>} />

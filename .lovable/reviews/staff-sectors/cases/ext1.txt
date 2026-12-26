@@ -1,0 +1,23 @@
+608 read routines; 293 calls per person; not callable generically 379
+correspondence_work_queue {'m-institution-': (['00000000-0000-4000-8000-0000000014b1', 'Soufriere Credit Services Ltd'], 2325)}
+enforcement_institution_cases {'m-institution-': (['Soufriere Credit Services Ltd'], 812)}
+entity_currency_profile_overview {'m-institution-': ([], 801)}
+entity_examination_requests {'m-institution-': (['00000000-0000-4000-8000-0000000014b1', 'Soufriere Credit Services Ltd'], 825)}
+entity_license_entitlements {'m-institution-': (['00000000-0000-4000-8000-0000000014b1', 'Soufriere Credit Services Ltd'], 717), 'h.marquis@qa.o': (['956e4552-f33b-4f86-9e75-e150f9ea8c22', 'Piton Commercial Bank Ltd'], 1738)}
+entity_registry_entity_dto {'m-institution-': (['Piton Commercial Bank Ltd'], 1140), 'h.marquis@qa.o': (['Piton Commercial Bank Ltd'], 1140)}
+entity_regulator_bodies {'m-institution-': ([], 144), 'h.marquis@qa.o': ([], 144)}
+entity_regulator_body_resolve {'m-institution-': ([], 248), 'h.marquis@qa.o': ([], 248)}
+entity_regulatory_scope {'m-institution-': ([], 181), 'h.marquis@qa.o': ([], 181)}
+entity_self_profile {'m-institution-': (['Soufriere Credit Services Ltd'], 801)}
+entity_structure_overview {'m-institution-': (['Soufriere Credit Services Ltd'], 896)}
+entity_supervisory_findings {'m-institution-': (['00000000-0000-4000-8000-0000000014b1', 'Soufriere Credit Services Ltd'], 703)}
+license_register_page {'m-institution-': (['00000000-0000-4000-8000-0000000014b1', 'Soufriere Credit Services Ltd'], 549)}
+onboarding_registration_handoff_ready {'m-institution-': ([], 142), 'h.marquis@qa.o': ([], 142)}
+prudential_scope_entity_ids {'m-institution-': (['00000000-0000-4000-8000-0000000014b1'], 40)}
+public_entity_register_search {'m-institution-': (['Gros Islet Savings and Loans Ltd', 'Laborie Savings Bank Ltd', 'Piton Commercial Bank Ltd'], 3245), 'h.marquis@qa.o': (['Gros Islet Savings and Loans Ltd', 'Laborie Savings Bank Ltd', 'Piton Commercial Bank Ltd'], 3245)}
+regulatory_request_available_types {'m-institution-': ([], 2522)}
+returns_entity_summary {'m-institution-': ([], 202)}
+search_licensees {'m-institution-': (['00000000-0000-4000-8000-0000000014b1', '00000000-0000-4000-8000-0000000014b2', '595e72e1-c81d-40dd-8e4f-21630c4fb0e1'], 1582)}
+sec_get_user_context {'m-institution-': (['00000000-0000-4000-8000-0000000014b1', 'Soufriere Credit Services Ltd'], 136806)}
+supervisory_ai_report_facets {'h.marquis@qa.o': (['956e4552-f33b-4f86-9e75-e150f9ea8c22', 'Piton Commercial Bank Ltd'], 220)}
+supervisory_ai_reports_index {'h.marquis@qa.o': (['956e4552-f33b-4f86-9e75-e150f9ea8c22', 'Piton Commercial Bank Ltd'], 4498)}

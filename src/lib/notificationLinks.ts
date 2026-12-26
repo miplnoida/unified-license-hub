@@ -63,7 +63,7 @@ export function hasNotificationLink(
  */
 export function audienceSafeNotificationLink(link: string | null | undefined, isInternal: boolean): string | null {
   if (!link) return null;
-  // Older notices carry the retired "/correspondence/manager?thread=<id>" address, which only
+  // Older notices carry the retired manager address with the letter in its query, which only
   // lands on the work queue. Open the thread itself.
   const legacy = link.match(/^\/correspondence\/(?:manager|threads?)\/?\?thread=([0-9a-f-]{36})/i);
   if (legacy) link = `/correspondence/${legacy[1]}`;

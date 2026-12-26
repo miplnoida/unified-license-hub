@@ -1,0 +1,2 @@
+-- Row rules on workflow, service-time and post-licence records call this yes/no check as the signed-in reader.
+GRANT EXECUTE ON FUNCTION public.application_link_within_responsibility(uuid,uuid) TO authenticated;

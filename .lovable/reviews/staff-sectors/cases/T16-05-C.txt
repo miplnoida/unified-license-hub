@@ -1,0 +1,59 @@
+  - heading "Late submission of the December liquidity schedule" [level=1]:
+  - heading "Late submission of the December liquidity schedule" [level=2]
+  - button "Export PDF":
+  - button "Await response":
+  - button "Close thread":
+  - button "Add colleague":
+  - button "Bold":
+  - button "Italic":
+  - button "Underline":
+  - button "Bulleted list":
+  - button "Numbered list":
+  - textbox "Write your message…"
+  - button "Choose File"
+  - checkbox "Internal note (never visible to the entity)"
+  - button "Preview" [disabled]
+  - button "Save draft"
+  - button "Send":
+    - tab "Classify"
+    - tab "Assign" [selected]
+    - tab "Attachments"
+    - tab "Audit trail"
+    - combobox "Assign to unit": Registry
+    - combobox "Officer": Priscilla Antoine
+    - button "Save assignment"
+  - heading "Related case" [level=3]
+  - heading "Delivery evidence" [level=3]
+2
+officers offered: ['No officer', 'Adrian Felix', 'Avery Laurent', 'Bernard Fevrier', 'Bianca Serieux', 'Brianna Joseph', 'Caleb Augustin', 'Celia Modeste', 'Corinne Edward', 'Curtis Alphonse', 'Demo Administrator', 'Desmond Isidore', 'Desmond Pierre', 'Draft Licensing Officer One', 'Draft Licensing Officer Two', 'Draft Regulator Administrator', 'Dwayne Hippolyte', 'Everard Joseph', 'Garvin Mathurin', 'Gemma Alexander', 'Hollis Emmanuel', 'Hyacinth Cadette', 'Janelle Theodore', 'Julian Mondesir', 'Kervin Daniel', 'Leon Augustin', 'Lester Prospere', 'Lisette Fontenelle', 'Lucille Emmanuel', 'Marcia Joseph', 'Marisol Gaspard', 'Nadia Edward', 'Odette Charles', 'Petra Louis', 'Priscilla Antoine', 'QA Lockout Administrator', 'QA Lockout Officer', 'QA Lockout Second Officer', 'QA Policy Approver', 'QA Policy Approver Other Regulator', 'QA Policy Maker', 'QA Read Only Officer', 'Rohan St. Clair', 'Shanice Felix', 'Simone Charlery', 'Simone Prospere', 'Tessa Polius', 'Tobias Regis', 'Vernon Lubin', 'Yvette Charlemagne']
+assign: ['Assignment updated'] open|m16-correspondence@qa.olras.invalid||f|f
+send: ['Message sent'] pending_response|m16-correspondence@qa.olras.invalid|2027-01-03 12:25:03.155865+00|f|f
+change the deadline m-institution-a (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized'})
+change the deadline m-institution-b (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized'})
+change the deadline A (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized'})
+change the deadline corr-other (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized'})
+change the deadline m-readonly (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized'})
+change the deadline None (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function correspondence_set_pending_response'})
+state pending_response|m16-correspondence@qa.olras.invalid|2027-01-03 12:25:03.155865+00|f|f
+deadline moved to 3 h ahead for this check; job: {'ran_at': '2026-12-24T12:25:06.434834+00:00', 'warned': 1, 'breached': 0} pending_response|m16-correspondence@qa.olras.invalid|2026-12-24 15:25:06.41994+00|t|f
+deadline moved to 1 h ago; job: {'ran_at': '2026-12-24T12:25:06.465724+00:00', 'warned': 0, 'breached': 1} pending_response|m16-correspondence@qa.olras.invalid|2026-12-24 11:25:06.451826+00|t|t
+again: {'ran_at': '2026-12-24T12:25:06.489816+00:00', 'warned': 0, 'breached': 0}
+notice worker: {'ok': True, 'worker': 'd60440e1-bd37-4a21-a921-16fc00bc6c1c', 'picked': 50, 'dispatched': 50, 'failed': 0, 'dead': 0}
+notice worker: {'ok': True, 'worker': '40dc9001-9f6e-415b-9e44-943cd0ec7ba6', 'picked': 50, 'dispatched': 50, 'failed': 0, 'dead': 0}
+notice worker: {'ok': True, 'worker': 'be5d2257-349f-4bfc-b425-d246e9d2537e', 'picked': 50, 'dispatched': 50, 'failed': 0, 'dead': 0}
+notice worker: {'ok': True, 'worker': 'df8c27e9-87f5-4fb3-a7e5-04ed85338353', 'picked': 50, 'dispatched': 50, 'failed': 0, 'dead': 0}
+told: 
+job by m-institution-a 403
+job by sup 403
+job by corr 403
+queue corr Open | 1 | Action required | 0 | Assigned to me | 1 | Unassigned | 0 | Awaiting response | 1 | SLA breached | 1 | Unread | 0 | All | 1 | REFERENCE	SUBJECT	ENTITY / PERSON	RELATED CASE	DOMAIN	CHANNEL	DIRECTION	OWNER / TEAM	PRIORITY	SLA	WAITING ON	NEXT ACTION	ST  ROW  COR-2026-000001	 | Late submission of the December liquidity schedule | General Correspondence | 	 | Soufriere Credit Services Ltd | 	—	General	email	 | Outbound	 | Priscilla Antoine | Registry | 	Normal	 | breached | 2026-12-24, 11:25 am | 	Entity	 | Await entity response | 	Pending Response	2026-12-24, 12:25 pm	 | Open thread 
+corr e submission of the December liquidity schedule  | normal priority | SLA breached · 2026-12-24, 11:25 am | Work queue | STAGE | Awaiting response | STATUS | In Review | OWNER | Priscilla Antoine | TEAM | Registry | WAITING ON | entity | LAST ACTIVITY | 2026-12-24, 12:25 pm | Next required action: Await entity response | Late submission of the December liquidity schedule |  | COR-2026-000001 |  | Export PDF | Close thread | General | General Correspondence | Pending Response | email | normal | Response deadline breached | Priscilla Antoine | (Officer) | r
+queue sup d  ROW  d
+sup access this page. Please contact your administrator if you believe this is an error. |  | Go to Dashboard
+THREAD_CREATED|Type: general_correspondence · Module: general · Channel: email|t
+THREAD_STATUS_CHANGED|Routed to Registry (rule: General enquiries to Registry)|f
+Assigned|Registry -> Priscilla Antoine|t
+Assigned|Registry -> Priscilla Antoine|t
+MESSAGE_SENT|External Outbound|t
+THREAD_STATUS_CHANGED|Response deadline approaching (24 Dec 2026 15:25)|f
+THREAD_STATUS_CHANGED|Response deadline breached (24 Dec 2026 11:25)|t

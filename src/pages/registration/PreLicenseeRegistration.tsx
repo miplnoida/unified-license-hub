@@ -53,7 +53,9 @@ import {
   getRegistrationCredentialSchemaFields,
   isRegistrationConfirmPasswordField,
   isRegistrationEmailField,
+  isCredentialField,
   isRegistrationPasswordField,
+  withoutCredentialFields,
   resolveRegistrationEmail,
   resolveRegistrationLoginEmail,
   resolveRegistrationPassword,
@@ -85,6 +87,7 @@ import {
   guardAgainstBlankOverwrite,
   isEffectivelyEmpty,
   registrationToFormData,
+  effectiveRegistrationAddresses,
   resolveCurrentRegistrationForUser,
   resolveRegistrationSubmission,
   type ResolvedRegistrationUpdate,
@@ -511,6 +514,8 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           const field = col.field;
           if (!field) continue;
           if (isDisplayOnlyField(field)) continue;
+          // The account already has a password; a correction never asks for it again.
+          if (isUpdateMode && isCredentialField(field)) continue;
           const effectiveName = entryIndex === 0
             ? field.fieldName
             : `${field.fieldName}__${entryIndex}`;
@@ -1002,21 +1007,25 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
         mergedFormData = deepMergeRegistrationData(existingFormData, dynamicFormData);
       }
 
+      // The corrected answers, not the values loaded when the form opened, are what the reviewer must see.
+      const answers = dynamicFormData as Record<string, unknown>;
+      const addresses = effectiveRegistrationAddresses(answers, form);
+
       const { error: regError } = await supabase.rpc('registration_applicant_resubmit' as any, {
         _registration_id: existingRegistration.id,
         _payload: {
           sector_id: form.sectorId,
           sub_sector_id: form.subSectorId,
           category_id: form.categoryId,
-          applicant_name: form.applicantName,
+          applicant_name: resolveRegistrationApplicantName('', answers, visibleSchema, applicantNameCheck.fieldName) || form.applicantName,
           applicant_name_alt: form.applicantNameAlt || null,
           registration_number: form.registrationNumber || null,
-          mailing_address: form.mailingAddress,
-          physical_address: form.sameAsMailing ? form.mailingAddress : form.physicalAddress,
-          same_as_mailing: form.sameAsMailing,
-          first_name: form.firstName,
-          last_name: form.lastName,
-          telephone: form.telephone,
+          mailing_address: addresses.mailing,
+          physical_address: addresses.physical,
+          same_as_mailing: addresses.sameAsMailing,
+          first_name: resolveRegistrationFirstName('', answers, visibleSchema) || form.firstName,
+          last_name: resolveRegistrationLastName('', answers, visibleSchema) || form.lastName,
+          telephone: String(answers.telephone || '') || form.telephone,
           username: form.username || null,
           entity_specific_data: mergedEntityData,
           documents_metadata: mergedDocuments,
@@ -1193,28 +1202,7 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
       // Derive addresses from dynamic form data when the schema owns them
       // (backend-configured form). Falls back to hardcoded form state for
       // legacy configs.
-      const d = latestDynamicFormData as Record<string, unknown>;
-      const dynamicMailing = {
-        street: String(d.mailing_street || ''),
-        city: String(d.mailing_city || ''),
-        state: String(d.mailing_state || ''),
-        country: String(d.mailing_country || ''),
-        postCode: String(d.mailing_postcode || ''),
-      };
-      const dynamicPhysical = {
-        street: String(d.physical_street || ''),
-        city: String(d.physical_city || ''),
-        state: String(d.physical_state || ''),
-        country: String(d.physical_country || ''),
-        postCode: String(d.physical_postcode || ''),
-      };
-      const dynSameAsMailing = d.same_as_mailing === true || d.same_as_mailing === 'true';
-      const hasDynamicMailing = !!(dynamicMailing.street || dynamicMailing.city || dynamicMailing.country);
-      const effectiveMailing = hasDynamicMailing ? dynamicMailing : form.mailingAddress;
-      const effectiveSameAsMailing = hasDynamicMailing ? dynSameAsMailing : form.sameAsMailing;
-      const effectivePhysical = effectiveSameAsMailing
-        ? effectiveMailing
-        : (hasDynamicMailing ? dynamicPhysical : form.physicalAddress);
+      const addresses = effectiveRegistrationAddresses(latestDynamicFormData as Record<string, unknown>, form);
 
       const { data, error } = await supabase.functions.invoke('register-pre-licensee', {
         body: {
@@ -1228,9 +1216,9 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
           sector_id: form.sectorId || String(latestDynamicFormData.sector || ''),
           sub_sector_id: form.subSectorId || String(latestDynamicFormData.sub_sector || ''),
           category_id: form.categoryId || String(latestDynamicFormData.category || ''),
-          mailing_address: effectiveMailing,
-          physical_address: effectivePhysical,
-          same_as_mailing: effectiveSameAsMailing,
+          mailing_address: addresses.mailing,
+          physical_address: addresses.physical,
+          same_as_mailing: addresses.sameAsMailing,
           telephone: form.telephone || String(latestDynamicFormData.telephone || ''),
           username: form.username || String(latestDynamicFormData.username || '') || null,
           registration_number: form.registrationNumber || String(latestDynamicFormData.registration_number || '') || null,
@@ -1345,7 +1333,8 @@ export default function PreLicenseeRegistration({ mode = 'new' }: PreLicenseeReg
               setField={setField} verificationEmail={effectiveEmail} onVerified={uploadVerification.confirm}
             />}
             <RegistrationStepRenderer
-              step={step.stepData}
+              step={isUpdateMode ? withoutCredentialFields(step.stepData) : step.stepData}
+              savedData={isUpdateMode ? initialDynamicDataRef.current : null}
               data={dynamicFormData}
               errors={dynamicErrorsWithUniqueness}
               onChange={handleDynamicFieldChange}

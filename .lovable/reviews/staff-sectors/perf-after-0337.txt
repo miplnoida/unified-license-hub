@@ -1,0 +1,15 @@
+app    get_application_list_page                  200 median      54 ms  max     115 ms  total=1604
+app    application_work_queue                     200 median    5480 ms  max    5518 ms  total=1603
+app    supervisory_dashboard_application_summary  200 median      34 ms  max      45 ms  total={'applications': {'all': 1604, 'draft': 0, 'pending': 1602, 'approved': 0, 'rejected': 1, 
+A      get_application_list_page                  200 median      38 ms  max      76 ms  total=1070
+A      application_work_queue                     200 median    4441 ms  max    4459 ms  total=1069
+A      supervisory_dashboard_application_summary  200 median      34 ms  max      35 ms  total={'applications': {'all': 1070, 'draft': 0, 'pending': 1068, 'approved': 0, 'rejected': 1, 
+sup    get_application_list_page                  200 median      41 ms  max      75 ms  total=1604
+sup    application_work_queue                     200 median    5716 ms  max    6051 ms  total=1603
+sup    supervisory_dashboard_application_summary  200 median      38 ms  max      39 ms  total={'applications': {'all': 1604, 'draft': 0, 'pending': 1602, 'approved': 0, 'rejected': 1, 
+other  get_application_list_page                  200 median      46 ms  max      80 ms  total=400
+other  application_work_queue                     200 median    1195 ms  max    1202 ms  total=400
+other  supervisory_dashboard_application_summary  200 median      37 ms  max      38 ms  total={'applications': {'all': 400, 'draft': 0, 'pending': 400, 'approved': 0, 'rejected': 0, 'r
+admin  get_application_list_page                  200 median      23 ms  max      55 ms  total=2004
+admin  application_work_queue                     200 median     368 ms  max     467 ms  total=2003
+admin  supervisory_dashboard_application_summary  200 median      17 ms  max      20 ms  total={'applications': {'all': 2004, 'draft': 0, 'pending': 2002, 'approved': 0, 'rejected': 1, 

@@ -1,0 +1,19 @@
+history kept: LIC-2026-000001 approved started and approved by the same person: false; LIC-2026-000002 approved started and approved by the same person: true
+officer starts                                       A                START_RENEWAL    200 changed=True None 
+offered to the starter: [('REQUEST_RENEWAL_INFORMATION', []), ('APPROVE_RENEWAL', ['You started this renewal. A different authorised officer must approve it.']), ('REFUSE_RENEWAL', [])]
+offered to the second officer: [('REQUEST_RENEWAL_INFORMATION', []), ('APPROVE_RENEWAL', []), ('REFUSE_RENEWAL', [])]
+the officer who started approves                     A                APPROVE_RENEWAL  400 changed=False BLOCKED [{"key": "second_officer_required", "label": "You started this renewal. A different authorised officer must approve it."}]
+same, asking to override the block                   A                APPROVE_RENEWAL  403 changed=False RENEWAL_SECOND_OFFICER_REQUIRED The officer who started this renewal cannot approve it. A different authorised officer must decide.
+same, with a forged marker                           A                APPROVE_RENEWAL  403 changed=False RENEWAL_SECOND_OFFICER_REQUIRED The officer who started this renewal cannot approve it. A different authorised officer must decide.
+old command, starter: (403, {'code': '42501', 'details': 'The officer who started this renewal cannot approve it. A different authorised officer must decide.', 'hint': None, 'message': 'RENEWA
+direct table change by A (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRAN
+direct table change by admin (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRAN
+direct table change by sup (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRAN
+another regulator's officer approves                 other            APPROVE_RENEWAL  403 changed=False This licence belongs to a regulator you are not authorised for. 
+read-only approves                                   ro               APPROVE_RENEWAL  403 changed=False permission denied: license_management.approve 
+a different officer approves                         sup              APPROVE_RENEWAL  200 changed=True None 
+recorded: officer-101@qa.olras.invalid -> supervisor-104@qa.olras.invalid approved
+Super Administrator starts                           admin            START_RENEWAL    200 changed=True None 
+offered to the Super Administrator: [('REQUEST_RENEWAL_INFORMATION', []), ('APPROVE_RENEWAL', ['You started this renewal. A different authorised officer must approve it.']), ('REFUSE_RENEWAL', [])]
+same Super Administrator approves                    admin            APPROVE_RENEWAL  400 changed=False BLOCKED [{"key": "second_officer_required", "label": "You started this renewal. A different authorised officer must approve it."}]
+same, override                                       admin            APPROVE_RENEWAL  403 changed=False RENEWAL_SECOND_OFFICER_REQUIRED The officer who started this renewal cannot approve it. A different authorised officer must decide.

@@ -1,0 +1,63 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+open an investigation                        m-conduct-other  403 not_authorized: this record is outside your regulator or responsibilities
+assign the investigator                      m-conduct-other  403 not_authorized: this record is outside your regulator or responsibilities
+change the investigation                     m-conduct-other  403 not_authorized: this record is outside your regulator or responsibilities
+open an investigation                        other            403 Permission denied: market_conduct.initiate_investigation
+assign the investigator                      other            403 Permission denied: market_conduct.initiate_investigation
+change the investigation                     other            403 Permission denied: market_conduct.initiate_investigation
+open an investigation                        m-readonly       403 Permission denied: market_conduct.initiate_investigation
+assign the investigator                      m-readonly       403 Permission denied: market_conduct.initiate_investigation
+change the investigation                     m-readonly       403 Permission denied: market_conduct.initiate_investigation
+open an investigation                        ro               403 Permission denied: market_conduct.initiate_investigation
+assign the investigator                      ro               403 Permission denied: market_conduct.initiate_investigation
+change the investigation                     ro               403 Permission denied: market_conduct.initiate_investigation
+open an investigation                        A                403 Permission denied: market_conduct.initiate_investigation
+assign the investigator                      A                403 Permission denied: market_conduct.initiate_investigation
+change the investigation                     A                403 Permission denied: market_conduct.initiate_investigation
+open an investigation                        m-institution-a  403 Permission denied: market_conduct.initiate_investigation
+assign the investigator                      m-institution-a  403 Permission denied: market_conduct.initiate_investigation
+change the investigation                     m-institution-a  403 Permission denied: market_conduct.initiate_investigation
+open an investigation                        m-institution-b  403 Permission denied: market_conduct.initiate_investigation
+assign the investigator                      m-institution-b  403 Permission denied: market_conduct.initiate_investigation
+change the investigation                     m-institution-b  403 Permission denied: market_conduct.initiate_investigation
+open an investigation                        m-complaints     403 Permission denied: market_conduct.initiate_investigation
+assign the investigator                      m-complaints     403 Permission denied: market_conduct.initiate_investigation
+change the investigation                     m-complaints     403 Permission denied: market_conduct.initiate_investigation
+open an investigation                        m-conduct        403 Permission denied: market_conduct.initiate_investigation
+open an investigation                        None             401 permission denied for function conduct_investigation_open
+assign the investigator                      None             401 permission denied for function conduct_investigation_step
+change the investigation                     None             401 permission denied for function conduct_investigation_update
+no issue described                           m-conduct-sup    400 Allegation summary required (min 10 characters)
+investigator of another regulator            m-conduct-sup    400 invalid_assignee: the chosen person is not responsible for this work
+institution user as investigator             m-conduct-sup    400 invalid_assignee: the chosen person is not responsible for this work
+institution of another regulator             m-conduct-sup    403 not_authorized: this record is outside your regulator or responsibilities
+skip to proposed outcome                     m-conduct-sup    403 Action PROPOSE_OUTCOME is not available for this investigation
+read complaint / tasks m-conduct-other 200 0 200 0
+add a task                                   m-conduct-other  403 Permission denied: complaint_management.edit
+read complaint / tasks other 200 0 200 0
+add a task                                   other            403 not_authorized: this record is outside your regulator or responsibilities
+read complaint / tasks m-outofscope 200 0 200 0
+add a task                                   m-outofscope     403 not_authorized: this record is outside your regulator or responsibilities
+read complaint / tasks m-readonly 200 0 200 0
+add a task                                   m-readonly       403 Permission denied: complaint_management.edit
+read complaint / tasks ro 200 0 200 0
+add a task                                   ro               403 Permission denied: complaint_management.edit
+read complaint / tasks A 200 0 200 0
+add a task                                   A                403 not_authorized: this record is outside your regulator or responsibilities
+read complaint / tasks m-institution-a 200 0 200 0
+add a task                                   m-institution-a  403 Permission denied: complaint_management.edit
+read complaint / tasks m-institution-b 200 0 200 0
+add a task                                   m-institution-b  403 Permission denied: complaint_management.edit
+read complaint / tasks fin 200 0 200 0
+add a task                                   fin              403 Permission denied: complaint_management.edit
+read complaint / tasks None 401 {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT SELECT ON public.licensees TO anon;', 'message': 'permission denied for table licensees'} 200 0
+add a task                                   None             401 permission denied for function complaint_task_create
+finish a task                                m-conduct-other  403 Permission denied: complaint_management.edit
+finish a task                                m-readonly       403 Permission denied: complaint_management.edit
+finish a task                                A                403 not_authorized: this record is outside your regulator or responsibilities
+finish a task                                m-institution-a  403 Permission denied: complaint_management.edit
+finish a task                                None             401 permission denied for function complaint_task_set_status
+task to another regulator's officer          m-complaints     400 invalid_assignee: the chosen person is not responsible for this work
+task to an institution user                  m-complaints     400 invalid_assignee: the chosen person is not responsible for this work
+task without a description                   m-complaints     400 Please describe the work item
+NOTHING CHANGED True

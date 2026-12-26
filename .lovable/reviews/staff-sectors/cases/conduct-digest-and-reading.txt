@@ -1,0 +1,51 @@
+old due dates d17865e6-f137-4bbd-8647-c0477ce96db7=2026-12-21 db963993-5ed6-4331-aa5c-7e593297a85d=2026-12-21
+job started by m-conduct-sup 401
+job started by m-conduct-other 401
+job started by m-institution-a 401
+job started by None 401
+run 1 (200, '{"ok":true,"risks":2,"by_severity":{"high":2},"dispatched":true}')
+nobody told
+queue 
+run 2 (200, '{"ok":true,"risks":2,"by_severity":{"high":2},"dispatched":true}')
+nobody told
+queue 
+== m-conduct
+   conduct_supervision_unresolved_risks 200 ['Soufriere'] 
+   conduct_overview 200 ['Soufriere'] 
+   conduct_supervision_loop_summary 200 [] 
+   conduct_supervision_loop_cases 200 ['Soufriere'] 
+   case Soufriere Credit Services Ltd 200
+   case Vieux Fort Credit Union Ltd 403
+== m-conduct-sup
+   conduct_supervision_unresolved_risks 200 ['Soufriere'] 
+   conduct_overview 200 ['Soufriere'] 
+   conduct_supervision_loop_summary 200 [] 
+   conduct_supervision_loop_cases 200 ['Soufriere'] 
+   case Soufriere Credit Services Ltd 200
+   case Vieux Fort Credit Union Ltd 403
+== m-conduct-other
+   conduct_supervision_unresolved_risks 200 ['Vieux Fort'] 
+   conduct_overview 200 ['Vieux Fort'] 
+   conduct_supervision_loop_summary 200 [] 
+   conduct_supervision_loop_cases 200 ['Vieux Fort'] 
+   case Soufriere Credit Services Ltd 403
+   case Vieux Fort Credit Union Ltd 200
+== admin
+   conduct_supervision_unresolved_risks 200 ['Soufriere', 'Vieux Fort'] 
+   conduct_overview 200 ['Soufriere', 'Vieux Fort'] 
+   conduct_supervision_loop_summary 200 [] 
+   conduct_supervision_loop_cases 200 ['Soufriere', 'Vieux Fort'] 
+   case Soufriere Credit Services Ltd 200
+   case Vieux Fort Credit Union Ltd 200
+== m-institution-a
+   conduct_supervision_unresolved_risks 400 [] {"code": "P0001", "details": null, "hint": null, "message": "Not authorised to view conduct supervision data"}
+   conduct_overview 403 [] {"code": "42501", "details": null, "hint": null, "message": "Permission denied: market_conduct.view"}
+   conduct_supervision_loop_summary 400 [] {"code": "P0001", "details": null, "hint": null, "message": "Not authorised to view conduct supervision data"}
+   conduct_supervision_loop_cases 400 [] {"code": "P0001", "details": null, "hint": null, "message": "Not authorised to view conduct supervision data"}
+   case Soufriere Credit Services Ltd 403
+   case Vieux Fort Credit Union Ltd 403
+(200, '{"ok":true,"event_key":"conduct_supervision_unresolved_risk_digest","sent":6,"skipped":6,"failed":0,"recipients":6}')
+in_app m1415-complaints-sup@qa.olras.invalid [QAB1], m1415-conduct@qa.olras.invalid [QAB1], m1415-conduct-sup@qa.olras.invalid [QAB1], m1415-supervisor2@qa.olras.invalid [QAB1], m1415-supervisor@qa.olras.invalid [QAB1], m19-auditor@qa.olras.invalid [QAB1]
+(200, '{"ok":true,"event_key":"conduct_supervision_unresolved_risk_digest","sent":4,"skipped":0,"failed":0,"recipients":2}')
+email m1415-conduct-other@qa.olras.invalid [FSRA], m1415-outofscope@qa.olras.invalid [FSRA]
+in_app m1415-conduct-other@qa.olras.invalid [FSRA], m1415-outofscope@qa.olras.invalid [FSRA]

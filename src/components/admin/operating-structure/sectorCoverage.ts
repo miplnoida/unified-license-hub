@@ -1,3 +1,4 @@
+import { responsibilityState, scopeIsCurrent } from './responsibilityState';
 import { useMemo } from 'react';
 import {
   useActiveSectors, useStaffDirectory, useStaffPortfolios,
@@ -13,6 +14,7 @@ export type PersonCoverage = {
   areas: { id: string; name: string; portfolioId: string }[];
   /** True when the responsibility is not narrowed to any sector. */
   wide: boolean;
+  sectorScoped: boolean;
 };
 
 export type SectorCoverage = {
@@ -53,6 +55,8 @@ export function useSectorCoverage() {
   const portfolios = useStaffPortfolios();
   const staff = useStaffDirectory();
   const { areasFor, isLoading: areasLoading } = useApplicableSectorAreas();
+  // AML/CFT responsibility is recorded separately, so it cannot be part of what makes someone the sector lead.
+  const { areasFor: assignableFor } = useApplicableSectorAreas(true);
 
   const isLoading = sectors.isLoading || portfolios.isLoading || staff.isLoading || areasLoading;
 
@@ -60,19 +64,20 @@ export function useSectorCoverage() {
     const staffName = (id: string) =>
       (staff.data || []).find((s: any) => s.id === id)?.full_name || 'Staff member';
 
-    const active = (portfolios.data?.portfolios || []).filter((p: any) => p.status === 'active');
+    const active = (portfolios.data?.portfolios || []).filter((p: any) => responsibilityState(p) === 'current');
     const scopes = portfolios.data?.scopes || [];
 
     return (sectors.data || []).map((sec: any) => {
       const applicable = areasFor(sec.id);
       const applicableIds = new Set(applicable.map((a) => a.id));
       const totalAreas = applicable.length;
+      const assignable = assignableFor(sec.id);
 
       const byPerson = new Map<string, PersonCoverage>();
       for (const p of active) {
-        if (!applicableIds.has(p.regulatory_function_id)) continue;
-        const mine = scopes.filter((s: any) => s.portfolio_id === p.id);
-        const wide = mine.length === 0;
+        if (!applicableIds.has(p.regulatory_function_id) || (sec.regulator_id && p.regulator_id !== sec.regulator_id)) continue;
+        const mine = scopes.filter((s: any) => s.portfolio_id === p.id && scopeIsCurrent(s, p));
+        const wide = p.coverage_mode === 'all';
         const match =
           wide ||
           mine.some((s: any) => {
@@ -92,9 +97,10 @@ export function useSectorCoverage() {
         };
         if (existing) {
           if (!existing.areas.some((a) => a.id === area.id)) existing.areas.push(area);
-          existing.wide = existing.wide && wide;
+          existing.wide = existing.wide || wide;
+          existing.sectorScoped ||= mine.some((s: any) => s.scope_kind === 'sector' && s.sector_id === sec.id);
         } else {
-          byPerson.set(p.user_id, { userId: p.user_id, name: staffName(p.user_id), areas: [area], wide });
+          byPerson.set(p.user_id, { userId: p.user_id, name: staffName(p.user_id), areas: [area], wide, sectorScoped: mine.some((s: any) => s.scope_kind === 'sector' && s.sector_id === sec.id) });
         }
       }
 
@@ -104,8 +110,8 @@ export function useSectorCoverage() {
       people.forEach((p) => p.areas.sort((a, b) => a.name.localeCompare(b.name)));
 
       const areasCovered = new Set(people.flatMap((p) => p.areas.map((a) => a.id))).size;
-      // The sector lead is the person carrying every applicable area of work.
-      const lead = people.find((p) => totalAreas > 0 && p.areas.length >= totalAreas) || null;
+      // The sector lead is the person carrying every area of work that "Set lead" assigns.
+      const lead = people.find((p) => assignable.length > 0 && assignable.every((a) => p.areas.some((x) => x.id === a.id))) || null;
       const supporting = people.filter((p) => p !== lead);
       const entityCount = (entities.data || []).filter((e: any) => e.sector_id === sec.id).length;
 
@@ -131,7 +137,7 @@ export function useSectorCoverage() {
         status,
       };
     });
-  }, [sectors.data, subSectors.data, entities.data, portfolios.data, staff.data, areasFor]);
+  }, [sectors.data, subSectors.data, entities.data, portfolios.data, staff.data, areasFor, assignableFor]);
 
   return { data, isLoading };
 }

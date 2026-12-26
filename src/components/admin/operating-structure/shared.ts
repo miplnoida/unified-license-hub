@@ -11,8 +11,13 @@ export const TEAM_ROLES = [
   { value: 'observer', label: 'Observer' },
 ];
 
+const REFUSAL_COPY: Record<string, string> = {
+  own_portfolio_refused: 'You cannot change your own responsibilities. Ask another administrator.',
+  portfolio_regulator_out_of_scope: 'This responsibility belongs to a regulator you are not authorised for.',
+};
+
 export const errText = (e: unknown) =>
-  ((e as any)?.message || String(e)).replace(/^(BAD_INPUT|FORBIDDEN|UNAUTHORIZED|NOT_FOUND):\s*/, '');
+  REFUSAL_COPY[(e as any)?.message] ?? ((e as any)?.message || String(e)).replace(/^(BAD_INPUT|FORBIDDEN|UNAUTHORIZED|NOT_FOUND|OPEN_WORK_WITHOUT_OWNER):\s*/, '');
 
 /** Run a governed mutation and surface a plain-language result. */
 export const act = async (fn: () => Promise<unknown>, ok: string) => {

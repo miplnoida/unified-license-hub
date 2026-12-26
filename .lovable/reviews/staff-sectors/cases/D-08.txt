@@ -1,0 +1,47 @@
+person | register list | document page | rows | version rows | download command | file itself | search by name
+doc                            | 7 | 7 | 7 | 7 | 5 | 5
+doc-other                      | 0 | 0 | 0 | 0 | 0 | 0
+A                              | 7 | 7 | 7 | 7 | 0 | 5
+B                              | 1 | 1 | 1 | 1 | 0 | 1
+C                              | 7 | 7 | 7 | 7 | 0 | 5
+sup                            | 8 | 8 | 8 | 8 | 0 | 6
+app                            | 7 | 7 | 7 | 7 | 0 | 5
+other                          | 0 | 0 | 0 | 0 | 0 | 0
+m-examiner                     | 1 | 1 | 1 | 1 | 0 | 1
+m-outofscope                   | 0 | 0 | 0 | 0 | 0 | 0
+fin                            | 0 | 0 | 0 | 0 | 0 | 0
+ro                             | 7 | 7 | 7 | 7 | 0 | 5
+m-institution-a                | 1 | 1 | 1 | 1 | 1 | 1
+m-institution-b                | 0 | 0 | 0 | 0 | 0 | 0
+h.marquis@qa.olras.invalid     | 3 | 3 | 3 | 3 | 2 | 3
+None                           | 401 | 0 | 0 | 0 | 0 | 0
+change attempt doc-other dms_classify 404
+change attempt doc-other dms_soft_delete 400
+change attempt doc-other dms_verify 400
+change attempt doc-other dms_place_hold 400
+direct change doc-other (200, [])
+change attempt A dms_classify 404
+change attempt A dms_soft_delete 400
+change attempt A dms_verify 400
+change attempt A dms_place_hold 400
+direct change A (200, [])
+change attempt m-institution-b dms_classify 404
+change attempt m-institution-b dms_soft_delete 400
+change attempt m-institution-b dms_verify 400
+change attempt m-institution-b dms_place_hold 400
+direct change m-institution-b (200, [])
+change attempt None dms_classify 404
+change attempt None dms_soft_delete 401
+change attempt None dms_verify 401
+change attempt None dms_place_hold 401
+direct change None (200, [])
+NOTHING CHANGED True
+reclassify doc 400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'forbidden_action_classify'}
+reclassify doc-other 400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'forbidden'}
+reclassify A 400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'forbidden_action_classify'}
+reclassify m-institution-b 400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'forbidden'}
+reclassify None 401 {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for functio
+NOTHING CHANGED True
+permitted check by the document officer 200 be9429cf-472d-4079-9190-846556292a82 verified
+invalid decision 400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'invalid_decision'}
+log context_applied by m1415-institution-a@qa.olras.invalid; document_registered by m1415-institution-a@qa.olras.invalid; download by m1415-examiner@qa.olras.invalid; downloaded by m1415-institution-a@qa.olras.invalid; downloaded by m17-documents-other@qa.olras.invalid; downloaded by m17-documents@qa.olras.invalid; verification_verified by m17-documents@qa.olras.invalid

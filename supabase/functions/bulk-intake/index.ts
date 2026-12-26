@@ -109,6 +109,14 @@ Deno.serve(async (req) => {
       }
     }
 
+    const regulatorCover = new Map<string, boolean>();
+    const coversRegulator = async (id: string) => {
+      if (!regulatorCover.has(id)) {
+        const { data: ok, error: coverErr } = await admin.rpc("sec_actor_covers_regulators", { _actor: originatorId, _regulators: [id] });
+        regulatorCover.set(id, !coverErr && ok === true);
+      }
+      return regulatorCover.get(id) === true;
+    };
     const results: RowResult[] = [];
     for (const r of rows) {
       const errs: string[] = [];
@@ -120,6 +128,9 @@ Deno.serve(async (req) => {
       const decision = onBehalfDecision(email, originatorId, emailToProfile.get(email), covered, isSuperAdmin);
       if (decision.ok) applicantId = decision.applicantId;
       else errs.push(decision.error);
+
+      // An officer files only for a regulator they are authorised for.
+      if (r.regulator_id && !(await coversRegulator(String(r.regulator_id)))) errs.push("You are not authorised for this regulator");
 
       results.push({
         row_number: r.row_number,

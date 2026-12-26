@@ -3,10 +3,9 @@ import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { usePortfolioMutations } from '@/hooks/useOperatingStructure';
-import { act } from './shared';
 import { STATUS_LABEL, type SectorCoverage } from './sectorCoverage';
-import { SectorLeadDialog, SupportingStaffDialog } from './SectorAssignDialogs';
+import { EndResponsibilityDialog } from './EndResponsibilityDialog';
+import { SectorLeadDialog, SupportingStaffDialog, useSectorSave } from './SectorAssignDialogs';
 
 /**
  * Manage sector coverage — one focused drawer per sector. It never reopens a
@@ -20,18 +19,19 @@ export function SectorCoverageSheet({
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
-  const { endPortfolio } = usePortfolioMutations();
+  const { save } = useSectorSave(sector?.id || '');
   const [lead, setLead] = useState(false);
   const [staffDialog, setStaffDialog] = useState<{ open: boolean; userId: string | null }>({
     open: false, userId: null,
   });
 
+  const [ending, setEnding] = useState<{ userId: string; name: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
   if (!sector) return null;
 
-  const removePerson = (portfolioIds: string[]) =>
-    act(async () => {
-      for (const id of portfolioIds) await endPortfolio.mutateAsync({ portfolioId: id });
-    }, 'Responsibilities ended');
+  const removePerson = (userId: string) => save({ userId, functionIds: [], replace: true, immediate: true,
+    teamId: 'none', from: '', to: '', notes: '', okMessage: 'Sector responsibilities ended' });
 
   return (
     <>
@@ -56,12 +56,22 @@ export function SectorCoverageSheet({
                 </Button>
               </div>
               {sector.lead ? (
-                <div className="mt-2 rounded-md border p-3 text-sm">
-                  <p className="font-medium">{sector.lead.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Full sector responsibility · {sector.lead.areas.length}{' '}
-                    {sector.lead.areas.length === 1 ? 'area' : 'areas'}
-                  </p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+                  <div>
+                    <p className="font-medium">{sector.lead.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Full sector responsibility · {sector.lead.areas.length}{' '}
+                      {sector.lead.areas.length === 1 ? 'area' : 'areas'}
+                    </p>
+                  </div>
+                  <GuardedButton module="user_management" action="edit" data-rbac="user_management.edit"
+                    size="sm"
+                    variant="ghost"
+                    disabled={sector.lead.wide || !sector.lead.sectorScoped}
+                    onClick={() => setEnding({ userId: sector.lead!.userId, name: sector.lead!.name })}
+                  >
+                    Remove
+                  </GuardedButton>
                 </div>
               ) : (
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -86,6 +96,7 @@ export function SectorCoverageSheet({
                       <p className="font-medium">{p.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {p.areas.map((a) => a.name).join(', ')}
+                        {!p.sectorScoped && <span> · Inherited sub-sector or institution coverage; use the person’s responsibility editor</span>}
                         {p.wide && <Badge variant="secondary" className="ml-2">All sectors</Badge>}
                       </p>
                     </div>
@@ -100,7 +111,8 @@ export function SectorCoverageSheet({
                       <GuardedButton module="user_management" action="edit" data-rbac="user_management.edit"
                         size="sm"
                         variant="ghost"
-                        onClick={() => removePerson(p.areas.map((a) => a.portfolioId))}
+                        disabled={p.wide || !p.sectorScoped}
+                        onClick={() => setEnding({ userId: p.userId, name: p.name })}
                       >
                         Remove
                       </GuardedButton>
@@ -113,6 +125,22 @@ export function SectorCoverageSheet({
               </div>
             </section>
           </div>
+          {/* Inside the drawer on purpose: rendered beside it, pressing a button here would count as leaving the drawer and close both. */}
+          <EndResponsibilityDialog
+            open={!!ending}
+            onOpenChange={(v) => { if (!v) setEnding(null); }}
+            person={ending?.name || ''}
+            place={sector.name}
+            target={ending ? { userId: ending.userId, sectorId: sector.id } : null}
+            busy={busy}
+            onConfirm={async () => {
+              if (!ending) return;
+              setBusy(true);
+              const ok = await removePerson(ending.userId);
+              setBusy(false);
+              if (ok) setEnding(null);
+            }}
+          />
         </SheetContent>
       </Sheet>
 

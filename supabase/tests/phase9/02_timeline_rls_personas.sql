@@ -42,8 +42,10 @@ INSERT INTO public.user_dynamic_roles (user_id, role_id) VALUES
   ('00000000-0000-0000-0000-0000000f9203','00000000-0000-0000-0000-0000000f9210')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO public.applications (id, applicant_id, license_type, status) VALUES
-  ('00000000-0000-0000-0000-0000000f9220','00000000-0000-0000-0000-0000000f9201','P9 Persona Licence','submitted')
+-- an application and its officer belong to one regulator; an application without a regulator is open to a Super Administrator only
+UPDATE public.profiles SET regulator_id=(SELECT id FROM public.regulators ORDER BY created_at LIMIT 1) WHERE id='00000000-0000-0000-0000-0000000f9203';
+INSERT INTO public.applications (id, applicant_id, license_type, status, regulator_id) VALUES
+  ('00000000-0000-0000-0000-0000000f9220','00000000-0000-0000-0000-0000000f9201','P9 Persona Licence','submitted',(SELECT id FROM public.regulators ORDER BY created_at LIMIT 1))
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.notification_dispatch_log

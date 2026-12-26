@@ -1,0 +1,18 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Closure readiness | Finding issued to the entity | Management response received | No management response has been recorded. | Corrective actions raised | No corrective action exists. |  | Cannot close finding |  | No management response has been recorded. | No corrective action exists. |  | Responsible officer: Tessa Polius |  | The responsible officer reviews and issues the finding. A confidential finding is readable only by its author and this officer. |  | Assign responsible officer | Select an officer | Assign | Await management response | Require remediation | Withdraw finding | Supersede finding
+['Assign', 'Await management response', 'Require remediation', 'Withdraw finding', 'Supersede finding']
+skip to CLOSED                               m-supervisor2    400 transition_not_permitted: ISSUED -> CLOSED
+skip to VERIFIED                             m-supervisor2    400 transition_not_permitted: ISSUED -> VERIFIED
+skip to ISSUED                               m-supervisor2    400 transition_not_permitted: ISSUED -> ISSUED
+close                                        m-examiner       400 transition_not_permitted: ISSUED -> CLOSED
+close                                        m-outofscope     403 not_authorized: entity outside your supervisory scope
+close                                        m-readonly       403 not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required
+close                                        ro               403 not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required
+close                                        fin              403 not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required
+close                                        A                400 transition_not_permitted: ISSUED -> CLOSED
+close                                        m-institution-a  403 not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required
+close                                        m-institution-b  403 not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required
+close                                        m-enforcement    403 not_authorized: aml_supervision.approve or supervisory_spine.approve or prudential_supervision.initiate_supervisory_action or market_conduct.approve required
+close                                        None             401 permission denied for function supervisory_finding_lifecycle
+direct write [('m-supervisor2', (200, [])), ('m-examiner', (200, [])), ('m-outofscope', (200, [])), ('m-readonly', (200, [])), ('m-institution-a', (200, []))]
+NOTHING CHANGED True

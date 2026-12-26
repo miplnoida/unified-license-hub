@@ -234,6 +234,8 @@ export function useUserDynamicPermissions() {
     isInternal,
     /** `'internal' | 'external' | null` straight from the canonical context. */
     canonicalAudience,
+    /** Areas of work closed because every responsibility for them has ended. */
+    endedModules: context?.ended_modules ?? [],
     isLoading,
 
   };

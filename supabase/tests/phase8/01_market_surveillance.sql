@@ -1,3 +1,4 @@
+-- Only rules that grant access are counted; the added limits (restrictive rules) can only take access away.
 -- Phase 8 / MCS-SUR-001 — Market Surveillance signal object and disposition lifecycle.
 --
 -- Asserts: the signal record carries surveillance provenance (rule version,
@@ -40,7 +41,7 @@ SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.conduct_signal_
           'RLS enabled on signal evidence');
 SELECT ok(NOT EXISTS (
   SELECT 1 FROM pg_policies
-   WHERE tablename='conduct_signal_events' AND cmd IN ('UPDATE','DELETE','ALL')
+   WHERE permissive='PERMISSIVE' AND tablename='conduct_signal_events' AND cmd IN ('UPDATE','DELETE','ALL')
 ), 'no client UPDATE/DELETE policy on the signal event ledger');
 
 -- ---------------------------------------------------------------------------

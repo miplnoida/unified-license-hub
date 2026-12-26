@@ -1,3 +1,4 @@
+-- Only rules that grant access are counted; the added limits (restrictive rules) can only take access away.
 -- pgTAP: Slice 11 — Enforcement & Inspection RBAC
 BEGIN;
 SELECT plan(24);
@@ -29,19 +30,19 @@ SELECT ok(EXISTS (SELECT 1 FROM public.permissions WHERE module='inspection_mana
   'inspection_management.delete registered');
 
 -- Policy counts
-SELECT is((SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='enforcement_actions'), 4,
+SELECT is((SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='enforcement_actions'), 4,
   'enforcement_actions has 4 policies');
-SELECT is((SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='enforcement_case_events'), 4,
+SELECT is((SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='enforcement_case_events'), 4,
   'enforcement_case_events has 4 policies');
-SELECT is((SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='inspections'), 4,
+SELECT is((SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='inspections'), 4,
   'inspections has 4 policies');
-SELECT is((SELECT count(*)::int FROM pg_policies WHERE schemaname='public' AND tablename='inspection_findings'), 4,
+SELECT is((SELECT count(*)::int FROM pg_policies WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='inspection_findings'), 4,
   'inspection_findings has 4 policies');
 
 -- No legacy has_role in new policies
 SELECT is(
   (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public'
+    WHERE permissive='PERMISSIVE' AND schemaname='public'
       AND tablename IN ('enforcement_actions','enforcement_case_events','inspections','inspection_findings')
       AND (qual ILIKE '%has_role%' OR with_check ILIKE '%has_role%')),
   0, 'no legacy has_role in slice 11 policies');

@@ -1,0 +1,52 @@
+== overdue letter
+run 1 job: {"ran_at": "2026-12-24T12:50:37.128087+00:00", "warned": 0, "breached": 1} sender: (200, '{"ok":true,"worker":"2d360ace-99bc-4827-b6e9-d2755584a8c8","picked":0,"dispatched":0,"failed":0,"dead":0}')
+nobody told
+other regulators' staff told: 0
+run 2 job: {"ran_at": "2026-12-24T12:50:41.591764+00:00", "warned": 0, "breached": 0} sender: (200, '{"ok":true,"worker":"019b981d-e1e3-4d2e-a1ba-4a939934d1ba","picked":0,"dispatched":0,"failed":0,"dead":0}')
+nobody told
+other regulators' staff told: 0
+run 3 job: {"ran_at": "2026-12-24T12:50:46.014354+00:00", "warned": 0, "breached": 0} sender: (200, '{"ok":true,"worker":"24e0f6f9-4d0a-419e-929d-197585cce800","picked":0,"dispatched":0,"failed":0,"dead":0}')
+nobody told
+other regulators' staff told: 0
+== Fit & Proper notices
+fp.committee_ready sent (200, '{"ok":true,"event_key":"fp.committee_ready","sent":10,"skipped":10,"failed":0,"recipients":10}')
+Committee ready: -> m05-committee@qa.olras.invalid [QAB1], m05-committee-two@qa.olras.invalid [QAB1], m05-fitproper-supervisor@qa.olras.invalid [QAB1], m1415-appeals@qa.olras.invalid [QAB1], m1415-complaints-sup@qa.olras.invalid [QAB1], m1415-conduct-sup@qa.olras.invalid [QAB1], m1415-decision@qa.olras.invalid [QAB1], m1415-supervisor2@qa.olras.invalid [QAB1], m1415-supervisor@qa.olras.invalid [QAB1], qa-m01-policy-approver@qa.olras.invalid [QAB1] link /fit-and-proper/assessments/8fabcfe8-bbc0-4d9c-aef6-127f453da79c
+other regulators' staff told: 0
+fp.committee_ready repeated (200, '{"ok":true,"event_key":"fp.committee_ready","sent":0,"skipped":20,"failed":0,"recipients":10}')
+nobody told
+other regulators' staff told: 0
+fp.screening_completed sent (200, '{"ok":true,"event_key":"fp.screening_completed","sent":18,"skipped":18,"failed":0,"recipients":18}')
+Screening completed: -> draft-officer-one@qa.olras.invalid [QAB1], draft-officer-two@qa.olras.invalid [QAB1], finance-109@qa.olras.invalid [QAB1], fitproper-110@qa.olras.invalid [QAB1], m09-returns-other@qa.olras.invalid [QAB1], m1415-complaints@qa.olras.invalid [QAB1], m1415-conduct@qa.olras.invalid [QAB1], m1415-enforcement@qa.olras.invalid [QAB1], m1415-examiner@qa.olras.invalid [QAB1], m1415-readonly@qa.olras.invalid [QAB1], m16-correspondence@qa.olras.invalid [QAB1], m17-documents@qa.olras.invalid [QAB1], m19-auditor@qa.olras.invalid [QAB1], qa-m01-policy-maker@qa.olras.invalid [QAB1], qa-m01-read-only@qa.olras.invalid [QAB1], readonly-106@qa.olras.invalid [QAB1], structure-108@qa.olras.invalid [QAB1], supervisor-104@qa.olras.invalid [QAB1] link /fit-and-proper/assessments/8fabcfe8-bbc0-4d9c-aef6-127f453da79c
+other regulators' staff told: 0
+fp.screening_completed repeated (200, '{"ok":true,"event_key":"fp.screening_completed","sent":0,"skipped":36,"failed":0,"recipients":18}')
+nobody told
+other regulators' staff told: 0
+fp.committee_decision sent (200, '{"ok":true,"event_key":"fp.committee_decision","sent":11,"skipped":11,"failed":0,"recipients":11}')
+Committee decision: -> fitproper-110@qa.olras.invalid [QAB1], m05-committee@qa.olras.invalid [QAB1], m05-committee-two@qa.olras.invalid [QAB1], m05-fitproper-supervisor@qa.olras.invalid [QAB1], m1415-appeals@qa.olras.invalid [QAB1], m1415-complaints-sup@qa.olras.invalid [QAB1], m1415-conduct-sup@qa.olras.invalid [QAB1], m1415-decision@qa.olras.invalid [QAB1], m1415-supervisor2@qa.olras.invalid [QAB1], m1415-supervisor@qa.olras.invalid [QAB1], qa-m01-policy-approver@qa.olras.invalid [QAB1] link /fit-and-proper/assessments/8fabcfe8-bbc0-4d9c-aef6-127f453da79c
+other regulators' staff told: 0
+fp.committee_decision repeated (200, '{"ok":true,"event_key":"fp.committee_decision","sent":0,"skipped":22,"failed":0,"recipients":11}')
+nobody told
+other regulators' staff told: 0
+fp_committee_decision_recorded sent (200, '{"ok":true,"event_key":"fp_committee_decision_recorded","sent":10,"skipped":0,"failed":0,"recipients":10}')
+F&P committee decision recorded -> m05-committee@qa.olras.invalid [QAB1], m05-committee-two@qa.olras.invalid [QAB1], m05-fitproper-supervisor@qa.olras.invalid [QAB1], m1415-appeals@qa.olras.invalid [QAB1], m1415-complaints-sup@qa.olras.invalid [QAB1], m1415-conduct-sup@qa.olras.invalid [QAB1], m1415-decision@qa.olras.invalid [QAB1], m1415-supervisor2@qa.olras.invalid [QAB1], m1415-supervisor@qa.olras.invalid [QAB1], qa-m01-policy-approver@qa.olras.invalid [QAB1] link /fit-and-proper/assessments/8fabcfe8-bbc0-4d9c-aef6-127f453da79c
+other regulators' staff told: 0
+fp_committee_decision_recorded repeated (200, '{"ok":true,"event_key":"fp_committee_decision_recorded","sent":0,"skipped":10,"failed":0,"recipients":10}')
+nobody told
+other regulators' staff told: 0
+== unknown and missing records
+fp_assessment 00000000-0000-4000-8000-00000000dead (200, '{"ok":true,"event_key":"fp.committee_ready","sent":0,"skipped":1,"failed":0,"recipients":0}')
+staff told: 0
+mystery_record 8fabcfe8-bbc0-4d9c-aef6-127f453da79c (200, '{"ok":true,"event_key":"fp.committee_ready","sent":0,"skipped":1,"failed":0,"recipients":0}')
+staff told: 0
+fp_assessment None (200, '{"ok":true,"event_key":"fp.committee_ready","sent":0,"skipped":1,"failed":0,"recipients":0}')
+staff told: 0
+None None (200, '{"ok":true,"event_key":"fp.committee_ready","sent":0,"skipped":1,"failed":0,"recipients":0}')
+staff told: 0
+== files on the assessment
+fp                                         t|f|f
+fp-sup                                     t|f|f
+comm                                       t|f|f
+m04-supervisor-other@qa.olras.invalid      f|f|f
+fp-other                                   f|f|f
+fp-sup-other                               f|f|f
+m-readonly                                 f|f|f

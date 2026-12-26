@@ -55,7 +55,7 @@ export function useActiveRegulators() {
 export function useRegulatoryFunctions() {
   return useQuery({
     queryKey: ['os-functions'],
-    queryFn: () => table('regulatory_functions', 'id, key, name, module_key, status', 'sort_order'),
+    queryFn: () => table('regulatory_functions', 'id, key, name, module_key, coverage_level, status', 'sort_order'),
   });
 }
 
@@ -361,9 +361,9 @@ export function useStaffPortfolios() {
     queryFn: async () => ({
       portfolios: await table(
         'staff_portfolios',
-        'id, user_id, regulator_id, regulatory_function_id, team_id, status, effective_from, effective_to, notes',
+        'id, user_id, regulator_id, regulatory_function_id, team_id, status, effective_from, effective_to, notes, coverage_mode, updated_at',
       ),
-      scopes: await table('staff_portfolio_scopes', 'id, portfolio_id, scope_kind, sector_id, sub_sector_id, entity_id'),
+      scopes: await table('staff_portfolio_scopes', 'id, portfolio_id, scope_kind, sector_id, sub_sector_id, entity_id, effective_from, effective_to, notes, ended_at'),
     }),
   });
 }
@@ -377,7 +377,7 @@ export function useTeamMandateLinks() {
 
 const invalidateStructure = (qc: ReturnType<typeof useQueryClient>) => {
   ['os-teams', 'os-team-members', 'os-team-mandates', 'os-portfolios', 'os-mandates',
-   'regulatory-coverage-warnings', 'staff-responsibility-profile', 'staff-responsibility-directory',
+   'regulatory-coverage-warnings', 'staff-responsibility-profile', 'staff-responsibility-directory', 'staff-responsibility-directory-detail',
   ].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
 };
 
@@ -523,8 +523,40 @@ export function usePortfolioMutations() {
     onSuccess: done,
   });
 
-  return { savePortfolio, endPortfolio, addScope, removeScope, batchSaveResponsibilities };
+  const replacePortfolio = useMutation({
+    mutationFn: (v: { id: string; expected: string; scopes: Record<string, unknown>[]; all: boolean;
+      from: string; to: string | null; notes: string | null; teamId: string | null }) =>
+      rpc('staff_portfolio_replace', { _portfolio_id: v.id, _expected_updated_at: v.expected,
+        _scope_items: v.scopes, _all: v.all, _effective_from: v.from, _effective_to: v.to,
+        _notes: v.notes, _team_id: v.teamId }), onSuccess: done,
+  });
+  const changeSectorResponsibilities = useMutation({
+    mutationFn: (v: { userId: string; sectorId: string; functionIds: string[]; replace?: boolean;
+      from?: string | null; to?: string | null; notes?: string | null; teamId?: string | null; expected: any[] }) =>
+      rpc('staff_sector_responsibilities_change', {
+        _user_id: v.userId, _sector_id: v.sectorId, _function_ids: v.functionIds,
+        _replace: !!v.replace, _effective_from: v.from || null, _effective_to: v.to || null,
+        _notes: v.notes || null, _team_id: v.teamId || null, _expected: v.expected,
+      }), onSuccess: done,
+  });
+  return { savePortfolio, endPortfolio, addScope, removeScope, batchSaveResponsibilities, changeSectorResponsibilities, replacePortfolio };
 }
+
+export type AffectedWork = { work_type: string; record_id: string; reference: string; assigned: boolean; has_successor: boolean; area: string };
+
+/** Open work a removal would affect. The server runs and undoes the real change, so this always matches the save. */
+export const previewResponsibilityRemoval = (v: { userId: string; sectorId?: string; portfolioId?: string }) =>
+  rpc<{ items: AffectedWork[]; blocked: boolean }>('staff_responsibility_removal_preview', {
+    _user_id: v.userId, _sector_id: v.sectorId || null, _function_ids: [], _portfolio_id: v.portfolioId || null,
+  });
+
+/**
+ * The organisation a sector responsibility would be recorded under. A sector may have no regulator of its own;
+ * the server then uses this person's single authorised organisation, or explains why it cannot.
+ */
+export const sectorRegulatorContext = (userId: string, sectorId: string) =>
+  rpc<{ regulator_id: string | null; regulator_name: string | null; problem: string | null }>(
+    'staff_sector_regulator_context', { _user_id: userId, _sector_id: sectorId });
 
 /** Regulator mandates: what this regulator is responsible for, and where it is enforced. */
 export function useMandateMutations() {

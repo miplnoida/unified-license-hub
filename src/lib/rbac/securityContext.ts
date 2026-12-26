@@ -68,6 +68,8 @@ export interface SecurityContext {
   authenticated: boolean;
   user_id?: string;
   is_bypass?: boolean;
+  /** Modules whose every responsibility has ended for this person; already removed from `permissions`. */
+  ended_modules?: string[];
   roles?: SecRole[];
   permissions?: Array<{ module: string; action: string }>;
   scopes?: SecScope[];

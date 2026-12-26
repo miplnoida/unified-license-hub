@@ -103,6 +103,10 @@ export async function handler(req: Request): Promise<Response> {
 
     const admin = createClient(supabaseUrl, serviceKey);
 
+    // Before any full-rights read: an application out of the caller's reach reveals nothing, not even what it lacks.
+    const { data: within, error: withinErr } = await admin.rpc("application_within_responsibility", { _user: caller.id, _application_id: application_id });
+    if (withinErr || within !== true) return errorResponse(req, 403, "Application is outside your responsibility.", "FORBIDDEN");
+
     let result: Record<string, unknown>;
 
     if (raw_action === "save_comment" && !comments.trim()) {

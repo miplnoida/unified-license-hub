@@ -1,0 +1,65 @@
+add a team member                                          m-outofscope     400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    m-outofscope     400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'invalid_stage_transition: fieldwork -> fieldwork'}
+end a team member                                          m-outofscope     400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   m-outofscope     200 []
+add a request directly                                     m-outofscope     403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy "examination_data_requests_scope_insert" for t
+read the examination                                       m-outofscope     200 []
+add a team member                                          A                400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    A                400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'invalid_stage_transition: fieldwork -> fieldwork'}
+end a team member                                          A                400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   A                200 []
+add a request directly                                     A                403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy "examination_data_requests_scope_insert" for t
+read the examination                                       A                200 []
+add a team member                                          B                400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    B                400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'invalid_stage_transition: fieldwork -> fieldwork'}
+end a team member                                          B                400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   B                200 []
+add a request directly                                     B                403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy "examination_data_requests_scope_insert" for t
+read the examination                                       B                200 [{'reference': 'EXM-2026-00002'}]
+add a team member                                          ro               400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    ro               400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'not_authorised_for_examination_workflow'}
+end a team member                                          ro               400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   ro               200 []
+add a request directly                                     ro               403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy for table "examination_data_requests"'}
+read the examination                                       ro               200 []
+add a team member                                          m-readonly       400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    m-readonly       400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'not_authorised_for_examination_workflow'}
+end a team member                                          m-readonly       400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   m-readonly       200 []
+add a request directly                                     m-readonly       403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy for table "examination_data_requests"'}
+read the examination                                       m-readonly       200 []
+add a team member                                          fin              400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    fin              400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'not_authorised_for_examination_workflow'}
+end a team member                                          fin              400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   fin              200 []
+add a request directly                                     fin              403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy for table "examination_data_requests"'}
+read the examination                                       fin              200 []
+add a team member                                          m-institution-a  400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    m-institution-a  400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'not_authorised_for_examination_workflow'}
+end a team member                                          m-institution-a  400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   m-institution-a  200 []
+add a request directly                                     m-institution-a  403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy for table "examination_data_requests"'}
+add a team member                                          m-institution-b  400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    m-institution-b  400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'not_authorised_for_examination_workflow'}
+end a team member                                          m-institution-b  400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   m-institution-b  200 []
+add a request directly                                     m-institution-b  403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy for table "examination_data_requests"'}
+add a team member                                          m-enforcement    400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to administer this examination team'}
+move the examination on                                    m-enforcement    400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'not_authorised_for_examination_workflow'}
+end a team member                                          m-enforcement    400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'FORBIDDEN: you are not authorised to change this examination team'}
+write the scope directly                                   m-enforcement    200 []
+add a request directly                                     m-enforcement    403 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy for table "examination_data_requests"'}
+read the examination                                       m-enforcement    200 []
+add a team member                                          None             401 {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function examination_team_member_add'}
+move the examination on                                    None             401 {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function examination_transition_stage'}
+end a team member                                          None             401 {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function examination_team_member_end'}
+write the scope directly                                   None             200 []
+add a request directly                                     None             401 {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy for table "examination_data_requests"'}
+same person twice                                          m-examiner       400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'DUPLICATE_MEMBERSHIP: this person is already on the examination team'}
+second lead                                                m-examiner       400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'DUPLICATE_MEMBERSHIP: this person is already on the examination team'}
+unknown role                                               m-examiner       400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'BAD_INPUT: invalid case role chief'}
+institution user on the team                               m-examiner       400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'BAD_INPUT: only internal staff may join an examination team'}
+other regulator's officer on the team                      m-examiner       400 {'code': '22023', 'details': None, 'hint': None, 'message': 'member_out_of_scope: only staff responsible for this institution can join its examination
+skip a stage                                               m-examiner       400 {'code': 'P0001', 'details': None, 'hint': None, 'message': 'invalid_stage_transition: fieldwork -> final_report'}
+other institution answers the request                      m-institution-b  403 {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized: this information request is not addressed to your institution'}
+NOTHING CHANGED: True

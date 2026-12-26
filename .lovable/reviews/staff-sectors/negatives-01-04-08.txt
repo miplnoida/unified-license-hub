@@ -1,0 +1,68 @@
+T01-01-B  rename a sector directly                                       app                            403 42501
+T01-01-B  add a sector directly                                          app                            403 42501
+T01-01-B  rename a sector directly                                       A                              403 42501
+T01-01-B  add a sector directly                                          A                              403 42501
+T01-01-B  rename a sector directly                                       ro                             403 42501
+T01-01-B  add a sector directly                                          ro                             403 42501
+T01-01-B  rename a sector directly                                       h.marquis@qa.olras.invalid     403 42501
+T01-01-B  add a sector directly                                          h.marquis@qa.olras.invalid     403 42501
+T01-01-B  rename a sector directly                                       None                           401 42501
+T01-01-B  add a sector directly                                          None                           401 42501
+T01-05-B  change a workflow step directly                                ro                             403 42501
+T01-05-B  change a workflow step directly                                h.marquis@qa.olras.invalid     403 42501
+T01-05-B  change a workflow step directly                                fin                            403 42501
+T01-05-B  change a workflow step directly                                None                           401 42501
+T03-01-B  act on an approved registration                                ro                             403 Forbidden
+T03-01-B  act on an approved registration                                h.marquis@qa.olras.invalid     403 Forbidden
+T03-01-B  act on an approved registration                                B                              409 INVALID_STATUS
+T03-01-B  act on an approved registration                                admin                          409 INVALID_STATUS
+T03-01-B  act on an approved registration                                None                           401 UNAUTHORIZED
+T03-01-B  read another person's registration                             h.marquis@qa.olras.invalid     200 []
+T03-06-B  open the institution record directly                           m-institution-b                200 []
+T03-06-B  open the institution record directly                           d.philbert@qa.olras.invalid    200 []
+T03-06-B  open the institution record directly                           B                              200 [{"id": "956e4552-f33b-4f86-9e75-e150f9ea8c22", "name": "Piton Commercial Bank Ltd"}]
+T03-06-B  open the institution record directly                           other                          200 [{"id": "956e4552-f33b-4f86-9e75-e150f9ea8c22", "name": "Piton Commercial Bank Ltd"}]
+T03-06-B  open the institution record directly                           None                           401 42501
+T04-01-B  second unfinished application in the same category             j.alcide@qa.olras.invalid      409 23505
+T04-01-B  unknown category                                               h.marquis@qa.olras.invalid     400 22023
+T04-01-B  no classification                                              h.marquis@qa.olras.invalid     400 22023
+T04-01-B  signed out                                                     None                           401 42501
+T04-01-B  read another applicant's application                           h.marquis@qa.olras.invalid     200 []
+T04-02-B  edit after submission                                          j.alcide@qa.olras.invalid      403 42501
+T04-02-B  edit another applicant's application                           h.marquis@qa.olras.invalid     403 42501
+T04-02-B  submit twice                                                   j.alcide@qa.olras.invalid      200 ALREADY_SUBMITTED
+T04-02-B  submit another applicant's                                     h.marquis@qa.olras.invalid     200 FORBIDDEN
+T04-02-B  set own status directly                                        j.alcide@qa.olras.invalid      403 42501
+T04-03-B  request with a past due date                                   A                              400 22023
+T04-03-B  request on an approved application                             A                              400 22023
+T04-03-B  request without a question                                     A                              400 22023
+T04-03-B  request by an unauthorised person                              ro                             403 42501
+T04-03-B  request by an unauthorised person                              B                              500 P0002
+T04-03-B  request by an unauthorised person                              other                          500 P0002
+T04-03-B  request by an unauthorised person                              j.alcide@qa.olras.invalid      403 42501
+T04-03-B  request by an unauthorised person                              None                           401 42501
+T04-05-B  final approval called directly                                 A                              200 WRONG_APPROVER
+T04-05-B  final approval called directly                                 ro                             200 WRONG_APPROVER
+T04-05-B  final approval called directly                                 other                          200 FORBIDDEN
+T04-05-B  final approval called directly                                 h.marquis@qa.olras.invalid     200 WRONG_APPROVER
+T04-05-B  final approval called directly                                 None                           401 42501
+T04-05-B  change an issued licence directly                              A                              403 42501
+T04-05-B  change an issued licence directly                              h.marquis@qa.olras.invalid     403 42501
+T04-05-B  change an issued licence directly                              ro                             403 42501
+T04-05-B  change an issued licence directly                              None                           401 42501
+T08-01-B  change a fee setting directly                                  fin                            403 42501
+T08-01-B  change a recorded ledger entry                                 fin                            403 42501
+T08-01-B  change a fee setting directly                                  h.marquis@qa.olras.invalid     403 42501
+T08-01-B  change a recorded ledger entry                                 h.marquis@qa.olras.invalid     403 42501
+T08-01-B  change a fee setting directly                                  A                              403 42501
+T08-01-B  change a recorded ledger entry                                 A                              403 42501
+T08-01-B  change a fee setting directly                                  None                           401 42501
+T08-01-B  change a recorded ledger entry                                 None                           401 42501
+T08-01-B  verify a payment without authority                             other                          200 FORBIDDEN
+T08-01-B  verify a payment without authority                             A                              200 FORBIDDEN
+T08-01-B  verify a payment without authority                             j.alcide@qa.olras.invalid      200 FORBIDDEN
+T08-01-B  verify a payment without authority                             None                           401 42501
+T08-01-B  verify twice (kept once)                                       fin                            200 {"ok": true, "status": "completed", "provision": null, "decided_at": "2026-12-24T08:42:02.983666+00:00", "idem
+T08-01-B  unknown decision                                               fin                            200 INVALID
+NOTHING CHANGED: True
+[True, True, True, True, True, True]

@@ -1,0 +1,36 @@
+== what each person reads in the activity log
+A                          total   358  0.6s case and personal records: {'fp_committee': 3, 'application': 152, 'notification': 21, 'applications': 10, 'license': 12, 'payment_receipt': 4, 'file_upload': 10, 'license_condition': 1, 'profile': 2}
+other                      total   145  0.5s case and personal records: {'profile': 1, 'notification': 5, 'license': 12, 'application': 1}
+m-readonly                 total   326  0.6s case and personal records: {'fp_committee': 3, 'application': 152, 'applications': 10, 'license': 12, 'payment_receipt': 4, 'notification': 3, 'file_upload': 10, 'license_condition': 1, 'profile': 1}
+fp                         total   186  0.5s case and personal records: {'fp_committee': 3, 'fp_determination': 3, 'notification': 6, 'fp_committee_vote': 4, 'license': 12, 'payment_receipt': 4, 'fp_individual': 1, 'fp_finding': 8, 'fp_screening_run': 1, 'profile': 1, 'fp_assessment': 10, 'license_condition': 1}
+fp-other                   total   140  0.4s case and personal records: {'license': 12, 'notification': 2, 'profile': 1}
+ret                        total   133  0.5s case and personal records: {'return_filing': 11, 'notification': 4, 'profile': 1}
+ret-other                  total   154  0.5s case and personal records: {'fp_committee': 3, 'license': 12, 'payment_receipt': 4, 'notification': 3, 'license_condition': 1, 'profile': 1}
+sup                        total   348  0.4s case and personal records: {'fp_committee': 3, 'application': 152, 'notification': 6, 'applications': 10, 'license': 12, 'complaint': 3, 'payment_receipt': 4, 'file_upload': 12, 'license_condition': 1, 'profile': 1}
+struct                     total  7872  0.4s case and personal records: {'application': 6299, 'fp_committee': 3, 'notification': 1192, 'fp_determination': 3, 'return_filing': 11, 'payment': 44, 'profile': 54, 'fp_committee_vote': 4, 'applications': 10, 'license': 12, 'complaint': 3, 'payment_receipt': 4, 'fp_individual': 1, 'fp_finding': 8, 'file_upload': 12, 'fp_screening_run': 1, 'fp_assessment': 10, 'license_condition': 2}
+aud                        total  7872  0.4s case and personal records: {'application': 6299, 'fp_committee': 3, 'notification': 1192, 'fp_determination': 3, 'return_filing': 11, 'payment': 44, 'profile': 54, 'fp_committee_vote': 4, 'applications': 10, 'license': 12, 'complaint': 3, 'payment_receipt': 4, 'fp_individual': 1, 'fp_finding': 8, 'file_upload': 12, 'fp_screening_run': 1, 'fp_assessment': 10, 'license_condition': 2}
+m-institution-a            total     0  0.1s case and personal records: {}
+h.marquis@qa.olras.invalid total     0  0.1s case and personal records: {}
+None                       total     1  0.0s case and personal records: {}
+== security events
+struct 200 54
+aud 200 0
+A 200 0
+m-readonly 200 0
+m-institution-a 200 0
+None 401 
+== entries cannot be changed, removed or invented
+struct change 403  remove 403  event remove 403  event change 403 
+aud change 403  remove 403  event remove 403  event change 403 
+A change 403  remove 403  event remove 403  event change 403 
+admin change 403  remove 403  event remove 403  event change 403 
+m-institution-a change 403  remove 403  event remove 403  event change 403 
+None change 401  remove 401  event remove 401  event change 401 
+A writes an entry in someone else's name 403 {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current r
+ENTRIES UNCHANGED True
+== export
+A 404 {'code': 'PGRST202', 'details': 'Searched for the function public.request_export_job with parameters _date_from, _date_to, _justification, _
+m-institution-a 404 {'code': 'PGRST202', 'details': 'Searched for the function public.request_export_job with parameters _date_from, _date_to, _justification, _
+None 404 {'code': 'PGRST202', 'details': 'Searched for the function public.request_export_job with parameters _date_from, _date_to, _justification, _
+struct 404 {'code': 'PGRST202', 'details': 'Searched for the function public.request_export_job with parameters _date_from, _date_to, _justification, _
+_source text, _justification text, _from_date timestamp with time zone DEFAULT NULL::timestamp with time zone, _to_date timestamp with time zone DEFAULT NULL::timestamp with time zone, _module_filter text DEFAULT NULL::text, _export_format text DEFAULT 'csv'::text, _filters jsonb DEFAULT NULL::jsonb, _row_count integer DEFAULT NULL::integer, _file_path text DEFAULT NULL::text, _file_hash text DEFAULT NULL::text, _retention_days integer DEFAULT 90

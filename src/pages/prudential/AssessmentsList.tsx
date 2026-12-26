@@ -25,6 +25,7 @@ export default function AssessmentsList() {
   const [entityId, setEntityId] = useState(entityFilter || '');
   const [periodStart, setPeriodStart] = useState('');
   const [periodEnd, setPeriodEnd] = useState('');
+  const periodInvalid = !!periodStart && !!periodEnd && periodEnd < periodStart;
   const [returnId, setReturnId] = useState(returnParam || '');
   // Accepted filings of the chosen institution; the server still decides whether the filing may be bound.
   const { data: acceptedFilings = [], isError: filingsError } = useQuery({
@@ -62,7 +63,8 @@ export default function AssessmentsList() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div><Label>Period start</Label><Input type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} /></div>
-                <div><Label>Period end</Label><Input type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} /></div>
+                <div><Label>Period end</Label><Input type="date" value={periodEnd} aria-invalid={periodInvalid} aria-describedby={periodInvalid ? 'period-problem' : undefined} onChange={(e) => setPeriodEnd(e.target.value)} />
+                  {periodInvalid && <p id="period-problem" role="alert" className="mt-1 text-xs text-destructive">The period end must be on or after the period start.</p>}</div>
               </div>
               <div><Label>Accepted return relied on (optional)</Label>
                 <Select value={returnId || 'none'} disabled={!entityId} onValueChange={(v) => {
@@ -92,7 +94,7 @@ export default function AssessmentsList() {
               </div>
             </div>
             <DialogFooter>
-              <Button disabled={!entityId || upsert.isPending} onClick={async () => {
+              <Button disabled={!entityId || periodInvalid || upsert.isPending} onClick={async () => {
                 if (upsert.isPending) return;
                 try {
                   const r = await upsert.mutateAsync({ entity_id: entityId, return_id: returnId || null, period_start: periodStart || null, period_end: periodEnd || null, status: 'draft' } as any);

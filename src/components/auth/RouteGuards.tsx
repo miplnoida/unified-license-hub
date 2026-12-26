@@ -7,6 +7,8 @@ import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { AccessDenied } from '@/components/shared/AccessDenied';
 import type { PermissionModule } from '@/lib/permissionModules';
 
+const RESPONSIBILITY_ENDED = 'Your responsibility for this area of work has ended. Ask an administrator to assign a new one.';
+
 interface RouteGuardProps {
   children: React.ReactNode;
   allowedRoles: AppRole[];
@@ -59,6 +61,7 @@ export function ModuleRoute({
     hasAssignmentReturnQueueAccess,
     isAssignmentAllowedReturnsPath,
     isInternal,
+    endedModules,
     isLoading: permsLoading,
   } = useUserDynamicPermissions();
 
@@ -97,7 +100,7 @@ export function ModuleRoute({
     return <>{children}</>;
   }
 
-  return <AccessDenied />;
+  return <AccessDenied message={endedModules?.includes(module) ? RESPONSIBILITY_ENDED : undefined} />;
 }
 
 /**
@@ -123,7 +126,7 @@ export function PermissionRoute({
   allowedRoles?: AppRole[];
 }) {
   const { user, session, loading, isFullyAuthenticated, mfaStatus } = useAuth();
-  const { hasPermission, isBypassRole, isInternal, isLoading: permsLoading } = useUserDynamicPermissions();
+  const { hasPermission, isBypassRole, isInternal, endedModules, isLoading: permsLoading } = useUserDynamicPermissions();
 
   if (loading) return <AuthLoadingScreen />;
   if (!session) return <Navigate to="/" replace />;
@@ -147,7 +150,7 @@ export function PermissionRoute({
 
   if (hasPermission(module, action)) return <>{children}</>;
   if (anyOf?.some((p) => hasPermission(p.module, p.action))) return <>{children}</>;
-  return <AccessDenied />;
+  return <AccessDenied message={endedModules?.includes(module) ? RESPONSIBILITY_ENDED : undefined} />;
 }
 
 /** Admin-only route guard. Restricts to super_admin and admin. */

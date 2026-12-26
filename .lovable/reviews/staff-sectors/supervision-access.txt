@@ -1,0 +1,6 @@
+Supervision boundary (0345-0349), 24 Dec 2026
+Confirmed before the change: officers of another regulator could read plan SP-2026-00001 and its activities (three accounts), one examination, two prudential assessments, two published ratings (officer-107) and one enforcement case (m1415-outofscope); any member of staff could read every application and payment entry in the activity log.
+After: 13 plan actions x 5 people (another regulator x3, another sector, signed out) refused by direct request; nothing changed (plan_neg.py). Reads: 0 rows in plan, activity, history, change, schedule and conduct views.
+Practice accounts compared before/after (vis.py): only those rows were lost; officer-101 (other sectors only) no longer opens the plan and examination of an institution outside its sectors.
+AML/CFT rows keep the earlier rule in every changed place.
+Automated: supabase/tests/regulatory/supervisory_plan_scope.sql.

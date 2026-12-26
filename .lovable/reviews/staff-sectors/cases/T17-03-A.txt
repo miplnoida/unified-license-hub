@@ -1,0 +1,33 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+== doc register shows ['DOC-2026-000001', 'DOC-2026-000002', 'DOC-2026-000003', 'DOC-2026-000004', 'DOC-2026-000005', 'DOC-2026-000007', 'DOC-2026-000008']
+  search DOC-2026-000003 -> ['DOC-2026-000003']
+  search articles -> ['DOC-2026-000001', 'DOC-2026-000002', 'DOC-2026-000003', 'DOC-2026-000004', 'DOC-2026-000005', 'DOC-2026-000007', 'DOC-2026-000008']
+  search nothing-like-this -> []
+  open DOC-2026-000003 Home | Document registry | Document | articles.pdf |  | DOC-2026-000003 · Licensing |  | Register | Verify | Acceptance | Overview |  | REFERENCE |  | DOC-2026-000003 |  | DOCUMENT NAME |  | articles.pdf |  | RECORD STATUS |  | Available |  | CURRENT FILE |  |
+  downloaded DOC-2026-000003 articles.pdf 582 bytes
+HTTP 400[doc]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+HTTP 400[doc]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+HTTP 400[doc]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+  open DOC-2026-000006 Home | Document registry | Document | Document unavailable | This document could not be opened. It may have been removed, or you may not have access to it. | Back to Document Register
+  no download offered
+== doc-other register shows []
+  search DOC-2026-000003 -> []
+  search articles -> []
+  search nothing-like-this -> []
+HTTP 400[doc-other]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+HTTP 400[doc-other]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+HTTP 400[doc-other]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+  open DOC-2026-000003 Home | Document registry | Document | Document unavailable | This document could not be opened. It may have been removed, or you may not have access to it. | Back to Document Register
+  no download offered
+HTTP 400[doc-other]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+HTTP 400[doc-other]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+HTTP 400[doc-other]: POST /rest/v1/rpc/dms_get_document {"code":"P0001","details":null,"hint":null,"message":"forbidden"}
+  open DOC-2026-000006 Home | Document registry | Document | Document unavailable | This document could not be opened. It may have been removed, or you may not have access to it. | Back to Document Register
+  no download offered
+== A register page: Home | Document registry | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to
+== B register page: Home | Document registry | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to
+== other register page: Home | Document registry | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to
+== m-readonly register page: Home | Document registry | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to
+== fin register page: Home | Document registry | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to
+== m-institution-a register page: Home | Document registry | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to
+== h.marquis@qa.olras.invalid register page: Home | Document registry | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to

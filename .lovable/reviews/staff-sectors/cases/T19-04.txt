@@ -1,0 +1,152 @@
+change saved: ['Profile updated'] was 17585550440 now 17586301005
+kept after reload: 17586301005
+refused page: Home|Administration|Security & Audit|System Events|Access Denied||You don't have permission to access this page. Please 
+== struct /admin/audit-logs Home|Administration|Security & Audit|Audit Trail|Activity Logs||Searchable history of recorded platform actions.||Activity Log (50 of 7873)|Clear filters|All categories|All entities|yyyy-mm-dd|yyyy-mm-dd|All users (in loaded results)|Timestamp	Action	Entity	User	Role	Details|12/24/2026, 1:08:05 PM	Pro
+== struct /admin/security-events Home|Administration|Security & Audit|Security|Security Events||Denied access, permission failures, suspicious exports and authentication anomalies. Entries are immutable and retained per compliance policy.||Filters|Event type|All events|User ID|Target / route|From|yyyy-mm-dd|To|yyyy-mm-dd|Severit
+== struct /admin/audit-export Home|Administration|Security & Audit|System Events|Audit Export|Audit Log Export||Package activity/audit logs into a CSV for regulators and external auditors.||New export|Source|Activity logs|From|yyyy-mm-dd|To|yyyy-mm-dd|Module / table (optional)|Justification (required)|Run export|Recent exports|W
+== aud /admin/audit-logs Home|Administration|Security & Audit|Audit Trail|Access Denied||You don't have permission to access this page. Please contact your administrator if you believe this is an error.||Go to Dashboard
+== aud /admin/security-events Home|Administration|Security & Audit|Security|Access Denied||You don't have permission to access this page. Please contact your administrator if you believe this is an error.||Go to Dashboard
+== aud /admin/audit-export Home|Administration|Security & Audit|System Events|Audit Export|Access Denied||You don't have permission to access this page. Please contact your administrator if you believe this is an error.||Go to Dashboard
+== admin /admin/audit-logs Home|Administration|Security & Audit|Audit Trail|Activity Logs||Searchable history of recorded platform actions.||Activity Log (50 of 7873)|Clear filters|All categories|All entities|yyyy-mm-dd|yyyy-mm-dd|All users (in loaded results)|Timestamp	Action	Entity	User	Role	Details|12/24/2026, 1:08:05 PM	Prof
+== admin /admin/security-events Home|Administration|Security & Audit|Security|Security Events||Denied access, permission failures, suspicious exports and authentication anomalies. Entries are immutable and retained per compliance policy.||Filters|Event type|All events|User ID|Target / route|From|yyyy-mm-dd|To|yyyy-mm-dd|Severity
+== admin /admin/audit-export Home|Administration|Security & Audit|System Events|Audit Export|Audit Log Export||Package activity/audit logs into a CSV for regulators and external auditors.||New export|Source|Activity logs|From|yyyy-mm-dd|To|yyyy-mm-dd|Module / table (optional)|Justification (required)|Run export|Recent exports|Wh
+entry detail: Profile updated||profile_updated||Timestamp|12/24/2026, 1:08:05 PM|Actor|Avery Laurent <officer-101@qa.olras.invalid>|Role|—|Entity|profile#00000000|Advanced details (raw JSON)|Close
+export offered without a reason: True
+  -> []
+no file yet: [] Timeout 20000ms exceeded while waiting for event "download"
+
+ and external auditors.||New export|Source|Activity logs|From|yyyy-mm-dd|To|yyyy-mm-dd|Module / table (optional)|Justification (required)|Run export|Recent exports|When	Source	Range	Rows	Justification	Retention until	Downloads	Status	Download|12/24/2026, 1:08:59 PM	audit_logs	— → —	7873	Quarterly review of recorded changes	3/24/2027	0	Reported by user	|12/24/2026, 1:08:58 PM	audit_logs	— → —	7873	—	—	0	completed	|CSV
+jobs reported|7873|Quarterly review of recorded changes
+completed|7873|
+  - heading "Reports & Analytics" [level=1]
+  - button "Schedule Report":
+  - button "New Report":
+    - tab "Overview"
+    - tab "Report Library" [selected]
+    - tab "Ad-Hoc Builder"
+    - tab "History"
+    - tab "Schedules"
+    - tab "Board Pack"
+    - textbox "Search reports..."
+    - combobox "All Categories"
+    - button "Favorites":
+    - heading "Application Status Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Application Aging Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Application SLA Breach Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "License Issuance Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "License Expiry / Renewal Due Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Suspended / Revoked License Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Sector-wise License Distribution" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Prudential Return Threshold Breaches" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Officer Workload Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Officer Productivity Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Average Processing Time Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Approval / Rejection Ratio Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Pending Task Aging Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Complaint Volume Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Complaint Resolution Time Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Pending Complaints Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Complaint Category Trend Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Escalated Complaints Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Complaint SLA Compliance Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Approved Persons & Key Functionaries Register" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Prudential Soundness Assessment Report" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+    - heading "Statutory Annual Sector Bulletin" [level=3]
+    - button "Favorite":
+    - button "Schedule":
+    - button "Generate":
+read-only report actions: ['New Report', 'Total Applications\n\n7', 'Pending Applications\n\n1', 'Active Licenses\n\n6', 'Outstanding Dues\n\nEC$ 0.00 (XCD)', 'Overdue regulatory filings\n\n0', 'Complaint Backlog\n\n0']
+entry detail: Profile updated||profile_updated||Timestamp|12/24/2026, 1:08:05 PM|Actor|Avery Laurent <officer-101@qa.olras.invalid>|Role|—|Entity|profile#00000000|Advanced details (raw JSON)|Metadata|{|  "actor_kind": "user",|  "self_service": true,|  "changed_fields": [|    "phone"|  ]|}|Old value|{|  "phone": "17585550440"|}|New value|{|  "phone": "17586301005"|}|Close
+empty reason refused; exports added 0
+downloaded 964821e4-ae75-4333-b985-96bedf234013.csv 16790600 characters; id,user_id,action,entity_type,entity_id,old_value,new_value,metadata,created_at,user_role
+next role sees the export: True
+report screen: /reports
+OLRAS|Regulatory Licensing & Compliance Platform|Application Status Report||Licensing & Applications report generated 2026-12-24, 01:10 pm with 7 rows.||Licensing & Applications|applications|Generated: 2026-12-24, 01:10 pm|·|7 rows|Columns:|application_number|applicant_entity_name|license_type|status|regulator_name|assigned_officer_name|submitted_at|created_at|Group by: status||approved||4||rejected||1||submitted||1||in_progress||1||CSV|Excel (XLSX)|JSON|PDF|Print|Application Number	Applicant / Entity Name	License Type	Status	Regulator	Assigned Officer	Submitted	Created	Open|APP-2026-000005	Unknown	Banking - Commercial Banking - Commercial Bank Licence	approved	QA-B1 Regulator		2026-12-24T08:40:46.487755+00:00	2026-12-24T08:40:13.869597+00:00	|APP-2026-000003	Unknown	Real Estate - Property Development - Residential Developer Licence	approved	QA-B1 Regulator		2026-12-24T07:50:36.787607+00
+- dialog "Application Status Report":
+  - heading "Application Status Report" [level=2]
+  - button "CSV":
+  - button "Excel (XLSX)":
+  - button "JSON":
+  - button "PDF":
+  - button "Print":
+  - button "Close":
+export by A (403, '{"error":"Forbidden"}') download (403, '{"error":"Forbidden"}')
+export by m-readonly (403, '{"error":"Forbidden"}') download (403, '{"error":"Forbidden"}')
+export by fin (403, '{"error":"Forbidden"}') download (403, '{"error":"Forbidden"}')
+export by m-institution-a (403, '{"error":"Forbidden"}') download (403, '{"error":"Forbidden"}')
+export by None (401, '{"error":"Unauthorized","code":"UNAUTHORIZED"}') download (401, '{"error":"Unauthorized","code":"UNAUTHORIZED"}')
+unknown source (200, '{"ok":true,"job_id":"3a3513e5-1d87-41a6-b7e9-2f42ed15a922","row_count":7873,"file_path":"00000000-0000-4000-8000-000000000108/3a35')
+no reason (200, '{"ok":true,"job_id":"98c431eb-4e17-43e5-8f52-702db5f90241","row_count":7873,"file_path":"00000000-0000-4000-8000-000000000108/98c4')
+exports added 2
+export by A (403, '{"error":"Forbidden"}') download (403, '{"error":"Forbidden"}')
+export by m-readonly (403, '{"error":"Forbidden"}') download (403, '{"error":"Forbidden"}')
+export by fin (403, '{"error":"Forbidden"}') download (403, '{"error":"Forbidden"}')
+export by m-institution-a (403, '{"error":"Forbidden"}') download (403, '{"error":"Forbidden"}')
+export by None (401, '{"error":"Unauthorized","code":"UNAUTHORIZED"}') download (401, '{"error":"Unauthorized","code":"UNAUTHORIZED"}')
+unknown source (400, '{"error":"Choose activity logs or compliance audit logs.","code":"EXPORT_SOURCE_UNKNOWN"}')
+no reason (400, '{"error":"Provide a justification of at least 10 characters before exporting regulated data.","code":"JUSTIFICATION_REQUIRED"}')
+exports added 0
+valid (200, '{"ok":true,"job_id":"d5cbe53f-d5de-4e9f-9b8b-f486673e532a","row_count":55,"file_path":"00000000-0000-4000-8000-000000000108/d5cbe5') completed|55|Check of the export service

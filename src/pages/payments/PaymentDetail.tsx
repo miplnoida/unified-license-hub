@@ -1,3 +1,4 @@
+import { loadPaymentApplicationLabels, type PaymentApplicationLabel } from '@/lib/paymentApplicationLabels';
 import { paymentStatusText } from '@/lib/paymentStatusDisplay';
 import { formatRecordMoney } from '@/lib/money';
 import { useState, useEffect } from 'react';
@@ -60,7 +61,9 @@ export default function PaymentDetail() {
           .select('id, application_number, license_type, data')
           .eq('id', p.application_id)
           .maybeSingle();
-        setApplication(appRes.data);
+        // Finance may see who paid without being able to open the application.
+        const label = appRes.data ? null : (await loadPaymentApplicationLabels([p.id]).catch(() => ({} as Record<string, PaymentApplicationLabel>)))[p.id];
+        setApplication(appRes.data ?? (label ? { ...label, labelOnly: true } : null));
       }
       setLoading(false);
     })();
@@ -96,7 +99,7 @@ export default function PaymentDetail() {
           <div className="flex-1">
             <PageHeader title="Payment Details" description={`Transaction ${payment.transaction_ref || payment.id}`} />
           </div>
-          {application && (
+          {application && !application.labelOnly && (
             <Badge
               variant={getApplicationCategory(application.data) === 'post_license' ? 'default' : 'secondary'}
               className="text-sm px-3 py-1"
@@ -143,10 +146,11 @@ export default function PaymentDetail() {
                     <p className="text-muted-foreground text-xs mb-1 flex items-center gap-1"><FileText className="h-3.5 w-3.5" />Application</p>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono text-sm">{application.application_number}</span>
-                      <Badge variant="outline" className="text-xs">{getApplicationCategoryLabel(application.data)}</Badge>
+                      {!application.labelOnly && <Badge variant="outline" className="text-xs">{getApplicationCategoryLabel(application.data)}</Badge>}
                       {application.license_type && (
                         <span className="text-xs text-muted-foreground">· {application.license_type}</span>
                       )}
+                      {application.applicant_name && <span className="text-xs text-muted-foreground">· {application.applicant_name}</span>}
                     </div>
                   </div>
                 )}

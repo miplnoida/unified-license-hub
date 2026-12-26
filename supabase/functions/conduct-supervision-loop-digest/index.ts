@@ -42,38 +42,44 @@ Deno.serve(async (req) => {
       return json({ ok: true, risks: 0, dispatched: false });
     }
 
-    const bySeverity: Record<string, number> = {};
-    for (const r of risks) {
-      const s = String(r.severity ?? 'unknown');
-      bySeverity[s] = (bySeverity[s] ?? 0) + 1;
+    const count = (rows: Any[]) => rows.reduce((acc: Record<string, number>, r) => {
+      const key = String(r.severity ?? 'unknown');
+      acc[key] = (acc[key] ?? 0) + 1;
+      return acc;
+    }, {});
+    const bySeverity = count(risks);
+
+    // The digest names institutions, so each regulator is told about its own institutions only.
+    const byRegulator = new Map<string, Any[]>();
+    for (const entityId of new Set(risks.map((r) => String(r.entity_id)))) {
+      const { data: regulators, error: regulatorError } = await supa.rpc('institution_regulator_ids', { _entity: entityId });
+      if (regulatorError) throw new Error(regulatorError.message);
+      for (const regulator of (regulators as string[] | null) ?? []) {
+        byRegulator.set(regulator, [...(byRegulator.get(regulator) ?? []), ...risks.filter((r) => String(r.entity_id) === entityId)]);
+      }
     }
 
-    const top = risks.slice(0, 15).map((r) => ({
-      entity: r.entity,
-      severity: r.severity,
-      reason: r.reason,
-      link: r.target_href,
-    }));
-
     let dispatched = false;
-    try {
-      await supa.functions.invoke('dispatch-notification-event', {
-        body: {
-          event_key: 'conduct_supervision_unresolved_risk_digest',
-          entity_type: 'conduct_supervision_loop',
-          entity_id: null,
-          payload: {
-            total: risks.length,
-            by_severity: bySeverity,
-            items: top,
-            dashboard_url: '/conduct/supervision-loop',
-            generated_at: new Date().toISOString(),
+    for (const [regulator, own] of byRegulator) {
+      try {
+        await supa.functions.invoke('dispatch-notification-event', {
+          body: {
+            event_key: 'conduct_supervision_unresolved_risk_digest',
+            entity_type: 'conduct_supervision_loop',
+            entity_id: regulator,
+            payload: {
+              total: own.length,
+              by_severity: count(own),
+              items: own.slice(0, 15).map((r) => ({ entity: r.entity, severity: r.severity, reason: r.reason, link: r.target_href })),
+              dashboard_url: '/conduct/supervision-loop',
+              generated_at: new Date().toISOString(),
+            },
           },
-        },
-      });
-      dispatched = true;
-    } catch (_e) {
-      // Delivery failures are handled by the notification pipeline's own retries.
+        });
+        dispatched = true;
+      } catch (_e) {
+        // Delivery failures are handled by the notification pipeline's own retries.
+      }
     }
 
     return json({ ok: true, risks: risks.length, by_severity: bySeverity, dispatched });

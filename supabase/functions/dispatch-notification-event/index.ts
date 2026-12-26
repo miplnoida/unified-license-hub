@@ -113,8 +113,8 @@ export function buildSourceRoute(entityType?: string | null, entityId?: string |
     returns_filed: `/returns-mgmt/${entityId}`,
     compliance_return: `/compliance/${entityId}`,
     complaint: `/complaints/${entityId}`,
-    correspondence: `/correspondence/manager?thread=${entityId}`,
-    correspondence_thread: `/correspondence/manager?thread=${entityId}`,
+    correspondence: `/correspondence/${entityId}`,
+    correspondence_thread: `/correspondence/${entityId}`,
     escalation: `/escalations?escalation=${entityId}`,
     fp_individual: `/fpa/individuals/${entityId}`,
     fp_assessment: `/fpa/assessments/${entityId}`,
@@ -277,6 +277,39 @@ async function loadApplication(admin: SupabaseClient, id: string) {
     .eq("id", id)
     .maybeSingle();
   return data || null;
+}
+
+/** The application an event is about, when it is about one (a payment names its application in its own record). */
+async function applicationIdOf(admin: SupabaseClient, entityType: unknown, entityId: unknown, vars: Record<string, any>): Promise<string | null> {
+  const type = String(entityType || "");
+  let own: unknown = /^(pre_|post_)?applications?$/.test(type) ? entityId : vars?.application_id;
+  if (!own && /^payments?$/.test(type) && isUuid(String(entityId || ""))) {
+    own = (await admin.from("payments").select("application_id").eq("id", entityId).maybeSingle()).data?.application_id;
+  }
+  return isUuid(String(own || "")) ? String(own) : null;
+}
+
+/**
+ * Staff are told about an application only when they may reach it. Applicants, institution users and
+ * direct e-mail recipients are unaffected. A failed check leaves the staff out rather than telling everyone.
+ */
+async function applicationNoticeRecipients(admin: SupabaseClient, applicationId: string | null, recipients: string[]): Promise<string[]> {
+  const people = recipients.filter((r) => isUuid(r));
+  if (!applicationId || people.length === 0) return recipients;
+  const { data, error } = await admin.rpc("application_notice_recipients", { _application_id: applicationId, _users: people });
+  if (error) console.error("applicationNoticeRecipients", error.message);
+  const allowed = new Set<string>(error ? [] : ((data as string[] | null) ?? []));
+  return recipients.filter((r) => !isUuid(r) || allowed.has(r));
+}
+
+/** The same rule for every other kind of record: staff are told only about a record within their responsibility. An unknown or missing record tells no staff. */
+async function recordNoticeRecipients(admin: SupabaseClient, entityType: unknown, entityId: unknown, recipients: string[], check: "record_notice_recipients" | "escalation_notice_recipients" = "record_notice_recipients"): Promise<string[]> {
+  const people = recipients.filter((r) => isUuid(r));
+  if (people.length === 0) return recipients;
+  const { data, error } = await admin.rpc(check, { _type: String(entityType || ""), _id: String(entityId || ""), _users: people });
+  if (error) console.error("recordNoticeRecipients", error.message);
+  const allowed = new Set<string>(error ? [] : ((data as string[] | null) ?? []));
+  return recipients.filter((r) => !isUuid(r) || allowed.has(r));
 }
 
 async function loadRegistration(admin: SupabaseClient, id: string) {
@@ -1479,7 +1512,7 @@ Deno.serve(async (req) => {
 
     for (const dispatchCfg of dispatchConfigs) {
       const rules: Rule[] = Array.isArray(dispatchCfg.cfg.recipient_rules) ? dispatchCfg.cfg.recipient_rules : [];
-      const recipients = await resolveRecipients(admin, rules, {
+      const resolvedRecipients = await resolveRecipients(admin, rules, {
         entity_type,
         entity_id,
         payload: vars,
@@ -1489,6 +1522,14 @@ Deno.serve(async (req) => {
         trusted_caller: __workerGate.ok,
         event_key: dispatchCfg.eventKey,
       } as any);
+      const applicationId = await applicationIdOf(admin, entity_type, entity_id, vars);
+      const inReach = applicationId
+        ? await applicationNoticeRecipients(admin, applicationId, resolvedRecipients)
+        : await recordNoticeRecipients(admin, entity_type, entity_id, resolvedRecipients);
+      // An overdue escalation goes only to people who also hold the right for that area of work.
+      const recipients = String(event_key) === "workflow.sla_escalation"
+        ? await recordNoticeRecipients(admin, entity_type, entity_id, inReach, "escalation_notice_recipients")
+        : inReach;
       summary.recipients += recipients.length;
       console.log("dispatch-notification-event", { event_key: dispatchCfg.eventKey, entity_type, entity_id, recipient_count: recipients.length });
 

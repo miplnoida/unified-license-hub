@@ -2,7 +2,7 @@
 // Priority: static form.email > common dynamic field names > any field declared as type=email.
 // Always returns a trimmed, lowercased string (or '' if none found).
 
-import type { RegField, RegFormSchema } from '@/types/registrationForm';
+import type { RegField, RegFormSchema, RegStep } from '@/types/registrationForm';
 import { isPrimaryEmailField } from '@/lib/primaryEmailValidation';
 import { isValidEmailFormat } from '@/lib/registrationFieldLimits';
 
@@ -46,6 +46,21 @@ export function isRegistrationPasswordField(
   if (!field || isRegistrationConfirmPasswordField(field)) return false;
   const meta = credentialMeta(field);
   return meta.type === 'password' || meta.fieldName.includes('password') || meta.label.includes('password');
+}
+
+/** Password or confirm-password box. */
+export function isCredentialField(field?: RegField | null): boolean {
+  return isRegistrationPasswordField(field) || isRegistrationConfirmPasswordField(field);
+}
+
+/** The step without its password boxes, for correcting a registration whose account already exists. */
+export function withoutCredentialFields(step: RegStep): RegStep {
+  return {
+    ...step,
+    rows: step.rows
+      .map((row) => ({ ...row, columns: row.columns.filter((c) => !isCredentialField(c.field)) }))
+      .filter((row) => row.columns.length > 0),
+  };
 }
 
 export function isRegistrationEmailField(

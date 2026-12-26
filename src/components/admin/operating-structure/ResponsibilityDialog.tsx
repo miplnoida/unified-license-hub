@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -67,16 +67,17 @@ export function ResponsibilityDialog({
   const subSectors = useSubSectors();
   const portfolios = useStaffPortfolios();
   const staff = useStaffDirectory();
-  const { savePortfolio, addScope, removeScope, batchSaveResponsibilities } = usePortfolioMutations();
+  const { replacePortfolio, batchSaveResponsibilities } = usePortfolioMutations();
 
   const editing = !!portfolioId;
+  const openedVersion = useRef<string>();
 
   const existing = useMemo(
     () => (portfolios.data?.portfolios || []).find((p: any) => p.id === portfolioId) || null,
     [portfolios.data, portfolioId],
   );
   const existingScopes = useMemo(
-    () => (portfolios.data?.scopes || []).filter((s: any) => s.portfolio_id === portfolioId),
+    () => (portfolios.data?.scopes || []).filter((s: any) => s.portfolio_id === portfolioId && !s.ended_at),
     [portfolios.data, portfolioId],
   );
 
@@ -103,6 +104,7 @@ export function ResponsibilityDialog({
 
   useEffect(() => {
     if (!open) return;
+    openedVersion.current = existing?.updated_at;
     setResolved({});
     setAreaSearch('');
     setUpdateExisting(false);
@@ -123,12 +125,12 @@ export function ResponsibilityDialog({
     if (existingScopes.length) {
       const kind = existingScopes[0].scope_kind as AppliesTo;
       cfg.appliesTo = kind;
-      if (kind === 'sector') cfg.picked = existingScopes.map((s: any) => s.sector_id);
+      if (kind === 'sector') cfg.picked = existingScopes.filter((s: any) => s.scope_kind === kind).map((s: any) => s.sector_id);
       else if (kind === 'sub_sector') {
-        cfg.picked = existingScopes.map((s: any) => s.sub_sector_id);
+        cfg.picked = existingScopes.filter((s: any) => s.scope_kind === kind).map((s: any) => s.sub_sector_id);
         cfg.sectorId =
           (subSectors.data || []).find((s: any) => s.id === existingScopes[0].sub_sector_id)?.sector_id || '';
-      } else cfg.picked = existingScopes.map((s: any) => s.entity_id);
+      } else cfg.picked = existingScopes.filter((s: any) => s.scope_kind === kind).map((s: any) => s.entity_id);
     } else if (preset?.subSectorId) {
       cfg.appliesTo = 'sub_sector';
       cfg.picked = [preset.subSectorId];
@@ -139,7 +141,7 @@ export function ResponsibilityDialog({
       cfg.sectorId = preset.sectorId;
     }
     setShared(cfg);
-  }, [open, portfolioId, existingScopes.length, preset?.functionId, preset?.functionIds?.join(','), preset?.sectorId, preset?.subSectorId]);
+  }, [open, portfolioId, preset?.functionId, preset?.functionIds?.join(','), preset?.sectorId, preset?.subSectorId]);
 
   const configFor = (fid: string): AreaConfig => (customize ? perArea[fid] || shared : shared);
   const setAreaConfig = (fid: string, patch: Partial<AreaConfig>) =>
@@ -177,43 +179,22 @@ export function ResponsibilityDialog({
     const regulatorId = resolved[fid]?.regulatorId;
     if (!regulatorId) return;
     const ok = await act(async () => {
-      const saved: any = await savePortfolio.mutateAsync({
-        id: portfolioId || null,
-        userId: targetUser,
-        regulatorId,
-        functionId: fid,
+      const unrelated = c.appliesTo === 'all' ? [] : existingScopes
+        .filter((s: any) => s.scope_kind !== c.appliesTo)
+        .map((s: any) => ({ scope_kind: s.scope_kind, sector_id: s.sector_id,
+          sub_sector_id: s.sub_sector_id, entity_id: s.entity_id }));
+      const selected = c.appliesTo === 'all' ? [] : c.picked.map(value => ({
+        scope_kind: c.appliesTo,
+        sector_id: c.appliesTo === 'sector' ? value : c.appliesTo === 'sub_sector' ? (subSectors.data || []).find((s: any) => s.id === value)?.sector_id : null,
+        sub_sector_id: c.appliesTo === 'sub_sector' ? value : null,
+        entity_id: c.appliesTo === 'entity' ? value : null,
+      }));
+      await replacePortfolio.mutateAsync({ id: portfolioId!, expected: openedVersion.current,
+        scopes: [...unrelated, ...selected], all: c.appliesTo === 'all',
+        from: from ? new Date(from).toISOString() : existing.effective_from,
+        to: to ? new Date(to).toISOString() : null, notes: notes || null,
         teamId: c.teamId === NONE ? null : c.teamId,
-        effectiveFrom: from ? new Date(from).toISOString() : existing?.effective_from || new Date().toISOString(),
-        effectiveTo: to ? new Date(to).toISOString() : null,
-        notes: notes || null,
       });
-      const id: string =
-        typeof saved === 'string' ? saved : saved?.id || saved?.portfolio_id || portfolioId || '';
-      for (const s of existingScopes) {
-        const value =
-          s.scope_kind === 'sector' ? s.sector_id : s.scope_kind === 'sub_sector' ? s.sub_sector_id : s.entity_id;
-        if (c.appliesTo === 'all' || s.scope_kind !== c.appliesTo || !c.picked.includes(value))
-          await removeScope.mutateAsync({ scopeId: s.id });
-      }
-      if (c.appliesTo !== 'all' && id) {
-        const have = new Set(
-          existingScopes
-            .filter((s: any) => s.scope_kind === c.appliesTo)
-            .map((s: any) =>
-              c.appliesTo === 'sector' ? s.sector_id : c.appliesTo === 'sub_sector' ? s.sub_sector_id : s.entity_id,
-            ),
-        );
-        for (const value of c.picked) {
-          if (have.has(value)) continue;
-          await addScope.mutateAsync({
-            portfolioId: id,
-            scopeKind: c.appliesTo,
-            sectorId: c.appliesTo === 'sector' ? value : null,
-            subSectorId: c.appliesTo === 'sub_sector' ? value : null,
-            entityId: c.appliesTo === 'entity' ? value : null,
-          });
-        }
-      }
     }, 'Responsibility updated');
     if (ok) { onOpenChange(false); onSaved?.(); }
   };
@@ -232,6 +213,7 @@ export function ResponsibilityDialog({
         effective_to: to ? new Date(to).toISOString() : null,
         notes: notes || null,
         mode: already.has(fid) ? 'update' : 'create',
+        expected_updated_at: (portfolios.data?.portfolios || []).find((p: any) => p.user_id === targetUser && p.regulator_id === resolved[fid]?.regulatorId && p.regulatory_function_id === fid && p.status === 'active')?.updated_at,
       };
     });
     const ok = await act(async () => {
@@ -297,7 +279,7 @@ export function ResponsibilityDialog({
               )}
             </div>
             {editing ? (
-              <Select value={areas[0] || ''} onValueChange={(v) => setAreas([v])}>
+              <Select value={areas[0] || ''} disabled onValueChange={(v) => setAreas([v])}>
                 <SelectTrigger><SelectValue placeholder="Select area of work" /></SelectTrigger>
                 <SelectContent>
                   {activeFunctions.map((f: any) => (
@@ -370,6 +352,7 @@ export function ResponsibilityDialog({
                   <AreaRow
                     key={fid}
                     functionId={fid}
+                    userId={targetUser || null}
                     name={fn?.name || 'Area of work'}
                     config={configFor(fid)}
                     customise={customize}
@@ -578,9 +561,10 @@ function AreaCoverage({
  * first regulator row.
  */
 function AreaRow({
-  functionId, name, config, customise, showRegulator, state, teams, onChange, onResolved,
+  functionId, userId, name, config, customise, showRegulator, state, teams, onChange, onResolved,
 }: {
   functionId: string;
+  userId: string | null;
   name: string;
   config: AreaConfig;
   customise: boolean;
@@ -594,6 +578,7 @@ function AreaRow({
     functionId,
     appliesTo: config.appliesTo,
     values: config.picked,
+    userId,
   });
   const regulator = resolution.resolved || resolution.candidates[0] || null;
   const regulatorId = resolution.resolved ? resolution.resolved.id : resolution.candidates.length === 1 ? regulator!.id : '';

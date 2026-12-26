@@ -85,10 +85,13 @@ export function LicenseCurrentStepPanel({ model, readOnly }: { model: LicenseCas
       setFields({});
       setResponseFile(null);
     } catch (error) {
+      const err = error as { message?: string; details?: string };
       toast({
         variant: 'destructive',
         title: 'Action rejected',
-        description: stepErrorMessage(error),
+        description: (err?.details || err?.message || '').includes('RENEWAL_SECOND_OFFICER_REQUIRED')
+          ? 'You started this renewal. A different authorised officer must approve it.'
+          : stepErrorMessage(error),
       });
     } finally {
       setUploading(false);

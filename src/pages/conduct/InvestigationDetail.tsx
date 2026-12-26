@@ -32,8 +32,18 @@ export default function InvestigationDetail() {
   const { data, isLoading, refetch } = useInvestigation(id);
   const { data: model } = useConductInvestigationCase(id);
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return <DashboardLayout><div className="p-10 text-center"><Loader2 className="h-5 w-5 animate-spin inline" /></div></DashboardLayout>;
+  }
+  if (!data) {
+    return (
+      <DashboardLayout>
+        <div className="space-y-3 p-10 text-center">
+          <p className="text-sm text-muted-foreground">This investigation is not available to you.</p>
+          <Button variant="outline" asChild><Link to="/conduct/investigations">Back to investigations</Link></Button>
+        </div>
+      </DashboardLayout>
+    );
   }
 
   const concluded = model?.is_terminal ?? ['closed', 'discontinued'].includes(data.status);

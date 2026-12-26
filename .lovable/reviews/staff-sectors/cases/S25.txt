@@ -1,0 +1,26 @@
+licence cases opened by the officer whose last responsibility ended: 0 of 7 | supervisor: 6
+S25 attempts from people without the right
+A                                  [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+C                                  [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+ro                                 [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+sup                                [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+app                                [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+fin                                [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+aud                                [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+other                              [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+m04-supervisor-other@qa.olras.inva [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+m-institution-a                    [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+h.marquis@qa.olras.invalid         [400, 400, 400, 400, 400, 400, 403, 403, 403, 403]
+None                               [401, 401, 401, 401, 401, 401, 401, 401, 401, 401]
+S25 the administrator's own limits
+  gives themselves a sector          403 own_portfolio_refused
+  officer of another regulator       500 Responsibilities changed. Reload and try again.
+  institution user                   400 BAD_INPUT: only internal staff can hold operating-structure responsibilities
+  unknown sector                     400 Select an active sector.
+  no area of work                    500 Responsibilities changed. Reload and try again.
+  ends before it starts              500 Responsibilities changed. Reload and try again.
+attempts 120 NOTHING CHANGED True
+
+== on screen (s25c.py, s25d.py)
+8 people without the right: Access Denied / Not available. Administrator: Add unusable with no area picked; end before start refused; own responsibility refused; institution user not offered; NOTHING CHANGED True
+An administrator may give another regulator's officer a responsibility at the administrator's OWN regulator (designed: explicit authorisation). The entry made in this check was ended on screen; found and fixed: the emptied entry still attached the officer to the regulator (0380).

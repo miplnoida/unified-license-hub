@@ -29,7 +29,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  useFilingDetail, useWaveCMutations, useFilingWorkflowState, useAssignFiling,
+  useFilingDetail, useWaveCMutations, useFilingWorkflowState, useAssignFiling, useAssignableOfficers,
   FILING_STATUS_LABELS, FREQUENCY_LABELS, SLA_STATE_LABELS, WAITING_ON_LABELS,
   type FilingAvailableAction,
 } from '@/hooks/useWaveC';
@@ -41,7 +41,6 @@ import { FilingLifecyclePanel } from '@/components/returns/FilingLifecyclePanel'
 import { FilingSubmittedAnswers } from '@/components/returns/FilingSubmittedAnswers';
 
 import { StatusBadge } from '@/components/presentation/StatusBadge';
-import { useInternalUsers } from '@/hooks/useInternalUsers';
 import { CURRENCY_SOURCE_LABELS, type CurrencySource } from '@/hooks/useEntityCurrency';
 
 import { objectRoute } from '@/lib/routes/objectRoutes';
@@ -70,7 +69,7 @@ export default function FilingDetail() {
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'super_admin';
   const assignFiling = useAssignFiling();
-  const { data: internalUsers = [] } = useInternalUsers();
+  const { data: officers = [] } = useAssignableOfficers(filingId);
   const [reason, setReason] = useState('');
   const [assignee, setAssignee] = useState<string>('');
   const [tabChoice, setDetailTab] = useState<string | null>(null);
@@ -156,9 +155,7 @@ export default function FilingDetail() {
               <Select value={assignee} onValueChange={setAssignee}>
                 <SelectTrigger className="h-9 w-[220px]"><SelectValue placeholder="Assign owner…" /></SelectTrigger>
                 <SelectContent>
-                  {internalUsers.map((u) => (
-                    <SelectItem key={u.id} value={u.id}>{u.full_name || u.email || 'Staff member'}</SelectItem>
-                  ))}
+                  {officers.map((u) => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}
                 </SelectContent>
               </Select>
               <GuardedButton module="returns_management" action="workflow_action" data-rbac="returns_management.workflow_action"

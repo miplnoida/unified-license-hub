@@ -1,0 +1,15 @@
+app    get_application_list_page                  200 median      53 ms  max     122 ms  total=1604
+app    application_work_queue                     500 median    8016 ms  max    8017 ms  total={'code': '57014', 'details': None, 'hint': None, 'message': 'canceling statement due to st
+app    supervisory_dashboard_application_summary  200 median      44 ms  max      44 ms  total={'applications': {'all': 1604, 'draft': 0, 'pending': 1602, 'approved': 0, 'rejected': 1, 
+A      get_application_list_page                  200 median      44 ms  max     101 ms  total=1070
+A      application_work_queue                     500 median    8015 ms  max    8017 ms  total={'code': '57014', 'details': None, 'hint': None, 'message': 'canceling statement due to st
+A      supervisory_dashboard_application_summary  200 median      35 ms  max      36 ms  total={'applications': {'all': 1070, 'draft': 0, 'pending': 1068, 'approved': 0, 'rejected': 1, 
+sup    get_application_list_page                  200 median      39 ms  max      76 ms  total=1604
+sup    application_work_queue                     500 median    8015 ms  max    8015 ms  total={'code': '57014', 'details': None, 'hint': None, 'message': 'canceling statement due to st
+sup    supervisory_dashboard_application_summary  200 median      34 ms  max      35 ms  total={'applications': {'all': 1604, 'draft': 0, 'pending': 1602, 'approved': 0, 'rejected': 1, 
+other  get_application_list_page                  200 median      41 ms  max      72 ms  total=400
+other  application_work_queue                     200 median    3920 ms  max    3984 ms  total=400
+other  supervisory_dashboard_application_summary  200 median      40 ms  max      41 ms  total={'applications': {'all': 400, 'draft': 0, 'pending': 400, 'approved': 0, 'rejected': 0, 'r
+admin  get_application_list_page                  200 median      22 ms  max      57 ms  total=2004
+admin  application_work_queue                     200 median    2203 ms  max    2251 ms  total=2003
+admin  supervisory_dashboard_application_summary  200 median      16 ms  max      17 ms  total={'applications': {'all': 2004, 'draft': 0, 'pending': 2002, 'approved': 0, 'rejected': 1, 

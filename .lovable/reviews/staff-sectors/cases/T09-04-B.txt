@@ -1,0 +1,181 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+level 1 offered: []
+ask for a correction                         ret-other        403 This return is outside your regulatory scope
+approve level 1                              ret-other        403 This return is outside your regulatory scope
+raise a question                             ret-other        403 This return is outside your regulatory scope
+ask for a correction                         m-institution-c  403 Not authorised for returns review
+approve level 1                              m-institution-c  403 Not authorised for returns review
+raise a question                             m-institution-c  403 Not authorised for returns review
+ask for a correction                         m-institution-a  403 Not authorised for returns review
+approve level 1                              m-institution-a  403 Not authorised for returns review
+raise a question                             m-institution-a  403 Not authorised for returns review
+ask for a correction                         h.marquis@qa.olras.invalid 403 Not authorised for returns review
+approve level 1                              h.marquis@qa.olras.invalid 403 Not authorised for returns review
+raise a question                             h.marquis@qa.olras.invalid 403 Not authorised for returns review
+ask for a correction                         m-readonly       403 Not authorised for returns review
+approve level 1                              m-readonly       403 Not authorised for returns review
+raise a question                             m-readonly       403 Not authorised for returns review
+ask for a correction                         A                403 Not authorised for returns review
+approve level 1                              A                403 Not authorised for returns review
+raise a question                             A                403 Not authorised for returns review
+ask for a correction                         ret              403 This return is outside your regulatory scope
+approve level 1                              ret              403 This return is outside your regulatory scope
+ask for a correction                         None             401 permission denied for function returns_review_filing
+approve level 1                              None             401 permission denied for function returns_review_filing
+raise a question                             None             401 permission denied for function returns_raise_rfi
+correction without a reason                  ret-1            403 This return is outside your regulatory scope
+accept, skipping the levels                  ret-1            400 This filing follows its Return Workflow. Use the current level approval action; only the final level can accept it.
+change answers while under review            m-institution-c  400 This filing version is no longer editable
+NOTHING CHANGED True
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+supervisor offered: ['Re-run validation', 'Approve Level 1', 'Reject filing', 'Request correction', 'Escalate to Level 2']
+owners offered: ['Adrian Felix', 'Avery Laurent', 'Bianca Serieux', 'Brianna Joseph', 'Caleb Augustin', 'Celia Modeste', 'Corinne Edward', 'Curtis Alphonse', 'Demo Administrator', 'Desmond Isidore', 'Desmond Pierre', 'Draft Licensing Officer One', 'Draft Licensing Officer Two', 'Draft Regulator Administrator', 'Dwayne Hippolyte', 'Garvin Mathurin', 'Hollis Emmanuel', 'Janelle Theodore', 'Julian Mondesir', 'Kervin Daniel', 'Leon Augustin', 'Lester Prospere', 'Lisette Fontenelle', 'Marcia Joseph', 'Marisol Gaspard', 'Nadia Edward', 'Odette Charles', 'Petra Louis', 'QA Lockout Administrator', 'QA Lockout Officer', 'QA Lockout Second Officer', 'QA Policy Approver', 'QA Policy Approver Other Regulator', 'QA Policy Maker', 'QA Read Only Officer', 'Rohan St. Clair', 'Shanice Felix', 'Simone Charlery', 'Simone Prospere', 'Tessa Polius', 'Tobias Regis', 'Vernon Lubin', 'Yvette Charlemagne']
+['Filing assigned']
+give it to another regulator's officer       ret-sup          403 The chosen officer is not responsible for this institution
+level 1 officer offered: []
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+without a reason: True
+['Filing updated\nRequest correction recorded.']
+Return (2026-Q2) |  | Assign owner… | Assign |  | REGULATED ENTITY |  | Vieux Fort Credit Union Ltd |  | STAGE |  | Correction |  | STATUS |  | Correction requested |  | OWNER |  | Adrian Felix |  | SERVICE LEVEL |  | Breached | Due 2026-07-31, 12:00 am |  | WAITING ON |  | Regulated entity | Current step — Level 1 | Correction requested |  | NEXT REQUIRED ACTION |  | Awaiting corrected submission from the entity |  | Service level breached — service level due 2026-07-31, 12:00 am |  | Return Workflow |  | Published workflow v1 · 2 levels |  | paused | Level 1 — Level 1 | Awaiting correction | Level 2 — Level 2 | Pending |  | COMPLETED SO FAR |  | All required forms complete | Filer declaration accepted | Submitted 2026-12-24, 11:26 am |  |
+ Unions - Quarterly Return (2026-Q2) |  | Validate | Review & submit | Where this return stands | v2 | Due 2026-07-30 |  | WHAT DO I NEED TO DO? |  | Complete the outstanding items below, validate, accept the declaration and submit. |  | WHAT IS COMPLETE? |  | 0 of 2 required forms complete |  | WHAT IS BLOCKING SUBMISSION? |  | 2 required form(s) not yet complete | Declaration not yet accepted | 1 open request(s) from the regulator awaiting your response |  | WHAT IS THE REGULATOR WAITING FOR? |  | Your submission for this reporting period. |  | Filing summary |  | STATUS |  | Correction requested |  | RETURN |  | FSRA_CREDIT_UNIONS_QTR — Credit Unions - Quarterly Return |  | FREQUENCY |  | Quarterly |  | PERIOD |  | 2026-04-01 – 2026-06-30 |  | DUE DATE |  | 2026-07-3
+  - heading "FIL-2026-000002-7553" [level=1]
+  - button "Validate":
+  - button "Review & submit":
+  - heading "Where this return stands" [level=3]
+  - heading "Filing summary" [level=3]
+  - heading "Information requests" [level=3]
+  - heading "Deadline extensions" [level=3]
+  - button "Request extension"
+  - heading "Amendments" [level=3]
+  - button "Request amendment"
+  - heading "Supporting evidence" [level=3]:
+  - button "Upload evidence":
+  - heading "Return filing — 0 of 2 forms completed" [level=3]
+  - button "1. Credit Unions - Balance Sheet":
+  - button "2. Credit Unions - Profit and Loss":
+  - button "Review & submit":
+  - heading "Credit Unions - Balance Sheet — Balance Sheet" [level=3]
+  - button "A 1 ASSETS - BS"
+  - button "B 2 LIABILITIES - BS":
+  - button "C 3 CAPITAL ACCOUNTS - BS":
+  - button "D 7 CONTINGENT ACCOUNTS - BS":
+  - button "E 8 MEMORANDA ITEMS - BS":
+  - heading "1 ASSETS - BS" [level=3]
+  - textbox [disabled]: "0"
+  - button "Previous" [disabled]:
+  - button "Next":
+  - button "Save draft":
+  - button "Mark form complete":
+  - button "Save & continue to next form":
+  - button "Previous form" [disabled]:
+  - button "Next form":
+  - heading "Previous versions (read-only)" [level=3]
+  - heading "Open correction / information requests" [level=3]
+  - textbox "Respond to this request…"
+  - button "Submit response" [disabled]
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+correction without a reason                  ret-sup          400 Please record a reason of at least 10 characters
+decide while a correction is outstanding     ret-sup          400 Only an active submitted filing workflow can be advanced
+another institution answers the request      m-institution-a  403 You are not authorised to respond to requests for this institution
+answer: ['Response submitted']
+FAILED at http://localhost:8080/entity/returns/filings/8e524182-fcd0-4a18-9023-650776ae1a22
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+      - listitem:
+        - link "Returns":
+      - listitem:
+        - link "FIL-2026-000002-7553" [disabled]
+  - link "Back to returns":
+    - text: Back to returns
+  - heading "FIL-2026-000002-7553" [level=1]
+  - paragraph: Vieux Fort Credit Union Ltd — Credit Unions - Quarterly Return (2026-Q2)
+  - button "Validate":
+    - text: Validate
+  - button "Review & submit":
+    - text: Review & submit
+  - heading "Where this return stands" [level=3]
+  - text: v2
+  - text: Due 2026-07-30
+  - paragraph:
+    - text: What do I need to do?
+  - paragraph: Complete the outstanding items below, validate, accept the declaration and submit.
+  - paragraph:
+    - text: What is complete?
+  - paragraph: 0 of 2 required forms complete
+  - progressbar
+  - paragraph:
+    - text: What is blocking submission?
+  - list:
+    - listitem: 2 required form(s) not yet complete
+    - listitem: Declaration not yet accepted
+  - paragraph:
+    - text: What is the regulator waiting for?
+  - paragraph: Your submission for this re
+TOASTS []
+ERR TimeoutError Locator.fill: Timeout 8000ms exceeded. Sandbox note: 8000ms was this sandbox's default timeout for Playwright actions and waits (page loads: 30000ms). A missing or misnamed element fails the same way; timeout=<ms> on one call and page.set_default_timeout(<ms>) both override the default.
+
+['run:90 try: asyncio.run(go())', 'go:80 try: await main(b)', 'main:12 await m.locator("input:not([disabled])").first.fill("1250");']
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+changed on section 1
+['Form marked as complete']
+['Form marked as complete']
+['1 error(s), 0 warning(s)']
+FAILED at http://localhost:8080/entity/returns/filings/8e524182-fcd0-4a18-9023-650776ae1a22
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+      - listitem:
+        - link "Returns":
+      - listitem:
+        - link "FIL-2026-000002-7553" [disabled]
+  - link "Back to returns":
+    - text: Back to returns
+  - heading "FIL-2026-000002-7553" [level=1]
+  - paragraph: Vieux Fort Credit Union Ltd — Credit Unions - Quarterly Return (2026-Q2)
+  - button "Validate":
+    - text: Validate
+  - button "Review & submit":
+    - text: Review & submit
+  - heading "Where this return stands" [level=3]
+  - text: v2
+  - text: Due 2026-07-30
+  - paragraph:
+    - text: What do I need to do?
+  - paragraph: Complete the outstanding items below, validate, accept the declaration and submit.
+  - paragraph:
+    - text: What is complete?
+  - paragraph: 2 of 2 required forms complete
+  - progressbar
+  - paragraph:
+    - text: What is blocking submission?
+  - list:
+    - listitem: 1 blocking validation issue(s) to resolve
+  - paragraph:
+    - text: What is the regulator waiting for?
+  - paragraph: Your submission for this reporting period.
+  - heading "Filing sum
+TOASTS []
+ERR AssertionError Locator expected to be enabled
+Actual value: disabled 
+
+['run:90 try: asyncio.run(go())', 'go:80 try: await main(b)', 'main:21 await m.get_by_role("button",name="Review & submit").first.click(); cb=m.get_by_role("checkbox").last; await expect(cb).to_be_visible(); await cb.check(); s=m.get_by_role("button",name=re.compile("^Submit return|^Resubmit")).last; await expect(s).to_be_enabled(); await s.click(); await p.wait_for_timeout(4000); await op(p,F); print((await m.inner_text()).replace("\\n"," | ")[150:450]); await shot(p,"T09-04-B-resubmitted")']
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+changed on section 1
+['Form marked as complete']
+['Form marked as complete']
+['0 error(s), 0 warning(s)']
+26-Q2) |  | Where this return stands | v2 | Due 2026-07-30 |  | WHAT DO I NEED TO DO? |  | Nothing right now — your submission is with the regulator. |  | WHAT IS COMPLETE? |  | 2 of 2 required forms complete |  | WHAT IS BLOCKING SUBMISSION? |  | Nothing is blocking submission. |  | WHAT IS THE REG
+ret-sup offered: ['Re-run validation', 'Approve Level 1', 'Reject filing', 'Request correction', 'Escalate to Level 2']
+['Filing updated\nApprove Level 1 recorded.']
+Return (2026-Q2) |  | Assign owner… | Assign |  | REGULATED ENTITY |  | Vieux Fort Credit Union Ltd |  | STAGE |  | Regulator review |  | STATUS |  | Under review |  | OWNER |  | Adrian Felix |  | SERVICE LEVEL |  | On track | Due 2027-01-03, 11:26 am |  | WAITING ON |  | Regulator | Current step — Level 2 | Under review |  | NEXT REQUIRED ACTION |  | Level 2 — awaiting an authorised approver |  | Past the regulatory due date — service level due 2027-01-03, 11:26 am
+admin offered: ['Re-run validation', 'Approve Level 2 & accept filing', 'Reject filing', 'Send back to Level 1']
+['Filing updated\nApprove Level 2 & accept filing recorded.']
+Return (2026-Q2) |  | Assign owner… | Assign |  | REGULATED ENTITY |  | Vieux Fort Credit Union Ltd |  | STAGE |  | Closed |  | STATUS |  | Accepted |  | OWNER |  | Adrian Felix |  | SERVICE LEVEL |  | Not applicable |  | WAITING ON |  | No one — closed | Current step — Level 2 | Accepted |  | NEXT REQUIRED ACTION |  | No action required |  | Filing closed |  | Return Workflow |  | Published workflow v1 · 2 levels |  | completed | Level 1 — Level 1 | Complete | Leve
+change accepted answers                      m-institution-c  400 This filing version is no longer editable
+direct answer change: (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'RETURN_LOCKED: This return has been submitted and its answers can no longer be changed.'})
+ask for a correction after acceptance        ret-sup          400 Only an active submitted filing workflow can be advanced

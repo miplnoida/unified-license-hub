@@ -68,8 +68,29 @@ interface DraftState {
 const ALLOWED_SIGNATURE_MIME = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
 const MAX_SIGNATURE_BYTES = 512 * 1024; // 512KB — kept small because we store as data URL
 
+/** What each action means, offered as its starting outcome. An administrator can still choose another one. */
+const NATURAL_OUTCOME: Partial<Record<WorkflowActionType, { mode: NextStepMode; end?: EndState }>> = {
+  reject: { mode: 'end_workflow', end: 'rejected' },
+  send_back: { mode: 'previous' },
+  request_resubmission: { mode: 'return_to_applicant' },
+  return_for_correction: { mode: 'return_to_applicant' },
+  request_more_info: { mode: 'return_to_applicant' },
+  save_comment: { mode: 'keep' },
+};
+
+/**
+ * Changing the action type also changes its outcome. Keeping the earlier one let "Return for Correction"
+ * reject the application, or send it on for final approval, while telling the reviewer it had been returned.
+ */
+export function withActionType<T extends { action_type: WorkflowActionType; next_step_mode: NextStepMode; next_step_id: string | null; end_state: EndState | null }>(
+  draft: T, type: WorkflowActionType,
+): T {
+  const outcome = NATURAL_OUTCOME[type];
+  return { ...draft, action_type: type, next_step_mode: outcome?.mode ?? 'next', next_step_id: null, end_state: outcome?.end ?? null };
+}
+
 function emptyDraft(defaultType: WorkflowActionType = 'approve'): DraftState {
-  return {
+  return withActionType({
     action_type: defaultType,
     label: '',
     require_comments: true,
@@ -80,7 +101,7 @@ function emptyDraft(defaultType: WorkflowActionType = 'approve'): DraftState {
     is_enabled: true,
     require_digital_signature: false,
     signature_data_url: null,
-  };
+  } as DraftState, defaultType);
 }
 
 function draftFrom(row: StepAction): DraftState {
@@ -411,7 +432,7 @@ function ActionForm({
           <Label className="text-xs text-muted-foreground">Action Type</Label>
           <Select
             value={draft.action_type}
-            onValueChange={v => setDraft({ ...draft, action_type: v as WorkflowActionType })}
+            onValueChange={v => setDraft(withActionType(draft, v as WorkflowActionType))}
             disabled={isLegacyDraft}
           >
             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>

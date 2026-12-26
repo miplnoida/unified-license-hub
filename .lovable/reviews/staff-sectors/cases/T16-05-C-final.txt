@@ -1,0 +1,34 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+letter COR-2026-000003
+state pending_response|2027-01-03 12:52:11.35205+00|f|f
+warning - deadline moved by hand; job: {"ran_at": "2026-12-24T12:52:14.375012+00:00", "warned": 1, "breached": 0} sender: {"ok":true,"worker":"176462c2-095c-42d8-83e9-b4e869589e39","picked":0,"dispatched":0,"failed":0,"dead":0} pending_response|2026-12-24 15:52:14.353561+00|t|f
+New correspondence | COR-2026-000003 -> m1415-institution-a@qa.olras.invalid [-] link /correspondence/66e75a53-7ce5-4b84-a3c2-cf394edc536a
+Response deadline approaching — COR-2026-000003 -> m16-correspondence@qa.olras.invalid [QAB1] link /correspondence/66e75a53-7ce5-4b84-a3c2-cf394edc536a
+Response required | COR-2026-000003 -> m1415-institution-a@qa.olras.invalid [-], m16-correspondence@qa.olras.invalid [QAB1] link /correspondence/66e75a53-7ce5-4b84-a3c2-cf394edc536a
+other regulators' staff told: 0
+again:  "warned": 0, "breached": 0}
+nobody told again
+breach - deadline moved by hand; job: {"ran_at": "2026-12-24T12:52:28.87838+00:00", "warned": 0, "breached": 1} sender: {"ok":true,"worker":"79f66db1-26e2-4149-817e-aa10b45740a3","picked":0,"dispatched":0,"failed":0,"dead":0} pending_response|2026-12-24 11:52:28.836443+00|t|t
+Response deadline breached — COR-2026-000003 -> approver-105@qa.olras.invalid [QAB1], draft-regulator-admin@qa.olras.invalid [QAB1], m05-committee@qa.olras.invalid [QAB1], m05-committee-two@qa.olras.invalid [QAB1], m05-fitproper-supervisor@qa.olras.invalid [QAB1], m1415-appeals@qa.olras.invalid [QAB1], m1415-complaints-sup@qa.olras.invalid [QAB1], m1415-conduct-sup@qa.olras.invalid [QAB1], m1415-decision@qa.olras.invalid [QAB1], m1415-supervisor2@qa.olras.invalid [QAB1], m1415-supervisor@qa.olras.invalid [QAB1], m16-correspondence@qa.olras.invalid [QAB1], qa-m01-policy-approver@qa.olras.invalid [QAB1] link /correspondence/66e75a53-7ce5-4b84-a3c2-cf394edc536a
+other regulators' staff told: 0
+again:  "warned": 0, "breached": 0}
+nobody told again
+corr sing auditor certificate for the third quarter  | normal priority | SLA breached · 2026-12-24, 11:52 am | Work queue | STAGE | Awaiting response | STATUS | In Review | OWNER | Priscilla Antoine | TEAM | Registry | WAITING ON | entity | LAST ACTIVITY | 2026-12-24, 12:52 pm | Next required action: Await entity response | Missing auditor certificate for the third quarter |  | COR-2026-000003 |  | Export PDF | Close thread | General | General Correspondence | Pending Re
+corr notice: hived | All severities | All modules | Any status | yyyy-mm-dd | yyyy-mm-dd | Select all loaded |  | Response deadline breached — COR-2026-000003 |  | Critical | Communications | COR-2026-000003 |  | Missing auditor certificate for the third quarter passed its response deadline on 24 Dec 2026 11:52 UTC |  | less than a
+sup access this page. Please contact your administrator if you believe this is an error. |  | Go to Dashboard
+sup notice: NOT SHOWN Home | Notifications | Notification Centre |  | Every alert, task and system message addressed to you |  | Export | Refresh | Mark all read |  | 4 |  | Unread |  | 1 |  | Urgent (critical/high) |  | 0 |  | Action required |  | 1 |  | Alerts |  | All | Unread | 4 | Action required | Alerts | 1 | Syst
+HTTP 403[corr-other]: POST /rest/v1/rpc/correspondence_thread_case {"code":"42501","details":null,"hint":null,"message":"forbidden"}
+HTTP 403[corr-other]: POST /rest/v1/rpc/correspondence_thread_case {"code":"42501","details":null,"hint":null,"message":"forbidden"}
+HTTP 403[corr-other]: POST /rest/v1/rpc/correspondence_thread_case {"code":"42501","details":null,"hint":null,"message":"forbidden"}
+corr-other opens it: Home | Correspondence | Correspondence |  | You do not have access to this correspondence thread. |  | Back to work queue
+m04-supervisor-other@qa.olras.invalid opens it: Home | Correspondence | Correspondence | Access Denied |  | You don't have permission to access this page. Please contact your administrator if you believe this is an error. |  | Go to Dashboard
+THREAD_CREATED|Type: general_correspondence · Module: general · Channel: email
+THREAD_STATUS_CHANGED|Routed to Registry (rule: General enquiries to Registry)
+Assigned|Registry -> Priscilla Antoine
+MESSAGE_SENT|External Outbound
+THREAD_STATUS_CHANGED|Response deadline approaching (24 Dec 2026 15:52)
+THREAD_STATUS_CHANGED|Response deadline breached (24 Dec 2026 11:52)
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+queue: Open | 2 | Action required | 2 | Assigned to me | 0 | Unassigned | 0 | Awaiting response | 2 | SLA breached | 2 | Unread | 2 | All | 2 | REFERENCE	SUBJECT	ENTITY / PERSON	RELATED CASE	DOMAIN	CHANNEL	DIRECTION	OWNER / TEA ROW COR-2026-000003	 | Missing auditor certificate for the third quarter | General Correspondence | 2 unread | 	 | Soufriere Credit Services Ltd | 	—	General	email	 | Outbound	 | Priscilla Antoine | Registry | 	Normal	 | breached | 2026-12-24, 11:52 am | 	Entity	 | Await entity response | Action required | 	Pending Response	2026-12-
+admin letter: sing auditor certificate for the third quarter  | normal priority | SLA breached · 2026-12-24, 11:52 am | Work queue | STAGE | Awaiting response | STATUS | In Review | OWNER | Priscilla Antoine | TEAM | Registry | WAITING ON | entity | LAST ACTIVITY | 2026-12-24, 12:52 pm | Next required action: Await entity response | Missing auditor certificate for the third quarter |  | COR-2026-000003 |  | Export PDF | Close thread | General | General Correspondence | Pending Re
+institution: Home | Correspondence | COR-2026-000003 | Back to my correspondence | Missing auditor certificate for the third quarter |  | COR-2026-000003 · last activity 2026-12-24, 12:52 pm |  | In Review | Received | Classified | Assigned | Under Review | Approved | Responded | Closed | Conversation | Marlon Hippolyte | External sender | Inbound | Visible to entity | Dec 24, 2026, 12:52 PM | We ask when the certificate is due. | Priscilla Antoine | Staff | Outbound | Visible to entity | sent | Dec 24, 2026 | internal deadline entries shown: True

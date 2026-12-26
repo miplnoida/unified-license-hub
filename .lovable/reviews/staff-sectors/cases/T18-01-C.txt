@@ -1,0 +1,42 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+== A figures {'PENDING APPLICATIONS': None, 'Applications by status': 7, 'Licences by status': 7, 'Complaints': 0, 'Within SLA\nClick to view': None, 'Breached\nClick to view': None, 'Total': None} records this person can read {'pending': 2, 'applications': 7, 'licences': 7, 'complaints': 0, 'institutions': 6}
+same after reload: True
+  open PENDING APPLICATIONS -> not a link
+  open Breached -> /applications/queue?workflowSla=breached | records: ['APP-2026-000002', 'APP-2026-000007'] ['2 of 2', '1 of 1']
+  open Licences by status -> not a link
+  open Complaints -> not a link
+  executive: {'OPEN APPLICATIONS': 2, 'ACTIVE LICENCES': 7, 'OPEN COMPLAINTS': 0, 'OPEN ENFORCEMENT': 0}
+  reports overview: {'Total Applications': None, 'Pending Applications': None, 'Active Licenses': None, 'Complaint Backlog': None}
+== sup figures {'PENDING APPLICATIONS': None, 'Applications by status': 7, 'Licences by status': 7, 'Complaints': 1, 'Within SLA\nClick to view': None, 'Breached\nClick to view': None, 'Total': None} records this person can read {'pending': 2, 'applications': 7, 'licences': 7, 'complaints': 1, 'institutions': 6}
+same after reload: True
+  open PENDING APPLICATIONS -> not a link
+  open Breached -> /applications/queue?workflowSla=breached | records: ['APP-2026-000002', 'APP-2026-000007'] ['2 of 2', '1 of 1']
+  open Licences by status -> not a link
+  open Complaints -> not a link
+HTTP 403[sup]: POST /rest/v1/rpc/prudential_sector_risk {"code":"42501","details":null,"hint":null,"message":"insufficient_privilege: prudential_supervision.view required"}
+  executive: {'OPEN APPLICATIONS': 2, 'ACTIVE LICENCES': 7, 'OPEN COMPLAINTS': 1, 'OPEN ENFORCEMENT': 0}
+  reports overview: {'Total Applications': None, 'Pending Applications': None, 'Active Licenses': None, 'Complaint Backlog': None}
+== m-supervisor figures {'PENDING APPLICATIONS': None, 'Applications by status': 7, 'Licences by status': 7, 'Complaints': 1, 'Within SLA\nClick to view': None, 'Breached\nClick to view': None, 'Total': None} records this person can read {'pending': 2, 'applications': 7, 'licences': 7, 'complaints': 1, 'institutions': 6}
+same after reload: True
+  open PENDING APPLICATIONS -> not a link
+  open Breached -> /applications/queue?workflowSla=breached | records: ['APP-2026-000002', 'APP-2026-000007'] ['2 of 2', '1 of 1']
+  open Licences by status -> not a link
+  open Complaints -> not a link
+  executive: {'OPEN APPLICATIONS': None, 'ACTIVE LICENCES': None, 'OPEN COMPLAINTS': None, 'OPEN ENFORCEMENT': None}
+  reports overview: {'Total Applications': None, 'Pending Applications': None, 'Active Licenses': None, 'Complaint Backlog': None}
+== other figures {'PENDING APPLICATIONS': None, 'Applications by status': 0, 'Licences by status': 7, 'Complaints': 0, 'Within SLA\nClick to view': None, 'Breached\nClick to view': None, 'Total': None} records this person can read {'pending': 0, 'applications': 0, 'licences': 7, 'complaints': 0, 'institutions': 6}
+same after reload: True
+  open PENDING APPLICATIONS -> not a link
+  open Breached -> /applications/queue?workflowSla=breached | records: [] ['1 of 1']
+  open Licences by status -> not a link
+  open Complaints -> not a link
+  executive: {'OPEN APPLICATIONS': 0, 'ACTIVE LICENCES': 7, 'OPEN COMPLAINTS': 0, 'OPEN ENFORCEMENT': 0}
+  reports overview: {'Total Applications': None, 'Pending Applications': None, 'Active Licenses': None, 'Complaint Backlog': None}
+Workflow SLA Overview|2 active||Within SLA||Click to view||1||Approaching Breach||Click to view||0||Breached||Click to view||1|Volume Trends
+http://localhost:8080/applications?workflowSla=breached
+records: ['APP-2026-000007'] ['Workflow SLA: Breached'] []
+Workflow SLA Overview|2 active||Within SLA||Click to view||1||Approaching Breach||Click to view||0||Breached||Click to view||1|Volume Trends
+http://localhost:8080/applications?workflowSla=healthy
+records: ['APP-2026-000002'] ['Workflow SLA: Within SLA'] []
+APP-2026-000007|Licensing Officer Review|breached|2026-12-24 07:02:38.305044+00
+APP-2026-000002|Final Decision|active|2026-12-26 07:56:55.34453+00

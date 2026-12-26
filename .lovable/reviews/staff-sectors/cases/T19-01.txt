@@ -1,0 +1,34 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  without a note enabled: False
+back: ['Item assigned\nThe new owner sees it under My work.']
+next person after sign-in: ['Non-performing loans classified better than arrears status supports SF-PRU-2026-00001  | Finding issuanceDecision | Soufriere Credit Services Ltd | PRUDENTIAL | Awaiting Decision | MEDIUM | 2029-03-31']
+after reload: ['Non-performing loans classified better than arrears status supports SF-PRU-2026-00001  | Finding issuanceDecision | Soufriere Credit Services Ltd | PRUDENTIAL | Awaiting Decision | MEDIUM | 2029-03-31']
+opens: /supervision/findings/7780ca49-1883-4b39-b252-e84bda8bea19 Home | Prudential supervision | Finding | Findings register | Non-performing loans classified better than arrears status supports | SF-PRU-2026-00001 | Draft | 
+SP-2026-00010-fca09642 opens: /supervision/plans/8ace6bde-b474-4ff7-826e-2f41f39479f0 Home | Prudential supervision | Supervisory plans | Supervisory plan | Supervisory plans | Annual supervisory plan 2029 |  | SP-2026-00010 |  | Active
+EXM-2026-00002-DR2 opens: /supervision/examinations/2f5401cb-d8b2-4590-8af9-b4813e014e57?section=data-requests Home | Prudential supervision | Examinations | Examination | Examinations | Soufriere Credit Services Ltd - 2029 planned examination |  | EXM-2026-000
+APP-2026-000002 opens: /applications/08fb3383-6758-433c-b911-f7dac307712e Home | Applications | APP-2026-000002 | Back to Applications | Application APP-2026-000002 |  | Banking - Commercial Banking - Commercial Bank Licence
+other regulator sees: []
+read only: assign buttons 1
+finding to another regulator's officer               m-supervisor     400 invalid_input: the chosen person has no current responsibility for this work
+finding to an institution user                       m-supervisor     400 invalid_input: the chosen person is not an internal staff member
+plan item to another regulator's officer             m-supervisor     400 invalid_input: the chosen person has no current responsibility for this work
+plan item to an institution user                     m-supervisor     400 invalid_input: the chosen person is not an internal staff member
+examination to another regulator's officer           m-supervisor     400 invalid_input: the chosen person has no current responsibility for this work
+examination to an institution user                   m-supervisor     400 invalid_input: the chosen person is not an internal staff member
+application to another regulator's officer           A                400 invalid_input: the chosen person has no current responsibility for this work
+application to an institution user                   A                400 invalid_input: the chosen person is not an internal staff member
+application to an officer of another regulator       A                400 invalid_input: the chosen person has no current responsibility for this work
+no note                                              m-supervisor     400 invalid_input: a note of at least 5 characters is required
+no one chosen                                        m-supervisor     400 invalid_input: an officer or a team must be supplied
+unknown item                                         m-supervisor     404 not_found: this work item is not open or is outside your access
+inactive team                                        m-supervisor     400 invalid_input: the chosen team is not active
+take the finding                                     m-outofscope     404 not_found: this work item is not open or is outside your access
+take the finding                                     m-readonly       404 not_found: this work item is not open or is outside your access
+take the finding                                     ro               404 not_found: this work item is not open or is outside your access
+take the finding                                     m-institution-a  403 not_authorized: assigning supervisory work is restricted to internal staff
+take the finding                                     fin              404 not_found: this work item is not open or is outside your access
+take the finding                                     m-enforcement    404 not_found: this work item is not open or is outside your access
+take the finding                                     None             401 permission denied for function supervisory_work_item_assign
+internal writer directly (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized: assignment must go through the assignment command'})
+direct table write (204, None)
+NOTHING CHANGED: True

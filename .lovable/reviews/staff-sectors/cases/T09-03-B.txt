@@ -1,0 +1,75 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+validate: ['0 error(s), 0 warning(s)']
+WHAT IS BLOCKING SUBMISSION? |  | Declaration not yet accepted |  | WHAT IS THE REGULATOR WAITING FOR? |  | Your submission for this reporting period. |  | Filing summary |  | STATUS |  | Draft |  | RETURN |  | FSRA_CREDIT_UNIONS_QTR — Credit Unions - Quarterly Return |  | FREQUENCY |  | Quarterly |
+submit without the declaration               m-institution-c  400 The declaration must be accepted before submission
+submit                                       m-institution-a  403 You are not authorised to submit returns for this entity
+   reads filing 200 0 | direct change (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_versions TO authenticated;', 'message': 'permission denied for table return_filing_versions'})
+submit                                       m-institution-b  403 You are not authorised to submit returns for this entity
+   reads filing 200 0 | direct change (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_versions TO authenticated;', 'message': 'permission denied for table return_filing_versions'})
+submit                                       h.marquis@qa.olras.invalid 403 You are not authorised to submit returns for this entity
+   reads filing 200 0 | direct change (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_versions TO authenticated;', 'message': 'permission denied for table return_filing_versions'})
+approve before submission                    h.marquis@qa.olras.invalid 403 Not authorised for returns approve
+submit                                       ret-other        403 You are not authorised to submit returns for this entity
+   reads filing 200 0 | direct change (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_versions TO authenticated;', 'message': 'permission denied for table return_filing_versions'})
+approve before submission                    ret-other        403 Not authorised for returns approve
+submit                                       m-readonly       403 You are not authorised to submit returns for this entity
+   reads filing 200 0 | direct change (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_versions TO authenticated;', 'message': 'permission denied for table return_filing_versions'})
+approve before submission                    m-readonly       403 Not authorised for returns approve
+submit                                       A                403 You are not authorised to submit returns for this entity
+   reads filing 200 0 | direct change (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_versions TO authenticated;', 'message': 'permission denied for table return_filing_versions'})
+approve before submission                    A                403 Not authorised for returns approve
+submit                                       fin              403 You are not authorised to submit returns for this entity
+   reads filing 200 0 | direct change (403, {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT UPDATE ON public.return_filing_versions TO authenticated;', 'message': 'permission denied for table return_filing_versions'})
+approve before submission                    fin              403 Not authorised for returns approve
+submit                                       None             401 permission denied for function returns_submit_filing
+   reads filing 401  | direct change 
+approve before submission                    None             401 permission denied for function returns_review_filing
+NOTHING CHANGED True
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+FAILED at http://localhost:8080/entity/returns/filings/8e524182-fcd0-4a18-9023-650776ae1a22
+- main:
+  - navigation "breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+      - listitem:
+        - link "Returns":
+      - listitem:
+        - link "FIL-2026-000002-7553" [disabled]
+  - link "Back to returns":
+    - text: Back to returns
+  - heading "FIL-2026-000002-7553" [level=1]
+  - paragraph: Vieux Fort Credit Union Ltd — Credit Unions - Quarterly Return (2026-Q2)
+  - button "Validate":
+    - text: Validate
+  - button "Review & submit":
+    - text: Review & submit
+  - heading "Where this return stands" [level=3]
+  - text: v1
+  - text: Due 2026-07-30
+  - paragraph:
+    - text: What do I need to do?
+  - paragraph: Complete the outstanding items below, validate, accept the declaration and submit.
+  - paragraph:
+    - text: What is complete?
+  - paragraph: 2 of 2 required forms complete
+  - progressbar
+  - paragraph:
+    - text: What is blocking submission?
+  - list:
+    - listitem: Declaration not yet accepted
+  - paragraph:
+    - text: What is the regulator waiting for?
+  - paragraph: Your submission for this reporting period.
+  - heading "Filing summary" [level=
+TOASTS []
+ERR AssertionError Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+
+['run:89 try: asyncio.run(go())', 'go:79 try: await main(b)', 'main:5 await m.get_by_role("button",name="Review & submit").first.click(); d=p.get_by_role("dialog"); await expect(d).to_be_visible(); await p.wait_for_timeout(1000); print((await d.inner_text()).replace("\\n"," | ")[:900]); await shot(p,"T09-03-B-declaration")']
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+submit offered before the declaration: False
+[]
+ Unions - Quarterly Return (2026-Q2) |  | Where this return stands | v1 | Due 2026-07-30 |  | WHAT DO I NEED TO DO? |  | Nothing right now — your submission is with the regulator. |  | WHAT IS COMPLETE? |  | 2 of 2 required forms complete |  | WHAT IS BLOCKING SUBMISSION? |  | Nothing is blocking submission. |  | WHAT IS THE REGULATOR WAITING FOR? |  | Nothing. The regulator has your submission and will come back to you if anything is n
+submit twice                                 m-institution-c  400 This filing version has already been submitted

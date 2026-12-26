@@ -1,3 +1,4 @@
+-- Only rules that grant access are counted; the added limits (restrictive rules) can only take access away.
 -- pgTAP: Slice 9 - Prudential Supervision RBAC
 BEGIN;
 SELECT plan(20);
@@ -31,28 +32,28 @@ SELECT ok( EXISTS (SELECT 1 FROM public.permissions
 
 -- Policy presence
 SELECT is( (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='prudential_ratios'), 2,
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='prudential_ratios'), 2,
   'prudential_ratios has read + write policies');
 SELECT is( (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='prudential_thresholds'), 2,
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='prudential_thresholds'), 2,
   'prudential_thresholds has read + write policies');
 SELECT is( (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='prudential_stress_indicators'), 2,
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='prudential_stress_indicators'), 2,
   'prudential_stress_indicators has read + write policies');
 SELECT is( (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='prudential_assessments'), 4,
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='prudential_assessments'), 4,
   'prudential_assessments has 4 (r/i/u/d) policies');
 SELECT is( (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='prudential_actions'), 4,
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='prudential_actions'), 4,
   'prudential_actions has 4 (r/i/u/d) policies');
 SELECT is( (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='prudential_escalations'), 4,
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='prudential_escalations'), 4,
   'prudential_escalations has 4 (r/i/u/d) policies');
 SELECT is( (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='prudential_stress_events'), 2,
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='prudential_stress_events'), 2,
   'prudential_stress_events has read + write policies');
 SELECT is( (SELECT count(*)::int FROM pg_policies
-    WHERE schemaname='public' AND tablename='prudential_data_feed_logs'), 1,
+    WHERE permissive='PERMISSIVE' AND schemaname='public' AND tablename='prudential_data_feed_logs'), 1,
   'prudential_data_feed_logs has read-only policy (writes = service_role)');
 
 -- RLS enabled

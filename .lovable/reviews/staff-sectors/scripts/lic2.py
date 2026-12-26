@@ -1,0 +1,31 @@
+from lic import *
+n="000003"
+step("waive without reason field","sup",n,"WAIVE_REPRESENTATION_PERIOD",False)
+step("close the answer window","sup",n,"CLOSE_REPRESENTATION_WINDOW",True)
+step("evidence review by other regulator","other",n,"COMPLETE_EVIDENCE_REVIEW",False,LB)
+step("evidence review","sup",n,"COMPLETE_EVIDENCE_REVIEW",True,LB)
+step("suspend by read-only","ro",n,"SUSPEND",False,LB); step("suspend by other regulator","other",n,"SUSPEND",False,LB)
+step("suspend without reason","sup",n,"SUSPEND",False,LB,why="")
+step("suspend from a future date","sup",n,"SUSPEND",True,{**LB,"effective_date":D(5)}); print("   status",st(n))
+print("REINSTATEMENT and REVOCATION on 000004")
+n="000004"
+step("begin suspension","sup",n,"BEGIN_SUSPENSION",True,{"source_kind":"licensing_review"})
+nt={"subject":"Notice","body":"Proposed action on the licence","legal_basis":"Section 12","delivery_channel":"email","representation_deadline":D(10)}
+step("notice","sup",n,"ISSUE_NOTICE",True,nt); step("waive","sup",n,"WAIVE_REPRESENTATION_PERIOD",True,{"waiver_reason":"The company agreed in writing"})
+step("evidence","sup",n,"COMPLETE_EVIDENCE_REVIEW",True,LB); step("suspend today","sup",n,"SUSPEND",True,LB); print("   status",st(n))
+step("begin reinstatement other regulator","other",n,"BEGIN_REINSTATEMENT",False,{"source_kind":"entity_request"})
+step("begin reinstatement","sup",n,"BEGIN_REINSTATEMENT",True,{"source_kind":"entity_request"})
+step("reinstate before verification","sup",n,"REINSTATE",False,LB)
+step("verification","sup",n,"COMPLETE_REINSTATEMENT_VERIFICATION",True,LB)
+step("reinstate future date","sup",n,"REINSTATE",False,{**LB,"effective_date":D(3)})
+step("reinstate","sup",n,"REINSTATE",True,LB); print("   status",st(n))
+step("begin revocation read-only","ro",n,"BEGIN_REVOCATION",False,{"source_kind":"licensing_review"})
+step("begin revocation","sup",n,"BEGIN_REVOCATION",True,{"source_kind":"licensing_review"})
+step("revoke before notice","sup",n,"REVOKE",False,LB)
+step("notice","sup",n,"ISSUE_NOTICE",True,nt); step("waive","sup",n,"WAIVE_REPRESENTATION_PERIOD",True,{"waiver_reason":"The company agreed in writing"})
+step("evidence","sup",n,"COMPLETE_EVIDENCE_REVIEW",True,LB)
+step("revoke by other regulator","other",n,"REVOKE",False,LB); step("revoke","sup",n,"REVOKE",True,LB); print("   status",st(n))
+step("nothing after revocation","sup",n,"START_RENEWAL",False)
+print("older direct command closed:",rpc("sup","license_lifecycle_action",{"_license_id":L[n],"_action_key":"REVOKE","_payload":{},"_reason":"x"})[0]); 
+for w in ("sup","admin"): print("direct history write",w,rest(w,"POST","/rest/v1/license_actions",{"license_id":L[n],"action_type":"revoke"})[0])
+print("FAILED:",bad)

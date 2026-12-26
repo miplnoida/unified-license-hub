@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { GuardedButton } from '@/components/auth/GuardedButton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,10 +11,11 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
-  useActiveSectors, usePortfolioMutations, useRegulatoryTeams, useStaffDirectory, useStaffPortfolios,
+  sectorRegulatorContext, useActiveSectors, usePortfolioMutations, useRegulatoryTeams, useStaffDirectory, useStaffPortfolios,
 } from '@/hooks/useOperatingStructure';
 import { act, NONE } from './shared';
-import { useApplicableSectorAreas, useSectorRegulatorId } from './sectorAreas';
+import { useApplicableSectorAreas } from './sectorAreas';
+import { portfolioExpected, responsibilityState } from './responsibilityState';
 import { AccessStatusNote } from './AccessStatusNote';
 
 type Common = {
@@ -31,18 +32,19 @@ type Common = {
  * Task-specific sector workflows.
  *
  * WHO → WHAT WORK → (WHERE is already known). The sector is fixed, the
- * regulator is derived and never asked for, and the areas of work come from the
+ * regulator is derived by the server and never asked for, and the areas of work come from the
  * single applicable-areas resolver. Saving still uses the atomic governed
- * `staff_responsibilities_batch_save` routine, one staff_portfolio per area.
+ * `staff_sector_responsibilities_change` routine, one staff_portfolio per area.
  */
-function useSectorSave(sectorId: string) {
+export function useSectorSave(sectorId: string) {
   const portfolios = useStaffPortfolios();
-  const regulatorId = useSectorRegulatorId(sectorId);
-  const { batchSaveResponsibilities } = usePortfolioMutations();
+  const { changeSectorResponsibilities } = usePortfolioMutations();
 
-  const activeFor = (userId: string) =>
-    (portfolios.data?.portfolios || []).filter((p: any) => p.user_id === userId && p.status === 'active');
-
+  // Every responsibility the person held when the dialog opened; the server refuses the save if any changed since.
+  const versions = useRef<Record<string, any[]>>({});
+  const capture = (userId: string) => {
+    if (portfolios.data) versions.current[userId] = portfolios.data.portfolios;
+  };
   const save = async (opts: {
     userId: string;
     functionIds: string[];
@@ -51,26 +53,20 @@ function useSectorSave(sectorId: string) {
     to: string;
     notes: string;
     okMessage: string;
+    replace?: boolean;
+    immediate?: boolean;
   }) => {
-    if (!regulatorId) {
-      return act(async () => {
-        throw new Error('No regulator is configured for this sector.');
-      }, '');
-    }
-    const held = new Set(activeFor(opts.userId).map((p: any) => p.regulatory_function_id));
-    const items = opts.functionIds.map((fid) => ({
-      regulatory_function_id: fid,
-      regulator_id: regulatorId,
-      team_id: opts.teamId === NONE ? null : opts.teamId,
-      applies_to: 'sector',
-      values: [sectorId],
-      effective_from: opts.from ? new Date(opts.from).toISOString() : new Date().toISOString(),
-      effective_to: opts.to ? new Date(opts.to).toISOString() : null,
-      notes: opts.notes || null,
-      mode: held.has(fid) ? 'update' : 'create',
-    }));
     return act(async () => {
-      const res: any = await batchSaveResponsibilities.mutateAsync({ userId: opts.userId, items });
+      const context = await sectorRegulatorContext(opts.userId, sectorId);
+      if (!context.regulator_id) throw new Error(context.problem || 'No regulator applies to this responsibility.');
+      const seen = opts.immediate ? portfolios.data?.portfolios : versions.current[opts.userId] ?? portfolios.data?.portfolios;
+      const res: any = await changeSectorResponsibilities.mutateAsync({
+        userId: opts.userId, sectorId, functionIds: opts.functionIds, replace: opts.replace,
+        from: opts.from ? new Date(opts.from).toISOString() : null,
+        to: opts.to ? new Date(opts.to).toISOString() : null,
+        notes: opts.notes || null, teamId: opts.teamId === NONE ? null : opts.teamId,
+        expected: portfolioExpected(seen || [], opts.userId, context.regulator_id),
+      });
       if (res && res.ok === false) {
         const first = (res.errors || [])[0];
         throw new Error(
@@ -80,7 +76,7 @@ function useSectorSave(sectorId: string) {
     }, opts.okMessage);
   };
 
-  return { save, regulatorId };
+  return { save, capture };
 }
 
 /** Shared advanced block: organisational unit, effective dates, notes. */
@@ -154,11 +150,12 @@ function PersonSelect({
 
 /** Sector → person → full responsibility → Assign lead. Three selections. */
 export function SectorLeadDialog({ open, onOpenChange, sectorId, sectorName, onSaved }: Common) {
-  const { areasFor } = useApplicableSectorAreas();
+  const { areasFor } = useApplicableSectorAreas(true);
   const areas = useMemo(() => areasFor(sectorId), [areasFor, sectorId]);
-  const { save } = useSectorSave(sectorId);
+  const { save, capture } = useSectorSave(sectorId);
 
   const [person, setPerson] = useState('');
+  useEffect(() => { if (open && person) capture(person); }, [open, sectorId, person]);
   const [mode, setMode] = useState<'full' | 'specific'>('full');
   const [picked, setPicked] = useState<string[]>([]);
   const [showIncluded, setShowIncluded] = useState(false);
@@ -223,6 +220,9 @@ export function SectorLeadDialog({ open, onOpenChange, sectorId, sectorName, onS
               <p className="text-sm">
                 Will assign {areas.length} applicable {areas.length === 1 ? 'area' : 'areas'} of work.
               </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                AML/CFT is recorded separately under People & Responsibilities.
+              </p>
               <Button
                 variant="ghost"
                 size="sm"
@@ -283,12 +283,15 @@ export function SectorLeadDialog({ open, onOpenChange, sectorId, sectorName, onS
 export function SupportingStaffDialog({
   open, onOpenChange, sectorId, sectorName, userId, onSaved,
 }: Common) {
-  const { areasFor } = useApplicableSectorAreas();
+  const { areasFor } = useApplicableSectorAreas(true);
   const areas = useMemo(() => areasFor(sectorId), [areasFor, sectorId]);
-  const { save } = useSectorSave(sectorId);
+  const { save, capture } = useSectorSave(sectorId);
   const portfolios = useStaffPortfolios();
+  const sectors = useActiveSectors();
+  const ownerId = (sectors.data || []).find((s: any) => s.id === sectorId)?.regulator_id || null;
 
   const [person, setPerson] = useState('');
+  useEffect(() => { if (open && (userId || person)) capture(userId || person); }, [open, sectorId, userId, person]);
   const [picked, setPicked] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [teamId, setTeamId] = useState(NONE);
@@ -301,10 +304,12 @@ export function SupportingStaffDialog({
     const target = userId || person;
     return new Set(
       (portfolios.data?.portfolios || [])
-        .filter((p: any) => p.user_id === target && p.status === 'active')
+        .filter((p: any) => p.user_id === target && p.status === 'active' && (!ownerId || p.regulator_id === ownerId) &&
+          ((ownerId && p.coverage_mode === 'all') || (portfolios.data?.scopes || []).some((sc: any) =>
+            sc.portfolio_id === p.id && sc.scope_kind === 'sector' && sc.sector_id === sectorId && responsibilityState(sc) !== 'ended')))
         .map((p: any) => p.regulatory_function_id as string),
     );
-  }, [portfolios.data, userId, person]);
+  }, [portfolios.data, userId, person, sectorId, ownerId]);
 
   useEffect(() => {
     if (!open) return;
@@ -316,7 +321,7 @@ export function SupportingStaffDialog({
   useEffect(() => {
     if (open && userId) setPicked(Array.from(held).filter((id) => areas.some((a) => a.id === id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, userId, portfolios.data]);
+  }, [open, userId]);
 
   const filtered = areas.filter(
     (a) => !search.trim() || a.name.toLowerCase().includes(search.trim().toLowerCase()),
@@ -326,6 +331,7 @@ export function SupportingStaffDialog({
     setSaving(true);
     const ok = await save({
       userId: person, functionIds: picked, teamId, from, to, notes,
+      replace: !!userId,
       okMessage: userId ? 'Responsibilities updated' : `Supporting staff added to ${sectorName}`,
     });
     setSaving(false);
@@ -386,7 +392,7 @@ export function SupportingStaffDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={submit} disabled={!person || picked.length === 0 || saving}>
+          <Button onClick={submit} disabled={!person || (!userId && picked.length === 0) || saving}>
             {userId ? 'Save' : 'Add'}
           </Button>
         </DialogFooter>
@@ -417,9 +423,10 @@ export function PersonSectorResponsibilityDialog({
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const { areasFor } = useApplicableSectorAreas();
+  const { areasFor } = useApplicableSectorAreas(true);
   const areas = useMemo(() => (sectorId ? areasFor(sectorId) : []), [areasFor, sectorId]);
-  const { save } = useSectorSave(sectorId);
+  const { save, capture } = useSectorSave(sectorId);
+  useEffect(() => { if (open && userId && sectorId) capture(userId); }, [open, userId, sectorId]);
 
   useEffect(() => {
     if (!open) return;

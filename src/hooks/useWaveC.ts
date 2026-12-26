@@ -808,6 +808,16 @@ export function useFilingRelatedCases(filingId?: string | null) {
   });
 }
 
+/** Officers who can act on this return; the assignment command accepts only these. */
+export function useAssignableOfficers(filingId?: string) {
+  return useQuery({
+    queryKey: [...KEY, 'assignable-officers', filingId],
+    enabled: !!filingId,
+    queryFn: () => rpc<{ id: string; full_name: string }[]>('returns_assignable_officers', { _filing_id: filingId }),
+    staleTime: 20_000,
+  });
+}
+
 /** Governed ownership assignment for a canonical filing. */
 export function useAssignFiling() {
   const qc = useQueryClient();

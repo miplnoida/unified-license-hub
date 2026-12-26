@@ -117,6 +117,17 @@ export async function requireUserPermission(
       if (allowed !== true) {
         return { ok: false, response: jsonResponse({ error: 'Forbidden' }, 403) };
       }
+      // A right held for an area of work whose every responsibility has ended does not count.
+      const { data: open, error: openErr } = await adminClient.rpc('staff_modules_open_for', {
+        _user: userId,
+        _modules: [module],
+      });
+      if (openErr || open !== true) {
+        return {
+          ok: false,
+          response: jsonResponse({ error: 'Your responsibility for this area of work has ended.', code: 'RESPONSIBILITY_ENDED' }, 403),
+        };
+      }
     } catch {
       return { ok: false, response: jsonResponse({ error: 'Forbidden' }, 403) };
     }

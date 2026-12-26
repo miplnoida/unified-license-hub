@@ -1,0 +1,103 @@
+refused m-outofscope supervisory_plan_decision approve 400 transition_not_permitted: ACTIVE -> APPROVED
+refused m-outofscope supervisory_plan_decision reject 400 transition_not_permitted: ACTIVE -> DRAFT
+refused m-outofscope supervisory_plan_decision activate 400 transition_not_permitted: ACTIVE -> ACTIVE
+refused m-outofscope supervisory_plan_decision complete 403 not_authorized: this record is outside your regulator or responsibilities
+refused m-outofscope supervisory_plan_decision cancel 403 not_authorized: this record is outside your regulator or responsibilities
+refused m-outofscope supervisory_plan_lifecycle  403 not_authorized: this record is outside your regulator or responsibilities
+refused m-outofscope supervisory_plan_item_save  403 not_authorized: this record is outside your regulator or responsibilities
+refused m-outofscope supervisory_plan_action_create  403 not_authorized: this record is outside your regulator or responsibilities
+refused m-outofscope supervisory_plan_action_transition  403 not_authorized: this record is outside your regulator or responsibilities
+refused m-outofscope supervisory_plan_activity_set_status  403 not_authorized: only the assigned officer or a supervisor of this plan can update the acti
+refused m-outofscope supervisory_plan_change_request SCOPE 403 not_authorized: plan outside your supervisory scope
+refused m-outofscope supervisory_plan_change_request REASSIGN 403 not_authorized: plan outside your supervisory scope
+refused m-outofscope supervisory_intervention_open  403 not_authorized: entity outside your supervisory scope
+refused m-outofscope examination_create_from_plan  403 not_authorized: plan outside your supervisory scope
+refused m-outofscope conduct_plan_transition  403 not_authorized: market_conduct.approve
+refused m-outofscope conduct_plan_case  403 not_authorized: supervisory plan out of regulatory scope
+reads: m-outofscope {'supervisory_plan': 0, 'supervisory_plan_item': 0, 'supervisory_plan_event': 0, 'supervisory_plan_change': 0, 'supervisory_plan_schedule': 0, 'conduct_supervisory_plans': 0, 'supervisory_plans': 0}
+refused m-conduct-other supervisory_plan_decision approve 400 transition_not_permitted: ACTIVE -> APPROVED
+refused m-conduct-other supervisory_plan_decision reject 400 transition_not_permitted: ACTIVE -> DRAFT
+refused m-conduct-other supervisory_plan_decision activate 400 transition_not_permitted: ACTIVE -> ACTIVE
+refused m-conduct-other supervisory_plan_decision complete 403 not_authorized: this record is outside your regulator or responsibilities
+refused m-conduct-other supervisory_plan_decision cancel 403 not_authorized: this record is outside your regulator or responsibilities
+refused m-conduct-other supervisory_plan_lifecycle  403 not_authorized: this record is outside your regulator or responsibilities
+refused m-conduct-other supervisory_plan_item_save  403 not_authorized: this record is outside your regulator or responsibilities
+refused m-conduct-other supervisory_plan_action_create  403 not_authorized: this record is outside your regulator or responsibilities
+refused m-conduct-other supervisory_plan_action_transition  403 not_authorized: this record is outside your regulator or responsibilities
+refused m-conduct-other supervisory_plan_activity_set_status  403 not_authorized: only the assigned officer or a supervisor of this plan can update the acti
+refused m-conduct-other supervisory_plan_change_request SCOPE 403 not_authorized: plan outside your supervisory scope
+refused m-conduct-other supervisory_plan_change_request REASSIGN 403 not_authorized: plan outside your supervisory scope
+refused m-conduct-other supervisory_intervention_open  403 not_authorized: entity outside your supervisory scope
+refused m-conduct-other examination_create_from_plan  403 Permission denied: prudential_supervision.manage_examination
+refused m-conduct-other conduct_plan_transition  403 not_authorized: supervisory plan out of regulatory scope
+refused m-conduct-other conduct_plan_case  403 not_authorized: supervisory plan out of regulatory scope
+reads: m-conduct-other {'supervisory_plan': 0, 'supervisory_plan_item': 0, 'supervisory_plan_event': 0, 'supervisory_plan_change': 0, 'supervisory_plan_schedule': 0, 'conduct_supervisory_plans': 0, 'supervisory_plans': 0}
+refused other supervisory_plan_decision approve 400 transition_not_permitted: ACTIVE -> APPROVED
+refused other supervisory_plan_decision reject 400 transition_not_permitted: ACTIVE -> DRAFT
+refused other supervisory_plan_decision activate 400 transition_not_permitted: ACTIVE -> ACTIVE
+refused other supervisory_plan_decision complete 403 not_authorized: this record is outside your regulator or responsibilities
+refused other supervisory_plan_decision cancel 403 not_authorized: this record is outside your regulator or responsibilities
+refused other supervisory_plan_lifecycle  403 not_authorized: this record is outside your regulator or responsibilities
+refused other supervisory_plan_item_save  403 not_authorized: this record is outside your regulator or responsibilities
+refused other supervisory_plan_action_create  403 not_authorized: this record is outside your regulator or responsibilities
+refused other supervisory_plan_action_transition  403 not_authorized: this record is outside your regulator or responsibilities
+refused other supervisory_plan_activity_set_status  403 not_authorized: only the assigned officer or a supervisor of this plan can update the acti
+refused other supervisory_plan_change_request SCOPE 403 not_authorized: plan outside your supervisory scope
+refused other supervisory_plan_change_request REASSIGN 403 not_authorized: plan outside your supervisory scope
+refused other supervisory_intervention_open  403 not_authorized: this record is outside your regulator or responsibilities
+refused other examination_create_from_plan  403 not_authorized: plan outside your supervisory scope
+refused other conduct_plan_transition  403 not_authorized: market_conduct.approve
+refused other conduct_plan_case  403 not_authorized: market_conduct.view
+reads: other {'supervisory_plan': 0, 'supervisory_plan_item': 0, 'supervisory_plan_event': 0, 'supervisory_plan_change': 0, 'supervisory_plan_schedule': 0, 'conduct_supervisory_plans': 0, 'supervisory_plans': 0}
+refused A supervisory_plan_decision approve 400 transition_not_permitted: ACTIVE -> APPROVED
+refused A supervisory_plan_decision reject 400 transition_not_permitted: ACTIVE -> DRAFT
+refused A supervisory_plan_decision activate 400 transition_not_permitted: ACTIVE -> ACTIVE
+refused A supervisory_plan_decision complete 403 not_authorized: this record is outside your regulator or responsibilities
+refused A supervisory_plan_decision cancel 403 not_authorized: this record is outside your regulator or responsibilities
+refused A supervisory_plan_lifecycle  403 not_authorized: this record is outside your regulator or responsibilities
+refused A supervisory_plan_item_save  403 not_authorized: this record is outside your regulator or responsibilities
+refused A supervisory_plan_action_create  403 not_authorized: this record is outside your regulator or responsibilities
+refused A supervisory_plan_action_transition  403 not_authorized: this record is outside your regulator or responsibilities
+refused A supervisory_plan_activity_set_status  403 not_authorized: only the assigned officer or a supervisor of this plan can update the acti
+refused A supervisory_plan_change_request SCOPE 403 not_authorized: plan outside your supervisory scope
+refused A supervisory_plan_change_request REASSIGN 403 not_authorized: plan outside your supervisory scope
+refused A supervisory_intervention_open  403 not_authorized: this record is outside your regulator or responsibilities
+refused A examination_create_from_plan  403 not_authorized: plan outside your supervisory scope
+refused A conduct_plan_transition  403 not_authorized: market_conduct.approve
+refused A conduct_plan_case  403 not_authorized: market_conduct.view
+reads: A {'supervisory_plan': 0, 'supervisory_plan_item': 0, 'supervisory_plan_event': 0, 'supervisory_plan_change': 0, 'supervisory_plan_schedule': 0, 'conduct_supervisory_plans': 0, 'supervisory_plans': 0}
+refused m-readonly supervisory_plan_decision approve 403 not_authorized: supervisory_spine.approve or prudential_supervision.workflow_action or mar
+refused m-readonly supervisory_plan_decision reject 403 not_authorized: supervisory_spine.submit or aml_supervision.submit or supervisory_spine.ed
+refused m-readonly supervisory_plan_decision activate 403 not_authorized: supervisory_spine.submit or aml_supervision.submit or supervisory_spine.ed
+refused m-readonly supervisory_plan_decision complete 403 not_authorized: supervisory_spine.submit or aml_supervision.submit or supervisory_spine.ed
+refused m-readonly supervisory_plan_decision cancel 403 not_authorized: supervisory_spine.submit or aml_supervision.submit or supervisory_spine.ed
+refused m-readonly supervisory_plan_lifecycle  403 not_authorized: supervisory_spine.submit or aml_supervision.submit or supervisory_spine.ed
+refused m-readonly supervisory_plan_item_save  403 not_authorized: supervisory_spine.edit or supervisory_spine.create or prudential_supervisi
+refused m-readonly supervisory_plan_action_create  403 not_authorized: supervisory_spine.edit or supervisory_spine.create or prudential_supervisi
+refused m-readonly supervisory_plan_action_transition  403 not_authorized: supervisory_spine.edit or supervisory_spine.create or prudential_supervisi
+refused m-readonly supervisory_plan_activity_set_status  403 not_authorized: only the assigned officer or a supervisor of this plan can update the acti
+refused m-readonly supervisory_plan_change_request SCOPE 403 not_authorized: supervisory_spine.edit or prudential_supervision.record_camels_assessment 
+refused m-readonly supervisory_plan_change_request REASSIGN 403 not_authorized: supervisory_spine.edit or prudential_supervision.record_camels_assessment 
+refused m-readonly supervisory_intervention_open  403 not_authorized: supervisory_spine.create or aml_supervision.create or prudential_supervisi
+refused m-readonly examination_create_from_plan  403 Permission denied: prudential_supervision.manage_examination
+refused m-readonly conduct_plan_transition  403 not_authorized: market_conduct.approve
+refused m-readonly conduct_plan_case  403 not_authorized: market_conduct.view
+reads: m-readonly {'supervisory_plan': 0, 'supervisory_plan_item': 0, 'supervisory_plan_event': 0, 'supervisory_plan_change': 0, 'supervisory_plan_schedule': 0, 'conduct_supervisory_plans': 0, 'supervisory_plans': 0}
+refused signed-out supervisory_plan_decision approve 401 permission denied for function supervisory_plan_decision
+refused signed-out supervisory_plan_decision reject 401 permission denied for function supervisory_plan_decision
+refused signed-out supervisory_plan_decision activate 401 permission denied for function supervisory_plan_decision
+refused signed-out supervisory_plan_decision complete 401 permission denied for function supervisory_plan_decision
+refused signed-out supervisory_plan_decision cancel 401 permission denied for function supervisory_plan_decision
+refused signed-out supervisory_plan_lifecycle  401 permission denied for function supervisory_plan_lifecycle
+refused signed-out supervisory_plan_item_save  401 permission denied for function supervisory_plan_item_save
+refused signed-out supervisory_plan_action_create  401 permission denied for function supervisory_plan_action_create
+refused signed-out supervisory_plan_action_transition  401 permission denied for function supervisory_plan_action_transition
+refused signed-out supervisory_plan_activity_set_status  401 permission denied for function supervisory_plan_activity_set_status
+refused signed-out supervisory_plan_change_request SCOPE 401 permission denied for function supervisory_plan_change_request
+refused signed-out supervisory_plan_change_request REASSIGN 401 permission denied for function supervisory_plan_change_request
+refused signed-out supervisory_intervention_open  401 permission denied for function supervisory_intervention_open
+refused signed-out examination_create_from_plan  401 permission denied for function examination_create_from_plan
+refused signed-out conduct_plan_transition  401 permission denied for function conduct_plan_transition
+refused signed-out conduct_plan_case  401 permission denied for function conduct_plan_case
+reads: None {'supervisory_plan': 401, 'supervisory_plan_item': 401, 'supervisory_plan_event': 401, 'supervisory_plan_change': 0, 'supervisory_plan_schedule': 401, 'conduct_supervisory_plans': 401, 'supervisory_plans': 401}
+unchanged: True problems: 0

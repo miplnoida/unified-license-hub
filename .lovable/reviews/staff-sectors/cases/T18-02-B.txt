@@ -1,0 +1,39 @@
+== invalid or missing input
+no source                                    sup                        400 ok=False rows=None saved=0 Unsupported source: undefined
+unknown source                               sup                        400 ok=False rows=None saved=0 Unsupported source: auth_users
+table that is not a report                   sup                        400 ok=False rows=None saved=0 Unsupported source: payments_secret
+unknown field                                sup                        200 ok=True rows=7 saved=0 
+unreadable dates                             sup                        200 ok=False rows=None saved=0 The report could not be produced with these filters. Please check the filter values and try again.
+end before start                             sup                        200 ok=True rows=0 saved=0 
+unknown column                               sup                        200 ok=True rows=7 saved=0 
+== people without the right
+preview                                      fin                        403 ok=None rows=None saved=0 Forbidden
+preview                                      m-examiner                 403 ok=None rows=None saved=0 Forbidden
+preview                                      struct                     403 ok=None rows=None saved=0 Forbidden
+preview                                      m-institution-a            403 ok=None rows=None saved=0 Forbidden
+preview                                      h.marquis@qa.olras.invalid 403 ok=None rows=None saved=0 Forbidden
+preview                                      None                       401 ok=None rows=None saved=0 Unauthorized
+== view right only: cannot save a report
+generate and save                            ro                         403 ok=False rows=None saved=0 Generating and saving a report needs the report Create and Export permissions. You can still preview reports.
+generate and save                            app                        403 ok=False rows=None saved=0 Generating and saving a report needs the report Create and Export permissions. You can still preview reports.
+generate and save                            A                          403 ok=False rows=None saved=0 Generating and saving a report needs the report Create and Export permissions. You can still preview reports.
+generate and save                            aud                        403 ok=False rows=None saved=0 Generating and saving a report needs the report Create and Export permissions. You can still preview reports.
+== report log without the audit right
+report log                                   sup                        403 ok=False rows=None saved=0 Forbidden
+== scope: each person gets only what they may read
+preview applications                         sup                        200 ok=True rows=7 saved=0 
+preview applications                         A                          200 ok=True rows=7 saved=0 
+preview applications                         ro                         200 ok=True rows=7 saved=0 
+preview applications                         other                      200 ok=True rows=0 saved=0 
+preview applications                         m04-supervisor-other@qa.ol 200 ok=True rows=0 saved=0 
+direct write to history by read-only: 403 saved 0
+== valid retry
+generate and save                            sup                        200 ok=True rows=7 saved=1 
+run f26e51a9-9c43-43ed-969a-6eb6ef62d07c
+read the saved report sup 200 1
+read the saved report A 200 0
+read the saved report ro 200 0
+read the saved report other 200 0
+read the saved report m04-supervisor-other@qa.olras.invalid 200 0
+read the saved report None 401 
+audit 

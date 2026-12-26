@@ -1,0 +1,13 @@
+draft: ['Submit for approval', 'Save dates', 'Save draft']
+B empty: ['Action refused\nThe configuration is incomplete: stages must be provided as a list of SLA stage entries'] Submitted this version
+B dates: ['Save refused\nThe "applies until" date cannot be earlier than the "applies from" date']
+maker after submit: ['Return to draft']
+B approve by pol-maker (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized: prudential_supervision.policy_approve for regulator QAB1 is required to approve this policy component'})
+B approve by pol-ro (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized: prudential_supervision.policy_approve for regulator QAB1 is required to approve this policy component'})
+B approve by pol-approver-other (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'not_authorized: prudential_supervision.policy_approve for regulator QAB1 is required to approve this policy component'})
+B approve by None (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function supervisory_policy_component_lifecycle'})
+B change an active version: (400, {'code': '22023', 'details': None, 'hint': None, 'message': 'invalid_state: only a DRAFT policy component can be edited; PRU-FU-CHECK 1.0 is ACTIVE'})
+PRU-FU-DEADLINE|1.0|SUPERSEDED|2026-12-24|2027-12-31
+PRU-FU-DEADLINE|1.1|RETIRED|2027-01-01|
+PRU-FU-CHECK|1.0|SUPERSEDED|2026-12-24|2027-12-31
+PRU-FU-CHECK|1.1|RETIRED|2027-01-01|

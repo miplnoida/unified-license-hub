@@ -72,6 +72,17 @@ async function updateApplicationTriage(input: {
   return result;
 }
 
+export type EligibleAssignee = { user_id: string; full_name: string; open_assigned: number };
+
+/** Officers whose role and current responsibility cover every selected application, least busy first. */
+export const applicationEligibleAssignees = (applicationIds: string[]) =>
+  call<EligibleAssignee[]>('application_eligible_assignees', { _application_ids: applicationIds });
+
+/** Open applications held by an officer who no longer covers them. */
+export const applicationsNeedingReassignment = () =>
+  call<Array<{ application_id: string; application_number: string; assigned_to: string; assigned_name: string }>>(
+    'applications_needing_reassignment', {});
+
 /** Delete the caller's own draft application. */
 export const applicationDeleteDraft = (applicationId: string) =>
   call<{ success: boolean }>('application_delete_draft', { _application_id: applicationId });

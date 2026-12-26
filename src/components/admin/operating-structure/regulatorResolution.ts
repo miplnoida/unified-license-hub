@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import {
-  useActiveRegulators, useRegulatorMandates, useSectors, useSubSectors, useSupervisedEntities,
+  sectorRegulatorContext, useActiveRegulators, useRegulatorMandates, useSectors, useSubSectors, useSupervisedEntities,
 } from '@/hooks/useOperatingStructure';
 
 /**
@@ -12,6 +13,7 @@ import {
  *   entity → sub-sector / sector → regulator
  *   sub-sector → parent sector → regulator
  *   sector → sectors.regulator_id
+ *   sector without a regulator → the person's own single organisation (server rule), else refused
  *
  * When more than one active regulator could cover the same place (twin-peaks
  * style deployments) the area of work narrows the candidates through the active
@@ -21,6 +23,8 @@ export type CoverageSelection = {
   functionId?: string;
   appliesTo: 'all' | 'sector' | 'sub_sector' | 'entity';
   values: string[];
+  /** The person receiving the responsibility; decides the organisation for a sector that has no regulator. */
+  userId?: string | null;
 };
 
 export type RegulatorResolution = {
@@ -42,6 +46,24 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
   const subSectors = useSubSectors();
   const entities = useSupervisedEntities();
   const mandates = useRegulatorMandates();
+
+  const unassigned = useMemo(() => {
+    const picked = selection.appliesTo === 'sector' ? selection.values
+      : selection.appliesTo === 'sub_sector'
+        ? selection.values.map((v) => (subSectors.data || []).find((s: any) => s.id === v)?.sector_id).filter(Boolean)
+        : [];
+    return Array.from(new Set(picked)).filter((id) =>
+      (sectors.data || []).some((s: any) => s.id === id && !s.regulator_id)) as string[];
+  }, [selection.appliesTo, selection.values.join(','), sectors.data, subSectors.data]);
+  const contexts = useQueries({
+    queries: unassigned.map((sectorId) => ({
+      queryKey: ['os-sector-regulator', selection.userId, sectorId],
+      enabled: !!selection.userId,
+      staleTime: 0,
+      queryFn: () => sectorRegulatorContext(selection.userId!, sectorId),
+    })),
+  });
+  const contextKey = contexts.map((c) => c.data?.regulator_id || c.data?.problem || (c.error ? 'error' : '')).join('|');
 
   return useMemo(() => {
     const active = (regulators.data || []).map((r: any) => ({ id: r.id, name: r.name }));
@@ -93,6 +115,21 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
         owners.add((s as any).regulator_id);
     }
 
+    // A sector with no regulator belongs to the person's own organisation, or the assignment is refused.
+    if (unassigned.length) {
+      if (!selection.userId) return empty('Select a person first; this sector has no regulator of its own.', true);
+      for (const c of contexts) {
+        if (c.data?.regulator_id && byId.has(c.data.regulator_id)) owners.add(c.data.regulator_id);
+        else return empty(c.isLoading ? 'Checking the person’s organisation…' : c.data?.problem || 'The person’s organisation could not be checked.', true);
+      }
+      const own = [...owners];
+      if (own.length > 1) return empty('The selected sectors belong to different regulators. Record them separately.', true);
+      return {
+        candidates: [byId.get(own[0])!], resolved: byId.get(own[0])!, singleRegulatorDeployment: single,
+        reason: 'The sector has no regulator; the person’s own organisation is used.', notConfigured: false,
+      };
+    }
+
     // 4. Function-aware narrowing through active mandates for the same place.
     const rows = (mandates.data?.mandates || []).filter(
       (m: any) =>
@@ -132,6 +169,6 @@ export function useRegulatorResolution(selection: CoverageSelection): RegulatorR
     };
   }, [
     regulators.data, sectors.data, subSectors.data, entities.data, mandates.data,
-    selection.appliesTo, selection.functionId, selection.values.join(','),
+    selection.appliesTo, selection.functionId, selection.values.join(','), selection.userId, contextKey,
   ]);
 }

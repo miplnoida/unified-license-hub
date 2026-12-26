@@ -105,10 +105,10 @@ SELECT ok(NOT public.regulatory_scope_allows('11111111-0000-4000-8000-0000000000
             'prudential_supervision','view', NULL, NULL, NULL,'d0000000-0000-4000-8000-000000000001'),
   'missing RBAC permission + valid mandate = DENIED');
 
-INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, status)
+INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, coverage_mode, status)
 SELECT 'aa000000-0000-4000-8000-000000000009','11111111-0000-4000-8000-000000000009',
        'a0000000-0000-4000-8000-000000000001',
-       public.regulatory_function_for_module('prudential_supervision'),'active';
+       public.regulatory_function_for_module('prudential_supervision'),'listed','active';
 INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, entity_id)
 VALUES ('aa000000-0000-4000-8000-000000000009','entity','d0000000-0000-4000-8000-000000000001');
 
@@ -264,10 +264,10 @@ SELECT ok(public.staff_portfolio_allows('11111111-0000-4000-8000-000000000001',
             'b0000000-0000-4000-8000-000000000001', NULL, NULL),
   'no applicable portfolio = compatibility behaviour preserved (inert)');
 
-INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, status)
+INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, coverage_mode, status)
 SELECT 'aa000000-0000-4000-8000-000000000001','11111111-0000-4000-8000-000000000004',
        'a0000000-0000-4000-8000-000000000001',
-       public.regulatory_function_for_module('prudential_supervision'),'active';
+       public.regulatory_function_for_module('prudential_supervision'),'listed','active';
 INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, sub_sector_id)
 VALUES ('aa000000-0000-4000-8000-000000000001','sub_sector','c0000000-0000-4000-8000-000000000001');
 
@@ -287,18 +287,19 @@ SELECT ok(NOT public.staff_portfolio_allows('11111111-0000-4000-8000-00000000000
             NULL, NULL,'d0000000-0000-4000-8000-000000000002'),
   'applicable portfolio + wrong entity = DENIED');
 
-INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, status, effective_from, effective_to)
+INSERT INTO public.staff_portfolios (id, user_id, regulator_id, regulatory_function_id, coverage_mode, status, effective_from, effective_to)
 SELECT 'aa000000-0000-4000-8000-000000000002','11111111-0000-4000-8000-000000000002',
        'a0000000-0000-4000-8000-000000000001',
-       public.regulatory_function_for_module('license_management'),'active',
+       public.regulatory_function_for_module('license_management'),'listed','active',
        now() - interval '2 years', now() - interval '1 day';
 INSERT INTO public.staff_portfolio_scopes (portfolio_id, scope_kind, sector_id)
 VALUES ('aa000000-0000-4000-8000-000000000002','sector','b0000000-0000-4000-8000-000000000001');
-SELECT ok(public.staff_portfolio_allows('11111111-0000-4000-8000-000000000002',
+-- Rule changed with sector responsibilities: once every responsibility for an area has ended, the area stays closed.
+SELECT ok(NOT public.staff_portfolio_allows('11111111-0000-4000-8000-000000000002',
             'a0000000-0000-4000-8000-000000000001',
             public.regulatory_function_for_module('license_management'),
             'b0000000-0000-4000-8000-000000000002', NULL, NULL),
-  'expired portfolio does not authorise and does not narrow (treated as absent)');
+  'an expired responsibility authorises nothing and does not reopen the other sectors');
 
 -- contradictory portfolio scope rows are rejected outright
 SELECT throws_ok(

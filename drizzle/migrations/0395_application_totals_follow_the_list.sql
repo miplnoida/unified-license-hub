@@ -1,0 +1,3 @@
+-- The totals above the application list count what the caller's own list shows, never applications of other regulators.
+ALTER FUNCTION public.get_application_list_stats(uuid, uuid) SECURITY INVOKER;
+COMMENT ON FUNCTION public.get_application_list_stats(uuid, uuid) IS 'Counts the caller''s own application list; runs with the caller''s rights so totals never include applications outside their responsibility.';

@@ -1,0 +1,250 @@
+Rows lost/gained, all practice accounts, before 0341 -> after 0343
+app licensees lost ['Vieux Fort Credit Union Ltd'] gained []
+app licenses lost ['LIC-2026-001403'] gained []
+app license_terms lost ['0d5aac09'] gained []
+app parties lost ['Vieux Fort Credit Union Ltd'] gained []
+ro licensees lost ['Vieux Fort Credit Union Ltd'] gained []
+ro licenses lost ['LIC-2026-001403'] gained []
+ro license_terms lost ['0d5aac09'] gained []
+ro parties lost ['Vieux Fort Credit Union Ltd'] gained []
+ro entity_supervision_assignments lost ['00000000'] gained []
+struct applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+fin applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+fp applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+m-appeals licensees lost ['Vieux Fort Credit Union Ltd'] gained []
+m-appeals licenses lost ['LIC-2026-001403'] gained []
+m-appeals license_terms lost ['0d5aac09'] gained []
+m-appeals parties lost ['Vieux Fort Credit Union Ltd'] gained []
+m-complaints applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+m-complaints-sup entity_supervision_assignments lost ['00000000'] gained []
+m-complaints-sup applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+m-conduct applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+m-conduct-sup applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+m-decision applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+m-enforcement applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+m-examiner licensees lost ['Vieux Fort Credit Union Ltd'] gained []
+m-examiner licenses lost ['LIC-2026-001403'] gained []
+m-examiner license_terms lost ['0d5aac09'] gained []
+m-examiner parties lost ['Vieux Fort Credit Union Ltd'] gained []
+m-examiner entity_supervision_assignments lost ['00000000'] gained []
+m-examiner applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+m-institution-a licenses lost ['LIC-2026-000002', 'LIC-2026-000001', 'LIC-2026-000003', 'LIC-2026-001402', 'LIC-2026-001403'] gained []
+m-institution-a license_terms lost ['0d5aac09', '7e7d4055', '7a079bed', '55a0a030', '0c6b75cf'] gained []
+m-institution-b licenses lost ['LIC-2026-000002', 'LIC-2026-000001', 'LIC-2026-000003', 'LIC-2026-001401', 'LIC-2026-001403'] gained []
+m-institution-b license_terms lost ['0d5aac09', 'a32bee4f', '7a079bed', '55a0a030', '0c6b75cf'] gained []
+m-readonly licensees lost ['Vieux Fort Credit Union Ltd'] gained []
+m-readonly licenses lost ['LIC-2026-001403'] gained []
+m-readonly license_terms lost ['0d5aac09'] gained []
+m-readonly parties lost ['Vieux Fort Credit Union Ltd'] gained []
+m-readonly entity_supervision_assignments lost ['00000000'] gained []
+draft-regulator-admin applications lost ['92ba7341', 'e48f41ab', '82e3398c'] gained []
+== other
+Piton/QAB1 institution other 200 [{"name": "Piton Commercial Bank Ltd"}]
+Piton/QAB1 licence other 200 [{"license_number": "LIC-2026-000001"}]
+Piton/QAB1 licence case other 403 This licence belongs to a regulator you are not authorised for.
+Piton/QAB1 fee ledger other 200 null
+Piton/QAB1 profile other 200 {'risk': True, 'identity': True, 'licences': True, 'timeline': True, 'ownership': True, 'governance': True, 'provenance': True, 'prudential': True, 'supervision': True, 'relationships': True, 'business_profile': True} ['risk', 'found', 'entity', 'licences', 'sections', 'prudential', 'supervision', 'ownership_summary', 'governance_summary', 'risk_score_current']
+Piton/QAB1 enforcement section other 200 {"rows": [], "allowed": false, "section": "documents"}
+Piton/QAB1 suspend other 403 This licence belongs to a regulator you are not authorised for.
+Piton/QAB1 edit other 200 []
+VieuxFort/FSRA institution other 200 [{"name": "Vieux Fort Credit Union Ltd"}]
+VieuxFort/FSRA licence other 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case other 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger other 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile other 200 {'risk': True, 'identity': True, 'licences': True, 'timeline': True, 'documents': True, 'ownership': True, 'governance': True, 'provenance': True, 'prudential': True, 'resilience': True, 'supervision': True, 'examinations': True, 'relationships': True, 'correspondence': True, 'market_conduct': True, 'business_profile': True} ['risk', 'found', 'entity', 'licences', 'sections', 'prudential', 'resilience', 'supervision', 'examinations', 'market_conduct', 'ownership_summary', 'governance_summary', 'risk_score_current']
+VieuxFort/FSRA enforcement section other 200 {"rows": [], "as_of": null, "limit": 100, "offset": 0, "allowed": true, "section": "documents"}
+register other 200 ["LIC-2026-000001", "LIC-2026-000002", "LIC-2026-000003", "LIC-2026-001401", "LIC-2026-001402", "LIC-2026-001403"]
+search other 200 ["Gros Islet Savings and Loans Ltd", "Laborie Savings Bank Ltd", "Piton Commercial Bank Ltd", "Rodney Bay Developments Ltd", "Soufriere Credit Service
+QAB1 application other 200 []
+private file other 400 Object not found
+== B
+Piton/QAB1 institution B 200 [{"name": "Piton Commercial Bank Ltd"}]
+Piton/QAB1 licence B 200 [{"license_number": "LIC-2026-000001"}]
+Piton/QAB1 licence case B 200 {"counts": {"open_conditions": 0, "overdue_conditions": 0}, "header": {"team": null, "stage": "ACTIVE", "status": "active", "subject": "Piton Commerci
+Piton/QAB1 fee ledger B 200 {"gates": [], "summary": {"waived": 0, "verified": 0, "outstanding": 0, "outstanding_amount": 0}, "assessments": []}
+Piton/QAB1 profile B 200 {'risk': True, 'identity': True, 'licences': True, 'timeline': True, 'documents': True, 'ownership': True, 'governance': True, 'provenance': True, 'prudential': True, 'resilience': True, 'supervision': True, 'examinations': True, 'relationships': True, 'correspondence': True, 'market_conduct': True, 'business_profile': True} ['risk', 'found', 'entity', 'licences', 'sections', 'prudential', 'resilience', 'supervision', 'examinations', 'market_conduct', 'ownership_summary', 'governance_summary', 'risk_score_current']
+Piton/QAB1 enforcement section B 200 {"rows": [], "as_of": null, "limit": 100, "offset": 0, "allowed": true, "section": "documents"}
+VieuxFort/FSRA institution B 200 [{"name": "Vieux Fort Credit Union Ltd"}]
+VieuxFort/FSRA licence B 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case B 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger B 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile B 200 {'risk': True, 'identity': True, 'licences': True, 'timeline': True, 'ownership': True, 'governance': True, 'provenance': True, 'prudential': True, 'supervision': True, 'relationships': True, 'business_profile': True} ['risk', 'found', 'entity', 'licences', 'sections', 'prudential', 'supervision', 'ownership_summary', 'governance_summary', 'risk_score_current']
+VieuxFort/FSRA enforcement section B 200 {"rows": [], "allowed": false, "section": "documents"}
+VieuxFort/FSRA suspend B 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA edit B 200 []
+register B 200 ["LIC-2026-000001", "LIC-2026-000002", "LIC-2026-000003", "LIC-2026-001401", "LIC-2026-001402", "LIC-2026-001403"]
+search B 200 ["Gros Islet Savings and Loans Ltd", "Laborie Savings Bank Ltd", "Piton Commercial Bank Ltd", "Rodney Bay Developments Ltd", "Soufriere Credit Service
+QAB1 application B 200 []
+private file B 400 Object not found
+== ro
+Piton/QAB1 institution ro 200 [{"name": "Piton Commercial Bank Ltd"}]
+Piton/QAB1 licence ro 200 [{"license_number": "LIC-2026-000001"}]
+Piton/QAB1 licence case ro 200 {"counts": {"open_conditions": 0, "overdue_conditions": 0}, "header": {"team": null, "stage": "ACTIVE", "status": "active", "subject": "Piton Commerci
+Piton/QAB1 fee ledger ro 200 {"gates": [], "summary": {"waived": 0, "verified": 0, "outstanding": 0, "outstanding_amount": 0}, "assessments": []}
+Piton/QAB1 profile ro 200 {'returns': True, 'identity': True, 'licences': True, 'timeline': True, 'documents': True, 'ownership': True, 'governance': True, 'provenance': True, 'relationships': True, 'correspondence': True, 'business_profile': True} ['found', 'entity', 'licences', 'sections', 'returns_summary', 'ownership_summary', 'governance_summary']
+Piton/QAB1 enforcement section ro 200 {"rows": [], "as_of": null, "limit": 100, "offset": 0, "allowed": true, "section": "documents"}
+Piton/QAB1 suspend ro 403 permission denied: license_management.manage_license_actions
+Piton/QAB1 edit ro 200 []
+VieuxFort/FSRA institution ro 200 []
+VieuxFort/FSRA licence ro 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case ro 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger ro 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile ro 403 forbidden 
+VieuxFort/FSRA enforcement section ro 200 {"rows": [], "allowed": false, "section": "documents"}
+VieuxFort/FSRA suspend ro 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA edit ro 200 []
+register ro 200 ["LIC-2026-000001", "LIC-2026-000002", "LIC-2026-000003", "LIC-2026-001401", "LIC-2026-001402"]
+search ro 200 ["Gros Islet Savings and Loans Ltd", "Laborie Savings Bank Ltd", "Piton Commercial Bank Ltd", "Rodney Bay Developments Ltd", "Soufriere Credit Service
+QAB1 application ro 200 [{"application_number": "APP-2026-000004"}]
+private file ro 400 Object not found
+== m-examiner
+Piton/QAB1 institution m-examiner 200 [{"name": "Piton Commercial Bank Ltd"}]
+Piton/QAB1 licence m-examiner 200 [{"license_number": "LIC-2026-000001"}]
+Piton/QAB1 licence case m-examiner 403 FORBIDDEN
+Piton/QAB1 fee ledger m-examiner 200 {"gates": [], "summary": {"waived": 0, "verified": 0, "outstanding": 0, "outstanding_amount": 0}, "assessments": []}
+Piton/QAB1 profile m-examiner 200 {'risk': True, 'returns': True, 'identity': True, 'licences': True, 'timeline': True, 'documents': True, 'ownership': True, 'governance': True, 'provenance': True, 'prudential': True, 'resilience': True, 'supervision': True, 'examinations': True, 'relationships': True, 'correspondence': True, 'business_profile': True} ['risk', 'found', 'entity', 'licences', 'sections', 'prudential', 'resilience', 'supervision', 'returns_summary', 'ownership_summary', 'governance_summary', 'risk_score_current']
+Piton/QAB1 enforcement section m-examiner 200 {"rows": [], "as_of": null, "limit": 100, "offset": 0, "allowed": true, "section": "documents"}
+Piton/QAB1 suspend m-examiner 403 permission denied: license_management.manage_license_actions
+Piton/QAB1 edit m-examiner 200 []
+VieuxFort/FSRA institution m-examiner 200 []
+VieuxFort/FSRA licence m-examiner 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case m-examiner 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger m-examiner 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile m-examiner 403 forbidden 
+VieuxFort/FSRA enforcement section m-examiner 200 {"rows": [], "allowed": false, "section": "documents"}
+VieuxFort/FSRA suspend m-examiner 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA edit m-examiner 200 []
+register m-examiner 200 []
+search m-examiner 200 ["Gros Islet Savings and Loans Ltd", "Laborie Savings Bank Ltd", "Piton Commercial Bank Ltd", "Rodney Bay Developments Ltd", "Soufriere Credit Service
+QAB1 application m-examiner 200 [{"application_number": "APP-2026-000004"}]
+private file m-examiner 400 Object not found
+== m-readonly
+Piton/QAB1 institution m-readonly 200 [{"name": "Piton Commercial Bank Ltd"}]
+Piton/QAB1 licence m-readonly 200 [{"license_number": "LIC-2026-000001"}]
+Piton/QAB1 licence case m-readonly 200 {"counts": {"open_conditions": 0, "overdue_conditions": 0}, "header": {"team": null, "stage": "ACTIVE", "status": "active", "subject": "Piton Commerci
+Piton/QAB1 fee ledger m-readonly 200 {"gates": [], "summary": {"waived": 0, "verified": 0, "outstanding": 0, "outstanding_amount": 0}, "assessments": []}
+Piton/QAB1 profile m-readonly 200 {'returns': True, 'identity': True, 'licences': True, 'timeline': True, 'documents': True, 'ownership': True, 'governance': True, 'provenance': True, 'relationships': True, 'correspondence': True, 'business_profile': True} ['found', 'entity', 'licences', 'sections', 'returns_summary', 'ownership_summary', 'governance_summary']
+Piton/QAB1 enforcement section m-readonly 200 {"rows": [], "as_of": null, "limit": 100, "offset": 0, "allowed": true, "section": "documents"}
+Piton/QAB1 suspend m-readonly 403 permission denied: license_management.manage_license_actions
+Piton/QAB1 edit m-readonly 200 []
+VieuxFort/FSRA institution m-readonly 200 []
+VieuxFort/FSRA licence m-readonly 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case m-readonly 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger m-readonly 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile m-readonly 403 forbidden 
+VieuxFort/FSRA enforcement section m-readonly 200 {"rows": [], "allowed": false, "section": "documents"}
+VieuxFort/FSRA suspend m-readonly 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA edit m-readonly 200 []
+register m-readonly 200 ["LIC-2026-000001", "LIC-2026-000002", "LIC-2026-000003", "LIC-2026-001401", "LIC-2026-001402"]
+search m-readonly 200 ["Gros Islet Savings and Loans Ltd", "Laborie Savings Bank Ltd", "Piton Commercial Bank Ltd", "Rodney Bay Developments Ltd", "Soufriere Credit Service
+QAB1 application m-readonly 200 [{"application_number": "APP-2026-000004"}]
+private file m-readonly 400 Object not found
+== fp
+Piton/QAB1 institution fp 200 [{"name": "Piton Commercial Bank Ltd"}]
+Piton/QAB1 licence fp 200 [{"license_number": "LIC-2026-000001"}]
+Piton/QAB1 licence case fp 403 FORBIDDEN
+Piton/QAB1 fee ledger fp 200 {"gates": [], "summary": {"waived": 0, "verified": 0, "outstanding": 0, "outstanding_amount": 0}, "assessments": []}
+Piton/QAB1 profile fp 403 forbidden 
+Piton/QAB1 enforcement section fp 200 {"rows": [], "allowed": false, "section": "documents"}
+Piton/QAB1 suspend fp 403 permission denied: license_management.manage_license_actions
+Piton/QAB1 edit fp 200 []
+VieuxFort/FSRA institution fp 200 [{"name": "Vieux Fort Credit Union Ltd"}]
+VieuxFort/FSRA licence fp 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case fp 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger fp 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile fp 403 forbidden 
+VieuxFort/FSRA enforcement section fp 200 {"rows": [], "allowed": false, "section": "documents"}
+VieuxFort/FSRA suspend fp 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA edit fp 200 []
+register fp 200 []
+search fp 403 licensee_management.view or entity_resolution.view required
+QAB1 application fp 200 [{"application_number": "APP-2026-000004"}]
+private file fp 400 Object not found
+== m-outofscope
+Piton/QAB1 institution m-outofscope200 [{"name": "Piton Commercial Bank Ltd"}]
+Piton/QAB1 licence m-outofscope200 [{"license_number": "LIC-2026-000001"}]
+Piton/QAB1 licence case m-outofscope403 This licence belongs to a regulator you are not authorised for.
+Piton/QAB1 fee ledger m-outofscope200 null
+Piton/QAB1 profile m-outofscope403 forbidden 
+Piton/QAB1 enforcement section m-outofscope200 {"rows": [], "allowed": false, "section": "documents"}
+Piton/QAB1 suspend m-outofscope403 This licence belongs to a regulator you are not authorised for.
+Piton/QAB1 edit m-outofscope200 []
+VieuxFort/FSRA institution m-outofscope200 [{"name": "Vieux Fort Credit Union Ltd"}]
+VieuxFort/FSRA licence m-outofscope400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case m-outofscope400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger m-outofscope400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile m-outofscope403 forbidden 
+VieuxFort/FSRA enforcement section m-outofscope200 {"rows": [], "allowed": false, "section": "documents"}
+VieuxFort/FSRA suspend m-outofscope400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA edit m-outofscope200 []
+register m-outofscope200 ["LIC-2026-000001", "LIC-2026-000002", "LIC-2026-000003", "LIC-2026-001401", "LIC-2026-001402", "LIC-2026-001403"]
+search m-outofscope403 licensee_management.view or entity_resolution.view required
+QAB1 application m-outofscope200 []
+private file m-outofscope400 Object not found
+== m-institution-a
+Piton/QAB1 institution m-institution-a200 []
+Piton/QAB1 licence m-institution-a200 []
+Piton/QAB1 licence case m-institution-a403 This licence belongs to a regulator you are not authorised for.
+Piton/QAB1 fee ledger m-institution-a200 null
+Piton/QAB1 profile m-institution-a403 forbidden 
+Piton/QAB1 enforcement section m-institution-a403 forbidden
+Piton/QAB1 suspend m-institution-a403 This licence belongs to a regulator you are not authorised for.
+Piton/QAB1 edit m-institution-a200 []
+VieuxFort/FSRA institution m-institution-a200 []
+VieuxFort/FSRA licence m-institution-a400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case m-institution-a400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger m-institution-a400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile m-institution-a403 forbidden 
+VieuxFort/FSRA enforcement section m-institution-a403 forbidden
+VieuxFort/FSRA suspend m-institution-a400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA edit m-institution-a200 []
+register m-institution-a200 ["LIC-2026-001401"]
+search m-institution-a403 licensee_management.view or entity_resolution.view required
+QAB1 application m-institution-a200 []
+private file m-institution-a400 Object not found
+== None
+Piton/QAB1 institution None 401 permission denied for table licensees
+Piton/QAB1 licence None 401 permission denied for table licenses
+Piton/QAB1 licence case None 401 permission denied for function license_case
+Piton/QAB1 fee ledger None 401 permission denied for function license_fee_ledger
+Piton/QAB1 profile None 401 permission denied for function entity360_overview 
+Piton/QAB1 enforcement section None 401 permission denied for function entity360_section
+Piton/QAB1 suspend None 401 permission denied for function license_lifecycle_action
+Piton/QAB1 edit None 401 permission denied for table licensees
+VieuxFort/FSRA institution None 401 permission denied for table licensees
+VieuxFort/FSRA licence None 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case None 401 permission denied for function license_case
+VieuxFort/FSRA fee ledger None 401 permission denied for function license_fee_ledger
+VieuxFort/FSRA profile None 401 permission denied for function entity360_overview 
+VieuxFort/FSRA enforcement section None 401 permission denied for function entity360_section
+VieuxFort/FSRA suspend None 401 permission denied for function license_lifecycle_action
+VieuxFort/FSRA edit None 401 permission denied for table licensees
+register None 401 permission denied for function license_register_page
+search None 401 permission denied for function entity_registry_search
+QAB1 application None 401 permission denied for table applications
+private file None 400 Object not found
+== admin
+Piton/QAB1 institution admin 200 [{"name": "Piton Commercial Bank Ltd"}]
+Piton/QAB1 licence admin 200 [{"license_number": "LIC-2026-000001"}]
+Piton/QAB1 licence case admin 200 {"counts": {"open_conditions": 0, "overdue_conditions": 0}, "header": {"team": null, "stage": "ACTIVE", "status": "active", "subject": "Piton Commerci
+Piton/QAB1 fee ledger admin 200 {"gates": [], "summary": {"waived": 0, "verified": 0, "outstanding": 0, "outstanding_amount": 0}, "assessments": []}
+Piton/QAB1 profile admin 200 {'aml': True, 'risk': True, 'returns': True, 'identity': True, 'licences': True, 'timeline': True, 'documents': True, 'ownership': True, 'governance': True, 'provenance': True, 'prudential': True, 'resilience': True, 'enforcement': True, 'supervision': True, 'examinations': True, 'relationships': True, 'correspondence': True, 'fit_and_proper': True, 'market_conduct': True, 'aml_confidential': True, 'business_profile': True, 'regulatory_requests': True, 'fit_and_proper_evidence': True} ['risk', 'found', 'entity', 'licences', 'sections', 'fp_summary', 'prudential', 'resilience', 'enforcement', 'supervision', 'examinations', 'market_conduct', 'returns_summary', 'ownership_summary', 'governance_summary', 'risk_score_current', 'regulatory_requests']
+Piton/QAB1 enforcement section admin 200 {"rows": [], "as_of": null, "limit": 100, "offset": 0, "allowed": true, "section": "documents"}
+VieuxFort/FSRA institution admin 200 [{"name": "Vieux Fort Credit Union Ltd"}]
+VieuxFort/FSRA licence admin 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA licence case admin 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA fee ledger admin 400 invalid input syntax for type uuid: ""
+VieuxFort/FSRA profile admin 200 {'aml': True, 'risk': True, 'returns': True, 'identity': True, 'licences': True, 'timeline': True, 'documents': True, 'ownership': True, 'governance': True, 'provenance': True, 'prudential': True, 'resilience': True, 'enforcement': True, 'supervision': True, 'examinations': True, 'relationships': True, 'correspondence': True, 'fit_and_proper': True, 'market_conduct': True, 'aml_confidential': True, 'business_profile': True, 'regulatory_requests': True, 'fit_and_proper_evidence': True} ['risk', 'found', 'entity', 'licences', 'sections', 'fp_summary', 'prudential', 'resilience', 'enforcement', 'supervision', 'examinations', 'market_conduct', 'returns_summary', 'ownership_summary', 'governance_summary', 'risk_score_current', 'regulatory_requests']
+VieuxFort/FSRA enforcement section admin 200 {"rows": [], "as_of": null, "limit": 100, "offset": 0, "allowed": true, "section": "documents"}
+register admin 200 ["LIC-2026-000001", "LIC-2026-000002", "LIC-2026-000003", "LIC-2026-001401", "LIC-2026-001402", "LIC-2026-001403"]
+search admin 200 ["Gros Islet Savings and Loans Ltd", "Laborie Savings Bank Ltd", "Piton Commercial Bank Ltd", "Rodney Bay Developments Ltd", "Soufriere Credit Service
+QAB1 application admin 200 [{"application_number": "APP-2026-000004"}]
+private file admin 400 Object not found
+fin 200 [('APP-2026-000001', 'Helena Marquis', 'Banking - Commercial Banking - Commercial Bank Licence'), ('APP-2026-000002', 'Joseph Alcide', 'Banking - Commercial Banking - Commercial Bank Licence'), ('APP-2026-000004', 'Helena Marquis', 'Banking - Commercial Banking - Commercial Bank Licence'), ('APP-2026-000005', 'Denise Philbert', 'Banking - Commercial Banking - Commercial Bank Licence'), ('APP-2026-000003', 'Camille Destang', 'Real Estate - Property Development - Residential Developer Licence')] | applications opened: 0
+A 200 [] | applications opened: 5
+ro 200 [] | applications opened: 5
+admin 200 [('APP-2026-000001', 'Helena Marquis', 'Banking - Commercial Banking - Commercial Bank Licence'), ('APP-2026-000002', 'Joseph Alcide', 'Banking - Commercial Banking - Commercial Bank Licence'), ('APP-2026-000004', 'Helena Marquis', 'Banking - Commercial Banking - Commercial Bank Licence'), ('APP-2026-000005', 'Denise Philbert', 'Banking - Commercial Banking - Commercial Bank Licence'), ('APP-2026-000003', 'Camille Destang', 'Real Estate - Property Development - Residential Developer Licence')] | applications opened: 5
+m-outofscope 200 [] | applications opened: 0
+m-institution-a 200 [] | applications opened: 0
+None 401 permission denied for function payment_application_labels | applications opened: 
+app 200 [] | applications opened: 5

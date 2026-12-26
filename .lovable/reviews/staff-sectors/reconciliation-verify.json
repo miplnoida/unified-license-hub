@@ -1,0 +1,557 @@
+{
+  "status": "dropped",
+  "clean": false,
+  "checked": 905,
+  "dropped": [
+    {
+      "path": "drizzle/migrations/0324_staff_sector_atomic_changes.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0325_staff_portfolio_atomic_editor.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0326_staff_sector_review_safeguards.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0327_staff_application_sector_scope.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0328_staff_responsibility_version_clock.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0329_staff_responsibility_boundaries.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0330_staff_responsibility_open_work_safeguard.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0331_staff_responsibility_unassigned_sector.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0332_staff_responsibility_end_before_start.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0333_application_regulator_boundary.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0334_application_list_speed.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0335_application_queue_default_time.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0336_workflow_records_follow_application_scope.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0337_application_scope_rule_access.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0338_approval_step_rule_speed.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0339_workflow_record_scope_speed.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0340_application_notice_recipients.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0341_institution_regulator_scope.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0342_portal_users_own_records.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0343_finance_payment_labels.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0344_workflow_record_quick_check.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0345_supervision_regulator_boundary.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0346_supervision_write_guard_and_monitoring.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0347_activity_log_follows_record_access.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0348_activity_log_rule_speed.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0349_sector_limit_for_plans_and_examinations.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0350_examination_lead_can_run_own_prudential_examination.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0351_institution_capability_and_document_scope.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0352_document_scope_return_link.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0353_my_work_links_and_assignees.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0354_complaint_and_conduct_write_scope.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0355_returns_follow_institution_regulator.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0356_documents_follow_module_and_record.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0357_older_returns_institution_filing_check.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0358_returns_right_covers_own_institution.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0359_notices_follow_record_responsibility.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0360_escalation_notices_follow_area_right.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0361_fit_proper_lookups_follow_record_access.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0362_returns_given_only_to_officers_who_can_act.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0363_committee_decision_needs_quorum.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0364_committee_decision_quorum_only.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0365_fit_proper_reassessment_replaces_finished_case.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0366_licence_files_follow_responsibility.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0367_prudential_assessment_period_order.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0368_prudential_actions_follow_responsibility.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0369_correspondence_follows_institution.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0370_correspondence_read_only_staff.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0371_unknown_records_are_refused.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0372_renewal_needs_second_officer.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0373_fit_proper_and_letter_notices_need_the_right.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0374_letter_notices_follow_regulator.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0375_document_register_follows_record.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0376_document_register_no_direct_changes.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0377_activity_log_follows_record.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0378_activity_log_readable_tables_only.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0379_expired_responsibility_can_be_given_again.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0380_emptied_responsibility_no_longer_attaches.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0381_conduct_reading_follows_regulator.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0382_conduct_notices_need_the_right.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0383_aml_activity_entries_as_before.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0384_message_history_follows_record.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0385_outside_users_reach_own_records_only.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/0386_complaint_triage_details_internal.sql",
+      "reason": "missing from the worktree"
+    },
+    {
+      "path": "drizzle/migrations/meta/0331_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0332_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0333_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0334_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0335_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0336_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0337_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0338_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0339_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0340_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0341_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0342_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0343_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0344_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0345_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0346_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0347_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0348_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0349_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0350_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0351_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0352_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0353_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0354_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0355_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0356_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0357_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0358_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0359_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0360_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0361_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0362_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0363_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0364_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0365_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0366_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0367_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0368_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0369_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0370_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0371_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0372_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0373_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0374_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0375_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0376_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0377_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0378_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0379_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0380_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0381_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0382_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0383_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0384_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0385_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0386_snapshot.json",
+      "reason": "differs from the pre-refresh content"
+    },
+    {
+      "path": "drizzle/migrations/meta/0324_snapshot.json",
+      "reason": "changed on both sides and the draft's changes are not incorporated; content still matches the refreshed side"
+    },
+    {
+      "path": "drizzle/migrations/meta/0325_snapshot.json",
+      "reason": "changed on both sides and the draft's changes are not incorporated; content still matches the refreshed side"
+    },
+    {
+      "path": "drizzle/migrations/meta/0326_snapshot.json",
+      "reason": "changed on both sides and the draft's changes are not incorporated; content still matches the refreshed side"
+    },
+    {
+      "path": "drizzle/migrations/meta/0327_snapshot.json",
+      "reason": "changed on both sides and the draft's changes are not incorporated; content still matches the refreshed side"
+    },
+    {
+      "path": "drizzle/migrations/meta/0328_snapshot.json",
+      "reason": "changed on both sides and the draft's changes are not incorporated; content still matches the refreshed side"
+    },
+    {
+      "path": "drizzle/migrations/meta/0329_snapshot.json",
+      "reason": "changed on both sides and the draft's changes are not incorporated; content still matches the refreshed side"
+    },
+    {
+      "path": "drizzle/migrations/meta/0330_snapshot.json",
+      "reason": "changed on both sides and the draft's changes are not incorporated; content still matches the refreshed side"
+    }
+  ],
+  "needs_review": [
+    {
+      "path": "drizzle/AGENTS.md",
+      "reason": "changed on both sides and hand-merged; confirm the draft's changes survived"
+    },
+    {
+      "path": "drizzle/migrations/meta/_journal.json",
+      "reason": "changed on both sides and hand-merged; confirm the draft's changes survived"
+    },
+    {
+      "path": "roadmap.md",
+      "reason": "changed on both sides and hand-merged; confirm the draft's changes survived"
+    },
+    {
+      "path": "src/components/licenses/LicenseCurrentStepPanel.tsx",
+      "reason": "changed on both sides and hand-merged; confirm the draft's changes survived"
+    },
+    {
+      "path": "src/integrations/supabase/types.ts",
+      "reason": "changed on both sides and hand-merged; confirm the draft's changes survived"
+    },
+    {
+      "path": "src/lib/applicationGovernedOps.ts",
+      "reason": "changed on both sides and hand-merged; confirm the draft's changes survived"
+    },
+    {
+      "path": "src/pages/applications/ApplicationQueue.tsx",
+      "reason": "changed on both sides and hand-merged; confirm the draft's changes survived"
+    }
+  ],
+  "merge_paths": [
+    "drizzle/AGENTS.md",
+    "drizzle/migrations/meta/0324_snapshot.json",
+    "drizzle/migrations/meta/0325_snapshot.json",
+    "drizzle/migrations/meta/0326_snapshot.json",
+    "drizzle/migrations/meta/0327_snapshot.json",
+    "drizzle/migrations/meta/0328_snapshot.json",
+    "drizzle/migrations/meta/0329_snapshot.json",
+    "drizzle/migrations/meta/0330_snapshot.json",
+    "drizzle/migrations/meta/_journal.json",
+    "roadmap.md",
+    "src/components/licenses/LicenseCurrentStepPanel.tsx",
+    "src/integrations/supabase/types.ts",
+    "src/lib/applicationGovernedOps.ts",
+    "src/pages/applications/ApplicationQueue.tsx"
+  ]
+}

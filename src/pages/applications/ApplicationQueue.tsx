@@ -24,12 +24,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { AlertTriangle, ChevronLeft, ChevronRight, Eye, Info, Loader2, Users } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserDynamicPermissions } from '@/hooks/usePermissions';
 import { useActiveSector } from '@/contexts/ActiveSectorContext';
-import { INTERNAL_ROLES } from '@/types/platform';
-import { applicationTriageUpdate } from '@/lib/applicationGovernedOps';
+import { applicationEligibleAssignees, applicationTriageUpdate, applicationsNeedingReassignment } from '@/lib/applicationGovernedOps';
 import { formatDateTime } from '@/lib/datetime';
 import { formatTaxonomyLabel } from '@/lib/formatTaxonomyLabel';
 import { useQuery } from '@tanstack/react-query';
@@ -140,18 +138,24 @@ export default function ApplicationQueue() {
   const countsQuery = useApplicationQueueCounts(null, sectorId);
   const counts = countsQuery.data;
 
-  const { data: internalUsers = [] } = useQuery({
-    queryKey: ['licensing-queue-internal-users'],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('profiles')
-        .select('id, full_name, email, role')
-        .in('role', INTERNAL_ROLES as unknown as string[])
-        .limit(500);
-      return (data ?? []) as Array<{ id: string; full_name: string | null; email: string | null }>;
-    },
-    staleTime: 300_000,
+  const selectedIds = useMemo(() => Array.from(selected).sort(), [selected]);
+  const assigneesQuery = useQuery({
+    queryKey: ['application-eligible-assignees', selectedIds],
+    enabled: bulkOpen && selectedIds.length > 0,
+    queryFn: () => applicationEligibleAssignees(selectedIds),
+    staleTime: 0,
   });
+  const assignees = assigneesQuery.data ?? [];
+
+  const reassignQuery = useQuery({
+    queryKey: ['applications-needing-reassignment', user?.id],
+    enabled: canManage,
+    queryFn: applicationsNeedingReassignment,
+  });
+  const listed = reassignQuery.data ?? [];
+  const needing = listed.filter((n) => n.assigned_to);
+  // No regulator can be established from the record: only a Super Administrator can open these.
+  const withoutRegulator = listed.filter((n) => !n.assigned_to);
 
   const rows = queueQuery.data?.rows ?? [];
   const total = queueQuery.data?.total ?? 0;
@@ -170,6 +174,7 @@ export default function ApplicationQueue() {
     queryClient.invalidateQueries({ queryKey: ['application-case'] });
     queryClient.invalidateQueries({ queryKey: ['application-work-queue'] });
     queryClient.invalidateQueries({ queryKey: ['application-work-queue-counts'] });
+    queryClient.invalidateQueries({ queryKey: ['applications-needing-reassignment'] });
   };
 
   const applyBulk = async () => {
@@ -225,6 +230,37 @@ export default function ApplicationQueue() {
             ) : null
           }
         />
+
+        {withoutRegulator.length > 0 && (
+          <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+            <p className="font-medium">
+              {withoutRegulator.length} open {withoutRegulator.length === 1 ? 'application has' : 'applications have'} no regulator
+            </p>
+            <p className="text-muted-foreground">
+              Officers cannot open {withoutRegulator.length === 1 ? 'it' : 'them'} until the regulator is resolved:{' '}
+              {withoutRegulator.slice(0, 5).map((n) => n.application_number).join(', ')}
+              {withoutRegulator.length > 5 ? ` and ${withoutRegulator.length - 5} more` : ''}.
+            </p>
+          </div>
+        )}
+
+        {needing.length > 0 && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+            <div>
+              <p className="font-medium">
+                {needing.length} open {needing.length === 1 ? 'application needs' : 'applications need'} a new officer
+              </p>
+              <p className="text-muted-foreground">
+                The assigned officer no longer covers this work:{' '}
+                {needing.slice(0, 5).map((n) => `${n.application_number} (${n.assigned_name})`).join(', ')}
+                {needing.length > 5 ? ` and ${needing.length - 5} more` : ''}.
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => { setSelected(new Set(needing.map((n) => n.application_id))); setBulkOpen(true); }}>
+              Reassign
+            </Button>
+          </div>
+        )}
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {kpis.map((k) => (
@@ -541,11 +577,17 @@ export default function ApplicationQueue() {
                 <SelectTrigger><SelectValue placeholder="Leave unchanged" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Leave unchanged</SelectItem>
-                  {internalUsers.map((u) => (
-                    <SelectItem key={u.id} value={u.id}>{u.full_name || u.email}</SelectItem>
+                  {assignees.map((u) => (
+                    <SelectItem key={u.user_id} value={u.user_id}>{u.full_name} · {u.open_assigned} open</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground">
+                {assigneesQuery.isLoading ? 'Checking who can take this work…'
+                  : assigneesQuery.isError ? (assigneesQuery.error as Error).message
+                  : assignees.length === 0 ? 'No officer covers every selected application.'
+                  : 'Only officers whose role and responsibility cover every selected application are listed.'}
+              </p>
             </div>
             <div className="space-y-2">
               <Label>Reason</Label>

@@ -211,6 +211,8 @@ export async function handler(req: Request): Promise<Response> {
       .eq("id", applicationId)
       .maybeSingle();
     if (appErr || !app) return json(req, 200, { error: "Application not found" });
+    const { data: canRead, error: readErr } = await admin.rpc("can_read_application", { _user: __authzGate.userId, _application_id: applicationId });
+    if (readErr || canRead !== true) return json(req, 200, { error: "Application not found" });
 
     const appData = ((app as any).data || {}) as Record<string, any>;
 

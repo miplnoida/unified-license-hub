@@ -1,0 +1,15 @@
+app    get_application_list_page                  200 median      63 ms  max     159 ms  total=1604
+app    application_work_queue                     403 median      20 ms  max      22 ms  total={'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for functio
+app    supervisory_dashboard_application_summary  200 median      36 ms  max      36 ms  total={'applications': {'all': 1604, 'draft': 0, 'pending': 1602, 'approved': 0, 'rejected': 1, 
+A      get_application_list_page                  200 median      39 ms  max      83 ms  total=1070
+A      application_work_queue                     403 median      17 ms  max      18 ms  total={'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for functio
+A      supervisory_dashboard_application_summary  200 median      35 ms  max      38 ms  total={'applications': {'all': 1070, 'draft': 0, 'pending': 1068, 'approved': 0, 'rejected': 1, 
+sup    get_application_list_page                  200 median      42 ms  max      72 ms  total=1604
+sup    application_work_queue                     403 median      19 ms  max      19 ms  total={'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for functio
+sup    supervisory_dashboard_application_summary  200 median      37 ms  max      38 ms  total={'applications': {'all': 1604, 'draft': 0, 'pending': 1602, 'approved': 0, 'rejected': 1, 
+other  get_application_list_page                  200 median      39 ms  max      75 ms  total=400
+other  application_work_queue                     403 median      17 ms  max      18 ms  total={'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for functio
+other  supervisory_dashboard_application_summary  200 median      35 ms  max      35 ms  total={'applications': {'all': 400, 'draft': 0, 'pending': 400, 'approved': 0, 'rejected': 0, 'r
+admin  get_application_list_page                  200 median      22 ms  max      52 ms  total=2004
+admin  application_work_queue                     403 median      17 ms  max      18 ms  total={'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for functio
+admin  supervisory_dashboard_application_summary  200 median      16 ms  max      16 ms  total={'applications': {'all': 2004, 'draft': 0, 'pending': 2002, 'approved': 0, 'rejected': 1, 

@@ -911,10 +911,9 @@ export default function UserManagement() {
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  When set, this employee only sees Fit &amp; Proper individuals, assessments, committees, votes,
-                  conditions, and determinations for their own regulator (segregation of duties). Left
-                  &quot;Not assigned&quot; (the default for every existing employee), they see every regulator&apos;s
-                  Fit &amp; Proper data.
+                  This employee sees and works on the applications, licences, institutions and Fit &amp; Proper
+                  records of this regulator, within their role. Left &quot;Not assigned&quot;, they see none of
+                  these unless a responsibility is recorded for them under Operating Structure.
                 </p>
               </div>
             </div>

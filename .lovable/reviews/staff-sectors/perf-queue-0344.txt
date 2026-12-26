@@ -1,0 +1,14 @@
+Queue timing, 2,000 temporary applications
+Before 0344:
+app    application_work_queue                     200 median     940 ms  max     992 ms  total=1201
+A      application_work_queue                     200 median     883 ms  max     894 ms  total=801
+sup    application_work_queue                     200 median    1003 ms  max    1035 ms  total=1201
+other  application_work_queue                     200 median     469 ms  max     485 ms  total=400
+admin  application_work_queue                     200 median     165 ms  max     211 ms  total=1601
+After 0344:
+app    application_work_queue                     200 median     251 ms  max     255 ms  total=1201
+A      application_work_queue                     200 median     267 ms  max     269 ms  total=801
+sup    application_work_queue                     200 median     271 ms  max     284 ms  total=1201
+other  application_work_queue                     200 median     221 ms  max     228 ms  total=400
+admin  application_work_queue                     200 median     134 ms  max     135 ms  total=1601
+198 account/filter/order/page combinations compared field by field: identical.

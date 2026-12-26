@@ -1,0 +1,65 @@
+start a case for the application           A                          403 permission denied: fit_and_proper_initiation.initiate_assessment
+start a stand-alone case                   A                          403 permission denied: fit_and_proper_initiation.initiate_assessment
+record a decision                          A                          403 permission denied: fit_and_proper_determinations.approve
+start a case for the application           sup                        403 permission denied: fit_and_proper_initiation.initiate_assessment
+start a stand-alone case                   sup                        403 permission denied: fit_and_proper_initiation.initiate_assessment
+record a decision                          sup                        403 permission denied: fit_and_proper_determinations.approve
+start a case for the application           m-readonly                 403 permission denied: fit_and_proper_initiation.initiate_assessment
+start a stand-alone case                   m-readonly                 403 permission denied: fit_and_proper_initiation.initiate_assessment
+record a decision                          m-readonly                 403 permission denied: fit_and_proper_determinations.approve
+start a case for the application           fin                        403 permission denied: fit_and_proper_initiation.initiate_assessment
+start a stand-alone case                   fin                        403 permission denied: fit_and_proper_initiation.initiate_assessment
+record a decision                          fin                        403 permission denied: fit_and_proper_determinations.approve
+start a case for the application           m-conduct                  403 permission denied: fit_and_proper_initiation.initiate_assessment
+start a stand-alone case                   m-conduct                  403 permission denied: fit_and_proper_initiation.initiate_assessment
+record a decision                          m-conduct                  403 permission denied: fit_and_proper_determinations.approve
+start a case for the application           m-institution-a            403 permission denied: fit_and_proper_initiation.initiate_assessment
+start a stand-alone case                   m-institution-a            403 permission denied: fit_and_proper_initiation.initiate_assessment
+record a decision                          m-institution-a            403 permission denied: fit_and_proper_determinations.approve
+start a case for the application           h.marquis@qa.olras.invalid 403 permission denied: fit_and_proper_initiation.initiate_assessment
+start a stand-alone case                   h.marquis@qa.olras.invalid 403 permission denied: fit_and_proper_initiation.initiate_assessment
+record a decision                          h.marquis@qa.olras.invalid 403 permission denied: fit_and_proper_determinations.approve
+start a case for the application           fp-other                   400 application APP-2026-000006 was not found
+start a stand-alone case                   fp-other                   403 this record belongs to a regulator outside your authorised scope
+record a decision                          fp-other                   403 permission denied: fit_and_proper_determinations.approve
+start a case for the application           None                       401 permission denied for function fp_assessment_initiate_for_application
+start a stand-alone case                   None                       401 permission denied for function fp_assessment_initiate
+record a decision                          None                       401 permission denied for function fp_determination_record
+unknown application                        fp                         400 application APP-2026-009999 was not found
+application already decided                fp                         400 application APP-2026-000004 was not found
+no application named                       fp                         400 application reference is required
+no person                                  fp                         400 individual not found
+unknown kind of case                       fp                         400 new row for relation "fp_assessments" violates check constraint "fp_assessments_assessment_type_check"
+person without a name                      fp                         400 full name is required
+same person twice                          fp                         409 duplicate subject: "Helena Marquis" is already registered (LC7204118)
+decide while still a draft                 fp                         403 permission denied: fit_and_proper_determinations.approve
+direct change fp-other (200, [])
+direct change A (200, [])
+direct change fp (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'Invalid F&P assessment transition: draft -> approved'})
+NOTHING CHANGED True
+-- R-03 who sees the person, case and link
+fp                                       rows [1, 1, 0] case 200 opens | search 200 1 | dashboard 200 {'individuals': 1, 'openFindings': 0, 'assessmentTotal': 1, 'assessmen
+A                                        rows [0, 0, 1] case 200 opens | search 200 1 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+sup                                      rows [0, 0, 1] case 200 opens | search 200 1 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+app                                      rows [0, 0, 1] case 200 opens | search 200 1 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+comm                                     rows [1, 1, 1] case 200 opens | search 200 1 | dashboard 200 {'individuals': 1, 'openFindings': 0, 'assessmentTotal': 1, 'assessmen
+fin                                      rows [0, 0, 0] case 200 opens | search 200 1 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+m-readonly                               rows [0, 0, 1] case 200 opens | search 200 1 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+m-conduct                                rows [0, 0, 0] case 200 opens | search 200 1 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+m-supervisor                             rows [0, 0, 1] case 200 opens | search 200 1 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+fp-other                                 rows [0, 0, 0] case 200 opens | search 200 0 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+ret                                      rows [0, 0, 0] case 200 opens | search 200 0 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+m04-supervisor-other@qa.olras.invalid    rows [0, 0, 0] case 200 opens | search 200 0 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+h.marquis@qa.olras.invalid               rows [0, 0, 1] case 200 opens | search 200 0 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+m-institution-a                          rows [0, 0, 0] case 200 opens | search 200 0 | dashboard 200 {'individuals': 0, 'openFindings': 0, 'assessmentTotal': 0, 'assessmen
+admin                                    rows [1, 1, 1] case 200 opens | search 200 1 | dashboard 200 {'individuals': 1, 'openFindings': 0, 'assessmentTotal': 1, 'assessmen
+-- after the fix (0361): duplicate search and regulator positions
+fp                 search 200 1 | positions 200 []
+comm               search 200 1 | positions 200 []
+admin              search 200 1 | positions 200 []
+fin                search 200 0 | positions 403 {'code': '42501', 'details': None, 'hint': None, 'message': "You may not read th
+m-conduct          search 200 0 | positions 403 {'code': '42501', 'details': None, 'hint': None, 'message': "You may not read th
+A                  search 200 0 | positions 403 {'code': '42501', 'details': None, 'hint': None, 'message': "You may not read th
+m-readonly         search 200 0 | positions 403 {'code': '42501', 'details': None, 'hint': None, 'message': "You may not read th
+fp-other           search 200 0 | positions 403 {'code': '42501', 'details': None, 'hint': None, 'message': "You may not read th
+m-institution-a    search 200 0 | positions 403 {'code': '42501', 'details': None, 'hint': None, 'message': "You may not read th
